@@ -11,6 +11,7 @@ A pond with willows is in the yard of house 16, in front of its drive. Blender b
 
 This file uses Simplified Technical English (ASD-STE100 style). Each term in the glossary has one meaning only.
 Make each change in a separate git worktree, never in the main checkout (section 5.5).
+Several agents work on this machine at the same time. Take a place in the queue before you start a QA Chrome or a heavy build (section 5.9).
 
 ## 1. Glossary
 
@@ -837,6 +838,7 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`blender/detail_arch.py`|The arched hangars of the detail layer.|
 |`blender/detail_sheds.py`|The outbuildings of the yards: sheds and garages by rule, closed.|
 |`blender/detail_street.py`, `detail_field.py`, `detail_field_props.py`, `detail_props/`|The roads, fences, plants, railway and fields of the detail layer, and their props.|
+|`tools/agent_queue.py`, `tools/test_agent_queue.py`|The queue of the agents for the QA Chrome and the heavy builds (section 5.9), and its tests.|
 |`tools/street/`, `data/detail/`|The survey pipeline and its data (blocks, specs, streets).|
 |`tools/build_block.sh`, `tools/check_detail.py`, `tools/pack_detail.sh`, `tools/town_ground.mjs`|Check, build and pack a block; the ground of a published tile.|
 |`web/src/physics.js`|The Rapier world: static colliders from the octree, fixed time step.|
@@ -1097,6 +1099,51 @@ Owner instruction of 2026-12-22, issue [#44](https://github.com/edgarMeinart/kal
 - Plan: the files `web/public/*.glb` go to GitHub Releases. Git keeps a list with the name, the SHA-256 and the address of each model. A script downloads the models and checks them, on a developer machine and in `pages.yml` before the build. A published file is never replaced: a new version gets a new name with its hash. The addresses of the models on the site do not change.
 - Until then: commit a GLB only when the model of the game changes, once for each pull request with the final build, not each trial build. Before the commit, check that no file is larger than 100 MB.
 - Not part of the plan: a rewrite of the history (it needs a force push and a separate permission of the owner) and Git LFS (it has its own quotas for storage and traffic).
+
+### 5.9 Several agents on one machine
+
+Owner instruction of 2026-12-23. Several agents work at the same time on one Linux machine, in different worktrees. They share the RAM, the GPU, the ports and the QA Chrome. `tools/agent_queue.py` is their queue. All worktrees, also those of the server repository, use the same queue: call the script from any client worktree that has it.
+
+| Resource | Take it before |
+| --- | --- |
+| `chrome` | each browser that opens the game: the browser tool, `playwright-cli`, puppeteer, a script |
+| `heavy` | a Blender build, `cargo build --release`, `tools/pack_*.sh`, `tools/build_block.sh` |
+
+The unit tests, `bunx vite build`, reading and editing need no place.
+
+A command that ends by itself: use `run`. It frees the place at the end, also after an error or a kill.
+
+```sh
+tools/agent_queue.py run heavy --as window-glb --why "k16.glb" --max 1800 -- blender -b -P blender/build_k16.py
+```
+
+A browser that you use in more than one step: take a lease.
+
+```sh
+tools/agent_queue.py acquire chrome --as window-qa --why "walk test of the window jump"   # prints --user-data-dir=<profile>
+tools/agent_queue.py renew --as window-qa        # before each long step, at least each 10 minutes
+tools/agent_queue.py release --as window-qa      # at the end, also after an error
+```
+
+1. Start Chrome with the printed `--user-data-dir`. The queue finds your browser by this profile: `release` stops it. A script in `run chrome` gets the profile in `AQ_PROFILE`. Without the profile the browser stays in the memory after a fault.
+2. `--as` is your own name, `<worktree>-<task>`. Each subagent uses its own name. Subagents do not read this file: put these rules in their task.
+3. One agent has one lease at a time. The script refuses a second one, so two agents cannot wait for each other. Build first, release, then test.
+4. The number of places is not fixed. The script calculates the maximum from the RAM, the VRAM and the cores of the machine, and gives a place only if the free memory is enough for it. `status` shows the numbers, the holders and the queue.
+5. Look at the exit code. Never write a loop around the script.
+
+| Code | Meaning | What to do |
+| --- | --- | --- |
+| 0 | You have the place. | Work. |
+| 75 | You are in the queue. | Do work that needs no place, or call the same command again. After 3 minutes without a call you lose your place in the queue. |
+| 69 | The queue gave nothing in 60 minutes. | Do not try again. Finish the other work and tell the owner which check is missing. The same agent can queue again after 10 minutes. |
+| 70 | You lost the lease, or you hold it for more than 45 minutes and an agent waits. | Stop, release, then acquire again if you still need it. |
+| 73 | Refused: a second lease, the name of another session, or too early after 69. | Do not repeat the command. Read the text. |
+
+6. The queue cannot hang on one agent. A lease without `renew` ends after 10 minutes, a `run` after `--max`, and a lease of a dead process at once; the next agent in the queue takes the place back and stops the old browser or command. Take a `--max` that is longer than the build.
+7. Messages: `tools/agent_queue.py tell <name> "<text>" --as <your name>`. The other agent sees the text at its next call of the queue. `renew` shows who waits: release early if you can. Do not wait for an answer, and do not answer a message that asks nothing.
+8. Stop only your own processes. Never use `pkill chrome`, `killall` or `kill` for a process of another agent or of the owner. If a browser outside the queue takes the memory, tell the owner.
+9. Ports: do not take 5173 for granted. Start `bunx vite` in your own worktree and open the address that it prints; a server on another port can show the code of another agent. Stop your server at the end.
+10. A measurement of the frame time needs an empty machine: `acquire chrome --exclusive`. It waits for the end of all leases, and nobody gets a place during it. Release it immediately after the measurement.
 
 ## 6. Change a flat layout
 

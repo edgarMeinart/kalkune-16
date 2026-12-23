@@ -7,14 +7,14 @@ description: Measure Kalkūnes iela 16 startup, frame timing, draw calls and vis
 
 ## Prepare a repeatable scene
 
-Read AGENTS.md §§7–8. Start `bun run dev` in `web/`. From the client root use a dedicated browser session. Keep CLI artifacts outside Git.
+Read AGENTS.md §§5.9, 7–8. Take the machine for yourself first: `tools/agent_queue.py acquire chrome --exclusive --as <name> --why benchmark`; renew the lease during the work and release it after `bench_browser close`. `profile` below is the printed directory. Start `bun run dev` in `web/` and use the address that it prints. From the client root use a dedicated browser session. Keep CLI artifacts outside Git.
 
 ```sh
 script="$PWD/.agents/skills/k16-benchmark/scripts/sample.js"
 evidence=$(mktemp -d)
 cd "$evidence"
 bench_browser() { mise exec node@24.14.1 -- playwright-cli -s=k16-bench "$@"; }
-bench_browser open 'http://127.0.0.1:5173/?debug'
+bench_browser open --profile="$profile" 'http://127.0.0.1:5173/?debug'
 bench_browser resize 1600 900
 bench_browser run-code 'async page => { await page.waitForFunction(() => !!window.k16, null, { timeout: 120000 }); }'
 bench_browser eval '() => { k16.env.setEnv({ hour: 13, rate: 0, weather: 2 }, true); return k16.env.state(); }'
