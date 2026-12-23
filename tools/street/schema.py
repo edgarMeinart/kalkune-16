@@ -144,6 +144,39 @@ FIELD = obj({'ring': RING, 'holes': many(RING, 40), 'kind': one(FIELDS),
              'story': {'type': 'string', 'minLength': 8}, 'inferred': YES})
 STREET = obj({'tile': many(whole(0, 99), 2, least=2), 'segments': many(SEGMENT, 400), 'fields': many(FIELD, 40)})
 
+# ---- the yard of a plot (plots.json), its borders and its greenery (greenery/<i>_<j>.json)
+TREE_KINDS = ['apple', 'birch', 'spruce', 'thuja', 'pine', 'linden', 'maple', 'willow', 'rowan', 'broadleaf']
+BUSH_KINDS = ['lilac', 'currant', 'shrub', 'conifer', 'flowers', 'vine']
+YARD_FENCES = FENCES + ['wire', 'rail', 'wall', 'hedge', 'none']
+AREAS = ['vegetables', 'flowerbed', 'lawn', 'gravel', 'concrete', 'dirt', 'orchard', 'tall_grass']
+YARD_LINES = ['path_dirt', 'path_slabs', 'path_concrete', 'drive_gravel', 'drive_concrete', 'drive_dirt']
+YARD_THINGS = ['greenhouse', 'cold_frame', 'shed_small', 'outhouse', 'well', 'woodpile', 'compost', 'barrel', 'dog_house', 'bench', 'table', 'swing', 'clothes_line',
+               'sandpit', 'car_lada', 'car_old', 'trailer', 'boat', 'tractor', 'concrete_rings', 'brick_pile', 'timber_pile', 'gas_tank', 'antenna_mast', 'arbour', 'carport',
+               'cellar', 'beehive', 'rabbit_hutch', 'scrap', 'bath_tub', 'grill', 'flower_tyre', 'bird_house']
+BORDER = obj({'id': whole(0, 99999, 'number of the border'), 'type': one(YARD_FENCES), 'h': num(0, 2.6, 'height, m'), 'colour': HEX,
+              'gate': maybe(UNIT), 'wicket': maybe(UNIT), 'gap': maybe(many(UNIT, 2, 'from, to: here the fence is missing', least=2)), 'inferred': YES})
+YARD = obj({
+    'plot': TEXT, 'fences': many(BORDER, 60),
+    'areas': many(obj({'kind': one(AREAS), 'ring': many(POINT, 24, least=3)}), 16),
+    'lines': many(obj({'kind': one(YARD_LINES), 'pts': many(POINT, 16, least=2), 'w': num(0.4, 5, 'width, m')}), 12),
+    'things': many(obj({'kind': one(YARD_THINGS), 'x': {'type': 'number'}, 'z': {'type': 'number'}, 'yaw': num(-7, 7, 'rotation.y, rad'),
+                        'l': num(0.2, 20, 'length along its own x, m'), 'w': num(0.2, 12, 'm'), 'colour': maybe(HEX), 'inferred': YES}), 40),
+    'trees': many(obj({'x': {'type': 'number'}, 'z': {'type': 'number'}, 'h': num(0.3, 45), 'r': num(0.2, 8), 'kind': one(TREE_KINDS + BUSH_KINDS)}), 200),
+    'hedges': many(obj({'line': many(POINT, 8, least=2), 'h': num(0.4, 4), 'w': num(0.3, 3), 'kind': one(['hedge', 'lilac', 'thuja'])}), 12),
+    'drop': many(many({'type': 'number'}, 2, least=2), 60, 'points of greenery/ that are no plants (a wire, a roof, a car)'),
+    'photos': many(TEXT, 24), 'inferred': YES})
+
+YARD_ANSWER = obj({
+    'borders': many(obj({'n': whole(0, 99999, 'number of the line on the numbered picture'), 'seen': {**YES, 'description': 'a photo or the picture shows it; false = your judgement by the neighbours'},
+                         'type': one(YARD_FENCES), 'h': num(0, 2.6, 'height, m'), 'colour': HEX, 'gate': maybe(PX), 'wicket': maybe(PX), 'gap': maybe(many(PX, 2, 'the two ends of the part without a fence'))}), 60),
+    'areas': many(obj({'kind': one(AREAS), 'ring': many(PX, 16)}), 30),
+    'lines': many(obj({'kind': one(YARD_LINES), 'pts': many(PX, 12), 'w': num(0.4, 5, 'm')}), 24),
+    'things': many(obj({'kind': one(YARD_THINGS), 'at': PX, 'axis': maybe({**PX, 'description': 'a second point on its long axis'}), 'l': num(0.2, 20, 'length along the axis, m'), 'w': num(0.2, 12, 'width, m'),
+                        'colour': maybe(HEX), 'seen': YES}), 80),
+    'plants': many(obj({'n': whole(0, 9999, 'number of the circle'), 'kind': one(TREE_KINDS + BUSH_KINDS + ['no_plant'])}), 400),
+    'more_plants': many(obj({'at': PX, 'h': num(0.3, 25), 'r': num(0.2, 7, 'radius of the crown, m'), 'kind': one(TREE_KINDS + BUSH_KINDS)}), 60, 'plants without a circle'),
+    'hedges': many(obj({'pts': many(PX, 6), 'h': num(0.4, 4), 'w': num(0.3, 3), 'kind': one(['hedge', 'lilac', 'thuja'])}), 12)})
+
 AREA = obj({'tile': many(whole(0, 99), 2, least=2), 'area': num(1, 70000), 'ring': RING, 'holes': many(RING, 40)})
 BLOCK = obj({'id': {'type': 'string', 'pattern': '^z[1-6]-[hf][0-9]{2,3}$'}, 'zone': whole(1, 6), 'kind': one(['houses', 'fields']),
              'tiles': many(many(whole(0, 99), 2, least=2), 40, least=1), 'houses': many(whole(0, 99999), 25),
@@ -205,12 +238,12 @@ def errors(value, s):
 def schema_of(path):
     if os.path.basename(path) == 'blocks.json':
         return BLOCKS
-    return {'spec': SPEC, 'street': STREET}[os.path.basename(os.path.dirname(os.path.abspath(path)))]
+    return {'spec': SPEC, 'street': STREET, 'yards': YARD}[os.path.basename(os.path.dirname(os.path.abspath(path)))]
 
 
 def main():
     files = sys.argv[1:] or sorted(glob.glob(os.path.join(DETAIL, 'blocks.json')) + glob.glob(os.path.join(DETAIL, 'spec', '*.json'))
-                                   + glob.glob(os.path.join(DETAIL, 'street', '*.json')))
+                                   + glob.glob(os.path.join(DETAIL, 'street', '*.json')) + glob.glob(os.path.join(DETAIL, 'yards', '*.json')))
     bad = 0
     for f in files:
         for e in errors(json.load(open(f, encoding='utf-8')), schema_of(f)):
