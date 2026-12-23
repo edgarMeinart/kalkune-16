@@ -435,17 +435,10 @@ async function load() {
   // the water tower: the shaft of the ladder and the booth, as rectangles of the game frame round them
   const gameBox = ([x0, z0, x1, z1]) => boundsOf([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => { const [gx, gz] = wt.world(x, z); return [gx, gz, gx, gz]; }));
   // house 22: the roofs of the wings and of their stair towers, the lower roof of the link
-  const k22 = meta.k22, b22 = boundsOf(k22.boxes);
+  const k22 = meta.k22;
   autumn.setDry([{ rects: rects18, roof: meta.k18.roof }, { rects: [body14], roof: meta.k14.roof }, { rects: towers14, roof: meta.k14.top },
     { rects: [gameBox(meta.wt.shaft)], roof: wt.y + meta.wt.deck + 2 }, { rects: [gameBox(meta.wt.blocks.T2)], roof: wt.y + 3.3 },
-    { rects: [k22.wings.A, k22.wings.B, ...k22.boxes.slice(3)], roof: k22.roof }, { rects: [k22.wings.J], roof: k22.link_roof }], k20,
-  // the sun shadow of the water tower with its yard, up to the top of the mast, and of house 22 with its court
-  [[meta.wt.fence[0] - 4, meta.wt.fence[1] - 4, meta.wt.fence[2] + 4, meta.wt.fence[3] + 4, wt.y + meta.wt.mast + 0.5],
-    [b22[0] - 6, b22[1] - 6, b22[2] + 6, b22[3] + 6, k22.top + 0.5],
-    // the garages with their trees: the rows in the west, the rows at the road
-    [-104, -200, -44, -84, 8, -7, 45], [-44, -216, 30, -86, 8, -7, 45],
-    // the yards (kvartal.js): the farmstead, house 12, the street side with houses 17 and 19
-    [44, -74, 124, -8, 8, -3, 45], [-14, -118, 42, -66, 10, -3, 45], [116, -148, 192, -46, 6, -4, 45]]);
+    { rects: [k22.wings.A, k22.wings.B, ...k22.boxes.slice(3)], roof: k22.roof }, { rects: [k22.wings.J], roof: k22.link_roof }], k20);
   autumn.setRows([...meta.gar.rows.map((q) => ({ q, top: Math.max(...meta.gar.gates.filter((g) => inPoly(q, (g.q[0][0] + g.q[2][0]) / 2, (g.q[0][1] + g.q[2][1]) / 2)).flatMap((g) => g.y)) })), ...kvartal.rows]);
   audio.shelter(meta.k18, k20, meta.k14, k22);
   audio.roofs(kvartal.inside);
@@ -540,6 +533,7 @@ async function load() {
   world = destruction.world;
   destruction.terrain.loadTextures();      // the soil of the craters: fetched now, ready for the warm-up (warmUp)
   physics.setFilter(world.staticParts, world.soilParts);
+  autumn.setGround(destruction.terrain.surfaceY);
   garages = createGarages({ meta, doors, lights, physics, group: GROUP_STATIC, camera, turn: turnDoor, audio, holes: destruction.house(6), ground: destruction.terrain.surfaceY,
     // a leaf that flew off lies at another place now
     lies: (d) => addToCells(doorGrid, d.at.x, d.at.z, d.reach, DOOR_CELL, d), place: placeDoor });

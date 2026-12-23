@@ -16,8 +16,6 @@ ak_1.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Soun
 ak_2.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
 ak_3.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
 ak_4.ogg                CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (C_28P.wav)
-ak_5.ogg                CC0 1.0       serøutōnin--deprivəd, "An AK-47 being shot // has distinctive metallic kalashnikov-esque report", https://freesound.org/s/855841/
-ak_6.ogg                CC0 1.0       serøutōnin--deprivəd, "An AK-47 being shot // has distinctive metallic kalashnikov-esque report // punchy sounding", https://freesound.org/s/855842/
 rifle_1.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
 rifle_2.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)
 rifle_3.ogg             CC0 1.0       Ben Jaszczak et al., The Free Firearm Sound Library, https://opengameart.org/content/the-free-firearm-sound-library (M_21P.wav)

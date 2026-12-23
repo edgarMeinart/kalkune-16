@@ -522,8 +522,8 @@ has no steps on broken glass and no blow.
 
 ## Time of day, weather and light
 
-Late October in Latgale (`web/src/autumn.js`). The game has a clock: one game minute is one real second, a day is 24
-minutes. The sun follows the path of latitude 55.9° (it rises about 07:15 and sets about 16:45), then the moon and the
+Late October in Latgale (`web/src/autumn.js`). The game has a clock: one game minute is 5 real seconds, a day is 2
+hours. The sun follows the path of latitude 55.9° (it rises about 07:15 and sets about 16:45), then the moon and the
 stars come. The weather is one of clear, cloudy, overcast, drizzle, rain, fog and wet snow; it changes every 2–5 minutes
 and blends in 20 s: clouds, sun, haze, rain or snow, wet facades with streaks and rising damp, puddles with rain rings.
 The lawn is yellowed, with fallen leaves; AgX tone mapping and a muted colour grade. The server holds the clock and

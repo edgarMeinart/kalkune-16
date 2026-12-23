@@ -10,7 +10,7 @@ import * as THREE from 'three';
 // Thus a frame in which a player moves has some draw calls for the shadows, not all doors and walls of 3 houses.
 //
 // The cache of a light is right only for the shadow camera that made it. The sun moves in each frame, its cache is
-// made each 0.4° (autumn.js): between two caches the shadow camera of the sun stays as it was for the cache (`pose`).
+// made each SUN_STEP (autumn.js): between two caches the shadow camera of the sun stays as it was for the cache (`pose`).
 // Else the shadows of the houses would slide over the ground and jump back.
 //
 // The rule for the other modules stays:

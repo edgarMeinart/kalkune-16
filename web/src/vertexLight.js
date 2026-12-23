@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FOG } from './autumn.js';
+import { FOG, shadowFade } from './autumn.js';
 
 // The light of a vertex shader without the lights of three.js: the grass (grass.js) and the trees (trees.js). The sun
 // with its shadow map, the light of the sky, the lamps and flashes of the yard, the height fog, the wind and the clock.
@@ -43,7 +43,7 @@ float k16SunShadow(vec3 p) {
   vec4 q = uSunMat * vec4(p, 1.0);
   q.xyz /= q.w;
   if (any(lessThanEqual(q.xyz, vec3(0.0))) || any(greaterThanEqual(q.xyz, vec3(1.0)))) return 1.0;
-  return textureLod(uSunMap, vec3(q.xy, q.z + uSunBias), 0.0);
+  return mix(textureLod(uSunMap, vec3(q.xy, q.z + uSunBias), 0.0), 1.0, ${shadowFade('distance(p, cameraPosition)')});
 }
 `;
   return {
