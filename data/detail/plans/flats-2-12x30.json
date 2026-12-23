@@ -1,0 +1,390 @@
+{
+ "type": "flats-2-12x30",
+ "label": "block of flats, 2 storeys, about 13 x 29 m outside, walls: white silicate brick",
+ "programme": {
+  "title": "2-storey silicate-brick block of flats, about 13 x 29 m outside",
+  "found": false,
+  "sources": [],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Ванная с санузлом",
+    "kind": "bath",
+    "area": 3.5,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [],
+  "notes": "No verified plan was found; the programme comes from general knowledge. Hruschovka-era flats were small, kitchens about 5 m2, combined bathroom and WC, some rooms walk-through. A 13 m depth is consistent with two flats across a central stair; a 29 m length would give about 4 flats per floor. This is an inference, not a source."
+ },
+ "layouts": [
+  {
+   "house": 361,
+   "length": 29.4,
+   "width": 12.66,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 7.6,
+        "v0": 0.3,
+        "u1": 10.4,
+        "v1": 12.36,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 4.52,
+        "v0": 4.12,
+        "u1": 7.4,
+        "v1": 9.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 4.52,
+        "v0": 0.3,
+        "u1": 7.4,
+        "v1": 4.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 4.4,
+        "v1": 5.4,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 5.52,
+        "u1": 4.4,
+        "v1": 12.36,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Ванная с санузлом",
+        "kind": "bath",
+        "u0": 4.52,
+        "v0": 9.12,
+        "u1": 7.4,
+        "v1": 12.36,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 10.6,
+        "v0": 4.12,
+        "u1": 15.0,
+        "v1": 8.0,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 10.6,
+        "v0": 0.3,
+        "u1": 15.0,
+        "v1": 4.0,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 15.12,
+        "v0": 0.3,
+        "u1": 23.0,
+        "v1": 6.5,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 23.12,
+        "v0": 0.3,
+        "u1": 29.1,
+        "v1": 6.5,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 15.12,
+        "v0": 6.62,
+        "u1": 29.1,
+        "v1": 12.36,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Ванная с санузлом",
+        "kind": "bath",
+        "u0": 10.6,
+        "v0": 8.12,
+        "u1": 15.0,
+        "v1": 12.36,
+        "flat": 2,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        5
+       ],
+       [
+        0,
+        6
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        6,
+        8
+       ],
+       [
+        8,
+        9
+       ],
+       [
+        6,
+        10
+       ],
+       [
+        6,
+        11
+       ]
+      ]
+     },
+     {
+      "level": 1,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 7.6,
+        "v0": 0.3,
+        "u1": 10.4,
+        "v1": 12.36,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 4.52,
+        "v0": 4.12,
+        "u1": 7.4,
+        "v1": 9.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 4.52,
+        "v0": 0.3,
+        "u1": 7.4,
+        "v1": 4.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 4.4,
+        "v1": 5.4,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 5.52,
+        "u1": 4.4,
+        "v1": 12.36,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Ванная с санузлом",
+        "kind": "bath",
+        "u0": 4.52,
+        "v0": 9.12,
+        "u1": 7.4,
+        "v1": 12.36,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 10.6,
+        "v0": 4.12,
+        "u1": 15.0,
+        "v1": 8.0,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 10.6,
+        "v0": 0.3,
+        "u1": 15.0,
+        "v1": 4.0,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 15.12,
+        "v0": 0.3,
+        "u1": 23.0,
+        "v1": 6.5,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 23.12,
+        "v0": 0.3,
+        "u1": 29.1,
+        "v1": 6.5,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 15.12,
+        "v0": 6.62,
+        "u1": 29.1,
+        "v1": 12.36,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Ванная с санузлом",
+        "kind": "bath",
+        "u0": 10.6,
+        "v0": 8.12,
+        "u1": 15.0,
+        "v1": 12.36,
+        "flat": 2,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        5
+       ],
+       [
+        0,
+        6
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        6,
+        8
+       ],
+       [
+        8,
+        9
+       ],
+       [
+        6,
+        10
+       ],
+       [
+        6,
+        11
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 1
+}

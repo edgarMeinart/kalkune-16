@@ -1,0 +1,284 @@
+{
+ "id": 386,
+ "addr": "Oškalna iela 16B, Daugavpils",
+ "inferred": false,
+ "road": 39066561,
+ "street_normal": [
+  0.2369,
+  -0.9715
+ ],
+ "length": 16.39,
+ "width": 11.01,
+ "visible": true,
+ "confidence": 0.8,
+ "kind": "house",
+ "storeys": 2,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#c9c9c2",
+  "colour2": null,
+  "wear": 3
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "hip",
+  "mat": "tile",
+  "colour": "#2f5b4a",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#8a8a8a",
+ "nalichnik": false,
+ "features": [],
+ "fence": null,
+ "plants": [],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.13,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.23,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.66,
+     "floor": 0,
+     "w": 0.6,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.09,
+     "floor": 1,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.27,
+     "floor": 1,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.47,
+     "floor": 1,
+     "w": 1.5,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.64,
+     "floor": 1,
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.81,
+     "floor": 1,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash"
+    }
+   ],
+   "door": {
+    "u": 0.51,
+    "style": "board",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 1
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 1
+    },
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 1
+    },
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.833,
+     "floor": 1
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.7,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.9,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.1,
+     "floor": 1
+    },
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.3,
+     "floor": 1
+    },
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 1
+    },
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.7,
+     "floor": 1
+    },
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.9,
+     "floor": 1
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "386_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "k__ql6bdWnLIZRNdz_oZTw",
+   "dist": 16.9
+  }
+ ],
+ "notes": []
+}

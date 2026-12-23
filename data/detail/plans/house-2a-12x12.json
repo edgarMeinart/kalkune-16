@@ -1,0 +1,323 @@
+{
+ "type": "house-2a-12x12",
+ "label": "private house, 2 storeys and an attic, about 11 x 11 m outside, walls: white silicate brick",
+ "programme": {
+  "title": "mansard single-family 5-room house, 2-storey + attic, brick walls (type project 144-16-137.90)",
+  "found": false,
+  "sources": [
+   "https://meganorm.ru/Index2/1/4293810/4293810270.htm",
+   "https://dwgformat.ru/typical_sol/",
+   "http://stroiteliurala.ru/planirovka/201-mansardnyy-odnokvartirnyy-pyatikomnatnyy-zhiloy-dom-s-garazhom.html"
+  ],
+  "years": "1990-1991",
+  "rooms": [
+   {
+    "name": "Холл",
+    "kind": "hall",
+    "area": 7,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Гостиная",
+    "kind": "living",
+    "area": 20,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 15,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 11.6,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 9,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Санузел",
+    "kind": "bath",
+    "area": 3,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Веранда",
+    "kind": "corridor",
+    "area": 10,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 14.5,
+    "level": 2,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 13.3,
+    "level": 2,
+    "flat": -1
+   },
+   {
+    "name": "Туалет",
+    "kind": "bath",
+    "area": 2,
+    "level": 2,
+    "flat": -1
+   },
+   {
+    "name": "Лестница",
+    "kind": "stair",
+    "area": 6,
+    "level": 1,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Main entrance opens into hall",
+   "Hall connects to living room and stair",
+   "Living room opens to veranda",
+   "Kitchen opens to utility room next to garage",
+   "Kitchen has separate entrance",
+   "Veranda is a third entrance",
+   "Bathroom off the ground-floor hall",
+   "Stair leads from hall to upper floor",
+   "Upper floor bedrooms and toilet off landing"
+  ],
+  "notes": "Found sources are a Soviet type project and a gas-silicate example, not a plan for an 11 x 11 m silicate-brick house; no room-by-room plan was found. Hall and kitchen sit by the entrance, large living room, bedrooms upstairs or in the attic, separate utility room. Stove and porch placement not documented. Room areas and stair area, toilet area on upper floor are from the example or typical estimates."
+ },
+ "layouts": [
+  {
+   "house": 114,
+   "length": 11.23,
+   "width": 11.08,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.78,
+        "v1": 5.8,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Лестница",
+        "kind": "stair",
+        "u0": 3.9,
+        "v0": 0.3,
+        "u1": 6.7,
+        "v1": 5.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 6.82,
+        "v0": 0.3,
+        "u1": 8.5,
+        "v1": 3.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Веранда",
+        "kind": "corridor",
+        "u0": 8.62,
+        "v0": 0.3,
+        "u1": 10.93,
+        "v1": 3.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Холл",
+        "kind": "hall",
+        "u0": 6.82,
+        "v0": 3.12,
+        "u1": 10.93,
+        "v1": 5.8,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 5.92,
+        "u1": 6.7,
+        "v1": 10.78,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 6.82,
+        "v0": 5.92,
+        "u1": 10.93,
+        "v1": 10.78,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        1,
+        -1
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        5
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        4,
+        3
+       ],
+       [
+        4,
+        6
+       ]
+      ]
+     },
+     {
+      "level": 1,
+      "rooms": [
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.78,
+        "v1": 5.8,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Лестница",
+        "kind": "stair",
+        "u0": 3.9,
+        "v0": 0.3,
+        "u1": 6.7,
+        "v1": 5.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Туалет",
+        "kind": "bath",
+        "u0": 6.82,
+        "v0": 0.3,
+        "u1": 8.5,
+        "v1": 3.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Холл",
+        "kind": "hall",
+        "u0": 6.82,
+        "v0": 3.12,
+        "u1": 8.5,
+        "v1": 5.8,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 8.62,
+        "v0": 0.3,
+        "u1": 10.93,
+        "v1": 5.8,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 5.92,
+        "u1": 6.7,
+        "v1": 10.78,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 6.82,
+        "v0": 5.92,
+        "u1": 10.93,
+        "v1": 10.78,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        5
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        3,
+        6
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 3
+}

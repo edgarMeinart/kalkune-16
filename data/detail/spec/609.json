@@ -1,0 +1,172 @@
+{
+ "id": 609,
+ "addr": "Aptiekas iela 30, Daugavpils",
+ "inferred": false,
+ "road": 39066568,
+ "street_normal": [
+  -0.551,
+  -0.8345
+ ],
+ "length": 11.53,
+ "width": 9.92,
+ "visible": true,
+ "confidence": 0.7,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "brick_red",
+  "colour": "#b5654a",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#6b6e5e",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#e8e8e0",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "gas_pipe",
+   "side": "street",
+   "u": 0.05
+  },
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.22
+  }
+ ],
+ "fence": null,
+ "plants": [
+  {
+   "kind": "lilac",
+   "u": 0.5,
+   "dist": 4.0,
+   "h": 3.5
+  },
+  {
+   "kind": "shrub",
+   "u": 0.1,
+   "dist": 3.0,
+   "h": 1.5
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.6,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
+    }
+   ],
+   "door": {
+    "u": 0.85,
+    "style": "board",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.25,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "609_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Oju1Wcm7zCkSEV9i5yOPgg",
+   "dist": 22.9
+  }
+ ],
+ "notes": []
+}

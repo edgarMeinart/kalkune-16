@@ -540,7 +540,10 @@ class Forms:
         drop = top - float(np.median(gr))
         rise = min(0.19, max(0.08, drop / (n + 1)))
         yb = min(gr + [self.ground_at(*sd.P(a, -0.2, 0)[:2]) for a in (a0, a1)]) - 0.8
-        bx = [(*sd.b6(a0 - tread * i * sides[0], a1 + tread * i * sides[1], -dep - tread * i, 0, yb, top - rise * i), mat) for i in range(n + 1)]
+        # no step in the plane of the plinth top of a bay or an annex
+        feet = [PLINTH_TOP - 0.03 * (i + 1) for i in range(max(1, len(self.annex)))]
+        tops = [next((f - 0.01 for f in feet if abs(z - f) < 0.005), z) for z in (top - rise * i for i in range(n + 1))]
+        bx = [(*sd.b6(a0 - tread * i * sides[0], a1 + tread * i * sides[1], -dep - tread * i, 0, yb, z), mat) for i, z in enumerate(tops)]
         g = self.geo['solid']
         g.keep = 1
         po = PLINTH_OUT

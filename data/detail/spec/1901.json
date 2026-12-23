@@ -1,0 +1,214 @@
+{
+ "id": 1901,
+ "addr": "Komunālā iela 11, Daugavpils",
+ "inferred": false,
+ "road": 1092407012,
+ "street_normal": [
+  -0.1994,
+  0.9799
+ ],
+ "length": 8.32,
+ "width": 10.81,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#c9a98a",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.5,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#5a5a5a",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#d8d8d0",
+ "nalichnik": false,
+ "features": [],
+ "fence": null,
+ "plants": [
+  {
+   "kind": "fir",
+   "u": 1.0,
+   "dist": 4.0,
+   "h": 8.0
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.2,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.55,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.88,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.125,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.375,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.625,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.875,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.125,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.375,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.875,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.65,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.833,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1901_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "VS422NpZORmq3pFJHTj87Q",
+   "dist": 9.4
+  }
+ ],
+ "notes": [
+  "door on the right side: no photo shows one",
+  "right: window at u 0.62, floor 0 left out (no room)"
+ ]
+}

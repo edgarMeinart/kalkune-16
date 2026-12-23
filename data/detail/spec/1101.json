@@ -1,0 +1,145 @@
+{
+ "id": 1101,
+ "addr": "Oškalna iela 26, Daugavpils",
+ "inferred": false,
+ "road": 39066561,
+ "street_normal": [
+  -0.384,
+  -0.9233
+ ],
+ "length": 6.3,
+ "width": 9.76,
+ "visible": true,
+ "confidence": 0.4,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d9c49a",
+  "colour2": "#5a3a30",
+  "wear": 1
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "metal",
+  "colour": "#2f4a3a",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#4a3025",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "downpipe",
+   "side": "left",
+   "u": 0.1
+  }
+ ],
+ "fence": null,
+ "plants": [
+  {
+   "kind": "vine",
+   "u": 0.8,
+   "dist": 10,
+   "h": 5
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [],
+   "door": {
+    "u": 0.56,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 0.5,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "one_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 0.5,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.5,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.5,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1101_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "pXZMLQxuVZdk8SIoRDtFzA",
+   "dist": 30.1
+  },
+  {
+   "file": "1101_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "kEQGikMKJskRNS1kJdXfug",
+   "dist": 28.9
+  }
+ ],
+ "notes": [
+  "door on the street side: no photo shows one",
+  "street: window at u 0.50, floor 0 left out (no room)"
+ ]
+}

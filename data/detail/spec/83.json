@@ -1,0 +1,190 @@
+{
+ "id": 83,
+ "addr": "Martas iela 10A, Daugavpils",
+ "inferred": false,
+ "road": 39066601,
+ "street_normal": [
+  0.2173,
+  -0.9761
+ ],
+ "length": 7.65,
+ "width": 6.56,
+ "visible": true,
+ "confidence": 0.45,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d9d2bf",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "flat",
+  "mat": "metal",
+  "colour": "#5a6266",
+  "ridge": null,
+  "chimneys": 0
+ },
+ "frame_colour": "#7b8a94",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "meter_box",
+   "side": "street",
+   "u": 0.3
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.02
+  }
+ ],
+ "fence": null,
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.5,
+   "dist": 1.5,
+   "h": 0.8
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.2,
+     "floor": 0,
+     "w": 0.5,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.35,
+     "floor": 0,
+     "w": 0.5,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 0.5,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.92,
+     "floor": 0,
+     "w": 0.5,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes"
+    }
+   ],
+   "door": {
+    "u": 0.75,
+    "style": "metal",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 0.5,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 0.5,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.833,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 0.5,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 0.5,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 0.5,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.833,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.5,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 0.5,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.5,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "83_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "XSnEaRuFNOU1rbz_RhwGWQ",
+   "dist": 9.5
+  }
+ ],
+ "notes": []
+}

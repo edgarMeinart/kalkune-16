@@ -1,0 +1,450 @@
+{
+ "type": "public-2a-12x36",
+ "label": "public building, 2 storeys and an attic, about 13 x 37 m outside, walls: plastered",
+ "programme": {
+  "title": "2-storey public building with an attic, about 13 × 37 m, plastered walls",
+  "found": false,
+  "sources": [
+   "arx.novosibdom.ru/node/124",
+   "ussr.totalarch.com/general_history_architecture/1941_1954/social_buildings",
+   "neufert.totalarch.com/schools/2"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Вестибюль",
+    "kind": "hall",
+    "area": 30,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Гардероб",
+    "kind": "store",
+    "area": 12,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кабинет директора",
+    "kind": "office",
+    "area": 25,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Учительская",
+    "kind": "office",
+    "area": 25,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Библиотека",
+    "kind": "store",
+    "area": 30,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Столовая",
+    "kind": "living",
+    "area": 60,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Коридор",
+    "kind": "corridor",
+    "area": 40,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Классная комната",
+    "kind": "living",
+    "area": 50,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Коридор",
+    "kind": "corridor",
+    "area": 40,
+    "level": 2,
+    "flat": -1
+   },
+   {
+    "name": "Классная комната",
+    "kind": "living",
+    "area": 50,
+    "level": 2,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Vestibule opens onto cloakroom and corridor",
+   "Head's office connects to staff room",
+   "Staff room sits beside head's office",
+   "Classrooms open onto upper-floor corridor",
+   "Canteen sits on ground floor"
+  ],
+  "notes": "Typical 1950s school pattern, not from a 13 × 37 m plan. Room areas for classrooms, canteen, vestibule, cloakroom and corridors are typical estimates; head's office and reception figures follow Neufert guidance (25–30 m²). A 13 m width suggests a double-loaded corridor, but no source was found. Building function is unconfirmed."
+ },
+ "layouts": [
+  {
+   "house": 2283,
+   "length": 36.88,
+   "width": 13.0,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Кабинет директора",
+        "kind": "office",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 6.5,
+        "v1": 5.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Учительская",
+        "kind": "office",
+        "u0": 6.62,
+        "v0": 0.3,
+        "u1": 12.8,
+        "v1": 5.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Библиотека",
+        "kind": "store",
+        "u0": 12.92,
+        "v0": 0.3,
+        "u1": 19.0,
+        "v1": 5.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Гардероб",
+        "kind": "store",
+        "u0": 19.12,
+        "v0": 0.3,
+        "u1": 24.0,
+        "v1": 5.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Вестибюль",
+        "kind": "hall",
+        "u0": 24.12,
+        "v0": 0.3,
+        "u1": 27.2,
+        "v1": 5.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Лестница",
+        "kind": "stair",
+        "u0": 27.32,
+        "v0": 0.3,
+        "u1": 30.6,
+        "v1": 5.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Канцелярия",
+        "kind": "office",
+        "u0": 30.72,
+        "v0": 0.3,
+        "u1": 36.58,
+        "v1": 5.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 0.3,
+        "v0": 6.02,
+        "u1": 36.58,
+        "v1": 7.38,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Столовая",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 7.5,
+        "u1": 18.0,
+        "v1": 12.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня столовой",
+        "kind": "kitchen",
+        "u0": 18.12,
+        "v0": 7.5,
+        "u1": 27.0,
+        "v1": 12.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Бухгалтерия",
+        "kind": "office",
+        "u0": 27.12,
+        "v0": 7.5,
+        "u1": 36.58,
+        "v1": 12.7,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        4
+       ],
+       [
+        4,
+        7
+       ],
+       [
+        4,
+        3
+       ],
+       [
+        4,
+        5
+       ],
+       [
+        0,
+        7
+       ],
+       [
+        1,
+        7
+       ],
+       [
+        2,
+        7
+       ],
+       [
+        3,
+        7
+       ],
+       [
+        5,
+        7
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        8,
+        7
+       ],
+       [
+        9,
+        7
+       ],
+       [
+        10,
+        7
+       ],
+       [
+        8,
+        9
+       ]
+      ]
+     },
+     {
+      "level": 1,
+      "rooms": [
+       {
+        "name": "Классная комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 6.5,
+        "v1": 5.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната",
+        "kind": "living",
+        "u0": 6.62,
+        "v0": 0.3,
+        "u1": 12.8,
+        "v1": 5.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната",
+        "kind": "living",
+        "u0": 12.92,
+        "v0": 0.3,
+        "u1": 19.0,
+        "v1": 5.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната",
+        "kind": "living",
+        "u0": 19.12,
+        "v0": 0.3,
+        "u1": 24.0,
+        "v1": 5.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната",
+        "kind": "living",
+        "u0": 24.12,
+        "v0": 0.3,
+        "u1": 27.2,
+        "v1": 5.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Лестница",
+        "kind": "stair",
+        "u0": 27.32,
+        "v0": 0.3,
+        "u1": 30.6,
+        "v1": 5.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната",
+        "kind": "living",
+        "u0": 30.72,
+        "v0": 0.3,
+        "u1": 36.58,
+        "v1": 5.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 0.3,
+        "v0": 6.02,
+        "u1": 36.58,
+        "v1": 7.38,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 7.5,
+        "u1": 9.0,
+        "v1": 12.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната",
+        "kind": "living",
+        "u0": 9.12,
+        "v0": 7.5,
+        "u1": 18.0,
+        "v1": 12.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната",
+        "kind": "living",
+        "u0": 18.12,
+        "v0": 7.5,
+        "u1": 27.0,
+        "v1": 12.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната",
+        "kind": "living",
+        "u0": 27.12,
+        "v0": 7.5,
+        "u1": 36.58,
+        "v1": 12.7,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        0,
+        7
+       ],
+       [
+        1,
+        7
+       ],
+       [
+        2,
+        7
+       ],
+       [
+        3,
+        7
+       ],
+       [
+        4,
+        7
+       ],
+       [
+        5,
+        7
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        8,
+        7
+       ],
+       [
+        9,
+        7
+       ],
+       [
+        10,
+        7
+       ],
+       [
+        11,
+        7
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 1
+}

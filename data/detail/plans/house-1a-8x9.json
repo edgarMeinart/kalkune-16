@@ -1,0 +1,410 @@
+{
+ "type": "house-1a-8x9",
+ "label": "private house, 1 storeys and an attic, about 8 x 9 m outside, walls: white silicate brick",
+ "programme": {
+  "title": "Private house, 1 storey plus attic, about 8 x 9 m, white silicate brick, Daugavpils 2011",
+  "found": false,
+  "sources": [],
+  "years": "2011",
+  "rooms": [
+   {
+    "name": "Тамбур",
+    "kind": "corridor",
+    "area": 4,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Холл с лестницей",
+    "kind": "hall",
+    "area": 9,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 10,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Гостиная",
+    "kind": "living",
+    "area": 18,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 12,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Санузел",
+    "kind": "bath",
+    "area": 4,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Площадка мансарды",
+    "kind": "corridor",
+    "area": 6,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 12,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 10,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Санузел",
+    "kind": "bath",
+    "area": 4,
+    "level": 1,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Lobby opens into hall",
+   "Hall opens into kitchen",
+   "Hall opens into living room",
+   "Hall opens into ground-floor bedroom",
+   "Hall opens into bathroom",
+   "Hall connects to attic landing by stairs",
+   "Attic landing opens into both bedrooms",
+   "Attic landing opens into attic bathroom"
+  ],
+  "notes": "No Soviet type project or verified plan was found for this house, so the room list is a typical modern layout used as a labelled assumption, not evidence for 2011 Daugavpils. Stove, kitchen position and porch are not documented."
+ },
+ "layouts": [
+  {
+   "house": 1128,
+   "length": 9.14,
+   "width": 8.38,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Тамбур",
+        "kind": "corridor",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.2,
+        "v1": 1.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Холл с лестницей",
+        "kind": "hall",
+        "u0": 0.3,
+        "v0": 1.82,
+        "u1": 3.2,
+        "v1": 5.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 3.32,
+        "v0": 0.3,
+        "u1": 5.0,
+        "v1": 1.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 3.32,
+        "v0": 1.82,
+        "u1": 5.0,
+        "v1": 3.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 5.12,
+        "v0": 0.3,
+        "u1": 8.84,
+        "v1": 3.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 3.32,
+        "v0": 3.62,
+        "u1": 8.84,
+        "v1": 8.08,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 5.12,
+        "u1": 3.2,
+        "v1": 8.08,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        5
+       ],
+       [
+        1,
+        6
+       ],
+       [
+        5,
+        4
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 935,
+   "length": 8.9,
+   "width": 8.49,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Тамбур",
+        "kind": "corridor",
+        "u0": 6.84,
+        "v0": 3.7,
+        "u1": 8.6,
+        "v1": 5.8,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Холл с лестницей",
+        "kind": "hall",
+        "u0": 3.52,
+        "v0": 3.7,
+        "u1": 6.72,
+        "v1": 8.19,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 5.67,
+        "v0": 0.3,
+        "u1": 8.6,
+        "v1": 3.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 5.55,
+        "v1": 3.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 3.62,
+        "u1": 3.4,
+        "v1": 8.19,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 6.84,
+        "v0": 5.92,
+        "u1": 8.6,
+        "v1": 8.19,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        0,
+        -1
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        5
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 2166,
+   "length": 7.1,
+   "width": 9.9,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Тамбур",
+        "kind": "corridor",
+        "u0": 4.92,
+        "v0": 0.3,
+        "u1": 6.8,
+        "v1": 2.2,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Холл с лестницей",
+        "kind": "hall",
+        "u0": 4.92,
+        "v0": 2.32,
+        "u1": 6.8,
+        "v1": 6.5,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 3.12,
+        "v0": 6.62,
+        "u1": 6.8,
+        "v1": 9.6,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 4.8,
+        "v1": 4.6,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 4.72,
+        "u1": 3.0,
+        "v1": 9.6,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 3.12,
+        "v0": 4.72,
+        "u1": 4.8,
+        "v1": 6.5,
+        "flat": -1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        1,
+        5
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 3
+}

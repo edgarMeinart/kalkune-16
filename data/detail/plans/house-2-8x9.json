@@ -1,0 +1,86 @@
+{
+ "type": "house-2-8x9",
+ "label": "private house, 2 storeys, about 8 x 8 m outside, walls: plastered",
+ "programme": {
+  "title": "Rural 2-storey single-family house (Soviet-era, unconfirmed)",
+  "found": true,
+  "sources": [
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p1-prodoljenie",
+   "https://sheba.spb.ru/delo/kak-seldom-1980.htm"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Гостиная",
+    "kind": "living",
+    "area": 19.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 10,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 12.5,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Столовая",
+    "kind": "living",
+    "area": 5.3,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 6.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Холл",
+    "kind": "hall",
+    "area": 5.7,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Ванная",
+    "kind": "bath",
+    "area": 4,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Веранда",
+    "kind": "hall",
+    "area": 18.6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Терраса",
+    "kind": "hall",
+    "area": 18,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Hall connects to living room, kitchen and dining room",
+   "Bedrooms reached from the upper level stair",
+   "Veranda or terrace at the entry side"
+  ],
+  "notes": "Only partial, undated Russian sources; the report gives no floor assignment, links or outer dimensions for the handbook house, so floor-level and bathroom area are typical values. Kitchen usually faces the yard, living room faces the street, bedrooms upstairs, entry split into hall and unheated veranda; small rooms of about 8–13 m². The 1980 example is one-storey and gives room sizes only: rooms 8.13, 10.29, 12.56 m²; kitchen 5.76 m²; hall 2.45 m²; one stove heats three rooms."
+ },
+ "layouts": [],
+ "tries": 1
+}

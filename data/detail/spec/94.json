@@ -22,14 +22,14 @@
  },
  "plinth_h": 0.5,
  "roof": {
-  "shape": "hip",
+  "shape": "gable",
   "mat": "metal",
   "colour": "#8a2535",
   "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#e8e8e8",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [],
  "fence": {
   "type": "chainlink",

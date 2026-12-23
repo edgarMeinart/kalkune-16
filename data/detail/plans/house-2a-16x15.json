@@ -1,0 +1,63 @@
+{
+ "type": "house-2a-16x15",
+ "label": "private house, 2 storeys and an attic, about 16 x 16 m outside, walls: red brick",
+ "programme": {
+  "title": "Private house, 2 storeys plus attic, about 16 × 16 m, red brick, Daugavpils, 2011",
+  "found": false,
+  "sources": [],
+  "years": "2011",
+  "rooms": [
+   {
+    "name": "Коридор",
+    "kind": "corridor",
+    "area": 12,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 14,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Гостиная",
+    "kind": "living",
+    "area": 24,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 16,
+    "level": 2,
+    "flat": -1
+   },
+   {
+    "name": "Ванная",
+    "kind": "bath",
+    "area": 6,
+    "level": 2,
+    "flat": -1
+   },
+   {
+    "name": "Лестница",
+    "kind": "stair",
+    "area": 10,
+    "level": 1,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "corridor opens into kitchen",
+   "corridor opens into living room",
+   "stair rises from corridor to upper floor",
+   "bedroom opens into corridor on upper floor"
+  ],
+  "notes": "No sourced plan found; the programme is a general assumption. Typical layout: central stair hall or corridor, kitchen and living rooms on the ground floor, bedrooms above. Areas are placeholders, not archive facts."
+ },
+ "layouts": [],
+ "tries": 1
+}

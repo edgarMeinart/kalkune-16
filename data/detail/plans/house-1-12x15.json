@@ -1,0 +1,204 @@
+{
+ "type": "house-1-12x15",
+ "label": "private house, 1 storeys, about 12 x 14 m outside, walls: red brick",
+ "programme": {
+  "title": "Single-storey brick private house, about 12 x 14 m",
+  "found": false,
+  "sources": [
+   "aup.ru/books/m496/4_1.htm",
+   "sheba.spb.ru/delo/selski-dom-1985.htm",
+   "sheba.spb.ru/delo/selzhil-dom-1989.htm"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 9.7,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Гостиная",
+    "kind": "living",
+    "area": 19,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 12,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Холл",
+    "kind": "hall",
+    "area": 6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Подсобное помещение",
+    "kind": "store",
+    "area": 6.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Санузел",
+    "kind": "bath",
+    "area": 2.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Веранда",
+    "kind": "corridor",
+    "area": 11,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Hall opens into living room"
+  ],
+  "notes": "Soviet rural brick houses were single-storey 2-, 3- or 4-room types, fully serviced, often with a veranda and utility rooms. No verified plan for this footprint; room sizes are typical values, not confirmed for this house. Stove and kitchen placement not recorded in sources."
+ },
+ "layouts": [
+  {
+   "house": 2433,
+   "length": 13.83,
+   "width": 11.53,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Веранда",
+        "kind": "corridor",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 2.6,
+        "v1": 4.9,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Холл",
+        "kind": "hall",
+        "u0": 2.72,
+        "v0": 0.3,
+        "u1": 6.9,
+        "v1": 2.6,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 7.02,
+        "v0": 0.3,
+        "u1": 10.2,
+        "v1": 3.4,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Подсобное помещение",
+        "kind": "store",
+        "u0": 10.32,
+        "v0": 0.3,
+        "u1": 13.53,
+        "v1": 1.76,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 10.32,
+        "v0": 1.88,
+        "u1": 13.53,
+        "v1": 3.4,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 2.72,
+        "v0": 2.72,
+        "u1": 6.9,
+        "v1": 11.23,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 7.02,
+        "v0": 3.52,
+        "u1": 13.53,
+        "v1": 11.23,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кладовая веранды",
+        "kind": "store",
+        "u0": 0.3,
+        "v0": 5.02,
+        "u1": 2.6,
+        "v1": 11.23,
+        "flat": -1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        5
+       ],
+       [
+        2,
+        6
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        5,
+        7
+       ],
+       [
+        6,
+        5
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 1
+}

@@ -696,7 +696,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
                 hin = plans.HouseIn(self.bid, self.L, self.W, self.t, self.kind, self.storeys, self.sh, [w for w, _ in wins], [(d[0], d[1]) for d in doors], layout)
                 plan = plans.make_plan(hin)
                 if plan.floors and not plans.validate(plan, hin):
-                    self.notes.append(f'plan of {lib["programme"]["title"]}')
+                    print(f'house {self.bid}: plan of {lib["programme"]["title"]}')
                     return 0.0, plan, wins, hin, []
         return None
 
@@ -1211,6 +1211,11 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         ac, w = (a0 + a1) / 2, max(1.5, a1 - a0 + 0.6)
         dep, top = 1.35, h['y0'] - 0.03
         p0, p1 = max(sd.lo - 0.3, ac - w / 2), min(sd.hi + 0.3, ac + w / 2)
+        # two doors side by side: each porch and canopy ends before the middle of the wall between them
+        others = [h_ for h_ in self.holes if h_ is not h and h_['kind'] == 'door' and h_['side'] == sd.name and abs(h_['y0'] - h['y0']) < 1.0]
+        m0 = max([(h_['a1'] + a0) / 2 + 0.02 for h_ in others if h_['a1'] <= a0 + 0.001], default=-1e9)
+        m1 = min([(h_['a0'] + a1) / 2 - 0.02 for h_ in others if h_['a0'] >= a1 - 0.001], default=1e9)
+        p0, p1 = max(p0, m0), min(p1, m1)
         mat = A('ex_concrete', '#a09d95') if not self.wood else A('ex_boards_h', '#7d7462')
         if top - min(self.ground_at(*sd.P(a, -q, 0)[:2]) for a in (p0, ac, p1) for q in (0.3, dep)) > 0.04:
             self._flight(sd, p0, p1, dep, top, mat)
@@ -1221,8 +1226,17 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         cw = w / 2 + 0.12
         # its ends run into the wall: none of their faces in the plane of a reveal or a trim of the opening beside the door
         near = [q + s * e for h_ in self.holes if h_['side'] == sd.name for q, s in ((h_['a0'], -1), (h_['a1'], 1)) for e in (0.0, 0.04, 0.05, 0.10, 0.13, -0.05)] + [sd.lo, sd.hi]
-        for _ in range(40):
-            c0, c1 = ac - cw, ac + cw
+        if self.wood:               # the corner boards
+            near += [sd.lo - 0.025, sd.lo + 0.12, sd.hi - 0.12, sd.hi + 0.025]
+        # nor its ends or its front in the plane of a wall or a roof edge of an annex or a bay
+        rs = [(r, 0.25) for _, r, _, _ in self._annex_rects()] + [(b['rect'], 0.35) for b in self.bays]
+        beside = lambda k: [q for r, e in rs for q in (r[k], r[k] - e, r[k + 2], r[k + 2] + e)]
+        near += beside(0 if sd.along_u else 1) + [q for s, *ends in self.dormers if s == sd.name for q in ends]       # a wide dormer cuts the eave there
+        m, front = 1 if sd.along_u else 0, 1.15
+        while any(abs(sd.P(0, -front, 0)[m] - q) < 0.005 for q in beside(m)):
+            front -= 0.007
+        for i in range(40):
+            c0, c1 = max(ac - cw, m0 + i * 0.007), min(ac + cw, m1 - i * 0.007)
             if all(abs(p + s * e - q) > 0.005 for p, s in ((c0, 1), (c1, -1)) for e in (0.0, 0.065, 0.115) for q in near):
                 break
             cw += 0.007
@@ -1230,7 +1244,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         cm = A('ex_roof_metal', roof['colour']) if roof['mat'] in ('metal', 'slate', 'tile') else A('ex_concrete', '#8f8c85')
         P = lambda a, q, z: sd.P(a, q, z)
         und = A('ex_boards_h', '#8f8570')
-        k16.hexa(d, [P(c0, 0.04, y), P(c1, 0.04, y), P(c1, -1.15, y - 0.22), P(c0, -1.15, y - 0.22), P(c0, 0.04, y + 0.05), P(c1, 0.04, y + 0.05), P(c1, -1.15, y - 0.17), P(c0, -1.15, y - 0.17)],
+        k16.hexa(d, [P(c0, 0.04, y), P(c1, 0.04, y), P(c1, -front, y - 0.22), P(c0, -front, y - 0.22), P(c0, 0.04, y + 0.05), P(c1, 0.04, y + 0.05), P(c1, -front, y - 0.17), P(c0, -front, y - 0.17)],
                  lambda key, fc, nh: cm if key == '+z' else und)
         for a in (c0 + 0.09, c1 - 0.09):
             k16.beam(d, P(a, 0.03, y - 0.75), P(a, -0.95, y - 0.17), 0.05, 0.05, self.trim)
@@ -1505,7 +1519,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
                         continue
                     r = fl.rooms[sides[q]]
                     x0, x1 = (r.u0, r.u1) if along_u else (r.v0, r.v1)
-                    c = [(max(p, x0 + 0.001), min(s, x1 - 0.001)) for p, s in spans]
+                    c = [(max(p, x0 - 0.001), min(s, x1 + 0.001)) for p, s in spans]        # 1 mm into the side wall: no slit in the corner
                     d.part = max(0, rid[q])
                     bx = [(*sd.b6(p, s, d0, d1, y, y + h + cw), trim) for p, s in c if s - p > 0.004]
                     bx.append((*sd.b6(a0 + b, a1 - b, d0, d1, y + h - b, y + h + cw), trim))

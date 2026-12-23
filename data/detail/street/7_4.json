@@ -265,7 +265,7 @@
     "wear": 2,
     "potholes": 0,
     "ruts": null,
-    "puddles": 1,
+    "puddles": 0,
     "shoulder": "grass",
     "loose_stone": 0,
     "marking": "none"
@@ -444,6 +444,38 @@
      "date": "2011-09",
      "pano": "0oecUdFDoQkhhJkjXKoZOw",
      "dist": 3
+    }
+   ]
+  },
+  {
+   "id": 39066556,
+   "s0": 250.0,
+   "s1": 268.83,
+   "road": {
+    "surface": "gravel",
+    "width": 5.5,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 1,
+    "shoulder": "grass",
+    "loose_stone": 2,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r39066556_10f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "8zsowObH4hj3jKaEAyDs8w",
+     "dist": 2.6
+    },
+    {
+     "file": "r39066556_10b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "8zsowObH4hj3jKaEAyDs8w",
+     "dist": 2.6
     }
    ]
   },

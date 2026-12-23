@@ -1,0 +1,146 @@
+{
+ "id": 1062,
+ "addr": "Meduma iela 8, Daugavpils",
+ "inferred": false,
+ "road": 39066567,
+ "street_normal": [
+  0.9285,
+  -0.3714
+ ],
+ "length": 7.93,
+ "width": 7.9,
+ "visible": true,
+ "confidence": 0.5,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#c9c5b8",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#4a4a45",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#6b4a2a",
+ "nalichnik": false,
+ "features": [],
+ "fence": null,
+ "plants": [],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.2,
+     "floor": 0,
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.0,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.58,
+     "floor": 0,
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.0,
+     "type": "small_panes"
+    }
+   ],
+   "door": {
+    "u": 0.4,
+    "style": "board",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.0,
+     "type": "small_panes",
+     "u": 0.25,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.0,
+     "type": "small_panes",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.0,
+     "type": "small_panes",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.0,
+     "type": "small_panes",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.0,
+     "type": "small_panes",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1062_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "hPSwvqUjs00ki5SYn3mCXA",
+   "dist": 24.3
+  },
+  {
+   "file": "1062_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Y9r2p_jYw8NQoMyW5gVnMQ",
+   "dist": 11.9
+  }
+ ],
+ "notes": []
+}

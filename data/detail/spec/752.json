@@ -1,0 +1,164 @@
+{
+ "id": 752,
+ "addr": "Aptiekas iela 40B, Daugavpils",
+ "inferred": false,
+ "road": 39066568,
+ "street_normal": [
+  -0.4795,
+  -0.8775
+ ],
+ "length": 6.78,
+ "width": 6.37,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "industrial",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#c8c0b4",
+  "colour2": null,
+  "wear": 3
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "flat",
+  "mat": "metal",
+  "colour": "#4a4f52",
+  "ridge": null,
+  "chimneys": 0
+ },
+ "frame_colour": "#6b7075",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "meter_box",
+   "side": "street",
+   "u": 0.3
+  }
+ ],
+ "fence": null,
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.6,
+   "dist": 2.0,
+   "h": 1.2
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.5,
+     "h": 0.6,
+     "sill": 1.5,
+     "type": "small_panes"
+    }
+   ],
+   "door": {
+    "u": 0.55,
+    "style": "metal",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.5,
+     "h": 0.6,
+     "sill": 1.5,
+     "type": "small_panes",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.5,
+     "h": 0.6,
+     "sill": 1.5,
+     "type": "small_panes",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.5,
+     "h": 0.6,
+     "sill": 1.5,
+     "type": "small_panes",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.5,
+     "h": 0.6,
+     "sill": 1.5,
+     "type": "small_panes",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.5,
+     "h": 0.6,
+     "sill": 1.5,
+     "type": "small_panes",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.5,
+     "h": 0.6,
+     "sill": 1.5,
+     "type": "small_panes",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.5,
+     "h": 0.6,
+     "sill": 1.5,
+     "type": "small_panes",
+     "u": 0.833,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "752_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "oDh9vSWOxgtD27FpSNw8ng",
+   "dist": 9.6
+  }
+ ],
+ "notes": [
+  "street: window at u 0.70, floor 0 left out (no room)",
+  "street: window at u 0.75, floor 0 left out (no room)"
+ ]
+}

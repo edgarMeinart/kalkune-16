@@ -1,0 +1,18 @@
+{
+ "type": "house-2-10x15",
+ "label": "private house, 2 storeys, about 10 x 14 m outside, walls: red brick",
+ "programme": {
+  "title": "Two-storey red-brick private house, about 10 × 14 m, Daugavpils suburb, 2011",
+  "found": false,
+  "sources": [
+   "https://shiva16.livejournal.com/61245.html",
+   "https://lv.wikipedia.org/wiki/Tipveida_dz%C4%ABvojam%C4%81_apb%C5%ABve_R%C4%ABg%C4%81"
+  ],
+  "years": "2011",
+  "rooms": [],
+  "links": [],
+  "notes": "No verified plan found. Post-war Soviet brick types used small, compact flats, but these were multi-flat sectional houses, not single-family houses, so they do not settle this layout. Search Soviet type-project catalogues for private houses and Daugavpils building archives."
+ },
+ "layouts": [],
+ "tries": 1
+}

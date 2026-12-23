@@ -1,0 +1,185 @@
+{
+ "id": 1727,
+ "addr": "Staru iela 6, Daugavpils",
+ "inferred": false,
+ "road": 39066570,
+ "street_normal": [
+  0.2532,
+  -0.9674
+ ],
+ "length": 10.31,
+ "width": 11.32,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d9c9a3",
+  "colour2": "#d8b8b0",
+  "wear": 1
+ },
+ "plinth_h": 0.5,
+ "roof": {
+  "shape": "gable",
+  "mat": "metal",
+  "colour": "#3f7a3a",
+  "ridge": "across",
+  "chimneys": 1
+ },
+ "frame_colour": "#f2f2f2",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "antenna",
+   "side": "street",
+   "u": 0.6
+  },
+  {
+   "kind": "porch",
+   "side": "right",
+   "u": 0.8
+  },
+  {
+   "kind": "meter_box",
+   "side": "right",
+   "u": 0.68
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.05
+  }
+ ],
+ "fence": {
+  "type": "brick_posts",
+  "h": 1.4,
+  "colour": "#d8d8d0",
+  "setback": 4,
+  "gate_u": 1.1
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.6,
+   "dist": 3,
+   "h": 1.5
+  },
+  {
+   "kind": "flowers",
+   "u": 0.8,
+   "dist": 3,
+   "h": 0.8
+  },
+  {
+   "kind": "apple",
+   "u": 0.1,
+   "dist": 6,
+   "h": 4
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.4,
+     "floor": 0,
+     "w": 1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.69,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.2,
+     "floor": 0,
+     "w": 1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.55,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1727_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "awKCee3-S0bNJNma1eODaQ",
+   "dist": 15.6
+  },
+  {
+   "file": "1727_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "--MowUN8DKEfeL5NlKjcDA",
+   "dist": 18.2
+  }
+ ],
+ "notes": [
+  "storeys 2 -> 1: the scan gives 7.68 m",
+  "door on the left side: no photo shows one",
+  "street: window at u 0.32, floor 1 left out (no room)",
+  "street: window at u 0.55, floor 1 left out (no room)",
+  "left: window at u 0.75, floor 0 left out (no room)",
+  "right: window at u 0.85, floor 1 left out (no room)",
+  "right: window at u 0.35, floor 2 left out (no room)",
+  "right: window at u 0.60, floor 2 left out (no room)"
+ ]
+}

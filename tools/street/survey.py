@@ -452,19 +452,28 @@ def along_bearing(frame, deg):
 
 
 def field_rows(frame, area, answer, to_game):
+    import shapely
     from shapely.geometry import LineString, Point, Polygon
     from shapely.ops import nearest_points
-    land = Polygon(area['ring'], area['holes']).buffer(0)
+    grid = lambda g: shapely.set_precision(g.buffer(0), 0.01)          # GEOS fails on crossings that are nearly equal
+    land = grid(Polygon(area['ring'], area['holes']))
     r1 = lambda q: [round(q[0], 1), round(q[1], 1)]
     polys = lambda g: [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > 300]
-    rings = [Polygon([to_game(p) for p in f['ring']]).buffer(0) if len(f['ring']) > 2 else Polygon() for f in answer['fields']]
+
+    def outline(line, most=schema.STREET['properties']['fields']['items']['properties']['ring']['maxItems']):
+        for step in (0, 0.1, 0.2, 0.4, 0.8, 1.6, 3.2):          # the smallest loss of the shape that the schema takes
+            pts = list(line.simplify(step).coords)[:-1]
+            if len(pts) <= most:
+                break
+        return [r1(q) for q in pts]
+    rings = [grid(Polygon([to_game(p) for p in f['ring']])) if len(f['ring']) > 2 else Polygon() for f in answer['fields']]
     out, left = [], land
     for f, ring in zip(answer['fields'], rings):
-        parts = [land] if len(rings) == 1 else polys(left.intersection(ring).buffer(-4).buffer(4).intersection(left))      # one use: the measured outline
+        parts = [land] if len(rings) == 1 else polys(grid(grid(left.intersection(ring)).buffer(-4).buffer(4)).intersection(left))      # one use: the measured outline
         if not parts:
             continue
         part = max(parts, key=lambda p: p.area)
-        left = left.difference(part)
+        left = grid(left.difference(part))
         clip = lambda lines: [[r1(q) for q in g.coords] for ln in lines if len(ln) > 1
                               for g in [LineString([to_game(p) for p in ln]).intersection(part)] for g in getattr(g, 'geoms', [g])
                               if g.geom_type == 'LineString' and g.length > 8]
@@ -483,7 +492,7 @@ def field_rows(frame, area, answer, to_game):
             props.append({'kind': p['kind'], 'x': r1(q.coords[0])[0], 'z': r1(q.coords[0])[1], 'yaw': round(math.atan2(-dz, dx), 3)})
         shrubs = [[*r1(q.coords[0]), round(s['r'], 1)] for s in f['shrubs'] for q in [Point(to_game(s['at']))] if part.contains(q)]
         dx, dz = along_bearing(frame, f['rows'])
-        out.append({'ring': [r1(q) for q in list(part.exterior.coords)[:-1]], 'holes': [[r1(q) for q in list(h.coords)[:-1]] for h in part.interiors],
+        out.append({'ring': outline(part.exterior), 'holes': [outline(h) for h in part.interiors],
                     'kind': f['kind'], 'rows_deg': round(math.degrees(math.atan2(dz, dx)) % 180, 1), 'tracks': tracks[:20], 'ditches': clip(f['ditches'])[:20],
                     'shrubs': shrubs[:60], 'props': props, 'story': f['story'].strip(), 'inferred': False})
     return out

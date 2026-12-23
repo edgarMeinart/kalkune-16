@@ -1,0 +1,73 @@
+{
+ "type": "house-2-16x18",
+ "label": "private house, 2 storeys, about 15 x 19 m outside, walls: plastered",
+ "programme": {
+  "title": "Two-storey plastered private house, 15 × 19 m (no matching type project found)",
+  "found": false,
+  "sources": [
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p1-prodoljenie",
+   "https://meganorm.ru/list2/64049-1.htm",
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-5"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Гостиная",
+    "kind": "living",
+    "area": 19.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня 1",
+    "kind": "bed",
+    "area": 10,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня 2",
+    "kind": "bed",
+    "area": 12.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Столовая",
+    "kind": "living",
+    "area": 5.3,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 6.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Прихожая",
+    "kind": "hall",
+    "area": 5.7,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Ванная",
+    "kind": "bath",
+    "area": 4,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "bathroom next to kitchen and hall (typical)",
+   "living rooms grouped together (typical)",
+   "veranda or entrance lobby at the entry (typical)"
+  ],
+  "notes": "Only the handbook's closest two-storey example is used, with its room areas. The storey of each room is not stated in the source, so level 0 is a placeholder. The bathroom area (4 m²) is a typical value, not from the source. Bedrooms are typically 8–14 m², the living room 18–24 m², the kitchen 7–11 m². Living rooms usually face mainly south. No information on a stove or porch was found. These are general norms for smaller Soviet houses, not a plan of this house."
+ },
+ "layouts": [],
+ "tries": 1
+}
