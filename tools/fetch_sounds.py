@@ -110,8 +110,6 @@ FREESOUND = {
     54850: ('qubodup', 71257, 'Rubber Metal Wood Impact Collision Bang'),
     321488: ('dslrguide', 5485024, 'Scraping Stone'),
     # ---- shots heard from far away, explosions, the rocket motor
-    855841: ('serøutōnin--deprivəd', 7157894, 'An AK-47 being shot // has distinctive metallic kalashnikov-esque report'),
-    855842: ('serøutōnin--deprivəd', 7157894, 'An AK-47 being shot // has distinctive metallic kalashnikov-esque report // punchy sounding'),
     384714: ('morganpurkis', 5937039, 'Distant Gunshot 4 (Mono).wav'),
     384715: ('morganpurkis', 5937039, 'Distant Gunshot 3.wav'),
     384716: ('morganpurkis', 5937039, 'Distant Gunshot 2 (Mono).wav'),
@@ -294,11 +292,12 @@ SOUNDS = {
     # ---- weapons: one shot each. Three layers that web/src/audio.js blends by the distance to the shooter: the shot
     # recorded near the shooter (also the own shot), the shot recorded in front of the shooter at mid distance
     # (`_mid`), and shots recorded far away (`shot_far`). PM: a 9 mm and a .380 blowback pistol (the 9x18 is between);
-    # AK-74M: AK-47 and SKS (the same action); SVD, PKP: Mosin Nagant (the same 7.62x54R round); M16A4, M249: AR-15;
+    # AK-74M: AK-47, from far SKS (the same action); SVD, PKP: Mosin Nagant (the same 7.62x54R round); M16A4, M249: AR-15;
     # MP5: Carl Gustav M45 (9 mm); TT: PPSh (the same 7.62x25 round); Desert Eagle: a .45 pistol, played slower.
     'pistol': [('firearm', GUNS + 'Walther PPQ/X_39P.wav', t, 1.2) for t in (1.39, 6.42, 10.64)]
               + [('firearm', GUNS + 'Bersa/F_47P.wav', t, 1.2) for t in (0.28, 4.35)],
-    'ak': [('firearm', GUNS + 'AK-47/C_28P.wav', t, 1.0) for t in (0.59, 3.24, 6.00, 9.14)] + [(855841,), (855842,)],
+    # The near takes of one automatic gun come from one recording: another one in a burst sounds like a second gun.
+    'ak': [('firearm', GUNS + 'AK-47/C_28P.wav', t, 1.0) for t in (0.59, 3.24, 6.00, 9.14)],
     'rifle': [('firearm', GUNS + 'Mosin Nagant/M_21P.wav', t, 2.0) for t in (1.01, 5.00, 9.14, 14.08)],
     'ar': [('firearm', GUNS + 'AR-15/D_32P.wav', t, 1.1) for t in (0.67, 5.61)],
     'smg': [('firearm', GUNS + 'Carl Gustav M45/G_31P.wav', t, 1.0) for t in (0.28, 3.47, 6.69)],

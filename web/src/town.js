@@ -45,7 +45,7 @@ vec3 k16TownGlow(float h2) { return mix(vec3(1.0, 0.82, 0.54), vec3(0.87, 0.91, 
  * @param {GLTFLoader} o.gltfLoader
  * @param {THREE.Object3D} o.k16Root     the loaded k16.glb: the materials whose textures the town materials share
  * @param {object} o.lights            lights.js: patch
- * @param {object} o.autumn            autumn.js: patch, state, setRoam
+ * @param {object} o.autumn            autumn.js: patch, state
  * @param {Promise<object>} o.parts     town_parts.glb (main.js: the quarter takes textures of it too)
  * @param {object} o.destruction       destruction.js: world.setTown, terrain
  * @param {object} o.physics           physics.js: addSource, refresh
@@ -385,7 +385,6 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
     occlusion.hold();
   }
 
-  let roamX = NaN, roamZ = NaN;
   // the rings of the water with their boxes (m)
   const waters = M.water.flatMap((w) => w.rings.map((ring) => {
     let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
@@ -421,11 +420,6 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       uniforms.k16TownDay.value = Math.floor(env.abs / 24);
       uniforms.k16TownNight.value = 1 - env.day;
       uniforms.k16WirePx.value = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / renderer.getDrawingBufferSize(_size).y;
-      // the sun shadow follows the player outside the site
-      if (!inSite(p.x, p.z, 40) || (p.x > -15 && p.z < -125)) {      // … and in the quarter at Jubilejas iela
-        const rx = Math.round(p.x / 32) * 32, rz = Math.round(p.z / 32) * 32;
-        if (rx !== roamX || rz !== roamZ) { roamX = rx; roamZ = rz; autumn.setRoam(rx, rz); }
-      } else if (roamX === roamX) { roamX = roamZ = NaN; autumn.setRoam(null); }
     },
     /** The HUD text of a game point outside the site rectangle, or null inside it. */
     loc(x, z, feet) {

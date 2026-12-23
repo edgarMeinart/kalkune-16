@@ -5,6 +5,8 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 ## 2026-12-23
 
 - Windows: Space jumps out through the glass, V puts the gun on the sill or its bipod on it. After a death the camera flies to the respawn as in GTA V. A chosen time or weather comes in a quick run. [Details](changelog/2026-12-23-windows-death-time.md)
+- The shadows no longer come and go in a fast car, a day is 2 hours and the sun moves its shadows without jumps, a shot has no second sound. [Details](changelog/2026-12-23-shadows-clock-shots.md)
+- Several agents on one machine share the QA Chrome and the heavy builds through a queue; its size follows the free memory. [Details](changelog/2026-12-23-agent-queue.md)
 - The tabs at the top of the menu pages are readable, also while the game loads. [Details](changelog/2026-12-23-menu-tabs.md)
 - Nīderkūni, Lower Kalkūni and Randene in detail: 1893 more buildings with their real shape, 479 of them open inside, sheds and garages in the yards, real roads; fields with tractors, haystacks and scarecrows. The doors of the flats and the glazed doors have their leaves and open. [Details](changelog/2026-12-23-detail-zones-2-4.md)
 - More frames in a second where many houses are near (in front of house 12: 27.5 → 8.7 ms for a frame). The start page loads 23 KB of code in place of 2.2 MB. [Details](changelog/2026-12-23-house12-frame.md)
