@@ -1,6 +1,6 @@
 # A queue for the agents on one machine
 
-Date: 2026-12-23.
+Date: 2026-12-23. Pull request: [#65](https://github.com/edgarMeinart/kalkune-16/pull/65).
 
 ## What changes for the developer
 
