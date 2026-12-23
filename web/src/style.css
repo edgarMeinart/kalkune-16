@@ -110,14 +110,15 @@ kbd { display: inline-grid; place-items: center; box-sizing: border-box; min-wid
 
 /* the pages: whitewash with the tabs over the stripe, the oil paint of the dado below */
 .page { transform: translate(var(--page-x), 0) scale(var(--contain)); }
-#overlay.paged:has(.page:not(.clear):not([hidden])) { background: linear-gradient(transparent 0 calc(212px * var(--contain)), rgba(13, 28, 18, .74) 0), var(--wall) 0 0 / 100% calc(1080px * var(--contain)) no-repeat, #0f1c13; }
+/* the last gradient is the same wall in plain colours: the dark tabs stay readable before the picture is there */
+#overlay.paged:has(.page:not(.clear):not([hidden])) { background: linear-gradient(rgba(246, 230, 202, .34) 0 calc(186px * var(--contain)), transparent 0 calc(212px * var(--contain)), rgba(13, 28, 18, .74) 0), var(--wall) 0 0 / 100% calc(1080px * var(--contain)) no-repeat, linear-gradient(#94755a 0 calc(186px * var(--contain)), #0b0805 0 calc(212px * var(--contain)), #0f1c13 0); }
 .page header { position: absolute; left: 80px; right: 80px; top: 84px; display: flex; align-items: center; gap: 56px; color: var(--dado); }
 .page.clear header { color: var(--paint); }
 .page h2 { margin: 0; font-size: 60px; font-weight: 800; line-height: 1; }
 .back { font-size: 0 !important; }
 .back svg { width: 60px; height: 60px; display: block; }
 .tabs { display: flex; gap: 58px; font-size: 54px; line-height: 1; }
-.tabs button { display: flex !important; align-items: center; gap: 14px; padding: 6px 0 12px !important; border-bottom: 9px solid transparent !important; opacity: .78; }
+.tabs button { display: flex !important; align-items: center; gap: 14px; padding: 6px 0 12px !important; border-bottom: 9px solid transparent !important; opacity: .9; }
 .tabs button[aria-selected=true] { opacity: 1; font-weight: 800; border-bottom-color: currentColor !important; }
 .tabs button:hover { opacity: 1; }
 .text { font-weight: 600 !important; border-bottom: 5px solid transparent !important; opacity: .8; }

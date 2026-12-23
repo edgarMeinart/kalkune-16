@@ -325,6 +325,8 @@ export function createMenu({ gfx, defaults, onGfx, onOpts, onPage }) {
   const picUrl = (name) => `url("${new URL(asset(name), document.baseURI).href}")`;
   overlay.style.setProperty('--door', picUrl('ui/door.webp'));
   overlay.style.setProperty('--wall', picUrl('ui/wall.webp'));
+  // CSS asks for the wall only when a page opens, behind the models of the game in the queue: ask now
+  new Image().src = asset('ui/wall.webp');
 
   return {
     show, keydown, fit, applyOpts,
