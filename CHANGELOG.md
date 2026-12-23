@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-23
 
+- The tabs at the top of the menu pages are readable, also while the game loads. [Details](changelog/2026-12-23-menu-tabs.md)
 - Nīderkūni, Lower Kalkūni and Randene in detail: 1893 more buildings with their real shape, 479 of them open inside, sheds and garages in the yards, real roads; fields with tractors, haystacks and scarecrows. The doors of the flats and the glazed doors have their leaves and open. [Details](changelog/2026-12-23-detail-zones-2-4.md)
 - More frames in a second where many houses are near (in front of house 12: 27.5 → 8.7 ms for a frame). The start page loads 23 KB of code in place of 2.2 MB. [Details](changelog/2026-12-23-house12-frame.md)
 - Worn asphalt and faded parking bays around Kalkūnes 16, individual willows, weathered balconies and breakable loggia glass at 18. [Details](changelog/2026-12-23-exteriors.md)
