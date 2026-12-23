@@ -958,7 +958,7 @@ class Storey:
                         continue
                     q = (x, min(face, face + inward * PASS), x + w, max(face, face + inward * PASS))
                     q = q if axis == 0 else (q[1], q[0], q[3], q[2])
-                    out.append((abs(x + w / 2 - l['c']), (x, 1, -inward, axis, line, w, hh), None, q))
+                    out.append((abs(x + w / 2 - l['c']), (x, 1, -inward, axis, line, w, hh), None, q, None))
             return out
         B = self.rooms[l['b']]
         got = door_room(A.rect, B.rect, self.blocked)
@@ -987,7 +987,13 @@ class Storey:
                             continue
                         if any(overlap(s2, z) for z in self.blocked):
                             continue
-                        out.append((c, (jamb, hinge, swing, axis, (l0 + l1) / 2, w, hh), s2, q2))
+                        # a narrow room: nobody passes the end of the open leaf, `shut` = the part of the room behind it
+                        n0, n1, m0, m1 = (R.v0, R.v1, R.u0, R.u1) if axis == 0 else (R.u0, R.u1, R.v0, R.v1)
+                        shut = None
+                        if n1 - n0 - w < 2 * R_BODY + 0.1:
+                            shut = (m0, n0, jamb, n1) if hinge > 0 else (jamb, n0, m1, n1)
+                            shut = shut if axis == 0 else (shut[1], shut[0], shut[3], shut[2])
+                        out.append((c, (jamb, hinge, swing, axis, (l0 + l1) / 2, w, hh), s2, q2, shut))
         out.sort(key=lambda o: o[0])
         return out
 
@@ -998,12 +1004,13 @@ class Storey:
             return None
         ends = [{l['a'], l['b']} - {-1} for l in self.links]
         near = [[j for j in range(len(ends)) if j != i and ends[i] & ends[j]] for i in range(len(ends))]
-        budget = [3000]
+        budget, strict = [3000], [True]
 
         def clash(o, p):
-            """The leaves, the free places in front of the doors: a leaf meets none of them."""
+            """The leaves, the free places in front of the doors: a leaf meets none of them, and shuts none of them off (`strict`)."""
             return (o[2] and (overlap(o[2], p[3]) or p[2] and overlap(o[2], p[2])) or p[2] and overlap(p[2], o[3])
-                    or (o[2] is None or p[2] is None) and overlap(o[3], p[3]))
+                    or (o[2] is None or p[2] is None) and overlap(o[3], p[3])
+                    or strict[0] and (o[4] and overlap(o[4], p[3], 0.1) or p[4] and overlap(p[4], o[3], 0.1)))
 
         def go(opts, chosen):
             """The door with the fewest places left goes first; its choice strikes the places of its neighbours."""
@@ -1027,6 +1034,9 @@ class Storey:
             return None
 
         used = go(opts, {})
+        if used is None:            # no such places: an open leaf may shut a part of a narrow room
+            strict[0], budget[0] = False, 3000
+            used = go(opts, {})
         if used is None:
             return None
         doors = []
