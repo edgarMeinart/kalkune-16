@@ -318,15 +318,20 @@ function collision(meshes, tile) {
   };
   if (meshes.length > 256) throw new Error(`${meshes.length} meshes: a triangle has 8 bits for its mesh`);
   meshes.forEach((m, mi) => {
+    // Measure each mesh in game coordinates while the worker has its vertices.
+    // Geometry can cross a tile edge. Keep the collision extent independent of
+    // the visual meshes (water, paint, etc.).
+    let x1 = Infinity, y1 = Infinity, z1 = Infinity, x2 = -Infinity, y2 = -Infinity, z2 = -Infinity;
+    for (let v = 0; v < m.pos.length; v += 3) {
+      const x = m.pos[v], y = m.pos[v + 1], z = m.pos[v + 2];
+      x1 = Math.min(x1, x); y1 = Math.min(y1, y); z1 = Math.min(z1, z);
+      x2 = Math.max(x2, x); y2 = Math.max(y2, y); z2 = Math.max(z2, z);
+    }
+    if (m.pos.length) m.box = [x1, y1, z1, x2, y2, z2];
     if (!/^(solid|col|glass)__/.test(m.name)) return;
     meshOf[mi] = 1;
-    for (let v = 0; v < m.pos.length; v += 3) {
-      const x = m.pos[v], z = m.pos[v + 2];
-      if (x < bounds[0]) bounds[0] = x;
-      if (z < bounds[1]) bounds[1] = z;
-      if (x > bounds[2]) bounds[2] = x;
-      if (z > bounds[3]) bounds[3] = z;
-    }
+    bounds[0] = Math.min(bounds[0], x1); bounds[1] = Math.min(bounds[1], z1);
+    bounds[2] = Math.max(bounds[2], x2); bounds[3] = Math.max(bounds[3], z2);
     for (let t = 0; t < m.idx.length; t += 3) {
       const [i0, i1, k0, k1] = span(m, t);
       for (let i = i0; i <= i1; i++) for (let k = k0; k <= k1; k++) counts[i * COLS + k]++;

@@ -374,17 +374,49 @@ def _mesh_points(holes):
     return [Vector((x, y)) for x, y in zip(bx[keep2], by[keep2])]
 
 
-def _curb(k, g, X0, X1, Y0, Y1, step=1.0):
-    """A curb along Blender X that follows the ground: 5 cm above it, 5 cm into it."""
-    Ym = (Y0 + Y1) / 2
-    xs = list(np.arange(X0, X1, step)) + [X1]
-    hs = [height(x, -Ym) for x in xs]
-    for a, b, ha, hb in zip(xs, xs[1:], hs, hs[1:]):
-        g.poly([(a, Y0, ha + 0.05), (b, Y0, hb + 0.05), (b, Y1, hb + 0.05), (a, Y1, ha + 0.05)], 'curb', (0, 0, 1))
-        g.poly([(a, Y0, ha - 0.05), (b, Y0, hb - 0.05), (b, Y0, hb + 0.05), (a, Y0, ha + 0.05)], 'curb', (0, -1, 0))
-        g.poly([(a, Y1, ha - 0.05), (b, Y1, hb - 0.05), (b, Y1, hb + 0.05), (a, Y1, ha + 0.05)], 'curb', (0, 1, 0))
-    for x, h, n in ((xs[0], hs[0], -1), (xs[-1], hs[-1], 1)):
-        g.poly([(x, Y0, h - 0.05), (x, Y1, h - 0.05), (x, Y1, h + 0.05), (x, Y0, h + 0.05)], 'curb', (n, 0, 0))
+# The bay edges and returns in views 7 and 17–18. Keep the 1 m height field
+# intact. The paving is an input to the ground triangulation, never a decal.
+def _arc(x, z, r, a, b):
+    return [(x + r * math.cos(t), z + r * math.sin(t))
+            for t in (math.radians(a + (b - a) * i / 8) for i in range(9))]
+
+
+# From the west turn to the lawn at D, then around the end of the house.
+_WEST = [(-24.3, -5.75), (-18.0, -0.75)] + _arc(-5.3, -1.65, 0.9, 90, 0) + [(-4.4, -4.95)]
+_WEST += _arc(-3.6, -4.95, 0.8, 180, 270)[1:]
+_END = _arc(68.0, -1.75, 4.0, -90, 0) + [(72.0, 9.55)] + _arc(70.8, 9.55, 1.2, 0, 90)[1:]
+_END += _arc(67.75, 11.6, 0.85, -90, -180) + [(66.9, 58.2), (64.5, 59.0), (64.5, 86.0)]
+_WALK = _arc(80.5, -3.25, 2.5, -90, -180) + [(78.0, 80.0)]
+
+
+def _drive_paving():
+    return [_WEST, _END[:9] + [(72.0, -5.75)], _END[9:] + [(72.0, 86.0)], _WALK + [(79.45, 80.0), (79.45, -2.0), (82.0, -5.75)]]
+
+
+def _stones(k, g, path, gaps=()):
+    """Short concrete units with open joints. Mitre the ends at bends."""
+    line = np.asarray(path)
+    delta = np.diff(line, axis=0)
+    lengths = np.linalg.norm(delta, axis=1)
+    sides = delta[:, ::-1] * [-1, 1] / lengths[:, None]
+    bisector = (sides[1:] + sides[:-1]) / 2
+    offsets = np.vstack((sides[0], bisector / (bisector ** 2).sum(axis=1)[:, None], sides[-1])) * 0.072
+    for i, length in enumerate(lengths):
+        count = max(1, round(length))
+        for j in range(count):
+            center = line[i] + delta[i] * ((j + 0.5) / count)
+            if any(lo - 0.5 <= center[1] <= hi + 0.5 for lo, hi in gaps):
+                continue
+            # A few settled stones and chipped ends, a maximum upstand of 5 cm.
+            seed = math.sin(42.4 * center[0] + 8.2 * center[1])
+            top = 0.047 - 0.018 * max(0, seed) ** 6
+            ends = []
+            for t in (j / count + 0.009 / length, (j + 1) / count - 0.009 / length):
+                p = line[i] + delta[i] * t
+                n = offsets[i] * (1 - t) + offsets[i + 1] * t
+                ends.append([p - n, p + n])
+            corners = [ends[0][0], ends[1][0], ends[1][1], ends[0][1]]
+            k.hexa(g, [(x, -z, height(x, z) + h) for h in (-0.08, top) for x, z in corners], 'curb')
 
 
 def ground(k, k18, k14, wt, k22):
@@ -395,7 +427,7 @@ def ground(k, k18, k14, wt, k22):
     blender = lambda poly: [(x, -z) for x, z in poly]
     holes = [rect(*HOUSE)] + [rect(X0, -Y1, X1, -Y0) for X0, X1, Y0, Y1 in k18.ground_holes()] + [[at20(*p) for p in rect(*HOUSE)]]
     holes = [blender(p) for p in holes + k14.ground_holes() + k22.ground_holes() + KV.holes()]
-    paved = [blender(p) for p in roads(k18, k14) + [f['poly'] for f in MODEL.fillets if f['surface'] == 'asphalt']]
+    paved = [blender(p) for p in roads(k18, k14) + _drive_paving() + [f['poly'] for f in MODEL.fillets if f['surface'] == 'asphalt']]
     dirty = [blender(p) for p in tracks(wt, k22) + [KV.YARD] + k.POND.paths(k) + [f['poly'] for f in MODEL.fillets if f['surface'] != 'asphalt']]
     muddy = [blender(k.POND.mud_poly(k))]          # the floor of the pond basin: mud and fallen leaves (build_pond.py)
     bare = [blender(p) for p in k.GAR.dirt()]      # the trodden soil between the garages (build_garages.py)
@@ -468,7 +500,10 @@ def ground(k, k18, k14, wt, k22):
     # the curbs between the pads of the entrances and the drives
     curbs = k.Geo()
     d = k18.DRIVE[0]
-    _curb(k, curbs, -12.0, k18.ROAD[0], d - 0.15, d)
+    _stones(k, curbs, _WEST + _END)
+    _stones(k, curbs, _WALK, [(-y1, -y0) for x0, _, y0, y1 in k18.pads() if x0 == k18.ROAD[1]])
+    _stones(k, curbs, _arc(-12.3, -17.75, 6, 180, 90) + [(4.8, -11.75)])
+    _stones(k, curbs, [(6.4, -11.75), (64.0, -11.75)])
     M = matrix()
     G = STREET16
     k.hexa(curbs, [tuple(M @ Vector((x, y, z))) for z in (G - 0.05, G + 0.05) for x, y in ((-1.0, d - 0.15), (65.5, d - 0.15), (65.5, d), (-1.0, d))], 'curb')
@@ -537,6 +572,31 @@ TREE_ZONES = {
                 dict(spruce=0.35, pine=0.25, birch=0.30, linden=0.10)),
 }
 TREES = dict(kinds=[], list=[])
+
+
+# June 2026 views 9 and 10 show a rounded flowering crown by the D end,
+# and 9 shows a young upright tree in front of the adjacent first-floor window.
+# View 16 shows a divided flowering crown beside the last entrance of house 18.
+# The kinds represent the visible shapes in October. Species and roots are inferred.
+# The random yard generator excludes these strips. Keep the existing low shrub at D.
+# Stable ID: kind, game X, game Z, yaw, scale, and optional shape
+# (east and north lean per metre of height, crown width and height factors).
+# The birch foot is estimated from views 10 and 18; the fit uncertainty is
+# several metres. It lies on the grass just east of the drive.
+ENTRANCE_TREES = {
+    '16_D_corner': ('cherry', 64.52, -1.56, 2.967, .480),
+    '16_D_sapling': ('aspen', 60.92, -1.24, 2.094, .290, -.015, .015, .78, 1.02),
+    '18_B4_lilac': ('lilac', 81.80, 71.06, 1.920, 1.38, -.055, .025, 1.0, 1.0),
+    '18_B5_birch': ('birch', 90.50, -5.20, .460, 1.10, -.035, -.10, 1.0, 1.0),
+}
+
+
+def add_entrance_trees(rows, names, ground):
+    """Append landmark instances after the other rows to retain their IDs."""
+    for ident, (kind, x, z, yaw, scale, *shape) in ENTRANCE_TREES.items():
+        if any((row[1] - x) ** 2 + (row[3] - z) ** 2 < 1.5 ** 2 for row in rows):
+            raise ValueError(f'{ident}: check for a duplicate tree')
+        rows.append([names.index(kind), x, round(ground(x, z) - .06, 2), z, yaw, scale, *shape])
 
 
 def _value_noise(rng, area, period):
@@ -636,6 +696,13 @@ def place_trees(k, k18, k14, wt, k22):
         rows.append([names.index(name), x, round(height(x, z) - 0.1, 2), z, round(float(rng.uniform(0, 2 * math.pi)), 3),
                      round(min(1.7, max(0.4, h / kinds_table[name]['h'])), 3)])
     counts['garages'] = (len(k.GAR.TREES), {})
+    # Move the one generated birch under the new bays back onto the grass.
+    # Filtering before sampling would change the entire seeded tree population.
+    for row in rows:
+        if 66.9 <= row[1] < 72 and 10.75 < row[3] < 59:
+            row[1] = 64.35
+            row[2] = round(height(row[1], row[3]) - 0.1, 2)
+    add_entrance_trees(rows, names, height)
     TREES.update(kinds=names, list=rows)
     for zone, (n, made) in counts.items():
         print(f'trees: {zone} {n} ({", ".join(f"{a} {b}" for a, b in sorted(made.items()))})')

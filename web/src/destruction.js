@@ -1308,22 +1308,26 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
         K16D_SOOT: liner ? '0.7' : '0.36',
       };
       if (fallen) material.defines.K16D_FALLEN = String(FALL_HOLES);
-      if (fallen) material.defines.K16D_CUT = '';
+      if (fallen) material.defines.K16D_CUT = plan.key;
       else {
-        if (cutOn) material.defines.K16D_CUT = '';
+        if (cutOn) material.defines.K16D_CUT = plan.key;
         cutMats.push(material);
       }
       material.onBeforeCompile = (shader, r) => {
         prev.call(material, shader, r);
         Object.assign(shader.uniforms, uniforms, fallen);
+        // A material can switch back to a cached cut program after a rebuild.
+        // Keep its uniforms in both variants, but only compile the plan for damage.
+        if (material.defines.K16D_CUT === undefined) return;
         shader.vertexShader = VERTEX_HEAD + (plan.vertexHead ?? '') + '\n' + shader.vertexShader
           .replace('#include <batching_vertex>', '#include <batching_vertex>\n' + VERTEX_CELL + (plan.vertexCell ?? ''));
         shader.fragmentShader = fragmentHead + shader.fragmentShader
           .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + FRAGMENT_CUT)
           .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuseColor.rgb, k16tDirt(k16tP), k16tCover) * k16dBurn;');
       };
-      // the rules of the plan are constants in the shader: one program for each plan
-      material.customProgramCacheKey = () => `${prevKey.call(material)}|k16d${plan.key}${liner ? 'L' : ''}${slab ? 'S' : ''}${fallen ? 'F' : ''}`;
+      // Three includes the K16D_CUT value in its program key. Undamaged houses
+      // can share programs because their shaders contain no plan-specific code.
+      material.customProgramCacheKey = () => `${prevKey.call(material)}|k16d${liner ? 'L' : ''}${slab ? 'S' : ''}${fallen ? 'F' : ''}`;
       material.needsUpdate = true;
     }
 
@@ -2344,7 +2348,7 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
         if (on === cutOn) return;
         cutOn = on;
         for (const m of cutMats) {
-          if (on) m.defines.K16D_CUT = ''; else delete m.defines.K16D_CUT;
+          if (on) m.defines.K16D_CUT = plan.key; else delete m.defines.K16D_CUT;
           m.needsUpdate = true;
         }
         renderer.shadowMap.needsUpdate = true;

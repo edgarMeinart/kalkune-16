@@ -43,14 +43,18 @@ export function setupShadows(renderer) {
   const proxy = new THREE.Group();
   let swept = -Infinity, cached = true;
 
-  // The kind of each new caster. A caster keeps its kind. `now` = a cache is made in this frame: a caster that is new
-  // must be in it (the cache of a lamp is not made again for a long time). Else twice in a second is enough.
+  // Rebuild from the scene so switched weapons and departed players can be collected. Clones inherit layer
+  // bits but need their own entry. Sweep at each cache rebuild, otherwise at most twice a second.
   function sweep(scene, now) {
     const t = performance.now();
     if (!now && t - swept < 500) return;
     swept = t;
+    movers.length = 0;
+    stats.casters.fill(0);
     scene.traverse((o) => {
-      if (!o.castShadow || !o.isMesh || (o.layers.mask & (STATIC_BIT | MOVING_BIT)) || !(o.layers.mask & CASTERS)) return;
+      if (!o.isMesh) return;
+      o.layers.mask &= ~(STATIC_BIT | MOVING_BIT);
+      if (!o.castShadow || !(o.layers.mask & CASTERS)) return;
       let fixed = false;
       for (let n = o; n && !fixed; n = n.parent) fixed = n.userData.k16static === true;
       o.layers.enable(fixed ? STATIC_CAST : MOVING_CAST);
@@ -238,6 +242,7 @@ export function setupShadows(renderer) {
       pass(light, proxy, camera, MOVING_BIT, poses.get(light));
       renderer.clear = clear;
     }
+    shown.length = top.length = 0;      // release the pass's references, including proxy.children
     moving.clear();
   };
 
@@ -255,9 +260,12 @@ export function setupShadows(renderer) {
       caches.clear();
       poses.clear();
       rects.clear();
+      movers.length = 0;
+      stats.casters.fill(0);
+      stats.movers = 0;
       map.needsUpdate = true;
     },
-    /** Passes since the start: `still` = with the static casters, `moved` = only the moving casters; the casters of each kind. */
+    /** Passes since the start (`still` and `moved`), and the static and moving caster counts at the last sweep. */
     state: () => ({ cached, still: stats.still, moved: stats.moved, casters: [...stats.casters], caches: caches.size,
       blitPx: stats.blitPx, movers: stats.movers }),
   };

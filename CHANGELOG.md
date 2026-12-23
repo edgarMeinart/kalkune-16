@@ -4,7 +4,11 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-23
 
+- More frames in a second where many houses are near (in front of house 12: 27.5 → 8.7 ms for a frame). The start page loads 23 KB of code in place of 2.2 MB. [Details](changelog/2026-12-23-house12-frame.md)
+- Worn asphalt and faded parking bays around Kalkūnes 16, individual willows, weathered balconies and breakable loggia glass at 18. [Details](changelog/2026-12-23-exteriors.md)
 - The rest of the houses of Kalkūni near the site: 46 houses, most of them in yards that no photo shows; halls, stores and offices of the works. [Details](changelog/2026-12-23-detail-z1-h03-h09.md)
+- The game loads faster and uses less memory for collisions. Six willows and four facades have new details. Each of the 219 flats has a new chair or coffee table. [Details](changelog/2026-12-23-world-performance.md)
+- Developers can check the world, models and local references with seven Codex roles and five skills for the optimization and furnishing work. [Details](changelog/2026-12-23-astra-optimization.md)
 - New menus and HUD: the door of a flat as the start page, a page with all keys that can be changed, settings as circuit breakers; pictures in place of text in the game, the name of the place only on the map. [Details](changelog/2026-12-23-menus-hud.md)
 
 ## 2026-12-22

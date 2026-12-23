@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { setupFurniture } from './furniture.js';
 import { createGltfLoader } from './gltf.js';
 import { CubeOctree } from './octree.js';
 import { Capsule } from 'three/addons/math/Capsule.js';
@@ -37,7 +38,8 @@ import { createKvartal, mergeKvartal, shareMaterials } from './kvartal.js';
 import { setupVehicles } from './vehicles.js';
 import { createInventory } from './inventory.js';
 import { createHud } from './hud.js';
-import { createMenu, opts } from './menu.js';
+import { opts } from './menu.js';
+import { menu, gfx, on } from './start.js';
 import { label, slot } from './binds.js';
 import { WEATHER_ICONS, fill, icon } from './glyphs.js';
 
@@ -63,8 +65,6 @@ const NOCULL = new URLSearchParams(location.search).has('nocull');      // no oc
 const NODETAIL = new URLSearchParams(location.search).has('nodetail');  // the placeholder houses everywhere (to compare)
 const $ = (id) => document.getElementById(id);
 const overlay = $('overlay');
-const playBtn = $('play');
-const specBtn = $('spectate');
 const resumeBtn = $('resume');
 const nameInput = $('name');
 const joinBox = $('join');
@@ -88,12 +88,22 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 // moves. The bodies that move are drawn on a copy of it (shadows.js).
 renderer.shadowMap.autoUpdate = false;
 const shadows = setupShadows(renderer);
+// A batch without an instance in the view (all outside it, or hidden by occlusion.js or lights.js) has nothing to draw:
+// three.js would still set its program and send all its uniforms, at the price of a full draw call.
+const drawBuffer = renderer.renderBufferDirect;
+renderer.renderBufferDirect = (cam, sc, geometry, material, object, group) => {
+  if (object.isBatchedMesh && object._multiDrawCount === 0) return;
+  drawBuffer(cam, sc, geometry, material, object, group);
+};
 renderer.domElement.className = 'gl';
 document.body.prepend(renderer.domElement);
 const gltfLoader = createGltfLoader(renderer);
 
 const scene = new THREE.Scene();
 scene.matrixWorldAutoUpdate = false;      // one update in frame(), before autumn.render
+// The scene and the roots of the houses do not move (`still`). With `matrixAutoUpdate` each of them would make the world
+// matrices of all objects below it again in each frame.
+scene.matrixAutoUpdate = false;
 const camera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.1, 1200);     // the territory: 1200 m (section 2j)
 camera.rotation.order = 'YXZ';
 scene.add(camera);      // the first-person arms and weapon are children of the camera
@@ -131,11 +141,7 @@ function showMap(on) {
 // key M shows the world map, not the plan of a house: 1 and 2 select its layer, the mouse wheel its zoom
 const worldMapOn = () => mapOpen && !!worldMap && !!game && !houseAt(player.start.x, player.start.z, player.start.y - RADIUS);
 addEventListener('keydown', (e) => {
-  if (!overlay.classList.contains('hidden')) {
-    if (e.target === nameInput && e.code === 'Enter') startPlay();
-    else menu.keydown(e);
-    return;
-  }
+  if (!overlay.classList.contains('hidden')) return;      // the menus: start.js
   const code = slot(e.code);
   if (code === null) return;
   // a key that `releaseKeys` or a stance change let go starts again only with a new press
@@ -215,7 +221,7 @@ document.addEventListener('wheel', (e) => {
 // A spectator and a dead player cannot open doors.
 const canAct = () => !thrown && (!game || game.mode === 'menu' || game.alive);
 
-// The model is loaded and the collision tree is built only after the choice in the start panel.
+// The model is loaded and the collision tree is built only after the choice in the start panel (start.js).
 let enter = null;       // the chosen start; it waits for the model, and for a click if the mouse lock needs a new one
 function runEnter() {
   const action = enter;
@@ -229,26 +235,19 @@ function choose(action) {
   netStatus.textContent = '';
   loadWorld();
 }
-function startPlay() {
-  const name = nameInput.value.trim();
-  if (!name) {
-    netStatus.textContent = 'Введите имя';
-    nameInput.focus();
-    return;
-  }
-  localStorage.setItem('k16.name', name);
-  const { look } = menu;
-  localStorage.setItem('k16.look', String(look));
-  nameInput.blur();     // else the name field takes the game keys
+export function play(name, look) {
   choose(() => {
     document.body.requestPointerLock();
     game.join(name, look);
   });
 }
-// the 8 looks of the characters (blender/build_chars.py): body and clothes, sent to the server on `join`
-fetch(asset('chars_meta.json')).then((r) => r.json()).then((m) => {
-  menu.setLooks(m.looks.map((l) => l.name), +(localStorage.getItem('k16.look') ?? 0));
-}).catch((e) => console.error('chars_meta.json', e));
+export function spectate() {
+  choose(() => {
+    document.body.requestPointerLock();
+    game.spectate();
+    placePlayer(meta.spawn.x, 6, meta.spawn.z - 6, Math.PI);
+  });
+}
 function onMode(mode, text = '') {
   const start = mode === 'menu';
   joinBox.hidden = !start;
@@ -260,16 +259,6 @@ function onMode(mode, text = '') {
   menu.paused = !start;
   if (start) { showMap(false); document.exitPointerLock(); }
 }
-nameInput.value = localStorage.getItem('k16.name') ?? '';
-playBtn.addEventListener('click', startPlay);
-specBtn.addEventListener('click', () => {
-  nameInput.blur();
-  choose(() => {
-    document.body.requestPointerLock();
-    game.spectate();
-    placePlayer(meta.spawn.x, 6, meta.spawn.z - 6, Math.PI);
-  });
-});
 resumeBtn.addEventListener('click', () => {
   if (enter) runEnter();
   else document.body.requestPointerLock();
@@ -368,18 +357,7 @@ let ambience = null;        // trees, birds, wind, traffic far away, the sounds 
 let detail = null;          // the detailed houses of the territory (detail.js); null = there are none
 let townMeta = null;        // web/public/town_meta.json
 
-// ---------------------------------------------------------------- the menus (menu.js), the graphics options in localStorage
-const GFX_KEY = 'k16.gfx';
-// off by default (owner): the bloom (in Firefox on Windows it shows a black square now and then), the light shafts
-// and the anti-aliasing
-const GFX_DEFAULTS = { ao: true, shadows: true, bump: true, bloom: false, rays: false, dof: true, lod: true, grass: true, trees3d: true, aa: false,
-  fxaa: false, ssr: false, scale: 100, dynres: true };
-const gfx = { ...GFX_DEFAULTS };
-try {
-  Object.assign(gfx, JSON.parse(localStorage.getItem(GFX_KEY) || '{}'));
-} catch {
-  // a broken value: the defaults
-}
+// ---------------------------------------------------------------- the options of the menus (start.js)
 const zoom = () => (autumn.scope.active ? autumn.scope.zoom : 1);      // a magnifying sight: the levels of detail follow distance / zoom
 let cullTimer = 0;
 function applyGraphics() {
@@ -397,15 +375,13 @@ function applyGraphics() {
   res.enabled = gfx.dynres;
   cullTimer = 0;      // the small parts of the far houses: at once
 }
-const menu = createMenu({
-  gfx, defaults: GFX_DEFAULTS,
-  onGfx: () => {
-    localStorage.setItem(GFX_KEY, JSON.stringify(gfx));
-    applyGraphics();
-  },
-  onOpts: () => { audio.volume = opts.volume / 100; if (!opts.crouchToggle) crouchOn = false; },
-  onPage: (id) => { if (id === 'envpage') syncEnvMenu(); },
-});
+function applyOpts() {
+  audio.volume = opts.volume / 100;
+  if (!opts.crouchToggle) crouchOn = false;
+}
+on.gfx = applyGraphics;
+on.opts = applyOpts;
+on.page = (id) => { if (id === 'envpage') syncEnvMenu(); };
 const HOURS = [['dawn', 'Рассвет', 7.25], ['clear', 'Утро', 9], ['clear', 'День', 13], ['dusk', 'Закат', 16.5], ['moon', 'Вечер', 18.5], ['moon', 'Ночь', 23]];
 menu.picks($('envhours'), HOURS.map(([pic, text, hour]) => ({ icon: pic, text, on: () => {
   envHour.value = String(hour);
@@ -414,10 +390,8 @@ menu.picks($('envhours'), HOURS.map(([pic, text, hour]) => ({ icon: pic, text, o
 } })));
 const weatherPicks = menu.picks($('envweather'), WEATHERS.map((w, weather) => ({ icon: WEATHER_ICONS[w.id], text: w.ru, on: () => { chooseEnv({ weather }); showWeatherPick(weather); } })));
 function showWeatherPick(i) { weatherPicks.forEach((b, k) => b.classList.toggle('on', k === i)); }
-menu.applyOpts();
+applyOpts();
 applyGraphics();
-if (!nameInput.value) nameInput.focus();
-else playBtn.focus();
 
 function progress(p, text) {
   bar.style.width = `${Math.round(p * 100)}%`;
@@ -478,6 +452,7 @@ async function load() {
   lights ??= setupLights({ renderer, scene, camera, meta, fpLayer: FP_LAYER, autumn, shadows });
   const loader = gltfLoader;
   const c4 = loader.loadAsync(asset('c4.glb'));
+  const furniture = Promise.all([loader.loadAsync(asset('furniture.glb')), fetch(asset('furniture.json')).then(r => r.json())]);
   const fixtures = loader.loadAsync(asset('lights.glb'));
   const carModel = loader.loadAsync(asset('car.glb'));
   const carSpots = fetch(asset('cars.json')).then((r) => r.json());
@@ -495,6 +470,8 @@ async function load() {
   shareMaterials(kvGltf.scene, [gltf.scene, (await townParts).scene]);
   for (const node of [...kvGltf.scene.children]) gltf.scene.add(node);
   houses = createHouses(meta, gltf.scene);
+  const [shapes, layout] = await furniture;
+  setupFurniture(gltf.scene, houses, shapes.scene, layout.placements);
   gltf.scene.updateMatrixWorld(true);
   const cells = [];                        // the static cells, for batchCells
   const propNodes = [];                    // the Poly Haven models, for props.js
@@ -600,7 +577,7 @@ async function load() {
   worldMap = createWorldMap({ meta, k20, wt, kvartal });
   fx = createFx({ scene, octree, world, light: lights, ambient: autumn.light });
   lights.attach({ world, destruction, audio, fx });
-  glass = createGlass({ scene, meta, root: gltf.scene, doors, physics, fx, destruction, world, light: lights });
+  glass = createGlass({ scene, meta, root: gltf.scene, doors, physics, fx, destruction, world, light: lights, place: placeDoor });
   batches.push(...glass.batches);
   curtains = setupCurtains({ renderer, meta, houses, destruction, world, lights, glass, audio });
   batches.push(...curtains.batches);
@@ -623,8 +600,17 @@ async function load() {
   actors = await loadActors({ scene, camera, physics, fx, fpLayer: FP_LAYER, scope: autumn.scope, light: lights, lods, onProgress: (p) => progress(0.95 + 0.05 * p), files: actorFiles });
   actors.setHairCoverage(gfx.aa);
   renderer.shadowMap.needsUpdate = true;
+  still(gltf.scene);
   await c4Lods;
   progress(1, 'Готово.');
+}
+
+// The model, the groups of its houses and all batches below them have their place for good.
+function still(root) {
+  const stop = (o) => { o.updateMatrix(); o.matrixAutoUpdate = false; };
+  stop(root);
+  for (const h of houses) stop(h.group);
+  root.traverse((o) => { if (o.isBatchedMesh) stop(o); });
 }
 
 // Index of a breakable pane object (pane__<i>, or the mesh inside it), else -1.
@@ -705,6 +691,10 @@ function batchCells(cells) {
           far: /^k16_(furn_|gar_|kv_small)/.test(material.name) ? FURN_FAR : SMALL_FAR });
       }
     }
+    // A house can be far away on its first frame. Cache the full bounds before
+    // distance culling replaces its small parts' transforms with ZERO. Otherwise
+    // a zero-radius sphere can keep the whole batch invisible after returning.
+    if (SMALL.test(material.name)) batch.computeBoundingSphere();
     batch.userData.cells = cells;
     batch.castShadow = meshes[0].castShadow;
     batch.receiveShadow = meshes[0].receiveShadow;
@@ -734,7 +724,8 @@ const isFar = (d, was, far = SMALL_FAR) => d > (was ? far * 0.87 : far);      //
 // bullets, the glass of the leaf and the bullet holes use it. Its meshes are on the layer LEAF_LAYER only: no camera
 // draws them, the rays of main.js and game.js see them. (A node can be a mesh itself, with the glass as its child:
 // `visible` of the mesh is `visible` of the door.) `placeDoor` puts the parts of a door in the
-// batches at the turn of its node. A batch is a child of the group of its house.
+// batches at the turn of its node. A batch is a child of the group of its house. The glass of a leaf is a part too:
+// glass.js sets `gone` of the part when it breaks.
 const LEAF_LAYER = 28;
 function batchDoors() {
   const groups = new Map();       // house, material and vertex data -> the parts
@@ -745,13 +736,13 @@ function batchDoors() {
     door.node.updateWorldMatrix(true, true);
     inv.copy(door.node.matrixWorld).invert();
     door.node.traverse((o) => {
-      if (!o.isMesh || o.userData.pane !== undefined) return;      // the glass of a leaf breaks: glass.js draws it
+      if (!o.isMesh) return;
       const key = `${door.house}|${o.material.uuid}|${Object.keys(o.geometry.attributes).sort()}`;
       if (!groups.has(key)) groups.set(key, { house: door.house, parent: door.node.parent, material: o.material, parts: [] });
       // a facade leaf or a gate swings out of the box of its cell: occlusion.js never hides it
       // a hatch lid opens out of its cell (up into the attic or above the roof)
       const cell = door.kind === 'entrance' || door.kind === 'basement' || door.kind === 'refuse' || door.kind === 'balcony' || door.kind === 'gate' || door.kind === 'garage' || door.hatch ? -1 : door.cell;
-      const part = { mesh: o, rel: new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld), batch: null, id: -1, cell, small: /^k16_(drip|door_brass)$/.test(o.material.name) };
+      const part = { mesh: o, rel: new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld), batch: null, id: -1, cell, small: /^k16_(drip|door_brass)$/.test(o.material.name), gone: false };
       groups.get(key).parts.push(part);
       door.parts.push(part);
     });
@@ -775,7 +766,7 @@ function batchDoors() {
     batch.receiveShadow = first.receiveShadow;
     batch.renderOrder = first.renderOrder;
     for (const part of parts) part.mesh.layers.set(LEAF_LAYER);
-    batch.sortObjects = false;         // small parts: the order of the draw does not matter
+    batch.sortObjects = material.transparent;      // the glass: from back to front; small solid parts: in any order
     batch.userData.k16static = true;
     batch.customDepthMaterial = first.customDepthMaterial;
     batch.customDistanceMaterial = first.customDistanceMaterial;
@@ -789,7 +780,7 @@ const _doorMatrix = new THREE.Matrix4();
 function placeDoor(door) {
   const n = door.node;
   _doorMatrix.compose(n.position, n.quaternion, n.scale);
-  for (const p of door.parts) p.batch.setMatrixAt(p.id, p.small && door.far ? ZERO : _partMatrix.multiplyMatrices(_doorMatrix, p.rel));
+  for (const p of door.parts) p.batch.setMatrixAt(p.id, p.gone || (p.small && door.far) ? ZERO : _partMatrix.multiplyMatrices(_doorMatrix, p.rel));
 }
 // the batches of the building, the doors, the plants, the panes and the curtains (occlusion.js)
 const batches = [];
@@ -2000,6 +1991,12 @@ function frame(now = performance.now()) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   updatePerf(now);
+  // The loading panel is DOM. Drawing each partially assembled scene compiles
+  // programs for temporary material and light combinations before warmUp().
+  if (loading && !game) {
+    requestAnimationFrame(frame);
+    return;
+  }
   if (meta && game) {
     const active = document.pointerLockElement === document.body || DEBUG;
     destruction.update(dt);
@@ -2097,6 +2094,7 @@ function frame(now = performance.now()) {
     vertexLight.update(dt);
     grass.update(vehicles.cars);      // the camera of this frame is final; its map counts in the GPU time
     trees.place();
+    pond.levels(camera, gfx.lod ? zoom() : Infinity, renderer);
   }
   autumn.render();
   res.end();
@@ -2161,7 +2159,7 @@ function cullAgain() {
   culled.length = 0;
 }
 async function warmEffects() {
-  const at = await game.warmStart(lookSelect.options.length || 8);
+  const at = await game.warmStart(actors.looks.length);
   placePlayer(at.x, at.feet, at.z, at.yaw);
   trees.warm(at);
   town.warmStart(at);

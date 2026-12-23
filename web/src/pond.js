@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RAW, BACK, withIndex } from './lod.js';
 import { SSR } from './autumn.js';
 
 // The pond in the yard of house 16 and its willows (blender/build_pond.py; k16_meta.json `pond`).
@@ -15,6 +16,41 @@ import { SSR } from './autumn.js';
 //
 // The willow leaves: alpha-tested cards. The alpha grows with the mip level (as trees.js), so that a far crown keeps
 // its leaves. The lower end of a card sways in the wind (vertex shader; the shadow maps keep the cards at rest).
+
+// Straighten a distant willow strand while retaining the original endpoints,
+// atlas UVs, winding, wind and both faces. Each of the 8 triangles of a
+// connected card contains one of the four corners at v = 0 or v = 1.
+// Check the packed topology before replacing the index. A packer that splits
+// or mixes cards must keep the original geometry instead.
+function farWillowIndex(g) {
+  const { uv, position } = g.attributes, src = g.index.array;
+  const dst = new src.constructor(src.length / 2);
+  let n = 0;
+  if (src.length % 24) return null;
+  for (let i = 0; i < src.length; i += 24) {
+    let a = -1, b = -1, c = -1, d = -1;
+    for (let j = i; j < i + 24; j++) {
+      const k = src[j], v = uv.getY(k);
+      if (v !== 0 && v !== 1) continue;
+      const left = v === 0 ? a : c;
+      const first = left < 0 || uv.getX(k) === uv.getX(left);
+      const old = first ? left : (v === 0 ? b : d);
+      if (old >= 0 && old !== k && (uv.getX(k) !== uv.getX(old) ||
+          position.getX(k) !== position.getX(old) || position.getY(k) !== position.getY(old) ||
+          position.getZ(k) !== position.getZ(old))) return null;
+      if (v === 0) { if (first) a = k; else b = k; }
+      else { if (first) c = k; else d = k; }
+    }
+    if (a < 0 || b < 0 || c < 0 || d < 0) return null;
+    if (uv.getX(a) !== uv.getX(c)) { const t = c; c = d; d = t; }
+    if (uv.getX(a) !== uv.getX(c) || uv.getX(b) !== uv.getX(d)) return null;
+    dst[n++] = a; dst[n++] = b; dst[n++] = c;
+    dst[n++] = b; dst[n++] = d; dst[n++] = c;
+    dst[n++] = a; dst[n++] = c; dst[n++] = b;
+    dst[n++] = b; dst[n++] = c; dst[n++] = d;
+  }
+  return dst;
+}
 
 const LEAF_COVER = 0.22;      // more alpha for each mip level of the leaf atlas
 const WADE_SLOW = 0.55;       // the speed of a player in water up to the knees is this part lower
@@ -246,6 +282,18 @@ export function setupPond({ root, meta, autumn }) {
   lm.customProgramCacheKey = () => `${prevKey}|k16-pond-leaves`;
   lm.needsUpdate = true;
 
+  // Only the leaf strands straighten at distance. Use the same meshes for ambient
+  // sampling and leave the bark and its collision intact. A group can reach far
+  // beyond its pivot, so use the nearest edge of its world box for the threshold.
+  const groups = [leaves, leavesHouse].filter(Boolean).map(mesh => {
+    const near = mesh.geometry;
+    if (!near.boundingSphere) near.computeBoundingSphere();
+    const box = new THREE.Box3().setFromObject(mesh);
+    const index = RAW ? null : farWillowIndex(near);
+    return { mesh, near, box, far: index ? withIndex(near, index) : null };
+  });
+  const cards = groups.reduce((n, group) => n + group.near.index.count / 24, 0);
+
   // ---------------------------------------------------------------- the water for the player
   const inPoly = (x, z) => {
     let hit = false;
@@ -260,6 +308,16 @@ export function setupPond({ root, meta, autumn }) {
   const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 
   return {
+    levels(camera, zoom, renderer) {
+      for (const { mesh, near, box, far } of groups) {
+        if (!far) continue;
+        const limit = 110 * zoom * (mesh.geometry === far ? BACK : 1);
+        const level = box.distanceToPoint(camera.position) > limit ? far : near;
+        if (mesh.geometry === level) continue;
+        mesh.geometry = level;
+        if (mesh.castShadow) renderer.shadowMap.needsUpdate = true;
+      }
+    },
     update(dt) {
       time.value += dt;
       const env = autumn.state();
@@ -298,9 +356,8 @@ export function setupPond({ root, meta, autumn }) {
       return lakeMat;
     },
     state() {
-      // a leaf card is 2 parts with 2 faces each: 8 triangles
-      const cards = (leaves.geometry.index.count + (leavesHouse?.geometry.index.count ?? 0)) / 24;
-      return { water: P.water, rain: rain.value, wind: wind.value, cards, waterTriangles: water.geometry.index.count / 3 };
+      const leafTriangles = groups.map(({ mesh }) => mesh.geometry.index.count / 3);
+      return { water: P.water, rain: rain.value, wind: wind.value, cards, leafTriangles, waterTriangles: water.geometry.index.count / 3 };
     },
     /** Graphics option `aa` (4 × MSAA): the leaf cards use alpha to coverage, smoother edges. */
     get aa() { return lm.alphaToCoverage; },

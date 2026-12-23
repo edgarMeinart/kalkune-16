@@ -3,6 +3,7 @@ import { createReadStream, existsSync, readdirSync, readFileSync, statSync } fro
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { sharedTextures } from './sharedTextures.js';
 
 // The files of public/ (model, meta, sounds, textures) keep their names: the page asks for them with the hash of their
 // content (`asset` in src/assets.js). GitHub Pages lets a browser keep a file for 10 minutes; without the hash a new
@@ -36,8 +37,20 @@ const townTiles = () => ({
   },
 });
 
+const assetHashes = hashes(PUBLIC);
+const textures = sharedTextures(PUBLIC, assetHashes);
+
 export default defineConfig({
-  define: { __ASSET_HASH__: JSON.stringify(hashes(PUBLIC)) },
+  define: { __ASSET_HASH__: JSON.stringify(assetHashes) },
   worker: { format: 'es' },      // lodWorker.js and townWorker.js are modules (they import meshoptimizer)
-  plugins: [townTiles()],
+  // The libraries in files of their own: a change of the game code does not change their names, so that a new deploy
+  // does not make the players download them again.
+  build: {
+    chunkSizeWarningLimit: 4500,      // Rapier has its WebAssembly in the JS
+    rolldownOptions: { output: { codeSplitting: { groups: [
+      { name: 'rapier', test: /[\\/]node_modules[\\/]@dimforge[\\/]/ },
+      { name: 'three', test: /[\\/]node_modules[\\/]three[\\/]/ },
+    ] } } },
+  },
+  plugins: [townTiles(), textures],
 });
