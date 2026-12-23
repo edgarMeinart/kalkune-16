@@ -2430,6 +2430,10 @@ def render(ground, houses, ids, coll, out_dir, cameras=()):
     T = {}
     tex.load(T)
     mats = tex.materials(T, vertex=True)
+    import detail_street
+    for n, m in mats.items():
+        if 'dt_st_' in n and m.use_nodes:
+            detail_street.object_colour(m)
     sc = bpy.context.scene
     sc.render.engine = 'BLENDER_EEVEE'
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 960, 600, 100
@@ -2593,10 +2597,8 @@ def _instances(coll, mats, rows):
     for r in rows:
         for n, places in r.items():
             src = meshes.get(n)
-            for x, y, z, yaw, k in places if src else ():
-                ob = bpy.data.objects.new(n, src.data)
-                ob.location, ob.rotation_euler, ob.scale = (x, -z, y), (0, 0, yaw), (k, k, k)
-                coll.objects.link(ob)
+            for row in places if src else ():
+                coll.objects.link(detail_street.placed(bpy, n, src.data, row))
     for o in meshes.values():
         bpy.data.objects.remove(o, do_unlink=True)
 

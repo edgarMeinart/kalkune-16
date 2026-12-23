@@ -515,9 +515,13 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
     for (const [name, rows] of Object.entries(D.inst ?? {})) {
       for (const src of props[name] ?? []) {
         const im = new THREE.InstancedMesh(src.geometry, src.material, rows.length);
-        rows.forEach(([x, y, z, yaw, s = 1], i) => {
-          _m.makeRotationY(yaw).scale(_v.set(s, s, s)).setPosition(x, y, z).multiply(src.matrixWorld);
+        // the optional rest of a row (detail_street.py `inst_frame`): more scale along the own axes, rise per metre, colour
+        rows.forEach(([x, y, z, yaw, s = 1, sx = 1, sy = 1, sz = 1, rise = 0, r, g, b], i) => {
+          _m.makeRotationY(yaw);
+          if (rise) _m.multiply(_rise.makeShear(rise, 0, 0, 0, 0, 0));
+          _m.scale(_v.set(s * sx, s * sy, s * sz)).setPosition(x, y, z).multiply(src.matrixWorld);
           im.setMatrixAt(i, _m);
+          if (r !== undefined) im.setColorAt(i, _tint.setRGB(r, g, b));
         });
         im.castShadow = im.receiveShadow = true;
         im.matrixAutoUpdate = false;
@@ -653,7 +657,7 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
   }
 
   // ---------------------------------------------------------------- holes
-  const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _m = new THREE.Matrix4(), _n = new THREE.Vector3(), _c = new THREE.Vector3();
+  const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _m = new THREE.Matrix4(), _rise = new THREE.Matrix4(), _tint = new THREE.Color(), _n = new THREE.Vector3(), _c = new THREE.Vector3();
   /** Distance to the holes that reach a detailed house: negative inside, at most 1. */
   function sdf(x, y, z) {
     let d = 1;

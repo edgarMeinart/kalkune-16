@@ -450,7 +450,8 @@ async function load(msg) {
   const detail = more && mergeDetail(meshes, extras, more, msg);      // after the height field: the new roads have holes in the base ground
   if (boxes.length) meshes.push(fenceMesh(boxes));
   const col = collision(meshes, tile);
-  const trees = new Float32Array((extras.trees ?? []).flat());
+  // [kind, x, y, z, yaw, scale, lean x, lean z, width, height]: the last four only for the measured trees of the yards
+  const trees = new Float32Array((extras.trees ?? []).flatMap((r) => (r.length > 6 ? r : [...r, 0, 0, 1, 1])));
   const transfer = [hf.buffer, trees.buffer, ...Object.values(mats).map((m) => m.buffer), ...buffersOf(meshes, col)];
   const out = { op: 'tile', id, i: msg.i, j: msg.j, meshes, col, hf, inst: mats, trees, detail, extras: { ...extras, trees: undefined } };
   return { out, transfer: [...new Set(transfer)] };
