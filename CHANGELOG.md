@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-23
 
+- The shadows no longer come and go in a fast car, a day is 2 hours and the sun moves its shadows without jumps, a shot has no second sound. [Details](changelog/2026-12-23-shadows-clock-shots.md)
 - Several agents on one machine share the QA Chrome and the heavy builds through a queue; its size follows the free memory. [Details](changelog/2026-12-23-agent-queue.md)
 - The tabs at the top of the menu pages are readable, also while the game loads. [Details](changelog/2026-12-23-menu-tabs.md)
 - Nīderkūni, Lower Kalkūni and Randene in detail: 1893 more buildings with their real shape, 479 of them open inside, sheds and garages in the yards, real roads; fields with tractors, haystacks and scarecrows. The doors of the flats and the glazed doors have their leaves and open. [Details](changelog/2026-12-23-detail-zones-2-4.md)

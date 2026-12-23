@@ -24,6 +24,21 @@ export const SOFT = { k16Depth: { value: null }, k16Soft: { value: new THREE.Vec
 
 // Height fog: the fog of three.js with a density that falls with the height (k16FogH.x base, .y 1 / scale) and a glow
 // toward the sun (k16FogH.z). A material without these uniforms reads zeros: the even fog of before.
+// The shadows of the sun fade out between these distances from the camera (m). The map reaches at least
+// SHADOW_R - SHADOW_GRID * sqrt(2) / 2 = 100 m from it.
+const SHADOW_FADE = [70, 100];
+const FADE_GLSL = SHADOW_FADE.map((v) => v.toFixed(1)).join(', ');
+/** GLSL: the part of the sun shadow that is gone at the distance `d` (0..1). */
+export const shadowFade = (d) => `smoothstep(${FADE_GLSL}, ${d})`;
+{
+  const chunk = THREE.ShaderChunk.lights_fragment_begin;
+  const call = /directLight\.color \*= \( directLight\.visible && receiveShadow \) \? (getShadow\( directionalShadowMap\[ i \].*?vDirectionalShadowCoord\[ i \] \)) : 1\.0;/;
+  if (!call.test(chunk)) throw new Error('autumn.js: lights_fragment_begin of three.js changed');
+  THREE.ShaderChunk.lights_fragment_begin = chunk.replace(call, (_, get) => `if ( directLight.visible && receiveShadow ) {
+			float k16Gone = ${shadowFade('length( geometryPosition )')};
+			if ( k16Gone < 1.0 ) directLight.color *= mix( ${get}, 1.0, k16Gone );
+		}`);
+}
 THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth;\nvarying vec3 vFogWorld;\n#endif';
 THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\nvFogDepth = - mvPosition.z;\nvFogWorld = ((mvPosition - viewMatrix[3]) * viewMatrix).xyz;\n#endif';
 THREE.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
@@ -75,7 +90,9 @@ export const WEATHERS = [
   { id: 'sleet', ru: 'мокрый снег', cover: 1.00, sun: 0.6, hemi: 0.85, fog: 0.0180, rain: 0.25, snow: 1, wet: 1, fogH: 35, scatter: 0.05 },
 ];
 const FIELDS = ['cover', 'sun', 'hemi', 'fog', 'rain', 'snow', 'wet', 'fogH', 'scatter'];
-const START_HOUR = 14.5, DAY_RATE = 1 / 60, START_WEATHER = 3;    // as the server (src/game.rs)
+const START_HOUR = 14.5, DAY_RATE = 1 / 300, START_WEATHER = 3;    // as the server (src/game.rs)
+const SUN_STEP = 0.05;      // degrees: the sun shadow is drawn again after this turn of the light (about 1 texel at the end of the shadow of a house)
+const SHADOW_R = 112, SHADOW_GRID = 16, SHADOW_LOW = -14, SHADOW_TOP = 34;      // m: the area of the sun shadow map (`fitShadow`)
 const BLEND_S = 20;         // real seconds from one weather to the next
 const WET_S = 20, DRY_S = 180;
 
@@ -965,10 +982,8 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
     l.layers.enable(fpLayer);
     l.layers.enable(FX_LAYER);      // the same lights in each pass: else the light state changes between the passes
   }
-  // the light looks at the middle of the regions near the camera (`fitShadow`): no corner of a region that is on is
-  // more than 200 m from this point
-  const center = new THREE.Vector3(55, 0, 20);
-  const SUN_DIST = 220;             // from `center` to the light: more than the way to the farthest corner + `near`
+  const center = new THREE.Vector3();      // the middle of the shadow map on the ground (`aimShadow`)
+  const SUN_DIST = 220;             // from `center` to the light: more than the way to the farthest caster + `near`
   sun.target.position.copy(center);
   sun.castShadow = true;
   sun.shadow.mapSize.set(4096, 4096);
@@ -977,7 +992,7 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
   sun.shadow.bias = -0.03 / 280;
   sun.shadow.normalBias = 0.04;
   sun.shadow.radius = 2.5;          // soft edges under thin cloud
-  // The map is drawn again only when the light moved by 0.4° (here) or the scene changed (lights.js).
+  // The map is drawn again only when the light moved by SUN_STEP (here) or the scene changed (lights.js).
   sun.shadow.autoUpdate = false;
   // layers 0 and 31: the shadow map does not depend on the camera that draws (main view, scope)
   sun.shadow.camera.layers.enable(31);
@@ -987,83 +1002,38 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
   const dropU = drops.material.uniforms;
   scene.add(drops);
 
-  // Fits the shadow camera to the houses near the camera, seen along the light. Each house with its yard is a region:
-  // a box from the ground (y -3) to above the roof (y 17). The shadow map is drawn in each frame: a house farther
-  // than SHADOW_ON from the camera is not in it (0.4 million triangles for house 20), and the houses near the camera
-  // get smaller texels. A region goes off again at SHADOW_OFF, so that a player at the limit sees no flicker.
-  // `dir` = the direction to the light; the axes of the shadow camera are x = up × dir and y = dir × x.
-  const SHADOW_ON = 80, SHADOW_OFF = 95;
-  // `corner(a, b)` = the game point (x, z) of the corner a, b (0 or 1); `dist(p)` = from a point to the box on the ground;
-  // `dy` lifts the box (house 20), `top` = its top above y 0 (the water tower)
-  const shadowRegion = (corner, dist, dy = 0, top = 17, bottom = -3) => {
-    const pts = [];
-    for (let i = 0; i < 8; i++) {
-      const [x, z] = corner(i & 1, i >> 2);
-      pts.push(new THREE.Vector3(x, (i & 2 ? top : bottom) + dy, z));
-    }
-    return { pts, dist, on: true };
-  };
-  const shadowBox = (x0, z0, x1, z1, top = 17, bottom = -3) => shadowRegion((a, b) => [a ? x1 : x0, b ? z1 : z0],
-    (p) => Math.hypot(Math.max(x0 - p.x, 0, p.x - x1), Math.max(z0 - p.z, 0, p.z - z1)), 0, top, bottom);
-  // house 16, house 18, house 14 with its road
-  const shadowRegions = [shadowBox(-14, -14, 78, 24), shadowBox(70, -14, 114, 78), shadowBox(-30, -82, 8, -8)];
-  const fixed = shadowRegions.length;
-  const _sx = new THREE.Vector3(), _sy = new THREE.Vector3(), _sp = new THREE.Vector3();
-  // the middle of the regions that are on: the light looks at it (the water tower is 190 m from the houses)
-  function recenter() {
-    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
-    for (const r of shadowRegions) {
-      if (!r.on) continue;
-      for (const p of r.pts) {
-        x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x);
-        z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z);
-      }
-    }
-    center.set((x0 + x1) / 2, 0, (z0 + z1) / 2);
+  // The shadow map covers one area round the camera: a cylinder of SHADOW_R m, from SHADOW_LOW to SHADOW_TOP m over the
+  // ground there. Its middle goes in steps of SHADOW_GRID m, and the shadows fade out from SHADOW_FADE[0] to
+  // SHADOW_FADE[1] m from the camera (the shader), before the edge of the map: no shadow comes or goes at once.
+  // The map has the same size (m) in each direction of the light, and its texels keep their place on the ground.
+  let shadowKey = '', warmAll = false;      // `warmAll` = the warm-up: all houses are in the map (their depth programs compile)
+  let groundAt = () => 0;
+  function aimShadow() {
+    const p = camera.position, x = Math.round(p.x / SHADOW_GRID) * SHADOW_GRID, z = Math.round(p.z / SHADOW_GRID) * SHADOW_GRID;
+    const y = Math.round(groundAt(x, z)), key = `${x},${y},${z},${warmAll}`;
+    if (key === shadowKey) return;
+    shadowKey = key;
+    if (warmAll) center.set(32, 0, 0);
+    else center.set(x, y, z);
     sun.target.position.copy(center);
     sun.target.updateMatrixWorld();
+    sun.shadow.needsUpdate = true;
   }
-  let warmAll = false;      // the warm-up: all regions are in the map (the depth programs of each house compile)
-  // the territory (town.js setRoam): a region of ROAM x ROAM m round the player outside the site, the only one on
-  const ROAM = 160;
-  let roam = null, roamKey = '', roamChanged = false;
+  // `dir` = the direction to the light; the axes of the shadow camera are x = up × dir and y = dir × x.
+  const _sx = new THREE.Vector3(), _sy = new THREE.Vector3();
   function fitShadow(dir) {
-    let nearest = null, least = Infinity, any = false, changed = roamChanged;
-    roamChanged = false;
-    for (const r of shadowRegions) {
-      const d = roam ? (r === roam ? 0 : Infinity) : r.dist(camera.position), on = warmAll || d < (r.on ? SHADOW_OFF : SHADOW_ON);
-      if (on !== r.on) changed = sun.shadow.needsUpdate = true;      // other bounds: the map of the old bounds is wrong
-      r.on = on;
-      any ||= on;
-      if (d < least) {
-        least = d;
-        nearest = r;
-      }
-    }
-    if (!any) {
-      changed ||= !nearest.on;
-      nearest.on = true;
-    }
-    if (changed) recenter();
-    const cam = sun.shadow.camera;
+    const cam = sun.shadow.camera, r = warmAll ? 420 : SHADOW_R, flat = Math.hypot(dir.x, dir.z);
     _sx.set(dir.z, 0, -dir.x).normalize();
     _sy.crossVectors(dir, _sx);
-    cam.left = cam.bottom = Infinity;
-    cam.right = cam.top = -Infinity;
-    let zlo = Infinity;
-    for (const r of shadowRegions) {
-      if (!r.on) continue;
-      for (const q of r.pts) {
-        const p = _sp.subVectors(q, center);
-        zlo = Math.min(zlo, p.dot(dir));
-        const x = p.dot(_sx), y = p.dot(_sy);
-        cam.left = Math.min(cam.left, x);
-        cam.right = Math.max(cam.right, x);
-        cam.bottom = Math.min(cam.bottom, y);
-        cam.top = Math.max(cam.top, y);
-      }
-    }
-    cam.far = Math.min(420, SUN_DIST - zlo + 2);      // the depth range of the regions: a finer depth, a bias in metres
+    const w = 2 * r / sun.shadow.mapSize.x, h0 = -r * Math.abs(dir.y) + SHADOW_LOW * flat, h1 = r * Math.abs(dir.y) + SHADOW_TOP * flat;
+    const h = (h1 - h0) / sun.shadow.mapSize.y;
+    const cx = center.dot(_sx), cy = center.dot(_sy), dx = Math.round(cx / w) * w - cx, dy = Math.round(cy / h) * h - cy;
+    cam.left = dx - r;
+    cam.right = dx + r;
+    cam.bottom = h0 + dy;
+    cam.top = h1 + dy;
+    cam.near = warmAll ? -500 : 20;
+    cam.far = SUN_DIST + r * flat - Math.min(SHADOW_LOW * dir.y, SHADOW_TOP * dir.y) + 2;      // a finer depth, a bias in metres
     cam.updateProjectionMatrix();
   }
 
@@ -1087,9 +1057,10 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
       sun.color.copy(MOON);
       sun.intensity = 0.09 * (1 - W.cover) * smoothstep(elMoon, 0, rad(10)) * smoothstep(-el, rad(4), rad(8));
     }
+    aimShadow();      // first the middle, then the light: else the map of a new middle has another direction of the light
     sun.position.copy(center).addScaledVector(dir, SUN_DIST);
     fitShadow(dir);
-    if (sun.intensity > 0 && dir.angleTo(shadowDir) > rad(0.4)) {
+    if (sun.intensity > 0 && dir.angleTo(shadowDir) > rad(SUN_STEP)) {
       shadowDir.copy(dir);
       sun.shadow.needsUpdate = true;
     }
@@ -1394,26 +1365,10 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
 
   return {
     scope,
-    /**
-     * The dry places of houses 18 and 14 and of the water tower (`places`) and of house 20: see `addDry`. House 20
-     * and the boxes `more` ([x0, z0, x1, z1, top, bottom, late] of the game frame, `late` = m that the region goes on later: the water tower, house 22, the garages) become regions of the sun shadow
-     * (`fitShadow`).
-     */
-    setDry(places, frame20, more = []) {
-      addDry(places, frame20);
-      shadowRegions.length = fixed;
-      for (const [x0, z0, x1, z1, top, bottom, late = 0] of more) {
-        const r = shadowBox(x0, z0, x1, z1, top, bottom), dist = r.dist;
-        if (late) r.dist = (p) => { const d = dist(p); return d && d + late; };
-        shadowRegions.push(r);
-      }
-      const X0 = -12, Z0 = -14, X1 = 76, Z1 = 22;      // house 20 with its yard, in its own frame
-      shadowRegions.push(shadowRegion((a, b) => frame20.world(a ? X1 : X0, b ? Z1 : Z0), (p) => {
-        const dx = p.x - frame20.x, dz = p.z - frame20.z;
-        const x = dx * frame20.cos - dz * frame20.sin, z = dx * frame20.sin + dz * frame20.cos;
-        return Math.hypot(Math.max(X0 - x, 0, x - X1), Math.max(Z0 - z, 0, z - Z1));
-      }, frame20.y));
-    },
+    /** The dry places of houses 18 and 14 and of the water tower (`places`) and of house 20: see `addDry`. */
+    setDry(places, frame20) { addDry(places, frame20); },
+    /** `f(x, z)` = the height of the ground: the middle of the sun shadow map stands on it. */
+    setGround(f) { groundAt = f; },
     /** No rain in the garages and under the roofs of the quarter: `rows` = [{ q: 4 corners [x, z], top: height of the roof }]. */
     setRows(rows) {
       if (rows.length > ROW_MAX) throw new Error(`autumn.js ROW_MAX: ${rows.length} roofs`);
@@ -1432,28 +1387,6 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
         dropU.uRow.value[i].set(cx, cz, Math.cos(yaw), -Math.sin(yaw));
         dropU.uRowSize.value[i].set(L / 2 + 0.1, W / 2 + 0.1, h.top + 0.3);
       }
-    },
-    /**
-     * The sun shadow outside the site (town.js): a region of 160 x 160 m round (x, z), the only region on; `null`
-     * returns to the regions of the houses. The box follows the height of the camera.
-     */
-    setRoam(x, z) {
-      if (roam) {
-        const i = shadowRegions.indexOf(roam);
-        if (i >= 0) shadowRegions.splice(i, 1);
-        roam = null;
-      }
-      if (x === null) {
-        if (roamKey) { roamKey = ''; roamChanged = sun.shadow.needsUpdate = true; }
-        return;
-      }
-      const dy = Math.round((camera.position.y - 1.6) / 8) * 8;
-      const key = `${x},${z},${dy}`;
-      roam = shadowBox(x - ROAM / 2, z - ROAM / 2, x + ROAM / 2, z + ROAM / 2, 30);
-      for (const p of roam.pts) p.y += dy;
-      roam.dist = () => 0;
-      shadowRegions.push(roam);
-      if (key !== roamKey) { roamKey = key; roamChanged = sun.shadow.needsUpdate = true; }
     },
     /** Keeps the picture of the last frame for the reflections of the lake (town.js: a tile with its water is loaded). */
     mirror(on) {
@@ -1589,7 +1522,6 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
     /** The warm-up of the loading: `true` = every house is in the sun shadow map. */
     warmShadows(on) {
       warmAll = on;
-      sun.shadow.needsUpdate = true;
     },
     /** Debug: the formats of the HDR targets and of the scope picture. */
     formats: () => ({
