@@ -218,8 +218,8 @@ kbd { display: inline-grid; place-items: center; box-sizing: border-box; min-wid
 
 /* ---------------------------------------------------------------- the HUD (hud.js): pictograms, no panels */
 #hud { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
-:is(#body, #gun, #slots, #car, #feed, #hint, #toast, #dead, #boom, #perf, #minimap) { position: absolute; zoom: var(--hud); }
-:is(#body, #gun, #slots, #car, #feed, #hint, #toast, #dead, #boom, #breath, #air, #cross svg) { filter: drop-shadow(0 0 1.5px #000) drop-shadow(0 1px 3px rgba(0, 0, 0, .75)); }
+:is(#body, #gun, #slots, #car, #feed, #hint, #acts, #toast, #dead, #boom, #perf, #minimap) { position: absolute; zoom: var(--hud); }
+:is(#body, #gun, #slots, #car, #feed, #hint, #acts, #toast, #dead, #boom, #breath, #air, #cross svg) { filter: drop-shadow(0 0 1.5px #000) drop-shadow(0 1px 3px rgba(0, 0, 0, .75)); }
 #cross { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: rgba(255, 255, 255, .85); box-shadow: 0 0 2px #000; }
 #cross svg { position: absolute; left: -21px; top: -21px; width: 48px; height: 48px; display: none; fill: none; stroke: #fff; stroke-width: 3.5; }
 #cross.hit svg { display: block; }
@@ -237,9 +237,12 @@ kbd { display: inline-grid; place-items: center; box-sizing: border-box; min-wid
 #breath .ico { display: none; }
 #breath .ring > svg { stroke-width: 3; }
 #air { bottom: 60px; width: 108px; height: 108px; margin-left: -54px; }
-#hint, #toast, #boom, #dead { left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; white-space: nowrap; font-size: 40px; line-height: 1; }
+#hint, #acts, #toast, #boom, #dead { left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; white-space: nowrap; font-size: 40px; line-height: 1; }
 #hint { top: calc(50% + 46px); }
-:is(#hint, #toast, #boom, #dead) .ico { font-size: 58px; }
+#acts { top: calc(50% + 122px); }
+#acts .ico + kbd { margin-left: 26px; }
+#hud.away :is(#cross, #minimap) { visibility: hidden; }
+:is(#hint, #acts, #toast, #boom, #dead) .ico { font-size: 58px; }
 #toast { top: 68%; }
 #toast .gunico { font-size: 54px; }
 #boom { top: 24%; }
@@ -311,6 +314,7 @@ kbd { display: inline-grid; place-items: center; box-sizing: border-box; min-wid
 #wheel.open { display: block; }
 #water { position: fixed; inset: 0; pointer-events: none; z-index: 4; display: none; background: radial-gradient(ellipse at center, rgba(24, 66, 68, .55), rgba(8, 28, 34, .88)); }
 #water.on { display: block; }
+#flash { position: fixed; inset: 0; pointer-events: none; z-index: 4; opacity: 0; background: #e9ecee; }
 #hurt { position: absolute; inset: 0; background: #b00; opacity: 0; }
 #hurt.on { opacity: .35; }
 #blood { position: absolute; inset: 0; opacity: 0; transition: opacity 1s ease-out; background: radial-gradient(ellipse at center, rgba(90, 0, 0, 0) 45%, rgba(110, 0, 0, .55) 75%, rgba(60, 0, 0, .9) 100%); }

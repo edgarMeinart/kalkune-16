@@ -21,13 +21,16 @@ has a vertical ladder from its top landing through hatches up to the roof; E ope
 see the same lids).
 P opens the page `Время и погода` of the pause: a slider and 6 buttons (dawn, morning, day, sunset, evening, night)
 for the time of day, and a button for each of the 7 kinds of weather. A living player sets them for all players.
+The time then runs to the chosen hour in a few seconds, and the weather changes as quickly.
 The player with the name `SuperEdgar` has the button `Восстановить карту` in the pause: it rebuilds the 3
 houses and the yard for all players at once (no holes, craters, broken glass and lamps; new armor items).
 Weapons: a player carries 2 main weapons, a pistol, the RPG-7 and C4 (keys 1–5). I opens the inventory: 13 guns and
 their modules (sights, suppressor, compensator, grips, bipod, laser, light, extended magazine, rounds, paint), all free,
 to change at any time; the page keeps the kit and 3 stored kits. B changes the fire mode, N switches the laser or the
 light. A gun with a bipod (РПК-74М, «Печенег», M249, or the module) opens it when the player lies still: much less recoil
-and spread. The mouse wheel selects the next or the previous weapon. The middle mouse
+and spread. At a window Space jumps out (whole glass breaks), and V puts the gun on the sill: on its bipod if it has one,
+else on the frame; a step takes it up again. After a death the camera goes up from the body and flies to the respawn.
+The mouse wheel selects the next or the previous weapon. The middle mouse
 button opens the weapon wheel (`web/src/wheel.js`, as in GTA V): one sector for each weapon with its icon, its number
 key and the rounds in its magazine (or `перезарядка…`). Hold the button, point at a sector and release it; or click
 once, then the left or the middle button selects the sector under the pointer, the right button or Esc closes the

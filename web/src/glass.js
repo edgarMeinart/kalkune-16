@@ -425,8 +425,9 @@ export function createGlass({ scene, meta, root, doors, physics, fx, destruction
    * Breaks pane `i` at the world point `point`; `dir` = shot direction (unit), `power` scales the speeds
    * (bullet 1, blast 3; power >= 3 breaks every shard loose). `point` null: the closest point to `from` (a blast),
    * or the pane centre; `dir` null: from `from` to the point. `still` (welcome): remains only, nothing falls.
+   * `clear`: no shard stays in the frame (a blast, a body that goes through).
    */
-  function breakPane(i, point, dir, power = 1, from = null, still = false) {
+  function breakPane(i, point, dir, power = 1, from = null, still = false, clear = power >= 3) {
     const p = panes[i];
     if (!p || p.broken) return;
     p.broken = true;
@@ -448,7 +449,7 @@ export function createGlass({ scene, meta, root, doors, physics, fx, destruction
     const ht = (SHARD_T[p.mat] ?? 0.004) / 2;
     const [u0, u1] = p.uv;
     const uvOf = (x, y) => [u0 + (u1 - u0) * x / W, 1 - y / H];
-    const all = power >= 3;
+    const all = clear;
     const side = _w.copy(p.wn).multiplyScalar(Math.sign(dir.dot(p.wn)) || 1).clone();
     if (!p.material) return;
     const shardMat = shardMaterial(p.material);
@@ -638,6 +639,31 @@ export function createGlass({ scene, meta, root, doors, physics, fx, destruction
     /** The first unbroken pane on the ray, or null. */
     firstPane: (o, d, max) => rayPanes(o, d, max)[0] ?? null,
     breakPane,
+    isBroken: (i) => !!panes[i]?.broken,
+    /** The shards that stay in the frame of the broken pane `i` fall out (a body or a barrel goes through). True = there were some. */
+    knockOut(i) {
+      const b = breaks.find((x) => x.pane === panes[i] && x.remains);
+      if (!b) return false;
+      const { pane: p } = b;
+      b.remains.removeFromParent();
+      b.remains.dispose?.();
+      b.remains = null;
+      fx.particles({ n: 24, p: p.c, v: _v.set(0, -0.5, 0), spread: 0.8, jitter: p.w / 2, tile: 5, color: 0xe8f4f0, size: [0.012, 0.012], sizeJitter: 0.6, life: 6, gravity: 1, drag: 0.4, spin: 20, floor: fx.floorUnder(p.c), hold: true });
+      return true;
+    },
+    /** The window panes (not of doors) whose sphere is within `r` of `p`, whole or broken: { town, i, c, u, n, w, h } into `out`. */
+    near(p, r, out) {
+      paneStamp++;
+      for (let ix = Math.floor((p.x - r) / PANE_CELL); ix <= Math.floor((p.x + r) / PANE_CELL); ix++) {
+        for (let iz = Math.floor((p.z - r) / PANE_CELL); iz <= Math.floor((p.z + r) / PANE_CELL); iz++) {
+          for (const q of paneGrid.get(cellKey(ix, iz)) ?? []) {
+            if (q.stamp === paneStamp) continue;
+            q.stamp = paneStamp;
+            if (Math.hypot(q.c.x - p.x, q.c.z - p.z) < r + q.r) out.push({ town: false, i: q.i, c: q.c, u: q.weu, n: q.wn, w: q.w, h: q.h });
+          }
+        }
+      }
+    },
     /** Unbroken panes whose closest point lies within `radius` of `p` and in sight of `p` (blasts). */
     panesNear(p, radius) {
       const out = [];
