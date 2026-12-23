@@ -166,6 +166,17 @@ YARD = obj({
     'drop': many(many({'type': 'number'}, 2, least=2), 60, 'points of greenery/ that are no plants (a wire, a roof, a car)'),
     'photos': many(TEXT, 24), 'inferred': YES})
 
+YARD_ANSWER = obj({
+    'borders': many(obj({'n': whole(0, 99999, 'number of the line on the numbered picture'), 'seen': {**YES, 'description': 'a photo or the picture shows it; false = your judgement by the neighbours'},
+                         'type': one(YARD_FENCES), 'h': num(0, 2.6, 'height, m'), 'colour': HEX, 'gate': maybe(PX), 'wicket': maybe(PX), 'gap': maybe(many(PX, 2, 'the two ends of the part without a fence'))}), 60),
+    'areas': many(obj({'kind': one(AREAS), 'ring': many(PX, 16)}), 30),
+    'lines': many(obj({'kind': one(YARD_LINES), 'pts': many(PX, 12), 'w': num(0.4, 5, 'm')}), 24),
+    'things': many(obj({'kind': one(YARD_THINGS), 'at': PX, 'axis': maybe({**PX, 'description': 'a second point on its long axis'}), 'l': num(0.2, 20, 'length along the axis, m'), 'w': num(0.2, 12, 'width, m'),
+                        'colour': maybe(HEX), 'seen': YES}), 80),
+    'plants': many(obj({'n': whole(0, 9999, 'number of the circle'), 'kind': one(TREE_KINDS + BUSH_KINDS + ['no_plant'])}), 400),
+    'more_plants': many(obj({'at': PX, 'h': num(0.3, 25), 'r': num(0.2, 7, 'radius of the crown, m'), 'kind': one(TREE_KINDS + BUSH_KINDS)}), 60, 'plants without a circle'),
+    'hedges': many(obj({'pts': many(PX, 6), 'h': num(0.4, 4), 'w': num(0.3, 3), 'kind': one(['hedge', 'lilac', 'thuja'])}), 12)})
+
 AREA = obj({'tile': many(whole(0, 99), 2, least=2), 'area': num(1, 70000), 'ring': RING, 'holes': many(RING, 40)})
 BLOCK = obj({'id': {'type': 'string', 'pattern': '^z[1-6]-[hf][0-9]{2,3}$'}, 'zone': whole(1, 6), 'kind': one(['houses', 'fields']),
              'tiles': many(many(whole(0, 99), 2, least=2), 40, least=1), 'houses': many(whole(0, 99999), 25),
@@ -227,12 +238,12 @@ def errors(value, s):
 def schema_of(path):
     if os.path.basename(path) == 'blocks.json':
         return BLOCKS
-    return {'spec': SPEC, 'street': STREET}[os.path.basename(os.path.dirname(os.path.abspath(path)))]
+    return {'spec': SPEC, 'street': STREET, 'yards': YARD}[os.path.basename(os.path.dirname(os.path.abspath(path)))]
 
 
 def main():
     files = sys.argv[1:] or sorted(glob.glob(os.path.join(DETAIL, 'blocks.json')) + glob.glob(os.path.join(DETAIL, 'spec', '*.json'))
-                                   + glob.glob(os.path.join(DETAIL, 'street', '*.json')))
+                                   + glob.glob(os.path.join(DETAIL, 'street', '*.json')) + glob.glob(os.path.join(DETAIL, 'yards', '*.json')))
     bad = 0
     for f in files:
         for e in errors(json.load(open(f, encoding='utf-8')), schema_of(f)):

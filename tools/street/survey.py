@@ -23,7 +23,7 @@ DETAIL = os.path.join(ROOT, 'data', 'detail')
 PHOTOS = os.path.join(api.STREET, 'photos')
 ORTHO = os.path.join(api.STREET, 'ortho')
 ORTHO_URL = 'https://s3.storage.pub.lvdc.gov.lv/lgia-opendata/ortofoto_rgb_v4/2443/2443-{}.tif'
-SHEET, PX = 2500, 0.5                       # metres of a sheet, metres of a pixel
+SHEET = 2500                                # metres of a sheet
 SHEETS = {(650000, 192500): '41_1', (652500, 192500): '41_2', (650000, 195000): '41_3', (652500, 195000): '41_4',
           (655000, 192500): '42_1', (657500, 192500): '42_2', (655000, 195000): '42_3', (657500, 195000): '42_4',
           (652500, 190000): '31_4', (655000, 190000): '32_3', (657500, 190000): '32_4'}      # west edge, north edge
@@ -391,21 +391,25 @@ def survey_roads(town, block, views):
 
 # ---------------------------------------------------------------- fields
 
-def ortho(e0, n0, e1, n1, size):
-    """The orthophoto of an LKS-92 box, north up, `size` px wide."""
+def ortho(e0, n0, e1, n1, size, cycle=4):
+    """The orthophoto of an LKS-92 box, north up, `size` px wide. Cycle 4: 2010-2011, 0.5 m; cycle 6: 2016-2018, 0.25 m."""
     from PIL import Image
     Image.MAX_IMAGE_PIXELS = None
-    out = Image.new('RGB', (round((e1 - e0) / PX), round((n1 - n0) / PX)))
+    px = {4: 0.5, 6: 0.25}[cycle]
+    out = Image.new('RGB', (round((e1 - e0) / px), round((n1 - n0) / px)))
     for (we, nn), name in SHEETS.items():
         if e0 >= we + SHEET or e1 <= we or n0 >= nn or n1 <= nn - SHEET:
             continue
-        path = os.path.join(ORTHO, f'2443-{name}.tif')
+        path = os.path.join(ORTHO, f'{"" if cycle == 4 else "v6-"}2443-{name}.tif')
         if not os.path.exists(path):
             os.makedirs(ORTHO, exist_ok=True)
-            print('download', ORTHO_URL.format(name))
-            urllib.request.urlretrieve(ORTHO_URL.format(name), path + '.part')
+            url = ORTHO_URL.format(name).replace('_v4/', f'_v{cycle}/')
+            print('download', url, flush=True)
+            urllib.request.urlretrieve(url, path + '.part')
             os.replace(path + '.part', path)
-        out.paste(Image.open(path).convert('RGB'), (round((we - e0) / PX), round((n1 - nn) / PX)))
+        im = Image.open(path)                                   # only the needed part: a sheet is 300 MB
+        box = (max(0, round((e0 - we) / px)), max(0, round((nn - n1) / px)), min(im.width, round((e1 - we) / px)), min(im.height, round((nn - n0) / px)))
+        out.paste(im.crop(box).convert('RGB'), (box[0] - round((e0 - we) / px), box[1] - round((nn - n1) / px)))
     return out.resize((size, round(size * (n1 - n0) / (e1 - e0))), Image.BICUBIC)
 
 
