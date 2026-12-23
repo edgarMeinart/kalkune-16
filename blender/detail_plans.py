@@ -38,6 +38,7 @@ RISER = 0.19
 WIN_GAP = 0.15      # from a partition to the opening of a window
 JAMB = 0.05         # from a corner of a room to the opening of a door
 PASS = 0.5          # the clear depth in front of a door
+LEAN = 0.07         # from the hinge jamb of a door to a stair beside its open leaf
 R_BODY = 0.3
 DOOR = {'inner': (0.86, 2.05), 'bath': (0.80, 2.05), 'flat': (0.90, 2.05), 'outer': (0.96, 2.10)}
 NEED = DOOR['inner'][0] + 2 * JAMB          # the shared wall that a door needs
@@ -985,7 +986,11 @@ class Storey:
                         R = B if swing == sg else A
                         if s2[0] < R.u0 - E or s2[1] < R.v0 - E or s2[2] > R.u1 + E or s2[3] > R.v1 + E:
                             continue
-                        if any(overlap(s2, z) for z in self.blocked):
+                        # the leaf opens to 92 degrees: with its thickness it leans past the jamb, and the rail stands 0.03 m out of the stair
+                        lean = (x - LEAN, x + w) if hinge > 0 else (x, x + w + LEAN)
+                        s3 = (lean[0], sweep[1], lean[1], sweep[3])
+                        s3 = s3 if axis == 0 else (s3[1], s3[0], s3[3], s3[2])
+                        if any(overlap(s3, z) for z in self.blocked):
                             continue
                         # a narrow room: nobody passes the end of the open leaf, `shut` = the part of the room behind it
                         n0, n1, m0, m1 = (R.v0, R.v1, R.u0, R.u1) if axis == 0 else (R.u0, R.u1, R.v0, R.v1)

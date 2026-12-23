@@ -1,0 +1,190 @@
+{
+ "id": 1911,
+ "addr": "Staru iela 35, Daugavpils",
+ "inferred": false,
+ "road": 39066570,
+ "street_normal": [
+  -0.2488,
+  0.9686
+ ],
+ "length": 8.25,
+ "width": 9.21,
+ "visible": true,
+ "confidence": 0.7,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#e6e4dc",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#3a3a3a",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#f2f2f0",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.3
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.97
+  },
+  {
+   "kind": "shutters",
+   "side": "street",
+   "u": 0.7,
+   "colour": "#c9a46a"
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.5,
+  "colour": "#5a3d28",
+  "setback": 1.5,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": -0.1,
+   "dist": 3,
+   "h": 2
+  },
+  {
+   "kind": "flowers",
+   "u": 0.5,
+   "dist": 2,
+   "h": 0.5
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.28,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.74,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.44,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.35,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1911_0_2022-11.webp",
+   "date": "2022-11",
+   "pano": "7QWdpRAhHKDHpqBKSF6zgA",
+   "dist": 11.3
+  },
+  {
+   "file": "1911_w1_2022-11.webp",
+   "date": "2022-11",
+   "pano": "-UELOY8k4wVYBJtiH5_Ssw",
+   "dist": 18.3
+  },
+  {
+   "file": "1911_w2_2022-11.webp",
+   "date": "2022-11",
+   "pano": "MrUwgVE6l_Fj5AiHa1W1nA",
+   "dist": 19.7
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one"
+ ]
+}

@@ -1678,9 +1678,6 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             g.map = furn.palette(self.bid, r.flat, self.style)
         room['pieces'] = furn.furnish(LOCAL, R, r.kind, self.style, G['deco'], G['col'])
         room['furn'] = R
-        if self.bid == 5663 and self.rid[(fl.level, i)] == 15:  # DEBUG
-            for e in room['pieces']:
-                self.notes.append(f'DEBUG {R.kind} {e["piece"]} {[[round(float(x), 2) for x in q[0]] for q in e.get("ext", [])]} {str(e.get("cols"))[:120]}')
         for g in (G['deco'], G['col']):
             g.map = {}
 
