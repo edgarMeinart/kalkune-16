@@ -559,6 +559,35 @@ def curbs(R, meshes, base):
     return out
 
 
+def locked(i, j, ground, houses, meshes, ex, yards):
+    """The outside doors of the houses one can enter that nobody reaches on foot from the road (`no_way` of detail_yard.py)."""
+    import detail_yard
+    from geo import inside
+    doors = []
+    for h in houses:
+        for d in h.doors if h.enter else ():
+            if not d['ext']:
+                continue
+            c, s = math.cos(d['yaw']), math.sin(d['yaw'])
+            x, z = d['at'][0] + c * d['w'] / 2, d['at'][2] - s * d['w'] / 2
+            out = [sg for sg in (1, -1) if not any(inside(r, x + sg * s * 0.4, z + sg * c * 0.4) for r in h.outline())]
+            if out:
+                doors.append((h.bid, x, d['at'][1], z, out[0] * s, out[0] * c))
+    steps = []
+    for h in houses:
+        g = h.geo['solid']
+        for q in h.porch if h.enter else ():
+            for f in g.F:
+                V = [g.V[k] for k in f]
+                if all(q[0] - 0.05 < p[0] < q[1] + 0.05 and q[2] - 0.05 < p[1] < q[3] + 0.05 and -2 < p[2] < 0.3 for p in V) and max(p[2] for p in V) - min(p[2] for p in V) < 0.02:
+                    steps.append([h.world(p) for p in V])
+    own = {h.bid for h in houses} | bd.greenhouses()
+    rings = [r for h in houses for r in h.outline()] + [b['pts'] for b in bd.TOWN['buildings'] if b['id'] not in own and b.get('rect') and max(abs(i - bd.tile_of(b)[0]), abs(j - bd.tile_of(b)[1])) < 2]
+    gone = ex.get('clear') or []
+    base = [(t[1], t[3]) for t in ground.data.get('trees') or [] if not any(c[0] < t[1] < c[2] and c[1] < t[3] < c[3] for c in gone)]
+    return detail_yard.no_way(yards, doors, rings, meshes, base + [(t[1], t[3]) for t in ex.get('trees') or []], steps)
+
+
 def street(i, j, ground, houses):
     """The checks of detail_street.py on the street that the build makes, and its meshes against the houses."""
     import detail_street
@@ -567,6 +596,7 @@ def street(i, j, ground, houses):
     if not meshes:
         return []
     out = [f'tile {i} {j}: {e}' for e in detail_street.check((i, j), ground.data, bd.keep_clear(i, j, houses), meshes, ex, rep) + edges(rep['R'], rep['F']) + curbs(rep['R'], meshes, ground.data.get('curbs') or [])]
+    out += [f'house {b}: no way from the road to the door at [{x}, {z}]' for b, x, z in locked(i, j, ground, houses, meshes, ex, rep['yards'])]
     x0, z0, _, _ = ground.rect
     near = [r for h in houses for r in h.outline()]
     box = [(min(p[0] for p in r) - 2, min(p[1] for p in r) - 2, max(p[0] for p in r) + 2, max(p[1] for p in r) + 2) for r in near]

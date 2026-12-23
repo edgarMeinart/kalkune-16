@@ -526,12 +526,13 @@ class Forms:
                             g.poly(pts, edge, (*n, 0), uv=[(u[0], pts[0][2]), (u[1], pts[1][2]), (u[1], pts[2][2]), (u[0], pts[3][2])])
 
     # ---- steps before a facade
-    def _flight(self, sd, a0, a1, dep, top, mat, sides=(False, False)):
-        """A landing at the facade and steps down to the ground before it (`sides`: also to its low and high end). The
+    def _flight(self, sd, a0, a1, dep, top, mat, sides=(False, False), front=True):
+        """A landing at the facade and steps down to the ground before it (`sides`: also to its low and high end; without
+        `front` only there: a fence stands before it). The
         number of steps follows from the ground where the last one stands. Returns the outer depth."""
         n, tread = 0, 0.30
         while n < 14:
-            z = dep + tread * n
+            z = dep + tread * n * front
             e = [tread * n * s for s in sides]
             gr = [self.ground_at(*sd.P(a, -q, 0)[:2]) for q in (z + 0.05, z + 0.25) for a in np.linspace(a0 - e[0], a1 + e[1], 5)]
             if top - 0.17 * (n + 1) <= max(gr) + 0.02:
@@ -543,7 +544,7 @@ class Forms:
         # no step in the plane of the plinth top of a bay or an annex
         feet = [PLINTH_TOP - 0.03 * (i + 1) for i in range(max(1, len(self.annex)))]
         tops = [next((f - 0.01 for f in feet if abs(z - f) < 0.005), z) for z in (top - rise * i for i in range(n + 1))]
-        bx = [(*sd.b6(a0 - tread * i * sides[0], a1 + tread * i * sides[1], -dep - tread * i, 0, yb, z), mat) for i, z in enumerate(tops)]
+        bx = [(*sd.b6(a0 - tread * i * sides[0], a1 + tread * i * sides[1], -dep - tread * i * front, 0, yb, z), mat) for i, z in enumerate(tops)]
         g = self.geo['solid']
         g.keep = 1
         po = PLINTH_OUT
@@ -552,8 +553,8 @@ class Forms:
                       (min(b[0] for b in bx), max(b[1] for b in bx), min(b[2] for b in bx), max(b[3] for b in bx), yb - 1, yb)])
         g.keep = 0
         out = tread * n
-        self.porch.append(sd.b6(a0 - out * sides[0], a1 + out * sides[1], -dep - out - 0.1, 0, 0, 1))
-        return dep + out
+        self.porch.append(sd.b6(a0 - out * sides[0], a1 + out * sides[1], -dep - out * front - 0.1, 0, 0, 1))
+        return dep + out * front
 
     def _street_steps(self, sd, u, spots):
         """Broad steps that lead to a facade, on three sides where they are free."""

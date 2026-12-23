@@ -3043,6 +3043,8 @@ def touching(inst, names):
         return mats, [q @ T.T + at_ - base for q in P], n / np.linalg.norm(n, axis=1)[:, None]
     for k in range(len(rows)):
         near_ = np.nonzero(np.hypot(*(X[k + 1:] - X[k]).T) < reach[k + 1:] + reach[k])[0] + k + 1
+        if at[k][0].startswith('yb_'):                                  # leaves among leaves of a bed, each turned another way
+            near_ = near_[[not at[m][0].startswith('yb_') for m in near_]]
         base = np.array(rows[k][1:4])
         A = placed(rows[k]) if len(near_) else None
         for m in near_.tolist():

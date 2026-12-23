@@ -7,6 +7,7 @@ A fence is planned border by border from data that every tile sees (cadastre, ro
 the two tiles beside an edge find the same panels, and each draws those whose middle lies in it.
 """
 import glob
+import heapq
 import json
 import math
 import os
@@ -108,6 +109,11 @@ def build_parts(add):
 # ============================================================================= the data
 
 _LAND = {}
+front_doors = None            # build_detail.py puts its function here: house -> [(x, z, nx, nz)], the outside doors of a house one can enter
+OPENING = {'brick_posts': 1.55, 'wall': 1.5, 'concrete': 1.35}         # m from post to post of a wicket, else 1.25: a body is 0.7 m wide, and nobody aims well
+BODY = 0.35
+STEP = 0.25                  # m: the player of the game has no step-up, his round foot of 0.3 m gets over an edge lower than that
+EASE = 0.10                  # m of room on each side of a body, else the player gets stuck at a post
 
 
 def land():
@@ -121,6 +127,16 @@ def land():
             _LAND['yards'][y['plot']] = y
         _LAND['glass'] = _greenhouses(_LAND['yards'])
     return _LAND
+
+
+def fence_lines():
+    """(A, B): the segments of all borders with a fence."""
+    L = land()
+    if 'lines' not in L:
+        on = {f['id'] for y in L['yards'].values() for f in y.get('fences') or [] if f['type'] != 'none' and f['id'] in L['borders']}
+        S = np.array([s for k in sorted(on) for s in zip(L['borders'][k]['line'], L['borders'][k]['line'][1:])], np.float64).reshape(-1, 2, 2)
+        L['lines'] = S[:, 0], S[:, 1]
+    return L['lines']
 
 
 def _greenhouses(yards):
@@ -164,6 +180,7 @@ class Yards:
         self.built = [(np.asarray(h, np.float64), ring_segs(h)) for h in houses if len(h) > 2]
         self.green = greenery_of(tile)
         self.panels, self.posts, self.runs, self.trunks, self.roads_in, self.ways = [], {}, [], [], [], []
+        self.reserved, self.shut, self.free = [], [], []                 # the ways from the doors to the road, their segments
         self.beds, self.stuff, self.lost, self.seats, self.stand = [], [], [], [], []
         self._plan()
         self._beds()
@@ -204,12 +221,174 @@ class Yards:
 
         def corner(p):
             return moved[(float(p[0]), float(p[1]))]
+        lay = []
         for k, f in rows.items():
             b = L['borders'][k]
             line = [corner(p) for p in b['line']]
             line = [p for q, p in enumerate(line) if q == 0 or np.hypot(*(p - line[q - 1])) > 0.05]
             if len(line) > 1:
-                self._border(k, b, f, line)
+                lay.append((k, b, f, line))
+        self._lay(lay, {})
+        if front_doors and self.runs:                                   # nobody is locked in: a wicket where the way to a door needs one
+            more = {}
+            for _ in range(3):
+                need = self._ways_out(True)
+                if not need:
+                    break
+                for k, p in need.items():
+                    more.setdefault(k, []).extend(p)
+                self._lay(lay, more)
+            self._ways_out(False)
+
+    def _lay(self, lay, more):
+        self.panels, self.posts, self.runs, self.hedges = [], {}, [], []
+        for k, b, f, line in lay:
+            self._border(k, b, f, line, more.get(k, ()))
+        # two borders of the cadastre along one line: one fence
+        keep, posts = [], set()
+        for q in self.panels:
+            twin = q['what'] == 'panel' and any(o['what'] != 'wicket' and _on_line(q['m'], o['a'], o['b'], o['u'], q['u']) for o in keep if o['border'] != q['border'])
+            if not twin:
+                keep.append(q)
+        self.panels = keep
+
+    def _ways_out(self, make):
+        """The way from each outside door to the road. make: where it must cross a fence, the points per border for a wicket;
+        else the ways are kept in `reserved`."""
+        self.reserved, self.shut, need = [], [], {}
+        A, B = np.array([r[0] for r in self.runs]), np.array([r[1] for r in self.runs])
+        doors = []
+        for bid, c in sorted({h: c for c, p in sorted(self.plots.items(), reverse=True) for h in p['houses']}.items()):
+            for d in front_doors(bid):
+                if seg_dist(np.array([d[:2]]), A, B)[0] < 45:
+                    doors.append((bid, c, d))
+        for bid, c, d in doors:
+            for pad in (22.0, 55.0):
+                way = self._walk(np.array(d[:2]), np.array(d[2:4]), pad, A, B, need, make)
+                if way is not None:
+                    break
+            if way is None:
+                self.shut.append(bid)
+                continue
+            if make:
+                for p, q in zip(way, way[1:]):
+                    e = q - p
+                    D = B - A
+                    det = e[0] * D[:, 1] - e[1] * D[:, 0]
+                    r = A - p
+                    with np.errstate(divide='ignore', invalid='ignore'):
+                        s, t = (r[:, 0] * D[:, 1] - r[:, 1] * D[:, 0]) / det, (r[:, 0] * e[1] - r[:, 1] * e[0]) / det
+                    for n in np.nonzero((np.abs(det) > 1e-9) & (s >= 0) & (s < 1) & (t >= 0) & (t <= 1))[0].tolist():
+                        x = A[n] + D[n] * t[n]
+                        old = need.setdefault(self.runs[n][2], [])
+                        if all(np.hypot(*(x - o)) > 1.2 for o in old):
+                            old.append(x)
+            else:
+                self.reserved.append((c, bid, way))
+        return {k: v for k, v in need.items() if v}
+
+    def _walk(self, p, n, pad, A, B, need, make):
+        """The cheapest way of a body from the door p (n looks out) to a carriageway, on a grid of 25 cm."""
+        step = 0.25
+        o = np.floor((p - pad) / step) * step
+        m = int(2 * pad / step)
+        X, Z = np.meshgrid(o[0] + step * np.arange(m), o[1] + step * np.arange(m))
+        P = np.stack([X.ravel(), Z.ravel()], 1)
+        near_ = lambda lo, hi, r: np.nonzero((P > np.asarray(lo) - r).all(1) & (P < np.asarray(hi) + r).all(1))[0]
+        cost, wall, goal = np.ones(len(P)), np.zeros(len(P), bool), np.zeros(len(P), bool)
+        for H, (a, b) in self.walls:
+            if (H.min(0) > p + pad + 1).any() or (H.max(0) < p - pad - 1).any():
+                continue
+            k = near_(H.min(0), H.max(0), 0.8)
+            if len(k):
+                d = np.where(in_poly(H.tolist(), P[k, 0], P[k, 1]), 0.0, seg_dist(P[k], a, b))
+                wall[k] |= d < BODY + 0.08
+                cost[k] += 1.5 * (d < 0.75)
+        for r in self.rails:
+            wall |= seg_dist(P, r[:-1], r[1:]) < 1.8
+        for w in self.ways:
+            k = near_(w.box[:2], w.box[2:], w.half + 0.5)
+            if len(k):
+                off = np.abs(w.project(P[k, 0], P[k, 1])[0])
+                if w.cls == 'path':
+                    cost[k[off < w.half]] *= 0.6
+                else:
+                    goal[k] |= off < w.half - 0.3
+        for y in self.yards.values():                                   # rather round the beds, rather on the paths
+            for a in y.get('areas') or []:
+                if a['kind'] in ('vegetables', 'flowerbed') and len(a['ring']) > 2:
+                    H = np.array(a['ring'])
+                    k = near_(H.min(0), H.max(0), 0)
+                    cost[k[in_poly(a['ring'], P[k, 0], P[k, 1])]] += 1.5
+            for ln in y.get('lines') or []:
+                L = np.array(ln['pts'], np.float64)
+                k = near_(L.min(0), L.max(0), ln['w'])
+                if len(k) and len(L) > 1:
+                    cost[k[seg_dist(P[k], L[:-1], L[1:]) < ln['w'] / 2]] *= 0.6
+            for t in y.get('things') or []:
+                if t['kind'] in props.COL:
+                    q = P - (t['x'], t['z'])
+                    u, v = math.cos(t['yaw']) * q[:, 0] - math.sin(t['yaw']) * q[:, 1], math.sin(t['yaw']) * q[:, 0] + math.cos(t['yaw']) * q[:, 1]
+                    cost[(np.abs(u) < t['l'] / 2 + 0.5) & (np.abs(v) < t['w'] / 2 + 0.5)] += 6.0
+            for t in y.get('trees') or []:
+                cost[np.hypot(P[:, 0] - t['x'], P[:, 1] - t['z']) < 0.7] += 5.0
+        for t in [*(self.green or {}).get('trees', ()), *(self.green or {}).get('shrubs', ())]:
+            if abs(t[0] - p[0]) < pad and abs(t[1] - p[1]) < pad:
+                cost[np.hypot(P[:, 0] - t[0], P[:, 1] - t[1]) < 0.7] += 4.0
+        streets = land()['borders']
+        for a, b, k_ in self.runs:
+            if (np.minimum(a, b) > p + pad + 1).any() or (np.maximum(a, b) < p - pad - 1).any():
+                continue
+            k = near_(np.minimum(a, b), np.maximum(a, b), 0.5)
+            if not len(k):
+                continue
+            ln = float(np.hypot(*(b - a)))
+            s, d = (P[k] - a) @ (b - a) / ln, seg_dist(P[k], a[None], b[None])
+            on = d < BODY + 0.05
+            end = (s < 0.8) | (s > ln - 0.8)                             # no room for a wicket there
+            wall[k[on & (end | (not make))]] = True
+            cost[k[on]] += 14.0 if streets[k_]['kind'] == 'street' else 34.0
+        for q in self.panels:
+            if q['what'] == 'gate':
+                k = near_(np.minimum(q['a'], q['b']), np.maximum(q['a'], q['b']), 0.5)
+                wall[k[seg_dist(P[k], q['a'][None], q['b'][None]) < BODY + 0.05]] = True
+        # the open wickets; those that were found for the door before
+        holes = [(q['m'], q['u']) for q in self.panels if q['what'] == 'wicket']
+        if make:
+            holes += [(x, next(((b - a) / np.hypot(*(b - a)) for a, b, k_ in self.runs if k_ == bk and seg_dist(x[None], a[None], b[None])[0] < 0.05), np.array([1.0, 0.0]))) for bk, xs in need.items() for x in xs]
+        for c, u in holes:
+            q = P - c
+            k = (np.abs(q @ u) < 0.20) & (np.abs(q @ np.array([-u[1], u[0]])) < 0.7)
+            wall[k], cost[k] = False, 1.0
+        k = np.hypot(*(P - (p + n * 0.95)).T)
+        k[wall] = 1e9
+        s = int(k.argmin())
+        if k[s] > 1.3 or not goal.any():
+            return None
+        cost, wall, goal = cost.tolist(), wall.tolist(), goal.tolist()
+        best, back, heap = {s: 0.0}, {}, [(0.0, s)]
+        while heap:
+            c, i = heapq.heappop(heap)
+            if c > best[i]:
+                continue
+            if goal[i]:
+                break
+            x, z = i % m, i // m
+            for dx, dz, f in ((1, 0, 1), (-1, 0, 1), (0, 1, 1), (0, -1, 1), (1, 1, 1.4143), (1, -1, 1.4143), (-1, 1, 1.4143), (-1, -1, 1.4143)):
+                if 0 <= x + dx < m and 0 <= z + dz < m:
+                    j = i + dx + dz * m
+                    if not wall[j]:
+                        v = c + f * cost[j]
+                        if v < best.get(j, 1e18):
+                            best[j], back[j] = v, i
+                            heapq.heappush(heap, (v, j))
+        else:
+            return None
+        way = [i]
+        while i in back:
+            i = back[i]
+            way.append(i)
+        return P[way[::-1]]
 
     def _off_road(self, p):
         """A corner of the cadastre that lies in the edge of a road moves out of it, by 0.4 m at most."""
@@ -245,7 +424,7 @@ class Yards:
             bad |= seg_dist(P, r[:-1], r[1:]) < 2.6
         return bad
 
-    def _border(self, k, b, f, line):
+    def _border(self, k, b, f, line, more=()):
         """The fence of one border: free stretches between the obstacles, the gate and the wicket, cut into panels."""
         seg = [(p, q, float(np.hypot(*(q - p)))) for p, q in zip(line, line[1:])]
         ends = np.concatenate([[0.0], np.cumsum([s[2] for s in seg])])
@@ -257,10 +436,12 @@ class Yards:
             f = {**f, **self._crossed(f, line, total)}
         # the openings on the segment of their middle: [from, to, what]
         holes = []
-        for what, wide in (('gate', GATE), ('wicket', WICKET)):
-            if f.get(what) is None:
-                continue
-            at = float(f[what]) * total
+        pass_ = OPENING.get(kind, 1.25)
+        asked = [(what, wide, float(f[what]) * total) for what, wide in (('gate', GATE), ('wicket', pass_)) if f.get(what) is not None]
+        for x in more:                                                  # where the way to a door goes through
+            q = min(range(len(seg)), key=lambda q: _nearest(x, seg[q][0][None], seg[q][1][None])[0])
+            asked.append(('wicket', pass_, float(ends[q]) + float((x - seg[q][0]) @ (seg[q][1] - seg[q][0])) / seg[q][2]))
+        for what, wide, at in asked:
             q = int(np.clip(np.searchsorted(ends, at, side='right') - 1, 0, len(seg) - 1))
             lo, hi = float(ends[q]) + 0.05, float(ends[q + 1]) - 0.05
             wide = min(wide, hi - lo)
@@ -399,6 +580,14 @@ class Yards:
                         if goal is not None:
                             pts = [goal] + pts if first else pts + [goal]
                 self._way(ln['kind'], self._forward(pts), ln['w'], (c, 'l', k), pts)
+        for n, (c, bid, way) in enumerate(self.reserved):
+            way = _thin(way, 0.16)
+            S = (way[:-1], way[1:])
+            for d in doors:
+                d['used'] |= not d['gate'] and seg_dist(d['m'][None], *S)[0] < 0.6
+            if c in self.yards:
+                self._way('path_dirt', list(way), 0.8, (c, 'w', n), None)
+            self.free += list(zip(*S))
         for k, d in enumerate(doors):
             if d['goal'] is not None and not d['used']:
                 kind = ('drive_gravel' if h01(d['plot'], 'drive') < 0.5 else 'drive_dirt') if d['gate'] else 'path_dirt'
@@ -598,7 +787,7 @@ class Yards:
 
     def _free(self, P, keep, L, paths):
         lo, hi = P.min(0) - 0.5, P.max(0) + 0.5
-        if _in_house(self.built, P, 0.04).any() or any(_in_house([(H, s)], P, 0.12).any() for H, s, _ in self.stuff):
+        if _in_house([(H, s) for H, s in self.built if (H.min(0) < hi).all() and (H.max(0) > lo).all()], P, 0.04).any() or any(_in_house([(H, s)], P, 0.12).any() for H, s, _ in self.stuff):
             return False
         # a corner of another thing inside this one is found by the points of the other: the grid is 25 cm
         near_ = (np.minimum(L[:, 0], L[:, 1]) < hi).all(1) & (np.maximum(L[:, 0], L[:, 1]) > lo).all(1)
@@ -611,6 +800,8 @@ class Yards:
             for a, b, w in self.roads_in:
                 if (np.minimum(a, b) - w < hi).all() and (np.maximum(a, b) + w > lo).all() and seg_dist(P, a[None], b[None]).min() < w:
                     return False
+        if self.free and seg_dist(P, *map(np.array, zip(*self.free))).min() < BODY + 0.1:         # the way to a door
+            return False
         y = self.height(P)
         return not ds._on_road(self.R, P).any() and float(np.ptp(y)) < 0.45
 
@@ -748,6 +939,8 @@ class Yards:
         for H, (A, B) in self.built + [s[:2] for s in self.stuff if s[2] not in props.OPEN]:
             if (p > H.min(0) - 1).all() and (p < H.max(0) + 1).all() and (in_poly(H.tolist(), P[:, 0], P[:, 1])[0] or seg_dist(P, A, B)[0] < gap):
                 return True
+        if self.free and seg_dist(P, *map(np.array, zip(*self.free)))[0] < BODY + 0.2:
+            return True
         return len(lines[0]) and seg_dist(P, *lines)[0] < gap or ds._on_road(self.R, P)[0] or self.R.rail_dist(P)[0] < 2.6
 
     def greenery(self, keep, trees, clear, col):
@@ -811,6 +1004,7 @@ class Yards:
     def _hedge(self, h, trees, keep, col):
         """A closed row of bushes, two crowns in each other's half."""
         kind = {'thuja': 'thuja', 'lilac': 'lilac', None: 'shrub'}.get(h['kind'], 'hedge')
+        shut = lambda P: seg_dist(P, *map(np.array, zip(*self.free))) < BODY + 0.1 + 0.3 * h['w'] if self.free else np.zeros(len(P), bool)         # a way to a door goes through it
         for a, b in zip(h['line'], h['line'][1:]):
             ln = float(np.hypot(*(b - a)))
             if ln < 0.3:
@@ -818,7 +1012,7 @@ class Yards:
             n = max(1, int(math.ceil(ln / float(np.clip(h['w'] * 0.75, 0.45, 1.1)))))
             for q in range(n):
                 p = a + (b - a) * (q + 0.5) / n
-                if not self.mine(p) or any(self._inside(p, s[0], *s[1]) for s in self.built + self.stuff) or ds._on_road(self.R, np.array([p]))[0]:
+                if not self.mine(p) or shut(p[None])[0] or any(self._inside(p, s[0], *s[1]) for s in self.built + self.stuff) or ds._on_road(self.R, np.array([p]))[0]:
                     continue
                 key = (round(float(p[0]), 1), round(float(p[1]), 1), 'hedge')
                 high = h['h'] * (0.92 + 0.16 * h01(key, 'h'))
@@ -829,8 +1023,14 @@ class Yards:
                 self.trunks.pop()
             m = (a + b) / 2
             if self.mine(m):
-                y = self.height([a, b])
-                wall(col, a, b, y[0] - 0.2, y[1] - 0.2, 0.8 * h['h'] + 0.2, 0.3 * h['w'])
+                T = np.linspace(0, 1, max(2, int(ln / 0.2) + 1))
+                P = a + (b - a) * T[:, None]
+                for part in np.split(np.arange(len(P)), np.nonzero(shut(P))[0]):
+                    part = part[~shut(P[part])] if len(part) else part
+                    if len(part) > 1:
+                        p, q = P[part[0]], P[part[-1]]
+                        y = self.height([p, q])
+                        wall(col, p, q, y[0] - 0.2, y[1] - 0.2, 0.8 * h['h'] + 0.2, 0.3 * h['w'])
 
     @staticmethod
     def _inside(p, H, A, B):
@@ -872,7 +1072,7 @@ class Yards:
                 m = (A[i] + B[i]) / 2
                 near_ = np.nonzero(seg_dist((A + B) / 2, A[i][None], B[i][None]) < 0.25)[0]
                 for j in near_[near_ > i].tolist():
-                    if abs(D[i][2]['u'] @ D[j][2]['u']) > 0.97:
+                    if _on_line((A[j] + B[j]) / 2, A[i], B[i], D[i][2]['u'], D[j][2]['u']):
                         twice.append(m.round(1).tolist())
             if twice:
                 err.append(f'yards: {len(twice)} doubled panels, e.g. at {twice[0]}')
@@ -1093,6 +1293,120 @@ class YardGround:
 
     def stain(self, x, z):
         return np.ones(np.shape(x))
+
+
+def _on_line(m, a, b, u, v):
+    """The middle m of a panel with the direction v lies in the panel a..b (u), not only near its end."""
+    r = m - a
+    return abs(u @ v) > 0.97 and 0.0 < r @ u < (b - a) @ u and abs(r[0] * u[1] - r[1] * u[0]) < 0.25
+
+
+def _thin(P, tol):
+    """A line with fewer points, nowhere further than tol from the old one."""
+    if len(P) < 3:
+        return P
+    d = seg_dist(P[1:-1], P[:1], P[-1:])
+    k = int(d.argmax()) + 1
+    return np.array([P[0], P[-1]]) if d[k - 1] < tol else np.concatenate([_thin(P[:k + 1], tol)[:-1], _thin(P[k:], tol)])
+
+
+def no_way(yards, doors, rings, meshes, trees, steps):
+    """The outside doors that nobody can reach from the road: [(house, x, z)]. A flood of a body of 0.35 m radius over a grid of
+    20 cm from the carriageways, against the colliders that the build made (not against its plans). rings: the outlines of the houses, meshes: those of build_street, trees: [(x, z)] of the trunks,
+    steps: the faces [(x, y, z), ...] of the porches one can stand on. The doors: (house, x, y, z, nx, nz)."""
+    step, x0, z0 = 0.2, yards.rect[0] - 40, yards.rect[1] - 40
+    nx, nz = int((yards.rect[2] + 40 - x0) / step), int((yards.rect[3] + 40 - z0) / step)
+    house, stuff = np.zeros((nz, nx), bool), np.zeros((nz, nx), bool)
+
+    def window(lo, hi):
+        i0, i1 = max(0, int((lo[0] - x0) / step)), min(nx, int((hi[0] - x0) / step) + 2)
+        k0, k1 = max(0, int((lo[1] - z0) / step)), min(nz, int((hi[1] - z0) / step) + 2)
+        X, Z = np.meshgrid(x0 + step * np.arange(i0, i1), z0 + step * np.arange(k0, k1))
+        return (slice(k0, k1), slice(i0, i1)), np.stack([X.ravel(), Z.ravel()], 1), X.shape
+    for r in rings:
+        H = np.asarray(r, np.float64)
+        w, P, shape = window(H.min(0) - BODY, H.max(0) + BODY)
+        if P.size:
+            house[w] |= (in_poly(H.tolist(), P[:, 0], P[:, 1]) | (seg_dist(P, *ring_segs(H)) < BODY - 0.02)).reshape(shape)
+
+    def mark(Q, r=BODY + EASE):
+        n = int(math.ceil(r / step))
+        i, k = np.round((Q[:, 0] - x0) / step).astype(int), np.round((Q[:, 1] - z0) / step).astype(int)
+        for a in range(-n, n + 1):
+            for b in range(-n, n + 1):
+                u, v = i + a, k + b
+                m = (u >= 0) & (u < nx) & (v >= 0) & (v < nz)
+                m[m] = np.hypot(x0 + step * u[m] - Q[m, 0], z0 + step * v[m] - Q[m, 1]) < r
+                stuff[v[m], u[m]] = True
+    # the colliders between the knee and the head
+    S = []
+    for name, _, V, F, *_ in meshes:
+        if not name.startswith('col__'):
+            continue
+        V = np.array(V, np.float64)
+        for f in F:
+            q = V[list(f)]
+            if len(q) == 3:
+                q = np.concatenate([q, q[2:]])
+            n, m = (max(2, int(np.ceil(max(np.linalg.norm(q[b] - q[a]), np.linalg.norm(q[d] - q[c])) / 0.15)) + 1) for a, b, c, d in ((0, 1, 3, 2), (1, 2, 0, 3)))
+            s, t = np.meshgrid(np.linspace(0, 1, n), np.linspace(0, 1, m))
+            s, t = s.ravel()[:, None], t.ravel()[:, None]
+            S.append(q[0] * (1 - s) * (1 - t) + q[1] * s * (1 - t) + q[2] * s * t + q[3] * (1 - s) * t)
+    if S:
+        S = np.concatenate(S)
+        g = yards.height(S[:, [0, 2]])
+        mark(S[~((S[:, 1] < g + 0.35) | (S[:, 1] > g + 1.75))][:, [0, 2]])
+    # what stands beyond the edge of the tile is not in these meshes: the plan of the neighbour
+    for q in yards.panels:
+        if q['what'] != 'wicket' and not yards.mine(q['m']):
+            mark(q['a'] + (q['b'] - q['a']) * np.linspace(0, 1, 24)[:, None])
+    for q in yards.stuff:
+        if q[2] in props.COL and q[2] not in props.OPEN and not yards.mine(q[0].mean(0)):
+            w, P, shape = window(q[0].min(0) - BODY, q[0].max(0) + BODY)
+            if P.size:
+                stuff[w] |= (in_poly(q[0].tolist(), P[:, 0], P[:, 1]) | (seg_dist(P, *q[1]) < BODY)).reshape(shape)
+    if len(trees):
+        mark(np.asarray(trees, np.float64), BODY + 0.12)
+    # the porches: how far their top is above the ground; a body gets up STEP
+    up = np.zeros((nz, nx))
+    for q in steps:
+        q = np.asarray(q, np.float64)
+        w, P, shape = window(q[:, [0, 2]].min(0), q[:, [0, 2]].max(0))
+        if P.size:
+            m = in_poly(q[:, [0, 2]].tolist(), P[:, 0], P[:, 1])
+            up[w] = np.maximum(up[w], np.where(m, q[:, 1].mean() - yards.height(P), 0.0).reshape(shape))
+    up = up.ravel()
+    free, seen = ~(house | stuff).ravel(), np.zeros(nx * nz, bool)
+    for w in yards.R.ways:
+        if w.cls != 'path':
+            k = np.arange(0, w.L, 0.2)
+            P = np.array([w.at(s)[:2] for s in k])
+            i, j = np.round((P[:, 0] - x0) / step).astype(int), np.round((P[:, 1] - z0) / step).astype(int)
+            m = (i > 0) & (i < nx - 1) & (j > 0) & (j < nz - 1)
+            seen[(j * nx + i)[m]] = True
+    seen &= free
+    edge = np.nonzero(seen)[0]
+    rim = np.zeros((nz, nx), bool)
+    rim[[0, -1]] = rim[:, [0, -1]] = True
+    free &= ~rim.ravel()
+    while len(edge):
+        n = np.concatenate([edge + 1, edge - 1, edge + nx, edge - nx])
+        edge = np.unique(n[free[n] & ~seen[n] & (np.abs(up[n] - np.tile(up[edge], 4)) <= STEP)])
+        seen[edge] = True
+    seen, up, out = seen.reshape(nz, nx), up.reshape(nz, nx), []
+    for bid, x, y, z, ux, uz in doors:
+        ok = False
+        sill = y - float(yards.height([x + ux * 0.8, z + uz * 0.8])[0])
+        for d in np.arange(0.4, 1.3, 0.1):                              # the landing before the door
+            i, k = int(round((x + ux * d - x0) / step)), int(round((z + uz * d - z0) / step))
+            if stuff[k, i] and d > 0.45:
+                break
+            if seen[k, i] and sill - up[k, i] <= STEP:
+                ok = True
+                break
+        if not ok:
+            out.append((bid, round(float(x), 1), round(float(z), 1)))
+    return out
 
 
 def _in_house(built, P, gap):
