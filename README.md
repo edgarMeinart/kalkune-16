@@ -195,7 +195,8 @@ the PSO-1 scope) and the RPG-7 (PG-7V grenade), at real size, with one baked tex
 bolt (`blender/weapons/`, `blender/build_props.py`); the armor is an olive plate carrier. The players are MPFB2 humans
 (MakeHuman, CC0) in 8 looks, animated by retargeted mocap (Quaternius Universal Animation Library, CC0): idle, walk, jog,
 sprint, crouch, jump, an aim pose per weapon, the upper body follows the look pitch (`blender/build_chars.py`,
-`web/src/actors.js`). The first-person clips of the Sketchfab weapon packs (idle, shot, reload, reload of an empty
+`web/src/actors.js`). Swimming, ladders, the jump through a window, lying down and getting up, steps aside, turns, the gun
+carried in a sprint and a hand that opens a door come from `tools/build_anims.mjs`. The first-person clips of the Sketchfab weapon packs (idle, shot, reload, reload of an empty
 magazine, draw) are put on the arms of each character with inverse kinematics: the own arms play them in first person,
 and the other players play the same clips (the server tells them about a reload). The own arms and weapon are drawn in
 first person with bob, sway and recoil.

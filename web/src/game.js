@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { partCounts } from './houses.js';
 import { createNet, PROTO } from './net.js';
-import { Track, createPlayout } from './remote.js';
+import { BUFFER, Track, createPlayout } from './remote.js';
+import { ACTS } from './actors.js';
 import {
   MAX_FLIGHT, stepBullet,
   MAX_RICOCHETS, RICOCHET_DRAG, MIN_RICOCHET_SPEED, ROCKET_GLANCE, bulletRicochet, rocketGlance,
@@ -62,7 +63,6 @@ const ROCKET_HOLE = 1.5, C4_HOLE = 4.5;        // ROCKET.hole and C4.hole of the
 const SEATS = ['Водитель', 'Спереди справа', 'Сзади слева', 'Сзади посередине', 'Сзади справа'];
 const KILL_NAMES = { 200: 'взрыв машины', 201: 'Москвич-2140' };
 const DROWNED = 202;
-const SWIM_LIFT = 1.15;      // m: a swimmer is drawn as one who lies, this high above his feet
 const CAR_NAME = 'Москвич-2140';
 // a bullet slower than 80 m/s stops in a panel of a car body (`keep` of arsenal.json: the speed behind it)
 const MAX_CAR_PANELS = 4, MAX_CAR_PANES = 8;
@@ -191,7 +191,13 @@ export function setupGame(ctx) {
 
   // The own player has a body: it walks (also on the start panel of ?debug) and is not a spectator.
   const hasBody = () => mode === 'menu' || (mode === 'play' && alive);
-  const _own = { pos: null, yaw: 0, pitch: 0, crouched: false, prone: false, mounted: false, vel: null, onFloor: true };
+  const _own = { pos: null, yaw: 0, pitch: 0, crouched: false, prone: false, mounted: false, swims: false, ladder: null, vel: null, onFloor: true };
+  const _ownLadder = { yaw: 0, h: 0 }, _stLadder = { yaw: 0, h: 0 };
+  const ladderField = (out, l, feet) => {
+    out.yaw = l.yaw;
+    out.h = feet.y - l.Z0;
+    return out;
+  };
   // The shadow of the own player: a body of the own look that no camera draws, moved as the own player.
   function moveShade(dt, motion) {
     if (!hasBody()) {
@@ -205,11 +211,12 @@ export function setupGame(ctx) {
     }
     const v = ctx.view();
     _own.pos = ctx.feet();
-    if (v.swims) _own.pos.y += SWIM_LIFT;
     _own.yaw = v.yaw;
     _own.pitch = v.pitch;
     _own.crouched = v.crouched;
-    _own.prone = !!v.prone || v.swims;
+    _own.prone = !!v.prone;
+    _own.swims = v.swims;
+    _own.ladder = v.ladder ? ladderField(_ownLadder, v.ladder, _own.pos) : null;
     _own.mounted = v.mounted;
     _own.vel = ctx.velocity;
     _own.onFloor = motion.onFloor;
@@ -457,8 +464,14 @@ export function setupGame(ctx) {
     }
   }
 
-  const _swimAt = new THREE.Vector3();
-  const _st = { pos: null, yaw: 0, pitch: 0, crouched: false, prone: false, mounted: false, vel: null, onFloor: true, thrown: undefined };
+  const _st = { pos: null, yaw: 0, pitch: 0, crouched: false, prone: false, mounted: false, swims: false, ladder: null, vel: null, onFloor: true, thrown: undefined };
+
+  /** The own player does something with the body (actors.js ACTS): his shadow does it, and the others see it. */
+  function act(name) {
+    if (mode !== 'play' || !alive) return;
+    shade?.playAct(name);
+    net.send({ t: 'act', a: ACTS.indexOf(name) });
+  }
 
   // Player `pl` flies out of a car from `at` (vehicles.throwPoint). The actor goes there at once: a `kill` of the same
   // crash makes a ragdoll of it, outside the car and with its velocity.
@@ -470,21 +483,39 @@ export function setupGame(ctx) {
     const dir = new THREE.Vector3(at.v.x, 0, at.v.z);
     if (dir.lengthSq() < 0.01) dir.set(-Math.sin(pl.yaw), 0, -Math.cos(pl.yaw));
     dir.normalize();
-    pl.thrown = { axis: new THREE.Vector3(dir.z, 0, -dir.x), k: 1, h: 1.45, rest: 0, age: 0 };
-    Object.assign(_st, { pos: pl.pos, yaw: pl.yaw, pitch: pl.pitch, crouched: pl.crouched, vel: pl.vel, onFloor: false, seat: undefined, thrown: pl.thrown });
+    pl.thrown = { axis: new THREE.Vector3(dir.z, 0, -dir.x), yaw: Math.atan2(-dir.x, -dir.z), k: 1, h: 1.45, rest: 0, age: 0, down: false, up: 0 };
+    Object.assign(_st, { pos: pl.pos, yaw: pl.thrown.yaw, swims: false, ladder: null, prone: false, pitch: pl.pitch, crouched: pl.crouched, vel: pl.vel, onFloor: false, seat: undefined, thrown: pl.thrown });
     pl.actor.update(0.001, _st);
   }
-  // The body in flight and on the ground; it gets up when it lay still for 1 s.
+  // The body flies head first, face down, slides on its belly, and gets up when it lay still for 0.6 s.
   function moveThrownPlayer(pl, dt, onFloor) {
     const T = pl.thrown;
     if (!T) return undefined;
     T.age += dt;
     T.rest = pl.vel.lengthSq() < 0.49 ? T.rest + dt : 0;
-    T.h += ((onFloor ? 0.2 : 0.9) - T.h) * (1 - Math.exp(-8 * dt));
-    if (T.rest > 1 || T.age > 7) T.up = true;
-    if (T.up) T.k -= dt / 0.5;
-    if (T.k <= 0) pl.thrown = null;
-    return pl.thrown ?? undefined;
+    if ((onFloor && T.age > 0.15) || T.age > 7) T.down = true;
+    T.h += ((T.down ? 0.2 : 0.9) - T.h) * (1 - Math.exp(-8 * dt));
+    if (T.down) T.k = Math.max(0, T.k - dt / 0.25);
+    if (T.down && (T.rest > 0.6 || T.age > 7)) T.up += dt;
+    _st.prone = T.down && !T.up;
+    _st.yaw = T.yaw + Math.min(1, T.up) * wrapAngle(pl.yaw - T.yaw);
+    if (T.up >= 1) pl.thrown = null;
+    return T.k > 0 ? T : undefined;
+  }
+  const wrapAngle = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI));
+
+  // Does another player stand on something? The speed up or down alone does not tell a stair from a jump.
+  function onGround(pl, dt) {
+    const vy = pl.vel.y;
+    pl.level = Math.abs(vy) < 0.5 ? (pl.level ?? 0) + dt : 0;
+    if (!pl.air && pl.level) return true;
+    if (pl.level > 0.3) pl.air = false;      // on something that the ray does not know: a car, a thing of the yard
+    else {
+      _ray.origin.copy(pl.pos).y += 0.4;
+      _ray.direction.set(0, -1, 0);
+      pl.air = world.rayDistance(_ray, 1) > (vy > 1 ? 0.52 : 0.75);
+    }
+    return !pl.air;
   }
   function movePlayers(now, dt) {
     if (!players.size) return;
@@ -513,11 +544,13 @@ export function setupGame(ctx) {
       _st.yaw = pl.yaw;
       _st.pitch = pl.pitch;
       _st.crouched = pl.crouched;
-      _st.prone = pl.prone || pl.swims;
+      _st.prone = pl.prone;
       _st.mounted = !!pl.mounted;
-      if (pl.swims) _st.pos = _swimAt.copy(pl.pos).setY(pl.pos.y + SWIM_LIFT);
+      _st.swims = !!pl.swims;
+      const l = pl.seat || pl.swims ? null : ctx.ladderAt(pl.pos);
+      _st.ladder = l && ladderField(_stLadder, l, pl.pos);
       _st.vel = pl.vel;
-      _st.onFloor = Math.abs(pl.vel.y) < 1.2;
+      _st.onFloor = !!l || onGround(pl, dt);
       _st.thrown = moveThrownPlayer(pl, dt, _st.onFloor);
       if (seatFields(_st, pl.seat && { ...pl.seat, lean: pl.lean }, pl.yaw, false)) pl.pos.copy(_st.pos);
       pl.actor.update(dt, _st);
@@ -564,6 +597,7 @@ export function setupGame(ctx) {
       if (dx * dx + dz * dz >= 0.64 || Math.abs(f.y - it.p[1]) >= 1.2 || now - it.asked <= 0.5) continue;
       it.asked = now;
       net.send({ t: 'pick', id: it.id });
+      act('Take');
     }
   }
 
@@ -1344,6 +1378,7 @@ export function setupGame(ctx) {
       _p.copy(carHit.point).sub(C.pos).applyQuaternion(_q);
       _n.copy(carHit.normal).applyQuaternion(_q);
       net.send({ t: 'plant', p: point(_p), n: unit(_n), fuse: FUSES[fuse], car: carHit.c });
+      act('Use');
       return;
     }
     rc.set(_o, _d);
@@ -1356,6 +1391,7 @@ export function setupGame(ctx) {
     kick = 0.08;
     _p.copy(_o).addScaledVector(_d, dist);
     net.send({ t: 'plant', p: point(_p), n: unit(_n), fuse: FUSES[fuse] });
+    act('Use');
   }
 
   function screenTexture() {
@@ -1835,6 +1871,11 @@ export function setupGame(ctx) {
         showStats();
         break;
       }
+      case 'act': {         // the body of a player does something: seen as late as his moves
+        const pl = players.get(ev.id);
+        if (pl && ACTS[ev.a]) setTimeout(() => { if (pl.alive) pl.actor.playAct(ACTS[ev.a]); }, BUFFER * 1000);
+        break;
+      }
       case 'smash': {       // a player went through the window, or put the gun on its sill
         const from = players.get(ev.id)?.pos.clone();
         if (from) from.y += 1.2;
@@ -2006,10 +2047,10 @@ export function setupGame(ctx) {
     const body = actors.create(myLook);
     body.setWeapon(ctx.seatState() ? -1 : cur, ownMods(cur));
     body.setArmor(armor > 0);
-    Object.assign(_own, { pos: feet, yaw: v.yaw, pitch: v.pitch, crouched: v.crouched, prone: !!v.prone || v.swims, mounted: false, vel: ctx.velocity, onFloor: true });
+    Object.assign(_own, { pos: feet, yaw: v.yaw, pitch: v.pitch, crouched: v.crouched, prone: !!v.prone, swims: v.swims, ladder: null, mounted: false, vel: ctx.velocity, onFloor: true });
     actors.beginFrame(camera);
     if (ctx.seatState()) seatFields(_own, ctx.seatState(), v.yaw, true);
-    body.update(0.016, _own);
+    body.update(0.25, _own);      // the pose of the moment, past the crossfade from `Idle`
     if (!ctx.seatState()) {
       if (att && isBullet(w)) lastHit.set(myId, { dir: new THREE.Vector3().subVectors(feet, att.pos), point: eye.clone().setY(feet.y + 1.2), part: 'chest', w: GUNS[w].id, t: clock() });
       killActor({ id: myId, actor: body, tag: body.group });
@@ -2293,6 +2334,20 @@ export function setupGame(ctx) {
       pl.crouched = crouched;
       pl.prone = prone;
     },
+    /** A dummy in water, with the gun on a sill, or in the air (`vy`): what `move` does not say. */
+    body(id, { swims = false, mounted = false, vy = 0 }) {
+      const pl = players.get(id);
+      Object.assign(pl, { swims, mounted });
+      pl.track.rest.y = vy;
+    },
+    /** A dummy does ACTS `name`, `draw`, `fire` or `reload`. */
+    act(id, name) {
+      const a = players.get(id).actor;
+      if (name === 'reload') a.reloadAnim(false, 2.4);
+      else if (name === 'fire') a.fireAnim(a.weapon);
+      else a.playAct(name);
+    },
+    actor: (id) => players.get(id).actor,
     /** The laser or the light of a dummy, or of the own gun (`id` null). */
     device(on, id = null) {
       if (id === null) device = on;
@@ -2721,11 +2776,13 @@ export function setupGame(ctx) {
       toast([icon('c4'), ...fuseParts(FUSES[fuse])], `C4: ${fuseName(FUSES[fuse])}`);
       showStats();
     },
+    act,
     /** E on a charge: defuse it. `true` = the key was used. */
     defuse() {
       const c = aimedCharge();
       if (!c) return false;
       net.send({ t: 'defuse', id: c.id });
+      act('Use');
       return true;
     },
     /** The charge in reach: { parts (a function: the pictograms), text } or null. */

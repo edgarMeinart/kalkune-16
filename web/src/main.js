@@ -971,6 +971,7 @@ function startVault() {
   setHeight(CROUCH_H);
   audio.play('jump');
   audio.play('cloth');
+  game.act('Vault');
   return true;
 }
 function moveVault(dt) {
@@ -1143,19 +1144,24 @@ function collideLeaves(list) {
 // near the top who holds S takes the ladder 0.6 m round its opening too: a curb stands round a roof hatch.
 let ladder = null;
 const TOP_BAND = 0.85;      // the top of a ladder: from Z1 - TOP_BAND (the floor at the exit is in it)
-function ladderZone() {
-  const feet = player.start.y - RADIUS;
+function ladderZone(px = player.start.x, feet = player.start.y - RADIUS, pz = player.start.z, wide = keys.KeyS) {
   for (const l of ladders) {
-    let x = player.start.x, z = player.start.z;
+    let x = px, z = pz;
     if (l.house) {
       const dx = x - l.house.x, dz = z - l.house.z;
       x = dx * l.house.cos - dz * l.house.sin;
       z = dx * l.house.sin + dz * l.house.cos;
     }
-    const m = keys.KeyS && feet > l.Z1 - TOP_BAND ? 0.6 : 0;
+    const m = wide && feet > l.Z1 - TOP_BAND ? 0.6 : 0;
     if (x > l.X0 - 0.1 - m && x < l.X1 + 0.1 + m && z > l.Y0 - 0.15 - m && z < l.Y1 + 0.1 + m && feet > l.Z0 - 0.2 && feet < l.Z1) return l;
   }
   return null;
+}
+
+/** The ladder that another player with the feet at `p` climbs, or null: over its foot, under the floor at its top. */
+function ladderAt(p) {
+  const l = ladderZone(p.x, p.y, p.z, false);
+  return l && p.y > l.Z0 + 0.15 && p.y < l.Z1 - 0.5 ? l : null;
 }
 
 // Deep water: the player swims where it is deeper than SWIM_IN over his feet (until SWIM_OUT). Without a key he rises and
@@ -1513,6 +1519,7 @@ const UP_AXIS = new THREE.Vector3(0, 1, 0);
 // A door opens away from the player, so the swinging leaf never sweeps through them. A door with a fixed swing
 // opens into its room, as built, unless the player stands inside its sweep there (e.g. in a small toilet).
 function interact() {
+  if (aimedCurtain || aimedSwitch || aimedPanel || (aimed && (aimed.town === undefined || detail.usable(aimed)))) game?.act('Use');
   if (aimedCurtain) {
     game?.onCurtain(aimedCurtain.i, curtains.toggle(aimedCurtain.i));
     return;
@@ -2392,11 +2399,13 @@ const loadWorld = () => loading ??= load().then(async () => {
       return _motion;
     },
     feet: () => _feet.set(player.start.x, player.start.y - RADIUS, player.start.z),
+    ladderAt,
     view: () => {
       _view.yaw = yaw;
       _view.pitch = pitch;
       _view.crouched = crouched;
       _view.prone = prone;
+      _view.ladder = onLadder && player.start.y - RADIUS > ladder.Z0 + 0.15 && player.start.y - RADIUS < ladder.Z1 - 0.5 ? ladder : null;
       _view.mounted = !!mount;
       _view.swims = swims && !seat;
       _view.under = under;

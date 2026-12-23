@@ -35,3 +35,6 @@ pack trees.glb   -tu normal
 # characters: keep the constant tracks, the frame rate of the export (FPS = 30 in build_chars.py), 16-bit rotations
 pack chars_m.glb -tu normal,attrib -ac -af 30 -ar 16
 pack chars_f.glb -tu normal,attrib -ac -af 30 -ar 16
+# the clips of the other actions (tools/build_anims.mjs): bones and tracks only
+pack anims_m.glb -ac -af 30 -ar 16
+pack anims_f.glb -ac -af 30 -ar 16
