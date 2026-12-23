@@ -747,6 +747,15 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
     }
     return hits.sort((a, b) => a.dist - b.dist);
   }
+  /** The panes within `r` of `p`, whole or broken: { town, i, c, u, n, w, h } into `out` (windows.js). */
+  function panesNear(p, r, out) {
+    for (const h of houses.values()) {
+      if (h.box.distanceToPoint(p) > r) continue;
+      for (const q of h.panes) {
+        if (Math.hypot(q.c.x - p.x, q.c.z - p.z) < r + q.w / 2) out.push({ town: true, i: q.key, c: q.c, u: q.u, n: q.n, w: q.w, h: q.h });
+      }
+    }
+  }
   const _ray = new THREE.Ray();
   /** What a blast at `p` breaks: the panes within `radius`, the lamps in the hole or in sight. { g, l } */
   function blastParts(p, radius, hole) {
@@ -805,7 +814,8 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
       const own = new Map(t.drop.filter((id) => bases.has(id)).map((id) => [id, bases.get(id)]));
       return { url: new URL(asset(`detail/d_${key.replace(',', '_')}.glb`), location.href).href, drop: [...own.keys()], clear: t.clear ?? [], bases: own };
     },
-    addTile, removeTile, sdf, houseAt, roomAt, rayParts, blastParts,
+    addTile, removeTile, sdf, houseAt, roomAt, rayParts, blastParts, panesNear,
+    isBroken: (i) => brokenPanes.has(i),
 
     // ---- collision (destruction.js `world`, townCollide.js)
     /** True when the ray goes through triangle `t` at the point `p`: a hole. */

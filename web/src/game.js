@@ -11,6 +11,7 @@ import { drawIcon, drawSeatIcon } from './icons.js';
 import { WEATHER_ICONS, fill, gunIcon, icon } from './glyphs.js';
 import { MODE_ICONS } from './hud.js';
 import { createWheel } from './wheel.js';
+import { createFlight } from './deathView.js';
 import {
   GUNS, HELD, SIGHT, MUZZLE, UNDER, SIDE, MAG, SKIN, C4, RPG as BAZOOKA,
   carried, defaultMods, effective, isBullet, isHeld, loadKit, mod, options, sanitizeKit, saveKit,
@@ -41,6 +42,8 @@ const KIT_WAIT = 300;                  // ms: the kit goes to the server this lo
 // lying down: factors of the view climb, the spread from the hip, in the sights, the heat of a burst and the breath sway
 const PRONE = { kick: 0.65, hip: 0.6, ads: 0.6, heat: 1, sway: 0.45 };
 const BIPOD = { kick: 0.25, hip: 0.35, ads: 0.5, heat: 0.5, sway: 0.15 };
+// the gun on a window sill (key V): on its bipod it has the numbers of BIPOD, a gun without one only lies on the frame
+const REST = { kick: 0.55, hip: 0.55, ads: 0.6, heat: 0.7, sway: 0.35 };
 const STAND = { kick: 1, hip: 1, ads: 1, heat: 1, sway: 1 };
 const LEGS_WAIT = 0.25;                // s without a move before the bipod opens; it opens in the same time
 const MODE_NAMES = { semi: 'одиночный', auto: 'автоматический', burst: 'очередь по 3' };
@@ -91,7 +94,7 @@ export function setupGame(ctx) {
   let burst = 0;                 // shots left of a burst
   let device = false;            // the laser or the light of the gun is on
   let hidden = false;            // the inventory is open: no arms, no weapon in the hand
-  let deployed = false, stillFor = 0, legsOpen = false;     // on the bipod (lying, still, legs open)
+  let deployed = false, stillFor = 0, legsOpen = false;     // on the bipod (lying or at a sill, still, legs open)
   let reload = null;             // { w, t0, end } (clock times): the magazine of weapon w is full at `end`
   let rocketRule = null, c4Rule = null;   // from `welcome`
   let firing = false, active = false, lastSend = 0, lastWheel = 0, kick = 0;
@@ -100,7 +103,7 @@ export function setupGame(ctx) {
   let fuse = 0;                  // index in FUSES
   let detonatorShow = 0;         // seconds the detonator stays in the hand after a press
   let wheel = null;              // the weapon wheel (middle mouse button), made with the first weapon icons
-  let deathAt = 0;               // clock time of the own death: the view falls to the floor
+  let death = null;              // after the own death: { t0 (clock time), flight (deathView.js), body (the own body, an actor) }
   const punch = { pitch: 0, yaw: 0, t: 0 };   // view punch of a hit, visual only
   let lastBlast = null;          // { p, t } of the last rocket or C4 blast: the push of a ragdoll
   let fp = null;                 // first-person arms and weapon (actors.js)
@@ -114,7 +117,7 @@ export function setupGame(ctx) {
   let castShadows = false;       // graphics option: items, rockets and charges cast shadows
   let serverLights = false;      // the server knows the clock, the weather, the switches and the lamps
   let shade = null, shadeLook = -1;      // the body that casts the shadow of the own player (actors.js)
-  const mv = { speed: 0, onFloor: true, crouched: false, prone: false };   // own movement of the last update: the spread
+  const mv = { speed: 0, onFloor: true, crouched: false, prone: false, mounted: false };   // own movement of the last update: the spread
 
   const players = new Map();     // id -> remote player
   const items = new Map();       // id -> { id, k, p, mesh, asked }
@@ -188,7 +191,7 @@ export function setupGame(ctx) {
 
   // The own player has a body: it walks (also on the start panel of ?debug) and is not a spectator.
   const hasBody = () => mode === 'menu' || (mode === 'play' && alive);
-  const _own = { pos: null, yaw: 0, pitch: 0, crouched: false, prone: false, vel: null, onFloor: true };
+  const _own = { pos: null, yaw: 0, pitch: 0, crouched: false, prone: false, mounted: false, vel: null, onFloor: true };
   // The shadow of the own player: a body of the own look that no camera draws, moved as the own player.
   function moveShade(dt, motion) {
     if (!hasBody()) {
@@ -207,6 +210,7 @@ export function setupGame(ctx) {
     _own.pitch = v.pitch;
     _own.crouched = v.crouched;
     _own.prone = !!v.prone || v.swims;
+    _own.mounted = v.mounted;
     _own.vel = ctx.velocity;
     _own.onFloor = motion.onFloor;
     const w = testWeapon >= 0 ? testWeapon : mode === 'play' ? cur : -1;
@@ -292,7 +296,7 @@ export function setupGame(ctx) {
     if (mode !== 'play' || !welcomed || !alive || w < 0 || ctx.seatState()?.s === 0) { hud.gun(null); return; }
     const S = E(w);
     hud.gun({
-      w, n: Math.max(0, ammo[w]), max: S.mag, mode: S.modes.length ? fireMode(w) : '', c4: w === C4, fuse: FUSES[fuse], radio: myRadio(), legs: deployed, device,
+      w, n: Math.max(0, ammo[w]), max: S.mag, mode: S.modes.length ? fireMode(w) : '', c4: w === C4, fuse: FUSES[fuse], radio: myRadio(), legs: deployed, rest: mv.mounted && !deployed, device,
       reload: reload?.w === w ? Math.min(1, (clock() - reload.t0) / (reload.end - reload.t0)) : null,
     });
   }
@@ -432,6 +436,7 @@ export function setupGame(ctx) {
       // b3: leans out of the window of a car (the window goes down)
       const lean = (flags & 8) !== 0;
       pl.swims = (flags & 64) !== 0;
+      pl.mounted = (flags & 128) !== 0;
       if (lean !== !!pl.lean) {
         pl.lean = lean;
         if (pl.seat && V.seatPane(pl.seat.s) >= 0) V.lowerWindow(pl.seat.c, V.seatPane(pl.seat.s), lean);
@@ -453,7 +458,7 @@ export function setupGame(ctx) {
   }
 
   const _swimAt = new THREE.Vector3();
-  const _st = { pos: null, yaw: 0, pitch: 0, crouched: false, prone: false, vel: null, onFloor: true, thrown: undefined };
+  const _st = { pos: null, yaw: 0, pitch: 0, crouched: false, prone: false, mounted: false, vel: null, onFloor: true, thrown: undefined };
 
   // Player `pl` flies out of a car from `at` (vehicles.throwPoint). The actor goes there at once: a `kill` of the same
   // crash makes a ragdoll of it, outside the car and with its velocity.
@@ -509,6 +514,7 @@ export function setupGame(ctx) {
       _st.pitch = pl.pitch;
       _st.crouched = pl.crouched;
       _st.prone = pl.prone || pl.swims;
+      _st.mounted = !!pl.mounted;
       if (pl.swims) _st.pos = _swimAt.copy(pl.pos).setY(pl.pos.y + SWIM_LIFT);
       _st.vel = pl.vel;
       _st.onFloor = Math.abs(pl.vel.y) < 1.2;
@@ -895,8 +901,33 @@ export function setupGame(ctx) {
     }
   }
 
-  /** The factors of the own stance: lying on the bipod, lying, or upright. */
-  const lying = () => (deployed ? BIPOD : mv.prone ? PRONE : STAND);
+  /** The factors of the own stance: on the bipod, on a window sill, lying, or upright. */
+  const lying = () => (deployed ? BIPOD : mv.mounted ? REST : mv.prone ? PRONE : STAND);
+
+  // The gun that lies on a sill: each one that fires bullets (not the RPG-7: its back blast needs room; not C4).
+  function restGun() {
+    const w = testWeapon >= 0 ? testWeapon : mode === 'play' && alive ? cur : -1;
+    return !hidden && isHeld(w) && isBullet(w) ? w : -1;
+  }
+  /**
+   * The own body or the barrel goes through the pane of window `win` (windows.js) at `at` along `dir`: a whole one
+   * breaks (the server tells the others), of a broken one the last shards fall.
+   */
+  function smash(win, at, dir) {
+    if (win.town) {
+      if (ctx.detail.isBroken(win.i)) return;
+      ctx.detail.breakParts({ g: [win.i] }, dir);
+      sendBroken({ g: [win.i], l: [] });
+      return;
+    }
+    if (glass.isBroken(win.i)) {
+      if (glass.knockOut(win.i)) audio.play('glass_shards', at);
+      return;
+    }
+    glass.breakPane(win.i, at, dir, 1, null, false, true);
+    glassSound(at);
+    net.send({ t: 'smash', g: [win.i] });
+  }
 
   // Direction of an own shot: the view, the spread of the stance and the movement, the breath sway in the sights;
   // a bullet is raised by the zero angle of its sights. `exact` = no spread and no sway (k16.test.shoot).
@@ -1478,7 +1509,7 @@ export function setupGame(ctx) {
     reload = null;
     cur = -1;
     deadUntil = 0;
-    deathAt = 0;
+    endDeath();
     showWeapon();
     showStats();
     showOnline();
@@ -1664,7 +1695,7 @@ export function setupGame(ctx) {
           ctx.place(ev.p[0], ev.p[1], ev.p[2], ev.yaw);
           alive = true;
           deadUntil = 0;
-          deathAt = 0;
+          endDeath();
           lastSend = 0;
           showWeapon();
           break;
@@ -1679,6 +1710,9 @@ export function setupGame(ctx) {
         setPose(pl, false, true, NO_WEAPON, false);
         break;
       }
+      case 'next':           // the place where the own dead player comes back
+        death?.flight.aim(ev.p, ev.yaw);
+        break;
       case 'inv': {
         if (ev.ammo[C4] < ammo[C4] && cur === C4) toast([icon('c4'), icon('check')], 'Заряд установлен');
         hp = ev.hp;
@@ -1801,15 +1835,26 @@ export function setupGame(ctx) {
         showStats();
         break;
       }
+      case 'smash': {       // a player went through the window, or put the gun on its sill
+        const from = players.get(ev.id)?.pos.clone();
+        if (from) from.y += 1.2;
+        for (const i of ev.g) {
+          const pane = glass.panes[i];
+          if (!pane || pane.broken) continue;
+          glass.breakPane(i, null, null, 1, from ?? null, false, true);
+          glassSound(pane.c);
+        }
+        break;
+      }
       case 'mend':
         glass.mend(ev.i);
         break;
       case 'env': {
-        const now = ctx.autumn.state(), hour = now.abs, weather = now.weather;      // `state()` gives one object again and again
-        ctx.autumn.setEnv(ev);
+        const now = ctx.autumn.state(), hour = now.goal, weather = now.weather;      // `state()` gives one object again and again
+        ctx.autumn.setEnv(ev, false, ev.by != null);
         if (ev.by != null) {       // a player used the time and weather menu
           const what = [], words = [];
-          if (Math.abs(now.abs - hour) > 0.05) { what.push(icon('timer'), now.clock); words.push(`время ${now.clock}`); }
+          if (Math.abs(now.goal - hour) > 0.05) { what.push(icon('timer'), now.goalClock); words.push(`время ${now.goalClock}`); }
           if (now.weather !== weather) { what.push(icon(WEATHER_ICONS[now.weather])); words.push(`погода «${now.ru}»`); }
           if (what.length) feed([nameOf(ev.by), ...what], `установил: ${words.join(', ')}`);
         }
@@ -1889,6 +1934,7 @@ export function setupGame(ctx) {
             audio.play('death');
             audio.play('body_fall', null, 1, 0.5);
           }
+          startDeath(ev.by, ev.w);
           wheel?.hide();
           alive = false;
           firing = false;
@@ -1902,7 +1948,6 @@ export function setupGame(ctx) {
           killer = ev.by;
           killerW = ev.w;
           deadUntil = clock() + RESPAWN;
-          deathAt = clock();
           heat = debt = 0;
           showWeapon();
           showStats();
@@ -1949,6 +1994,43 @@ export function setupGame(ctx) {
     pl.actor.die(cause);
   }
 
+  // The own player died: his body stays where he was, and the view leaves it (deathView.js). Call it before the state of
+  // the living player is cleared: the body has his weapon and his vest.
+  function startDeath(by, w) {
+    endDeath();
+    const eye = camera.position.clone(), v = ctx.view(), feet = ctx.feet(), att = players.get(by);
+    _ray.origin.copy(eye);
+    const room = world.rayDistance((_ray.direction.set(0, 1, 0), _ray), 6);
+    _ray.origin.y += 90;
+    const roof = _ray.origin.y - world.rayDistance((_ray.direction.set(0, -1, 0), _ray), 90);
+    const body = actors.create(myLook);
+    body.setWeapon(ctx.seatState() ? -1 : cur, ownMods(cur));
+    body.setArmor(armor > 0);
+    Object.assign(_own, { pos: feet, yaw: v.yaw, pitch: v.pitch, crouched: v.crouched, prone: !!v.prone || v.swims, mounted: false, vel: ctx.velocity, onFloor: true });
+    actors.beginFrame(camera);
+    if (ctx.seatState()) seatFields(_own, ctx.seatState(), v.yaw, true);
+    body.update(0.016, _own);
+    if (!ctx.seatState()) {
+      if (att && isBullet(w)) lastHit.set(myId, { dir: new THREE.Vector3().subVectors(feet, att.pos), point: eye.clone().setY(feet.y + 1.2), part: 'chest', w: GUNS[w].id, t: clock() });
+      killActor({ id: myId, actor: body, tag: body.group });
+      body.group.visible = true;
+    }
+    death = { t0: clock(), flight: createFlight({ eye, yaw: v.yaw, pitch: v.pitch, room, roof: roof > eye.y + 0.3 ? roof : null, total: RESPAWN }), body };
+  }
+  function endDeath() {
+    if (!death) return;
+    death.body.dispose();
+    lastHit.delete(myId);
+    death = null;
+    hud.grade(0, 0);
+  }
+  function moveDeath(dt) {
+    if (!death) return;
+    const seat = ctx.seatState();
+    if (!death.body.alive) death.body.update(dt, null);
+    else if (seatFields(_own, seat, _own.yaw, true)) death.body.update(dt, _own);
+  }
+
   // View punch away from the attacker and a blood vignette, by the damage.
   function hurtView(by, dmg) {
     const k = 0.04 * dmg / 25;
@@ -1975,7 +2057,7 @@ export function setupGame(ctx) {
     }, 60);
   }
   const _v3 = new THREE.Vector3();
-  const _offset = { dy: 0, roll: 0, pitch: 0, yaw: 0 };
+  const _offset = { pitch: 0, yaw: 0 };
   const _casters = [];
 
   const net = createNet({
@@ -2304,11 +2386,11 @@ export function setupGame(ctx) {
   }
   const canAim = () => aimWeapon() >= 0;
 
-  // The bipod: it opens by itself when the player lies still, and folds when he moves or gets up.
+  // The bipod: it opens by itself when the player lies still or puts the gun on a sill, and folds when he moves or gets up.
   let legsT = 0;
   function moveBipod(dt, motion) {
     const w = testWeapon >= 0 ? testWeapon : cur;
-    const can = isHeld(w) && effective(w, ownMods(w)).bipod && mv.prone && mv.onFloor && mv.speed < 0.2 && !hidden;
+    const can = isHeld(w) && effective(w, ownMods(w)).bipod && (mv.prone || mv.mounted) && mv.onFloor && mv.speed < 0.2 && !hidden;
     stillFor = can ? stillFor + dt : 0;
     const open = stillFor > LEGS_WAIT;
     if (open !== legsOpen) {
@@ -2490,6 +2572,12 @@ export function setupGame(ctx) {
   return {
     get mode() { return mode; },
     get alive() { return alive; },
+    /** How the gun in the hand lies on a window sill: 'bipod', 'rest' (without a bipod), or null (it cannot). */
+    get sillGun() {
+      const w = restGun();
+      return w < 0 ? null : effective(w, ownMods(w)).bipod ? 'bipod' : 'rest';
+    },
+    smash,
     /** The right mouse button is held and the weapon is (going) at the eye. */
     get aiming() { return aimHeld && ads > 0; },
     /** Aim down the sights, eased: 0 = hip .. 1 = at the eye. */
@@ -2518,16 +2606,17 @@ export function setupGame(ctx) {
     join: (name, look = 0) => start('play', name, look),
     spectate: () => start('spec', ''),
     test,
-    /** Visual offsets of the view: the fall of a dead player and the punch of a hit. */
+    /** After the own death: puts the camera on its flight to the respawn. False = the player has his own eyes. */
+    deathView() {
+      if (!death) return false;
+      const f = death.flight.at(clock() - death.t0);
+      camera.position.copy(f.pos);
+      camera.rotation.set(f.pitch, f.yaw, 0);
+      hud.grade(f.gray, f.flash);
+      return true;
+    },
+    /** Visual offsets of the view: the punch of a hit. */
     viewOffset() {
-      _offset.dy = 0;
-      _offset.roll = 0;
-      if (deathAt) {
-        const k = Math.min(1, (clock() - deathAt) / 0.7);
-        const e = k * k;
-        _offset.dy = e * 1.28;
-        _offset.roll = e * 1.2;
-      }
       _offset.pitch = punch.pitch;
       _offset.yaw = punch.yaw;
       return _offset;
@@ -2737,13 +2826,16 @@ export function setupGame(ctx) {
       mv.onFloor = motion.onFloor;
       mv.crouched = motion.crouched;
       mv.prone = !!motion.prone;
+      mv.mounted = !!motion.mounted;
       moveBipod(dt, motion);
       updateAim(dt, motion);
       movePlayers(now, dt);
+      if (death && !players.size) actors.beginFrame(camera);
+      moveDeath(dt);
       moveShade(dt, motion);
       moveRockets(now, dt);
       moveBullets(dt);
-      motion.sway = deployed || mv.prone ? lying().sway : undefined;
+      motion.sway = deployed || mv.mounted || mv.prone ? lying().sway : undefined;
       motion.legs = legsOpen;
       if (fp) fp.update(dt, motion, adsE);
       moveDevices();
@@ -2780,7 +2872,7 @@ export function setupGame(ctx) {
           // the server refuses a weapon that is not in the kit it knows
           if (cur !== sentCur) flushKit();
           sentCur = cur;
-          net.sendState(f.x, f.y, f.z, v.yaw, v.pitch, (v.crouched ? 1 : 0) | (seat?.lean ? 2 : 0) | (v.prone ? 4 : 0) | (device ? 8 : 0) | (v.under ? 16 : 0) | (v.swims ? 32 : 0), cur < 0 ? NO_WEAPON : cur);
+          net.sendState(f.x, f.y, f.z, v.yaw, v.pitch, (v.crouched ? 1 : 0) | (seat?.lean ? 2 : 0) | (v.prone ? 4 : 0) | (device ? 8 : 0) | (v.under ? 16 : 0) | (v.swims ? 32 : 0) | (v.mounted ? 64 : 0), cur < 0 ? NO_WEAPON : cur);
         }
       }
       // the eye of a spectator: the server changes the garages only where nobody looks (no other page gets it)
@@ -2847,11 +2939,11 @@ export function setupGame(ctx) {
       mode, alive, connected: net.connected, id: myId, hp, armor, ammo: [...ammo], cur, fuse: FUSES[fuse], ads: adsE, bullets: bullets.length,
       // the magazine of weapon `w` is full in `left` s; the weapon wheel and its selected sector
       reload: reload && { w: reload.w, left: Math.max(0, reload.end - clock()) }, wheel: wheel?.open ? wheel.hover : -1,
-      carried: [...list], fireMode: cur >= 0 ? fireMode(cur) : null, deployed, device, devices: devices.count, kit: structuredClone(kit),
+      carried: [...list], fireMode: cur >= 0 ? fireMode(cur) : null, deployed, stance: { ...lying() }, device, devices: devices.count, kit: structuredClone(kit),
       // of each house: [house 16, house 18, house 20, house 14, the water tower, house 22, the garages]
       holes: destruction.houses.map((house) => house.holes.length),
       charges: [...charges.values()].map((c) => ({ id: c.id, by: c.by, p: c.p, fuse: c.end ? Math.max(0, c.end - clock()) : 0 })),
-      players: [...players.values()].map((pl) => ({ id: pl.id, weapon: pl.weapon, prone: pl.prone, device: pl.device, mods: pl.mods?.[pl.weapon] ?? null, name: pl.name, look: pl.look, alive: pl.alive, armored: pl.armored, x: pl.pos.x, y: pl.pos.y, z: pl.pos.z })),
+      players: [...players.values()].map((pl) => ({ id: pl.id, weapon: pl.weapon, prone: pl.prone, mounted: !!pl.mounted, device: pl.device, mods: pl.mods?.[pl.weapon] ?? null, name: pl.name, look: pl.look, alive: pl.alive, armored: pl.armored, x: pl.pos.x, y: pl.pos.y, z: pl.pos.z })),
       items: [...items.values()].map((it) => ({ id: it.id, k: it.k, p: it.p })),
     }),
   };

@@ -94,6 +94,8 @@ const START_HOUR = 14.5, DAY_RATE = 1 / 300, START_WEATHER = 3;    // as the ser
 const SUN_STEP = 0.05;      // degrees: the sun shadow is drawn again after this turn of the light (about 1 texel at the end of the shadow of a house)
 const SHADOW_R = 112, SHADOW_GRID = 16, SHADOW_LOW = -14, SHADOW_TOP = 34;      // m: the area of the sun shadow map (`fitShadow`)
 const BLEND_S = 20;         // real seconds from one weather to the next
+// a player chose another time or weather: the clock runs there and the clouds race (real seconds; more for more hours)
+const RUSH_S = [3.5, 7], RUSH_H = 0.15, RUSH_CLOUDS = 80, RUSH_SUN = 0.6;      // RUSH_SUN: the SUN_STEP of the run
 const WET_S = 20, DRY_S = 180;
 
 // The path of the sun: latitude 55.9°, declination -12.5° (late October), noon at 12:00. The azimuth offset turns
@@ -924,9 +926,17 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
   // ---- clock and weather
   const base = { hour: START_HOUR, t: performance.now() / 1000, rate: DAY_RATE };
   const W = { ...WEATHERS[START_WEATHER] }, from = { ...W };     // the weather now (blended), and at the start of the blend
-  let goal = START_WEATHER, blendStart = -Infinity, blendK = 1, first = true, lastNow = base.t;
-  const absHour = (now) => base.hour + (now - base.t) * base.rate;
-  const st = { abs: START_HOUR, hour: START_HOUR, clock: '', weather: '', ru: '', day: 1, sunEl: 0, rain: 0, wet: 1 };
+  let goal = START_WEATHER, blendStart = -Infinity, blendS = BLEND_S, blendK = 1, first = true, lastNow = base.t, wetFrom = W.wet;
+  const goalHour = (now) => base.hour + (now - base.t) * base.rate;
+  // the run to a chosen time: the shown clock is `lag` hours behind at `t` and has caught up after `s` seconds
+  const rush = { lag: 0, t: -Infinity, s: 1 }, cloudTime = { value: 0 };
+  const rushK = (now) => Math.min(1, (now - rush.t) / rush.s);
+  const absHour = (now) => goalHour(now) - rush.lag * (1 - smoothstep(rushK(now), 0, 1));
+  const clockOf = (hour) => {
+    const minute = Math.floor((((hour % 24) + 24) % 24) * 60);
+    return `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+  };
+  const st = { abs: START_HOUR, goal: START_HOUR, goalClock: '', rushing: false, hour: START_HOUR, clock: '', weather: '', ru: '', day: 1, sunEl: 0, rain: 0, wet: 1 };
   let clockMinute = -1;
 
   const sunDir = new THREE.Vector3(), moonDir = new THREE.Vector3(), shadowDir = new THREE.Vector3();
@@ -939,7 +949,7 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
   scene.fog = new THREE.FogExp2(0, 0);
   scene.fog.color = horizon;
 
-  const sky = makeSky(time, skyU);
+  const sky = makeSky(cloudTime, skyU);
   scene.add(sky);
 
   // image-based light from the sky: wet surfaces and glass reflect it. It is made again when the sky changes.
@@ -1039,10 +1049,12 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
 
   // All that follows from the clock and the weather. `real` = real seconds since the last call.
   function refresh(now, real) {
-    blendK = Math.min(1, (now - blendStart) / BLEND_S);
+    blendK = Math.min(1, (now - blendStart) / blendS);
+    const rushing = rushK(now) < 1;
     const to = WEATHERS[goal];
     for (const f of FIELDS) W[f] = lerp(from[f], to[f], blendK);
-    wetAll.value = wetAll.value < to.wet ? Math.min(to.wet, wetAll.value + real / WET_S) : Math.max(to.wet, wetAll.value - real / DRY_S);
+    if (blendS !== BLEND_S) wetAll.value = lerp(wetFrom, to.wet, blendK);
+    else wetAll.value = wetAll.value < to.wet ? Math.min(to.wet, wetAll.value + real / WET_S) : Math.max(to.wet, wetAll.value - real / DRY_S);
     rain.value = W.rain;
 
     const abs = absHour(now), hour = ((abs % 24) + 24) % 24;
@@ -1060,7 +1072,7 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
     aimShadow();      // first the middle, then the light: else the map of a new middle has another direction of the light
     sun.position.copy(center).addScaledVector(dir, SUN_DIST);
     fitShadow(dir);
-    if (sun.intensity > 0 && dir.angleTo(shadowDir) > rad(SUN_STEP)) {
+    if (sun.intensity > 0 && dir.angleTo(shadowDir) > rad(rushing ? RUSH_SUN : SUN_STEP)) {
       shadowDir.copy(dir);
       sun.shadow.needsUpdate = true;
     }
@@ -1084,7 +1096,7 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
     FOG.k16FogSun.value.copy(dir);
     FOG.k16FogSunCol.value.copy(sun.color).multiplyScalar(sun.intensity * 0.5);
 
-    if ((Math.abs(dayF - env.day) > 0.04 || Math.abs(blendK - env.k) > 0.08 || (blendK === 1 && env.k !== 1)) && now - env.t >= 1) {
+    if ((Math.abs(dayF - env.day) > 0.04 || Math.abs(blendK - env.k) > 0.08 || (blendK === 1 && env.k !== 1)) && now - env.t >= (rushing ? 0.3 : 1)) {
       envCam.update(renderer, envScene);
       env.target = pmrem.fromCubemap(envCube.texture, env.target);      // the same target after the first call
       const prev = renderer.getRenderTarget();
@@ -1105,11 +1117,13 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
     dropU.uSnow.value = W.snow;
 
     st.abs = abs;
+    st.goal = goalHour(now);
+    st.rushing = rushing;
     st.hour = hour;
     const minute = Math.floor(hour * 60);
     if (minute !== clockMinute) {
       clockMinute = minute;
-      st.clock = `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+      st.clock = clockOf(hour);
     }
     st.weather = to.id;
     st.ru = to.ru;
@@ -1419,6 +1433,7 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
     },
     update(dt) {
       time.value += dt;
+      cloudTime.value += dt * (1 + RUSH_CLOUDS * Math.sin(Math.PI * Math.max(0, rushK(performance.now() / 1000))));
       final.uniforms.uTime.value = time.value;
       sky.position.copy(camera.position);
       dropU.uCam.value.copy(camera.position);
@@ -1469,17 +1484,25 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
     /**
      * The clock and the weather of the server: `hour` = game hours since the first midnight (not wrapped at 24),
      * `rate` = game hours in one real second, `weather` = index of WEATHERS. A field that is not given keeps its
-     * value. A new weather comes in 20 s; the first call, and a call with `instant`, sets it at once.
+     * value. A new weather comes in 20 s; the first call, and a call with `instant`, sets it at once. `fast` (a player
+     * chose it): the clock runs from the shown time to the new one, and the weather changes in the same few seconds.
      */
-    setEnv({ hour, rate, weather } = {}, instant = false) {
-      const now = performance.now() / 1000;
-      base.hour = hour ?? absHour(now);
+    setEnv({ hour, rate, weather } = {}, instant = false, fast = false) {
+      const now = performance.now() / 1000, shown = absHour(now);
+      base.hour = hour ?? goalHour(now);
       base.t = now;
       if (rate !== undefined) base.rate = rate;
+      if (instant || first) rush.lag = 0, rush.t = -Infinity;
+      else if (fast) {
+        const lag = Math.max(0, base.hour - shown);
+        Object.assign(rush, { lag, t: now, s: THREE.MathUtils.clamp(RUSH_S[0] + RUSH_H * lag, ...RUSH_S) });
+      }
       if (WEATHERS[weather] && weather !== goal) {
         Object.assign(from, W);
+        wetFrom = wetAll.value;
         goal = weather;
         blendStart = now;
+        blendS = fast ? rush.s : BLEND_S;
         env.k = 0;
       }
       if (instant || first) {
@@ -1488,10 +1511,15 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
         env.t = -Infinity;
       }
       first = false;
+      st.goalClock = clockOf(base.hour);
       refresh(now, 0);
       lastNow = now;
     },
-    /** `abs` = game hours since the first midnight, `hour` = hour of the day, `day` = 1 by day and 0 by night. The object is reused. */
+    /**
+     * `abs` = game hours since the first midnight, `hour` = hour of the day, `day` = 1 by day and 0 by night; all as
+     * shown now. `goal` = the hours of the server, `goalClock` = its clock at the last `setEnv`, `rushing` = the shown
+     * clock or the weather still runs there. The object is reused.
+     */
     state: () => st,
     sun,
     light,

@@ -804,8 +804,8 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
       let name = 'Idle', scale = 1;
       const prone = !!st.prone && !st.thrown;
       this.proneT = Math.max(0, Math.min(1, this.proneT + (prone ? dt : -dt) / PRONE_TIME));
-      // the legs of the bipod open by themselves when the player lies still
-      this.still = prone && s < 0.2 ? this.still + dt : 0;
+      // the legs of the bipod open by themselves when the player lies still or rests the gun on a sill
+      this.still = (prone || st.mounted) && s < 0.2 ? this.still + dt : 0;
       if (this.S?.legs) this.legsT = moveLegs(this.S, this.legsT, this.still > LEGS_TIME, dt);
       if (prone) {
         if (s >= 0.15) { name = 'ProneCrawl'; scale = THREE.MathUtils.clamp(s / clipSpeed('ProneCrawl', this.L.body), 0.4, 1.6); }
