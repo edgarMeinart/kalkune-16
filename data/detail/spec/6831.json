@@ -1,0 +1,328 @@
+{
+ "id": 6831,
+ "addr": "Dārza iela 38, Randene",
+ "inferred": false,
+ "road": 207329983,
+ "street_normal": [
+  0.8183,
+  0.5748
+ ],
+ "length": 12.18,
+ "width": 15.56,
+ "visible": true,
+ "confidence": 0.8,
+ "kind": "house",
+ "storeys": 2,
+ "attic": true,
+ "wall": {
+  "mat": "plaster",
+  "colour": "#b09574",
+  "colour2": "#4a3f36",
+  "wear": 2
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#4a4a4c",
+  "ridge": "across",
+  "chimneys": 0
+ },
+ "frame_colour": "#3a2c26",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "antenna",
+   "side": "street",
+   "u": 0.86,
+   "w": 1
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.02
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.99
+  },
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.9
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.0,
+  "colour": "#b39a7a",
+  "setback": 6,
+  "gate_u": 1.3
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.2,
+   "dist": 4,
+   "h": 1
+  },
+  {
+   "kind": "shrub",
+   "u": 0.7,
+   "dist": 4,
+   "h": 0.8
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.2,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.51,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.83,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.2,
+     "floor": 1,
+     "w": 1.2,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.51,
+     "floor": 1,
+     "w": 1.2,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.83,
+     "floor": 1,
+     "w": 1.2,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 2,
+     "w": 1.2,
+     "h": 1.2,
+     "sill": 0.5,
+     "type": "three_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.125,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.375,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.625,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.875,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.125,
+     "floor": 1
+    },
+    {
+     "w": 1.2,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.375,
+     "floor": 1
+    },
+    {
+     "w": 1.2,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.625,
+     "floor": 1
+    },
+    {
+     "w": 1.2,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.875,
+     "floor": 1
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.375,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.125,
+     "floor": 1
+    },
+    {
+     "w": 1.2,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.375,
+     "floor": 1
+    },
+    {
+     "w": 1.2,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.625,
+     "floor": 1
+    },
+    {
+     "w": 1.2,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.875,
+     "floor": 1
+    }
+   ],
+   "door": {
+    "u": 0.63,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 1
+    },
+    {
+     "w": 1.2,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 1
+    },
+    {
+     "u": 0.5,
+     "floor": 2,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "6831_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "CQKuWxXpTxhEOya496JNbQ",
+   "dist": 11.8
+  }
+ ],
+ "notes": [
+  "door on the right side: no photo shows one",
+  "right: window at u 0.62, floor 0 left out (no room)"
+ ]
+}

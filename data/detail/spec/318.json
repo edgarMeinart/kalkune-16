@@ -1,0 +1,151 @@
+{
+ "id": 318,
+ "addr": "Gulbju iela 15, Daugavpils",
+ "inferred": false,
+ "road": 694354732,
+ "street_normal": [
+  -0.2325,
+  0.9726
+ ],
+ "length": 4.9,
+ "width": 11.12,
+ "visible": true,
+ "confidence": 0.5,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d8cdb5",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "metal",
+  "colour": "#2f5a32",
+  "ridge": "across",
+  "chimneys": 0
+ },
+ "frame_colour": "#f2f2f2",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.1
+  },
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.3
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.8,
+  "colour": "#4a4f3a",
+  "setback": 4,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.9,
+   "dist": 6,
+   "h": 6
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.745,
+     "floor": 0,
+     "w": 1.8,
+     "h": 1.6,
+     "sill": 0.5,
+     "type": "plastic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.8,
+     "h": 1.6,
+     "sill": 0.5,
+     "type": "plastic",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.36,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.8,
+     "h": 1.6,
+     "sill": 0.5,
+     "type": "plastic",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.8,
+     "h": 1.6,
+     "sill": 0.5,
+     "type": "plastic",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "318_0_2012-05.webp",
+   "date": "2012-05",
+   "pano": "LYSOPhoCqrdSZRl3LKY21A",
+   "dist": 29.7
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one",
+  "left: window at u 0.25, floor 0 left out (no room)"
+ ]
+}

@@ -1,6 +1,6 @@
 """Check the detailed houses (blender/build_detail.py) for the faults that a player sees. All lists must be empty.
 
-    blender -b --factory-startup -P tools/check_detail.py -- --tiles i,j[;i,j...] [--houses id,...]
+    blender -b --factory-startup -P tools/check_detail.py -- --tiles i,j[;i,j...] [--houses id,...] [--only houses|street]
 
 The houses are built in memory with the options of build_detail.py; nothing is exported. Exit code 1 with a fault.
     coplanar      two faces in one plane (3 mm, any direction, any material: the walls are drawn from both sides) that
@@ -248,6 +248,8 @@ def gaps(h):
     """Rays from the middle of each room: they must meet the chunk or a pane or a door, and never the back of the outer
     shell first. The outer shell alone (with panes and leaves) must hold all rays from the middle of each storey."""
     out = []
+    if h.spec.get('hidden'):            # a part of another house: it has no walls
+        return out
     leaves = leaves_of(h, h)
     # what a touching house took from the shell, its own walls must close
     beside, row = [], list(h.next)
@@ -268,7 +270,11 @@ def gaps(h):
         for u in (0.3, 0.7):
             o = Vector((h.L * u, h.W / 2, s * h.sh + 1.3))
             for v in sphere(1500):
-                if shell.ray_cast(o, v, 200)[0] is None and base.ray_cast(o, v, 200)[0] is None:
+                out_ = lambda w: shell.ray_cast(o, w, 200)[0] is None and base.ray_cast(o, w, 200)[0] is None
+                # a ray through the common edge of two faces can miss both: a gap also lets its neighbours out
+                # (2 to 10 mm: where two houses touch, planes up to 4 mm apart are one)
+                eps = 1.5e-3 if h.next else 2e-4
+                if out_(v) and all(out_(v + v.orthogonal() * a * eps + v.cross(v.orthogonal()) * b * eps) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
                     e = o + v * (h.L + h.W)
                     out.append(f'house {h.bid}: shell open from storey {s} toward {[round(q, 2) for q in v]}')
                     break
@@ -314,6 +320,8 @@ def normals(h):
         nn = bd.k16.newell(p)
         c = [sum(q[a] for q in p) / len(p) for a in range(3)]
         for ax, line, want in ((0, 0.0, -1), (0, h.L, 1), (1, 0.0, -1), (1, h.W, 1)):
+            if not 0.0 < c[1 - ax] < (h.W if ax == 0 else h.L):         # beside the corner: the back of a step, no wall
+                continue
             if abs(nn[ax]) > 0.99 and all(abs(q[ax] - line) < 1e-4 for q in p) and nn[ax] * want < 0:
                 n += 1
     return ([f'house {h.bid}: {n} faces of the outer walls look inside'] if n else []) + (vault(h) if h.arched else [])
@@ -455,7 +463,7 @@ def outside(i, j, ground, houses):
                 g = h.g(x, z)
                 if g is not None and abs(g - y) > 0.05:
                     out.append(f'house {h.bid}: {name} is {y - g:+.2f} m from the ground')
-        low = min(v[2] for v in h.geo['solid'].V) + h.y0
+        low = h.low + h.y0              # before another house took its part
         if low > h.gmin - 0.3:
             out.append(f'house {h.bid}: its plinth ends {low - h.gmin:+.2f} m from the ground')
         for v in h.rooms:
@@ -470,8 +478,8 @@ def outside(i, j, ground, houses):
 
 def edges(R, F):
     """The edge of the new road surface against the edge of the base road: where the base has a sidewalk, ballast or the grass
-    behind a curb, the new ground must have the same; where it has a hard road, no strip of another ground. The curbs stand
-    in the base tile (12 cm high): the new ground must not bury them."""
+    behind a curb, the new ground must have the same; where it has a hard road, no strip of another ground. (That the new
+    ground does not bury the curbs of the base: `check` of detail_street.py.)"""
     import detail_street as ds
     G, step = R.G, 0.1
     kind = {ds.ASPHALT: 1, ds.DIRT: 1, 'k16_lake_gravel': 1, ds.GRASS: 2, 'crest': 1, 'rim': 1, 'pit': 1}
@@ -513,20 +521,6 @@ def edges(R, F):
         if cell:
             pair = Counter(f'{x} on {y}' for x, y in zip(F.mat[f[bad]], G.mat[t[bad]])).most_common(1)[0][0]
             out.append(f'the edge of a road is not the edge of the base: {sum(n for _, n in cell) * step * step:.2f} m2 in {len(cell)} places ({pair}), most near {[(5 * c[0] + 2, 5 * c[1] + 2) for c, _ in cell[:3]]}')
-    for w in R.ways:
-        if not w.curb:
-            continue
-        s = np.arange(0.25, w.L, 0.5)
-        for side in (1, -1):
-            P = np.array([w.at(float(q), side * (w.half + 0.075))[:2] for q in s])
-            t, bar = G.locate(P[:, 0], P[:, 1])
-            m = (t >= 0) & R.cut[np.maximum(t, 0)]
-            if m.any():
-                y = R.base_at(P[m], t[m], bar[m], G.V[:, 1])
-                d = F.height(P[m, 0], P[m, 1]) - y
-                if np.nanmax(d) > 0.09:
-                    q = P[m][int(np.nanargmax(d))]
-                    out.append(f'road {w.id}: the ground at the curb is {np.nanmax(d):.2f} m over the base at {q.round(1).tolist()}')
     return out
 
 
@@ -599,11 +593,18 @@ def min_dist(ring, p):
 
 
 def main():
-    opt = bd.parse_args()
+    argv, only = sys.argv[sys.argv.index('--') + 1:], None
+    if '--only' in argv:                # houses | street: one half of the checks
+        k = argv.index('--only')
+        only = argv[k + 1]
+        del argv[k:k + 2]
+        if only not in ('houses', 'street'):
+            sys.exit('--only houses or --only street')
+    opt = bd.parse_args(argv)
     faults = defaultdict(list)
     for i, j in opt.tiles:
         ground, houses = bd.build_houses(i, j, opt.houses)
-        for h in houses:
+        for h in houses if only != 'street' else ():
             w = f'house {h.bid}'
             ext = [(n, g) for n, g in h.geo.items() if n != 'col']
             sets = [(w, ext)] + [(f'{w} chunk {c}', [(n, g[n]) for n in ('solid', 'deco')]) for c, g in h.chunks.items()]
@@ -620,8 +621,10 @@ def main():
             faults['rooms'] += rooms(h)
             h.peers = houses
             faults['touching'] += touching(h)
-        faults['outside'] += outside(i, j, ground, houses)
-        faults['street'] += street(i, j, ground, houses)
+        if only != 'street':
+            faults['outside'] += outside(i, j, ground, houses)
+        if only != 'houses':
+            faults['street'] += street(i, j, ground, houses)
     n = 0
     for name in ('coplanar', 'touching', 'degenerate', 'normals', 'gaps', 'uv', 'outside', 'street', 'doors', 'rooms'):
         rows = faults[name]

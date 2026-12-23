@@ -1,0 +1,171 @@
+{
+ "id": 3796,
+ "addr": "Tirgoņu iela 61, Daugavpils",
+ "inferred": false,
+ "road": 107216421,
+ "street_normal": [
+  -0.395,
+  -0.9187
+ ],
+ "length": 9.8,
+ "width": 6.1,
+ "visible": true,
+ "confidence": 0.55,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "boards_h",
+  "colour": "#8a4a35",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#7a7a78",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#e8e8e0",
+ "nalichnik": true,
+ "features": [
+  {
+   "kind": "shutters",
+   "side": "street",
+   "u": 0.3,
+   "colour": "#4d7a4a"
+  },
+  {
+   "kind": "shutters",
+   "side": "street",
+   "u": 0.62,
+   "colour": "#4d7a4a"
+  },
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.1
+  },
+  {
+   "kind": "meter_box",
+   "side": "street",
+   "u": 0.8
+  },
+  {
+   "kind": "ladder",
+   "side": "street",
+   "u": 0.3
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.8,
+  "colour": "#5a7a60",
+  "setback": 4,
+  "gate_u": 1.2
+ },
+ "plants": [
+  {
+   "kind": "birch",
+   "u": 0.65,
+   "dist": 4,
+   "h": 7
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.62,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "3796_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "HoAce2rrrPMRUkoY5LDr0g",
+   "dist": 15.8
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one",
+  "left: window at u 0.50, floor 0 left out (no room)"
+ ]
+}

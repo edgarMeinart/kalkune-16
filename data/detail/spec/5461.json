@@ -1,0 +1,241 @@
+{
+ "id": 5461,
+ "addr": "Kalkūnes iela 25A, Kalkūni",
+ "inferred": false,
+ "road": 738526396,
+ "street_normal": [
+  0.7122,
+  -0.702
+ ],
+ "length": 37.55,
+ "width": 24.09,
+ "visible": true,
+ "confidence": 0.3,
+ "kind": "industrial",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "panel",
+  "colour": "#b5b5af",
+  "colour2": "#a8452f",
+  "wear": 2
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "flat",
+  "mat": "felt",
+  "colour": "#6b6b6b",
+  "ridge": null,
+  "chimneys": 0
+ },
+ "frame_colour": "#3a3a3a",
+ "nalichnik": false,
+ "features": [],
+ "fence": null,
+ "plants": [
+  {
+   "kind": "fir",
+   "u": -0.1,
+   "dist": 15,
+   "h": 12
+  },
+  {
+   "kind": "fir",
+   "u": 0.0,
+   "dist": 14,
+   "h": 10
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.75,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "small_panes"
+    }
+   ],
+   "door": {
+    "u": 0.12,
+    "style": "metal",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.8,
+     "type": "small_panes",
+     "u": 0.1,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.8,
+     "type": "small_panes",
+     "u": 0.3,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.8,
+     "type": "small_panes",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.8,
+     "type": "small_panes",
+     "u": 0.7,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.8,
+     "type": "small_panes",
+     "u": 0.9,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.8,
+     "type": "small_panes",
+     "u": 0.1,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.8,
+     "type": "small_panes",
+     "u": 0.3,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.8,
+     "type": "small_panes",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.8,
+     "type": "small_panes",
+     "u": 0.7,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.8,
+     "type": "small_panes",
+     "u": 0.9,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.8,
+     "type": "small_panes",
+     "u": 0.071,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.8,
+     "type": "small_panes",
+     "u": 0.214,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.8,
+     "type": "small_panes",
+     "u": 0.357,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.8,
+     "type": "small_panes",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.8,
+     "type": "small_panes",
+     "u": 0.643,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.8,
+     "type": "small_panes",
+     "u": 0.786,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.8,
+     "type": "small_panes",
+     "u": 0.929,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "5461_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "jpFWEBv4qdX8f4MJocGU-Q",
+   "dist": 44.4
+  }
+ ],
+ "notes": []
+}

@@ -511,7 +511,7 @@ def transformer(g):
         for q in range(5):
             g.box(x0 + 0.18, 1.75 + q * 0.08, 0.93, x1 - 0.18, 1.79 + q * 0.08, 0.95, METAL, (0.12, 0.13, 0.13), skip='z')
         g.box(x1 - 0.12 if x0 < 0 else x0 + 0.06, 1.2, 0.93, x1 - 0.06 if x0 < 0 else x0 + 0.12, 1.36, 0.96, METAL, BLACK, skip='z')
-    g.quad([(-0.72, 1.35, 0.932), (-0.32, 1.35, 0.932), (-0.52, 1.68, 0.932)], METAL, (0.75, 0.55, 0.03))
+    g.quad([(-0.72, 1.35, 0.936), (-0.32, 1.35, 0.936), (-0.52, 1.68, 0.936)], METAL, (0.75, 0.55, 0.03))
     for x in (-0.6, 0.0, 0.6):
         g.tube(x, -0.4, 2.5, 2.78, 0.07, 0.045, METAL, (0.30, 0.14, 0.09), 7)
 
@@ -613,7 +613,7 @@ def _leaf(g, base, tip, w, tint):
 def weed_tall(g):
     """Dry tansy and wormwood: brown stems with flat heads."""
     for q in range(5):
-        a, r, h = 6.28 * h01(q), 0.22 * h01(q, 1), 0.75 + 0.6 * h01(q, 2) + 0.023 * q
+        a, r, h = 2.4 * q + 0.4 * h01(q), 0.22 * h01(q, 1), 0.75 + 0.6 * h01(q, 2) + 0.023 * q
         x, z = r * math.cos(a), r * math.sin(a)
         t = (x * 1.9 + 0.05, h, z * 1.9)
         c = shade((0.55, 0.45, 0.42), q)
@@ -642,7 +642,7 @@ def weed_grass(g):
     """A tuft of tall dead grass that the first rains bent."""
     n = 9
     for q in range(n):
-        a, r, h = 6.283 * h01(q, 'a'), 0.12 * h01(q, 'r'), 0.45 + 0.4 * h01(q, 'h')
+        a, r, h = 2.4 * q + 0.4 * h01(q, 'a'), 0.12 * h01(q, 'r'), 0.45 + 0.4 * h01(q, 'h')          # 2.4 rad: no two blades one way
         x, z, c, s = r * math.cos(a), r * math.sin(a), math.cos(a), math.sin(a)
         bend = 0.12 + 0.3 * h01(q, 'b')
         w = 0.014
@@ -808,7 +808,7 @@ def rubble_heap(g):
     _mound(g, 1.5, 1.1, 0.5, CONCRETE, (0.42, 0.36, 0.32), 11, seed='r')
     for q in range(17):
         a, r = 6.283 * h01(q, 'a'), 1.45 * math.sqrt(h01(q, 'r'))
-        y = 0.46 * max(0.0, 1 - r / 1.45) + 0.02 + 0.0061 * q
+        y = 0.46 * max(0.0, 1 - r / 1.45) + 0.02 + 0.0127 * q
         g.box(-0.125, -0.04, -0.06, 0.125, 0.045, 0.06, BRICK, shade((0.95, 0.88, 0.82), q), at=(r * math.cos(a), y, 0.75 * r * math.sin(a), 6.283 * h01(q, 'y')), skip='y')
     for q in range(3):
         _stone(g, -0.9 + 0.9 * q, 0.15 + 0.1 * (q % 2), 0.45 - 0.5 * (q % 2), 0.27, ('c', q), (0.62, 0.61, 0.58))

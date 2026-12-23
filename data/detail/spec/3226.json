@@ -1,0 +1,252 @@
+{
+ "id": 3226,
+ "addr": "Tirgoņu iela 86, Daugavpils",
+ "inferred": false,
+ "road": 107216421,
+ "street_normal": [
+  0.634,
+  0.7733
+ ],
+ "length": 15.72,
+ "width": 11.58,
+ "visible": true,
+ "confidence": 0.55,
+ "kind": "house",
+ "storeys": 2,
+ "attic": false,
+ "wall": {
+  "mat": "plaster",
+  "colour": "#dfe1e3",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "flat",
+  "mat": "metal",
+  "colour": "#3a3a3e",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#5a3a30",
+ "nalichnik": false,
+ "features": [],
+ "fence": {
+  "type": "sheet",
+  "h": 1.6,
+  "colour": "#9a9fa4",
+  "setback": 6,
+  "gate_u": -0.3
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 1.0,
+   "dist": 6,
+   "h": 2
+  },
+  {
+   "kind": "shrub",
+   "u": 0.2,
+   "dist": 6,
+   "h": 1.5
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 1
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 1
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 1
+    }
+   ],
+   "door": {
+    "u": 0.32,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.55,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.88,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.55,
+     "floor": 1,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.88,
+     "floor": 1,
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 1
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 1
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 1
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 1
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "3226_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "iUqDSpMRWwJlwW_3TeZd-g",
+   "dist": 18.1
+  }
+ ],
+ "notes": [
+  "storeys 2 -> 1: the scan gives 8.43 m",
+  "door on the street side: no photo shows one",
+  "left: window at u 0.55, floor 1 left out (no room)",
+  "left: window at u 0.80, floor 1 left out (no room)"
+ ]
+}

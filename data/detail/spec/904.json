@@ -1,0 +1,233 @@
+{
+ "id": 904,
+ "addr": "Gulbju iela 39, Daugavpils",
+ "inferred": false,
+ "road": 694354732,
+ "street_normal": [
+  -0.1725,
+  0.985
+ ],
+ "length": 12.4,
+ "width": 10.02,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 2,
+ "attic": false,
+ "wall": {
+  "mat": "brick_red",
+  "colour": "#a8452e",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "hip",
+  "mat": "slate",
+  "colour": "#4a4a46",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#f2f2f0",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.03
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.97
+  },
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.1
+  }
+ ],
+ "fence": null,
+ "plants": [
+  {
+   "kind": "hedge",
+   "u": 0.5,
+   "dist": 3,
+   "h": 1.8
+  },
+  {
+   "kind": "apple",
+   "u": 0.9,
+   "dist": 4,
+   "h": 4
+  },
+  {
+   "kind": "apple",
+   "u": 0.0,
+   "dist": 4,
+   "h": 4
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.35,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.88,
+     "floor": 0,
+     "w": 0.8,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.78,
+     "floor": 1,
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
+     "floor": 1
+    }
+   ],
+   "door": {
+    "u": 0.49,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
+     "floor": 1
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.75,
+     "floor": 1
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
+     "floor": 1
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.75,
+     "floor": 1
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "904_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "mMvoCBs94q5zf_V9vT3jDw",
+   "dist": 14.2
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one"
+ ]
+}

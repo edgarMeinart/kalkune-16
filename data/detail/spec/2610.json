@@ -1,0 +1,242 @@
+{
+ "id": 2610,
+ "addr": "Transporta iela 38, Daugavpils",
+ "inferred": false,
+ "road": 39066580,
+ "street_normal": [
+  0.4003,
+  0.9164
+ ],
+ "length": 18.99,
+ "width": 8.96,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "boards_h",
+  "colour": "#6f7788",
+  "colour2": "#5e5a55",
+  "wear": 2
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "metal",
+  "colour": "#a9b0b8",
+  "ridge": "along",
+  "chimneys": 2
+ },
+ "frame_colour": "#d8d8d4",
+ "nalichnik": true,
+ "features": [
+  {
+   "kind": "shutters",
+   "side": "street",
+   "u": 0.3,
+   "colour": "#6a7283"
+  },
+  {
+   "kind": "shutters",
+   "side": "street",
+   "u": 0.55,
+   "colour": "#6a7283"
+  },
+  {
+   "kind": "shutters",
+   "side": "street",
+   "u": 0.8,
+   "colour": "#6a7283"
+  },
+  {
+   "kind": "antenna",
+   "side": "right",
+   "u": 0.5
+  },
+  {
+   "kind": "antenna",
+   "side": "right",
+   "u": 0.7
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.8,
+  "colour": "#8c9298",
+  "setback": 6,
+  "gate_u": 0.9
+ },
+ "plants": [
+  {
+   "kind": "birch",
+   "u": 0.5,
+   "dist": 5,
+   "h": 9
+  },
+  {
+   "kind": "shrub",
+   "u": 0.2,
+   "dist": 4,
+   "h": 1.5
+  },
+  {
+   "kind": "shrub",
+   "u": 0.7,
+   "dist": 3,
+   "h": 1.2
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.05,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.8,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.7,
+     "h": 0.8,
+     "sill": 0.3,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.33,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.125,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.375,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.625,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.875,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "2610_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "6Z7FZsT7vHS_dk4e6AHLlg",
+   "dist": 8
+  },
+  {
+   "file": "2610_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Rkb009gD-syFJyvPYw2WQA",
+   "dist": 21.4
+  }
+ ],
+ "notes": [
+  "door on the right side: no photo shows one"
+ ]
+}

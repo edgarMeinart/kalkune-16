@@ -1,0 +1,202 @@
+{
+ "id": 3270,
+ "addr": "Ābolu iela 6, Daugavpils",
+ "inferred": false,
+ "road": 39066600,
+ "street_normal": [
+  0.4515,
+  0.8923
+ ],
+ "length": 7.6,
+ "width": 18.83,
+ "visible": true,
+ "confidence": 0.5,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#8f8f8a",
+  "colour2": "#6e5a45",
+  "wear": 2
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "shed",
+  "mat": "slate",
+  "colour": "#7a7a76",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#ffffff",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "gas_pipe",
+   "side": "street",
+   "u": 0.8
+  }
+ ],
+ "fence": {
+  "type": "chainlink",
+  "h": 1.6,
+  "colour": "#7a4a3a",
+  "setback": 1.5,
+  "gate_u": 0.75
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": -0.3,
+   "dist": 6,
+   "h": 3
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.9,
+     "floor": 0,
+     "w": 0.7,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 0.8,
+     "h": 1.1,
+     "sill": 1.0,
+     "type": "one_sash",
+     "u": 0.1,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 1.1,
+     "sill": 1.0,
+     "type": "one_sash",
+     "u": 0.3,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 1.1,
+     "sill": 1.0,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 1.1,
+     "sill": 1.0,
+     "type": "one_sash",
+     "u": 0.9,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.72,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 0.8,
+     "h": 1.1,
+     "sill": 1.0,
+     "type": "one_sash",
+     "u": 0.1,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 1.1,
+     "sill": 1.0,
+     "type": "one_sash",
+     "u": 0.3,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 1.1,
+     "sill": 1.0,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 1.1,
+     "sill": 1.0,
+     "type": "one_sash",
+     "u": 0.7,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 1.1,
+     "sill": 1.0,
+     "type": "one_sash",
+     "u": 0.9,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.8,
+     "h": 1.1,
+     "sill": 1.0,
+     "type": "one_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 1.1,
+     "sill": 1.0,
+     "type": "one_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "3270_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "tLKfFljZvhRPrajx4CnbeA",
+   "dist": 7.9
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one",
+  "left: window at u 0.70, floor 0 left out (no room)"
+ ]
+}

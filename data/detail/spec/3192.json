@@ -1,0 +1,128 @@
+{
+ "id": 3192,
+ "addr": "Tirgoņu iela 15A, Daugavpils",
+ "inferred": true,
+ "road": 107216421,
+ "street_normal": [
+  -0.379,
+  -0.9254
+ ],
+ "length": 7.93,
+ "width": 6.52,
+ "visible": false,
+ "confidence": 0.2,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "boards_h",
+  "colour": "#5f7a52",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#83847f",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#6b4a35",
+ "nalichnik": true,
+ "features": [],
+ "fence": null,
+ "plants": [],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.28,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "3192_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "uPFbW8zBUk6LiYtnwABtKg",
+   "dist": 30.3
+  }
+ ],
+ "notes": [
+  "the photos do not show the house",
+  "door on the street side: no photo shows one",
+  "street: window at u 0.25, floor 0 left out (no room)"
+ ]
+}

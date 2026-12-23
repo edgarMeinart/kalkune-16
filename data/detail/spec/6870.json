@@ -1,0 +1,196 @@
+{
+ "id": 6870,
+ "addr": "Vārpas iela 7, Randene",
+ "inferred": false,
+ "road": 1062855220,
+ "street_normal": [
+  -0.7902,
+  -0.6129
+ ],
+ "length": 9.99,
+ "width": 12.92,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "plaster",
+  "colour": "#b3a58f",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#3a3b38",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#e8e8e4",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "porch",
+   "side": "street",
+   "u": 0.45
+  },
+  {
+   "kind": "ladder",
+   "side": "street",
+   "u": 0.02
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.97
+  },
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.55
+  }
+ ],
+ "fence": null,
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.0,
+   "dist": 5,
+   "h": 4
+  },
+  {
+   "kind": "shrub",
+   "u": 0.2,
+   "dist": 6,
+   "h": 3
+  },
+  {
+   "kind": "flowers",
+   "u": 0.85,
+   "dist": 3,
+   "h": 0.6
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.85,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic"
+    }
+   ],
+   "door": {
+    "u": 0.45,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "6870_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "NW3nppU86dWlLvvUFbD4PA",
+   "dist": 15.8
+  }
+ ],
+ "notes": []
+}

@@ -1,0 +1,221 @@
+{
+ "tile": [
+  16,
+  12
+ ],
+ "segments": [
+  {
+   "id": 207329982,
+   "s0": 825.0,
+   "s1": 850.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": 3.6,
+    "wear": 2,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r207329982_33f_2021-07.webp",
+     "date": "2021-07",
+     "pano": "LqcIWDIT6raM2TfqK6Q76w",
+     "dist": 0.8
+    },
+    {
+     "file": "r207329982_33b_2021-07.webp",
+     "date": "2021-07",
+     "pano": "LqcIWDIT6raM2TfqK6Q76w",
+     "dist": 0.8
+    }
+   ]
+  },
+  {
+   "id": 207329982,
+   "s0": 850.0,
+   "s1": 875.0,
+   "road": {
+    "surface": "asphalt",
+    "width": 3.6,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r207329982_34f_2021-07.webp",
+     "date": "2021-07",
+     "pano": "4OoXEaJk6F5FlhKJ3loN3w",
+     "dist": 4.9
+    },
+    {
+     "file": "r207329982_34b_2021-07.webp",
+     "date": "2021-07",
+     "pano": "4OoXEaJk6F5FlhKJ3loN3w",
+     "dist": 4.9
+    }
+   ]
+  },
+  {
+   "id": 207329982,
+   "s0": 875.0,
+   "s1": 900.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": 3.6,
+    "wear": 2,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r207329982_35f_2021-07.webp",
+     "date": "2021-07",
+     "pano": "CWlOnVGAM-hk95GtsAOZdw",
+     "dist": 2.1
+    },
+    {
+     "file": "r207329982_35b_2021-07.webp",
+     "date": "2021-07",
+     "pano": "CWlOnVGAM-hk95GtsAOZdw",
+     "dist": 2.1
+    }
+   ]
+  },
+  {
+   "id": 207329982,
+   "s0": 900.0,
+   "s1": 925.0,
+   "road": {
+    "surface": "asphalt",
+    "width": 3.6,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r207329982_36f_2021-07.webp",
+     "date": "2021-07",
+     "pano": "DAVru2F4wXxVrhlOHOcM5g",
+     "dist": 1.3
+    },
+    {
+     "file": "r207329982_36b_2021-07.webp",
+     "date": "2021-07",
+     "pano": "DAVru2F4wXxVrhlOHOcM5g",
+     "dist": 1.3
+    }
+   ]
+  },
+  {
+   "id": 207329982,
+   "s0": 925.0,
+   "s1": 950.0,
+   "road": {
+    "surface": "asphalt",
+    "width": 3.6,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [
+    {
+     "kind": "road_sign",
+     "side": "right",
+     "d": 6,
+     "s": 946.5
+    }
+   ],
+   "photos": [
+    {
+     "file": "r207329982_37f_2021-07.webp",
+     "date": "2021-07",
+     "pano": "ZVvCPz2h0OkJoNUhBRR_9g",
+     "dist": 6.7
+    },
+    {
+     "file": "r207329982_37b_2021-07.webp",
+     "date": "2021-07",
+     "pano": "ZVvCPz2h0OkJoNUhBRR_9g",
+     "dist": 6.7
+    }
+   ]
+  },
+  {
+   "id": 207329982,
+   "s0": 950.0,
+   "s1": 975.0,
+   "road": {
+    "surface": "asphalt",
+    "width": 3.6,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [
+    {
+     "kind": "road_sign",
+     "side": "left",
+     "d": 6,
+     "s": 953.5
+    },
+    {
+     "kind": "culvert",
+     "side": "right",
+     "d": 3,
+     "s": 954.5
+    }
+   ],
+   "photos": [
+    {
+     "file": "r207329982_38f_2021-07.webp",
+     "date": "2021-07",
+     "pano": "UNAaXuL3aktPKWi-8K8MOw",
+     "dist": 1.8
+    },
+    {
+     "file": "r207329982_38b_2021-07.webp",
+     "date": "2021-07",
+     "pano": "UNAaXuL3aktPKWi-8K8MOw",
+     "dist": 1.8
+    }
+   ]
+  }
+ ],
+ "fields": []
+}

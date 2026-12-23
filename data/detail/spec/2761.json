@@ -1,0 +1,189 @@
+{
+ "id": 2761,
+ "addr": "Kungu iela 27, Daugavpils",
+ "inferred": false,
+ "road": 107216413,
+ "street_normal": [
+  -0.4032,
+  -0.9151
+ ],
+ "length": 7.31,
+ "width": 9.01,
+ "visible": true,
+ "confidence": 0.7,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "brick_red",
+  "colour": "#b0654a",
+  "colour2": "#6b6a63",
+  "wear": 2
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#3a3b3e",
+  "ridge": "across",
+  "chimneys": 1
+ },
+ "frame_colour": "#f0f0f0",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "number_plate",
+   "side": "right",
+   "u": 0.2
+  },
+  {
+   "kind": "downpipe",
+   "side": "right",
+   "u": 0.98
+  }
+ ],
+ "fence": null,
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": -0.2,
+   "dist": 4,
+   "h": 2.5
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.12,
+     "floor": 0
+    },
+    {
+     "u": 0.62,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.12,
+     "floor": 0,
+     "w": 0.8,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.48,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.88,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "2761_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "hRxMQjuGsdy7peYYGrn1xg",
+   "dist": 13.3
+  }
+ ],
+ "notes": [
+  "door on the street side: no photo shows one",
+  "street: window at u 0.75, floor 0 left out (no room)"
+ ]
+}

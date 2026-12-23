@@ -1,0 +1,175 @@
+{
+ "id": 3625,
+ "addr": "Kungu iela 13, Daugavpils",
+ "inferred": false,
+ "road": 107216413,
+ "street_normal": [
+  -0.4094,
+  -0.9124
+ ],
+ "length": 9.06,
+ "width": 11.97,
+ "visible": true,
+ "confidence": 0.4,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "plaster",
+  "colour": "#d6c4a0",
+  "colour2": "#5a5550",
+  "wear": 1
+ },
+ "plinth_h": 1.2,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#3c3c3e",
+  "ridge": "across",
+  "chimneys": 1
+ },
+ "frame_colour": "#4a2c1c",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "downpipe",
+   "side": "left",
+   "u": 0.02
+  },
+  {
+   "kind": "downpipe",
+   "side": "left",
+   "u": 0.95
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.5,
+  "colour": "#7a2a22",
+  "setback": 4,
+  "gate_u": 0.9
+ },
+ "plants": [],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.6,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.49,
+    "style": "board",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.2,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.55,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.6,
+     "sill": 0.8,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.6,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.6,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.6,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.6,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "3625_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "EYRG0Vp5bKOE1jLz1tCc9Q",
+   "dist": 16.5
+  }
+ ],
+ "notes": [
+  "door on the street side: no photo shows one"
+ ]
+}

@@ -1,0 +1,256 @@
+{
+ "id": 6588,
+ "addr": "Dārza iela 42, Randene",
+ "inferred": false,
+ "road": 207329983,
+ "street_normal": [
+  0.7604,
+  0.6495
+ ],
+ "length": 50.28,
+ "width": 15.49,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "flats",
+ "storeys": 2,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#c9b48f",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.5,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#5f5d5a",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#b24a2c",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "porch",
+   "side": "street",
+   "u": 0.12
+  },
+  {
+   "kind": "porch",
+   "side": "street",
+   "u": 0.33
+  }
+ ],
+ "fence": {
+  "type": "concrete",
+  "h": 2.2,
+  "colour": "#9a978f",
+  "setback": 8,
+  "gate_u": 0.62
+ },
+ "plants": [],
+ "entrances": 2,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.05,
+     "floor": 1,
+     "w": 1.0,
+     "h": 1.1,
+     "sill": 0.9,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.22,
+     "floor": 1,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.31,
+     "floor": 1,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.4,
+     "floor": 1,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.54,
+     "floor": 1,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.67,
+     "floor": 1,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.86,
+     "floor": 1,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes"
+    }
+   ],
+   "door": {
+    "u": 0.14,
+    "style": "panel",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.045,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.136,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.227,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.318,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.409,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.591,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.682,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.773,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.864,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes",
+     "u": 0.955,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "6588_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "O3aUzJWbY0mEd3UrnMZmqg",
+   "dist": 23.6
+  }
+ ],
+ "notes": [
+  "storeys 2 -> 1: the scan gives 8.81 m",
+  "street: window at u 0.04, floor 1 left out (no room)",
+  "street: window at u 0.14, floor 1 left out (no room)",
+  "street: window at u 0.24, floor 1 left out (no room)",
+  "street: window at u 0.35, floor 1 left out (no room)",
+  "street: window at u 0.43, floor 1 left out (no room)",
+  "street: window at u 0.50, floor 1 left out (no room)",
+  "street: window at u 0.57, floor 1 left out (no room)",
+  "street: window at u 0.64, floor 1 left out (no room)",
+  "street: window at u 0.72, floor 1 left out (no room)",
+  "street: window at u 0.80, floor 1 left out (no room)",
+  "street: window at u 0.90, floor 1 left out (no room)"
+ ]
+}

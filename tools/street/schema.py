@@ -82,7 +82,8 @@ HOUSE = {
                  'ridge': maybe(one(['along', 'across'], 'along = parallel to the street facade')), 'chimneys': whole(0, 6)}),
     'frame_colour': HEX, 'nalichnik': YES,
     'features': many(obj({'kind': one(FEATURES), 'side': one(SIDES), 'u': UNIT,
-                          'w': num(0.8, 8, 'only a dormer: its width, m; from 2 m on its wall stands on the wall of the facade')}, optional=('w',)), 16),
+                          'w': num(0.8, 8, 'only a dormer: its width, m; from 2 m on its wall stands on the wall of the facade'),
+                          'colour': {**HEX, 'description': 'only shutters: their paint, sRGB "#rrggbb"'}}, optional=('w', 'colour')), 16),
     'fence': maybe(FENCE), 'plants': many(PLANT, 16), 'entrances': whole(1, 12, 'street doors of stair halls; 1 for a house'),
 }
 HOUSE_ANSWER = obj({**HOUSE, 'facades': many(obj(FACADE), 4, 'only the facades that the photos show')})
@@ -183,7 +184,10 @@ def clamp(value, s):
         value = min(s['maximum'], max(s['minimum'], value))
         return int(round(value)) if t == 'integer' else value
     if s is HEX or s.get('pattern') == HEX['pattern']:
-        return value.lower()
+        digits = ''.join(c for c in value.lower() if c in '0123456789abcdef')       # "#5a5card": one slip must not lose the paid block
+        return '#' + (digits[:6] if len(digits) >= 6 else (digits + '888888')[:6])
+    if len(value) < s.get('minLength', 0) if isinstance(value, str) else False:
+        return value.ljust(s['minLength'], '.')
     return copy.copy(value)
 
 

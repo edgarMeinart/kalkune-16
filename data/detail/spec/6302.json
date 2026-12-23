@@ -1,0 +1,165 @@
+{
+ "id": 6302,
+ "addr": "Jaunatnes iela 6, Randene",
+ "inferred": false,
+ "road": 716932479,
+ "street_normal": [
+  0.5769,
+  0.8168
+ ],
+ "length": 9.38,
+ "width": 12.59,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "brick_red",
+  "colour": "#b8502f",
+  "colour2": "#4a3a30",
+  "wear": 1
+ },
+ "plinth_h": 0.5,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#6e6e62",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#3b2a20",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.97
+  }
+ ],
+ "fence": null,
+ "plants": [
+  {
+   "kind": "vine",
+   "u": 0.5,
+   "dist": 1.0,
+   "h": 3.0
+  },
+  {
+   "kind": "shrub",
+   "u": 0.05,
+   "dist": 2.0,
+   "h": 2.5
+  },
+  {
+   "kind": "flowers",
+   "u": 1.1,
+   "dist": 3.0,
+   "h": 1.0
+  },
+  {
+   "kind": "flowers",
+   "u": 0.85,
+   "dist": 2.0,
+   "h": 0.6
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.75,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.62,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "6302_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "MdBUW-Dytc3VGnV2FYEZiw",
+   "dist": 15.5
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one"
+ ]
+}

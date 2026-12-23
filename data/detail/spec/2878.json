@@ -1,0 +1,182 @@
+{
+ "id": 2878,
+ "addr": "Transporta iela 55, Daugavpils",
+ "inferred": false,
+ "road": 39066580,
+ "street_normal": [
+  -0.4104,
+  -0.9119
+ ],
+ "length": 12.58,
+ "width": 10.53,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d8d0b8",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.6,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#4a4a4e",
+  "ridge": "across",
+  "chimneys": 0
+ },
+ "frame_colour": "#f0f0f0",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.8
+  },
+  {
+   "kind": "meter_box",
+   "side": "street",
+   "u": 0.43
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.5,
+  "colour": "#5a2e28",
+  "setback": 9,
+  "gate_u": 1.2
+ },
+ "plants": [
+  {
+   "kind": "birch",
+   "u": 0.9,
+   "dist": 4,
+   "h": 10
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.22,
+     "floor": 0,
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.55,
+     "floor": 0,
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.4,
+     "floor": 1,
+     "w": 1.0,
+     "h": 1.5,
+     "sill": 0.5,
+     "type": "one_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.49,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "2878_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "bZJ6pO15IFmmedvH-luNTA",
+   "dist": 8.8
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one"
+ ]
+}

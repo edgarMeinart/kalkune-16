@@ -49,7 +49,7 @@ Rules
 - Colours: the paint in neutral daylight, not the shaded pixel. `colour2` is a second wall colour or material colour (gable, corners), else null.
 - `nalichnik`: carved or painted wooden trims round the windows.
 - `fence` is the fence between the house and the street; `setback` is its distance from the edge of the carriageway.
-- `plants`: up to 8 that matter in front of the house. `features`: only those you see.
+- `plants`: up to 8 that matter in front of the house. `features`: only those you see; `shutters` with their own `colour`.
 - Do not write names, faces, or car plates. The words painted on the road and the panels over the photo belong to the map program."""
 
 STREET_SYSTEM = """You describe the surface of real roads in Kalkūni and Grīva (Daugavpils, Latvia) for a 3D reconstruction of the year 2011.

@@ -1,0 +1,162 @@
+{
+ "id": 1459,
+ "addr": "Meduma iela 27, Daugavpils",
+ "inferred": false,
+ "road": 39066567,
+ "street_normal": [
+  -0.9705,
+  -0.2411
+ ],
+ "length": 12.48,
+ "width": 6.79,
+ "visible": true,
+ "confidence": 0.45,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#cfc5ae",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.5,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#5e5650",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#ffffff",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "antenna",
+   "side": "street",
+   "u": 0.8
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.8,
+  "colour": "#2f5a3c",
+  "setback": 4,
+  "gate_u": 1.3
+ },
+ "plants": [
+  {
+   "kind": "apple",
+   "u": 0.2,
+   "dist": 5,
+   "h": 4
+  },
+  {
+   "kind": "apple",
+   "u": 0.8,
+   "dist": 5,
+   "h": 4
+  },
+  {
+   "kind": "shrub",
+   "u": 0.5,
+   "dist": 3,
+   "h": 2
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.71,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.8,
+     "h": 1.1,
+     "sill": 0.5,
+     "type": "one_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1459_0_2014-08.webp",
+   "date": "2014-08",
+   "pano": "xPqPJ5EBbzNYDsBbS4cGkg",
+   "dist": 11.8
+  },
+  {
+   "file": "1459_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "76zjH5FhibDZeSKFZci66w",
+   "dist": 17.2
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one"
+ ]
+}

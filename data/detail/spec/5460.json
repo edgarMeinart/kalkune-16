@@ -1,0 +1,91 @@
+{
+ "id": 5460,
+ "addr": "Kalkūnes iela 21D, Kalkūni",
+ "inferred": false,
+ "road": 1062855753,
+ "street_normal": [
+  -0.7674,
+  0.6412
+ ],
+ "length": 6.35,
+ "width": 10.37,
+ "visible": true,
+ "confidence": 0.45,
+ "kind": "industrial",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d9cfa6",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "flat",
+  "mat": "felt",
+  "colour": "#4a4a48",
+  "ridge": null,
+  "chimneys": 0
+ },
+ "frame_colour": "#4a4a48",
+ "nalichnik": false,
+ "features": [],
+ "fence": null,
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.5,
+   "dist": 2,
+   "h": 4
+  },
+  {
+   "kind": "birch",
+   "u": 0.9,
+   "dist": 3,
+   "h": 8
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "left",
+   "win": [],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "right",
+   "win": [],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "5460_0_2023-05.webp",
+   "date": "2023-05",
+   "pano": "L6KcQA5XoS42SE7DbClmnQ",
+   "dist": 8
+  }
+ ],
+ "notes": [
+  "door on the street side: no photo shows one"
+ ]
+}

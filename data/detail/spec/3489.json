@@ -1,0 +1,171 @@
+{
+ "id": 3489,
+ "addr": "Kājnieku iela 19, Daugavpils",
+ "inferred": false,
+ "road": 39066597,
+ "street_normal": [
+  0.9198,
+  -0.3924
+ ],
+ "length": 6.61,
+ "width": 8.6,
+ "visible": true,
+ "confidence": 0.5,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "plaster",
+  "colour": "#e0b8a0",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.5,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#8a8a82",
+  "ridge": "across",
+  "chimneys": 1
+ },
+ "frame_colour": "#ffffff",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "gas_pipe",
+   "side": "street",
+   "u": 0.1
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.8,
+  "colour": "#4a3a30",
+  "setback": 4,
+  "gate_u": 0.9
+ },
+ "plants": [
+  {
+   "kind": "rowan",
+   "u": 0.1,
+   "dist": 4,
+   "h": 5
+  },
+  {
+   "kind": "vine",
+   "u": 0.6,
+   "dist": 1,
+   "h": 2.5
+  },
+  {
+   "kind": "shrub",
+   "u": 0.9,
+   "dist": 3,
+   "h": 3
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.59,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "3489_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "GNPi4tmp6-uUWlua8Lx0rQ",
+   "dist": 11.2
+  },
+  {
+   "file": "3489_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "cRsJVm8uS5ow4eKqgtAv_g",
+   "dist": 13.8
+  }
+ ],
+ "notes": [
+  "door on the right side: no photo shows one",
+  "right: window at u 0.75, floor 0 left out (no room)"
+ ]
+}

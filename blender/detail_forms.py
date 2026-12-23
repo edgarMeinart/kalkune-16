@@ -106,13 +106,16 @@ def part_houses(houses, more=()):
     """Houses that touch: what of one house stands in the walls or the roof space of the other goes (the plinth, the eave, the
     trim, the wall itself: the other house hides it), and where two faces lie in one plane the house with the higher number
     loses its part. Both houses are taken as they were built, so each tile gets the same result alone."""
-    pool = [*houses, *more]
+    for h in (h for h in [*houses, *more] if h.spec.get('hidden')):         # a part of another house (detail_sheds.py)
+        h.next, h.low = [], min(v[2] for v in h.geo['solid'].V)
+    pool = [h for h in [*houses, *more] if not h.spec.get('hidden')]
     own = lambda h: [h.geo['solid'], h.geo['deco']]
     hull = lambda h, m: (np.min([v for g in own(h) if g.V for v in g.V], 0) - m, np.max([v for g in own(h) if g.V for v in g.V], 0) + m)
     hulls = {h.bid: hull(h, 0.01) for h in pool}
     corners = {i: np.array([h.world((u, v, 0))[::2] for u in (a[0], b[0]) for v in (a[1], b[1])]) for i, h, (a, b) in ((h.bid, h, hulls[h.bid]) for h in pool)}
     made = {}
     for h in pool:
+        h.low = float(hulls[h.bid][0][2]) + 0.01
         h.next = [o for o in pool if o is not h and (corners[o.bid].min(0) < corners[h.bid].max(0)).all() and (corners[h.bid].min(0) < corners[o.bid].max(0)).all()]
     for h in pool:
         if not h.next:
@@ -121,7 +124,7 @@ def part_houses(houses, more=()):
         for k, geos in enumerate(sets):
             pieces = {}                 # (geo, face) -> its pieces: corners (place, u, v, normal)
             for o in h.next:
-                if k and o.bid > h.bid:             # rooms that overlap: the house with the higher number gives way
+                if k and (o.bid > h.bid or not o.chunks):       # rooms that overlap: the house with the higher number gives way; a closed house has none
                     continue
                 near = _faces_near(h, geos, o, hulls[o.bid])
                 solids = _solid_of(o, 0.02 if not k else 0.32)
@@ -566,6 +569,8 @@ class Forms:
         lo, hi = max(lo, sd.lo + 0.05), min(hi, sd.hi - 0.05)
         if hi - lo < 0.8:
             return
+        # near a corner of the house there are no steps to that end: they would go round it
+        free = [free[0] and lo > sd.lo + 1.2, free[1] and hi < sd.hi - 1.2]
         self._flight(sd, lo, hi, 1.0, PLINTH_TOP - 0.06, A('ex_concrete', '#a09d95'), tuple(free))
         spots[sd.name].append((lo - 0.3, hi + 0.3, -3, 0.0))
 
@@ -645,11 +650,15 @@ class Forms:
         if big and any(q['floor'] >= self.storeys and a0 < sd.at(q['u']) < a1 for q in fc['balcony']) and w > 2.4:
             self._balcony(sd, dict(a0=a - 0.6, a1=a + 0.6), self.storeys)
 
-    def _shutters(self, sd, holes):
+    def _shutters(self, sd, holes, colour=None):
         """Board shutters beside the windows of a facade, open; none where another opening or the corner is near."""
         d = self.geo['deco']
         hs = [h for h in holes if h['side'] == sd.name]
-        col = ('#3f5a48', '#35506b', '#6b3a2a', '#7a6a3a')[int(h01(self.bid, 'shut') * 4)]
+        col = colour
+        if not col:             # as the frames; white frames in a wooden wall: the wall, darker
+            col = self.spec['frame_colour']
+            if self.wood and min(int(col[i:i + 2], 16) for i in (1, 3, 5)) > 200:
+                col = '#' + ''.join(f'{int(int(self.spec["wall"]["colour"][i:i + 2], 16) * 0.8):02x}' for i in (1, 3, 5))
         m, bat = A('ex_boards_v', col), A('ex_trim', col)
         for h in hs:
             if h['kind'] != 'win' or h['type'] in ('balcony_door', 'glass_block', 'shop'):

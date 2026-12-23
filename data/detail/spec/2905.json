@@ -1,0 +1,121 @@
+{
+ "id": 2905,
+ "addr": "Transporta iela 33, Daugavpils",
+ "inferred": false,
+ "road": 39066580,
+ "street_normal": [
+  -0.4059,
+  -0.9139
+ ],
+ "length": 10.86,
+ "width": 14.92,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "industrial",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "sheet",
+  "colour": "#8f98a3",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "metal",
+  "colour": "#8f98a3",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#d8d8d8",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "steps",
+   "side": "street",
+   "u": 0.2
+  },
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.3
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.5
+  }
+ ],
+ "fence": null,
+ "plants": [],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.12,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.8,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.4,
+     "floor": 0,
+     "w": 1.2,
+     "h": 2.0,
+     "sill": 0.8,
+     "type": "shop"
+    }
+   ],
+   "door": {
+    "u": 0.22,
+    "style": "glazed",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "2905_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "V88gQKsCl5BvynKn1qsYvQ",
+   "dist": 14.9
+  },
+  {
+   "file": "2905_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Nr4fbzLV7jXxSlYPLlBV_A",
+   "dist": 12.1
+  }
+ ],
+ "notes": [
+  "street: window at u 0.35, floor 0 left out (no room)"
+ ]
+}
