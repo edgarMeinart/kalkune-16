@@ -14,7 +14,7 @@ import os
 import numpy as np
 
 import detail_street as ds
-from detail_street import CONCRETE, METAL, WIRE, WOOD, BRICK, Shape, Way, h01, in_poly, lin, near, ring_segs, seg_dist
+from detail_street import CONCRETE, METAL, WIRE, WOOD, Shape, Way, h01, in_poly, lin, near, noise, ring_segs, seg_dist, smooth
 
 DETAIL = os.path.join(ds.ROOT, 'data', 'detail')
 PANEL, GATE, WICKET = ds.PANEL, ds.GATE, ds.WICKET
@@ -123,8 +123,8 @@ def greenery_of(tile):
 
 
 class Yards:
-    def __init__(self, R, town, G, tile, houses, ground):
-        self.R, self.town, self.G, self.tile, self.ground = R, town, G, tile, ground
+    def __init__(self, R, town, tile, houses, ground):
+        self.R, self.town, self.G, self.tile, self.ground = R, town, R.G, tile, ground
         self.kinds = town['kinds']
         self.meta = json.load(open(os.path.join(ds.ROOT, 'web', 'public', 'trees', 'trees.json'), encoding='utf-8'))['kinds']
         L = land()
@@ -135,8 +135,10 @@ class Yards:
         self.houses = {h for c in self.yards for h in self.plots[c]['houses']}
         self.built = [(np.asarray(h, np.float64), ring_segs(h)) for h in houses if len(h) > 2]
         self.green = greenery_of(tile)
-        self.panels, self.posts, self.runs, self.trunks = [], {}, [], []
+        self.panels, self.posts, self.runs, self.trunks, self.roads_in, self.ways = [], {}, [], [], [], []
+        self.beds = []
         self._plan()
+        self._beds()
 
     # ------------------------------------------------------------------------- the plan of the fences
 
@@ -222,6 +224,8 @@ class Yards:
         flip = self._flip(b, line)
         kind = f['type']
         look = dict(kind=kind, h=float(np.clip(f.get('h') or KINDS.get(kind, (1.5,))[0], 0.5, 2.6)), colour=f.get('colour') or '#8d8678', border=k, flip=flip)
+        if b['kind'] == 'street':
+            f = {**f, **self._crossed(f, line, total)}
         # the openings on the segment of their middle: [from, to, what]
         holes = []
         for what, wide in (('gate', GATE), ('wicket', WICKET)):
@@ -276,6 +280,28 @@ class Yards:
                 for c, e in zip(T, T[1:]):
                     self._part('panel', p0 + u * c, p0 + u * e, look)
 
+    def _crossed(self, f, line, total):
+        """A drive or a path through a street fence without an opening: there is a gate or a wicket."""
+        out = {}
+        for y in self.yards.values():
+            for ln in y.get('lines') or []:
+                what = 'gate' if ln['kind'].startswith('drive') else 'wicket'
+                if f.get(what) is not None or what in out:
+                    continue
+                at = 0.0
+                for p, q in zip(line, line[1:]):
+                    d = q - p
+                    for a, b in zip(ln['pts'], ln['pts'][1:]):
+                        a, e = np.array(a, np.float64), np.array(b, np.float64) - np.array(a, np.float64)
+                        det = d[0] * e[1] - d[1] * e[0]
+                        if abs(det) > 1e-6:
+                            r = a - p
+                            s, t = (r[0] * e[1] - r[1] * e[0]) / det, (r[0] * d[1] - r[1] * d[0]) / det
+                            if 0 <= s <= 1 and 0 <= t <= 1:
+                                out[what] = (at + s * float(np.hypot(*d))) / total
+                    at += float(np.hypot(*d))
+        return out
+
     def _flip(self, b, line):
         """The posts and the rails stand on the side of plot a (the yard behind a street fence)."""
         p, q = line[0], line[1]
@@ -307,6 +333,70 @@ class Yards:
                     break
             else:
                 self.posts[(float(p[0]), float(p[1]))] = dict(kind=look['kind'], h=look['h'], colour=look['colour'], u=u)
+
+    # ------------------------------------------------------------------------- the beds, the paths, the drives
+
+    def _beds(self):
+        """The areas and lines of the yard files; each gate and wicket of a street fence gets its way to the road."""
+        doors = []
+        for q in self.panels:
+            b = land()['borders'][q['border']]
+            if q['what'] == 'panel' or b['kind'] != 'street':
+                continue
+            n = np.array([-q['u'][1], q['u'][0]])
+            ring = land()['plots'].get(b['a'], {}).get('ring')
+            if ring and in_poly(ring, (q['m'] + n)[:1], (q['m'] + n)[1:2])[0]:
+                n = -n
+            goal = self._to_road(q['m'], n)
+            doors.append(dict(m=q['m'], n=n, goal=goal, gate=q['what'] == 'gate', w=q['ln'] - (0.3 if q['what'] == 'gate' else 0.1), used=False, plot=b['a']))
+        for c, y in self.yards.items():
+            for k, a in enumerate(y.get('areas') or []):
+                if a['kind'] in GROUND and len(a['ring']) > 2 and abs(ds.area2([tuple(p) for p in a['ring']])) > 0.6:
+                    self.beds.append(Bed(a['kind'], a['ring'], None, (c, 'a', k)))
+            for k, ln in enumerate(y.get('lines') or []):
+                pts = [np.array(p, np.float64) for p in ln['pts']]
+                for end in (0, -1):
+                    d = min((d for d in doors if d['goal'] is not None and np.hypot(*(d['m'] - pts[end])) < 2.6 and not d['used'] and d['gate'] == ln['kind'].startswith('drive')),
+                            key=lambda d: np.hypot(*(d['m'] - pts[end])), default=None)
+                    if d:
+                        d['used'] = True
+                        more = [d['m'] - d['n'] * 0.6, d['m'], d['goal']]
+                        pts = more[::-1] + pts if end == 0 else pts + more
+                self._way(ln['kind'], self._forward(pts), ln['w'], (c, 'l', k), pts)
+        for k, d in enumerate(doors):
+            if d['goal'] is not None and not d['used']:
+                kind = ('drive_gravel' if h01(d['plot'], 'drive') < 0.5 else 'drive_dirt') if d['gate'] else 'path_dirt'
+                self._way(kind, [d['m'] - d['n'] * (2.0 if d['gate'] else 1.0), d['m'], d['goal']], d['w'], (d['plot'], 'd', k), None)
+
+    @staticmethod
+    def _forward(pts):
+        """Without points that lead back (the line of a file can begin on the street side of its gate)."""
+        out = [pts[0]]
+        for p, q in zip(pts[1:], pts[2:] + [None]):
+            if np.hypot(*(p - out[-1])) < 0.25 or q is not None and (p - out[-1]) @ (q - p) < -0.2 * np.hypot(*(p - out[-1])) * np.hypot(*(q - p)):
+                continue
+            out.append(p)
+        return out if len(out) > 1 else [pts[0], pts[-1]]
+
+    def _way(self, kind, pts, w, key, _):
+        ring = strip(pts, w)
+        if ring:
+            self.beds.append(Bed(kind, ring, pts[-1] - pts[0] if len(pts) == 2 else pts[1] - pts[0], key))
+            self.roads_in += [(p, q, w / 2) for p, q in zip(pts, pts[1:])]
+
+    def _to_road(self, m, n):
+        """The point in the carriageway before a gate, up to 14 m away."""
+        T = np.arange(0.4, 14.0, 0.2)
+        P = m + n * T[:, None]
+        best = None
+        for w in self.ways:
+            if w.cls == 'path':
+                continue
+            o, s = w.project(P[:, 0], P[:, 1])
+            on = np.nonzero((np.abs(o) < w.half - 0.3) & (s > 0) & (s < w.L))[0]
+            if len(on) and (best is None or on[0] < best):
+                best = int(on[0])
+        return P[best] if best is not None else None
 
     # ------------------------------------------------------------------------- the fences in the tile
 
@@ -512,7 +602,7 @@ class Yards:
                 clear.append([round(x - 0.1, 2), round(z - 0.1, 2), round(x + 0.1, 2), round(z + 0.1, 2)])
         L = [ln for ln in keep.lines]
         lines = (np.array([ln[0] for ln in L]).reshape(-1, 2), np.array([ln[1] for ln in L]).reshape(-1, 2))
-        self.ways_in = [(np.array(p, np.float64), np.array(q, np.float64), ln['w'] / 2) for y in self.yards.values() for ln in y.get('lines') or [] for p, q in zip(ln['pts'], ln['pts'][1:])]
+        self.ways_in = list(self.roads_in)
         for a, b, q in getattr(self, 'drawn', []):
             if q['what'] != 'panel':
                 n = np.array([-q['u'][1], q['u'][0]])
@@ -645,6 +735,190 @@ class Yards:
             if bad.any():
                 err.append(f'yards: {int(bad.sum())} trunks in a wall, a fence or a road, e.g. at {P[bad][0].round(1).tolist()}')
         return err
+
+
+# ============================================================================= the ground of the yards
+
+# kind -> (material, rank: the higher one lies on top, hard: a straight edge and a slab of 2 cm)
+GROUND = {'vegetables': ('ploughed', 0, False), 'flowerbed': ('mud', 1, False), 'dirt': ('dirt', 2, False), 'path_dirt': ('dirt', 3, False), 'drive_dirt': ('dirt', 3, False),
+          'gravel': ('gravel', 4, False), 'drive_gravel': ('gravel', 5, False), 'concrete': ('concrete_slab', 6, True), 'drive_concrete': ('concrete_slab', 7, True),
+          'path_concrete': ('concrete_slab', 8, True), 'path_slabs': ('concrete_slab', 8, True)}
+ROW = 0.7                    # m from ridge to ridge, as in the picture of rd_ploughed
+
+
+class Bed:
+    """An area or a path: its outline and the signed distance to it (positive inside)."""
+
+    def __init__(self, kind, ring, u, key):
+        name, self.rank, self.hard = GROUND[kind]
+        self.kind, self.mat, self.key = kind, ds.RD + name, key
+        ring = [tuple(map(float, p)) for q, p in enumerate(ring) if math.dist(p, ring[q - 1]) > 0.02]
+        if ds.area2(ring) < 0:
+            ring.reverse()
+        P = np.array(ring)
+        if u is None:                                                   # the rows run along the longest side
+            q = max(range(len(P)), key=lambda q: np.hypot(*(P[q] - P[q - 1])))
+            u = P[q] - P[q - 1]
+        self.u = np.asarray(u, np.float64) / max(np.hypot(*u), 1e-9)
+        self.v = np.array([-self.u[1], self.u[0]])
+        step = 0.4 if not self.hard else 1.0
+        Q = []
+        for a, b in zip(P, np.roll(P, -1, 0)):
+            n = max(1, int(math.ceil(np.hypot(*(b - a)) / step)))
+            Q += [a + (b - a) * k / n for k in range(n)]
+        Q = np.array(Q)
+        N = self._out(Q)
+        if not self.hard:                                               # a spade drew it, not a ruler
+            Q = Q + N * (0.16 * (noise(Q[:, 0] * 0.9, Q[:, 1] * 0.9, 81) - 0.5) + 0.10 * (noise(Q[:, 0] * 3.1, Q[:, 1] * 3.1, 82) - 0.5))[:, None]
+        self.ring = Q.tolist()
+        self.segs = ring_segs(self.ring)
+        self.lo, self.hi = Q.min(0), Q.max(0)
+        inset = 0.05 if self.hard else 0.20
+        I = Q - self._out(Q) * inset
+        self.inner = I[self.raw(I[:, 0], I[:, 1]) > 0.8 * inset].tolist()
+
+    @staticmethod
+    def _out(Q):
+        t = np.roll(Q, -1, 0) - np.roll(Q, 1, 0)
+        return np.stack([t[:, 1], -t[:, 0]], 1) / np.maximum(np.hypot(*t.T), 1e-9)[:, None]
+
+    def raw(self, x, z):
+        d = np.full(np.shape(x), -9.0)
+        m = (x > self.lo[0] - 2) & (x < self.hi[0] + 2) & (z > self.lo[1] - 2) & (z < self.hi[1] + 2)
+        if m.any():
+            P = np.stack([x[m], z[m]], 1)
+            e = seg_dist(P, *self.segs)
+            d[m] = np.where(in_poly(self.ring, P[:, 0], P[:, 1]), e, -e)
+        return d
+
+
+def strip(pts, w):
+    """The outline of a path of the width w."""
+    P = np.array([p for q, p in enumerate(pts) if q == 0 or math.dist(p, pts[q - 1]) > 0.05], np.float64)
+    if len(P) < 2:
+        return None
+    D = np.diff(P, axis=0)
+    D /= np.hypot(*D.T)[:, None]
+    T = np.concatenate([D[:1], D[:-1] + D[1:], D[-1:]])
+    ln = np.maximum(np.hypot(*T.T), 1e-6)
+    T /= ln[:, None]
+    k = np.concatenate([[1.0], 1 / np.maximum(0.6, (T[1:-1] * D[1:]).sum(1)), [1.0]])
+    N = np.stack([-T[:, 1], T[:, 0]], 1) * (w / 2 * k)[:, None]
+    return (P + N).tolist() + (P - N)[::-1].tolist()
+
+
+class YardGround:
+    """The beds, paths and drives of the yards of a tile, with the interface of a field (detail_field.py): the ground there
+    is made new, so nothing lies on it and no grass grows through."""
+    kind, crop, holes, ditches, scenes, marks, pools, f = 'yards', None, (), (), (), (), (), {}
+
+    def __init__(self, R, k, yards):
+        self.R, self.k = R, k
+        self.scale, self.width = 1.0, 5.5
+        self.beds = [b for b in yards.beds if (b.hi > np.array(R.rect[:2]) - 2).all() and (b.lo < np.array(R.rect[2:]) + 2).all()]
+        self.beds.sort(key=lambda b: (b.rank, b.key))
+        self.E = np.array([p for b in self.beds for p in b.ring]).reshape(-1, 2)
+        self.ring = self.E.tolist()
+
+    def covers(self, G, M, reach=1.7):
+        m = np.zeros(len(M), bool)
+        for b in self.beds:
+            sel = np.nonzero((M > b.lo - 2).all(1) & (M < b.hi + 2).all(1))[0]
+            m[sel] |= b.raw(M[sel, 0], M[sel, 1]) > -reach
+        return m
+
+    def bare(self, x, z, but=None):
+        d = np.full(np.shape(x), -9.0)
+        for b in self.beds:
+            if b is not but:
+                d = np.maximum(d, b.raw(x, z))
+        return d
+
+    def inside(self, x, z):
+        return self.bare(np.asarray(x, np.float64), np.asarray(z, np.float64)) > 0
+
+    def points(self, R, reg, border):
+        G, (A, B), k = R.G, border, self.scale
+        lines, grid = [], []
+
+        def inside(P):
+            t, _ = G.locate(P[:, 0], P[:, 1])
+            ok = (t >= 0) & (R.comp[np.maximum(t, 0)] == reg)
+            ok[ok] = seg_dist(P[ok], A, B, 4.0) > ds.CLEAR
+            return ok
+        lo, hi = np.minimum(A, B).min(0), np.maximum(A, B).max(0)
+        for n, b in enumerate(self.beds):
+            if (b.lo > hi).any() or (b.hi < lo).any():
+                continue
+            top = [c for c in self.beds if c.rank > b.rank and (c.lo < b.hi).all() and (c.hi > b.lo).all()]
+            for ring in (b.ring, b.inner):
+                if len(ring) < 3:
+                    continue
+                P = np.array(ring + ring[:1])
+                ok = inside(P)
+                for c in top:                                           # no border where something lies on it
+                    ok &= c.raw(P[:, 0], P[:, 1]) < 0.02
+                for part in np.split(np.arange(len(P)), np.nonzero(~ok)[0]):
+                    part = part[ok[part]]
+                    if len(part) > 1:
+                        lines.append(P[part])
+            if b.kind == 'vegetables':                                  # a vertex on each ridge and in each furrow
+                C = np.array(b.ring)
+                pu, pv = C @ b.u, C @ b.v
+                Q = np.array([b.u * (s + 0.45 * (q % 2)) + b.v * q * ROW / 2 for q in range(int(math.ceil(pv.min() / (ROW / 2))), int(pv.max() / (ROW / 2)) + 1)
+                              for s in np.arange(pu.min(), pu.max(), 0.9 * k)]).reshape(-1, 2)
+            else:
+                s = (0.8 if not b.hard else 1.6) * k
+                Q = np.stack(np.meshgrid(np.arange(b.lo[0] + s / 2, b.hi[0], s), np.arange(b.lo[1] + s / 2, b.hi[1], s)), 2).reshape(-1, 2)
+            if len(Q):
+                Q = Q[b.raw(Q[:, 0], Q[:, 1]) > (0.12 if b.hard else 0.26)]
+            if len(Q):
+                grid.append(Q[inside(Q)])
+        return lines, grid, [], []
+
+    def relief(self, X, dist):
+        x, z = X[:, 0], X[:, 1]
+        out = np.zeros(len(X))
+        for b in self.beds:
+            d = b.raw(x, z)
+            m = d > -0.01
+            if not m.any():
+                continue
+            n = noise(x[m] * 2.4, z[m] * 2.4, 83) - 0.5
+            on = smooth(np.maximum(d[m], 0) / (0.045 if b.hard else 0.35))
+            h = {'vegetables': lambda: 0.058 * np.cos(2 * math.pi * (X[m] @ b.v) / ROW) * (0.8 + 0.5 * n) + 0.02, 'flowerbed': lambda: 0.035 + 0.03 * n}.get(
+                b.kind, lambda: np.full(len(n), 0.022) if b.hard else -0.012 + 0.018 * n)()
+            out[m] = out[m] * (1 - on) + on * h
+        return np.clip(out, -ds.RELIEF + 0.02, ds.RELIEF - 0.02) * smooth((dist - 0.04) / 0.42)
+
+    def classes(self, M):
+        mat = np.full(len(M), ds.GRASS, object)
+        for b in self.beds:
+            mat[b.raw(M[:, 0], M[:, 1]) > 0] = b.mat
+        return mat, np.full(len(M), -1)
+
+    def mix(self, X):
+        m = np.zeros(len(X))
+        for b in self.beds:
+            d = b.raw(X[:, 0], X[:, 1])
+            m = np.maximum(m, np.clip((d + 0.02) / 0.02, 0, 1) if b.hard else np.clip(d / 0.20, 0, 1))
+        return m, np.ones(len(X)), np.zeros(len(X), bool)
+
+    def uv(self, name, V, f):
+        t = ds.TILE_M.get(name) or ds.TILE_M[name.replace(ds.RD, '')]
+        uv = np.stack([V[f, 0] / t, -V[f, 2] / t], 2)
+        M = V[f].mean(1)
+        for b in self.beds:
+            if b.mat == name and (b.hard or b.kind == 'vegetables'):
+                m = b.raw(M[:, 0], M[:, 2]) > 0
+                if m.any():
+                    X = np.stack([V[f[m], 0], V[f[m], 2]], 2)
+                    s = 2.0 if b.kind == 'path_slabs' else 1.0              # small slabs
+                    uv[m] = np.stack([X @ b.u * s / t, X @ b.v * s / t], 2)
+        return uv
+
+    def stain(self, x, z):
+        return np.ones(np.shape(x))
 
 
 def _in_house(built, P, gap):

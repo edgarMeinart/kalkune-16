@@ -485,7 +485,17 @@ class Roads:
         if (street or {}).get('fields'):
             from detail_field import Field
             self.fields = [Field(self, k, f, neighbours or {}) for k, f in enumerate(street['fields'])]
+        # the yards: their fences, plants and things (detail_yard.py), their beds and paths as one more field
+        from detail_yard import YardGround, Yards
+        self.yards = Yards(self, town, tile, houses, g)
+        self.beds = YardGround(self, len(self.fields), self.yards)
+        if self.beds.beds:
+            self.fields.append(self.beds)
         self._owners()
+
+    @property
+    def farms(self):
+        return [f for f in self.fields if f.kind != 'yards']
 
     def rail_dist(self, P):
         best = np.full(len(P), np.inf)
@@ -595,7 +605,7 @@ class Roads:
         if not rows:
             return
         A, B = (G.V[[r[q] for r in rows]][:, [0, 2]] for q in (0, 1))
-        sel = np.nonzero(near_ & ~cut & (G.mat == GRASS) & (self.owner < 0))[0]
+        sel = np.nonzero(near_ & ~cut & (G.mat == GRASS) & (self.owner < 0) & ~self.beds.covers(G, self.mid, 0.4))[0]          # a drive comes up to the road
         cut[sel[seg_dist(self.mid[sel], A, B, 4.0) < 1.5]] = True
 
     @staticmethod
@@ -635,6 +645,9 @@ class Roads:
             m = np.nonzero(k == n)[0]
             hard = m[~self.is_soft(self.ways[n], P[m, 0], P[m, 1])]
             d[hard], k[hard] = np.where(road[hard], 9.0, -9.0), -1
+        m = np.nonzero((k >= 0) & self.beds.covers(None, P, 0.3))[0] if self.beds.beds else []           # nor where a drive of a yard comes in
+        if len(m):
+            d[m], k[m] = np.where(road[m], 9.0, -9.0), -1
         return d, k
 
     def is_soft(self, w, x, z):
@@ -2673,11 +2686,11 @@ def build_street(tile, street, ground, houses, add, report=None):
     solid, deco, col = Shape(), Shape(), Shape()
     railway(R, town, F, keep, inst, solid, col, street)
     roadside(R, town, F, keep, inst, street)
-    if R.fields:
+    if R.farms:
         from detail_field import field_things
         field_things(R, town, F, keep, inst, trees, added)
-    from detail_yard import Yards
-    yards = Yards(R, town, F, (i, j), houses, ground)
+    yards = R.yards
+    yards.G = F
     yards.fences(keep, inst, col)
     fences(R, town, F, keep, inst, col, clear, ground.get('trees'), yards.houses)
     yards.greenery(keep, trees, clear, col)
@@ -2698,7 +2711,7 @@ def build_street(tile, street, ground, houses, add, report=None):
     # the base trees on a crop, a track or a ditch
     for t in ground.get('trees') or []:
         x, z = np.array([t[1]]), np.array([t[3]])
-        if any((f.crop and f.inside(x, z)[0]) or f.bare(x, z)[0] > -0.8 or any(abs(w.project(x, z)[0][0]) < 1.9 for w in f.ditches) or any(math.hypot(t[1] - s['x'], t[3] - s['z']) < 0.7 * s['r'] for s in f.scenes) for f in R.fields):
+        if any((f.crop and f.inside(x, z)[0]) or f.bare(x, z)[0] > -0.8 or any(abs(w.project(x, z)[0][0]) < 1.9 for w in f.ditches) or any(math.hypot(t[1] - s['x'], t[3] - s['z']) < 0.7 * s['r'] for s in f.scenes) for f in R.farms):
             clear.append([round(t[1] - 0.1, 2), round(t[3] - 0.1, 2), round(t[1] + 0.1, 2), round(t[3] + 0.1, 2)])
     return dict(inst=inst, trees=trees, clear=clear, gcut=R.gcut())
 
@@ -3390,7 +3403,7 @@ def views(sc, cam, tile, rep, extras, out):
             shoot(sc, cam, (ex, ey + 1.7, ez), (x, y + (2.0 if d > 6.5 else 0.8), z), os.path.join(out, f'{tile[0]}_{tile[1]}_inst_{kind}.png'))
     best = {}
     x0, z0, x1, z1 = R.rect
-    for f in R.fields:
+    for f in R.farms:
         name = os.path.join(out, f'{tile[0]}_{tile[1]}_field{f.k}_{f.kind}')
         at = lambda x, z, h: (float(x), G_or(F, x, z) + h, float(z))
         for n, q in enumerate(f.scenes[:3]):
