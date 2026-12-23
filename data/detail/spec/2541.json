@@ -1,0 +1,192 @@
+{
+ "id": 2541,
+ "addr": null,
+ "inferred": false,
+ "road": 39066583,
+ "street_normal": [
+  -0.3959,
+  -0.9183
+ ],
+ "length": 32.03,
+ "width": 12.74,
+ "visible": true,
+ "confidence": 0.5,
+ "kind": "industrial",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#b9b4a6",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "flat",
+  "mat": "felt",
+  "colour": "#5a5a58",
+  "ridge": null,
+  "chimneys": 0
+ },
+ "frame_colour": "#4a5a5c",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "antenna",
+   "side": "street",
+   "u": 0.45
+  }
+ ],
+ "fence": {
+  "type": "chainlink",
+  "h": 1.8,
+  "colour": "#7a7a78",
+  "setback": 6,
+  "gate_u": 0.5
+ },
+ "plants": [],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.66,
+     "floor": 0,
+     "w": 1.8,
+     "h": 1.0,
+     "sill": 2.0,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.76,
+     "floor": 0,
+     "w": 1.8,
+     "h": 1.0,
+     "sill": 2.0,
+     "type": "small_panes"
+    }
+   ],
+   "door": {
+    "u": 0.25,
+    "style": "metal",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.8,
+     "h": 1.0,
+     "sill": 2.0,
+     "type": "small_panes",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.8,
+     "h": 1.0,
+     "sill": 2.0,
+     "type": "small_panes",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.8,
+     "h": 1.0,
+     "sill": 2.0,
+     "type": "small_panes",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.8,
+     "h": 1.0,
+     "sill": 2.0,
+     "type": "small_panes",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.8,
+     "h": 1.0,
+     "sill": 2.0,
+     "type": "small_panes",
+     "u": 0.083,
+     "floor": 0
+    },
+    {
+     "w": 1.8,
+     "h": 1.0,
+     "sill": 2.0,
+     "type": "small_panes",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.8,
+     "h": 1.0,
+     "sill": 2.0,
+     "type": "small_panes",
+     "u": 0.417,
+     "floor": 0
+    },
+    {
+     "w": 1.8,
+     "h": 1.0,
+     "sill": 2.0,
+     "type": "small_panes",
+     "u": 0.583,
+     "floor": 0
+    },
+    {
+     "w": 1.8,
+     "h": 1.0,
+     "sill": 2.0,
+     "type": "small_panes",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "w": 1.8,
+     "h": 1.0,
+     "sill": 2.0,
+     "type": "small_panes",
+     "u": 0.917,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "2541_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "RZZ2UNT_2qG-vGexl9-thQ",
+   "dist": 38.5
+  }
+ ],
+ "notes": []
+}

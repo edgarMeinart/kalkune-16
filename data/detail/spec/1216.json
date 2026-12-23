@@ -1,0 +1,225 @@
+{
+ "id": 1216,
+ "addr": "Blaumaņa iela 24, Daugavpils",
+ "inferred": false,
+ "road": 1245517841,
+ "street_normal": [
+  -0.2551,
+  -0.9669
+ ],
+ "length": 11.08,
+ "width": 13.29,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d3bf90",
+  "colour2": "#3b3f35",
+  "wear": 1
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "metal",
+  "colour": "#4a4d50",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#7a3b22",
+ "nalichnik": false,
+ "features": [],
+ "fence": {
+  "type": "chainlink",
+  "h": 1.5,
+  "colour": "#6b6b6b",
+  "setback": 4,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "fir",
+   "u": 0.2,
+   "dist": 6,
+   "h": 2
+  },
+  {
+   "kind": "fir",
+   "u": 0.5,
+   "dist": 6,
+   "h": 2
+  },
+  {
+   "kind": "fir",
+   "u": 0.8,
+   "dist": 6,
+   "h": 2
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.1,
+     "floor": 0,
+     "w": 0.6,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.73,
+     "floor": 0,
+     "w": 1.3,
+     "h": 1.95,
+     "sill": 0.5,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.1,
+     "floor": 1,
+     "w": 0.6,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.48,
+     "floor": 1,
+     "w": 1.5,
+     "h": 1.4,
+     "sill": 0.5,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.73,
+     "floor": 1,
+     "w": 1.3,
+     "h": 2.2,
+     "sill": 0.2,
+     "type": "one_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.95,
+     "sill": 0.5,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.95,
+     "sill": 0.5,
+     "type": "one_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.95,
+     "sill": 0.5,
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.95,
+     "sill": 0.5,
+     "type": "one_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.34,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.95,
+     "sill": 0.5,
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.95,
+     "sill": 0.5,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.95,
+     "sill": 0.5,
+     "type": "one_sash",
+     "u": 0.833,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1216_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "OQTDrx3CIG-1OdvrfBx0Ww",
+   "dist": 28.9
+  }
+ ],
+ "notes": [
+  "storeys 2 -> 1: the scan gives 8.53 m",
+  "door on the right side: no photo shows one",
+  "street: window at u 0.68, floor 2 left out (no room)"
+ ]
+}

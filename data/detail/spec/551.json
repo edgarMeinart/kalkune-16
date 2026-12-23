@@ -1,0 +1,195 @@
+{
+ "id": 551,
+ "addr": "Blaumaņa iela 15, Daugavpils",
+ "inferred": false,
+ "road": 1245517841,
+ "street_normal": [
+  -0.2601,
+  0.9656
+ ],
+ "length": 8.58,
+ "width": 12.17,
+ "visible": true,
+ "confidence": 0.45,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "plaster",
+  "colour": "#c9bfb3",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.5,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#8f8c84",
+  "ridge": "along",
+  "chimneys": 2
+ },
+ "frame_colour": "#f0f0f0",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "ladder",
+   "side": "right",
+   "u": 0.5
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.2,
+  "colour": "#4a4a42",
+  "setback": 5,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "apple",
+   "u": 0.2,
+   "dist": 4,
+   "h": 5
+  },
+  {
+   "kind": "shrub",
+   "u": 0.0,
+   "dist": 3,
+   "h": 3
+  },
+  {
+   "kind": "shrub",
+   "u": 0.8,
+   "dist": 5,
+   "h": 2
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.2,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.65,
+     "floor": 0,
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.67,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "551_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "TWQtD3PLuM16SNbjb6zkrQ",
+   "dist": 11.7
+  },
+  {
+   "file": "551_1_2014-08.webp",
+   "date": "2014-08",
+   "pano": "xPqPJ5EBbzNYDsBbS4cGkg",
+   "dist": 16.3
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one"
+ ]
+}

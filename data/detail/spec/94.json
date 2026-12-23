@@ -1,0 +1,154 @@
+{
+ "id": 94,
+ "addr": "Blaumaņa iela 73, Daugavpils",
+ "inferred": false,
+ "road": 39066565,
+ "street_normal": [
+  -0.2554,
+  0.9668
+ ],
+ "length": 9.09,
+ "width": 10.43,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#c9b9a6",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.5,
+ "roof": {
+  "shape": "hip",
+  "mat": "metal",
+  "colour": "#8a2535",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#e8e8e8",
+ "nalichnik": false,
+ "features": [],
+ "fence": {
+  "type": "chainlink",
+  "h": 1.2,
+  "colour": "#3a8a6a",
+  "setback": 6,
+  "gate_u": 1.3
+ },
+ "plants": [
+  {
+   "kind": "apple",
+   "u": 1.0,
+   "dist": 5,
+   "h": 6
+  },
+  {
+   "kind": "flowers",
+   "u": 0.0,
+   "dist": 4,
+   "h": 1.5
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.15,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.28,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "94_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "bBwsL73mC8ZlNauGble5Tg",
+   "dist": 9.5
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one",
+  "left: window at u 0.25, floor 0 left out (no room)"
+ ]
+}

@@ -1,0 +1,198 @@
+{
+ "id": 2601,
+ "addr": "Zemgales iela 16, Daugavpils",
+ "inferred": false,
+ "road": 107216420,
+ "street_normal": [
+  -0.9126,
+  0.4089
+ ],
+ "length": 8.51,
+ "width": 12.0,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#c9c4b8",
+  "colour2": "#8fbf8a",
+  "wear": 1
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#3f4a3f",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#f2f2f2",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.02,
+   "w": 0.8
+  },
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.12
+  },
+  {
+   "kind": "dormer",
+   "side": "left",
+   "u": 0.5,
+   "w": 2.2
+  }
+ ],
+ "fence": null,
+ "plants": [],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.35,
+     "floor": 0,
+     "w": 1.8,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.88,
+     "floor": 0,
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.55,
+     "floor": 1,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.5,
+     "type": "plastic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.1,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 0.8,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.55,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.55,
+     "floor": 1,
+     "w": 1.1,
+     "h": 1.2,
+     "sill": 0.5,
+     "type": "plastic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 0.8,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.61,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.8,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "2601_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "e4IhjaZ1CkTy68LGFD5AXQ",
+   "dist": 10.5
+  },
+  {
+   "file": "2601_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "SSJsMwVXE-U1Xb8DGIjT8g",
+   "dist": 12.7
+  }
+ ],
+ "notes": [
+  "door on the right side: no photo shows one"
+ ]
+}

@@ -1,0 +1,185 @@
+{
+ "id": 3522,
+ "addr": "Tirgoņu iela 10, Daugavpils",
+ "inferred": false,
+ "road": 107216421,
+ "street_normal": [
+  0.3817,
+  0.9243
+ ],
+ "length": 13.1,
+ "width": 7.45,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "brick_red",
+  "colour": "#b84a30",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "metal",
+  "colour": "#2f5d45",
+  "ridge": "along",
+  "chimneys": 2
+ },
+ "frame_colour": "#f2f2f2",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "meter_box",
+   "side": "street",
+   "u": 0.85
+  },
+  {
+   "kind": "ladder",
+   "side": "street",
+   "u": 0.5
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.8,
+  "colour": "#4a3a30",
+  "setback": 5,
+  "gate_u": 0.95
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.2,
+   "dist": 4,
+   "h": 3
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.22,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.45,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.12,
+     "floor": 1,
+     "w": 0.8,
+     "h": 1.2,
+     "sill": 0.5,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.833,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "3522_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "QoXRDecAZHDR2kUzWucDkA",
+   "dist": 8.8
+  },
+  {
+   "file": "3522_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "-oEzMlZ2SLFXwR9ttAsSDg",
+   "dist": 14.3
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one",
+  "left: window at u 0.70, floor 0 left out (no room)"
+ ]
+}

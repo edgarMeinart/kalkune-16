@@ -42,6 +42,18 @@ def setup(k16, tex_mod):
     global F, k, tex
     k, tex, F = k16, tex_mod, k16.FURN
     F.plan_list = lambda room: list(room.pieces)
+    F.Way.flood = staticmethod(_flood)
+    branch, plan, furnish_, nodes = F.BRANCH, F._plan, F.furnish, [0]
+
+    def bounded(*a):            # a room with too many places: after 200 steps the search looks at two places of each piece only
+        nodes[0] += 1
+        F.BRANCH = branch if nodes[0] < 200 else 2
+        return plan(*a)
+
+    def furnish_room(*a):
+        nodes[0], F.BRANCH = 0, branch
+        return furnish_(*a)
+    F._plan, F.furnish = bounded, furnish_room
     F.MUST = tuple(F.MUST) + ('iron_bed', 'brick_stove')
     P = F.PIECES
     P['iron_bed'] = dict(options=[(0.92, 2.02, 'single')], ext=lambda p: [(0, p.w, 0, p.dep, 0, 1.05)], cols=lambda p: [(0, p.w, 0, p.dep, 0, 0.52)],
@@ -73,6 +85,32 @@ def setup(k16, tex_mod):
     for n in ('barrels', 'tyres', 'crates', 'lathe', 'iron_bed', 'brick_stove', 'buffet', 'gas', 'sewing', 'pc_desk', 'rack', 'bench_work', 'chairs'):
         F.BUILD[n] = P[n]['build']
     F.BUILD['tv_stand'] = _tv_stand
+
+
+def _flood(free, seed):
+    """`Way.flood` of build_furniture.py by whole runs of free cells: a hall of 40 m has some hundred steps of one cell."""
+    runs = []
+    for a in (free, free.T):
+        ids = np.cumsum(~np.pad(a, ((0, 0), (0, 1)))).reshape(a.shape[0], -1)[:, :-1]       # each run of free cells has one number
+        runs.append((ids, int(ids.max()) + 1))
+    r = np.zeros_like(free)
+    r[seed] = True
+    if not free[seed]:          # the seed stands in the way: the neighbours start
+        i, j = seed
+        r[max(0, i - 1):i + 2, j] = r[i, max(0, j - 1):j + 2] = True
+        r &= free
+    n = 1
+    while True:
+        for k, (ids, size) in enumerate(runs):
+            m = r.T if k else r
+            hit = np.zeros(size, bool)
+            hit[ids[m]] = True
+            m = hit[ids] & (free.T if k else free)
+            r = m.T if k else m
+        c = int(r.sum())
+        if c == n:
+            return r
+        n = c
 
 
 def _outer(room, p):

@@ -1,0 +1,159 @@
+{
+ "id": 3248,
+ "addr": "Tirgoņu iela 19, Daugavpils",
+ "inferred": false,
+ "road": 107216421,
+ "street_normal": [
+  -0.3854,
+  -0.9228
+ ],
+ "length": 19.6,
+ "width": 9.96,
+ "visible": true,
+ "confidence": 0.55,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d9d3c3",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#5a2a26",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#f2f2f2",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "downpipe",
+   "side": "right",
+   "u": 0.95
+  },
+  {
+   "kind": "downpipe",
+   "side": "right",
+   "u": 0.97
+  }
+ ],
+ "fence": null,
+ "plants": [],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.35,
+     "floor": 0,
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.8,
+     "floor": 0,
+     "w": 1.5,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [],
+   "door": {
+    "u": 0.35,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.2,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.6,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.5,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.125,
+     "floor": 0
+    },
+    {
+     "w": 1.5,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.625,
+     "floor": 0
+    },
+    {
+     "w": 1.5,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.875,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "3248_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "qbNsiJHWkhL2Lqp5fdkkEw",
+   "dist": 7.9
+  },
+  {
+   "file": "3248_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "E1unaC2AvdmSDnHgF1vsYw",
+   "dist": 14.5
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one",
+  "left: window at u 0.25, floor 0 left out (no room)"
+ ]
+}

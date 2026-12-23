@@ -1,0 +1,80 @@
+{
+ "tile": [
+  10,
+  5
+ ],
+ "segments": [
+  {
+   "id": 39066612,
+   "s0": 0.0,
+   "s1": 25.0,
+   "road": {
+    "surface": "gravel",
+    "width": 4.0,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 2,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [
+    {
+     "kind": "wagon",
+     "side": "left",
+     "d": 9,
+     "s": 0.5
+    }
+   ],
+   "photos": [
+    {
+     "file": "r39066612_0f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "LTInVwcYViDgySjon9picg",
+     "dist": 29.5
+    },
+    {
+     "file": "r39066612_0b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "LTInVwcYViDgySjon9picg",
+     "dist": 29.5
+    }
+   ]
+  },
+  {
+   "id": 39066612,
+   "s0": 25.0,
+   "s1": 50.0,
+   "road": {
+    "surface": "gravel",
+    "width": 4.0,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 2,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r39066612_1f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "LTInVwcYViDgySjon9picg",
+     "dist": 4.6
+    },
+    {
+     "file": "r39066612_1b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "LTInVwcYViDgySjon9picg",
+     "dist": 4.6
+    }
+   ]
+  }
+ ],
+ "fields": []
+}

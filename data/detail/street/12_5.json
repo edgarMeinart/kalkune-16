@@ -1,0 +1,287 @@
+{
+ "tile": [
+  12,
+  5
+ ],
+ "segments": [
+  {
+   "id": 39066593,
+   "s0": 525.0,
+   "s1": 550.0,
+   "road": {
+    "surface": "gravel",
+    "width": 5,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 2,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [
+    {
+     "kind": "bin",
+     "side": "left",
+     "d": 3.5,
+     "s": 541.5
+    }
+   ],
+   "photos": [
+    {
+     "file": "r39066593_21f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "yoFVHgeIu2PFdC3sWMSo6g",
+     "dist": 3.9
+    },
+    {
+     "file": "r39066593_21b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "yoFVHgeIu2PFdC3sWMSo6g",
+     "dist": 3.9
+    }
+   ]
+  },
+  {
+   "id": 39066593,
+   "s0": 550.0,
+   "s1": 575.0,
+   "road": {
+    "surface": "gravel",
+    "width": 3,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 2,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r39066593_22f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "voqpgnieCd9-H6XlxG7WIA",
+     "dist": 5
+    },
+    {
+     "file": "r39066593_22b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "voqpgnieCd9-H6XlxG7WIA",
+     "dist": 5
+    }
+   ]
+  },
+  {
+   "id": 39066600,
+   "s0": 0.0,
+   "s1": 25.0,
+   "road": {
+    "surface": "gravel",
+    "width": 5.0,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 2,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r39066600_0f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "2sCxh7AHxtrT6OQoRB_KQA",
+     "dist": 1.4
+    },
+    {
+     "file": "r39066600_0b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "2sCxh7AHxtrT6OQoRB_KQA",
+     "dist": 1.4
+    }
+   ]
+  },
+  {
+   "id": 39066600,
+   "s0": 25.0,
+   "s1": 50.0,
+   "road": {
+    "surface": "gravel",
+    "width": 4.5,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 2,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r39066600_1f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "Ua1VC8SzmZHig4PoiE9qbw",
+     "dist": 3.6
+    },
+    {
+     "file": "r39066600_1b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "Ua1VC8SzmZHig4PoiE9qbw",
+     "dist": 3.6
+    }
+   ]
+  },
+  {
+   "id": 39066600,
+   "s0": 50.0,
+   "s1": 75.0,
+   "road": {
+    "surface": "gravel",
+    "width": 4.5,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 2,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r39066600_2f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "tLKfFljZvhRPrajx4CnbeA",
+     "dist": 7.1
+    },
+    {
+     "file": "r39066600_2b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "tLKfFljZvhRPrajx4CnbeA",
+     "dist": 7.1
+    }
+   ]
+  },
+  {
+   "id": 1075663851,
+   "s0": 25.0,
+   "s1": 50.0,
+   "road": {
+    "surface": "gravel",
+    "width": 4,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 2,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r1075663851_1f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "_ZcQH_G2LpKxCfGKVG_ccQ",
+     "dist": 1.1
+    },
+    {
+     "file": "r1075663851_1b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "_ZcQH_G2LpKxCfGKVG_ccQ",
+     "dist": 1.1
+    }
+   ]
+  },
+  {
+   "id": 1075663851,
+   "s0": 50.0,
+   "s1": 75.0,
+   "road": {
+    "surface": "dirt_grass",
+    "width": 3,
+    "wear": 3,
+    "potholes": 1,
+    "ruts": {
+     "depth": 0.04,
+     "gauge": 1.5,
+     "grass_mid": true
+    },
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [
+    {
+     "kind": "bin",
+     "side": "left",
+     "d": 1.5,
+     "s": 68.5
+    }
+   ],
+   "photos": [
+    {
+     "file": "r1075663851_2f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "IHpAOBdX2BOfti0gz_-b1w",
+     "dist": 7.2
+    },
+    {
+     "file": "r1075663851_2b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "IHpAOBdX2BOfti0gz_-b1w",
+     "dist": 7.2
+    }
+   ]
+  },
+  {
+   "id": 1075663851,
+   "s0": 75.0,
+   "s1": 85.77,
+   "road": {
+    "surface": "dirt_grass",
+    "width": 3.5,
+    "wear": 2,
+    "potholes": 0,
+    "ruts": {
+     "depth": 0.03,
+     "gauge": 1.5,
+     "grass_mid": true
+    },
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r1075663851_3f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "7cF_o2DW46qldBxs1ZjRqA",
+     "dist": 4.8
+    },
+    {
+     "file": "r1075663851_3b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "7cF_o2DW46qldBxs1ZjRqA",
+     "dist": 4.8
+    }
+   ]
+  }
+ ],
+ "fields": []
+}

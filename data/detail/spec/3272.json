@@ -1,0 +1,146 @@
+{
+ "id": 3272,
+ "addr": "Tirgoņu iela 52, Daugavpils",
+ "inferred": false,
+ "road": 107216421,
+ "street_normal": [
+  0.3797,
+  0.9251
+ ],
+ "length": 3.58,
+ "width": 11.78,
+ "visible": true,
+ "confidence": 0.4,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "boards_v",
+  "colour": "#7a6650",
+  "colour2": null,
+  "wear": 3
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#4f5a45",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#7a7a72",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "woodpile",
+   "side": "street",
+   "u": 0.1
+  }
+ ],
+ "fence": null,
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.5,
+   "dist": 4,
+   "h": 1.5
+  },
+  {
+   "kind": "flowers",
+   "u": 0.8,
+   "dist": 3,
+   "h": 1
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.1,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.1,
+     "sill": 0.9,
+     "type": "small_panes"
+    }
+   ],
+   "door": {
+    "u": 0.25,
+    "style": "board",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.55,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.1,
+     "sill": 0.9,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.85,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.1,
+     "sill": 0.9,
+     "type": "one_sash"
+    }
+   ],
+   "door": {
+    "u": 0.3,
+    "style": "board",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "right",
+   "win": [],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.1,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "3272_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "fp19wZg67zsOiBLzkK7nhA",
+   "dist": 23.1
+  }
+ ],
+ "notes": []
+}

@@ -1,0 +1,161 @@
+{
+ "id": 5080,
+ "addr": "Strādnieku iela 33, Randene",
+ "inferred": false,
+ "road": 207329982,
+ "street_normal": [
+  -0.9401,
+  0.3408
+ ],
+ "length": 11.18,
+ "width": 10.67,
+ "visible": true,
+ "confidence": 0.35,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d9c3a5",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.6,
+ "roof": {
+  "shape": "hip",
+  "mat": "slate",
+  "colour": "#6e6a66",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#f2f2f2",
+ "nalichnik": false,
+ "features": [],
+ "fence": null,
+ "plants": [
+  {
+   "kind": "apple",
+   "u": 0.3,
+   "dist": 6,
+   "h": 6
+  },
+  {
+   "kind": "apple",
+   "u": 0.8,
+   "dist": 7,
+   "h": 6
+  },
+  {
+   "kind": "apple",
+   "u": 0.1,
+   "dist": 8,
+   "h": 5
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.15,
+     "floor": 0,
+     "w": 1.3,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.54,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "5080_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "jlc_l0vB2ZsGII3ORhkeRA",
+   "dist": 18.6
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one"
+ ]
+}

@@ -1,0 +1,200 @@
+{
+ "id": 2473,
+ "addr": "Blaumaņa iela 2, Daugavpils",
+ "inferred": false,
+ "road": 1245517841,
+ "street_normal": [
+  0.2446,
+  -0.9696
+ ],
+ "length": 12.36,
+ "width": 12.8,
+ "visible": true,
+ "confidence": 0.7,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "brick_red",
+  "colour": "#a8452f",
+  "colour2": "#d9c48a",
+  "wear": 1
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#3a3d38",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#f2f2f2",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "number_plate",
+   "side": "right",
+   "u": 0.1
+  },
+  {
+   "kind": "meter_box",
+   "side": "street",
+   "u": 0.2
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.95
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.8,
+  "colour": "#4a2a24",
+  "setback": 4,
+  "gate_u": 0.1
+ },
+ "plants": [
+  {
+   "kind": "vine",
+   "u": 0.1,
+   "dist": 2,
+   "h": 4
+  },
+  {
+   "kind": "shrub",
+   "u": 1.1,
+   "dist": 3,
+   "h": 2
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.55,
+     "floor": 1,
+     "w": 1.5,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.52,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.4,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.4,
+     "floor": 1,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.7,
+     "floor": 1,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "2473_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "V2QzwlykIWRyfKqeR7EtMQ",
+   "dist": 12.1
+  },
+  {
+   "file": "2473_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "q2VprHVeYNKg4HOhscMCxg",
+   "dist": 20.3
+  }
+ ],
+ "notes": [
+  "storeys 2 -> 1: the scan gives 8.56 m",
+  "door on the left side: no photo shows one",
+  "right: window at u 0.50, floor 2 left out (no room)"
+ ]
+}

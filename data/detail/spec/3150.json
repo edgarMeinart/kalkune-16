@@ -1,0 +1,175 @@
+{
+ "id": 3150,
+ "addr": "Komunālā iela 96, Daugavpils",
+ "inferred": false,
+ "road": 1092407015,
+ "street_normal": [
+  0.9247,
+  -0.3807
+ ],
+ "length": 8.35,
+ "width": 10.48,
+ "visible": true,
+ "confidence": 0.7,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#b0a090",
+  "colour2": "#2a2a2a",
+  "wear": 2
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#7a7a70",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#e8e8e8",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.97
+  },
+  {
+   "kind": "antenna",
+   "side": "left",
+   "u": 0.1
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.6,
+  "colour": "#1f7a4a",
+  "setback": 4,
+  "gate_u": 1.1
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": -0.2,
+   "dist": 5,
+   "h": 2
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.45,
+     "floor": 0,
+     "w": 1.3,
+     "h": 1.9,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.83,
+     "floor": 0,
+     "w": 1.3,
+     "h": 1.8,
+     "sill": 0.9,
+     "type": "plastic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.68,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "3150_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "MAFGsGUfGGkPbddWi0dD4A",
+   "dist": 11.9
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one",
+  "left: window at u 0.75, floor 0 left out (no room)"
+ ]
+}

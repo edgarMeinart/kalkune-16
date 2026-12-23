@@ -1,0 +1,195 @@
+{
+ "id": 4914,
+ "addr": "Strādnieku iela 7, Randene",
+ "inferred": false,
+ "road": 168019418,
+ "street_normal": [
+  -0.9621,
+  0.2727
+ ],
+ "length": 9.06,
+ "width": 11.11,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "boards_h",
+  "colour": "#cfcbbd",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "felt",
+  "colour": "#3a2e2c",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#4a3a30",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.97
+  },
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.93
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 2.2,
+  "colour": "#4a2a24",
+  "setback": 4,
+  "gate_u": 1.3
+ },
+ "plants": [
+  {
+   "kind": "flowers",
+   "u": 1.1,
+   "dist": 4,
+   "h": 0.7
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.14,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.55,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.75,
+     "floor": 0,
+     "w": 0.8,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.7,
+     "h": 1.5,
+     "sill": 0.3,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "4914_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "S9SX9uHzgjp86eUMe6NosA",
+   "dist": 13.4
+  }
+ ],
+ "notes": [
+  "door on the right side: no photo shows one",
+  "right: window at u 0.20, floor 0 left out (no room)"
+ ]
+}

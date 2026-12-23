@@ -1,0 +1,231 @@
+{
+ "id": 5439,
+ "addr": "Ķieģeļu iela 4A, Kalkūni",
+ "inferred": false,
+ "road": 168019414,
+ "street_normal": [
+  -0.2894,
+  -0.9572
+ ],
+ "length": 41.74,
+ "width": 13.99,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "industrial",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "plaster",
+  "colour": "#e3dccb",
+  "colour2": "#7a2f2a",
+  "wear": 2
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "metal",
+  "colour": "#555a5c",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#ffffff",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "porch",
+   "side": "street",
+   "u": 0.32
+  }
+ ],
+ "fence": {
+  "type": "chainlink",
+  "h": 1.6,
+  "colour": "#8a8d8f",
+  "setback": 8,
+  "gate_u": 0.2
+ },
+ "plants": [
+  {
+   "kind": "birch",
+   "u": -0.2,
+   "dist": 12,
+   "h": 14
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.62,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "two_sash"
+    }
+   ],
+   "door": {
+    "u": 0.36,
+    "style": "glazed",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "two_sash",
+     "u": 0.062,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "two_sash",
+     "u": 0.188,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "two_sash",
+     "u": 0.312,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "two_sash",
+     "u": 0.438,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "two_sash",
+     "u": 0.562,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "two_sash",
+     "u": 0.688,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "two_sash",
+     "u": 0.812,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "two_sash",
+     "u": 0.938,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "5439_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "0koc451bww0UQr18WmYxLA",
+   "dist": 34.3
+  }
+ ],
+ "notes": []
+}

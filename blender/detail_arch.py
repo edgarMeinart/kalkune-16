@@ -103,7 +103,7 @@ class Arch:
             self.plan = plans.Plan([plans.Floor(0, rects, [], [], [], [])], [], 'ARCH')
             self.chunks[0] = {q: DGeo() for q in ('solid', 'deco', 'col')}
             gate['room'] = near
-        holes = [gate] + self._arch_windows(wins, gate, near, n)
+        self.holes = holes = [gate] + self._arch_windows(wins, gate, near, n)
         self._plinth(self.rect, PLINTH_OUT, (), PLINTH_TOP)
         self._arch_skin(self.geo['solid'], [0.0, self.X * 0.17, self.X * 0.83, self.X], 0.0)
         for name in SIDES:

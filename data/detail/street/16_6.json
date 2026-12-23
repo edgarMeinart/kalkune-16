@@ -5,6 +5,83 @@
  ],
  "segments": [
   {
+   "id": 39066581,
+   "s0": 1000.0,
+   "s1": 1025.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": 5.0,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 1,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [
+    {
+     "kind": "road_sign",
+     "side": "left",
+     "d": 4.5,
+     "s": 1001.5
+    },
+    {
+     "kind": "bin",
+     "side": "left",
+     "d": 4.5,
+     "s": 1004.5
+    }
+   ],
+   "photos": [
+    {
+     "file": "r39066581_40f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "4jmd62E0mlSXzcqAfHHCdA",
+     "dist": 3.3
+    },
+    {
+     "file": "r39066581_40b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "4jmd62E0mlSXzcqAfHHCdA",
+     "dist": 3.3
+    }
+   ]
+  },
+  {
+   "id": 39066581,
+   "s0": 1025.0,
+   "s1": 1050.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": 5.0,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 1,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r39066581_41f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "Wg4sdnz1wINddTWX3lIZlA",
+     "dist": 8
+    },
+    {
+     "file": "r39066581_41b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "Wg4sdnz1wINddTWX3lIZlA",
+     "dist": 8
+    }
+   ]
+  },
+  {
    "id": 39066583,
    "s0": 1600.0,
    "s1": 1625.0,
@@ -33,6 +110,49 @@
      "date": "2012-05",
      "pano": "goLIjOarJSXUWjkfZIBOGQ",
      "dist": 6.1
+    }
+   ]
+  },
+  {
+   "id": 107216421,
+   "s0": 1125.0,
+   "s1": 1150.0,
+   "road": {
+    "surface": "dirt",
+    "width": 5,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": {
+     "depth": 0.03,
+     "gauge": 1.5,
+     "grass_mid": false
+    },
+    "puddles": 1,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [
+    {
+     "kind": "bench",
+     "side": "left",
+     "d": 5,
+     "s": 1142.5
+    }
+   ],
+   "photos": [
+    {
+     "file": "r107216421_45f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "R8Wrg6jyltKsQIvipsHO9Q",
+     "dist": 7.5
+    },
+    {
+     "file": "r107216421_45b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "R8Wrg6jyltKsQIvipsHO9Q",
+     "dist": 7.5
     }
    ]
   },

@@ -193,11 +193,11 @@
     "wear": 2,
     "potholes": 1,
     "ruts": {
-     "depth": 0.03,
+     "depth": 0.04,
      "gauge": 1.5,
      "grass_mid": false
     },
-    "puddles": 0,
+    "puddles": 1,
     "shoulder": "grass",
     "loose_stone": 1,
     "marking": "none"
@@ -227,7 +227,7 @@
     "surface": "dirt",
     "width": 5.0,
     "wear": 2,
-    "potholes": 1,
+    "potholes": 2,
     "ruts": {
      "depth": 0.05,
      "gauge": 1.5,
@@ -305,7 +305,7 @@
      "gauge": 1.5,
      "grass_mid": false
     },
-    "puddles": 2,
+    "puddles": 3,
     "shoulder": "grass",
     "loose_stone": 2,
     "marking": "none"
@@ -660,7 +660,7 @@
    "s1": 250.0,
    "road": {
     "surface": "concrete_slab",
-    "width": 4.5,
+    "width": 4.0,
     "wear": 2,
     "potholes": 0,
     "ruts": null,
@@ -683,6 +683,70 @@
      "date": "2011-09",
      "pano": "acLVuhOR9jj_hO3l3etyDQ",
      "dist": 4
+    }
+   ]
+  },
+  {
+   "id": 716932493,
+   "s0": 250.0,
+   "s1": 275.0,
+   "road": {
+    "surface": "concrete_slab",
+    "width": 3.8,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r716932493_10f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "B7WiXV3SswyUj8en_JxYow",
+     "dist": 8.1
+    },
+    {
+     "file": "r716932493_10b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "B7WiXV3SswyUj8en_JxYow",
+     "dist": 8.1
+    }
+   ]
+  },
+  {
+   "id": 716932493,
+   "s0": 275.0,
+   "s1": 300.0,
+   "road": {
+    "surface": "concrete_slab",
+    "width": 4.5,
+    "wear": 2,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r716932493_11f_2023-05.webp",
+     "date": "2023-05",
+     "pano": "DdPixgkK8CKJEwczh3RIoA",
+     "dist": 7.3
+    },
+    {
+     "file": "r716932493_11b_2023-05.webp",
+     "date": "2023-05",
+     "pano": "DdPixgkK8CKJEwczh3RIoA",
+     "dist": 7.3
     }
    ]
   },

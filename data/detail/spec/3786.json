@@ -1,0 +1,159 @@
+{
+ "id": 3786,
+ "addr": "Vaboļu iela 2, Daugavpils",
+ "inferred": false,
+ "road": 107216417,
+ "street_normal": [
+  0.4088,
+  0.9126
+ ],
+ "length": 7.56,
+ "width": 8.7,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "brick_red",
+  "colour": "#a0553f",
+  "colour2": "#2f6b45",
+  "wear": 2
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#4a4a48",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#f2f2f0",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.1
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.8,
+  "colour": "#7a3a30",
+  "setback": 4,
+  "gate_u": 0.8
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": -0.3,
+   "dist": 5,
+   "h": 2.5
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.55,
+     "floor": 0,
+     "w": 1.8,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "small_panes"
+    }
+   ],
+   "door": {
+    "u": 0.78,
+    "style": "board",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.15,
+     "floor": 0,
+     "w": 0.7,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.5,
+     "h": 0.6,
+     "sill": 0.2,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 0.7,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.7,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.7,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "3786_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "aLHiiRfy69D5OAHtHIKOqg",
+   "dist": 8.1
+  }
+ ],
+ "notes": []
+}

@@ -1,0 +1,167 @@
+{
+ "id": 3487,
+ "addr": "Transporta iela 68, Daugavpils",
+ "inferred": false,
+ "road": 39066580,
+ "street_normal": [
+  0.412,
+  0.9112
+ ],
+ "length": 9.18,
+ "width": 10.53,
+ "visible": true,
+ "confidence": 0.55,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d19a5c",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.6,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#7d838a",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#6b4a30",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "number_plate",
+   "side": "right",
+   "u": 0.45
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.8,
+  "colour": "#a9adb3",
+  "setback": 2,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.7,
+   "dist": 3,
+   "h": 1.2
+  },
+  {
+   "kind": "flowers",
+   "u": 0.75,
+   "dist": 2.5,
+   "h": 0.5
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.39,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.7,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.45,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "3487_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "c_5Z8dm_s6CGpo5Wo1jRPA",
+   "dist": 15.3
+  }
+ ],
+ "notes": [
+  "door on the street side: no photo shows one"
+ ]
+}

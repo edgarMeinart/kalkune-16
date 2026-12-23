@@ -1,0 +1,290 @@
+{
+ "id": 2420,
+ "addr": "Blaumaņa iela 26A, Daugavpils",
+ "inferred": false,
+ "road": 1245517841,
+ "street_normal": [
+  0.7546,
+  -0.6562
+ ],
+ "length": 16.09,
+ "width": 15.66,
+ "visible": true,
+ "confidence": 0.7,
+ "kind": "house",
+ "storeys": 2,
+ "attic": true,
+ "wall": {
+  "mat": "brick_red",
+  "colour": "#a4492f",
+  "colour2": "#d9b36a",
+  "wear": 1
+ },
+ "plinth_h": 1.0,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#3f4440",
+  "ridge": "across",
+  "chimneys": 0
+ },
+ "frame_colour": "#f2f2f2",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "porch",
+   "side": "street",
+   "u": 0.7,
+   "w": 0.8,
+   "colour": "#000000"
+  },
+  {
+   "kind": "steps",
+   "side": "street",
+   "u": 0.7
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.97
+  },
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.42
+  },
+  {
+   "kind": "letterbox",
+   "side": "street",
+   "u": 0.7
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.6,
+  "colour": "#8a1c1f",
+  "setback": 4,
+  "gate_u": 0.7
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 1.1,
+   "dist": 8,
+   "h": 2.5
+  },
+  {
+   "kind": "flowers",
+   "u": 0.5,
+   "dist": 5,
+   "h": 0.5
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.15,
+     "floor": 0,
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.15,
+     "floor": 1,
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.55,
+     "floor": 1,
+     "w": 1.2,
+     "h": 1.8,
+     "sill": 0.5,
+     "type": "balcony_door"
+    },
+    {
+     "u": 0.8,
+     "floor": 1,
+     "w": 1.2,
+     "h": 1.8,
+     "sill": 0.5,
+     "type": "balcony_door"
+    },
+    {
+     "u": 0.92,
+     "floor": 2,
+     "w": 1.0,
+     "h": 0.6,
+     "sill": 0.5,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.7,
+    "style": "panel",
+    "canopy": false
+   },
+   "balcony": [
+    {
+     "u": 0.55,
+     "floor": 1
+    },
+    {
+     "u": 0.8,
+     "floor": 1
+    }
+   ],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.167,
+     "floor": 1
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.5,
+     "floor": 1
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.5,
+     "floor": 1
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.833,
+     "floor": 1
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 2,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "2420_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "A_0T3fplkpWNO4j_qfV8Ow",
+   "dist": 34.2
+  },
+  {
+   "file": "2420_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "aWWcY6euNRgbjoVJ0ykdFg",
+   "dist": 14.3
+  }
+ ],
+ "notes": []
+}

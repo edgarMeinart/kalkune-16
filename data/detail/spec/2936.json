@@ -1,0 +1,185 @@
+{
+ "id": 2936,
+ "addr": "Tirgoņu iela 5A, Daugavpils",
+ "inferred": false,
+ "road": 107216421,
+ "street_normal": [
+  -0.3945,
+  -0.9189
+ ],
+ "length": 11.18,
+ "width": 10.84,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "boards_h",
+  "colour": "#c8c8c0",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#3f453f",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#e8e8e8",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "antenna",
+   "side": "street",
+   "u": 0.4
+  },
+  {
+   "kind": "ladder",
+   "side": "street",
+   "u": 0.38
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.02
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 2.4,
+  "colour": "#6b3a2a",
+  "setback": 4,
+  "gate_u": 1.1
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.2,
+   "dist": 6,
+   "h": 1.5
+  },
+  {
+   "kind": "flowers",
+   "u": 0.85,
+   "dist": 3,
+   "h": 1.2
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.63,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.9,
+     "floor": 0,
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.5,
+     "type": "glass_block"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.5,
+     "type": "glass_block",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.5,
+     "type": "glass_block",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.5,
+     "type": "glass_block",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.5,
+     "type": "glass_block",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.41,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.5,
+     "type": "glass_block",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 0.5,
+     "sill": 1.5,
+     "type": "glass_block",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "2936_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Avb-5biXELhARgEnvRWTDA",
+   "dist": 12.3
+  }
+ ],
+ "notes": [
+  "door on the right side: no photo shows one"
+ ]
+}

@@ -1099,7 +1099,8 @@ class Storey:
                         best = (c, x, wd, r)
             if best:
                 put(w.side, best[1], best[1] + best[2], w.sill, w.h, best[3], i)
-        like = Counter((w.sill, w.h, round(w.a1 - w.a0, 2)) for _, w in src).most_common(1)
+        # the usual window of this storey; not a balcony door or the opening of a bay, which start at the floor
+        like = Counter((w.sill, w.h, round(w.a1 - w.a0, 2)) for _, w in src if w.sill >= 0.3).most_common(1)
         sill, hh, width = like[0][0] if like else (0.9, 1.3, 1.2)
         for r, room in enumerate(self.rooms):
             if room.kind not in DAYLIGHT or count[r]:

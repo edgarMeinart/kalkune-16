@@ -1,0 +1,247 @@
+{
+ "tile": [
+  8,
+  3
+ ],
+ "segments": [
+  {
+   "id": 39066553,
+   "s0": 150.0,
+   "s1": 175.0,
+   "road": {
+    "surface": "gravel",
+    "width": 5.5,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 3,
+    "shoulder": "grass",
+    "loose_stone": 2,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r39066553_6f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "Xs3yvKc1qu2a9ziD6gSJMw",
+     "dist": 5
+    },
+    {
+     "file": "r39066553_6b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "Xs3yvKc1qu2a9ziD6gSJMw",
+     "dist": 5
+    }
+   ]
+  },
+  {
+   "id": 39066553,
+   "s0": 175.0,
+   "s1": 200.0,
+   "road": {
+    "surface": "dirt",
+    "width": 5.5,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 2,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "manholes": 1,
+   "features": [],
+   "photos": [
+    {
+     "file": "r39066553_7f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "5yCpFptLqAiZKt-KgZsh8Q",
+     "dist": 3.8
+    },
+    {
+     "file": "r39066553_7b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "5yCpFptLqAiZKt-KgZsh8Q",
+     "dist": 3.8
+    }
+   ]
+  },
+  {
+   "id": 39066561,
+   "s0": 100.0,
+   "s1": 125.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": 5.5,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 2,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r39066561_4f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "vrexu_68v21-Y-BWWFUqDA",
+     "dist": 2.6
+    },
+    {
+     "file": "r39066561_4b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "vrexu_68v21-Y-BWWFUqDA",
+     "dist": 2.6
+    }
+   ]
+  },
+  {
+   "id": 39066561,
+   "s0": 125.0,
+   "s1": 150.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": 5.0,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 2,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r39066561_5f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "6r-lCTCJ9hy1K86D-V4j3w",
+     "dist": 4.5
+    },
+    {
+     "file": "r39066561_5b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "6r-lCTCJ9hy1K86D-V4j3w",
+     "dist": 4.5
+    }
+   ]
+  },
+  {
+   "id": 39066562,
+   "s0": 200.0,
+   "s1": 225.0,
+   "road": {
+    "surface": "gravel",
+    "width": 5.5,
+    "wear": 2,
+    "potholes": 2,
+    "ruts": null,
+    "puddles": 1,
+    "shoulder": "grass",
+    "loose_stone": 2,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [
+    {
+     "kind": "bin",
+     "side": "right",
+     "d": 5,
+     "s": 220.5
+    }
+   ],
+   "photos": [
+    {
+     "file": "r39066562_8f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "WqhpSOpwv2wiAS_IlCwh2Q",
+     "dist": 1.6
+    },
+    {
+     "file": "r39066562_8b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "WqhpSOpwv2wiAS_IlCwh2Q",
+     "dist": 1.6
+    }
+   ]
+  },
+  {
+   "id": 107158364,
+   "s0": 100.0,
+   "s1": 125.0,
+   "road": {
+    "surface": "gravel",
+    "width": 4.0,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 2,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r107158364_4f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "o4CdO2mSIvZYEsgnQDu1jw",
+     "dist": 3.6
+    },
+    {
+     "file": "r107158364_4b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "o4CdO2mSIvZYEsgnQDu1jw",
+     "dist": 3.6
+    }
+   ]
+  },
+  {
+   "id": 694354733,
+   "s0": 25.0,
+   "s1": 50.0,
+   "road": {
+    "surface": "asphalt",
+    "width": 6.0,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "edge_lines"
+   },
+   "manholes": 0,
+   "features": [
+    {
+     "kind": "road_sign",
+     "side": "left",
+     "d": 7,
+     "s": 26.5
+    }
+   ],
+   "photos": [
+    {
+     "file": "r694354733_1f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "upXl0ylhIjpjONYOyXSbJg",
+     "dist": 1.8
+    },
+    {
+     "file": "r694354733_1b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "upXl0ylhIjpjONYOyXSbJg",
+     "dist": 1.8
+    }
+   ]
+  }
+ ],
+ "fields": []
+}

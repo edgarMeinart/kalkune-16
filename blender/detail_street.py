@@ -414,6 +414,17 @@ class Ground:
         t, b = self.locate(x, z)
         return np.where(t >= 0, (self.V[self.T[np.maximum(t, 0)], 1] * b).sum(1), np.nan)
 
+    def heights(self, x, z):
+        """The heights of all faces over the point (more than one where the base is folded)."""
+        P = self.V[self.T[self.near(x, z, x, z)]]
+        D, E = P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]
+        det = D[:, 0] * E[:, 2] - E[:, 0] * D[:, 2]
+        P, D, E, det = (q[np.abs(det) > 1e-9] for q in (P, D, E, det))
+        dx, dz = x - P[:, 0, 0], z - P[:, 0, 2]
+        a, b = (dx * E[:, 2] - E[:, 0] * dz) / det, (D[:, 0] * dz - dx * D[:, 2]) / det
+        on = (a > -1e-3) & (b > -1e-3) & (a + b < 1.001)
+        return (P[:, 0, 1] + a * D[:, 1] + b * E[:, 1])[on] if on.any() else np.array([np.inf])
+
     def near(self, x0, z0, x1, z1):
         out = set()
         for k in range(int((z0 - self.lo[1]) // self.CELL), int((z1 - self.lo[1]) // self.CELL) + 1):
@@ -528,6 +539,9 @@ class Roads:
         # a paved foot way is a sidewalk of the base, not a road: where a region takes a part of it, it stays what it is
         owner[G.mat == 'k16_town_pavement'] = -1
         self._widen(cut)
+        # the lake and the sand pit are made by hand: their ground stays
+        self.made = np.array([m.startswith(('k16_lake', 'k16_sands')) for m in G.mat.tolist()], bool)
+        cut &= ~self.made
         cut &= (np.sort(G.T, 1)[:, :-1] != np.sort(G.T, 1)[:, 1:]).all(1)
         cut &= self.rail_dist(M) > 3.5                # the rails and the sleepers of a level crossing lie on the base ground
         for d in self.decks:
@@ -616,7 +630,16 @@ class Roads:
             row = np.arange(len(q))
             d[idx] = np.where(road[idx], 1.0, -1.0) * e[row, q] + self.wander(C[row, q])
             k[idx] = K[m[q]]
+        # one edge of the base can run past the end of the loose ground: beside the hard surface nothing wanders
+        for n in np.unique(k[k >= 0]):
+            m = np.nonzero(k == n)[0]
+            hard = m[~self.is_soft(self.ways[n], P[m, 0], P[m, 1])]
+            d[hard], k[hard] = np.where(road[hard], 9.0, -9.0), -1
         return d, k
+
+    def is_soft(self, w, x, z):
+        o, s = w.project(x, z)
+        return np.array([g['mesh'] and not g['curb'] and self.look(g) in SOFT for g in w.segs])[self.seg_at(w, s, o)]
 
     def _long_edges(self):
         """The base draws the edge of a straight road as one line of up to 80 m between the 1 m vertices on both sides:
@@ -633,7 +656,7 @@ class Roads:
         while stack:
             t, (a, b) = stack.pop()
             u = half.get((b, a))
-            if u is None or self.cut[u] or u in self.fold:
+            if u is None or self.cut[u] or u in self.fold or self.made[u]:
                 continue
             ln = math.hypot(*(X[a] - X[b]))
             if ln > 3.0 and 2 * area[u] / ln < 1.2:
@@ -641,7 +664,8 @@ class Roads:
                 self.tag[u] = self.tag[t]
                 stack += [(u, e) for e in zip(G.T[u].tolist(), np.roll(G.T[u], -1).tolist())]
         P = X[G.T]
-        self.long = np.max([np.hypot(*(P[:, q] - P[:, q - 1]).T) for q in range(3)], 0) > 3.0
+        ln = np.max([np.hypot(*(P[:, q] - P[:, q - 1]).T) for q in range(3)], 0)
+        self.long, self.span, self.width = ln > 3.0, ln, 2 * area / np.maximum(ln, 1e-9)
 
     def base_at(self, X, vt, vb, value):
         """A value of the base vertices at points of the ground. In a triangle of a long line: from the vertices round
@@ -649,12 +673,23 @@ class Roads:
         G = self.G
         out = (value[G.T[np.maximum(vt, 0)]] * vb).sum(1)
         for v in np.nonzero((vt >= 0) & self.long[np.maximum(vt, 0)])[0].tolist():
-            near_ = np.unique(G.T[G.near(X[v, 0] - 1.5, X[v, 1] - 1.5, X[v, 0] + 1.5, X[v, 1] + 1.5)])
-            d = np.hypot(G.V[near_, 0] - X[v, 0], G.V[near_, 2] - X[v, 1])
-            m = d < 1.8
-            if m.sum() >= 3:
-                w = 1 / (d[m] + 0.02) ** 2 * (1 - d[m] / 1.8) ** 2
-                out[v] = (value[near_[m]] * w).sum() / w.sum()
+            f = G.T[vt[v]]
+            # a needle hangs in the air wherever the ground is not straight; a wider triangle can be a bank: there only the
+            # vertices of its own level count, when there are any
+            needle = self.width[vt[v]] < max(0.3, 0.012 * self.span[vt[v]])
+            for reach in (1.8, 2.8):
+                near_ = np.unique(G.T[G.near(X[v, 0] - reach, X[v, 1] - reach, X[v, 0] + reach, X[v, 1] + reach)])
+                d = np.hypot(G.V[near_, 0] - X[v, 0], G.V[near_, 2] - X[v, 1])
+                m = (d < reach) & (np.abs(G.V[near_, 1] - (G.V[f, 1] * vb[v]).sum()) < 0.5)
+                if needle or not m.any():
+                    m = d < reach
+                if m.sum() >= 3:
+                    w = 1 / (d[m] + 0.02) ** 2 * (1 - d[m] / reach) ** 2
+                    if abs((G.V[near_[m], 1] * w).sum() / w.sum() - (G.V[f, 1] * vb[v]).sum()) < (4.0 if needle else 2.5):         # more is a cliff
+                        out[v] = (value[near_[m]] * w).sum() / w.sum()
+                    break
+                if not needle:
+                    break
         return out
 
     def _slivers(self):
@@ -876,6 +911,7 @@ class Roads:
         A, B = border
         used = [k for k in np.unique(self.owner[ts]) if k >= 0]
         lines, grid, rings = [], [], []
+        self.seams = []
         # the edge of the road where the region goes beyond it
         soft = self.soft_edges(ts.tolist())
         self.soft[reg] = tuple(G.V[[r[q] for r in soft]][:, [0, 2]] if soft else np.zeros((0, 2)) for q in (0, 1)) + (np.array([r[2] for r in soft], int),)
@@ -887,13 +923,22 @@ class Roads:
                 half[e] = t
         for (a, b), t in half.items():
             u = half.get((b, a))
-            if u is None or (a, b) in loose or (b, a) in loose:
+            if u is None or (b, a) in loose:
+                continue
+            if (a, b) in loose:                                # its part beside a hard surface
+                p, q = G.V[a][[0, 2]], G.V[b][[0, 2]]
+                T = np.linspace(0, 1, max(2, int(math.ceil(math.hypot(*(q - p)))) + 1))[:, None]
+                L = p * (1 - T) + q * T
+                hard = ~self.is_soft(self.ways[self.owner[t]], L[:, 0], L[:, 1])
+                for part in np.split(np.arange(len(L)), np.nonzero(np.diff(hard.astype(int)))[0] + 1):
+                    if hard[part[0]] and len(part) > 1:
+                        self.seams.append((a if part[0] == 0 else -1, b if part[-1] == len(L) - 1 else -1, L[part]))
                 continue
             # the edge of a road, of another road, of another ground: without a line there the new faces cross it in teeth
             if self.owner[t] > self.owner[u] or self.owner[t] == self.owner[u] and a < b and G.mat[t] != G.mat[u]:
                 p, q = G.V[a][[0, 2]], G.V[b][[0, 2]]
                 T = np.linspace(0, 1, max(2, int(math.ceil(math.hypot(*(q - p)))) + 1))[:, None]
-                lines.append(p * (1 - T) + q * T)
+                self.seams.append((a, b, p * (1 - T) + q * T))
         # loose ground: the border wanders, a second line inside it bounds the mixed strip
         after = dict(loose)
         starts = [a for a in after if a not in set(after.values())]
@@ -1025,13 +1070,14 @@ class Roads:
         XZ = G.V[:, [0, 2]]
         border = XZ[[e[0] for e in edges]], XZ[[e[1] for e in edges]]
         field = self.fields[self.tag[ts[0]]] if self.tag[ts[0]] >= 0 else None
+        self.seams = []
         lines, grid, rings, pools = field.points(self, reg, border) if field else self._points(reg, ts, scale, border)
         # the vertices in the order of their rank: border, holes, lines, grid; a later one too near to an earlier one goes
         org = np.array(self.rect[:2])
         P, E, taken, nb = [], [], {}, 0
         ids = {}
 
-        def put(p, gap, use=False):
+        def put(p, gap, use=False, rim=False):
             """The number of the new vertex at p; a vertex nearer than gap: None, or its number with `use`."""
             p = np.float64(np.float32(p))
             c = (int(p[0] // 0.25), int(p[1] // 0.25))
@@ -1039,7 +1085,7 @@ class Roads:
                 for k in range(c[1] - 1, c[1] + 2):
                     for q in taken.get((i, k), ()):
                         if math.hypot(P[q][0] - p[0], P[q][1] - p[1]) < gap:
-                            return q if use and q >= nb else None
+                            return q if rim or use and q >= nb else None
             P.append((float(p[0]), float(p[1])))
             taken.setdefault(c, []).append(len(P) - 1)
             return len(P) - 1
@@ -1086,6 +1132,45 @@ class Roads:
                 if len(n_):
                     m[n_] |= in_poly(ring, Q[n_, 0], Q[n_, 1]) | (seg_dist(Q[n_], *ring_segs(ring)) < f)
             return m
+        rim_p, rim_q = np.array(P[:nb]), np.array(E[:len(edges)])
+
+        def on_rim(v):
+            """The vertex of the border for the base vertex v: itself, or the one it nearly touches (v is not in the mesh then)."""
+            if v < 0 or v in ids:
+                return ids.get(v)
+            d = np.hypot(*(rim_p - XZ[v]).T)
+            return int(d.argmin()) if d.min() < 0.05 else None
+
+        def seam(q, r, depth=0):
+            """The edge q-r through the vertices of the border that lie on it (2 mm), none where it crosses the border."""
+            a, b = np.array(P[q]), np.array(P[r])
+            lo, hi = np.minimum(a, b) - 0.01, np.maximum(a, b) + 0.01
+            v = np.nonzero((rim_p > lo).all(1) & (rim_p < hi).all(1))[0]
+            twin = np.concatenate([[q, r], v[np.minimum(np.hypot(*(rim_p[v] - a).T), np.hypot(*(rim_p[v] - b).T)) < 2e-3]])
+            v = v[~np.isin(v, twin)]
+            v = v[seg_dist(rim_p[v], a[None], b[None]) < 2e-3]
+            if len(v):
+                k = int(v[np.argmin(np.hypot(*(rim_p[v] - a).T))])
+                return seam(q, k, depth + 1) + seam(k, r, depth + 1) if depth < 60 else []
+            c, d = rim_p[rim_q[:, 0]], rim_p[rim_q[:, 1]]
+            m = (np.maximum(c, d) > lo).all(1) & (np.minimum(c, d) < hi).all(1) & ~np.isin(rim_q, twin).any(1)
+            c, d = c[m], d[m]
+            side = lambda p, u, w: (u[..., 0] - p[..., 0]) * (w[..., 1] - p[..., 1]) - (u[..., 1] - p[..., 1]) * (w[..., 0] - p[..., 0])
+            return [] if ((side(a, b, c) * side(a, b, d) < 0) & (side(c, d, a) * side(c, d, b) < 0)).any() else [(q, r)]
+        # an edge of the base between two surfaces: it may meet the border in its ends, and only there
+        for a, b, ln in self.seams:
+            chain = [q for q in [on_rim(a)] if q is not None]
+            far = seg_dist(ln, *border, reach=4.0) > 0.03
+            for p in ln[far & ~blocked(ln, 0.1)]:
+                q = put(p, 0.05, rim=True)
+                if not chain or chain[-1] != q:
+                    chain.append(q)
+            if on_rim(b) is not None:
+                chain.append(on_rim(b))
+            for q, r in zip(chain, chain[1:]):
+                if q != r:
+                    E += seam(q, r)
+            walls.append((ln[:-1], ln[1:]))
         for ln in lines:
             # no line may touch the border: it would split an edge of it
             T = np.linspace(0, 1, 7)[:, None, None]
@@ -1190,7 +1275,10 @@ class Roads:
                 m = in_poly(inner, X[:, 0], X[:, 1])
                 for p in inner:
                     m |= np.hypot(X[:, 0] - np.float32(p[0]), X[:, 1] - np.float32(p[1])) < 1e-3
-                y[m] = float(np.float32(min(y[m].min() + 0.45 * hole[3], (y0[m] - 0.008).min())))
+                level = float(np.float32(min(y[m].min() + 0.45 * hole[3], (y0[m] - 0.008).min())))
+                if level < (y0[m] - RELIEF).max() + 0.005:           # on a slope a hole holds no water
+                    continue
+                y[m] = level
                 kind[kind == 'pit'] = np.where(in_poly(inner, M[kind == 'pit'][:, 0], M[kind == 'pit'][:, 1]), RD + 'puddle', 'pit')
         # how much of its own colour the ground has beside the grass
         loose = np.zeros(len(X), bool)
@@ -1856,6 +1944,7 @@ def lin(h):
 # ============================================================================= the parts of detail_parts.glb
 
 WOOD, METAL, CONCRETE, BRICK, MESH, WIRE = (ST + n for n in ('wood', 'metal', 'concrete', 'brick', 'mesh', 'wire'))
+POST_FRONT = {'picket': 0.055, 'sheet': 0.058, 'chainlink': 0.018}
 PANEL = 2.5
 # style -> (material, height, colour): the panels of the fences
 FENCES = {
@@ -1866,13 +1955,13 @@ FENCES = {
 GATE, WICKET = 3.2, 1.0
 
 
-def _infill(g, kind, x0, x1, h, tint, dz=0.0):
+def _infill(g, kind, x0, x1, h, tint, dz=0.0, skip=''):
     """The filling of a fence between two posts."""
     if kind in ('picket', 'brick_posts'):
         n = max(2, int(round((x1 - x0) / 0.165)))
         p = (x1 - x0) / n
         for y in (0.32, h - 0.32):
-            g.box(x0, y, dz + 0.0155, x1, y + 0.07, dz + 0.052, WOOD, [c * 0.8 for c in tint])
+            g.box(x0, y, dz + 0.018, x1, y + 0.07, dz + 0.054, WOOD, [c * 0.8 for c in tint], skip=skip)
         for q in range(n):
             a = x0 + (q + 0.5) * p
             v = 0.86 + 0.14 * h01(kind, q)
@@ -1889,21 +1978,22 @@ def _infill(g, kind, x0, x1, h, tint, dz=0.0):
         n = max(2, int(round((x1 - x0) / 0.25)))
         p = (x1 - x0) / n
         for y in (0.35, h - 0.35):
-            g.box(x0, y, dz + 0.022, x1, y + 0.04, dz + 0.055, METAL, (0.35, 0.35, 0.35))
+            # no face towards the sheet: it would lie 2 mm behind its ridges and nobody sees it
+            g.box(x0, y, dz + 0.026, x1, y + 0.04, dz + 0.055, METAL, (0.35, 0.35, 0.35), skip='z' + skip)
         prof = []
         for q in range(n):
             a = x0 + q * p
             prof += [(a, 0.018), (a + 0.35 * p, 0.018), (a + 0.5 * p, -0.018), (a + 0.85 * p, -0.018)]
         prof.append((x1, 0.018))
-        # a sheet of 4 mm: two faces that do not touch
+        # two faces 8 mm apart (5 mm across the slanted parts): both are drawn from both sides
         for sg in (1, -1):
             for (a, za), (b, zb) in zip(prof, prof[1:]):
-                f = [(a, 0.05, dz + za + sg * 0.002), (b, 0.05, dz + zb + sg * 0.002), (b, h, dz + zb + sg * 0.002), (a, h, dz + za + sg * 0.002)]
+                f = [(a, 0.05, dz + za + sg * 0.004), (b, 0.05, dz + zb + sg * 0.004), (b, h, dz + zb + sg * 0.004), (a, h, dz + za + sg * 0.004)]
                 g.quad(f if sg > 0 else [f[1], f[0], f[3], f[2]], METAL, tint)
     elif kind == 'chainlink':
         g.quad([(x0, 0.06, dz), (x1, 0.06, dz), (x1, h - 0.04, dz), (x0, h - 0.04, dz)], MESH, tint)
         for y in (0.05, h - 0.05):
-            g.box(x0, y - 0.006, dz + 0.003, x1, y + 0.006, dz + 0.015, METAL, tint)
+            g.box(x0, y - 0.006, dz + 0.006, x1, y + 0.006, dz + 0.018, METAL, tint, skip=skip)
     else:
         g.box(x0, -0.25, dz - 0.05, x1, h, dz + 0.05, CONCRETE, tint, skip='y')
         n = max(1, int(round((x1 - x0) / 0.62)))
@@ -1948,7 +2038,9 @@ def build_parts(add):
             tint = tuple(min(1.0, 2.2 * c) for c in tint)        # the tint multiplies the picture of the boards
         gap = {'brick_posts': 0.19, 'concrete': 0.09}.get(kind, 0.0)
         g = Shape()
-        _infill(g, kind, gap, PANEL - gap, h, tint)
+        # the ends of two panels do not touch; at a thick post they end inside of it
+        end = {'brick_posts': 0.12, 'concrete': 0.06}.get(kind, 0.004)
+        _infill(g, kind, end, PANEL - end, h, tint, skip='xX')
         g.emit(f'inst_fence_{name}', add)
         g = Shape()
         _post(g, kind, 0.0, h, tint)
@@ -1992,7 +2084,7 @@ def _rail_parts(add):
     for y, c in ((4.27, (0.05, 0.22, 0.08)), (3.9, red), (3.53, (0.42, 0.28, 0.02))):
         n = 10
         ring = [(0.11 * math.cos(2 * math.pi * q / n), y + 0.11 * math.sin(2 * math.pi * q / n)) for q in range(n)]
-        g.quad([(a, b, 0.262) for a, b in ring], METAL, c)
+        g.quad([(a, b, 0.267) for a, b in ring], METAL, c)
         for (ax, ay), (bx, by) in list(zip(ring, ring[1:]))[:5]:                  # the hood
             f = [(ax, ay, 0.26), (ax, ay, 0.44), (bx, by, 0.44), (bx, by, 0.26)]
             g.quad(f, METAL, black)
@@ -2194,12 +2286,34 @@ def fences(R, town, G, keep, inst, col, clear, trees):
                 if q - p < 0.35:
                     continue
                 _fence_run(R, w, o, p, q, what, style, G, keep, inst, col, side)
+    seat_posts(inst)
     # a tree of the base tile in a fence goes
     if keep.lines and trees:
         P = np.array([[t[1], t[3]] for t in trees])
         L = np.array(keep.lines)
         for x, z in P[seg_dist(P, L[:, 0], L[:, 1]) < 0.7].tolist():
             clear.append([round(x - 0.1, 2), round(z - 0.1, 2), round(x + 0.1, 2), round(z + 0.1, 2)])
+
+
+RAIL_BACK = {'picket': 0.054, 'sheet': 0.055, 'chainlink': 0.018}          # z of the back of the rails
+
+
+def seat_posts(inst):
+    """A panel is stretched to its length in all directions, so its rails end at different depths: each post moves back
+    behind the rails that meet it."""
+    ends = []
+    for style, (kind, _, _) in FENCES.items():
+        for x, y, z, yaw, s in inst.get(f'fence_{style}', ()) if kind in RAIL_BACK else ():
+            ends += [(x, z, s, kind), (x + PANEL * s * math.cos(yaw), z - PANEL * s * math.sin(yaw), s, kind)]
+    if not ends:
+        return
+    E = np.array([[e[0], e[1]] for e in ends])
+    for style, (kind, _, _) in FENCES.items():
+        for row in inst.get(f'post_{style}', ()) if kind in RAIL_BACK else ():
+            near_ = np.nonzero(np.hypot(E[:, 0] - row[0], E[:, 1] - row[2]) < 0.3)[0]
+            back = max([RAIL_BACK[ends[k][3]] * ends[k][2] for k in near_], default=0.0) + 0.006 - POST_FRONT[kind]
+            if back > 0:
+                row[0], row[2] = round(row[0] + back * math.sin(row[3]), 3), round(row[2] + back * math.cos(row[3]), 3)
 
 
 def _fence_run(R, w, o, p, q, what, style, G, keep, inst, col, side):
@@ -2286,7 +2400,7 @@ def stones(R, regions, inst):
         F, V = r['F'], r['V']
         ok = np.isin(r['mat'], (RD + 'gravel', RD + 'dirt', RD + 'mud', 'pit'))
         M = V[F].mean(1)
-        for k in np.unique(r['own'][ok]):
+        for k in np.unique(r['own'][ok & (r['own'] >= 0)]):
             w = R.ways[k]
             sel = np.nonzero(ok & (r['own'] == k))[0]
             o, s = w.project(M[sel, 0], M[sel, 2])
@@ -2417,8 +2531,8 @@ def railway(R, town, G, keep, inst, solid, col, street):
         _, w, L = max(n_side.values(), key=lambda q: q[0])
         s, put = L[len(L) // 3], 0
         cross = [np.array([c['x'], c['z']]) for c in town['crossings']]
-        while put < 4 and s + 14.4 < L[-1]:
-            mid = s + 7.2
+        while put < 4 and s + 14.94 < L[-1]:
+            mid = s + 7.47
             x, z, ux, uz = w.at(mid)
             _, _, ax, az = w.at(mid - 7)
             _, _, bx, bz = w.at(mid + 7)
@@ -2430,7 +2544,7 @@ def railway(R, town, G, keep, inst, solid, col, street):
                 inst.setdefault('wagon', []).append([round(x, 3), round(y, 3), round(z, 3), round(yaw, 4), 1.0])
                 col.box(-6.95, 0.6, -1.46, 6.95, 4.5, 1.46, METAL, at=(x, y, z, yaw))
                 put += 1
-                s += 14.4
+                s += 14.94                      # the couplers of two wagons touch, they do not lie in each other
             else:
                 s += 4.0
     for name, (a, b, h) in {'signal': (0.3, 0.3, 4.9), 'hut': (1.5, 1.2, 2.9), 'km_post': (0.08, 0.08, 1.6), 'switch': (0.45, 0.13, 0.42)}.items():
@@ -2516,14 +2630,19 @@ def build_street(tile, street, ground, houses, add, report=None):
         n = sum(len(r['F']) for r in regions if not r['field'])
         most = min(15000, int(0.8 * BUDGET / max(1, len(added))))
         wide = [f for f in R.fields if added[f.k] > most]
-        if n <= 0.62 * BUDGET and not wide:
+        # a tile with 5 km of loose roads: the base alone has a third of the budget there; the decals get less
+        full = n + sum(added.values()) > BUDGET - 7000                # the rest is for decals, poles, wires
+        if n <= (0.62 if scale < 3 else 0.75) * BUDGET and not wide and not full:
             break
-        if n > 0.62 * BUDGET:
+        if full and not wide and n <= (0.62 if scale < 3 else 0.75) * BUDGET:
+            scale *= 1.15
+            wide = [f for f in R.fields if added[f.k] > 4000]
+        elif n > (0.62 if scale < 3 else 0.75) * BUDGET:
             scale *= max(1.15, n / (0.58 * BUDGET))
         for f in wide:
             q = added[f.k] / (0.9 * most)
             f.scale, f.width = f.scale * min(1.35, max(1.1, q)), max(2.5, f.width / max(1.15, q))
-        if scale > 6 or any(f.scale > 6 for f in R.fields):
+        if scale > 8 or any(f.scale > 6 for f in R.fields):
             raise RuntimeError(f'tile {tile}: {n} triangles of roads, {added} of fields do not fit in the budget')
     tris = dict(road=R.emit(regions, add) if regions else 0)
     if R.fields:
@@ -2544,6 +2663,7 @@ def build_street(tile, street, ground, houses, add, report=None):
     fences(R, town, F, keep, inst, col, clear, ground.get('trees'))
     plants(R, town, F, keep, inst, trees)
     stones(R, regions, inst)
+    settle(inst)
     wires(ground, deco)
     _collide(inst, col)
     solid.emit(f'solid__st_{i}_{j}', add)
@@ -2698,32 +2818,64 @@ def check(tile, ground, houses, meshes, extras, rep):
         A, B, C = (P[faces[:, q]] for q in range(3))
         up = np.cross(B - A, C - A)[:, 1] / 2
         cut = float(R.size[R.cut].sum())
-        if (up < -1e-5).any():               # a needle of the border can lose its width in float32
-            err.append(f'{int((up < -1e-5).sum())} faces look down')
+        long_ = np.max([np.linalg.norm(q, axis=1) for q in (B - A, C - B, A - C)], 0)
+        down = up < np.minimum(-1e-5, -3e-4 * long_)            # a needle can lose its width in float32: the step is 0.25 mm at x = 2.5 km
+        if down.any():
+            err.append(f'{int(down.sum())} faces look down')
         if abs(up.sum() - cut) > 1e-4 * cut:
             err.append(f'area {up.sum():.4f}, cut {cut:.4f}')
         # not in the needles: the base has some of 70 m along a road, their middle hangs beside the ground
-        wide = 2 * up > 0.05 * np.max([np.linalg.norm(q, axis=1) for q in (B - A, C - B, A - C)], 0)
+        long_ = np.max([np.linalg.norm(q, axis=1) for q in (B - A, C - B, A - C)], 0)
+        wide = 2 * up > np.where(long_ > 6, 0.15, 0.05) * long_
         M = np.concatenate([P, ((A + B + C) / 3)[wide]])
         t, bar = G.locate(M[:, 0], M[:, 2])
         d = M[:, 1] - np.where(t >= 0, R.base_at(M[:, [0, 2]], t, bar, G.V[:, 1]), np.nan)
+        # a long triangle of the base that stays as it is: it hangs over the ground beside it, as in the base
+        as_was = M[:, 1] - np.where(t >= 0, (G.V[G.T[np.maximum(t, 0)], 1] * bar).sum(1), np.nan)
+        d = np.where((np.arange(len(M)) >= len(P)) & (np.abs(as_was) < np.abs(d)), as_was, d)
         n = np.cross(B - A, C - A)
         steep = wide & (n[:, 1] < 0.6 * np.linalg.norm(n, axis=1))
         rep['steep'] = [int(steep.sum()), M[len(P):][steep[wide]][:3].round(1).tolist()]
         rep['relief'] = (round(float(np.nanmin(d)), 4), round(float(np.nanmax(d)), 4))
-        rep['worst'] = M[np.nanargmax(np.abs(d))].round(2).tolist()
         ditch = np.zeros(len(M), bool)
         for f in R.fields:
             for w in f.ditches:
                 ditch |= np.abs(w.project(M[:, 0], M[:, 2])[0]) < 1.4
+        # independent of base_at: no new vertex is below or above all vertices of the base round it (a hole, a spike)
+        lost = []
+        for k in np.nonzero((t[:len(P)] >= 0) & R.long[np.maximum(t[:len(P)], 0)])[0].tolist():
+            v = np.unique(G.T[G.near(P[k, 0] - 2.5, P[k, 2] - 2.5, P[k, 0] + 2.5, P[k, 2] + 2.5)])
+            y = G.V[v[np.hypot(G.V[v, 0] - P[k, 0], G.V[v, 2] - P[k, 2]) < 2.5], 1]
+            room = 0.2 if R.tag[t[k]] == -1 else DITCH + 0.05
+            if len(y) > 2 and not y.min() - room < P[k, 1] < y.max() + room:
+                lost.append(P[k].round(2).tolist())
+        if lost:
+            err.append(f'{len(lost)} vertices in a hole or on a spike, e.g. {lost[:2]}')
         # the limit holds at the vertices; between them the new mesh can take the other diagonal of a bump of the base
         mid = np.arange(len(M)) >= len(P)
         in_field = mid & (t >= 0) & (R.tag[np.maximum(t, 0)] >= 0)
-        # (the ground beside a road has vertices every 2 m: a face up to their diagonal follows them where the base has a wall)
-        long_ = np.concatenate([np.zeros(len(P)), np.max([np.linalg.norm(q, axis=1) for q in (B - A, C - B, A - C)], 0)[wide]])
-        in_field |= mid & (long_ < 2.9)
+        # (on a bank or at a wall of the base the ground is good anywhere between its foot and its top)
+        # (a vertex only at a cliff: there 0.1 mm decides which level is the base)
+        for k in np.nonzero(mid & ~in_field & (np.abs(d) > RELIEF + 0.05) | (np.abs(d) > DITCH))[0].tolist():
+            x, z = M[k, 0], M[k, 2]
+            v = np.unique(G.T[G.near(x - 2.5, z - 2.5, x + 2.5, z + 2.5)])
+            y = np.append(G.V[v[np.hypot(G.V[v, 0] - x, G.V[v, 2] - z) < 2.5], 1], M[k, 1] - as_was[k])
+            if np.ptp(y) > (0.4 if mid[k] else 2.5) and y.min() - 0.05 < M[k, 1] < y.max() + 0.05:
+                d[k] = 0.0
+        rep['worst'] = M[np.nanargmax(np.abs(np.where(ditch, 0, d)))].round(2).tolist()
         if np.isnan(d).any() or np.abs(d[~ditch & ~mid]).max() > RELIEF + 0.002 or np.abs(d[~ditch & ~in_field]).max() > RELIEF + 0.05 or np.abs(d).max() > DITCH + 0.002:
             err.append(f"relief {np.nanmin(d):.3f} .. {np.nanmax(d):.3f} at {rep['worst']}")
+    # the new ground must not bury the curbs of the base (0.12 m high)
+    C = np.asarray(ground.get('curbs') or [], np.float64).reshape(-1, 2, 3)
+    if len(C):
+        u = np.linspace(0.05, 0.95, 8)[None, :, None]
+        Q = (C[:, None, 0] * (1 - u) + C[:, None, 1] * u).reshape(-1, 3)
+        t, _ = G.locate(Q[:, 0], Q[:, 2])
+        Q = Q[(t >= 0) & R.cut[np.maximum(t, 0)]]
+        now, was = Q[:, 1] - F.height(Q[:, 0], Q[:, 2]), Q[:, 1] - G.height(Q[:, 0], Q[:, 2])
+        bad = (now < 0.03) & (was > 0.03)
+        if bad.sum() > 2:                           # a needle over the curb is a point or two
+            err.append(f'{int(bad.sum())} points of the curbs are under the new ground, most near {Q[np.nanargmin(np.where(bad, now, np.nan))].round(1).tolist()}')
     # decals: no two overlap, all lie on the ground
     pairs = 0
     for ps in D.cells.values():
@@ -2736,6 +2888,8 @@ def check(tile, ground, houses, meshes, extras, rep):
         V, T = np.array(D.V), np.array(D.F)
         M = V[T].mean(1)
         gap = np.abs(M[:, 1] - F.height(M[:, 0], M[:, 2]))
+        for k in np.nonzero(gap > 0.002)[0].tolist():            # needles of the base lie over other faces: on one of them is good
+            gap[k] = min(gap[k], *np.abs(M[k, 1] - F.heights(M[k, 0], M[k, 2])))
         rep['decal_gap'] = float(np.nanmax(gap))
         if np.isnan(gap).any() or gap.max() > 0.002:
             err.append(f'a decal {np.nanmax(gap):.4f} m off the ground')
@@ -2757,6 +2911,7 @@ def check(tile, ground, houses, meshes, extras, rep):
             bad = [f[0] for f, b in zip(foot, bad) if b and not (f[0] == 'wagon' and what == 'on a road')]
             if bad:
                 err.append(f'{len(bad)} points {what}: {sorted(set(bad))}')
+    err += check_parts(extras['inst'])
     n = sum(rep['tris'].values())
     if n > BUDGET:
         err.append(f'{n} triangles')
@@ -2792,6 +2947,107 @@ def coplanar(faces, tol=0.002, area=1e-4):
         for dn in {tuple(np.round((n + o) * 20).astype(int)) for o in ((0, 0, 0), (0.02, 0.02, 0.02), (-0.02, -0.02, -0.02), (0.02, -0.02, 0), (-0.02, 0.02, 0))}:
             rows.setdefault(dn, []).append((k, n, d, P))
     return out
+
+
+_PARTS = {}
+
+
+def part_faces():
+    """{name: [(material, points, normal)]} of the instanced parts, their faults, and their radii."""
+    if not _PARTS:
+        raw = {}
+        build_parts(lambda name, mat, V, F, *a, **k: raw.setdefault(name[5:], []).extend((mat, np.array([V[q] for q in f], np.float64)) for f in F))
+        for name, faces in raw.items():
+            N = [sum(np.cross(P[q] - P[0], P[q + 1] - P[0]) for q in range(1, len(P) - 1)) for _, P in faces]
+            keep = [k for k, n in enumerate(N) if np.linalg.norm(n) > 2e-4]
+            _PARTS[name] = ([faces[k][0] for k in keep], [faces[k][1] for k in keep], np.array([N[k] / np.linalg.norm(N[k]) for k in keep]).reshape(-1, 3),
+                            max(np.hypot(P[:, 0], P[:, 2]).max() for _, P in faces))
+    return _PARTS
+
+
+def flat_pairs(A, B, tol=0.003, area=1e-4):
+    """The places where a face of A and a face of B, (materials, points, normals), lie in one plane over each other."""
+    da, db = np.array([n @ P[0] for n, P in zip(A[2], A[1])]), np.array([n @ P[0] for n, P in zip(B[2], B[1])])
+    dot = A[2] @ B[2].T
+    near_ = (np.abs(dot) > 0.9998) & (np.abs(da[:, None] - np.sign(dot) * db[None]) < 0.02)
+    if A[1] is B[1]:
+        near_ = np.triu(near_, 1)
+    out = []
+    for i, k in zip(*np.nonzero(near_)):
+        n, P, Q = A[2][i], A[1][i], B[1][k]
+        u = np.cross(n, (0, 1, 0) if abs(n[1]) < 0.9 else (1, 0, 0))
+        u /= np.linalg.norm(u)
+        v = np.cross(n, u)
+        a, b = [(p @ u, p @ v) for p in P], [(p @ u, p @ v) for p in Q]
+        a, b = (a if area2(a) > 0 else a[::-1]), (b if area2(b) > 0 else b[::-1])
+        c = clip_convex(a, b)
+        if len(c) > 2 and abs(area2(c)) / 2 > area:
+            m = np.mean(c, 0)                                  # the distance of the two planes in the middle of the shared part
+            x = u * m[0] + v * m[1] + n * da[i]
+            if abs((x - Q[0]) @ B[2][k]) < tol:
+                out.append((A[0][i], B[0][k], x))
+    return out
+
+
+def touching(inst, names):
+    """Pairs of instances with faces in one plane: [((name, number), (name, number), (material, material, point))]."""
+    parts, out = part_faces(), []
+    at = [(name, k) for name in inst if name in parts and names(name) for k in range(len(inst[name]))]
+    rows = [(name, *map(float, inst[name][k])) for name, k in at]
+    if len(rows) < 2:
+        return out
+    X, reach = np.array([[r[1], r[3]] for r in rows]), np.array([parts[r[0]][3] * r[5] for r in rows])
+
+    def placed(r):
+        mats, P, N, _ = parts[r[0]]
+        c, s = math.cos(r[4]), math.sin(r[4])
+        T = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+        # near the origin: the distances of the planes stay exact
+        return mats, [(q * r[5]) @ T.T + np.array(r[1:4]) - base for q in P], N @ T.T
+    for k in range(len(rows)):
+        near_ = np.nonzero(np.hypot(*(X[k + 1:] - X[k]).T) < reach[k + 1:] + reach[k])[0] + k + 1
+        base = np.array(rows[k][1:4])
+        A = placed(rows[k]) if len(near_) else None
+        for m in near_.tolist():
+            bad = flat_pairs(A, placed(rows[m]))
+            if bad:
+                out.append((at[k], at[m], (bad[0][0], bad[0][1], (bad[0][2] + base).round(2).tolist())))
+    return out
+
+
+def settle(inst):
+    """Two instances with faces in one plane would flicker: a weed that stands in something goes, of two other things one
+    (a post before a panel) moves by a centimetre."""
+    for turn in range(6):
+        pairs = touching(inst, lambda n: n != 'stone')
+        if not pairs:
+            return
+        gone, moved = {}, set()
+        for a, b, _ in pairs:
+            weed = next((q for q in (b, a) if q[0].startswith('weed')), None)
+            if weed:
+                if not any(q[1] in gone.get(q[0], ()) for q in (a, b)):
+                    gone.setdefault(weed[0], set()).add(weed[1])
+                continue
+            q = a if a[0].startswith('post_') else b
+            if q not in moved:
+                moved.add(q)
+                r = inst[q[0]][q[1]]
+                r[0], r[1], r[2] = round(r[0] + 0.011 + 0.002 * turn, 3), round(r[1] - 0.006, 3), round(r[2] + 0.007 + 0.003 * turn, 3)
+        for name, ks in gone.items():
+            inst[name] = [r for k, r in enumerate(inst[name]) if k not in ks]
+
+
+def check_parts(inst):
+    """Faces that would flicker: in each part, and between two instances that touch."""
+    parts, err, found = part_faces(), [], {}
+    for name in sorted(set(inst) & set(parts)):
+        bad = flat_pairs(parts[name][:3], parts[name][:3])
+        if bad:
+            err.append(f'inst_{name}: {len(bad)} pairs of faces in one plane, e.g. {bad[0][0]} | {bad[0][1]} at {bad[0][2].round(3).tolist()}')
+    for a, b, (m0, m1, p) in touching(inst, lambda n: n != 'stone'):
+        found.setdefault(tuple(sorted((a[0], b[0]))), [0, p, (m0, m1)])[0] += 1
+    return err + [f'inst_{a} and inst_{b}: faces in one plane in {n} places ({m[0]} | {m[1]}), e.g. at {at}' for (a, b), (n, at, m) in found.items()]
 
 
 def _on_road(R, Q):

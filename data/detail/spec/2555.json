@@ -1,0 +1,132 @@
+{
+ "id": 2555,
+ "addr": "Komunālā iela 67, Daugavpils",
+ "inferred": false,
+ "road": 1092407015,
+ "street_normal": [
+  -0.9286,
+  0.371
+ ],
+ "length": 13.29,
+ "width": 8.42,
+ "visible": true,
+ "confidence": 0.5,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "boards_h",
+  "colour": "#8a8472",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "shed",
+  "mat": "metal",
+  "colour": "#2a4466",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#3a6ea5",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "steps",
+   "side": "street",
+   "u": 0.3
+  }
+ ],
+ "fence": {
+  "type": "chainlink",
+  "h": 1.5,
+  "colour": "#8a7f6a",
+  "setback": 4,
+  "gate_u": 0.3
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.6,
+   "dist": 5,
+   "h": 3
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [],
+   "door": {
+    "u": 0.25,
+    "style": "metal",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "2555_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "n1O5zeuD_HB3m0WLZwE3Ew",
+   "dist": 7.4
+  },
+  {
+   "file": "2555_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "YybBIBI7kYL4OmLo4YCT3A",
+   "dist": 15.8
+  }
+ ],
+ "notes": []
+}

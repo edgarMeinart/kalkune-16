@@ -1,0 +1,228 @@
+{
+ "tile": [
+  11,
+  8
+ ],
+ "segments": [
+  {
+   "id": 39066583,
+   "s0": 350.0,
+   "s1": 375.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": 5.0,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [
+    {
+     "kind": "signal",
+     "side": "left",
+     "d": 5.5,
+     "s": 357.5
+    },
+    {
+     "kind": "road_sign",
+     "side": "left",
+     "d": 5,
+     "s": 353.5
+    }
+   ],
+   "photos": [
+    {
+     "file": "r39066583_14f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "rzpSHVA5PZiFqYodu9KT2A",
+     "dist": 6
+    },
+    {
+     "file": "r39066583_14b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "rzpSHVA5PZiFqYodu9KT2A",
+     "dist": 6
+    }
+   ]
+  },
+  {
+   "id": 39066583,
+   "s0": 375.0,
+   "s1": 400.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": 5.0,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 1,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r39066583_15f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "6i8EC-SWev-LyxzlNEkIgQ",
+     "dist": 3.4
+    },
+    {
+     "file": "r39066583_15b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "6i8EC-SWev-LyxzlNEkIgQ",
+     "dist": 3.4
+    }
+   ]
+  },
+  {
+   "id": 39066583,
+   "s0": 400.0,
+   "s1": 425.0,
+   "road": {
+    "surface": "asphalt",
+    "width": 4.8,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [
+    {
+     "kind": "signal",
+     "side": "right",
+     "d": 6,
+     "s": 400.5
+    }
+   ],
+   "photos": [
+    {
+     "file": "r39066583_16f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "qVT86cK8agLJhkUT4KHNTQ",
+     "dist": 4.2
+    },
+    {
+     "file": "r39066583_16b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "qVT86cK8agLJhkUT4KHNTQ",
+     "dist": 4.2
+    }
+   ]
+  },
+  {
+   "id": 39066583,
+   "s0": 425.0,
+   "s1": 450.0,
+   "road": {
+    "surface": "asphalt",
+    "width": 4.8,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [
+    {
+     "kind": "road_sign",
+     "side": "left",
+     "d": 5.5,
+     "s": 427.5
+    }
+   ],
+   "photos": [
+    {
+     "file": "r39066583_17f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "rmboX_o9eOgxoHVE5Mo6sA",
+     "dist": 6.1
+    },
+    {
+     "file": "r39066583_17b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "rmboX_o9eOgxoHVE5Mo6sA",
+     "dist": 6.1
+    }
+   ]
+  },
+  {
+   "id": 39066583,
+   "s0": 475.0,
+   "s1": 500.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": 4.8,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r39066583_19f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "qmwaAGGbmti-xkLIqmWYAQ",
+     "dist": 4.9
+    },
+    {
+     "file": "r39066583_19b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "qmwaAGGbmti-xkLIqmWYAQ",
+     "dist": 4.9
+    }
+   ]
+  },
+  {
+   "id": 39066583,
+   "s0": 500.0,
+   "s1": 525.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": 5.5,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r39066583_20f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "WZLrRuQPcGH2eRhhEVrn3A",
+     "dist": 8.7
+    },
+    {
+     "file": "r39066583_20b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "WZLrRuQPcGH2eRhhEVrn3A",
+     "dist": 8.7
+    }
+   ]
+  }
+ ],
+ "fields": []
+}

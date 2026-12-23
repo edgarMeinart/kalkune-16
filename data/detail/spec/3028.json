@@ -1,0 +1,167 @@
+{
+ "id": 3028,
+ "addr": "Tirgoņu iela 70, Daugavpils",
+ "inferred": false,
+ "road": 107216421,
+ "street_normal": [
+  0.4293,
+  0.9032
+ ],
+ "length": 7.62,
+ "width": 8.62,
+ "visible": true,
+ "confidence": 0.8,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "boards_v",
+  "colour": "#4a3f38",
+  "colour2": null,
+  "wear": 3
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "hip",
+  "mat": "slate",
+  "colour": "#4d4b47",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#f2f0ea",
+ "nalichnik": true,
+ "features": [],
+ "fence": {
+  "type": "picket",
+  "h": 1.6,
+  "colour": "#7a6c5c",
+  "setback": 5,
+  "gate_u": 1.2
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.5,
+   "dist": 2,
+   "h": 1.5
+  },
+  {
+   "kind": "birch",
+   "u": 0.85,
+   "dist": 2.5,
+   "h": 12
+  },
+  {
+   "kind": "shrub",
+   "u": 0.1,
+   "dist": 3,
+   "h": 2
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.33,
+     "floor": 0,
+     "w": 1.3,
+     "h": 1.6,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.72,
+     "floor": 0,
+     "w": 1.4,
+     "h": 1.7,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.46,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "3028_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "CoEXgMGkvu2pbCKxL16GnQ",
+   "dist": 4.7
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one"
+ ]
+}

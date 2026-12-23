@@ -1,0 +1,228 @@
+{
+ "id": 3372,
+ "addr": "Transporta iela 19, Daugavpils",
+ "inferred": false,
+ "road": 39066580,
+ "street_normal": [
+  -0.3951,
+  -0.9186
+ ],
+ "length": 8.37,
+ "width": 8.06,
+ "visible": true,
+ "confidence": 0.45,
+ "kind": "house",
+ "storeys": 2,
+ "attic": true,
+ "wall": {
+  "mat": "plaster",
+  "colour": "#f0dfb0",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "tile",
+  "colour": "#6b2f2a",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#4a2020",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.45,
+   "w": 0.8
+  },
+  {
+   "kind": "ladder",
+   "side": "street",
+   "u": 0.4
+  },
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.05
+  },
+  {
+   "kind": "antenna",
+   "side": "street",
+   "u": 0.3
+  }
+ ],
+ "fence": null,
+ "plants": [
+  {
+   "kind": "fir",
+   "u": -0.2,
+   "dist": 6,
+   "h": 3
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.5,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 0.9,
+     "h": 2.15,
+     "sill": 0.3,
+     "type": "plastic"
+    },
+    {
+     "u": 0.6,
+     "floor": 0,
+     "w": 0.9,
+     "h": 2.15,
+     "sill": 0.3,
+     "type": "plastic"
+    },
+    {
+     "u": 0.85,
+     "floor": 0,
+     "w": 0.9,
+     "h": 2.15,
+     "sill": 0.3,
+     "type": "plastic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 2.15,
+     "sill": 0.3,
+     "type": "plastic",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 2.15,
+     "sill": 0.3,
+     "type": "plastic",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 2.15,
+     "sill": 0.3,
+     "type": "plastic",
+     "u": 0.5,
+     "floor": 1
+    },
+    {
+     "w": 0.9,
+     "h": 2.15,
+     "sill": 0.3,
+     "type": "plastic",
+     "u": 0.833,
+     "floor": 1
+    },
+    {
+     "u": 0.5,
+     "floor": 2,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.28,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 2.15,
+     "sill": 0.3,
+     "type": "plastic",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 2.15,
+     "sill": 0.3,
+     "type": "plastic",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 2.15,
+     "sill": 0.3,
+     "type": "plastic",
+     "u": 0.167,
+     "floor": 1
+    },
+    {
+     "w": 0.9,
+     "h": 2.15,
+     "sill": 0.3,
+     "type": "plastic",
+     "u": 0.5,
+     "floor": 1
+    },
+    {
+     "w": 0.9,
+     "h": 2.15,
+     "sill": 0.3,
+     "type": "plastic",
+     "u": 0.833,
+     "floor": 1
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "3372_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "b-5Ay4tS_dVhZZsT9WSthA",
+   "dist": 11.9
+  }
+ ],
+ "notes": [
+  "door on the right side: no photo shows one",
+  "right: window at u 0.17, floor 0 left out (no room)"
+ ]
+}

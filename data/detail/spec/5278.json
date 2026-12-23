@@ -1,0 +1,151 @@
+{
+ "id": 5278,
+ "addr": "Ķieģeļu iela 5, Kalkūni",
+ "inferred": false,
+ "road": 168019414,
+ "street_normal": [
+  0.3129,
+  0.9498
+ ],
+ "length": 7.3,
+ "width": 6.3,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "industrial",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d9d2c4",
+  "colour2": null,
+  "wear": 3
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "flat",
+  "mat": "felt",
+  "colour": "#5a5a3a",
+  "ridge": null,
+  "chimneys": 0
+ },
+ "frame_colour": "#a0524f",
+ "nalichnik": false,
+ "features": [],
+ "fence": null,
+ "plants": [],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [],
+   "door": {
+    "u": 0.5,
+    "style": "metal",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 0.8,
+     "h": 2.0,
+     "sill": 0.3,
+     "type": "one_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 2.0,
+     "sill": 0.3,
+     "type": "one_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 0.8,
+     "h": 2.0,
+     "sill": 0.3,
+     "type": "one_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 2.0,
+     "sill": 0.3,
+     "type": "one_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.8,
+     "h": 2.0,
+     "sill": 0.3,
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 2.0,
+     "sill": 0.3,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 2.0,
+     "sill": 0.3,
+     "type": "one_sash",
+     "u": 0.833,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "5278_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "ZygWSk3jkCvarM22LSXfPQ",
+   "dist": 11.2
+  },
+  {
+   "file": "5278_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "xfDdVGPHd_k9x9kFmOzp6g",
+   "dist": 26.9
+  },
+  {
+   "file": "5278_2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "S8Bg0osc1l21z2-_7U3Y3w",
+   "dist": 15.5
+  }
+ ],
+ "notes": []
+}

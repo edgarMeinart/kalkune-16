@@ -1,0 +1,54 @@
+{
+ "tile": [
+  19,
+  7
+ ],
+ "segments": [
+  {
+   "id": 716932470,
+   "s0": 100.0,
+   "s1": 125.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": 5.5,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [
+    {
+     "kind": "bus_stop",
+     "side": "right",
+     "d": 4,
+     "s": 120.5
+    },
+    {
+     "kind": "bin",
+     "side": "left",
+     "d": 7,
+     "s": 101.5
+    }
+   ],
+   "photos": [
+    {
+     "file": "r716932470_4f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "70pcoEipUTnSu5z23FqUsw",
+     "dist": 41.4
+    },
+    {
+     "file": "r716932470_4b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "70pcoEipUTnSu5z23FqUsw",
+     "dist": 41.4
+    }
+   ]
+  }
+ ],
+ "fields": []
+}
