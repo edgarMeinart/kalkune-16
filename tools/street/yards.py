@@ -2,7 +2,7 @@
 """The yards of a block: data/detail/yards/<plot>.json (schema.YARD).
 
     uv run --no-project --with anthropic --with pillow --with jsonschema --with shapely --with numpy python tools/street/yards.py z5-h07
-        --only PLOT,...   the groups with these plots        --show DIR   writes the pictures of the requests, no API
+        --missing   only groups without a file        --only PLOT,...   the groups with these plots        --show DIR   writes the pictures of the requests, no API
 
 Neighbours are described together (at most GROUP plots in one request), because a fence, a hedge or a row of trees goes on
 from one to the next. The model gets the orthophotos of 2010-2011 and of 2016-2018 (LGIA, open data), the same picture with
@@ -19,7 +19,7 @@ from geo import Frame, inside, ring_dist  # noqa: E402
 from survey import read, text, write  # noqa: E402
 
 DETAIL = survey.DETAIL
-MODEL = os.environ.get('K16_YARDS', api.SURVEY)
+MODEL = os.environ.get('K16_YARDS', api.HERO)
 GROUP, WIDE, SIDE = 4, 75.0, 1200            # plots of a request, m of a group, px of a picture
 SHOTS = 9                                    # street photos of a request
 
@@ -191,7 +191,7 @@ class Work:
             os.makedirs(show, exist_ok=True)
             for n, im in (('A', old), ('B', new), ('C', mark)):
                 im.save(os.path.join(show, f'{group[0]}_{n}.webp'), quality=88)
-        return api.request(MODEL, SYSTEM, content, 16000, schema.YARD_ANSWER, 'low'), (group, s, numbers, plants, hedges, shots)
+        return api.request(MODEL, SYSTEM, content, 16000, schema.YARD_ANSWER, 'medium'), (group, s, numbers, plants, hedges, shots)
 
     def finish(self, a, back):
         """The answer as one YARD for each plot of the group; returns what was changed."""
@@ -286,17 +286,21 @@ def main():
     ap.add_argument('block')
     ap.add_argument('--only')
     ap.add_argument('--show')
+    ap.add_argument('--missing', action='store_true')
     a = ap.parse_args()
     w = Work()
     block = next(b for b in read(route.BLOCKS)['blocks'] if b['id'] == a.block)
     todo = groups(block, w.plots, w.borders)
     if a.only:
         todo = [g for g in todo if set(g) & set(a.only.split(','))]
+    if a.missing:
+        todo = [g for g in todo if not all(os.path.exists(os.path.join(DETAIL, 'yards', f'{c}.json')) for c in g)]
     ask, back = {}, {}
     for k, g in enumerate(todo):
         ask[f'y{k}'], back[f'y{k}'] = w.request(g, a.show)
         print(f'y{k}: plots {g}, {len(back[f"y{k}"][2])} borders, {len(back[f"y{k}"][3])} plants, {len(back[f"y{k}"][5])} photos, at most ${api.estimate(ask[f"y{k}"], True):.3f}', flush=True)
     if a.show or not ask:
+        print('YARDS {}')
         return
     total = collections.Counter()
     for k, answer in api.Api().batch(ask, a.block, 'yard').items():
