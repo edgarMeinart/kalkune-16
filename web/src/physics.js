@@ -29,22 +29,13 @@ export async function createPhysics(octree) {
   let acc = 0, clock = 0, sweep = 0;
   const before = [];            // fn(STEP) before each world.step (the car controllers, vehicles.js)
 
-  // triangles of the octree leaves that touch `b`, each once
-  function boxTriangles(tree, b, out) {
-    for (const sub of tree.subTrees) {
-      if (!b.intersectsBox(sub.box)) continue;
-      if (sub.triangles.length) for (const t of sub.triangles) out.add(t);
-      else boxTriangles(sub, b, out);
-    }
-  }
-
   function buildCell(ix, iy, iz, bounds) {
     bounds.makeEmpty();
     box.min.set(ix * CELL, iy * CELL, iz * CELL);
     box.max.set(box.min.x + CELL, box.min.y + CELL, box.min.z + CELL);
-    const tris = new Set();
-    boxTriangles(octree, box, tris);
-    let keep = [...tris].filter((t) => box.intersectsTriangle(t));
+    const tris = [];
+    octree.getBoxTriangles(box, tris);
+    let keep = tris.filter((t) => box.intersectsTriangle(t));
     if (filter) {
       const parts = [];
       for (const t of keep) filter(t, box, parts);

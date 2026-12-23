@@ -54,6 +54,8 @@ MATDEF = {
     'k18_shield': ('k18_shield', (1.0, 1.1), 0.85, 0, None, None),           # light screens of the loggias
     'k18_door': ('door_planks', (2.6, 2.6), 0.6, 0, 'door_planks_n', None),  # dark brown street doors
     'k18_gutter': ('#77848a', None, 0.5, 0.6, None, None),
+    'k18_frame_green': ('#657a6b', None, 0.7, 0, None, None),
+    'k18_recess': ('#484943', None, 0.95, 0, None, None),
     # the paint of the stair halls; build() sets the height of v = 0 (the 1st floor) after SITE.levels set DZ
     'k18_stairpaint': ('stairpaint', (4.0, 2.8), 0.7, 0, 'stairpaint_n', None),
 }
@@ -74,7 +76,20 @@ def textures(k, T):
     S = 512
     yy, xx = np.mgrid[0:S, 0:S]
     sh = k.colorize(k.fbm(S, S, 3, 5, seed='k18_shield:0'), k.rgb('#bdbaae'), k.rgb('#cfccc0'))
-    sh[(xx < 5) | (xx > S - 6)] *= 0.72        # a joint for each metre of screen
+    # Thin dirt runs and unequal fading in the old concrete panels. This is
+    # generated independently of the owner's photographs and remains tileable.
+    noise = k.fbm(S, S, 6, 4, seed='k18_shield:weather')
+    rng = np.random.default_rng(18016)
+    streak = np.zeros(S)
+    for _ in range(24):
+        x = rng.uniform(0, S)
+        width = rng.uniform(1.5, 8.0)
+        dx = np.minimum(np.abs(np.arange(S) - x), S - np.abs(np.arange(S) - x))
+        streak += rng.uniform(0.012, 0.055) * np.exp(-0.5 * (dx / width) ** 2)
+    wet = 0.96 - np.clip(streak[None, :] * (0.32 + 0.68 * yy / (S - 1)), 0, 0.17)
+    wet *= 0.95 + 0.1 * noise
+    sh *= wet[:, :, None]
+    sh[(xx < 5) | (xx > S - 6)] *= 0.82        # fine joints in the facing
     T['k18_shield'] = k.save_image('k18_shield', sh)
 
 
@@ -222,6 +237,12 @@ def facade_at(x, y, z, n):
     if z < FLOOR['F1'] - 0.005:
         return 'plinth'
     if any(r[0] - 0.03 <= x <= r[2] + 0.03 and r[1] - 0.03 <= y <= r[3] + 0.03 for r in BAY_RECTS):
+        return 'k18_infill'
+    # A merged lintel or sill can span several openings, with its midpoint
+    # directly behind a pier. Classify that plane by the full recessed wall
+    # run. The projecting brick piers themselves are built in build_loggias.
+    if n[1] > 0.5 and any(lg['axis'] == 0 and abs(y - lg['wall']) < 0.003
+                          and lg['lo'] <= x <= lg['hi'] for lg in LOGGIAS):
         return 'k18_infill'
     if n[1] < -0.5:
         for name in LONG:
@@ -1100,6 +1121,10 @@ def build_stair(k, name):
             return 'k18_brick' if 0 < ca < W else outer      # the reveal of a door or a window; the side of the hall
         if ca < 0 or ca > W:
             return None if d > 0 else outer          # a side wall: against the block, or its end to the street
+        # On the long row the wall between the red brick returns is
+        # faced in crushed stone. Leave the wing and the reveals alone.
+        if st.long and d < -0.5 and z >= F1:
+            return 'k18_panel'
         return inner if d > 0 else outer
 
     top = PARAPET
@@ -1107,6 +1132,10 @@ def build_stair(k, name):
         for a0, a1 in ((-SIDE, 0.0), (W, W + SIDE)):
             for z0, z1 in ((BASE, F1), (F1, top)):
                 sf.box(gs, a0, a1, -1.2, 0.0, z0, z1, shell)
+        # Folded metal over the projecting stair front. The brick returns
+        # already reach the roof, so the band sits on their outer faces.
+        sf.box(gd, -SIDE, W + SIDE, -1.26, -1.20, 7.72, 7.88, 'galvanized', skip=('+x',))
+        sf.box(gd, 0.0, W, -1.20, D_WALL0, 7.72, 7.88, 'galvanized', skip=('-x', '+x', '-y', '+y'))
     # the wall with the street doors and the stair windows
     door_top = ENTRY + 2.0
     left_door, right_port = (0.06, 1.06), (W - 1.10, W - 0.10)
@@ -1189,25 +1218,125 @@ def build_hatch(k, name):
     k.ladder(gd, *world(a0, a1, d0, d1), side((0, -1)), FLOOR['F3'] + DZ, HATCH_CURB + DZ - 0.06, HATCH_CURB + DZ + 0.05, 1)
 
 
+def facade_drains(k, fr):
+    """Galvanized leaders at the three inside corners of the stepped street wall."""
+    gd = k.GEO['deco']
+    # Shallow gutters along the entrance eaves, divided by the brick ribs.
+    # The left end of each run starts beyond the previous stepped return.
+    for i, name in enumerate(LONG):
+        block = BLOCKS[name]
+        y = block['front']
+        start = BLOCKS[LONG[i - 1]]['x'][1] + 0.199 if i else block['x'][0] + 0.025
+        a, b = block['stair']
+        # In Blender, sheet x is -Y. Omit the ends against the stair
+        # piers and the hopper 199 mm past the previous return.
+        fr.box(gd, start, a - SIDE, y - 0.126, y, ROOF - 0.08, ROOF + 0.035,
+               'flashing', skip=('+x', '-y', '+y') if i else ('+x', '-y'))
+        fr.box(gd, b + SIDE, block['x'][1] - 0.025, y - 0.126, y, ROOF - 0.08, ROOF + 0.035,
+               'flashing', skip=('+x', '+y'))
+    for left, right in zip(LONG, LONG[1:]):
+        # The previous block ends at a brick return. Keep both faces clear
+        # of its corner and stay inside the solid pier before the first window.
+        edge = BLOCKS[left]['x'][1]
+        x, y = edge + 0.115, BLOCKS[right]['front']
+        # A separate piece per floor keeps the pipe in the same visibility
+        # cell as the wall. The two hidden end faces at each joint are omitted.
+        levels = (GROUND + 0.30, FLOOR['F2'] - 0.22, FLOOR['F3'] - 0.26, ROOF - 0.11)
+        for i, (a, b) in enumerate(zip(levels, levels[1:])):
+            skip = ('-z', '+z') if i else ('+z',)
+            fr.box(gd, x - 0.045, x + 0.045, y - 0.14, y - 0.05, a, b, 'galvanized', skip=skip)
+            fr.box(gd, x - 0.06, x + 0.06, y - 0.152, y + 0.003, b - 0.48, b - 0.438, 'flashing', skip=('+x',))
+        fr.box(gd, x - 0.084, x + 0.084, y - 0.19, y + 0.003, levels[-1], ROOF + 0.055,
+               'galvanized', skip=('+x',))
+
+
+# The photograph of the long loggia side shows an uneven mixture of open
+# balconies and later enclosures. Keys are (block, bay number, floor). The wing
+# has two wide visual groups. Each group consists of two bays from sheet AR-3.
+# The ground-floor wing remains open, the middle floor is enclosed, and the
+# upper floor is enclosed on the right. B1's red replacement panel is retained.
+LOGGIA_GLAZING = {
+    'B1': {'F2': (1, 2, 3), 'F3': (0, 2, 3, 4)},
+    'B2': {'F2': (0, 1, 3), 'F3': (0, 1, 3, 4)},
+    'B3': {'F2': (0, 2, 4), 'F3': (1, 2, 3)},
+    'B4': {'F2': (0, 2, 3), 'F3': (0, 1, 3, 4)},
+}
+
+
+def loggia_glazing(k, fr, lg, u0, u1, floor, green=False):
+    """Draw an enclosure and defer its panes until all existing IDs exist.
+
+    k.EXTRA_PANES holds the standard pane dictionaries in world coordinates,
+    with h=1. The main exporter appends and numbers them after all legacy
+    panes, including the quarter, without renumbering an existing window.
+    """
+    z0 = FLOOR[floor] + 1.087
+    z1 = {'F1': FLOOR['F2'] - 0.16, 'F2': FLOOR['F3'] - 0.16, 'F3': ROOF - 0.16}[floor]
+    line = lg['wall'] + lg['out'] * (lg['depth'] - 0.04)
+    first_face = len(k.GEO['deco'].F)
+    first_pane = len(k.PANES)
+    k.window_unit(fr, lg['axis'] == 0, line, -lg['out'], u0 + 0.015, u1 - 0.015,
+                  z0, z1, style='loggia')
+    if green:
+        for i in range(first_face, len(k.GEO['deco'].M)):
+            if k.GEO['deco'].M[i] in ('frame', 'sash'):
+                k.GEO['deco'].M[i] = 'k18_frame_green'
+    if not hasattr(k, 'EXTRA_PANES'):
+        k.EXTRA_PANES = []
+    k.EXTRA_PANES.extend(dict(pane, h=1) for pane in k.PANES[first_pane:])
+    del k.PANES[first_pane:]
+
+
 def build_loggias(k, fr):
-    """Loggias set into the house on all three floors: brick sides, concrete slabs, light screens, a closed base."""
-    gs = k.GEO['solid']
+    """The sheet's bays, with the loggia fronts recorded in the photographs."""
+    gs, gd = k.GEO['solid'], k.GEO['deco']
     pier = lambda kk, c, n: None if abs(n[2]) > 0.5 else ('plinth' if c[2] - DZ < FLOOR['F1'] else 'k18_brick')
     for lg in LOGGIAS:
+        wing_end = lg['block'] == 'B5' and lg['axis'] == 0
         edges = [lg['lo']] + [v for b in lg['bays'] for v in b] + [lg['hi']]
-        for u0, u1 in zip(edges[0::2], edges[1::2]):
+        for i, (u0, u1) in enumerate(zip(edges[0::2], edges[1::2])):
             if u1 - u0 > 0.02:
-                x0, y0, x1, y1 = lrect(lg, u0, u1, 0.0, lg['depth'] + 0.06)
-                fr.box(gs, x0, x1, y0, y1, GROUND - 0.3, FLOOR['F1'], pier)
-                fr.box(gs, x0, x1, y0, y1, FLOOR['F1'], CEIL['F3'], pier)
-        for u0, u1 in lg['bays']:
-            x0, y0, x1, y1 = lrect(lg, u0, u1, lg['depth'] - 0.15, lg['depth'])
-            fr.box(gs, x0, x1, y0, y1, GROUND - 0.3, FLOOR['F1'] - 0.16, 'plinth', skip=('-z',))
-            for f in FLOOR.values():
+                # The quarter divisions remain structural, but stop behind the
+                # screens. The two central supports and the end piers continue
+                # to the front, as on the photographed wing.
+                intermediate = wing_end and i in (1, 3)
+                depth = lg['depth'] - 0.16 if intermediate else lg['depth'] + 0.06
+                x0, y0, x1, y1 = lrect(lg, u0, u1, 0.0, depth)
+                facing = (lambda kk, c, n: None if abs(n[2]) > 0.5 else
+                          ('k18_recess' if c[2] - DZ < FLOOR['F1'] else 'k18_shield')) if intermediate else pier
+                fr.box(gs, x0, x1, y0, y1, GROUND - 0.3, FLOOR['F1'], facing)
+                fr.box(gs, x0, x1, y0, y1, FLOOR['F1'], CEIL['F3'], facing)
+                if intermediate:
+                    # Fill the screen and its cap across the narrow joint.
+                    # The piers remain behind this finish and hold their slabs.
+                    for f in FLOOR.values():
+                        x0, y0, x1, y1 = lrect(lg, u0, u1, lg['depth'] - 0.147, lg['depth'])
+                        fr.box(gs, x0, x1, y0, y1, f + 0.06, f + 1.05, 'k18_shield', skip=('-y', '+y'))
+                        x0, y0, x1, y1 = lrect(lg, u0, u1, lg['depth'] - 0.11, lg['depth'])
+                        fr.box(gd, x0, x1, y0, y1, f + 1.05, f + 1.087, 'metal_dark', skip=('-z', '-y', '+y'))
+        for bi, (u0, u1) in enumerate(lg['bays']):
+            # The base on the wing end is back in the shadow of the slab.
+            # Other sides retain their original plinth.
+            d1 = lg['depth'] - 0.55 if wing_end else lg['depth']
+            x0, y0, x1, y1 = lrect(lg, u0, u1, d1 - 0.15, d1)
+            fr.box(gs, x0, x1, y0, y1, GROUND - 0.3, FLOOR['F1'] - 0.16,
+                   'k18_recess' if wing_end else 'plinth', skip=('-z',))
+            for floor, f in FLOOR.items():
                 x0, y0, x1, y1 = lrect(lg, u0, u1, 0.0, lg['depth'])
                 fr.box(gs, x0, x1, y0, y1, f - 0.16, f - 0.02, 'concrete')
                 x0, y0, x1, y1 = lrect(lg, u0, u1, lg['depth'] - 0.147, lg['depth'])
-                fr.box(gs, x0, x1, y0, y1, f + 0.06, f + 1.05, 'k18_shield')
+                screen = 'k18_shield'
+                if lg['block'] == 'B1' and floor == 'F3' and bi >= len(lg['bays']) - 2:
+                    screen = lambda side, c, n: 'wt_red' if side == '+x' else 'k18_shield'
+                fr.box(gs, x0, x1, y0, y1, f + 0.06, f + 1.05, screen)
+                x0, y0, x1, y1 = lrect(lg, u0 + 0.008, u1 - 0.008, lg['depth'] - 0.11, lg['depth'])
+                fr.box(gd, x0, x1, y0, y1, f + 1.05, f + 1.087, 'metal_dark', skip=('-z',))
+                glazed = (wing_end and (floor == 'F2' or (floor == 'F3' and bi < 2)))
+                if lg['block'] in LONG:
+                    glazed = bi in LOGGIA_GLAZING[lg['block']].get(floor, ())
+                if glazed:
+                    loggia_glazing(k, fr, lg, u0, u1, floor,
+                                   green=wing_end and floor == 'F2' and bi >= 2)
     x0, y0, x1, y1 = CONNECTOR
     for z0, z1 in ((GROUND - 0.3, FLOOR['F1']), (FLOOR['F1'], CEIL['F3'])):
         fr.box(gs, x0, x1, y0, y1, z0, z1, pier)
@@ -1483,6 +1612,7 @@ def build(k):
         build_stair(k, name)
         build_hatch(k, name)
     build_loggias(k, fr)
+    facade_drains(k, fr)
     build_site(k)
     place_lights(k, fr)
     k.FURN.house_grid(k, fr, globals(), 1)      # furniture of the flats (build_furniture.py); after the lamps and switches
@@ -1589,6 +1719,10 @@ def _check(out_dir):
             gp = k.Geo()
             gp.poly(pane['pts'], pane['mat'], None, pane['uv'])
             k.make_object(f'pane__{i}', gp, coll, mats)
+    for i, pane in enumerate(k.EXTRA_PANES):
+        gp = k.Geo()
+        gp.poly(pane['pts'], pane['mat'], None, pane['uv'])
+        k.make_object(f'pane__extra{i}', gp, coll, mats)
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, 'k18_meta.json'), 'w', encoding='utf-8') as fh:
         json.dump(meta(), fh, ensure_ascii=False)

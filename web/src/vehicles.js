@@ -715,7 +715,11 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
     }
     for (const t of wanted) {
       if (trunks.has(t)) continue;
-      trunks.set(t, physics.world.createCollider(RAPIER.ColliderDesc.cylinder(1.6, t.r).setTranslation(t.x, t.y + 1.4, t.z)
+      // Follow the surveyed tilt of a landmark trunk at vehicle height. Ordinary trees have zero lean.
+      const dx = t.leanX || 0, dz = t.leanZ || 0;
+      const tilt = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, 1, dz).normalize());
+      trunks.set(t, physics.world.createCollider(RAPIER.ColliderDesc.cylinder(1.6 * Math.hypot(dx, 1, dz), t.r)
+        .setTranslation(t.x + 1.4 * dx, t.y + 1.4, t.z + 1.4 * dz).setRotation(tilt)
         .setFriction(0.6).setCollisionGroups(GROUP_STATIC)));
     }
   }
@@ -1777,8 +1781,9 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
     if (len > 1) {
       const rx = -v[2] / len, rz = v[0] / len;      // to the right of the flight
       trees.near(_v.x, _v.z, 2, (t) => {
-        if ((t.x - _v.x) * v[0] + (t.z - _v.z) * v[2] < 0) return;
-        const off = (_v.x - t.x) * rx + (_v.z - t.z) * rz, need = t.r + 0.35 - Math.abs(off);
+        const height = Math.max(0, _v.y - t.y), tx = t.x + (t.leanX || 0) * height, tz = t.z + (t.leanZ || 0) * height;
+        if ((tx - _v.x) * v[0] + (tz - _v.z) * v[2] < 0) return;
+        const off = (_v.x - tx) * rx + (_v.z - tz) * rz, need = t.r + 0.35 - Math.abs(off);
         if (need <= 0) return;
         const shift = off < 0 ? -need : need;
         _v.x += rx * shift;

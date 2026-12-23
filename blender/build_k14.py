@@ -90,6 +90,7 @@ MATDEF = {
     'k14_sheet_rust': ('paint', (2.0, 2.0), 0.8, 0, 'paint_n', None),
     'k14_yard_door': ('paint', (2.0, 2.0), 0.6, 0, 'paint_n', None),         # the plain brown doors of the yard
     'k14_rail': ('paint', (2.0, 2.0), 0.85, 0, 'paint_n', None),             # the screens of the loggias
+    'k14_screen_old': ('k14_screen_old', (1.45, 1.05), 0.92, 0, None, None),
     # the paint of the stair halls; build() sets the height of v = 0 after SITE.levels set DZ: the 1st floor, and for
     # the walls at the 2 entrances the ground (the band of oil paint goes on down to their floors)
     'k14_stairpaint': ('stairpaint', (4.0, FH), 0.7, 0, 'stairpaint_n', None),
@@ -115,8 +116,23 @@ K = None        # build_k18.py: the cell grid tools
 
 
 def textures(k, T):
-    """House 14 has no texture of its own: its materials are textures of houses 16 and 22 in the colours of the
-    street photos (TINT)."""
+    """Weathered concrete on the uncovered yard loggia screens."""
+    np = k.np
+    size = 512
+    yy, xx = np.mgrid[0:size, 0:size]
+    grain = k.fbm(size, size, 4, 5, seed='k14_screen:grain')
+    grime = k.fbm(size, size, 7, 4, seed='k14_screen:grime')
+    screen = k.colorize(grain, k.rgb('#a69f93'), k.rgb('#d1cabd'))
+    rng = np.random.default_rng(14016)
+    streak = np.zeros(size)
+    for _ in range(28):
+        x = rng.uniform(0, size)
+        width = rng.uniform(1, 7)
+        dx = np.minimum(np.abs(np.arange(size) - x), size - np.abs(np.arange(size) - x))
+        streak += rng.uniform(0.008, 0.045) * np.exp(-0.5 * (dx / width) ** 2)
+    screen *= (0.96 - np.clip(streak[None, :] * (0.25 + 0.75 * yy / (size - 1)), 0, 0.18)
+               + 0.05 * (grime - 0.5))[:, :, None]
+    T['k14_screen_old'] = k.save_image('k14_screen_old', screen)
 
 
 # ----------------------------------------------------------------------------- frames and sections
@@ -860,7 +876,7 @@ def build_facade(k, fr):
     for looks, (a, _, b, _) in zip(LOGGIA_LOOK, LOGGIAS):
         for f, look in zip(FLOORS, looks):
             z = FLOOR[f]
-            m = SHEET[look[0]]
+            m = 'k14_screen_old' if look[0] == 'c' else SHEET[look[0]]
             rail = lambda kk, c, n: 'concrete' if kk == '+z' else m if kk == '+x' else 'k14_rail'
             fr.box(gs, a, b, DEPTH - 0.09, DEPTH - 0.01, z, z + 0.98, rail, skip=('-z',))
             if look[0] in 'gor':          # the ribs of a corrugated sheet
@@ -874,6 +890,11 @@ def build_facade(k, fr):
             if look[1:] == '#':           # glazed: a window on the cap of the screen, up to the slab above
                 k.window_unit(fr, True, DEPTH - 0.02, -1, a, b, z + 1.03, z + FH - SLAB, style='loggia')
             fr.box(gd, a, b, DEPTH - 0.11, DEPTH + 0.01, z + 0.98, z + 1.03, 'concrete', skip=('-z',))
+            # The exposed loggia caps have a narrow folded drip edge. Stop at
+            # each pier and keep the three-sash glazing clear.
+            if look == 'c':
+                fr.box(gd, a + 0.01, b - 0.01, DEPTH + 0.01, DEPTH + 0.045,
+                       z + 0.982, z + 1.028, 'flashing', skip=('-x',))
             fr.box(gc, a, b, DEPTH - 0.11, DEPTH + 0.01, z, z + 1.1, 'concrete')
 
 
@@ -926,6 +947,9 @@ def build_stair(k, s):
     K.wall_with_holes(across, gs, fi, 0.0, s.l, s.l + OUT_T, z0, TOWER_TOP, wins, shell, joints)
     for a0, a1, za, zb in wins:
         k.window_unit(fr, False, s.l + 0.151, 1, a0, a1, za, zb, style='single')
+        # A projecting concrete lintel above each side window of the brick tower.
+        # Package +X points into the wall here (Blender -Y).
+        fr.box(gd, s.l - 0.055, s.l, a0 - 0.14, a1 + 0.14, zb, zb + 0.17, 'concrete', skip=('-y',))
     flash = lambda kk, cc, n: 'roof' if kk == '+z' else 'flashing'
     fr.box(gs, s.l - 0.05, xf + 0.05, f - 0.05, 0.0, TOWER_TOP, TOWER_TOP + 0.07, flash)
     fr.box(gs, xf + 0.05, s.r + 0.05, yr - 0.05, 0.0, TOWER_TOP, TOWER_TOP + 0.07, flash, skip=('+y',))

@@ -19,7 +19,9 @@ A face is (axis, sign, line, lo, hi): axis 0 = the face is on x = line and goes 
 normal into the room (the convention of `wall_faces` in build_k18.py).
 """
 import itertools
+import json
 import math
+import os
 import random
 import zlib
 from collections import Counter, defaultdict
@@ -1467,10 +1469,18 @@ def furnish(k, fr, room, gd, gc):
     for e in entries:
         if e['piece'] == 'rug':
             build_rug(k, fr, room, e['rect'], o)
-        else:
-            BUILD[e['piece']](k, fr, e['P'], o)
+            continue
+        P = e['P']
+        x, y = P.centre()
+        key = (k.HOUSES[room.h]['key'], room.apt, room.name, e['piece'], round(x, 4), round(y, 4))
+        if key in REPLACEMENTS:
+            # The client adds both the model and its box after house 20 is copied.
+            # The planner keeps the full original envelope clear in both houses.
+            REPLACEMENTS_FOUND.add(key)
+            continue
+        BUILD[e['piece']](k, fr, P, o)
         for b in e['colboxes']:
-            o.col(e['P'], *b)
+            o.col(P, *b)
     for piece in skipped:
         print(f'furniture: skipped {piece} {room.apt} {room.name}')
     tris = sum(len(f) - 2 for f in gd.F[f0:])
@@ -1500,6 +1510,14 @@ def _single(room, P, ext_boxes, col_boxes, placed, zones, piece):
 
 # ----------------------------------------------------------------------------- houses
 
+# The file is part of the client. House 20 uses the same source cells as 16.
+_FURNITURE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'web', 'public', 'furniture.json')
+with open(_FURNITURE_FILE, encoding='utf8') as _fp:
+    _placements = json.load(_fp)['placements']
+REPLACEMENTS = {(q['house'], q['flat'], q['room'], q['source_piece'], round(q['local_centre'][0], 4),
+                 round(q['local_centre'][1], 4)) for q in _placements if q['action'] == 'substitute' and q['house'] != '20'}
+REPLACEMENTS_FOUND = set()
+
 def _seed(k, room):
     m = room.main
     return zlib.crc32(f'furn:{k.HOUSES[room.h]["key"]}:{room.apt}:{room.name}:{m[0]:.2f}:{m[1]:.2f}'.encode())
@@ -1514,6 +1532,9 @@ def _run(k, label, frames, fr_default, gd, gc):
         skipped.update(res['skipped'])
         tris += res['tris']
         cols += res['cols']
+    missing = {q for q in REPLACEMENTS if q[0] == label} - REPLACEMENTS_FOUND
+    if missing:
+        raise ValueError(f'Furniture replacements no longer match {label}: {sorted(missing)}')
     print(f'FURN {label}: placed {dict(sorted(placed.items()))}, skipped {dict(sorted(skipped.items()))}, deco tris {tris}, col boxes {cols}')
     return dict(placed=placed, skipped=skipped, tris=tris, cols=cols)
 

@@ -173,8 +173,38 @@ def strokes(h, w, rng, paths, width):
     return out
 
 
+def aged_screens(source, height):
+    """Eight finishes over the sheet 12 pattern. View 9 shows streaks under the rail,
+    flaked grey patches and ochre rust concentrated near the fixings. Each half of a
+    balcony samples one tile of the same colour and normal atlases."""
+    h, w = 128, 256
+    y, x = np.mgrid[0:h, 0:w]
+    sample = y * source.shape[0] // h, x * source.shape[1] // w
+    x, y = x / w, y / h
+    colours = np.empty((4 * h, 2 * w, 3))
+    normals = np.empty_like(colours)
+    for i, wear in enumerate((0.93, 1, 0.35, 0.67, 0.88, 0.54, 0.25, 0.78)):
+        name = f'screen_{i}'
+        rng = rng_for(name)
+        grain = rng.normal(0, 0.045, x.shape)
+        patch = fbm(h, w, 5, 5, (1, 2), seed=name + '_peel') + grain
+        drip = fbm(h, w, 3, 5, (1, 11), seed=name + '_drip')
+        drip = np.clip((drip - 0.34) * 2.7 + 0.38 * (y - 0.5), 0, 1)
+        peel = np.clip((patch + 0.13 * drip - 0.66) * 12, 0, 1)
+        rust = sum(np.exp(-((x - a) / (0.025 + 0.033 * y)) ** 2) for a in (0.25, 0.7, 0.985))
+        rust = np.clip(1.35 * rust * y ** 2 + 4.1 * (patch - 0.67) - 0.19, 0, 1)
+        c = source[sample][..., :3] * (1.05 + grain[..., None])
+        c = stain(c, drip, '#38372f', 0.56 * wear)
+        c = stain(c, peel, '#605e50', 0.79 * wear)
+        c = stain(c, np.clip((0.26 - patch) * 11, 0, 1), '#f5f2e7', wear)
+        c = stain(c, rust, '#934919', 0.92 * wear)
+        tile = np.s_[(i // 2) * h:(i // 2 + 1) * h, (i % 2) * w:(i % 2 + 1) * w]
+        colours[tile] = c
+        normals[tile] = height_to_normal(height[sample] + wear * (grain - 0.12 * peel), 2.2)
+    return save_image('aged_screen', colours), save_image('aged_screen_normal', normals, True)
+
+
 def make_textures():
-    global SCREEN_ASPECT
     T = {}
     # --- the pairs of sheet 12, used as they are (colour sRGB, height -> normal map). The street doors of sheet 12
     # are replaced by the owner's photo (PHOTO_TEX).
@@ -185,7 +215,9 @@ def make_textures():
         if name in strength:
             _, hp = load_pixels(os.path.join(SRC_TEX, f'{name}_height.png'))
             T[name + '_n'] = save_image(f'{name}_normal', height_to_normal(hp[..., 0], strength[name]), True)
-    SCREEN_ASPECT = T['screen'].size[0] / T['screen'].size[1]
+            if name == 'screen':
+                _, pixels = load_pixels(cimg.filepath)
+                T['aged_screen'], T['aged_screen_n'] = aged_screens(pixels, hp[..., 0])
     # --- photo textures for the entrance and the site, chosen and tinted after the owner's photo of an entrance. The
     # normal map has the roughness of the photo in its blue channel (mean 0.5; the game rebuilds z, autumn.js K16_NR).
     for key, pid, tint, size in PHOTO_TEX:
@@ -379,7 +411,6 @@ PHOTO_TEX = [
 ]
 NR_KEYS = {key + '_n' for key, *_ in PHOTO_TEX}      # normal maps with the roughness in blue (material extra k16_nr)
 PETAL_RGB = ('#7a3c9e', '#54389a', '#b52f78', '#de82b2', '#ebe7ee')     # the colours of PETALS, in this order
-SCREEN_ASPECT = 1.0      # width / height of the screen texture of sheet 12 (make_textures)
 
 # ----------------------------------------------------------------------------- materials
 
@@ -389,7 +420,8 @@ MATDEF = {
     'plinth': ('canopy', (2.0, 2.0), 0.9, 0, 'canopy_n', None),
     'concrete': ('canopy', (2.5, 2.5), 0.9, 0, 'canopy_n', None),
     'insert': ('insert', 'fit', 0.85, 0, 'insert_n', None),
-    'screen': ('screen', 'fitv', 0.8, 0, 'screen_n', None),
+    'screen': ('screen', 'fit', 0.8, 0, 'screen_n', None),
+    'aged_screen': ('aged_screen', 'panel', 0.86, 0, 'aged_screen_n', None),
     'brick': ('brick', (2.0, 2.0), 0.85, 0, 'brick_n', None),
     'door_planks': ('door_planks', (2.6, 2.6), 0.6, 0, 'door_planks_n', None),
     'porch': ('porch', (3.0, 3.0), 0.85, 0, 'porch_n', None),
@@ -607,11 +639,17 @@ def auto_uv(pts, n, mat):
         vb = [p[b] for p in pts]
         u0, u1, v0, v1 = min(ua), max(ua), min(vb), max(vb)
         return [((p[a] - u0) / ((u1 - u0) or 1), (p[b] - v0) / ((v1 - v0) or 1)) for p in pts]
-    if tile == 'fitv':
-        # the height of the face fits the texture, the width keeps the aspect of the image: one texel scale
-        vb, ua = [p[b] for p in pts], [p[a] for p in pts]
-        v0, h = min(vb), (max(vb) - min(vb)) or 1
-        return [((p[a] - min(ua)) / (h * SCREEN_ASPECT), (p[b] - v0) / h) for p in pts]
+    if tile == 'panel':
+        # The two halves of each split screen age separately. Stay four texels
+        # inside each tile to keep adjacent finishes apart in filtered views.
+        u0, u1 = min(p[a] for p in pts), max(p[a] for p in pts)
+        v0, v1 = min(p[b] for p in pts), max(p[b] for p in pts)
+        centre = sum(p[0] for p in pts) / len(pts)
+        i = zlib.crc32(f'{centre:.2f}_{v0:.2f}'.encode()) % 8
+        if centre > 60 and pts[0][1] > 0 and abs(v0 - 2.84) < 0.001:
+            i = int(centre < 62.21)   # the weathered D pair in view 9
+        return [((256 * (i % 2) + 4 + 248 * (p[a] - u0) / (u1 - u0)) / 512,
+                 (128 * (i // 2) + 4 + 120 * (p[b] - v0) / (v1 - v0)) / 512) for p in pts]
     su, sv, v0 = (*tile, 0.0)[:3] if tile else (1.0, 1.0, 0.0)      # v0: the height of v = 0 (stair paint)
     return [(p[a] / su, (p[b] - v0) / sv) for p in pts]
 
@@ -756,6 +794,7 @@ GEO = defaultdict(Geo)
 DOORS = []          # (name, Geo, hinge world, open angle, kind, fixed swing)
 # Breakable glass: dict(pts=[4 world points: sill-left, sill-right, top-right, top-left], mat, door=None|door name, uv)
 PANES = []
+EXTRA_PANES = []  # append after the separately loaded quarter to preserve all existing pane IDs
 DOOR_HINGE = {}     # door name -> hinge (Blender world), filled in main()
 DOOR_TURN = {}      # door name -> turn of its object about Z (a leaf that the build made along X; the water tower)
 PROPS = []          # (Poly Haven model id, X, Y, Z, rotation about Z, scale) for place_props
@@ -1660,11 +1699,16 @@ def build_balcony(t, lvl, b, seed):
     t.box(gs, x0, x1, min(yw, yo), max(yw, yo), z0 - 0.14, z0 - 0.04, 'concrete')
     t.box(gs, x0, x1, *sorted((yw, yw + (yo - yw) * 0.2)), z0 - 0.30, z0 - 0.14, 'concrete')
     out = 1 if yo > yw else -1
+    # A thin folded edge under the screens. End short of the steel corner
+    # posts, with the back against the existing slab. Shared by 16 and 20.
+    t.box(gd, x0 + 0.03, x1 - 0.03, *sorted((yo, yo + out * 0.029)),
+          z0 - 0.072, z0 - 0.042, 'flashing', skip=('-y' if front else '+y',))
     zs0, zs1, zr = z0 + 0.04, z0 + 0.90, z0 + 0.99
     xm = (x0 + x1) / 2
     # two screens with a gap at the middle post (owner's photo)
     for a, c in ((x0 + 0.03, xm - 0.1), (xm + 0.1, x1 - 0.03)):
-        t.box(gs, a, c, *sorted((yo, yo + out * 0.02)), zs0, zs1, 'screen')
+        t.box(gs, a, c, *sorted((yo, yo + out * 0.02)), zs0, zs1,
+              lambda side, ctr, n: 'aged_screen' if n[1] == -out else 'screen')
     for xs in (x0, x1):
         t.box(gs, xs - 0.015, xs + 0.015, *sorted((yw, yo)), zs0, zs1, 'metal_dark')
     for xp in (x0, xm, x1):
@@ -1685,6 +1729,208 @@ def build_balcony(t, lvl, b, seed):
     t.box(gc, x0, x1, *sorted((yo, yo + out * 0.04)), z0 - 0.04, z0 + 1.25, 'concrete')
     for xs in (x0, x1):
         t.box(gc, xs - 0.02, xs + 0.02, *sorted((yw, yo)), z0 - 0.04, z0 + 1.25, 'concrete')
+
+
+def balcony_hood(g, x0, x1, wall, edge, z, finish):
+    """Folded roof on wall brackets. It stays above the opening even if the slab falls."""
+    lip = edge + math.copysign(0.13, edge)
+    hexa(g, [(x, y, z + dz + h) for h in (0, 0.045)
+             for x, y, dz in ((x0, wall, 2.53), (x1, wall, 2.53), (x1, lip, 2.36), (x0, lip, 2.36))], finish)
+    box(g, x0, x1, *sorted((lip, lip + math.copysign(0.027, lip))),
+        z + 2.315, z + 2.405, 'metal_dark', skip=('-y' if lip > 0 else '+y',))
+    for x in (x0 + 0.03, x1 - 0.03):
+        beam(g, (x, wall, z + 2.51), (x, lip, z + 2.34), 0.04, 0.05, 'metal_dark')
+        beam(g, (x, wall, z + 1.77), (x, edge, z + 2.36), 0.032, 0.032, 'metal_dark')
+
+
+def rear_dish(g, x, wall, z):
+    """View 18. A shallow pressed dish on a wall bracket, tilted toward the sky."""
+    centre = Vector((x, wall - 0.57, z))
+    forward = Vector((0.39, -0.84, 0.37)).normalized()
+    right = Vector((-forward.y, forward.x, 0)).normalized()
+    up = forward.cross(right)
+    beam(g, (x, wall, z - 0.25), centre, 0.055, 0.045, 'galvanized')
+    beam(g, (x, wall, z), centre, 0.04, 0.04, 'metal_dark')
+
+    def point(r, i, back):
+        angle = math.tau * i / 16
+        radial = right * math.cos(angle) + up * math.sin(angle)
+        return tuple(centre + radial * r + forward * (0.53 * r * r - back))
+
+    for i in range(16):
+        for thickness, n, material in ((0, forward, 'frame'), (0.016, -forward, 'gar_white')):
+            a, b = point(0.2, i, thickness), point(0.2, i + 1, thickness)
+            g.poly([point(0, i, thickness), a, b], material, n)
+            g.poly([a, point(0.395, i, thickness), point(0.395, i + 1, thickness), b], material, n)
+        g.poly([point(0.395, i, 0), point(0.395, i, 0.016),
+                point(0.395, i + 1, 0.016), point(0.395, i + 1, 0)], 'galvanized')
+    tip = centre + forward * 0.43 - up * 0.095
+    beam(g, point(0.39, 12, 0), tip, 0.019, 0.019, 'metal_dark')
+    beam(g, tip, tip + up * 0.071, 0.052, 0.05, 'gar_white')
+
+
+def balcony_fittings(coll, mats):
+    """Individual repairs on the shared 16/20 structure, from the June street views.
+    Attach in the frame of the existing decoration cell after linking the copy. Its
+    house, level and blast field then apply without duplicating any structural mesh.
+    Rail trim stays inside the 80 mm cut margin. Dishes and hoods mount on the wall.
+    """
+    cells, solids = defaultdict(Geo), defaultdict(Geo)
+    # Terrace order from the park in views 17 and 18. The mounts and their
+    # stand-off are inferred. Keep them on the masonry beside the openings.
+    dishes = {('F5', 59): 1, ('F5', 43): 1, ('F5', 27): 1, ('F5', 21): 1,
+              ('F4', 43): -1, ('F4', 11): 1, ('F3', 43): 1, ('F3', 37): -1,
+              ('F3', 21): -1, ('F2', 37): 1, ('F2', 11): -1}
+    for b in BALCONIES:
+        x0, x1, z, lvl = b['X0'], b['X1'], b['Y'], b['level']
+        mid = (x0 + x1) / 2
+        section = 'ABCD'[int(mid // 16)]
+        front = b['wall'] < 5
+        # Blender Y points out of the street facade. The original split screens
+        # cover the first 20 mm. Omit the back of each sheet against the screen.
+        y, sign = (-b['Z0'], 1) if front else (-b['Z1'], -1)
+        key = section + '_' + lvl
+        if not front:
+            side = dishes.get((lvl, round(mid)))
+            if side:
+                rear_dish(cells[key], mid + side * 1.825, -b['wall'], z + 1.78)
+            if lvl == 'F5' and round(mid) in (5, 21, 27, 43, 53, 59):
+                balcony_hood(solids[key], x0, x1, -b['wall'], y, z, 'gar_pipe' if mid > 56 else 'gar_zinc')
+        elif lvl == 'F5' and section == 'B':
+            balcony_hood(solids[SITE.K20_BLOCK[section] + '_F5'], x0, x1, -b['wall'], y, z, 'gar_zinc')
+        if front and section == 'D' and lvl == 'F2':
+            g = cells['D_F2']
+            # Four short rusty clips on the top rail below the flower boxes.
+            for f in (0.16, 0.36, 0.65, 0.87):
+                x = x0 + (x1 - x0) * f
+                box(g, x - 0.023, x + 0.023, y + 0.025, y + 0.073,
+                    z + 0.966, z + 1.014, 'wt_rust', skip=('-y',))
+            # The narrow horizontal ties show through the central gap.
+            for h in (0.18, 0.76):
+                for a, c in ((mid - 0.10, mid - 0.025), (mid + 0.025, mid + 0.10)):
+                    box(g, a, c, y + 0.003, y + 0.017,
+                        z + h, z + h + 0.014, 'metal_dark', skip=('-x', '+x'))
+        if not front and section == 'D' and mid > 56 and lvl in ('F2', 'F3', 'F4'):
+            # The east end of the last stack has three different repairs.
+            side = {'F2': 'k14_sheet_white', 'F3': 'gar_zinc', 'F4': 'gar_redsteel'}[lvl]
+            box(cells['D_' + lvl], x1 + 0.015, x1 + 0.029, y + 0.028, -b['wall'] - 0.025,
+                z + 0.042, z + 0.898, side, skip=('-x',))
+        if front and lvl == 'F2' and section in 'ABC':
+            # 20: red replacement at the A end, oxide paint on the central pair.
+            key = SITE.K20_BLOCK[section] + '_' + lvl
+            finish = 'wt_red' if section == 'A' else 'wt_tank_low'
+        elif not front and section == 'D' and lvl == 'F3' and mid > 56:
+            key, finish = 'D_F3', 'gar_zinc'
+        elif not front and section == 'C' and lvl == 'F5' and mid > 40:
+            key, finish = 'C_F5', 'gar_redsteel'
+        elif not front and section == 'D' and lvl == 'F5':
+            # 16: the cream end pair and its green neighbour face the park.
+            key = 'D_F5'
+            finish = 'k14_sheet_white' if mid > 56 else 'k14_sheet_green'
+        else:
+            continue
+        for a, c in ((x0 + 0.032, mid - 0.102), (mid + 0.102, x1 - 0.032)):
+            box(cells[key], a, c, *sorted((y + sign * 0.020, y + sign * 0.046)),
+                z + 0.042, z + 0.898, finish, skip=('-y' if front else '+y',))
+    for key, geo in solids.items():
+        ob = make_object('balcony_hood_' + key, geo, coll, mats)
+        ob.parent = coll.objects['solid__' + key]
+    for key, geo in cells.items():
+        ob = make_object('balcony_trim_' + key, geo, coll, mats)
+        ob.parent = coll.objects['deco__' + key]
+
+
+def porch_returns_20(g, t, x0, x1, bottom):
+    """View 15. Two brick cheeks with segmental side arches beneath the canopy.
+    Fit their inferred depth to the existing porch and stay outside the pipe posts."""
+    for x in (x0, x1 - 0.235):
+        a, b = sorted((t.X(x), t.X(x + 0.235)))
+        for start, end, side in ((0.15, 0.68, '-y'), (2.12, 2.65, '+y')):
+            box(g, a, b, start, end, EL['entry'], bottom, 'k18_brick', skip=('-z', '+z', side))
+        # One continuous soffit. No internal faces between adjacent wedges.
+        arc = [(1.4 - 0.72 * math.cos(angle), 0.75 + 0.5 * math.sin(angle))
+               for angle in np.linspace(0, math.pi, 13)]
+        for (u, h), (v, k) in zip(arc, arc[1:]):
+            for xside, nx in ((a, -1), (b, 1)):
+                g.poly([(xside, u, h), (xside, v, k), (xside, v, bottom), (xside, u, bottom)],
+                       'k18_brick', (nx, 0, 0))
+            g.poly([(a, u, h), (b, u, h), (b, v, k), (a, v, k)], 'k18_brick', (0, 0, -1))
+
+
+def patch_joints_20(g, left, right):
+    """Pale mortar bands at the upper storeys of 20. Clip to the actual openings."""
+    rng = random.Random(left)
+    for z in (EL['F4'] + 2.30, EL['F5'] + 0.84, EL['F5'] + 2.30):
+        x = left
+        cuts = sorted((max(a, left), min(b, right)) for a, b, low, high in FACADE_OPEN['front']
+                      if low - 0.06 < z < high + 0.06 and a < right and b > left)
+        for a, b in cuts + [(right, right)]:
+            if a - x > 0.18 and (z > 13 or rng.random() < 0.75):
+                wl, wr = rng.uniform(0.033, 0.063), rng.uniform(0.04, 0.067)
+                g.poly([(x, 0.168, z - wl), (a, 0.168, z - wr),
+                        (a, 0.168, z + wr), (x, 0.168, z + wl)], 'seam', (0, 1, 0))
+            x = max(b, x)
+    for x in (left + 3.2, left + 6.4, left + 9.6, left + 12.8):
+        if any(a - 0.06 < x < b + 0.06 and high > 13.55 and low < 14.4
+               for a, b, low, high in FACADE_OPEN['front']):
+            continue
+        box(g, x - 0.055, x + 0.055, 0.15, 0.166, 13.53, 14.36, 'seam', skip=('-y',))
+
+
+def entrance_fittings_20(coll, mats):
+    """Dark folded fascia over the porch and pale punched attic grilles.
+    House 16 keeps its galvanized fascia and unpainted vent openings.
+    """
+    for section, (off, sign, src) in SECTIONS.items():
+        t = Tr(off, sign)
+        key = SITE.K20_BLOCK[section]
+        x0, z0, x1, z1 = PLAN['facade'][src]['canopy']
+        walls = Geo()
+        porch_returns_20(walls, t, x0, x1, z0)
+        ob = make_object('porch_arch_' + key, walls, coll, mats)
+        ob.parent = coll.objects['solid__' + key + '_F1']
+
+        left, right = sorted((t.X(0), t.X(16)))
+        g = Geo()
+        patch_joints_20(g, left, right)
+        ob = make_object('patches_' + key, g, coll, mats)
+        ob.parent = coll.objects['deco__' + key + '_F5']
+
+        rail = Geo()
+        for x in np.arange(left, right + (1 if right == LEN else 0), 2):
+            box(rail, x - 0.017, x + 0.017, -0.02, 0.02, PARAPET, PARAPET + 0.585,
+                'metal_dark', skip=('-z',))
+        for h in (0.25, 0.55):
+            box(rail, left, right, -0.015, 0.015, PARAPET + h, PARAPET + h + 0.03,
+                'metal_dark', skip=('-x', '+x'))
+        ob = make_object('roof_rail_' + key, rail, coll, mats)
+        ob.parent = coll.objects['solid__' + key + '_AT']
+        g = Geo()
+        # The existing galvanized rim ends at plan y = -2.662.
+        t.box(g, x0 - 0.012, x1 + 0.012, -2.69, -2.662, z0 - 0.035, z1 + 0.025,
+              'metal_dark', skip=('-y',))
+        ob = make_object('porch_trim_' + key, g, coll, mats)
+        ob.parent = coll.objects['deco__' + key + '_F1']
+
+        g = Geo()
+        # Stamp four slots within each 540 x 180 mm opening. The outside
+        # plane meets the reveal. The existing dark vent remains behind it.
+        def strip(a, b, low, high):
+            g.poly([(a, 0.15, low), (b, 0.15, low), (b, 0.15, high), (a, 0.15, high)],
+                   'k14_sheet_white', (0, 1, 0))
+
+        for opening in PLAN['levels']['AT'][src]['openings']:
+            a, ya, b, yb = opening['box']
+            if ya != 0 or yb != 0:
+                continue
+            left, right = sorted((t.X(a), t.X(b)))
+            strip(left, right, 14.47, 14.51)
+            strip(left, right, 14.61, 14.65)
+            for i in range(5):
+                u = left + (right - left - 0.036) * i / 4
+                strip(u, u + 0.036, 14.51, 14.61)
+        ob = make_object('vent_trim_' + key, g, coll, mats)
+        ob.parent = coll.objects['deco__' + key + '_AT']
 
 
 def build_attic(t, d, hatch):
@@ -2305,6 +2551,7 @@ def write_meta():
         balconies=BALCONIES,
         spawn=dict(x=24.0, y=EL['ground'], z=-9.0, yaw=0.0),
         panes=[pane_meta(p) for p in PANES],
+        extraPanes=[dict(pane_meta(p), h=p['h']) for p in EXTRA_PANES],
         k18=K18.meta(),
         k20=SITE.meta(),
         k14=K14.meta(),
@@ -2390,6 +2637,11 @@ def main():
                 make_object(f'pane__{i}', gp, coll, mats)
 
     door_objects(0, 0)
+    for i, pane in enumerate(EXTRA_PANES):
+        assert not pane['door']
+        gp = Geo()
+        gp.poly(pane['pts'], pane['mat'], None, pane['uv'])
+        make_object(f'pane__extra{i}', gp, coll, mats)
     props = place_props(coll)
     HOUSES[0].update(doors=len(own_doors), panes=own_panes, **own_lights)
     HOUSES[1].update(doors=len(DOORS) - len(own_doors), panes=len(PANES) - own_panes, lamps=len(LAMPS) - own_lights['lamps'],
@@ -2397,6 +2649,8 @@ def main():
                      meters=4 * (len(PANELS) - own_lights['panels']))
     HOUSES[2].update(doors=len(own_doors), panes=own_panes, curtains=HOUSES[0]['curtains'], **own_lights)
     SITE.copy_house(k, coll, [c for c in cells if c] + [col], [door_obs[n] for n in own_doors], own_panes, props)
+    balcony_fittings(coll, mats)
+    entrance_fittings_20(coll, mats)
     # house 14 after the copy: the panes of a house have the numbers after those of the house before it. Its own
     # cells (solid__J1_F2, ...) and collision helper; its lamps are in the lists after those of house 18.
     first = dict(doors=len(DOORS), panes=len(PANES), lamps=len(LAMPS), switches=len(SWITCHES), panels=len(PANELS))

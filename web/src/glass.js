@@ -8,7 +8,7 @@ import { setCell } from './destruction.js';
 // to the door hinge node) and the `pane__<i>` objects of k16.glb. A break fractures the pane radially from the impact
 // point (deterministic from the pane and the impact point), leaves jagged remains in the frame, throws shards as Rapier
 // bodies and small pieces as glitter particles (fx). The server stores broken panes and mends them after 300 s.
-// A pane has a house (houses.js: one number range over the houses, a door pane has the house of its door). It has the
+// A pane has a house (houses.js: ownsPane, a door pane has the house of its door). It has the
 // cell of its place in the frame of that house: the holes of that house cut it. The batches and the remains of the
 // window panes are children of the group of the house.
 
@@ -199,7 +199,7 @@ export function createGlass({ scene, meta, root, doors, physics, fx, destruction
     const obj = (door ? door.node : root).getObjectByName(`pane__${i}`);
     obj?.traverse((c) => { if (c.isMesh && !mesh) mesh = c; });
     // `H` = the house of the pane (its instance in destruction.js); `cell` = the cell code of its vertices
-    const H = door ? destruction.house(door.house) : destruction.houses.find((x) => i >= x.site.panes[0] && i < x.site.panes[1]) ?? destruction.house(0);
+    const H = door ? destruction.house(door.house) : destruction.houses.find((x) => x.site.ownsPane(i)) ?? destruction.house(0);
     const at = door ? door.node.position : H.toLocal(o.clone().addScaledVector(u, 0.5).addScaledVector(v, 0.5));
     // the pane frame in the frame of the house (window panes: the remains are children of the group of the house)
     const local = new THREE.Matrix4().copy(H.site.group.matrixWorld).invert().multiply(basis);
@@ -327,6 +327,7 @@ export function createGlass({ scene, meta, root, doors, physics, fx, destruction
   }
 
   // ---------------------------------------------------------------- player collision (window panes)
+  const firstExtra = panes.length - (meta.extraPanes?.length ?? 0);
   let glassOctree = null, dirty = true;
   function rebuildOctree() {
     dirty = false;
@@ -340,8 +341,15 @@ export function createGlass({ scene, meta, root, doors, physics, fx, destruction
       b.copy(a).addScaledVector(p.weu, p.w);
       d.copy(a).addScaledVector(p.wev, p.h);
       c.copy(b).addScaledVector(p.wev, p.h);
-      oct.addTriangle(new THREE.Triangle(a.clone(), b.clone(), c.clone()));
-      oct.addTriangle(new THREE.Triangle(a.clone(), c.clone(), d.clone()));
+      const left = new THREE.Triangle(a.clone(), b.clone(), c.clone());
+      const right = new THREE.Triangle(a.clone(), c.clone(), d.clone());
+      oct.addTriangle(left);
+      oct.addTriangle(right);
+      // The octree tests one side. A loggia enclosure can be reached from inside or outside.
+      if (p.i >= firstExtra) {
+        oct.addTriangle(new THREE.Triangle(left.a, left.c, left.b));
+        oct.addTriangle(new THREE.Triangle(right.a, right.c, right.b));
+      }
       n++;
     }
     if (n) glassOctree = oct.build();
