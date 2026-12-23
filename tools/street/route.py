@@ -14,7 +14,7 @@ import argparse, collections, json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [HERE, os.path.join(ROOT, 'tools'), os.path.join(ROOT, 'blender')]
-from geo import Frame, GridIndex, bbox, inside, ring_dist, seg_dist  # noqa: E402
+from geo import Frame, GridIndex, bbox, inside, ring_dist, seg_dist, segs_cross  # noqa: E402
 import kv_site as KV  # noqa: E402  the buildings of the quarter
 import schema  # noqa: E402
 
@@ -261,6 +261,38 @@ def segments_of(town, block):
     return [(town.roads[r], k) for r in cells for k in sorted(cells[r])]
 
 
+def round_views(town, block, have, here, most=5, apart=32.0, far=48.0):
+    """The walk round each house: from all streets, lanes and tracks near it the points that see another side of it and of its
+    yard, at least `apart` degrees from each other, with no building between. `have` = {bid: points that are planned}."""
+    out = []
+    walls = [b for b in town.houses if b['area'] > 20]
+    for bid in block['houses']:
+        b = town.houses[bid]
+        cx, cz = b['rect'][:2]
+        size = max(b['rect'][3:5])
+        turn_ = lambda p: math.degrees(math.atan2(p[1] - cz, p[0] - cx))
+        gap = lambda p, q: abs((turn_(p) - turn_(q) + 180) % 360 - 180)
+        points = []
+        reach = far + size / 2
+        for r in town.near_road.near(cx - reach, cz - reach, cx + reach, cz + reach):
+            for k in range(int(length(r['pts']) // 5) + 1):
+                p, _ = at(r['pts'], k * 5.0)
+                d = ring_dist(b['pts'], *p)
+                if 5 < d < far:
+                    points.append((d, p))
+        near = [w for w in walls if w is not b and math.dist(w['rect'][:2], (cx, cz)) < reach + 30]
+        clear = lambda p: any(not any(segs_cross(p, q, c, d) for w in near for c, d in zip(w['pts'], w['pts'][1:] + w['pts'][:1]))
+                              for q in ((cx, cz), *[((c[0] + d[0]) / 2, (c[1] + d[1]) / 2) for c, d in zip(b['pts'], b['pts'][1:] + b['pts'][:1])]))
+        seen = list(have.get(bid, []))
+        for d, p in sorted(points):
+            if len(seen) >= most:
+                break
+            if all(gap(p, q) >= apart for q in seen) and clear(p):
+                out.append(dict(name=f'{bid}_w{len(seen)}', bid=bid, at=here(p), look=here((cx, cz)), pitch=3, wide=round(size + 14, 1)))      # wider: the yard too
+                seen.append(p)
+    return out
+
+
 def views(town, block):
     """The photos that the block needs. Points are WGS-84; `look` is the target, so capture.js can correct the bearing."""
     frame, out = Frame(), []
@@ -293,6 +325,7 @@ def views(town, block):
             look = front if k == 0 else b['rect'][:2]
             wide = ln if k == 0 and not big else max(ln, depth)
             out.append(dict(name=f'{bid}_{k}', bid=bid, at=here(p), look=here(look), pitch=5 if not big else 10, wide=round(wide, 1)))
+    out += round_views(town, block, {v['bid']: [frame.wgs_to_game(*w['at']) for w in out if w['bid'] == v['bid']] for v in out if 'bid' in v}, here)
     for n, area in enumerate(block['fields']):                  # the land from the nearest road, when there is one beside it
         near = []
         for x, z in area['ring']:

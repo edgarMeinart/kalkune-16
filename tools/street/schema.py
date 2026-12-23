@@ -144,6 +144,28 @@ FIELD = obj({'ring': RING, 'holes': many(RING, 40), 'kind': one(FIELDS),
              'story': {'type': 'string', 'minLength': 8}, 'inferred': YES})
 STREET = obj({'tile': many(whole(0, 99), 2, least=2), 'segments': many(SEGMENT, 400), 'fields': many(FIELD, 40)})
 
+# ---- the yard of a plot (plots.json), its borders and its greenery (greenery/<i>_<j>.json)
+TREE_KINDS = ['apple', 'birch', 'spruce', 'thuja', 'pine', 'linden', 'maple', 'willow', 'rowan', 'broadleaf']
+BUSH_KINDS = ['lilac', 'currant', 'shrub', 'conifer', 'flowers', 'vine']
+YARD_FENCES = FENCES + ['wire', 'rail', 'wall', 'hedge', 'none']
+AREAS = ['vegetables', 'flowerbed', 'lawn', 'gravel', 'concrete', 'dirt', 'orchard', 'tall_grass']
+YARD_LINES = ['path_dirt', 'path_slabs', 'path_concrete', 'drive_gravel', 'drive_concrete', 'drive_dirt']
+YARD_THINGS = ['greenhouse', 'cold_frame', 'shed_small', 'outhouse', 'well', 'woodpile', 'compost', 'barrel', 'dog_house', 'bench', 'table', 'swing', 'clothes_line',
+               'sandpit', 'car_lada', 'car_old', 'trailer', 'boat', 'tractor', 'concrete_rings', 'brick_pile', 'timber_pile', 'gas_tank', 'antenna_mast', 'arbour', 'carport',
+               'cellar', 'beehive', 'rabbit_hutch', 'scrap', 'bath_tub', 'grill', 'flower_tyre', 'bird_house']
+BORDER = obj({'id': whole(0, 99999, 'number of the border'), 'type': one(YARD_FENCES), 'h': num(0, 2.6, 'height, m'), 'colour': HEX,
+              'gate': maybe(UNIT), 'wicket': maybe(UNIT), 'gap': maybe(many(UNIT, 2, 'from, to: here the fence is missing', least=2)), 'inferred': YES})
+YARD = obj({
+    'plot': TEXT, 'fences': many(BORDER, 60),
+    'areas': many(obj({'kind': one(AREAS), 'ring': many(POINT, 24, least=3)}), 16),
+    'lines': many(obj({'kind': one(YARD_LINES), 'pts': many(POINT, 16, least=2), 'w': num(0.4, 5, 'width, m')}), 12),
+    'things': many(obj({'kind': one(YARD_THINGS), 'x': {'type': 'number'}, 'z': {'type': 'number'}, 'yaw': num(-7, 7, 'rotation.y, rad'),
+                        'l': num(0.2, 20, 'length along its own x, m'), 'w': num(0.2, 12, 'm'), 'colour': maybe(HEX), 'inferred': YES}), 40),
+    'trees': many(obj({'x': {'type': 'number'}, 'z': {'type': 'number'}, 'h': num(0.3, 45), 'r': num(0.2, 8), 'kind': one(TREE_KINDS + BUSH_KINDS)}), 200),
+    'hedges': many(obj({'line': many(POINT, 8, least=2), 'h': num(0.4, 4), 'w': num(0.3, 3), 'kind': one(['hedge', 'lilac', 'thuja'])}), 12),
+    'drop': many(many({'type': 'number'}, 2, least=2), 60, 'points of greenery/ that are no plants (a wire, a roof, a car)'),
+    'photos': many(TEXT, 24), 'inferred': YES})
+
 AREA = obj({'tile': many(whole(0, 99), 2, least=2), 'area': num(1, 70000), 'ring': RING, 'holes': many(RING, 40)})
 BLOCK = obj({'id': {'type': 'string', 'pattern': '^z[1-6]-[hf][0-9]{2,3}$'}, 'zone': whole(1, 6), 'kind': one(['houses', 'fields']),
              'tiles': many(many(whole(0, 99), 2, least=2), 40, least=1), 'houses': many(whole(0, 99999), 25),
