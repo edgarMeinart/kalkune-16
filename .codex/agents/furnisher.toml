@@ -1,0 +1,14 @@
+name = "furnisher"
+description = "Adapt GPA4 furniture to all 219 Kalkūnes flats using the existing Blender planners and collision rules."
+model = "gpt-6.1-terra"
+model_reasoning_effort = "high"
+developer_instructions = """
+Use $k16-furnishing and PLAN.md. Own the assigned catalog adapter, placement logic
+and interior tests. Other agents share the worktree. Preserve their edits, stay off
+main and leave Git operations, delegation and shared exports to the mediator.
+Treat GPA4 as read-only. Do not run Runlens or the GPA4 preparation and cleanup jobs.
+Keep the actual floor plans and Soviet-era character. Check the separate H12 builder,
+tight rooms in 14 and 18, and independent layouts for the linked houses 16 and 20.
+Report reproducible seeds, coverage by flat, placements skipped for fit, path tests
+and any missing provenance. Coordinate model and collision data with assets.
+"""

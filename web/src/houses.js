@@ -19,22 +19,43 @@ import { house20, BOX16 } from './house20.js';
 //
 // Each house has its own materials (`material`): copies of the materials of k16.glb, with `userData.house` = the
 // index of the house. A patch of a shader (weather, lamps, wall holes) can so give each house its own uniforms.
-//
-// The window panes (`pane__<i>`) have one number range over the houses: house 16 first, then house 18, then house 20,
-// then house 14 (`houses[h].panes` of the meta = the number of panes of house h). A pane node belongs to the house
-// of its range.
+
+// The numbered kinds of a house in `meta.houses`, in the order of KINDS of the server (`n` of `join`)
+const KIND_KEYS = ['doors', 'panes', 'lamps', 'switches', 'panels', 'meters', 'curtains'];
+
+// Extra panes follow the quarter's panes so no older ID changes. The join reports the actual count of each house
+// without changing its original [first, end) range in the model.
+export function partCounts(meta) {
+  const counts = meta.houses.flatMap((h) => KIND_KEYS.map((k) => h[k] ?? 0));
+  const panes = KIND_KEYS.indexOf('panes');
+  for (const { h } of meta.extraPanes ?? []) counts[h * KIND_KEYS.length + panes]++;
+  return counts;
+}
 
 /**
  * @param {object} meta             k16_meta.json
  * @param {THREE.Object3D} root     the loaded model (gltf.scene)
  * @returns {object[]} `{ id, key, name, title, acc, fem, plan, group, x, y, z, yaw, cos, sin, local, world, inside, owns,
- *   material, panes }`: `title` = the name in the HUD ("Дом 16"), `acc` = the same as an object ("дом 16"), `fem` =
+ *   material, panes, ownsPane }`: `title` = the name in the HUD ("Дом 16"), `acc` = the same as an object ("дом 16"), `fem` =
  *   a feminine noun (the form of the verbs)
  */
 export function createHouses(meta, root) {
   // the first pane of each house, and the end of the last range
   const paneStart = [0];
   for (const h of meta.houses) paneStart.push(paneStart[paneStart.length - 1] + h.panes);
+  // The merged model already includes the quarter. Give each extra window its final name before grouping meshes.
+  const firstExtra = paneStart.at(-1), extras = meta.extraPanes ?? [];
+  if (extras.length) {
+    if (meta.panes.length !== firstExtra) throw new Error('Pane counts do not match the site and quarter');
+    const nodes = new Map();
+    for (const node of root.children) if (node.name.startsWith('pane__extra')) nodes.set(node.name, node);
+    for (const [i, pane] of extras.entries()) {
+      const node = nodes.get(`pane__extra${i}`);
+      if (!node || !meta.houses[pane.h]) throw new Error(`Invalid extra pane ${i} in k16.glb or k16_meta.json`);
+      node.name = `pane__${firstExtra + i}`;
+    }
+    meta.panes.push(...extras);
+  }
   const same = { x: 0, y: 0, z: 0, yaw: 0, cos: 1, sin: 0, local: (x, z) => [x, z], world: (x, z) => [x, z] };
   const inRects = (rects, x, z, pad) => rects.some(([x0, z0, x1, z1]) => x > x0 - pad && x < x1 + pad && z > z0 - pad && z < z1 + pad);
   const wt = house20(meta.wt);
@@ -70,18 +91,19 @@ export function createHouses(meta, root) {
     }
     const copies = new Map();
     const panes = [paneStart[id], paneStart[id + 1]];
+    const ownsPane = (i) => i >= firstExtra ? extras[i - firstExtra]?.h === id : i >= panes[0] && i < panes[1];
     return {
       id, key: d.key, name: d.name, title: d.title ?? `Дом ${d.key}`, acc: d.acc ?? `дом ${d.key}`, fem: !!d.fem, plan: d.plan, group,
       x: f.x, y: f.y, z: f.z, yaw: f.yaw, cos: f.cos, sin: f.sin, local: f.local, world: f.world,
       /** A game point inside the outer walls of the house (`pad` m wider). */
       inside: d.inside ?? f.inside,
-      /** The panes of this house: [first, end) of the pane numbers. */
-      panes,
+      /** Original pane range [first, end). Use ownsPane(i) to include additional windows. */
+      panes, ownsPane,
       /** A top node of k16.glb that belongs to this house (by its name). */
       owns(name) {
         if (d.nodes.test(name)) return true;
         const pane = /^pane__(\d+)$/.exec(name);
-        return !!pane && +pane[1] >= panes[0] && +pane[1] < panes[1];
+        return !!pane && ownsPane(+pane[1]);
       },
       /** The material of this house for a material of k16.glb. House 16 has the materials of the file. */
       material(m) {

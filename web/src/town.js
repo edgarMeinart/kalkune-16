@@ -306,7 +306,10 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       if (!mat) { console.warn('town: no material', m.material); continue; }
       if (mat.vertexColors) g.setAttribute('color', m.col ? new THREE.BufferAttribute(m.col, 3) : new THREE.Float32BufferAttribute(new Float32Array(m.pos.length).fill(1), 3));
       g.setIndex(new THREE.BufferAttribute(m.idx, 1));
-      g.boundingBox = new THREE.Box3(new THREE.Vector3(r[0], -80, r[1]), new THREE.Vector3(r[2], 120, r[3]));
+      // Wires expand in the shader. Transparent draws use the original centre for depth sorting.
+      g.boundingBox = m.box && !mat.transparent && !m.name.endsWith('_wires')
+        ? new THREE.Box3(new THREE.Vector3().fromArray(m.box), new THREE.Vector3().fromArray(m.box, 3))
+        : new THREE.Box3(new THREE.Vector3(r[0], -80, r[1]), new THREE.Vector3(r[2], 120, r[3]));
       g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());     // no pass over the vertices
       const mesh = new THREE.Mesh(g, mat);
       mesh.name = m.name;

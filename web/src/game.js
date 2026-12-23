@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { partCounts } from './houses.js';
 import { createNet, PROTO } from './net.js';
 import { Track, createPlayout } from './remote.js';
 import {
@@ -28,8 +29,6 @@ const DUMMY_ID = 60000;                // offline test players (k16.test.dummy) 
 const ARMOR_KIND = 5;                  // the only item kind: the vest
 const RESTORE_NAME = 'SuperEdgar';     // the player who can restore the map (RESTORE_NAME of the server)
 const NO_WEAPON = 255;
-// the numbered kinds of a house in `meta.houses`, in the order of KINDS of the server (`n` of `join`)
-const KIND_KEYS = ['doors', 'panes', 'lamps', 'switches', 'panels', 'meters', 'curtains'];
 const FUSES = [0, 5, 10, 20, 30];      // C4 fuse choices in seconds; 0 = radio
 const DEFUSE_REACH = 2.2;
 const SEND_DT = 1 / 30;                // state rate = server tick
@@ -1982,7 +1981,7 @@ export function setupGame(ctx) {
   const net = createNet({
     onOpen: () => net.send({
       t: 'join', name: myName, spec: mode === 'spec', look: myLook, v: PROTO, k: kit.k, m: kit.m,
-      n: ctx.meta.houses.flatMap((h) => KIND_KEYS.map((k) => h[k] ?? 0)),
+      n: partCounts(ctx.meta),
     }),
     onClose,
     onEvent,

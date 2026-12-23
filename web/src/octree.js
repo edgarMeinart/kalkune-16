@@ -18,7 +18,9 @@ const _v = new THREE.Vector3();
  * children, and copies the triangle arrays at each level (2-3 s for the site, most of it the exact test and garbage).
  * Here the bounds of each triangle decide first: a child that they do not reach gets no test, a child that holds them
  * whole gets the triangle without a test; the exact test has no temporary objects. The inner levels keep typed lists
- * of triangle indices; only the leaves get arrays of triangles.
+ * of triangle indices. Children are stored in depth-first order as pairs of integers. A leaf has a range in the
+ * triangle index array. A branch has the offset past its descendants. The query reconstructs the exact box of
+ * each child from its octant, so inactive nodes need no objects or vectors.
  */
 export class CubeOctree extends Octree {
   build() {
@@ -42,9 +44,69 @@ export class CubeOctree extends Octree {
     for (let i = 0; i < depth; i++) b.boxes.push(new Float64Array(48));
     for (let i = 0; i < n; i++) b.list[i] = i;
     this.triangles = [];
-    splitNode(b, this, 0, n, 0);
+    // Reserve close to two nodes and nine leaf references per face for the site. Grow as needed.
+    b.nodes = new Uint32Array(Math.max(32, 4 * n));
+    b.refs = new Uint32Array(Math.max(32, 9 * n));
+    this.boxes = b.path = Array.from({ length: depth }, () => new THREE.Box3());
+    b.nextNode = b.nextRef = 0;
+    splitNode(b, this, this.box, 0, n, 0);
+    this.nodes = b.nodes.subarray(0, b.nextNode);
+    this.refs = b.refs.subarray(0, b.nextRef);
+    this.faces = tris;
+    this.marks = new Uint32Array(n);
+    this.stamp = 0;
     return this;
   }
+
+  clear() {
+    this.nodes = this.refs = this.faces = this.boxes = this.marks = null;
+    return super.clear();
+  }
+
+  // All four three.js queries visit children in the same order. Their shapes each have intersectsBox().
+  getRayTriangles(ray, out) { this.gather(ray, out); }
+  getSphereTriangles(sphere, out) { this.gather(sphere, out); }
+  getCapsuleTriangles(capsule, out) { this.gather(capsule, out); }
+  getBoxTriangles(box, out) { this.gather(box, out); }
+
+  gather(shape, out) {
+    if (!this.nodes) return;
+    if (++this.stamp > 0xffffffff) { this.marks.fill(0); this.stamp = 1; }
+    visit(this, shape, out, out.length ? new Set(out) : null, this.box, 0, this.nodes.length, 0);
+  }
+}
+
+// A triangle can touch many leaves. Mark its index at the first encounter instead of searching the whole
+// growing result. A caller that passed a non-empty array keeps its original entries without duplicates.
+function visit(tree, shape, out, prefix, parent, start, end, depth) {
+  const { nodes, refs, faces, marks, stamp } = tree;
+  const { min, max } = parent;
+  const hx = (max.x - min.x) * 0.5, hy = (max.y - min.y) * 0.5, hz = (max.z - min.z) * 0.5;
+  const box = tree.boxes[depth];
+  for (let i = start; i < end;) {
+    // The low three bits select the octant. A zero face count marks a branch.
+    const code = nodes[i], p = nodes[i + 1], count = code >>> 3;
+    i += 2;
+    box.min.set(min.x + ((code >> 2) & 1) * hx, min.y + ((code >> 1) & 1) * hy, min.z + (code & 1) * hz);
+    box.max.set(box.min.x + hx, box.min.y + hy, box.min.z + hz);
+    if (!count) {
+      if (shape.intersectsBox(box)) visit(tree, shape, out, prefix, box, i, p, depth + 1);
+      i = p;
+    } else if (shape.intersectsBox(box)) {
+      for (let j = p; j < p + count; j++) {
+        const id = refs[j];
+        if (marks[id] === stamp) continue;
+        marks[id] = stamp;
+        if (!prefix?.has(faces[id])) out.push(faces[id]);
+      }
+    }
+  }
+}
+
+function grow(a, min) {
+  const next = new Uint32Array(Math.max(a.length * 2, min));
+  next.set(a);
+  return next;
 }
 
 // The bounds x0..x1, y0..y1, z0..z1 are inside the child box at box[p], with the margin EPS.
@@ -52,11 +114,11 @@ function inBox(box, p, x0, x1, y0, y1, z0, z1) {
   return x0 >= box[p] + EPS && x1 <= box[p + 1] - EPS && y0 >= box[p + 2] + EPS && y1 <= box[p + 3] - EPS && z0 >= box[p + 4] + EPS && z1 <= box[p + 5] - EPS;
 }
 
-// Octree.split of `node` for the triangles b.list[start .. start + n), recursive. The lists of the children follow
+// Octree.split of `parent` for the triangles b.list[start .. start + n), recursive. The lists of the children follow
 // this list in b.list, one child after the other.
-function splitNode(b, node, start, n, level) {
+function splitNode(b, tree, parent, start, n, level) {
   const { tris, bounds, list, member } = b;
-  const { min, max } = node.box;
+  const { min, max } = parent;
   const hx = (max.x - min.x) * 0.5, hy = (max.y - min.y) * 0.5, hz = (max.z - min.z) * 0.5;
   const box = b.boxes[level];       // x0, x1, y0, y1, z0, z1 of each child
   for (let i = 0; i < 8; i++) {
@@ -89,18 +151,24 @@ function splitNode(b, node, start, n, level) {
     const len = counts[i];
     if (len === 0) continue;
     const o = i * 6;
-    const sub = new Octree(new THREE.Box3(new THREE.Vector3(box[o], box[o + 2], box[o + 4]), new THREE.Vector3(box[o + 1], box[o + 3], box[o + 5])));
-    sub.trianglesPerLeaf = node.trianglesPerLeaf;
-    sub.maxLevel = node.maxLevel;
+    const k = b.nextNode;
+    b.nextNode += 2;
+    if (b.nextNode > b.nodes.length) b.nodes = grow(b.nodes, b.nextNode);
     const bit = 1 << i;
-    if (len > node.trianglesPerLeaf && level < node.maxLevel) {
+    if (len > tree.trianglesPerLeaf && level < tree.maxLevel) {
       for (let m = 0, j = next; m < n; m++) if (member[start + m] & bit) list[j++] = list[start + n - 1 - m];
-      splitNode(b, sub, next, len, level + 1);
+      const sub = b.path[level];
+      sub.min.set(box[o], box[o + 2], box[o + 4]);
+      sub.max.set(box[o + 1], box[o + 3], box[o + 5]);
+      splitNode(b, tree, sub, next, len, level + 1);
+      b.nodes[k] = i;
+      b.nodes[k + 1] = b.nextNode;
     } else {
-      const leaf = sub.triangles;
-      for (let m = 0; m < n; m++) if (member[start + m] & bit) leaf.push(tris[list[start + n - 1 - m]]);
+      b.nodes[k] = (len << 3) | i;
+      b.nodes[k + 1] = b.nextRef;
+      if (b.nextRef + len > b.refs.length) b.refs = grow(b.refs, b.nextRef + len);
+      for (let m = 0; m < n; m++) if (member[start + m] & bit) b.refs[b.nextRef++] = list[start + n - 1 - m];
     }
-    node.subTrees.push(sub);
   }
 }
 

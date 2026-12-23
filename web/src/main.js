@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { setupFurniture } from './furniture.js';
 import { createGltfLoader } from './gltf.js';
 import { CubeOctree } from './octree.js';
 import { Capsule } from 'three/addons/math/Capsule.js';
@@ -451,6 +452,7 @@ async function load() {
   lights ??= setupLights({ renderer, scene, camera, meta, fpLayer: FP_LAYER, autumn, shadows });
   const loader = gltfLoader;
   const c4 = loader.loadAsync(asset('c4.glb'));
+  const furniture = Promise.all([loader.loadAsync(asset('furniture.glb')), fetch(asset('furniture.json')).then(r => r.json())]);
   const fixtures = loader.loadAsync(asset('lights.glb'));
   const carModel = loader.loadAsync(asset('car.glb'));
   const carSpots = fetch(asset('cars.json')).then((r) => r.json());
@@ -468,6 +470,8 @@ async function load() {
   shareMaterials(kvGltf.scene, [gltf.scene, (await townParts).scene]);
   for (const node of [...kvGltf.scene.children]) gltf.scene.add(node);
   houses = createHouses(meta, gltf.scene);
+  const [shapes, layout] = await furniture;
+  setupFurniture(gltf.scene, houses, shapes.scene, layout.placements);
   gltf.scene.updateMatrixWorld(true);
   const cells = [];                        // the static cells, for batchCells
   const propNodes = [];                    // the Poly Haven models, for props.js
@@ -687,6 +691,10 @@ function batchCells(cells) {
           far: /^k16_(furn_|gar_|kv_small)/.test(material.name) ? FURN_FAR : SMALL_FAR });
       }
     }
+    // A house can be far away on its first frame. Cache the full bounds before
+    // distance culling replaces its small parts' transforms with ZERO. Otherwise
+    // a zero-radius sphere can keep the whole batch invisible after returning.
+    if (SMALL.test(material.name)) batch.computeBoundingSphere();
     batch.userData.cells = cells;
     batch.castShadow = meshes[0].castShadow;
     batch.receiveShadow = meshes[0].receiveShadow;
@@ -1983,6 +1991,12 @@ function frame(now = performance.now()) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   updatePerf(now);
+  // The loading panel is DOM. Drawing each partially assembled scene compiles
+  // programs for temporary material and light combinations before warmUp().
+  if (loading && !game) {
+    requestAnimationFrame(frame);
+    return;
+  }
   if (meta && game) {
     const active = document.pointerLockElement === document.body || DEBUG;
     destruction.update(dt);
@@ -2080,6 +2094,7 @@ function frame(now = performance.now()) {
     vertexLight.update(dt);
     grass.update(vehicles.cars);      // the camera of this frame is final; its map counts in the GPU time
     trees.place();
+    pond.levels(camera, gfx.lod ? zoom() : Infinity, renderer);
   }
   autumn.render();
   res.end();

@@ -64,7 +64,7 @@ float cut(float a) {
 /**
  * @param {object} o
  * @param {THREE.Scene} o.scene
- * @param {object} o.meta                    k16_meta.json: `trees` {kinds, list: [[kind, x, y, z, yaw, scale]]}, `ground`
+ * @param {object} o.meta                    k16_meta.json: `trees` {kinds, list: [[kind, x, y, z, yaw, scale, ...optionalShape]]}, `ground`
  * @param {THREE.PerspectiveCamera} o.camera
  * @param {THREE.WebGLRenderer} o.renderer   the static shadows are drawn again when a tree goes or comes back
  * @param {object} o.terrain                 terrain.js: `dugAt`, `gen`, `baseY`
@@ -106,6 +106,7 @@ export async function setupTrees({ scene, meta, camera, renderer, terrain, gltfL
   const VERTEX_COMMON = /* glsl */ `
 attribute vec4 aTree;       // the foot, the scale (0 = the tree is in a crater)
 attribute vec4 aSpin;       // cos and sin of the yaw, the hash of the tree, near: the distance d, impostor: the kind
+attribute vec4 aShape;      // lean in world x,z per unit height, horizontal and vertical scale
 uniform vec3 uEye, uFwd, uSide;
 uniform float uScoped, uLift;
 uniform vec2 uSwap;
@@ -114,6 +115,15 @@ const float R[${NK}] = ${array('float', (k) => f(k.crown.r))};
 const float TRANS[${NK}] = ${array('float', (k) => (CONIFER.has(k.name) ? '0.3' : '1.0'))};
 ${light.glsl}
 vec3 spin(vec3 p) { return vec3(p.x * aSpin.x + p.z * aSpin.y, p.y, p.z * aSpin.x - p.x * aSpin.y); }
+// A shear retains a vertical root while its crown leans. The same transform is used by near bark, cards and impostors.
+vec3 shapeVector(vec3 p) {
+  vec3 q = vec3(p.x * aShape.z, p.y * aShape.w, p.z * aShape.z);
+  q.xz += aShape.xy * q.y;
+  return q;
+}
+vec3 shapeNormal(vec3 n) {
+  return normalize(vec3(n.x / aShape.z, n.y / aShape.w - dot(n.xz, aShape.xy) / aShape.z, n.z / aShape.z));
+}
 // the whole tree in the wind; y = the height above the foot, h = the height of the tree
 vec2 sway(float y, float h) {
   float t = max(y, 0.0) / h;
@@ -170,8 +180,8 @@ void main() {
   float rank = (float(gl_VertexID / 4) + 0.5) / COUNT[kind];
   float grow = clamp((1.15 * k - rank) / (0.15 * k), 0.0, 1.0);
   if (grow <= 0.0) return;
-  float s = aTree.w, h = H[kind] * s, size = aCentre.w * s * grow * min(1.6, inversesqrt(k));
-  vec3 local = spin(aCentre.xyz) * s, centre = aTree.xyz + local;
+  float s = aTree.w, h = H[kind] * s * aShape.w, size = aCentre.w * s * grow * min(1.6, inversesqrt(k));
+  vec3 local = shapeVector(spin(aCentre.xyz)) * s, centre = aTree.xyz + local;
   centre.xz += sway(local.y, h);
   vec3 toEye = normalize(uEye - centre);      // the place of the eye, not its direction: a turn of the head moves no leaf
   vec3 rb = vec3(toEye.z, 0.0, -toEye.x);
@@ -187,8 +197,8 @@ void main() {
   right = r2 * (1.0 - uWind.z * 0.12 * (0.5 + 0.5 * sin(uTime * 2.9 + 1.7 * phase)));
   int id = gl_VertexID & 3;
   vec2 corner = vec2(id == 1 || id == 2 ? 0.5 : -0.5, id > 1 ? 0.5 : -0.5);
-  vec3 pos = centre + (right * corner.x + up * corner.y) * size;
-  vec3 n = normalize(spin(aN.xyz) + ${f(2 * CURVE)} * (right * corner.x + up * corner.y));
+  vec3 pos = centre + shapeVector(right * corner.x + up * corner.y) * size;
+  vec3 n = shapeNormal(spin(aN.xyz) + ${f(2 * CURVE)} * (right * corner.x + up * corner.y));
   vUv = vec2((float(kind % ${LEAF_COLS}) + corner.x + 0.5) / ${f(LEAF_COLS)}, (float(kind / ${LEAF_COLS} * ${VARIANTS}) + mod(code, ${f(VARIANTS)}) + 0.5 - corner.y) / ${f(VARIANTS * Math.ceil(NK / LEAF_COLS))});
   // the light
   float trans = TRANS[kind], sh = k16SunShadow(centre + 0.5 * uSunDir);
@@ -227,10 +237,10 @@ const vec3 TINT[${NK}] = ${array('vec3', (k) => `vec3(${k.tint.map(f).join(', ')
 void main() {
   int kind = int(aMore.y);
   float s = aTree.w;
-  vec3 local = spin(position3) * s, pos = aTree.xyz + local;
-  pos.xz += sway(local.y, H[kind] * s);
-  vN = spin(aNor);
-  vT = spin(aDir);
+  vec3 local = shapeVector(spin(position3)) * s, pos = aTree.xyz + local;
+  pos.xz += sway(local.y, H[kind] * s * aShape.w);
+  vN = shapeNormal(spin(aNor));
+  vT = shapeVector(spin(aDir));
   vUv = vec2((aMore.y * ${f(BARK_W)} + ${f(GUTTER)} + aTex.x * ${f(BARK_W - 2 * GUTTER)}) / ${f(BARK_W * NK)}, -aTex.y);
   vFade = clamp((aSpin.w - uSwap.x) / (uSwap.y - uSwap.x), 0.0, 1.0);
   vec4 fog = fogOf(pos);
@@ -274,8 +284,8 @@ varying vec3 vFogAdd;
 void main() {
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   int kind = int(aSpin.w);
-  float s = aTree.w, h = H[kind] * s;
-  vec3 mid = aTree.xyz + vec3(0.0, 0.5 * h, 0.0), toEye;
+  float s = aTree.w, h = H[kind] * s * aShape.w;
+  vec3 mid = aTree.xyz + vec3(0.5 * h * aShape.x, 0.5 * h, 0.5 * h * aShape.y), toEye;
 #ifdef SHADOW
   vFade = 1.0;
   toEye = isOrthographic ? vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]) : normalize(cameraPosition - mid);
@@ -283,7 +293,7 @@ void main() {
   // the distance: the twin of distanceTo in \`place\`
   float d = distance(mid, uEye);
   toEye = (uEye - mid) / max(d, 1e-3);
-  float along = d * dot(-toEye, uFwd), room = along * uScoped + R[kind] * s;
+  float along = d * dot(-toEye, uFwd), room = along * uScoped + R[kind] * s * aShape.z + 0.5 * h * length(aShape.xy);
   if (uScoped > 0.0 && along > 0.0 && d * d - along * along < room * room) d *= ${f(1 / SCOPE_ZOOM)};
   vFade = clamp((d - uSwap.x) / (uSwap.y - uSwap.x), 0.0, 1.0);
 #endif
@@ -294,7 +304,8 @@ void main() {
   vec3 right = vec3(flat2.y, 0.0, -flat2.x), up = normalize(vec3(0.0, 1.0, 0.0) - 0.6 * toEye.y * toEye);
   vec2 at = vec2((gl_VertexID & 1) == 1 ? 1.0 : 0.0, float(gl_VertexID >> 1) * 0.5);
   float b = B[kind] * s;
-  vec3 pos = aTree.xyz + right * (at.x - 0.5) * b + up * (at.y * 2.0 * b - FOOT[kind] * s);
+  vec3 pos = aTree.xyz + right * (at.x - 0.5) * b * aShape.z + up * (at.y * 2.0 * b - FOOT[kind] * s) * aShape.w;
+  pos.xz += aShape.xy * (pos.y - aTree.y);
   vIn = vec2(at.x, 1.0 - at.y);
   // the 2 nearest of the pictures, by the direction to the eye in the frame of the tree
   float a = atan(flat2.x * aSpin.x - flat2.y * aSpin.y, flat2.x * aSpin.y + flat2.y * aSpin.x) / 6.2831853 * ${f(VIEWS)};
@@ -302,7 +313,7 @@ void main() {
   vTile = vec3(col + v0, col + mod(v0 + 1.0, ${f(VIEWS)}), float(kind >> 1));
   vMix = smoothstep(0.3, 0.7, fract(a));
 #ifndef SHADOW
-  pos.xz += sway(at.y * 2.0 * b, h);
+  pos.xz += sway(at.y * 2.0 * b * aShape.w, h);
   float trans = TRANS[kind];
   vR = right;
   vU = up;
@@ -390,7 +401,7 @@ void main() {
         rest[2 * i] = 1 - 0.38 * THREE.MathUtils.smoothstep(bark[12 * i + 1], 0.8 * base, base);
         rest[2 * i + 1] = k;
       }
-      const inst = { count: 0, cap: 0, tree: null, spin: null };
+      const inst = { count: 0, cap: 0, tree: null, spin: null, shape: null };
       const meshes = [];
       const make = (part, setup, mat, tris) => {
         const geo = new THREE.InstancedBufferGeometry();
@@ -429,35 +440,40 @@ void main() {
   });
   function reserve(inst, n) {
     if (n <= inst.cap) return;
-    const old = inst.tree, was = inst.spin, count = inst.count;
+    const old = inst.tree, was = inst.spin, hadShape = inst.shape, count = inst.count;
     while (inst.cap < n) inst.cap = inst.cap ? 2 * inst.cap : 128;
     inst.tree = new THREE.InstancedBufferAttribute(new Float32Array(inst.cap * 4), 4).setUsage(THREE.DynamicDrawUsage);
     inst.spin = new THREE.InstancedBufferAttribute(new Float32Array(inst.cap * 4), 4).setUsage(THREE.DynamicDrawUsage);
+    inst.shape = new THREE.InstancedBufferAttribute(new Float32Array(inst.cap * 4), 4).setUsage(THREE.DynamicDrawUsage);
     if (old) {
       inst.tree.array.set(old.array.subarray(0, 4 * count));
       inst.spin.array.set(was.array.subarray(0, 4 * count));
+      inst.shape.array.set(hadShape.array.subarray(0, 4 * count));
     }
     for (const { geometry } of inst.meshes) {
       geometry.dispose();
       geometry.setAttribute('aTree', inst.tree);
       geometry.setAttribute('aSpin', inst.spin);
+      geometry.setAttribute('aShape', inst.shape);
     }
   }
   for (const levels of near) for (const inst of levels) reserve(inst, 1);
 
   // ---------------------------------------------------------------- the impostors: a mesh for each chunk
-  const middle = (t, out) => out.set(t.x, t.y + 0.5 * t.h, t.z);
+  const middle = (t, out) => out.set(t.x + 0.5 * t.h * (t.leanX ?? 0), t.y + 0.5 * t.h, t.z + 0.5 * t.h * (t.leanZ ?? 0));
   function makeChunk(name, list) {
-    const n = list.length, tree = new Float32Array(4 * n), own = new Float32Array(4 * n), box = new THREE.Box3();
+    const n = list.length, tree = new Float32Array(4 * n), own = new Float32Array(4 * n), shape = new Float32Array(4 * n), box = new THREE.Box3();
     list.forEach((t, i) => {
       tree.set([t.x, t.y, t.z, t.s], 4 * i);
       own.set([Math.cos(t.yaw), Math.sin(t.yaw), t.hash, t.kind], 4 * i);
+      shape.set([t.leanX, t.leanZ, t.width, t.height], 4 * i);
       box.expandByPoint(middle(t, _v));
       t.slot = i;
     });
     const geo = new THREE.InstancedBufferGeometry();
     geo.setAttribute('aTree', new THREE.InstancedBufferAttribute(tree, 4));
     geo.setAttribute('aSpin', new THREE.InstancedBufferAttribute(own, 4));
+    geo.setAttribute('aShape', new THREE.InstancedBufferAttribute(shape, 4));
     geo.setIndex([0, 1, 3, 0, 3, 2, 2, 3, 5, 2, 5, 4]);
     geo.instanceCount = n;
     geo.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
@@ -482,9 +498,9 @@ void main() {
   const grid = new Map();
   const key = (i, k) => (i + 32768) * 65536 + (k + 32768);
   const cellOf = (t) => key(Math.floor(t.x / CELL), Math.floor(t.z / CELL));
-  function record([kind, x, y, z, yaw, s], yard) {
+  function record([kind, x, y, z, yaw, s, leanX = 0, leanZ = 0, width = 1, height = 1], yard) {
     const a = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453;
-    const t = { kind, x, y, z, yaw, s, h: kinds[kind].h * s, r: kinds[kind].trunk * s, hash: a - Math.floor(a), yard, shown: true, d: 0, chunk: null, slot: 0 };
+    const t = { kind, x, y, z, yaw, s, leanX, leanZ, width, height, h: kinds[kind].h * s * height, r: kinds[kind].trunk * s * width, hash: a - Math.floor(a), yard, shown: true, d: 0, chunk: null, slot: 0 };
     const cell = cellOf(t);
     let c = grid.get(cell);
     if (!c) grid.set(cell, c = []);
@@ -543,7 +559,7 @@ void main() {
     const eye = camera.position, d = middle(t, _mid).distanceTo(eye);
     if (!scoped) return d;
     const along = (_mid.x - eye.x) * _fwd.x + (_mid.y - eye.y) * _fwd.y + (_mid.z - eye.z) * _fwd.z;
-    const room = along * scoped + kinds[t.kind].crown.r * t.s;
+    const room = along * scoped + kinds[t.kind].crown.r * t.s * t.width + 0.5 * t.h * Math.hypot(t.leanX, t.leanZ);
     return along > 0 && d * d - along * along < room * room ? d / SCOPE_ZOOM : d;
   }
   function pick(t) {
@@ -551,16 +567,17 @@ void main() {
     const d = distanceTo(t);
     if (d >= reach) return;
     _ball.center.copy(_mid);
-    _ball.radius = 0.6 * t.h + 1;
+    _ball.radius = 0.6 * t.h + 1 + 0.5 * t.h * Math.hypot(t.leanX, t.leanZ);
     if (!_frustum.intersectsSphere(_ball)) return;
     t.d = d;
     picked.push(t);
   }
   function put(inst, t, d) {
     reserve(inst, inst.count + 1);
-    const a = inst.tree.array, b = inst.spin.array, i = 4 * inst.count++;
+    const a = inst.tree.array, b = inst.spin.array, c = inst.shape.array, i = 4 * inst.count++;
     a[i] = t.x; a[i + 1] = t.y; a[i + 2] = t.z; a[i + 3] = t.s;
     b[i] = Math.cos(t.yaw); b[i + 1] = Math.sin(t.yaw); b[i + 2] = t.hash; b[i + 3] = d;
+    c[i] = t.leanX ?? 0; c[i + 1] = t.leanZ ?? 0; c[i + 2] = t.width ?? 1; c[i + 3] = t.height ?? 1;
   }
   /** Once in a frame, with the final camera of the frame, after vertexLight.update. */
   function place() {
@@ -589,7 +606,7 @@ void main() {
           mesh.geometry.instanceCount = inst.count;
         }
         if (!inst.count) continue;
-        for (const a of [inst.tree, inst.spin]) {
+        for (const a of [inst.tree, inst.spin, inst.shape]) {
           a.clearUpdateRanges();
           a.addUpdateRange(0, 4 * inst.count);
           a.needsUpdate = true;
@@ -626,7 +643,7 @@ void main() {
       if (changed) renderer.shadowMap.needsUpdate = true;
     },
     /**
-     * The trunks (vertical cylinders, TRUNK_H high) push a capsule (`start`, `end`, `radius`) out: { normal, depth }
+     * The trunks (sloping cylinders, TRUNK_H high) push a capsule (`start`, `end`, `radius`) out: { normal, depth }
      * (reused) of the deepest contact, or null. The same form as lights.collide.
      */
     collide(cap) {
@@ -645,7 +662,8 @@ void main() {
             for (const at of [0, 0.5, 1]) {
               _c.lerpVectors(cap.start, cap.end, at);
               if (_c.y < t.y - cap.radius || _c.y > t.y + TRUNK_H + cap.radius) continue;
-              const dx = _c.x - t.x, dz = _c.z - t.z, d = Math.hypot(dx, dz), depth = cap.radius + t.r - d;
+              const y = Math.max(0, _c.y - t.y);
+              const dx = _c.x - (t.x + t.leanX * y), dz = _c.z - (t.z + t.leanZ * y), d = Math.hypot(dx, dz), depth = cap.radius + t.r - d;
               if (d === 0 || depth <= _push.depth) continue;
               _push.depth = depth;
               _push.normal.set(dx / d, 0, dz / d);

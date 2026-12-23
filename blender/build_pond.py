@@ -58,7 +58,9 @@ PATH_W = 1.2
 # the foot (dx, dz), stems, lean of the stems (degrees), leaf cards per branch point, the leaves that stay (late
 # October), radius of a stem at the ground.
 WILLOWS = [
-    dict(name='right', at=(35.6, -20.6), h=18.5, r=7.0, crown=(0.5, -2.2), stems=4, lean=14, cards=2, keep=0.85, trunk=0.30),
+    # In view 8 the dark trunk projects at 85% of the width, almost
+    # directly in front of 'middle'. Keep the scan crown at 36.1, -22.8.
+    dict(name='right', at=(33.2, -21.7), h=18.5, r=7.0, crown=(2.9, -1.1), stems=4, lean=14, cards=2, keep=0.85, trunk=0.30),
     dict(name='left', at=(25.2, -45.4), h=20.0, r=8.5, crown=(0.8, 3.8), stems=3, lean=12, cards=2, keep=0.85, trunk=0.36),
     dict(name='middle', at=(37.8, -28.7), h=14.0, r=5.2, crown=(-4.2, 0.6), stems=2, lean=30, cards=2, keep=0.8, trunk=0.22),
     dict(name='bush_south', at=(39.0, -40.6), h=7.5, r=3.4, crown=(0.0, 0.0), stems=6, lean=22, cards=2, keep=0.75, trunk=0.07),
@@ -393,9 +395,328 @@ def _to_shell(p, d, C, R, Rz):
     return max(0.0, (-b + math.sqrt(disc)) / (2 * a))
 
 
+# The six landmark trees use the bases, stem counts, heights and crown centres in WILLOWS.
+# Knots are (screen-right, away, height above ground, radius) in metres from the tree.
+# The local view at 'right' looks along the sightline from the drive. At 'house_c' it
+# looks from the lawn toward the park. These are models, not measured 3D coordinates.
+# Every limb starts at a named fork on one stem. The first trunk ring is sunk into
+# the ground. Keep the card counts so the shared pond_cards stream for the other
+# two shrubs is identical. Their geometry and all placements stay independent.
+WILLOW_PATHS = {
+    # Rear belt in views 7 and 17: low drooping crowns and a notch between two
+    # taller lobes. This individual trunk is hidden. All forks here are inferred.
+    'house_c': dict(right=(-1, 0), budget=2008, stems=[
+        [(-.12, .02, -SINK, .35), (-.18, -.03, .48, .30), (-.34, -.13, 1.53, .265), (-.68, -.3, 2.67, .22),
+         (-1.18, -.4, 3.8, .18), (-2.06, -.46, 5.26, .15), (-2.21, -.74, 6.72, .12)],
+        [(.08, .14, -SINK, .31), (.08, .21, .53, .27), (.06, .55, 1.68, .24), (.19, .78, 3.22, .21),
+         (.46, 1.16, 5.1, .17), (.49, 1.73, 6.25, .14), (.85, 2.2, 7.64, .11)],
+        [(.14, -.13, -SINK, .30), (.20, -.20, .58, .25), (.43, -.31, 1.48, .22), (.95, -.53, 2.76, .19),
+         (1.58, -.94, 3.46, .155), (2.18, -1.02, 4.54, .125), (2.60, -1.35, 5.17, .11)],
+    ], limbs=[
+        (0, 3, [(-1.6, -1.2, 3.9), (-3.4, -2.4, 4.9), (-4.2, -3.2, 6.1), (-5.1, -3.7, 6.7)]),
+        (0, 4, [(-2.2, .5, 5.4), (-3.4, 1.9, 6.1), (-4.2, 2.3, 7.4), (-5.8, 2.7, 8.3)]),
+        (0, 5, [(-3.2, -.8, 6.3), (-4.3, -.7, 8.2), (-5.6, -.2, 8.7), (-6.5, .2, 10.1)]),
+        (0, 6, [(-2.0, -1.6, 8.4), (-2.4, -2.9, 10.6), (-3.8, -3.6, 11.6), (-4.1, -3.8, 12.8)]),
+        (0, 6, [(-2.7, -.1, 8.2), (-2.72, .1, 10.5), (-2.2, .8, 12.6), (-2.42, 1.4, 15.42)]),
+        (1, 3, [(-.5, 1.9, 4.7), (-1.1, 3.2, 5.5), (-2.7, 4.6, 6.6), (-3.1, 5.5, 7.7)]),
+        (1, 4, [(.8, 3.0, 6.7), (.2, 4.2, 7.8), (.2, 5.7, 8.2), (1.0, 6.8, 9.4)]),
+        (1, 5, [(-.3, 2.5, 8.1), (-1.4, 3.5, 9.6), (-1.9, 4.1, 11.3), (-2.2, 4.4, 12.4)]),
+        (1, 6, [(1.26, 2.7, 9.6), (1.9, 2.3, 11.6), (2.05, 2.6, 13.4), (2.56, 2.4, 14.5)]),
+        (1, 6, [(2.1, 2.9, 8.3), (3.4, 3.6, 9.1), (4.38, 4.1, 10.4), (4.7, 4.6, 11.6)]),
+        (2, 3, [(1.7, -1.5, 4.0), (1.9, -3.8, 5.0), (1.55, -4.7, 6.1), (.6, -6.3, 6.7)]),
+        (2, 4, [(2.8, -.3, 4.8), (4.3, .7, 5.24), (5.5, 2.1, 6.6), (6.1, 2.2, 7.5)]),
+        (2, 5, [(2.7, -2.2, 5.54), (3.7, -3.3, 6.21), (4.5, -4.4, 7.28), (5.45, -4.8, 8.4)]),
+        (2, 6, [(3.7, -1.8, 6.5), (5.0, -2.3, 8.2), (5.55, -1.4, 9.7), (6.54, -1, 11.5)]),
+        (2, 6, [(2.8, -1.6, 7.3), (2.44, -2.1, 9.6), (2.6, -1.85, 11.27), (2.22, -1.3, 13.8)]),
+    ]),
+    # The right-hand tree in view 8 has a wide dark union, a long sweeping arm
+    # over the water, a narrow gap and a second fork to the right. The foreground
+    # tree could be 'middle'. Identity, depth and the two hidden stems are inferred.
+    'right': dict(right=(.763, .646), budget=2321, sweep=(2.4, 1.1), stems=[
+        [(-.21, -.12, -SINK, .33), (-.24, -.1, .7, .29), (-.33, -.1, 1.7, .25), (-.44, .03, 2.67, .21),
+         (-.72, .43, 3.68, .19), (-1.17, .69, 4.46, .16), (-1.49, .84, 5.67, .13)],
+        [(.17, -.11, -SINK, .29), (.23, -.09, .78, .255), (.47, -.16, 1.68, .23), (.81, -.12, 2.84, .19),
+         (1.35, -.07, 3.65, .17), (1.65, .2, 4.57, .15), (1.81, .58, 5.56, .125)],
+        [(-.04, .16, -SINK, .30), (-.04, .27, .61, .26), (-.11, .38, 1.88, .22), (-.05, .73, 3.4, .195),
+         (.03, 1.25, 4.8, .17), (.27, 1.73, 6.16, .15), (.48, 1.94, 7.82, .13)],
+        [(-.22, .2, -SINK, .27), (-.35, .39, .87, .225), (-.51, .76, 2.1, .20), (-.68, 1.34, 3.26, .17),
+         (-1.0, 2.18, 4.22, .15), (-1.38, 2.89, 5.3, .13), (-1.56, 3.25, 6.6, .11)],
+    ], limbs=[
+        # A low fork back over the bank and a second one beside the main leader.
+        (0, 3, [(-1.6, .82, 3.68), (-3.82, 1.44, 4.12), (-5.09, 2.71, 4.13), (-5.6, 3.24, 3.98)]),
+        (1, 3, [(1.89, 1.6, 4.24), (2.43, 2.71, 4.66), (3.12, 3.69, 4.28)]),
+        (0, 4, [(-1.28, .36, 4.67), (-2.53, .31, 5.31), (-3.9, .63, 5.84), (-5.07, .58, 6.93), (-6.23, .79, 7.56)]),
+        (0, 5, [(-2.22, .31, 5.97), (-3.47, -.14, 7.26), (-4.78, -.96, 7.99), (-5.63, -1.65, 9.95)]),
+        (0, 6, [(-1.8, -.36, 7.61), (-2.5, -2.4, 9.2), (-3.8, -3.1, 10.42), (-4.0, -3.5, 12.0)]),
+        (0, 6, [(-1.61, .57, 8.23), (-2.34, .44, 10.6), (-3.3, .66, 12.4), (-3.57, .26, 15.18)]),
+        (1, 3, [(1.56, -.48, 4.24), (2.63, -.8, 5.42), (3.11, -1.11, 6.28), (3.46, -1.22, 7.44)]),
+        (1, 4, [(2.17, .4, 4.62), (3.54, .59, 5.34), (4.07, .95, 6.82), (4.8, 1.22, 8.12)]),
+        (1, 5, [(2.14, -.64, 5.87), (2.2, -1.98, 7.68), (2.2, -2.53, 9.27), (2.95, -2.83, 11.16)]),
+        (1, 6, [(2.8, 1.23, 7.4), (3.21, 1.04, 9.3), (4.4, 2.12, 10.95), (4.89, 2.41, 12.4)]),
+        (1, 6, [(1.61, .61, 7.95), (1.89, .22, 10.16), (2.61, -.24, 12.5), (2.31, .06, 15.57)]),
+        (2, 4, [(.78, 2.67, 6.82), (1.26, 4.27, 8.48), (2.37, 5.24, 9.43), (2.85, 5.9, 11.04)]),
+        (2, 5, [(.45, 2.76, 8.28), (.9, 3.89, 10.42), (1.91, 4.53, 12.92), (2.02, 4.43, 15.36)]),
+        (2, 6, [(1.23, 1.65, 10.4), (1.36, 1.22, 12.89), (.71, 1.23, 15.37), (.43, 1.51, 18.42)]),
+        (2, 6, [(-.37, 2.98, 10.1), (-1.14, 3.48, 12.75), (-1.64, 3.11, 15.6), (-2.21, 3.6, 17.26)]),
+        (3, 4, [(-1.62, 3.39, 5.95), (-2.0, 5.3, 6.7), (-2.62, 6.77, 7.13), (-3.12, 7.57, 8.92)]),
+        (3, 5, [(-2.8, 3.94, 6.31), (-4.44, 4.36, 7.17), (-5.1, 5.18, 8.7), (-6.36, 5.52, 10.69)]),
+        (3, 6, [(-1.24, 4.62, 8.4), (-.57, 6.02, 10.96), (-.56, 6.88, 12.04), (-1.22, 7.27, 13.65)]),
+        (3, 6, [(-2.8, 3.47, 8.41), (-4.2, 3.18, 10.84), (-5.17, 3.11, 13.99), (-5.29, 2.51, 15.22)]),
+    ]),
+    # Rear B is partially obscured in 17. Keep its two trunks, with the
+    # taller eastern leader and a shorter arm over the lawn inferred.
+    'house_b': dict(right=(-1, 0), budget=1297, stems=[
+        [(-.09, -.12, -SINK, .28), (-.18, -.21, .46, .23), (-.36, -.31, 1.45, .21), (-.78, -.43, 2.67, .18),
+         (-.89, -.73, 3.86, .155), (-1.36, -.84, 5.32, .12)],
+        [(.09, .12, -SINK, .27), (.15, .16, .6, .22), (.37, .39, 1.63, .20), (.74, .58, 2.97, .175),
+         (1.33, .77, 3.95, .15), (1.65, 1.0, 5.26, .12)],
+    ], limbs=[
+        (0, 3, [(-1.26, -1.88, 3.87), (-1.75, -3.27, 4.65), (-2.72, -3.95, 5.89)]),
+        (0, 4, [(-2.01, .22, 4.87), (-2.79, 1.35, 6.26), (-4.2, 1.94, 7.68)]),
+        (0, 4, [(-2.31, -.67, 5.22), (-3.82, -1.25, 6.35), (-4.98, -.86, 8.6)]),
+        (0, 5, [(-1.68, -.94, 7.23), (-1.45, -1.56, 9.91), (-1.79, -.83, 12.94)]),
+        (0, 5, [(-.71, .34, 7.36), (-1.16, 1.96, 9.17), (-1.53, 2.87, 11.03)]),
+        (1, 3, [(1.26, -.84, 4.01), (2.1, -2.76, 5.55), (2.02, -4.13, 6.81)]),
+        (1, 4, [(1.66, 2.27, 5.6), (1.04, 3.65, 6.72), (.3, 4.73, 7.32)]),
+        (1, 4, [(2.41, -.16, 5.11), (3.18, -1.18, 6.7), (4.42, -1.89, 8.1)]),
+        (1, 5, [(2.47, 2.28, 6.56), (3.42, 2.86, 7.73), (3.95, 2.5, 9.11)]),
+        (1, 5, [(1.75, .83, 7.61), (1.27, -.07, 9.71), (1.36, .34, 11.8)]),
+    ]),
+    # The upper crown of rear D is divided to preserve the oblique view of
+    # the rear facade from the southern parking area in 17. Forks are inferred.
+    'house_d': dict(right=(-1, 0), budget=1922, sweep=(-.86, .22), stems=[
+        [(-.14, -.04, -SINK, .22), (-.22, -.03, .44, .175), (-.49, .19, 1.44, .16), (-.91, .21, 2.78, .14),
+         (-1.65, .12, 3.62, .115), (-1.88, -.11, 4.85, .09)],
+        [(.06, .12, -SINK, .21), (.07, .19, .45, .18), (.16, .37, 1.61, .15), (.41, .93, 2.91, .13),
+         (.46, 1.26, 4.09, .11), (.63, 1.89, 5.26, .09)],
+        [(.08, -.12, -SINK, .215), (.19, -.19, .53, .18), (.47, -.39, 1.62, .16), (.68, -.63, 2.91, .14),
+         (1.26, -1.19, 3.93, .12), (1.53, -1.47, 4.73, .09)],
+    ], limbs=[
+        (0, 3, [(-1.59, -.8, 3.42), (-2.9, -1.62, 4.01), (-3.46, -1.7, 5.13)]),
+        (0, 4, [(-2.16, 1.27, 4.8), (-3.47, 1.65, 5.37), (-3.56, 2.24, 6.98)]),
+        (0, 4, [(-2.8, .03, 5.26), (-3.25, -.17, 6.77), (-3.75, -.15, 7.95)]),
+        (0, 5, [(-1.78, -1.05, 6.78), (-2.18, -2.22, 7.97), (-2.57, -2.7, 9.21)]),
+        (0, 5, [(-1.86, .43, 6.93), (-1.95, .65, 8.83), (-2.42, 1.18, 10.77)]),
+        (1, 3, [(-.36, 1.83, 4.31), (-1.31, 2.62, 5.26), (-1.7, 3.68, 6.28)]),
+        (1, 4, [(.35, 2.75, 5.38), (.04, 3.91, 6.74), (.31, 4.54, 7.82)]),
+        (1, 5, [(1.93, 2.78, 6.74), (2.39, 3.3, 7.65), (3.14, 2.71, 8.48)]),
+        (1, 5, [(.87, 1.93, 7.43), (1.24, 2.35, 9.46), (1.46, 1.64, 11.91)]),
+        (2, 3, [(.16, -1.67, 4.22), (.14, -2.93, 5.42), (-.54, -3.97, 6.48)]),
+        (2, 4, [(2.58, -.84, 4.93), (3.34, -.07, 6.27), (3.92, .5, 7.44)]),
+        (2, 4, [(2.12, -2.67, 4.98), (2.59, -3.12, 5.76), (3.22, -2.92, 6.88)]),
+        (2, 5, [(1.64, -1.95, 6.42), (1.96, -2.36, 7.77), (1.62, -2.87, 9.35)]),
+        (2, 5, [(2.33, -1.27, 6.19), (2.82, -.46, 8.08), (3.11, -.11, 10.08)]),
+    ]),
+    # Far bank in 8: the light, rounded canopy has slender upright divisions
+    # and loose strands over the water. Three stems and out-of-plane bends inferred.
+    'left': dict(right=(.997, .082), budget=1777, stems=[
+        [(-.13, -.09, -SINK, .34), (-.21, -.19, .53, .285), (-.33, -.54, 1.71, .265), (-.43, -1.04, 3.42, .225),
+         (-.86, -1.53, 5.3, .18), (-1.09, -2.37, 7.27, .15), (-1.56, -2.91, 9.19, .12)],
+        [(.14, -.06, -SINK, .32), (.18, -.14, .61, .28), (.41, -.43, 1.65, .26), (.77, -.91, 3.25, .215),
+         (1.09, -1.23, 4.91, .195), (1.59, -1.51, 6.27, .17), (1.97, -2.12, 8.44, .125)],
+        [(-.04, .16, -SINK, .31), (-.06, .28, .49, .27), (-.08, .42, 1.76, .24), (.14, .72, 3.08, .21),
+         (.47, .98, 4.86, .19), (.71, 1.06, 6.75, .15), (1.06, 1.35, 8.21, .12)],
+    ], limbs=[
+        # The far bank has one much lower curtain almost touching the water.
+        (0, 3, [(-.72, -3.4, 4.18), (-.45, -5.46, 4.82), (.44, -7.18, 4.27), (.5, -8.45, 3.82)]),
+        (1, 3, [(2.31, -1.82, 4.45), (4.88, -3.22, 4.92), (6.2, -4.18, 4.67)]),
+        (0, 3, [(-1.29, -2.63, 4.77), (-2.77, -4.61, 5.83), (-3.48, -5.76, 7.46), (-4.65, -7.08, 8.31)]),
+        (0, 4, [(-2.34, -1.76, 6.46), (-3.53, -2.05, 8.82), (-5.73, -2.98, 10.25)]),
+        (0, 5, [(-1.79, -4.15, 9.38), (-2.62, -5.89, 11.27), (-3.55, -7.53, 13.72)]),
+        (0, 6, [(-2.1, -3.14, 11.67), (-2.92, -3.41, 13.96), (-2.29, -3.84, 17.71)]),
+        (0, 6, [(-1.37, -2.24, 12.08), (-.68, -1.89, 14.33), (-.84, -1.51, 17.99)]),
+        (1, 3, [(1.65, -2.44, 5.46), (2.28, -5.07, 7.29), (1.99, -7.74, 8.68), (2.43, -9.72, 10.15)]),
+        (1, 4, [(2.91, -2.27, 6.34), (4.77, -3.84, 8.86), (6.12, -6.24, 10.38)]),
+        (1, 5, [(2.35, -4.35, 9.21), (3.59, -5.72, 12.18), (3.93, -7.15, 15.58)]),
+        (1, 6, [(2.04, -2.94, 11.11), (1.76, -3.65, 14.77), (1.39, -3.15, 19.92)]),
+        (1, 6, [(3.46, -2.24, 10.76), (5.21, -2.54, 13.55), (5.77, -3.01, 15.54)]),
+        (2, 3, [(-1.36, .86, 4.53), (-2.21, 1.57, 6.43), (-3.7, .58, 8.56)]),
+        (2, 4, [(1.95, 1.42, 6.55), (3.94, .94, 8.19), (5.27, .63, 10.57)]),
+        (2, 5, [(.91, 1.87, 9.07), (1.28, 2.11, 11.49), (1.79, 1.65, 15.31)]),
+        (2, 6, [(1.89, .77, 11.58), (2.72, .46, 14.58), (3.65, -.22, 17.15)]),
+    ]),
+    # Two leaning stems between the two large pond trees. The plan confidence
+    # is higher for the lean and canopy centre than for the hidden fork shapes.
+    'middle': dict(right=(1, 0), budget=1230, stems=[
+        [(-.11, -.11, -SINK, .235), (-.21, -.15, .46, .21), (-.69, -.24, 1.42, .19), (-1.57, -.52, 2.81, .155),
+         (-2.41, -.81, 3.74, .135), (-3.27, -.83, 5.4, .11)],
+        [(.09, .13, -SINK, .225), (.05, .2, .44, .205), (-.37, .27, 1.52, .185), (-.84, .66, 2.98, .16),
+         (-1.49, .82, 4.26, .14), (-2.13, 1.21, 5.63, .11)],
+    ], limbs=[
+        (0, 3, [(-2.8, -.32, 3.36), (-4.2, -.21, 3.72), (-5.66, .05, 3.48), (-6.89, -.54, 3.31)]),
+        (0, 3, [(-2.93, -1.43, 4.16), (-4.49, -2.58, 5.66), (-5.74, -3.97, 7.13)]),
+        (0, 4, [(-3.78, -1.67, 5.12), (-5.72, -1.36, 6.25), (-7.79, -1.29, 7.98)]),
+        (0, 4, [(-2.72, -2.63, 5.61), (-3.38, -3.86, 7.36), (-3.71, -4.42, 9.54)]),
+        (0, 5, [(-4.75, -1.06, 7.36), (-5.86, -1.67, 9.59), (-6.77, -2.29, 11.22)]),
+        (0, 5, [(-3.68, -1.41, 7.69), (-4.11, -1.81, 10.57), (-4.39, -1.34, 13.91)]),
+        (1, 3, [(-1.11, .13, 4.44), (-1.19, -1.24, 5.68), (-1.58, -2.5, 7.15)]),
+        (1, 4, [(-2.64, 1.58, 5.95), (-4.3, 2.45, 7.06), (-5.69, 3.02, 8.45)]),
+        (1, 5, [(-3.97, 1.5, 7.03), (-5.64, 1.24, 9.19), (-6.77, 1.52, 10.88)]),
+        (1, 5, [(-2.37, .16, 7.68), (-2.03, .07, 9.37), (-2.59, -.63, 11.77)]),
+        (1, 5, [(-2.89, 1.96, 7.38), (-3.64, 1.9, 9.33), (-4.29, 1.49, 12.57)]),
+    ]),
+}
+
+def _bow(path, radii):
+    """Catmull-Rom midpoints. Preserve each fork and control ring exactly."""
+    knots = np.column_stack((path, radii))
+    result = np.empty((len(path) * 2 - 1, 4))
+    result[::2] = knots
+    result[1::2] = (knots[1:] + knots[:-1]) / 2 - np.diff(np.gradient(knots, axis=0), axis=0) / 8
+    return result[:, :3], result[:, 3]
+
+
+def shaped_willow(k, w, shape):
+    """Fixed primary forks, deterministic secondary fans and pendulous leafy shoots."""
+    gx, gz = w['at']
+    H, R = w['h'], w['r']
+    ground = k.SITE.height(gx, gz)
+    base = np.array(B(gx, gz, ground))
+    right = _unit(B(*shape['right'], 0))
+    away = np.array([-right[1], right[0], 0])
+    up = np.array([0., 0., 1.])
+    C = base + B(*w['crown'], H * (1 + CROWN_BASE) / 2)
+    rng = k.rng_for('willow_paths:' + w['name'])
+
+    # The leaders at the near bank bend back towards the scan peak above
+    # the fork. D leans away from the sightline to the rear of 16 in view 17.
+    sweep = np.array(B(*shape.get('sweep', (0., 0.)), 0))
+
+    def world(path):
+        return np.array([base + right * s + away * d + up * h + sweep * _smooth(.6, 8., h)
+                         for s, d, h, *_ in path])
+
+    # Ease the ends back into the crown gradually. A hard clamp to a
+    # cylinder made flat-topped shelves and vertical walls of twigs.
+    def limit(points):
+        for p in points[1:]:
+            h = p[2] - ground
+            if h > H - .9:
+                p[2] = ground + H - .9 + .9 * math.tanh((h - H + .9) / .9)
+            if h < 5.5:
+                # The drive-side bank rises by >1 m under the branches.
+                floor = k.SITE.height(p[0], -p[1]) + 3.35
+                if w['name'] == 'right':
+                    floor += 1.36 * _smooth(-22.8, -20.1, -p[1])
+                if p[2] < floor:
+                    p[2] = floor + .78 * math.tanh((p[2] - floor) / .78)
+            v = p[:2] - C[:2]
+            r = np.linalg.norm(v)
+            edge = R - 1.74
+            if r > edge:
+                p[:2] = C[:2] + v / r * (edge + .78 * math.tanh((r - edge) / .78))
+        return points
+
+    tubes = [_bow(world(stem), [p[3] for p in stem]) for stem in shape['stems']]
+    # A buttress follows the steep bank instead of projecting horizontally
+    # out of it. Vary only the visible shoulder, bury the tip at its own grade.
+    for a in np.linspace(.25, 2 * math.pi + .25, 6, endpoint=False):
+        a += rng.uniform(-.26, .26)
+        d = np.array([math.cos(a), math.sin(a), 0])
+        reach = rng.uniform(.65, .9)
+        # Embed the inner ring in the nearest living stem. The middle
+        # tree leans well off its base even this close to ground level.
+        joint = base + .17 * d + .32 * up
+        start = min((pts[1] for pts, _ in tubes[:w['stems']]), key=lambda pt: np.linalg.norm(pt - joint))
+        root = [start]
+        for t, rise in ((.45, .076), (.75, -.012), (1., -.16)):
+            pt = base + d * t * reach
+            pt[2] = k.SITE.height(pt[0], -pt[1]) + rise
+            root.append(pt)
+        tubes.append((np.array(root), np.array([.13, .112, .064, .024])))
+
+    shoots = []
+    for stem, fork, path in shape['limbs']:
+        pts, rs = tubes[stem]
+        # The extra rings at the midpoints do not change the fork indices in the survey.
+        knots = np.vstack([pts[2 * fork], world(path)])
+        limb, radii = _bow(knots, np.linspace(rs[2 * fork] * .7, .009, len(knots)))
+        tubes.append((limb, radii))
+        # Delicate fans at the crown obscure the ends of the leaders without
+        # filling in the large spaces between them.
+        if limb[-1, 2] > ground + .72 * H:
+            shoots.append(limb[-3:])
+        # A young shoot grows out and up before it bends under the
+        # weight of its leaves. Spiral around the parent instead of
+        # placing all shoots on a cone at the end of the bough.
+        azimuth = rng.uniform(0., 2 * math.pi)
+        for j in range(8):
+            t = .16 + .115 * (j + rng.random()) if j < 7 else 1.
+            p, i = _along(limb, t)
+            out = _unit((p - C) * [1, 1, 0])
+            axis = _unit(limb[i + 1] - limb[i])
+            azimuth += 2.4 + rng.uniform(-.28, .28)
+            side = _turn(axis, math.pi / 2, azimuth)
+            direction = _unit((axis * .42 + side * .74 + out * .57) * [1., 1., 0.])
+            length = rng.uniform(.09, .18) * H
+            arch = rng.uniform(.32, .94) * min(1., (ground + H - p[2]) / 1.9)
+            fall = rng.uniform(.48, 1.26)
+            branch = [p]
+            for u in (.25, .5, .76, 1.):
+                rise = arch * u - fall * u * u * .72
+                bend = direction * (u - .36 * u ** 3) + side * (.09 * u * u)
+                branch.append(p + length * (bend + up * rise) + rng.normal(0, .025, 3))
+            branch = limit(np.array(branch))
+            tubes.append((branch, np.linspace(max(.009, radii[i] * .38), .0025, len(branch))))
+            shoots.append(branch)
+            for sign in (-1, 1):
+                q, j2 = _along(branch, rng.uniform(.26, .55) if sign < 0 else rng.uniform(.59, .87))
+                tangent = _unit(branch[j2 + 1] - branch[j2])
+                lateral = _unit(np.cross(up, tangent))
+                d = _unit(.36 * direction + tangent * .55 + sign * .85 * lateral)
+                twig = limit(_grow(q, d, length * rng.uniform(.32, .59), 2, .11, -.43, rng))
+                tubes.append((twig, np.array([.007, .004, .0015])))
+                shoots.append(twig)
+
+    # Clip the veil, not the wood. Retain the gap between the two rear lobes
+    # and the patch of light beneath the long arm over the pond. Attach every
+    # card directly to a shoot instead of scattering unattached cards.
+    tips, sites = [], []
+    for shoot in shoots:
+        high = shoot[0][2] > ground + .59 * H
+        for i in range(9):
+            p, _ = _along(shoot, .12 + .88 * (i + rng.random()) / 9)
+            span = (p - base) @ right
+            height = p[2] - ground
+            if w['name'] == 'house_c' and abs(span + .18) < .57 + .27 * (height - 13.0):
+                continue
+            if w['name'] == 'right' and ((span + 3.05) / .99) ** 2 + ((height - 4.65) / 1.82) ** 2 < 1:
+                continue
+            if w['name'] == 'house_d' and abs(span + .72) < .33 + .23 * (height - 8.7):
+                continue
+            if w['name'] == 'house_b' and abs(span - .04) < .26 + .21 * (height - 10.1):
+                continue
+            if w['name'] == 'left' and ((span + .31) / .77) ** 2 + ((height - 6.27) / 2.45) ** 2 < 1:
+                continue
+            if w['name'] == 'middle' and ((span + 3.11) / .62) ** 2 + ((height - 5.38) / 1.64) ** 2 < 1:
+                continue
+            (tips if i == 8 or (high and i == 2) else sites).append(p)
+    # Every remaining tip carries a cluster, especially up against the sky.
+    # Mix both layers before the distance pass that simplifies leaf cards.
+    order = rng.choice(len(sites), shape['budget'] - len(tips), replace=False)
+    points = tips + [sites[i] for i in order]
+    rng.shuffle(points)
+    # Long hanging veils over water and at the woodland edge. Shorter,
+    # spreading sprays catch the light above them. Leave headroom over the path.
+    skirt_scale = dict(left=.37, middle=.27, right=.41, house_b=.12, house_c=.21, house_d=.16)[w['name']]
+    hangs = []
+    for p in points:
+        h = p[2] - ground
+        skirt = 1. - _smooth(.24, .69, h / H)
+        scale = .97 + skirt_scale * skirt
+        clearance = .25
+        if w['name'] == 'right':
+            clearance += 2.12 * _smooth(-22.4, -20.7, -p[1])
+        drop = p[2] - k.SITE.height(p[0], -p[1]) - clearance
+        hangs.append((p, C, scale, max(.3, drop)))
+    return tubes, hangs
+
+
 def willow(k, w):
     """The skeleton of one willow: tubes [(points, radii)] in Blender coordinates and the points where the leaf cards
-    hang [(point, crown centre)]."""
+    hang [(point, crown centre)] with a length scale and maximum drop for the six landmark trees."""
+    if w['name'] in WILLOW_PATHS:
+        return shaped_willow(k, w, WILLOW_PATHS[w['name']])
     rng = k.rng_for(f'pond_willow:{w["name"]}')
     gx, gz = w['at']
     ground = k.SITE.height(gx, gz)
@@ -479,7 +800,14 @@ def tube(g, pts, rs, mat='pond_bark', cap=False):
         e2 = np.cross(d, e1)
         ns = [math.cos(2 * math.pi * j / sides) * e1 + math.sin(2 * math.pi * j / sides) * e2 for j in range(sides)]
         normals.append(ns)
-        rings.append([p + rs[i] * n for n in ns])
+        if rs[0] > .2 and not cap:
+            # Broad flutes twist slowly up a mature willow. The scanned
+            # bark texture carries the finer fissures between the ridges.
+            phase = .29 * p[0] + .23 * p[1] + .52 * p[2]
+            rings.append([p + rs[i] * n * (1. + .085 * math.sin(6 * math.pi * j / sides + phase))
+                          for j, n in enumerate(ns)])
+        else:
+            rings.append([p + rs[i] * n for n in ns])
     reps = 2 * math.pi * rs[0] / BARK_TILE
     reps = round(reps) if reps >= 1 else reps          # whole repeats round a thick tube: no seam
     v = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]) / BARK_TILE
@@ -502,16 +830,26 @@ def cards(g, hangs, rng, scale):
     """Leaf cards that hang from the points: 2 parts (out, then down), each card twice (front and back face, one
     side each) with the normals of a round crown (the light falls on the crown, also on its back side)."""
     down = np.array([0, 0, -1.0])
-    for p, C in hangs:
+    for p, C, *profile in hangs:
         out = _unit([p[0] - C[0], p[1] - C[1], 0.0]) if math.hypot(p[0] - C[0], p[1] - C[1]) > 0.1 else _unit([1.0, 0, 0])
         a = rng.uniform(-0.9, 0.9)
         o = np.array([out[0] * math.cos(a) - out[1] * math.sin(a), out[0] * math.sin(a) + out[1] * math.cos(a), 0.0])
         s = np.array([-o[1], o[0], 0.0])
         L = rng.uniform(1.2, 2.6) * scale
         W = rng.uniform(0.6, 1.0) * scale
-        p1 = p + (o * 0.22 + down * 0.42) * L
-        p2 = p1 + (o * 0.05 + down * 0.58) * L
-        rows = [(p, 0.8, 1.0), (p1, 1.0, 0.58), (p2, 1.05, 0.0)]
+        bend, tip, spread = .22 * L, .05 * L, 1.05
+        if profile:
+            stretch, drop = profile
+            L = min(L * stretch, drop)
+            # Vary the arc and taper without changing the UV rows used by
+            # the runtime for wind and the distant two-sided simplification.
+            bend = .27 + .16 * (1. - abs(a))
+            tip = .06 + .13 * a
+            spread = .79 + .2 * abs(a)
+            W *= 1.08
+        p1 = p + o * bend + down * (.42 * L)
+        p2 = p1 + o * tip + down * (.58 * L)
+        rows = [(p, 0.8, 1.0), (p1, 1.0, 0.58), (p2, spread, 0.0)]
         var = int(rng.integers(VARIANTS))
         u0, u1 = var / VARIANTS, (var + 1) / VARIANTS
         if rng.random() < 0.5:
