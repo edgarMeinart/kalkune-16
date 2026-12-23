@@ -143,7 +143,7 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
       if (tint) m.color.setRGB(tint[0], tint[1], tint[2], THREE.LinearSRGBColorSpace);
       for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = aniso;
       m.vertexColors = true;
-      if (m.name === 'k16_dt_decal') Object.assign(m, { transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      if (m.name === 'k16_dt_decal') Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
       if (m.name === 'k16_dt_glass') Object.assign(m, { transparent: true, depthWrite: false, side: THREE.DoubleSide });
       if (m.name === 'k16_dt_st_mesh') Object.assign(m, { alphaTest: 0.4, transparent: false, side: THREE.DoubleSide });
       const mesh = new THREE.Mesh(new THREE.BufferGeometry(), m);

@@ -43,5 +43,14 @@ const textures = sharedTextures(PUBLIC, assetHashes);
 export default defineConfig({
   define: { __ASSET_HASH__: JSON.stringify(assetHashes) },
   worker: { format: 'es' },      // lodWorker.js and townWorker.js are modules (they import meshoptimizer)
+  // The libraries in files of their own: a change of the game code does not change their names, so that a new deploy
+  // does not make the players download them again.
+  build: {
+    chunkSizeWarningLimit: 4500,      // Rapier has its WebAssembly in the JS
+    rolldownOptions: { output: { codeSplitting: { groups: [
+      { name: 'rapier', test: /[\\/]node_modules[\\/]@dimforge[\\/]/ },
+      { name: 'three', test: /[\\/]node_modules[\\/]three[\\/]/ },
+    ] } } },
+  },
   plugins: [townTiles(), textures],
 });

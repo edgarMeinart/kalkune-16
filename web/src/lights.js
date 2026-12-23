@@ -599,6 +599,7 @@ export function setupLights({ renderer, scene, camera, meta, fpLayer, autumn, sh
       group.rotation.y = f.yaw;
     }
     group.updateMatrix();
+    group.matrixAutoUpdate = false;
     scene.add(group);
     return {
       id, plan, group, matrix: group.matrix, x: f?.x ?? 0, y: f?.y ?? 0, z: f?.z ?? 0, cos: f?.cos ?? 1, sin: f?.sin ?? 0,
@@ -1121,11 +1122,11 @@ void main() {
   let dataDirty = true;
   // the lamps of the yard in the shaders: each has its place in the lists for good (`outIndex`)
   const outLamps = lamps.filter((l) => l.out);
-  const outPos = Array.from({ length: Math.max(1, outLamps.length) }, () => new THREE.Vector4(0, -100, 0, 0));
-  const outCol = outPos.map(() => new THREE.Vector3());
+  // Flat arrays: three.js sends the uniforms at each change of the material, and copies a list of vectors first.
+  const outs = Math.max(1, outLamps.length), outPos = new Float32Array(outs * 4), outCol = new Float32Array(outs * 3);
   outLamps.forEach((l, k) => {
     l.outIndex = k;
-    outPos[k].set(l.pos.x, l.pos.y, l.pos.z, 0);
+    outPos.set([l.pos.x, l.pos.y, l.pos.z, 0], k * 4);
   });
   for (const l of lamps) {
     data.set([l.pos.x, l.pos.y, l.pos.z, l.def.range], l.i * 12);
@@ -1137,16 +1138,14 @@ void main() {
     data[o + 8] = l.color.r * back; data[o + 9] = l.color.g * back; data[o + 10] = l.color.b * back;
     dataDirty = true;
     if (l.outIndex >= 0) {
-      outCol[l.outIndex].set(l.color.r, l.color.g, l.color.b).multiplyScalar(direct);
-      outPos[l.outIndex].w = direct > 0 ? l.def.range : 0;
+      outCol.set([l.color.r * direct, l.color.g * direct, l.color.b * direct], l.outIndex * 3);
+      outPos[l.outIndex * 4 + 3] = direct > 0 ? l.def.range : 0;
       let n = 0;
-      for (let k = 0; k < outPos.length; k++) if (outPos[k].w > 0) n = k + 1;
+      for (let k = 0; k < outs; k++) if (outPos[k * 4 + 3] > 0) n = k + 1;
       outCount.value = n;
     }
   }
-  const fxPos = Array.from({ length: FX_MAX }, () => new THREE.Vector4(0, -100, 0, 0));
-  const fxCol = Array.from({ length: FX_MAX }, () => new THREE.Vector4());
-  const fxZone = Array.from({ length: FX_MAX }, () => new THREE.Vector4());
+  const fxPos = new Float32Array(FX_MAX * 4), fxCol = new Float32Array(FX_MAX * 4), fxZone = new Float32Array(FX_MAX * 4);
   const fxCount = { value: 0 };
   const outCount = { value: 0 };
   const uniforms = {
@@ -1154,7 +1153,7 @@ void main() {
     k16LFxPos: { value: fxPos }, k16LFxCol: { value: fxCol }, k16LFxZone: { value: fxZone }, k16LFxN: fxCount, k16LOutN: outCount,
     ...autumn.FOG,      // the height fog (autumn.js): fog_fragment reads these uniforms
   };
-  const { pars: PARS_GLSL, main: MAIN_GLSL, cell: CELL_GLSL, yard: YARD_GLSL } = shaders({ outs: outPos.length, k20: houses[2], off20, grids, gar, zones });
+  const { pars: PARS_GLSL, main: MAIN_GLSL, cell: CELL_GLSL, yard: YARD_GLSL } = shaders({ outs, k20: houses[2], off20, grids, gar, zones });
 
   // ---------------------------------------------------------------- materials
   const patched = new WeakSet();
@@ -1235,6 +1234,7 @@ void main() {
           const geo = batch.addGeometry(o.geometry);
           batch.castShadow = false;
           batch.receiveShadow = true;
+          batch.matrixAutoUpdate = false;
           batch.userData.part = name;
           batch.visible = H.near || name === 'glowOn';
           if (material.transparent) batch.renderOrder = 2;
@@ -1664,9 +1664,10 @@ void main() {
     const n = fxCount.value = Math.min(FX_MAX, fxLights.length);
     for (let i = 0; i < n; i++) {
       const f = fxLights[i];
-      fxPos[i].set(f.pos.x, f.pos.y, f.pos.z, f.def.range);
-      fxCol[i].set(f.r, f.g, f.b, f.open);
-      fxZone[i].copy(f.zone);
+      const o = i * 4;
+      fxPos[o] = f.pos.x; fxPos[o + 1] = f.pos.y; fxPos[o + 2] = f.pos.z; fxPos[o + 3] = f.def.range;
+      fxCol[o] = f.r; fxCol[o + 1] = f.g; fxCol[o + 2] = f.b; fxCol[o + 3] = f.open;
+      f.zone.toArray(fxZone, o);
     }
   }
 
