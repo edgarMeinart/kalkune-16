@@ -31,7 +31,7 @@ SEG = 25.0
 GRASS, ASPHALT, DIRT = 'k16_town_grass', 'k16_town_asphalt', 'k16_town_dirt'
 RD, ST, DECAL = 'k16_dt_rd_', 'k16_dt_st_', 'k16_dt_decal'
 # metres per repeat of the texture of a material
-TILE_M = {'asphalt': 2.1, 'asphalt_old': 2.5, 'gravel': 2.0, 'dirt': 3.0, 'mud': 2.0, 'concrete_slab': 2.0, 'sett': 1.5, 'puddle': 4.0,
+TILE_M = {'st_film': 1.0, 'asphalt': 2.1, 'asphalt_old': 2.5, 'gravel': 2.0, 'dirt': 3.0, 'mud': 2.0, 'concrete_slab': 2.0, 'sett': 1.5, 'puddle': 4.0,
           'st_wood': 1.0, 'st_metal': 1.0, 'st_concrete': 2.0, 'st_brick': 1.0, 'st_mesh': 0.5, 'st_wire': 1.0,
           'st_hay': 1.0, 'st_rust': 1.0, 'stubble': 1.5, 'ploughed': 1.4, 'winter': 1.5,
           GRASS: 2.5, ASPHALT: 2.1, DIRT: 3.0, 'k16_town_pavement': 1.0, 'k16_town_ballast': 1.5, 'k16_town_curb': 2.5,
@@ -2692,6 +2692,8 @@ def build_street(tile, street, ground, houses, add, report=None):
     yards = R.yards
     yards.G = F
     yards.fences(keep, inst, col)
+    yards.things(keep, inst, col)
+    yards.tops(keep, inst)
     fences(R, town, F, keep, inst, col, clear, ground.get('trees'), yards.houses)
     yards.greenery(keep, trees, clear, col)
     if yards.green is None:                                    # the scan shows what grows there better than the photo of the street
@@ -2933,7 +2935,7 @@ def check(tile, ground, houses, meshes, extras, rep):
     for name, rows in extras['inst'].items():
         L = GATE if name.startswith('gate_') else PANEL if name.startswith('fence_') else 0.0
         for x, y, z, yaw, s, *_ in rows:
-            if name == 'stone' or name[:3] in ('yf_', 'yg_', 'yw_', 'yp_'):          # yards.check looks at these
+            if name == 'stone' or name[:3] in ('yf_', 'yg_', 'yw_', 'yp_', 'yt_', 'yb_'):          # yards.check looks at these
                 continue
             n = 14 if L else 1
             for t in np.linspace(0, L * s, n):
@@ -3172,6 +3174,8 @@ def _qa_material(bpy, name, atlas):
         link(co.outputs[0], nm.inputs['Color'])
         link(nm.outputs[0], b.inputs['Normal'])
     link(out, b.inputs['Base Color'])
+    if short in ('st_film', 'st_mesh'):
+        b.inputs['Alpha'].default_value = 0.42
     if name.startswith(ST):
         object_colour(m)
     return m
