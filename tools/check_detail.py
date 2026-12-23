@@ -427,9 +427,9 @@ def outside(i, j, ground, houses):
     out = []
     from geo import inside
     rings = [(h.bid, r) for h in houses for r in h.outline()]
-    drop = {h.bid for h in houses}
+    drop, glass = {h.bid for h in houses}, bd.greenhouses()
     for b in bd.TOWN['buildings']:
-        if b['id'] not in drop and b.get('rect') and bd.tile_of(b) in {(i + a, j + c) for a in (-1, 0, 1) for c in (-1, 0, 1)}:
+        if b['id'] not in drop and b['id'] not in glass and b.get('rect') and bd.tile_of(b) in {(i + a, j + c) for a in (-1, 0, 1) for c in (-1, 0, 1)}:
             rings.append((b['id'], b['pts']))
     pts = lambda r: [(a[0] + (b[0] - a[0]) * t / 8, a[1] + (b[1] - a[1]) * t / 8) for a, b in zip(r, r[1:] + r[:1]) for t in range(8)]
     for a in range(len(rings)):

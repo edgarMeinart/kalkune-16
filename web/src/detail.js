@@ -807,8 +807,9 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
     tile(key) {
       const t = catalog.tiles[key];
       if (!t) return null;
+      // a placeholder without an entry in the catalog goes without a detailed house: it is a greenhouse, a thing of the yard
       const own = new Map(t.drop.filter((id) => bases.has(id)).map((id) => [id, bases.get(id)]));
-      return { url: new URL(asset(`detail/d_${key.replace(',', '_')}.glb`), location.href).href, drop: [...own.keys()], clear: t.clear ?? [], bases: own };
+      return { url: new URL(asset(`detail/d_${key.replace(',', '_')}.glb`), location.href).href, drop: t.drop, clear: t.clear ?? [], bases: own };
     },
     addTile, removeTile, sdf, houseAt, roomAt, rayParts, blastParts,
 

@@ -2112,9 +2112,15 @@ def published(i, j):
     return [h['id'] for h in json.loads(ex['json'])['houses']] if ex else []
 
 
+def greenhouses():
+    """The outbuildings that are greenhouses (detail_yard.py): they stand in the street part of the tile, not as houses."""
+    import detail_yard
+    return set(detail_yard.land()['glass'])
+
+
 def houses_of(i, j, extra=()):
     ids = {b['id'] for b in TOWN['buildings'] if b.get('rect') and tile_of(b) == (i, j) and (b['id'] in extra or spec_path(b['id']) or b['id'] in outbuildings())}
-    return sorted(ids | {n for n in published(i, j) if tile_of(TOWN['buildings'][n]) == (i, j)})
+    return sorted((ids | {n for n in published(i, j) if tile_of(TOWN['buildings'][n]) == (i, j)}) - greenhouses())
 
 
 def make_house(b, ground):
@@ -2166,14 +2172,14 @@ def build_houses(i, j, extra=()):
 
 def keep_clear(i, j, houses):
     """The outlines (game x, z) that the street must not touch: the detailed houses with their porches, the other houses."""
-    own = {h.bid for h in houses}
+    own, glass = {h.bid for h in houses}, greenhouses()
     x0, z0 = TX0 + TILE * i, TZ0 + TILE * j
     out = [r for h in houses for r in h.outline()]
     for h in houses:
         for q in h.porch:
             out.append([h.world((u, v, 0))[::2] for u, v in ((q[0], q[2]), (q[1], q[2]), (q[1], q[3]), (q[0], q[3]))])
     for b in TOWN['buildings']:
-        if b['id'] not in own and b.get('rect') and x0 - 40 < b['rect'][0] < x0 + TILE + 40 and z0 - 40 < b['rect'][1] < z0 + TILE + 40:
+        if b['id'] not in own and b['id'] not in glass and b.get('rect') and x0 - 40 < b['rect'][0] < x0 + TILE + 40 and z0 - 40 < b['rect'][1] < z0 + TILE + 40:
             out.append([tuple(p) for p in b['pts']])
     # the hand-made buildings of the quarter (AGENTS.md section 2p) and their court
     import kv_site
@@ -2206,7 +2212,8 @@ def build_tile(i, j, extra, coll, mats, out_dir):
     add = StreetAdd(coll, mats)
     sx = street_of(i, j, ground, houses, add)
     sobj = add.objects()
-    ex = dict(houses=[h.extras() for h in houses], inst=defaultdict(list), trees=sx.get('trees', []), clear=[c for h in houses for c in h.clear()] + sx.get('clear', []), gcut=sx.get('gcut', {}))
+    ex = dict(houses=[h.extras() for h in houses], inst=defaultdict(list), trees=sx.get('trees', []), clear=[c for h in houses for c in h.clear()] + sx.get('clear', []), gcut=sx.get('gcut', {}),
+              gone=sorted(b for b in greenhouses() if sx and tile_of(TOWN['buildings'][b]) == (i, j)))
     for src in [h.inst for h in houses] + [sx.get('inst', {})]:
         for n, rows in src.items():
             ex['inst'][n] += rows

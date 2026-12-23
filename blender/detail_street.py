@@ -2692,7 +2692,7 @@ def build_street(tile, street, ground, houses, add, report=None):
     yards = R.yards
     yards.G = F
     yards.fences(keep, inst, col)
-    yards.things(keep, inst, col)
+    yards.things(inst, col)
     yards.tops(keep, inst)
     fences(R, town, F, keep, inst, col, clear, ground.get('trees'), yards.houses)
     yards.greenery(keep, trees, clear, col)
@@ -3354,7 +3354,8 @@ def run(tile, street=None):
         street = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None
     t = ground['tile']
     box = (t['x0'], t['z0'], t['x0'] + t['size'], t['z0'] + t['size'])
-    houses = [b['pts'] for b in near(Town.get()['buildings'], box, 5)]
+    from detail_yard import land
+    houses = [b['pts'] for b in near(Town.get()['buildings'], box, 5) if b['id'] not in land()['glass']]
     meshes, rep = [], {}
 
     def add(name, mat, verts, faces, uvs, colours, keep=1, normals=None):
