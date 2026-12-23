@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-23
 
+- The characters swim, climb the ladders rung by rung, jump and land, go through a window on one hand, lie down and get up, step aside, turn with steps and carry the gun across the chest in a sprint. [Details](changelog/2026-12-23-character-animations.md)
 - Windows: Space jumps out through the glass, V puts the gun on the sill or its bipod on it. After a death the camera flies to the respawn as in GTA V. A chosen time or weather comes in a quick run. [Details](changelog/2026-12-23-windows-death-time.md)
 - The shadows no longer come and go in a fast car, a day is 2 hours and the sun moves its shadows without jumps, a shot has no second sound. [Details](changelog/2026-12-23-shadows-clock-shots.md)
 - Several agents on one machine share the QA Chrome and the heavy builds through a queue; its size follows the free memory. [Details](changelog/2026-12-23-agent-queue.md)
