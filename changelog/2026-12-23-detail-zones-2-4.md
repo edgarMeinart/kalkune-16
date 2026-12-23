@@ -1,6 +1,6 @@
 # Nīderkūni, Lower Kalkūni and Randene in detail
 
-Date: 2026-12-23. All house blocks of the zones 2, 3 and 4 (`z2-h01` to `z4-h12`) and the field blocks `z1-f01` to `z1-f07` of `data/detail/blocks.json` in one release. Pull request: PR_LINK (client). The server does not change.
+Date: 2026-12-23. All house blocks of the zones 2, 3 and 4 (`z2-h01` to `z4-h12`) and the field blocks `z1-f01` to `z1-f07` of `data/detail/blocks.json` in one release. Pull request: [#63](https://github.com/edgarMeinart/kalkune-16/pull/63) (client). The server does not change.
 
 ## What changes for the player
 
