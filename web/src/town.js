@@ -133,7 +133,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
     m.depthWrite = true;
     m.side = THREE.DoubleSide;
   }
-  if (mats.k16_town_window) { mats.k16_town_window.transparent = true; mats.k16_town_window.depthWrite = false; }
+  if (mats.k16_town_window) Object.assign(mats.k16_town_window, { transparent: true, depthWrite: false, forceSinglePass: true });      // flat: one pass, three.js looks for the program again at each pass
   for (const m of Object.values(mats)) lights.patch(m, false, true);
 
   // ---------------------------------------------------------------- the far layer (town_far.glb)

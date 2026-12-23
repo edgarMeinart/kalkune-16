@@ -178,8 +178,9 @@ function toGeometry(b) {
  * @param {object} o.destruction     destruction.js (shader patch, cells)
  * @param {object} o.world           destruction.world (sdf of holes)
  * @param {object} o.light           lights.js: `patch(material)` adds the light of the lamps
+ * @param {(door: object) => void} o.place  main.js placeDoor: the glass of a leaf is in the batches of the doors
  */
-export function createGlass({ scene, meta, root, doors, physics, fx, destruction, world, light }) {
+export function createGlass({ scene, meta, root, doors, physics, fx, destruction, world, light, place }) {
   const { RAPIER } = physics;
   const doorByName = new Map(doors.map((d) => [d.node.name, d]));
   const batches = [];
@@ -378,7 +379,10 @@ export function createGlass({ scene, meta, root, doors, physics, fx, destruction
   const _v = new THREE.Vector3(), _w = new THREE.Vector3();
 
   function setPaneVisible(p, on) {
-    if (p.door) { if (p.mesh) p.mesh.visible = on; }
+    if (p.door) {
+      const part = p.door.parts.find((x) => x.mesh === p.mesh);
+      if (part) { part.gone = !on; place(p.door); }
+    }
     else if (p.batch) p.batch.setVisibleAt(p.batchId, on);
   }
 

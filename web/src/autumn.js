@@ -110,13 +110,13 @@ const SUN_LOW = new THREE.Color(0xff9a5a), SUN_HIGH = new THREE.Color(0xf1dfc2),
 // of its turn (house20.js), `uK20DryUp` = the height of its 1st floor. Before the model is loaded this point is far away.
 const DRY_MAX = 36;
 const DRY = {
-  uK16Dry: { value: Array.from({ length: DRY_MAX }, () => new THREE.Vector4()) },
-  uK16DryTop: { value: new Array(DRY_MAX).fill(0) },
+  uK16Dry: { value: new Float32Array(DRY_MAX * 4) },      // flat: three.js copies a list of vectors at each upload
+  uK16DryTop: { value: new Float32Array(DRY_MAX) },
   uK16DryCount: { value: 1 },
   uK20Dry: { value: new THREE.Vector4(1e6, 1e6, 1, 0) },
   uK20DryUp: { value: 0 },
 };
-DRY.uK16Dry.value[0].set(-0.1, -0.1, 64.1, 9.9);
+DRY.uK16Dry.value.set([-0.1, -0.1, 64.1, 9.9]);
 DRY.uK16DryTop.value[0] = 15.25;
 // `pad` (m) makes each rectangle wider, `up` (m) lifts each roof.
 const DRY_GLSL = /* glsl */ `
@@ -152,9 +152,9 @@ function addDry(places, frame20) {
     for (const r of place.rects) {
       const [x0, z0, x1, z1] = r;
       const move = (...strip) => (covered(r, ...strip) ? -2 * M : M);     // `strip` = the line 6 cm beyond the edge
-      DRY.uK16Dry.value[n].set(
+      DRY.uK16Dry.value.set([
         x0 + move(x0 - M, z0, x0 - M, z1), z0 + move(x0, z0 - M, x1, z0 - M),
-        x1 - move(x1 + M, z0, x1 + M, z1), z1 - move(x0, z1 + M, x1, z1 + M));
+        x1 - move(x1 + M, z0, x1 + M, z1), z1 - move(x0, z1 + M, x1, z1 + M)], n * 4);
       DRY.uK16DryTop.value[n++] = place.roof - 0.05;
     }
   }
