@@ -2692,7 +2692,7 @@ def build_street(tile, street, ground, houses, add, report=None):
     yards = R.yards
     yards.G = F
     yards.fences(keep, inst, col)
-    yards.things(keep, inst, col)
+    yards.things(inst, col)
     yards.tops(keep, inst)
     fences(R, town, F, keep, inst, col, clear, ground.get('trees'), yards.houses)
     yards.greenery(keep, trees, clear, col)
@@ -3043,6 +3043,8 @@ def touching(inst, names):
         return mats, [q @ T.T + at_ - base for q in P], n / np.linalg.norm(n, axis=1)[:, None]
     for k in range(len(rows)):
         near_ = np.nonzero(np.hypot(*(X[k + 1:] - X[k]).T) < reach[k + 1:] + reach[k])[0] + k + 1
+        if at[k][0].startswith('yb_'):                                  # leaves among leaves of a bed, each turned another way
+            near_ = near_[[not at[m][0].startswith('yb_') for m in near_]]
         base = np.array(rows[k][1:4])
         A = placed(rows[k]) if len(near_) else None
         for m in near_.tolist():
@@ -3354,7 +3356,8 @@ def run(tile, street=None):
         street = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None
     t = ground['tile']
     box = (t['x0'], t['z0'], t['x0'] + t['size'], t['z0'] + t['size'])
-    houses = [b['pts'] for b in near(Town.get()['buildings'], box, 5)]
+    from detail_yard import land
+    houses = [b['pts'] for b in near(Town.get()['buildings'], box, 5) if b['id'] not in land()['glass']]
     meshes, rep = [], {}
 
     def add(name, mat, verts, faces, uvs, colours, keep=1, normals=None):

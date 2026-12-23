@@ -1205,6 +1205,27 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             self._leaf(sd.along_u, hinge, end, line, y0 + 0.012, y1 - y0 - b - 0.016, 0.05, dr.swing, style, colour, 'metal' if style == 'metal' else 'wood', self.rooms[h['room']]['c'], [h['room'], -1], True)
         self._porch(sd, h)
 
+    def _steps_to(self, sd, p0, p1, dep, top, others):
+        """(sides, front) for `_flight`: the steps go straight on, but to the sides where a fence leaves no room for a person before them."""
+        import detail_yard
+        A, B = detail_yard.fence_lines()
+        out = 0.30 * max(0, math.ceil((top - self.ground_at(*sd.P((p0 + p1) / 2, -dep - 0.6, 0)[:2])) / 0.17 - 1))
+        if not len(A):
+            return (False, False), True
+        at = np.array([self.world(sd.P(a, -q, 0))[::2] for a in np.linspace(p0, p1, 5) for q in (dep, dep + out / 2, dep + out)])
+        if detail_yard.seg_dist(at, A, B).min() > 0.95:
+            return (False, False), True
+        free = []
+        for a, s in ((p0, -1), (p1, 1)):
+            e = a + s * (out + 0.8)
+            lo, hi = min(a, e), max(a, e)
+            end = np.array([self.world(sd.P(q, -d, 0))[::2] for q in np.linspace(a, e, 5) for d in (0.6, dep)])
+            free.append(not self._covered(sd, lo, hi, deep=dep) and not any(h_['a0'] < hi + 0.4 and lo - 0.4 < h_['a1'] for h_ in others) and detail_yard.seg_dist(end, A, B).min() > 0.3)
+        if not any(free):
+            self.notes.append(f'the fence before the steps on {sd.name} leaves no way round')
+            return (False, False), True
+        return tuple(free), False
+
     def _porch(self, sd, h):
         """The slab and the steps before a street door, the canopy over it."""
         a0, a1 = h['a0'], h['a1']
@@ -1218,7 +1239,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         p0, p1 = max(p0, m0), min(p1, m1)
         mat = A('ex_concrete', '#a09d95') if not self.wood else A('ex_boards_h', '#7d7462')
         if top - min(self.ground_at(*sd.P(a, -q, 0)[:2]) for a in (p0, ac, p1) for q in (0.3, dep)) > 0.04:
-            self._flight(sd, p0, p1, dep, top, mat)
+            sides, front = self._steps_to(sd, p0, p1, dep, top, others)
+            self._flight(sd, p0, p1, dep, top, mat, sides, front)
         if not h['canopy']:
             return
         d = self.geo['deco']
@@ -2119,9 +2141,45 @@ def published(i, j):
     return [h['id'] for h in json.loads(ex['json'])['houses']] if ex else []
 
 
+def greenhouses():
+    """The outbuildings that are greenhouses (detail_yard.py): they stand in the street part of the tile, not as houses."""
+    import detail_yard
+    return set(detail_yard.land()['glass'])
+
+
+_FORCED = set()             # houses that are asked for without a spec
+
+
+@functools.lru_cache(4)
+def _ground_of(i, j):
+    return Ground(i, j) if os.path.exists(os.path.join(STREET, 'tiles', f'g_{i}_{j}.json')) else None
+
+
+@functools.lru_cache(None)
+def front_doors(bid):
+    """[(x, z, nx, nz)]: the outside doors of a house that one can enter; the same in the tile of the house and in the one beside it."""
+    b = TOWN['buildings'][bid]
+    if not b.get('rect') or b['type'] not in KIND or not (spec_path(bid) or bid in _FORCED):
+        return []
+    g = _ground_of(*tile_of(b))
+    if g is None:
+        return []
+    h = House.__new__(House)
+    h.porch = []
+    h.__init__(b, g)
+    if not h.enter:
+        return []
+    out = []
+    for side, a, *_ in h.openings()[1]:
+        sd = Side(side, (0, 0, h.L, h.W))
+        p, q = h.world(sd.P(a, 0.0, 0.0)), h.world(sd.P(a, -1.0, 0.0))
+        out.append((p[0], p[2], q[0] - p[0], q[2] - p[2]))
+    return out
+
+
 def houses_of(i, j, extra=()):
     ids = {b['id'] for b in TOWN['buildings'] if b.get('rect') and tile_of(b) == (i, j) and (b['id'] in extra or spec_path(b['id']) or b['id'] in outbuildings())}
-    return sorted(ids | {n for n in published(i, j) if tile_of(TOWN['buildings'][n]) == (i, j)})
+    return sorted((ids | {n for n in published(i, j) if tile_of(TOWN['buildings'][n]) == (i, j)}) - greenhouses())
 
 
 def make_house(b, ground):
@@ -2173,14 +2231,14 @@ def build_houses(i, j, extra=()):
 
 def keep_clear(i, j, houses):
     """The outlines (game x, z) that the street must not touch: the detailed houses with their porches, the other houses."""
-    own = {h.bid for h in houses}
+    own, glass = {h.bid for h in houses}, greenhouses()
     x0, z0 = TX0 + TILE * i, TZ0 + TILE * j
     out = [r for h in houses for r in h.outline()]
     for h in houses:
         for q in h.porch:
             out.append([h.world((u, v, 0))[::2] for u, v in ((q[0], q[2]), (q[1], q[2]), (q[1], q[3]), (q[0], q[3]))])
     for b in TOWN['buildings']:
-        if b['id'] not in own and b.get('rect') and x0 - 40 < b['rect'][0] < x0 + TILE + 40 and z0 - 40 < b['rect'][1] < z0 + TILE + 40:
+        if b['id'] not in own and b['id'] not in glass and b.get('rect') and x0 - 40 < b['rect'][0] < x0 + TILE + 40 and z0 - 40 < b['rect'][1] < z0 + TILE + 40:
             out.append([tuple(p) for p in b['pts']])
     # the hand-made buildings of the quarter (AGENTS.md section 2p) and their court
     import kv_site
@@ -2194,6 +2252,9 @@ def street_of(i, j, ground, houses, add, report=None):
     if not os.path.exists(os.path.join(ROOT, 'blender', 'detail_street.py')) or not os.path.exists(path):
         return {}
     import detail_street
+    import detail_yard
+    detail_yard.front_doors = front_doors
+    _FORCED.update(h.bid for h in houses if h.enter)
     return detail_street.build_street((i, j), json.load(open(path, encoding='utf-8')), ground.data, keep_clear(i, j, houses), add, report) or {}
 
 
@@ -2213,7 +2274,8 @@ def build_tile(i, j, extra, coll, mats, out_dir):
     add = StreetAdd(coll, mats)
     sx = street_of(i, j, ground, houses, add)
     sobj = add.objects()
-    ex = dict(houses=[h.extras() for h in houses], inst=defaultdict(list), trees=sx.get('trees', []), clear=[c for h in houses for c in h.clear()] + sx.get('clear', []), gcut=sx.get('gcut', {}))
+    ex = dict(houses=[h.extras() for h in houses], inst=defaultdict(list), trees=sx.get('trees', []), clear=[c for h in houses for c in h.clear()] + sx.get('clear', []), gcut=sx.get('gcut', {}),
+              gone=sorted(b for b in greenhouses() if sx and tile_of(TOWN['buildings'][b]) == (i, j)))
     for src in [h.inst for h in houses] + [sx.get('inst', {})]:
         for n, rows in src.items():
             ex['inst'][n] += rows
