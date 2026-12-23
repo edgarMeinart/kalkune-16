@@ -1,6 +1,6 @@
 # Windows, the flight after a death, the quick run of the time
 
-Date: 2026-12-23. Pull request: PRLINK. Server: SRVLINK.
+Date: 2026-12-23. Pull request: [#67](https://github.com/edgarMeinart/kalkune-16/pull/67). Server: [#20](https://github.com/edgarMeinart/kalkune-16-server/pull/20).
 
 ## What changes for the player
 
@@ -38,7 +38,7 @@ Production build in Chromium on an RTX 4060, a local server, a second client tha
 | АК-74М, no bipod | 26 / 62 → 13 / 33 | 8 / 49 → 2 / 27 |
 
 - Also: back to the window, lying, RPG-7 in the hand, a shot during the jump, a jump from the rested gun, broken glass, a death in a flat, in the yard, in a car and during a jump.
-- Time from 03:02 to 13:00 with rain to clear: 4.8 s, median frame 16.7 ms, longest 33 ms. Flight after a death: median 16.7 ms, longest 50 ms.
+- After the merge with the new sun shadows (other agents used the machine at the same time): time from 14:34 to 09:01 with rain in 6.3 s, median frame 16.7 ms, 95 % under 33.4 ms, longest 83 ms; flight after a death: median 33 ms (16.7 ms before the merge), longest 50 ms.
 - `web/test`: windows and flight; server: 95 tests.
 
 ## Known limits
