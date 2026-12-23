@@ -1,6 +1,6 @@
 # Steady shadows, a slower day, one sound for one shot
 
-Date: 2026-12-23. Pull request: PRLINK.
+Date: 2026-12-23. Pull request: [#66](https://github.com/edgarMeinart/kalkune-16/pull/66).
 
 ## What changes for the player
 
