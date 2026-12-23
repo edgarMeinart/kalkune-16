@@ -147,6 +147,7 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
       m.vertexColors = true;
       if (m.name === 'k16_dt_decal') Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
       if (m.name === 'k16_dt_glass') Object.assign(m, { transparent: true, depthWrite: false, side: THREE.DoubleSide });
+      if (m.name === 'k16_dt_st_film') Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, side: THREE.DoubleSide });
       if (m.name === 'k16_dt_st_mesh') Object.assign(m, { alphaTest: 0.4, transparent: false, side: THREE.DoubleSide });
       const mesh = new THREE.Mesh(new THREE.BufferGeometry(), m);
       g.add(mesh);

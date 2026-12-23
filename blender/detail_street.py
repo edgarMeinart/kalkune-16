@@ -31,7 +31,7 @@ SEG = 25.0
 GRASS, ASPHALT, DIRT = 'k16_town_grass', 'k16_town_asphalt', 'k16_town_dirt'
 RD, ST, DECAL = 'k16_dt_rd_', 'k16_dt_st_', 'k16_dt_decal'
 # metres per repeat of the texture of a material
-TILE_M = {'asphalt': 2.1, 'asphalt_old': 2.5, 'gravel': 2.0, 'dirt': 3.0, 'mud': 2.0, 'concrete_slab': 2.0, 'sett': 1.5, 'puddle': 4.0,
+TILE_M = {'st_film': 1.0, 'asphalt': 2.1, 'asphalt_old': 2.5, 'gravel': 2.0, 'dirt': 3.0, 'mud': 2.0, 'concrete_slab': 2.0, 'sett': 1.5, 'puddle': 4.0,
           'st_wood': 1.0, 'st_metal': 1.0, 'st_concrete': 2.0, 'st_brick': 1.0, 'st_mesh': 0.5, 'st_wire': 1.0,
           'st_hay': 1.0, 'st_rust': 1.0, 'stubble': 1.5, 'ploughed': 1.4, 'winter': 1.5,
           GRASS: 2.5, ASPHALT: 2.1, DIRT: 3.0, 'k16_town_pavement': 1.0, 'k16_town_ballast': 1.5, 'k16_town_curb': 2.5,
@@ -485,7 +485,17 @@ class Roads:
         if (street or {}).get('fields'):
             from detail_field import Field
             self.fields = [Field(self, k, f, neighbours or {}) for k, f in enumerate(street['fields'])]
+        # the yards: their fences, plants and things (detail_yard.py), their beds and paths as one more field
+        from detail_yard import YardGround, Yards
+        self.yards = Yards(self, town, tile, houses, g)
+        self.beds = YardGround(self, len(self.fields), self.yards)
+        if self.beds.beds:
+            self.fields.append(self.beds)
         self._owners()
+
+    @property
+    def farms(self):
+        return [f for f in self.fields if f.kind != 'yards']
 
     def rail_dist(self, P):
         best = np.full(len(P), np.inf)
@@ -595,7 +605,7 @@ class Roads:
         if not rows:
             return
         A, B = (G.V[[r[q] for r in rows]][:, [0, 2]] for q in (0, 1))
-        sel = np.nonzero(near_ & ~cut & (G.mat == GRASS) & (self.owner < 0))[0]
+        sel = np.nonzero(near_ & ~cut & (G.mat == GRASS) & (self.owner < 0) & ~self.beds.covers(G, self.mid, 0.4))[0]          # a drive comes up to the road
         cut[sel[seg_dist(self.mid[sel], A, B, 4.0) < 1.5]] = True
 
     @staticmethod
@@ -635,6 +645,9 @@ class Roads:
             m = np.nonzero(k == n)[0]
             hard = m[~self.is_soft(self.ways[n], P[m, 0], P[m, 1])]
             d[hard], k[hard] = np.where(road[hard], 9.0, -9.0), -1
+        m = np.nonzero((k >= 0) & self.beds.covers(None, P, 0.3))[0] if self.beds.beds else []           # nor where a drive of a yard comes in
+        if len(m):
+            d[m], k[m] = np.where(road[m], 9.0, -9.0), -1
         return d, k
 
     def is_soft(self, w, x, z):
@@ -2673,12 +2686,14 @@ def build_street(tile, street, ground, houses, add, report=None):
     solid, deco, col = Shape(), Shape(), Shape()
     railway(R, town, F, keep, inst, solid, col, street)
     roadside(R, town, F, keep, inst, street)
-    if R.fields:
+    if R.farms:
         from detail_field import field_things
         field_things(R, town, F, keep, inst, trees, added)
-    from detail_yard import Yards
-    yards = Yards(R, town, F, (i, j), houses, ground)
+    yards = R.yards
+    yards.G = F
     yards.fences(keep, inst, col)
+    yards.things(keep, inst, col)
+    yards.tops(keep, inst)
     fences(R, town, F, keep, inst, col, clear, ground.get('trees'), yards.houses)
     yards.greenery(keep, trees, clear, col)
     if yards.green is None:                                    # the scan shows what grows there better than the photo of the street
@@ -2698,7 +2713,7 @@ def build_street(tile, street, ground, houses, add, report=None):
     # the base trees on a crop, a track or a ditch
     for t in ground.get('trees') or []:
         x, z = np.array([t[1]]), np.array([t[3]])
-        if any((f.crop and f.inside(x, z)[0]) or f.bare(x, z)[0] > -0.8 or any(abs(w.project(x, z)[0][0]) < 1.9 for w in f.ditches) or any(math.hypot(t[1] - s['x'], t[3] - s['z']) < 0.7 * s['r'] for s in f.scenes) for f in R.fields):
+        if any((f.crop and f.inside(x, z)[0]) or f.bare(x, z)[0] > -0.8 or any(abs(w.project(x, z)[0][0]) < 1.9 for w in f.ditches) or any(math.hypot(t[1] - s['x'], t[3] - s['z']) < 0.7 * s['r'] for s in f.scenes) for f in R.farms):
             clear.append([round(t[1] - 0.1, 2), round(t[3] - 0.1, 2), round(t[1] + 0.1, 2), round(t[3] + 0.1, 2)])
     return dict(inst=inst, trees=trees, clear=clear, gcut=R.gcut())
 
@@ -2920,7 +2935,7 @@ def check(tile, ground, houses, meshes, extras, rep):
     for name, rows in extras['inst'].items():
         L = GATE if name.startswith('gate_') else PANEL if name.startswith('fence_') else 0.0
         for x, y, z, yaw, s, *_ in rows:
-            if name == 'stone' or name[:3] in ('yf_', 'yg_', 'yw_', 'yp_'):          # yards.check looks at these
+            if name == 'stone' or name[:3] in ('yf_', 'yg_', 'yw_', 'yp_', 'yt_', 'yb_'):          # yards.check looks at these
                 continue
             n = 14 if L else 1
             for t in np.linspace(0, L * s, n):
@@ -3159,6 +3174,8 @@ def _qa_material(bpy, name, atlas):
         link(co.outputs[0], nm.inputs['Color'])
         link(nm.outputs[0], b.inputs['Normal'])
     link(out, b.inputs['Base Color'])
+    if short in ('st_film', 'st_mesh'):
+        b.inputs['Alpha'].default_value = 0.42
     if name.startswith(ST):
         object_colour(m)
     return m
@@ -3390,7 +3407,7 @@ def views(sc, cam, tile, rep, extras, out):
             shoot(sc, cam, (ex, ey + 1.7, ez), (x, y + (2.0 if d > 6.5 else 0.8), z), os.path.join(out, f'{tile[0]}_{tile[1]}_inst_{kind}.png'))
     best = {}
     x0, z0, x1, z1 = R.rect
-    for f in R.fields:
+    for f in R.farms:
         name = os.path.join(out, f'{tile[0]}_{tile[1]}_field{f.k}_{f.kind}')
         at = lambda x, z, h: (float(x), G_or(F, x, z) + h, float(z))
         for n, q in enumerate(f.scenes[:3]):
