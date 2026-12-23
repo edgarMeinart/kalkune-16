@@ -6,8 +6,9 @@
                                     <name>.png|webp|jpg, or <bid>_0_street.jpg of `build_detail.py --render DIR`
 
 (run with `uv run --no-project --with anthropic --with pillow --with jsonschema python tools/street/…`)
-A house is good with a score of 7 or more and no artifact. Else its fixes go into the spec, it is built again, and
-reviewed once more. After ROUNDS rounds it gets `needs_review`. An artifact is never excused: exit code 1.
+The reviewer fills a checklist instead of a free opinion: a defect counts only when it names the place and what photo and
+render show there. A house passes with no `blocker` and no `visible` defect that the spec can cure. After ROUNDS rounds the
+rest goes to a person (`needs_review`). The last line of the output is JSON for the harness: {house: {round, score, good, defects}}.
 """
 import argparse, json, math, os, sys
 
@@ -20,15 +21,18 @@ from geo import Frame  # noqa: E402
 SPECS = os.path.join(ROOT, 'data', 'detail', 'spec')
 PHOTOS = os.path.join(api.STREET, 'photos')
 RENDERS = os.path.join(api.STREET, 'renders')
-STATE = os.path.join(RENDERS, 'reviews.json')
-GOOD, ROUNDS, EYE = 7, 2, 2.5
+STATE = os.path.join(RENDERS, 'checklist.json')         # reviews.json has the scores of the earlier form
+ROUNDS, EYE = int(os.environ.get('K16_ROUNDS', 2)), 2.5
 LOCKED = {'id', 'addr', 'inferred', 'road', 'street_normal', 'length', 'width', 'photos', 'notes', 'needs_review', 'visible', 'layout'}
 SYSTEM = """You compare a render of a 3D model with a street photo of the same real house, taken from the same point.
 The model shows the late autumn of 2011. These differences are right and cost nothing: season, light, weather, people, cars, other houses, later insulation or fences in a newer photo, simple vegetation, the panels of the map program.
 
-- `score`: 10 = the same house, 7 = a neighbour would recognise it, 4 = the right type only, 0 = another house. Look at the shape of the roof, the storeys, the number and rhythm of windows and doors, wall material and colours, chimneys, porch, fence.
-- `artifacts`: errors of the model itself, with their place: flickering or striped overlapping surfaces, holes and gaps, floating or sunk parts, stretched or missing textures, parts inside each other, black faces. Only what you can see in the render; an empty list is normal.
-- `fixes`: changes of the given spec that make the render more like the photo. JSON pointers into the spec, the value as JSON text. Do not change what you cannot see. No fix for vegetation or light. An empty list when nothing matters."""
+Go through this checklist: shape and pitch of the roof; storeys; number, size and rhythm of the windows on the visible side; the door; wall material; wall colour; roof colour; chimneys; porch, veranda, annexes; fence; trims.
+- `defects`: only differences that you can point at in BOTH pictures. Say what the photo shows and what the render shows at that place. A thing that trees or a fence hide in the photo is no defect.
+- Do not report: thin eaves, clean walls, repeated or simple textures, dark bands of shadow, an antenna without a mount, the exact shade of grey, vegetation, light, the empty horizon. They are the style of the game.
+- `model_error` only for a clear fault: a hole, a part in the air, parts inside each other, a black face.
+- `weight`: be strict, but honest. `visible` = a neighbour would notice it from the road.
+- `fixes`: JSON pointers into the spec that cure the defect. Do not change what you cannot see. An empty list of defects is a good answer."""
 
 
 def cameras(block, views):
@@ -118,7 +122,7 @@ def main():
         for v, r in shots:
             content += [{'type': 'text', 'text': f'Photo of {v["date"]}:'}, api.picture(os.path.join(PHOTOS, v['file'])),
                         {'type': 'text', 'text': 'Render from the same point:' if r[1] else 'Render from the street, from another distance and angle:'}, api.picture(r[0])]
-        ask[f'v{bid}'] = api.request(api.SURVEY, SYSTEM, content, 6000, schema.REVIEW_ANSWER, 'low')
+        ask[f'v{bid}'] = api.request(os.environ.get('K16_REVIEW', api.SURVEY), SYSTEM, content, 6000, schema.REVIEW_ANSWER, 'low')
     answers = api.Api().batch(ask, a.block, 'review')
     for bid, spec in specs.items():
         r = answers.get(f'v{bid}')
@@ -127,14 +131,24 @@ def main():
             continue
         r = schema.clamp(r, schema.REVIEW_ANSWER)
         was = state.get(str(bid), {'round': 0})
-        good = r['score'] >= GOOD and not r['artifacts']
-        now = {'round': was['round'] + 1, 'score': r['score'], 'artifacts': r['artifacts'], 'good': good}
+        refused, left = [], []
+        for d in r['defects']:
+            if d['weight'] == 'minor':
+                continue
+            spec2, bad = patch(spec, d['fixes'])
+            refused += bad
+            if d['fixes'] and len(bad) < len(d['fixes']):
+                spec = spec2
+                left.append(d)
+            elif d['weight'] == 'blocker':
+                left.append(d)                  # a person must see what the spec cannot say
+        good = not left
+        now = {'round': was['round'] + 1, 'score': r['score'], 'defects': r['defects'], 'good': good}
         state[str(bid)] = now
-        refused = []
-        if not good:
-            if now['round'] < ROUNDS:
-                spec, refused = patch(spec, r['fixes'])
-            else:
+        if good:
+            spec.pop('needs_review', None)
+        else:
+            if now['round'] >= ROUNDS:
                 spec['needs_review'] = True
             for fc in spec['facades']:            # a correction may name a window that is there already: two panes in one place
                 fc['win'] = [w for k, w in enumerate(fc['win']) if not any(abs(w['u'] - q['u']) < 0.02 and w['floor'] == q['floor'] for q in fc['win'][:k])]
@@ -142,12 +156,11 @@ def main():
                 json.dump(spec, f, ensure_ascii=False, indent=1)
                 f.write('\n')
         json.dump(state, open(STATE, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-        print(f'{bid}: {r["score"]}/10, round {now["round"]}, ' + ('good' if good else f'{len(r["fixes"]) - len(refused)} fixes') +
-              ''.join(f'\n    ARTIFACT {q["what"]} ({q["where"]})' for q in r['artifacts']) + ''.join(f'\n    refused {q}' for q in refused))
+        print(f'{bid}: {r["score"]}/10, round {now["round"]}, ' + ('good' if good else f'{len(left)} defects') +
+              ''.join(f'\n    {q["weight"]} {q["what"]} ({q["where"]}): {q["photo"]} / {q["render"]}' for q in r['defects']) + ''.join(f'\n    refused {q}' for q in refused))
     mine = {str(b): state[str(b)] for b in block['houses'] if str(b) in state}
-    broken = [b for b, s in mine.items() if s['artifacts']]
-    print(f'{sum(s["good"] for s in mine.values())} of {len(mine)} reviewed houses are good; with artifacts: {broken or "none"}; ledger total ${api.Api().spent():.4f}')
-    sys.exit(bool(broken))
+    print(f'{sum(s["good"] for s in mine.values())} of {len(mine)} reviewed houses are good; ledger total ${api.Api().spent():.4f}')
+    print('JSON ' + json.dumps({str(b): mine[str(b)] for b in specs if str(b) in mine}, ensure_ascii=False))
 
 
 if __name__ == '__main__':

@@ -664,6 +664,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
                 score = -1.0 if bad else self._bay_fit(plan)[0]
                 if best is None or score > best[0]:
                     best = (score, plan, wins, hin, bad)
+            if not s.get('layout') and self.kind != 'industrial':
+                best = self._library_plan(best, plain, doors) or best
             _, self.plan, wins, hin, bad = best
             if bad and hin.layout:
                 self.notes.append(f'layout of the spec dropped, template instead: {"; ".join(bad[:3])}')
@@ -684,6 +686,19 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             self._floor(fl)
         self._features(holes)
         return self._cleaned()
+
+    def _library_plan(self, best, wins, doors):
+        """A real plan of the type of this house (tools/street/archive.py), stretched to its rooms, as it is or mirrored: the first
+        that the validator accepts with the windows and doors of this house, or None."""
+        lib = plan_library(plan_key(self.spec))
+        for v in lib['layouts'] if lib else ():
+            for layout in stretched(v, self.L, self.W):
+                hin = plans.HouseIn(self.bid, self.L, self.W, self.t, self.kind, self.storeys, self.sh, [w for w, _ in wins], [(d[0], d[1]) for d in doors], layout)
+                plan = plans.make_plan(hin)
+                if plan.floors and not plans.validate(plan, hin):
+                    self.notes.append(f'plan of {lib["programme"]["title"]}')
+                    return 0.0, plan, wins, hin, []
+        return None
 
     def _cleaned(self):
         clean([self.geo['solid'], self.geo['deco']])
@@ -2040,6 +2055,33 @@ def drop(objs):
 # ----------------------------------------------------------------------------- tiles
 
 CENTRE = {h['i']: h['c'] for h in reversed(json.load(open(os.path.join(ROOT, 'web', 'public', 'town_meta.json'), encoding='utf-8'))['houses'])}
+
+
+def plan_key(s):
+    """The type of a house: its use, storeys and rounded size (also tools/street/archive.py)."""
+    a, b = sorted((s['length'], s['width']))
+    return f'{s["kind"]}-{s["storeys"]}{"a" if s["attic"] else ""}-{round(a / 2) * 2:.0f}x{round(b / 3) * 3:.0f}'
+
+
+@functools.lru_cache(None)
+def plan_library(key):
+    path = os.path.join(ROOT, 'data', 'detail', 'plans', f'{key}.json')
+    return json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None
+
+
+def stretched(v, L, W):
+    """The layout `v` ({length, width, layout}) in the size L x W, as it is and mirrored."""
+    turned = (v['length'] >= v['width']) != (L >= W)
+    for flip in (False, True):
+        out = json.loads(json.dumps(v['layout']))
+        for r in (r for fl in out['floors'] for r in fl['rooms']):
+            u0, u1, v0, v1 = r['u0'] / v['length'], r['u1'] / v['length'], r['v0'] / v['width'], r['v1'] / v['width']
+            if turned:
+                u0, u1, v0, v1 = v0, v1, u0, u1
+            if flip:
+                u0, u1 = 1 - u1, 1 - u0
+            r.update(u0=round(u0 * L, 3), u1=round(u1 * L, 3), v0=round(v0 * W, 3), v1=round(v1 * W, 3))
+        yield out
 
 
 def tile_of(b):

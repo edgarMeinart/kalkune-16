@@ -153,10 +153,15 @@ BLOCKS = obj({'zones': many(obj({'n': whole(1, 6), 'name': TEXT, 'houses': whole
               'blocks': many(BLOCK, 900), 'rest': {'type': 'object', 'description': 'dwellings in no zone of the owner or with no road near: reason -> ids',
                                                   'additionalProperties': many(whole(0, 99999), 9999)}})
 
+DEFECTS = ['roof_shape', 'storeys', 'windows', 'door', 'wall_material', 'wall_colour', 'roof_colour', 'chimney', 'porch_or_annex', 'fence', 'trim', 'missing_part', 'extra_part', 'model_error']
 REVIEW_ANSWER = obj({
-    'score': whole(0, 10, '10 = the same house'), 'artifacts': many(obj({'what': TEXT, 'where': TEXT}), 12, 'errors of the 3D model itself'),
-    'fixes': many(obj({'op': one(['replace', 'add', 'remove']), 'path': {'type': 'string', 'description': 'JSON pointer into the spec, as /wall/colour'},
-                       'value': {'type': 'string', 'description': 'the new value as JSON text; "null" for remove'}}), 20)})
+    'score': whole(0, 10, '10 = the same house, 7 = a neighbour would recognise it'),
+    'defects': many(obj({'what': one(DEFECTS), 'where': {'type': 'string', 'description': 'side and place on the house, in Russian, short'},
+                         'photo': {'type': 'string', 'description': 'what the photo shows there, in Russian, short'},
+                         'render': {'type': 'string', 'description': 'what the render shows there, in Russian, short'},
+                         'weight': one(['blocker', 'visible', 'minor'], 'blocker = another house or a broken model; visible = a player who knows the street sees it from the road; minor = only side by side'),
+                         'fixes': many(obj({'op': one(['replace', 'add', 'remove']), 'path': {'type': 'string', 'description': 'JSON pointer into the spec, as /wall/colour'},
+                                            'value': {'type': 'string', 'description': 'the new value as JSON text; "null" for remove'}}), 8, 'changes of the spec that cure this defect; empty when the spec cannot say it')}), 10)})
 PROP_ANSWER = obj({'code': {'type': 'string', 'description': 'Python source of `def build(g, k):`'}})
 
 DROP = {'minimum', 'maximum', 'minItems', 'maxItems', 'pattern', 'minLength'}

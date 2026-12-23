@@ -129,8 +129,10 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
   parts.scene.traverse((o) => {
     if (!o.isMesh) return;
     mats[o.material.name] ??= o.material;
-    // a part with several materials is a group named after the node, with one mesh for each material
-    const name = [o.name, o.parent?.name].find((n) => /^(leaf|inst|matquad)_/.test(n ?? '')) ?? '';
+    // a part with several materials: groups in groups below the node with its name (the packer nests them two deep)
+    let node = o;
+    while (node && !/^(leaf|inst|matquad)_/.test(node.name)) node = node.parent;
+    const name = node?.name ?? '';
     if (name.startsWith('leaf_')) (leaves[name.slice(5)] ??= []).push(o);
     else if (name.startsWith('inst_')) (props[name.slice(5)] ??= []).push(o);
     else quads.push(o);
