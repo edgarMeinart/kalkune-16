@@ -427,6 +427,8 @@ that a rocket opens. All players see the same doors, lights and holes. The roads
 asphalt, gravel with loose stone, dirt with ruts and puddles. The fields are drawn from aerial photos, each with a scene
 of its own. `data/detail/blocks.json` lists the blocks and which of them are done. The photos are only a reference: they
 are not in this repository and no part of them is in a texture. The plans and the furniture of the houses are invented.
+The sheds and garages in the yards of these houses, and the houses that no photo shows, are made by rule from the map and
+the laser scan and stay closed. Kalkūni, Nīderkūni, Lower Kalkūni and Randene are done; of the fields, those of Kalkūni.
 `?nodetail` in the URL shows the simple houses. How to build a block: `AGENTS.md`, sections 2s and 5.2k.
 
 ## Rebuild the model
