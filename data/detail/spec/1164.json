@@ -1,0 +1,174 @@
+{
+ "id": 1164,
+ "addr": "Veidenbauma iela 7, Daugavpils",
+ "inferred": false,
+ "road": 39066553,
+ "street_normal": [
+  -0.9955,
+  0.0952
+ ],
+ "length": 10.06,
+ "width": 7.98,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "plaster",
+  "colour": "#c9b79a",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#6b6e70",
+  "ridge": "along",
+  "chimneys": 2
+ },
+ "frame_colour": "#e8e8e4",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "gas_pipe",
+   "side": "street",
+   "u": 0.1
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.9
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.8,
+  "colour": "#3b3d3f",
+  "setback": 4,
+  "gate_u": 0.85
+ },
+ "plants": [
+  {
+   "kind": "apple",
+   "u": 0.3,
+   "dist": 6,
+   "h": 5
+  },
+  {
+   "kind": "hedge",
+   "u": 0.8,
+   "dist": 3,
+   "h": 1.8
+  },
+  {
+   "kind": "rowan",
+   "u": 1.1,
+   "dist": 5,
+   "h": 4
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.62,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash"
+    }
+   ],
+   "door": {
+    "u": 0.5,
+    "style": "glazed",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.1,
+     "sill": 0.9,
+     "type": "one_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.25,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1164_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "XnthTkAvCVIUkFnl4ZFclg",
+   "dist": 8.9
+  },
+  {
+   "file": "1164_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "SaYBWv9AKwpPfcjwMYj22Q",
+   "dist": 24.7
+  }
+ ],
+ "notes": []
+}

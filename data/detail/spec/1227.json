@@ -1,0 +1,158 @@
+{
+ "id": 1227,
+ "addr": "Aptiekas iela 11, Daugavpils",
+ "inferred": true,
+ "road": 39066564,
+ "street_normal": [
+  0.2369,
+  0.9715
+ ],
+ "length": 10.05,
+ "width": 7.48,
+ "visible": false,
+ "confidence": 0.2,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#bdb8ab",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "metal",
+  "colour": "#6d4a3d",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#e8e6df",
+ "nalichnik": false,
+ "features": [],
+ "fence": null,
+ "plants": [],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.49,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1227_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "xVAscC7SlZG7d1GD8JU4_g",
+   "dist": 37.9
+  },
+  {
+   "file": "1227_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "93NilWjQMZvBpFCmarI-ng",
+   "dist": 14.1
+  }
+ ],
+ "notes": [
+  "the photos do not show the house",
+  "door on the street side: no photo shows one",
+  "street: window at u 0.50, floor 0 left out (no room)"
+ ]
+}

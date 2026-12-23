@@ -1,0 +1,209 @@
+{
+ "id": 1791,
+ "addr": "Martas iela 11, Daugavpils",
+ "inferred": false,
+ "road": 39066601,
+ "street_normal": [
+  -0.2339,
+  0.9723
+ ],
+ "length": 10.1,
+ "width": 11.56,
+ "visible": true,
+ "confidence": 0.8,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#e4e2dc",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "metal",
+  "colour": "#5a2e26",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#f2f2f0",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.1
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.6,
+  "colour": "#5b4a3a",
+  "setback": 2.0,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": -0.2,
+   "dist": 6.0,
+   "h": 2.0
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.2,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.8,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.3,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.833,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1791_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "e7Z82Cq4IehasdCr9_2EJQ",
+   "dist": 6.7
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one"
+ ]
+}

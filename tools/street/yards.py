@@ -236,10 +236,13 @@ class Work:
                 lost['line outside'] += 1
                 continue
             out[c]['lines'].append(dict(kind=q['kind'], pts=[r2(p) for p in pts], w=round(q['w'], 2)))
+        streets = {i for c in self.plots.values() for i in c['houses']}
+        p_in_shed = lambda p: not any(inside(self.town.houses[i]['pts'], *p) for i in streets if math.dist(self.town.houses[i]['rect'][:2], p) < 40)
         for q in a['things']:
             p = s.game(q['at'])
             c = whose(p, 1.0)
-            if c is None or any(w.contains(Point(p)) for w in walls):
+            house = [w for w in walls if w.contains(Point(p))]
+            if c is None or house and not (q['kind'] == 'greenhouse' and q['seen'] and p_in_shed(p)):
                 lost[f'{q["kind"]} outside or in a house'] += 1
                 continue
             e = s.game(q['axis']) if q['axis'] else None

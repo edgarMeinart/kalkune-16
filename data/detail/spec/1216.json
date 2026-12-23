@@ -12,8 +12,8 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 1,
- "attic": true,
+ "storeys": 2,
+ "attic": false,
  "wall": {
   "mat": "silicate",
   "colour": "#d3bf90",

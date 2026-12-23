@@ -543,9 +543,9 @@
    "s1": 50.0,
    "road": {
     "surface": "asphalt_patched",
-    "width": 7.0,
-    "wear": 3,
-    "potholes": 2,
+    "width": 7.5,
+    "wear": 2,
+    "potholes": 1,
     "ruts": null,
     "puddles": 3,
     "shoulder": "dirt",
@@ -575,9 +575,9 @@
    "s1": 75.0,
    "road": {
     "surface": "asphalt_patched",
-    "width": 7.0,
-    "wear": 3,
-    "potholes": 2,
+    "width": 7.5,
+    "wear": 2,
+    "potholes": 1,
     "ruts": null,
     "puddles": 2,
     "shoulder": "dirt",
@@ -589,7 +589,7 @@
     {
      "kind": "road_sign",
      "side": "left",
-     "d": 6.5,
+     "d": 7,
      "s": 58.5
     }
    ],
@@ -614,8 +614,8 @@
    "s1": 100.0,
    "road": {
     "surface": "asphalt_patched",
-    "width": 6.5,
-    "wear": 3,
+    "width": 7,
+    "wear": 2,
     "potholes": 2,
     "ruts": null,
     "puddles": 2,
@@ -646,7 +646,7 @@
    "s1": 125.0,
    "road": {
     "surface": "asphalt_patched",
-    "width": 6.5,
+    "width": 7,
     "wear": 2,
     "potholes": 1,
     "ruts": null,

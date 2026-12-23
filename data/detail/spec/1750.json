@@ -1,0 +1,137 @@
+{
+ "id": 1750,
+ "addr": "Aptiekas iela 22, Daugavpils",
+ "inferred": false,
+ "road": 39066564,
+ "street_normal": [
+  -0.331,
+  -0.9436
+ ],
+ "length": 7.47,
+ "width": 8.28,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#c9c5b9",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#5d6266",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#e6e6dc",
+ "nalichnik": false,
+ "features": [],
+ "fence": {
+  "type": "sheet",
+  "h": 2.0,
+  "colour": "#3b7fc4",
+  "setback": 3,
+  "gate_u": 0.75
+ },
+ "plants": [
+  {
+   "kind": "fir",
+   "u": 0.45,
+   "dist": 5,
+   "h": 8
+  },
+  {
+   "kind": "hedge",
+   "u": -0.2,
+   "dist": 8,
+   "h": 3
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.9,
+     "floor": 0,
+     "w": 0.6,
+     "h": 1.0,
+     "sill": 0.9,
+     "type": "one_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 0.6,
+     "h": 1.0,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.26,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 0.6,
+     "h": 1.0,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.6,
+     "h": 1.0,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1750_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "g0yIRNnF2WF3UnaaXC-KaQ",
+   "dist": 6.3
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one"
+ ]
+}

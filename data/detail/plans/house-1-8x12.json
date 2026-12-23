@@ -1,0 +1,429 @@
+{
+ "type": "house-1-8x12",
+ "label": "private house, 1 storeys, about 8 x 11 m outside, walls: white silicate brick",
+ "programme": {
+  "title": "Single-storey rural house, about 8 x 11 m, white silicate brick",
+  "found": true,
+  "sources": [
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-5",
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-3",
+   "http://domnasele.ru/page/home_4.html"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Общая комната",
+    "kind": "living",
+    "area": 18.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 14,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 10.6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Столовая",
+    "kind": "living",
+    "area": 7.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 7.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Прачечная",
+    "kind": "store",
+    "area": 2.24,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Common room connects to the hall",
+   "Dining room joined to common room by a sliding partition",
+   "Laundry attaches to the working part of the kitchen",
+   "Main entrance plus two service entrances",
+   "Second service entrance runs through the veranda into the dining room"
+  ],
+  "notes": "Closest handbook match for 8 x 11 m (total 78.8 m², living 50.9 m²). No exact plan found for silicate brick or Daugavpils; the room list is partly garbled, so the areas are only partly reliable. Typical features: large common room, kitchen-dining room, veranda with vestibule, separate yard entrance, utility room linked to kitchen, WC and bath with cesspit and local heating. This is a typological reconstruction, not a real floor plan of this house."
+ },
+ "layouts": [
+  {
+   "house": 2371,
+   "length": 8.44,
+   "width": 10.54,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Общая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.4,
+        "v1": 4.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Столовая",
+        "kind": "living",
+        "u0": 3.52,
+        "v0": 0.3,
+        "u1": 6.0,
+        "v1": 4.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 6.12,
+        "v0": 0.3,
+        "u1": 8.14,
+        "v1": 2.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 6.12,
+        "v0": 2.62,
+        "u1": 8.14,
+        "v1": 7.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 5.52,
+        "v0": 7.62,
+        "u1": 8.14,
+        "v1": 10.24,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 4.12,
+        "u1": 4.2,
+        "v1": 7.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 4.32,
+        "v0": 4.12,
+        "u1": 6.0,
+        "v1": 7.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 7.62,
+        "u1": 4.2,
+        "v1": 10.24,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Прачечная",
+        "kind": "store",
+        "u0": 4.32,
+        "v0": 7.62,
+        "u1": 5.4,
+        "v1": 10.24,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        3,
+        6
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        6,
+        5
+       ],
+       [
+        5,
+        7
+       ],
+       [
+        8,
+        4
+       ],
+       [
+        8,
+        6
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 4055,
+   "length": 8.6,
+   "width": 11.42,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 6.2,
+        "v0": 0.3,
+        "u1": 8.3,
+        "v1": 2.18,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Общая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 6.08,
+        "v1": 5.03,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Столовая",
+        "kind": "living",
+        "u0": 5.9,
+        "v0": 5.15,
+        "u1": 8.3,
+        "v1": 9.24,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 6.2,
+        "v0": 2.3,
+        "u1": 8.3,
+        "v1": 5.03,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Прачечная",
+        "kind": "store",
+        "u0": 5.9,
+        "v0": 9.36,
+        "u1": 8.3,
+        "v1": 11.12,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 5.15,
+        "u1": 3.3,
+        "v1": 11.12,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 3.42,
+        "v0": 5.15,
+        "u1": 5.78,
+        "v1": 11.12,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        1,
+        5
+       ],
+       [
+        1,
+        6
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 3911,
+   "length": 8.83,
+   "width": 10.5,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Общая комната",
+        "kind": "living",
+        "u0": 4.12,
+        "v0": 0.2,
+        "u1": 8.63,
+        "v1": 3.8,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.2,
+        "v0": 0.2,
+        "u1": 4.0,
+        "v1": 3.8,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.0,
+        "v0": 3.92,
+        "u1": 8.63,
+        "v1": 5.4,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Прачечная",
+        "kind": "store",
+        "u0": 0.2,
+        "v0": 3.92,
+        "u1": 2.88,
+        "v1": 5.4,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.2,
+        "v0": 5.52,
+        "u1": 4.0,
+        "v1": 10.3,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня-столовая",
+        "kind": "kitchen",
+        "u0": 4.12,
+        "v0": 5.52,
+        "u1": 8.63,
+        "v1": 10.3,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        2
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        2,
+        5
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 3
+}

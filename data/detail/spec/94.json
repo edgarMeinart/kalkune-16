@@ -22,14 +22,14 @@
  },
  "plinth_h": 0.5,
  "roof": {
-  "shape": "hip",
+  "shape": "gable",
   "mat": "metal",
   "colour": "#8a2535",
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#e8e8e8",
- "nalichnik": false,
+ "frame_colour": "#e0b830",
+ "nalichnik": true,
  "features": [],
  "fence": {
   "type": "chainlink",
@@ -150,5 +150,6 @@
  "notes": [
   "door on the left side: no photo shows one",
   "left: window at u 0.25, floor 0 left out (no room)"
- ]
+ ],
+ "needs_review": true
 }

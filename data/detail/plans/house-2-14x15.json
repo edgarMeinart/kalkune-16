@@ -1,0 +1,66 @@
+{
+ "type": "house-2-14x15",
+ "label": "private house, 2 storeys, about 13 x 16 m outside, walls: plastered",
+ "programme": {
+  "title": "Two-storey private house, about 13 x 16 m, plastered walls",
+  "found": false,
+  "sources": [
+   "rodno.ru/blog/planirovka/planirovka-dvuxetazhnogo-doma/",
+   "alldrawings.ru/spisok-kategorij/item/diplomnyi-proekt-2"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Гостиная",
+    "kind": "living",
+    "area": 12,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 9,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Холл",
+    "kind": "hall",
+    "area": 6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Санузел",
+    "kind": "bath",
+    "area": 3,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 8,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 8,
+    "level": 1,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "entrance hall opens into living room and kitchen",
+   "stair from hall rises to upper bedrooms",
+   "bathroom off the hall",
+   "no verified room connections found"
+  ],
+  "notes": "No verified plan found; the report gives only general 2001 Russian minimum room sizes (living 12 m2, bedroom 8 m2, kitchen 9 m2, hall 6-8 m2, bath 3-4 m2) and the usual layout with day rooms downstairs and bedrooms upstairs. Typical area values for missing rooms are assumptions. Stove and porch placement not documented; the diploma outline mentions an entrance through a cold porch with a stair."
+ },
+ "layouts": [],
+ "tries": 1
+}

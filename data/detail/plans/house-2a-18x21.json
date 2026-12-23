@@ -1,0 +1,472 @@
+{
+ "type": "house-2a-18x21",
+ "label": "private house, 2 storeys and an attic, about 17 x 20 m outside, walls: plastered",
+ "programme": {
+  "title": "Soviet-era private house (no close match found)",
+  "found": true,
+  "sources": [
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-6",
+   "https://tipdoc.ru/catalog/27346/1596562/",
+   "https://tipdoc.ru/catalog/odnoetag/material_sten_iz-arbolitovykh-blokov/",
+   "https://booksite.ru/derevo/1989/1989_9.pdf"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Гостиная",
+    "kind": "living",
+    "area": 23.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 13.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 11,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 8.7,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 11.4,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Веранда",
+    "kind": "hall",
+    "area": 8.79,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Прихожая",
+    "kind": "hall",
+    "area": 8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Подсобное помещение",
+    "kind": "store",
+    "area": 8,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Veranda opens from the living room",
+   "Veranda opens from the kitchen-dining room",
+   "Main and service entrances on opposite side facades",
+   "Hall or porch at the entrance",
+   "Bedrooms off the hall",
+   "Living room next to the kitchen"
+  ],
+  "notes": "Only partial period analogues; none match a 17 x 20 m two-storey plus attic house. Rooms in rural type projects are small: bedrooms 9–14 m², kitchen 8–11 m², living room 18–24 m². Hall/porch at entrance, veranda or vestibule, utility room. Layout for the full footprint would be invented; treat as a larger non-typical building, possibly multi-flat or institutional. Stove and porch placement not stated in sources."
+ },
+ "layouts": [
+  {
+   "house": 2007,
+   "length": 17.07,
+   "width": 19.95,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 0.3,
+        "v0": 11.0,
+        "u1": 3.1,
+        "v1": 16.5,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 4.4,
+        "v1": 5.4,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 0.3,
+        "v0": 5.52,
+        "u1": 4.4,
+        "v1": 7.4,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 0.3,
+        "v0": 7.52,
+        "u1": 6.0,
+        "v1": 10.8,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 4.52,
+        "v0": 0.3,
+        "u1": 16.77,
+        "v1": 7.4,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Подсобное помещение",
+        "kind": "store",
+        "u0": 6.12,
+        "v0": 7.52,
+        "u1": 16.77,
+        "v1": 10.8,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.3,
+        "v0": 11.0,
+        "u1": 6.0,
+        "v1": 16.5,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 6.12,
+        "v0": 11.0,
+        "u1": 9.0,
+        "v1": 13.0,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Подсобное помещение",
+        "kind": "store",
+        "u0": 9.12,
+        "v0": 11.0,
+        "u1": 16.77,
+        "v1": 13.0,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 6.12,
+        "v0": 13.12,
+        "u1": 16.77,
+        "v1": 16.0,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 6.12,
+        "v0": 16.12,
+        "u1": 11.5,
+        "v1": 19.65,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 11.62,
+        "v0": 16.12,
+        "u1": 16.77,
+        "v1": 19.65,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 16.7,
+        "u1": 6.0,
+        "v1": 19.65,
+        "flat": 2,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        0,
+        6
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        6,
+        9
+       ],
+       [
+        6,
+        12
+       ],
+       [
+        9,
+        8
+       ],
+       [
+        9,
+        10
+       ],
+       [
+        9,
+        11
+       ]
+      ]
+     },
+     {
+      "level": 1,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 0.3,
+        "v0": 11.0,
+        "u1": 3.1,
+        "v1": 16.5,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 4.4,
+        "v1": 5.4,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 0.3,
+        "v0": 5.52,
+        "u1": 4.4,
+        "v1": 7.4,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 0.3,
+        "v0": 7.52,
+        "u1": 6.0,
+        "v1": 10.8,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 4.52,
+        "v0": 0.3,
+        "u1": 16.77,
+        "v1": 7.4,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Подсобное помещение",
+        "kind": "store",
+        "u0": 6.12,
+        "v0": 7.52,
+        "u1": 16.77,
+        "v1": 10.8,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.3,
+        "v0": 11.0,
+        "u1": 6.0,
+        "v1": 16.5,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 6.12,
+        "v0": 11.0,
+        "u1": 9.0,
+        "v1": 13.0,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Подсобное помещение",
+        "kind": "store",
+        "u0": 9.12,
+        "v0": 11.0,
+        "u1": 16.77,
+        "v1": 13.0,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 6.12,
+        "v0": 13.12,
+        "u1": 16.77,
+        "v1": 16.0,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 6.12,
+        "v0": 16.12,
+        "u1": 11.5,
+        "v1": 19.65,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 11.62,
+        "v0": 16.12,
+        "u1": 16.77,
+        "v1": 19.65,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 16.7,
+        "u1": 6.0,
+        "v1": 19.65,
+        "flat": 2,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        0,
+        6
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        6,
+        9
+       ],
+       [
+        6,
+        12
+       ],
+       [
+        9,
+        8
+       ],
+       [
+        9,
+        10
+       ],
+       [
+        9,
+        11
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 1
+}

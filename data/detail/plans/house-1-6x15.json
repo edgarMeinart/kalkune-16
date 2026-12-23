@@ -1,0 +1,88 @@
+{
+ "type": "house-1-6x15",
+ "label": "private house, 1 storeys, about 6 x 14 m outside, walls: white silicate brick",
+ "programme": {
+  "title": "1-storey private house, about 6 x 14 m, white silicate brick (Daugavpils, 2011)",
+  "found": false,
+  "sources": [
+   "tipdoc.ru/proevtsorg/1608149/",
+   "vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-4"
+  ],
+  "years": "2011",
+  "rooms": [
+   {
+    "name": "Прихожая",
+    "kind": "hall",
+    "area": 4,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кладовая",
+    "kind": "store",
+    "area": 1.75,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Веранда",
+    "kind": "corridor",
+    "area": 11.28,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня-столовая",
+    "kind": "kitchen",
+    "area": 14,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Гостиная",
+    "kind": "living",
+    "area": 14,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня родителей",
+    "kind": "bed",
+    "area": 12,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 10,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Котельная",
+    "kind": "workshop",
+    "area": 6.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Санузел",
+    "kind": "bath",
+    "area": 3,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Main entrance leads to the hall, then to the dining hall joined to the kitchen",
+   "Service entrance runs through the hall, which also serves as a vestibule",
+   "Boiler is in the hall area",
+   "One room is a walk-through to save on stoves",
+   "Street side holds the living room and the parents' bedroom"
+  ],
+  "notes": "Only handbook fragments were found (hall 4 m², utility room 6.5 m², store 1.75 m², lobby 1.54 and 3.08 m², second-entrance hall 5 m², veranda 11.28 m²). Rooms marked with areas not in the source (kitchen-dining, living, bedrooms, bathroom) are typical estimates, not documented. Typical Soviet rural single-storey house: front hall or vestibule, kitchen-dining room, veranda, walk-through room, utility room with boiler, combined or separate toilet. No real plan for a 6 x 14 m silicate-brick house was found; 184-115-82 is a timber-wall type with no room list; modern catalogues rejected. Look for 1970s–80s Latvian SSR rural type-project albums."
+ },
+ "layouts": [],
+ "tries": 1
+}

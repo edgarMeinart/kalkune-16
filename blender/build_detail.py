@@ -1211,6 +1211,11 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         ac, w = (a0 + a1) / 2, max(1.5, a1 - a0 + 0.6)
         dep, top = 1.35, h['y0'] - 0.03
         p0, p1 = max(sd.lo - 0.3, ac - w / 2), min(sd.hi + 0.3, ac + w / 2)
+        # two doors side by side: each porch and canopy ends before the middle of the wall between them
+        others = [h_ for h_ in self.holes if h_ is not h and h_['kind'] == 'door' and h_['side'] == sd.name and abs(h_['y0'] - h['y0']) < 1.0]
+        m0 = max([(h_['a1'] + a0) / 2 + 0.02 for h_ in others if h_['a1'] <= a0 + 0.001], default=-1e9)
+        m1 = min([(h_['a0'] + a1) / 2 - 0.02 for h_ in others if h_['a0'] >= a1 - 0.001], default=1e9)
+        p0, p1 = max(p0, m0), min(p1, m1)
         mat = A('ex_concrete', '#a09d95') if not self.wood else A('ex_boards_h', '#7d7462')
         if top - min(self.ground_at(*sd.P(a, -q, 0)[:2]) for a in (p0, ac, p1) for q in (0.3, dep)) > 0.04:
             self._flight(sd, p0, p1, dep, top, mat)
@@ -1221,6 +1226,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         cw = w / 2 + 0.12
         # its ends run into the wall: none of their faces in the plane of a reveal or a trim of the opening beside the door
         near = [q + s * e for h_ in self.holes if h_['side'] == sd.name for q, s in ((h_['a0'], -1), (h_['a1'], 1)) for e in (0.0, 0.04, 0.05, 0.10, 0.13, -0.05)] + [sd.lo, sd.hi]
+        if self.wood:               # the corner boards
+            near += [sd.lo - 0.025, sd.lo + 0.12, sd.hi - 0.12, sd.hi + 0.025]
         # nor its ends or its front in the plane of a wall or a roof edge of an annex or a bay
         rs = [(r, 0.25) for _, r, _, _ in self._annex_rects()] + [(b['rect'], 0.35) for b in self.bays]
         beside = lambda k: [q for r, e in rs for q in (r[k], r[k] - e, r[k + 2], r[k + 2] + e)]
@@ -1228,8 +1235,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         m, front = 1 if sd.along_u else 0, 1.15
         while any(abs(sd.P(0, -front, 0)[m] - q) < 0.005 for q in beside(m)):
             front -= 0.007
-        for _ in range(40):
-            c0, c1 = ac - cw, ac + cw
+        for i in range(40):
+            c0, c1 = max(ac - cw, m0 + i * 0.007), min(ac + cw, m1 - i * 0.007)
             if all(abs(p + s * e - q) > 0.005 for p, s in ((c0, 1), (c1, -1)) for e in (0.0, 0.065, 0.115) for q in near):
                 break
             cw += 0.007
@@ -1671,6 +1678,9 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             g.map = furn.palette(self.bid, r.flat, self.style)
         room['pieces'] = furn.furnish(LOCAL, R, r.kind, self.style, G['deco'], G['col'])
         room['furn'] = R
+        if self.bid == 5663 and self.rid[(fl.level, i)] == 15:  # DEBUG
+            for e in room['pieces']:
+                self.notes.append(f'DEBUG {R.kind} {e["piece"]} {[[round(float(x), 2) for x in q[0]] for q in e.get("ext", [])]} {str(e.get("cols"))[:120]}')
         for g in (G['deco'], G['col']):
             g.map = {}
 

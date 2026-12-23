@@ -6,8 +6,8 @@
  "segments": [
   {
    "id": 39066565,
-   "s0": 400.0,
-   "s1": 425.0,
+   "s0": 350.0,
+   "s1": 375.0,
    "road": {
     "surface": "gravel",
     "width": 4.5,
@@ -23,9 +23,93 @@
    "features": [
     {
      "kind": "bin",
+     "side": "left",
+     "d": 5,
+     "s": 372.5
+    }
+   ],
+   "photos": [
+    {
+     "file": "r39066565_14f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "eN3jeXkZ8b0zR1dSrUCb1w",
+     "dist": 0.9
+    },
+    {
+     "file": "r39066565_14b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "eN3jeXkZ8b0zR1dSrUCb1w",
+     "dist": 0.9
+    }
+   ]
+  },
+  {
+   "id": 39066565,
+   "s0": 375.0,
+   "s1": 400.0,
+   "road": {
+    "surface": "dirt",
+    "width": 5,
+    "wear": 2,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [
+    {
+     "kind": "bin",
      "side": "right",
-     "d": 4.0,
-     "s": 403.5
+     "d": 5,
+     "s": 381.5
+    }
+   ],
+   "photos": [
+    {
+     "file": "r39066565_15f_2014-08.webp",
+     "date": "2014-08",
+     "pano": "FjhHgp9pbJl-r5OBg4NXsw",
+     "dist": 7.5
+    },
+    {
+     "file": "r39066565_15b_2014-08.webp",
+     "date": "2014-08",
+     "pano": "FjhHgp9pbJl-r5OBg4NXsw",
+     "dist": 7.5
+    }
+   ]
+  },
+  {
+   "id": 39066565,
+   "s0": 400.0,
+   "s1": 425.0,
+   "road": {
+    "surface": "gravel",
+    "width": 4.8,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 2,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [
+    {
+     "kind": "bench",
+     "side": "left",
+     "d": 6,
+     "s": 420.5
+    },
+    {
+     "kind": "bin",
+     "side": "right",
+     "d": 5,
+     "s": 404.5
     }
    ],
    "photos": [

@@ -1,0 +1,182 @@
+{
+ "type": "house-1-4x9",
+ "label": "private house, 1 storeys, about 5 x 10 m outside, walls: white silicate brick",
+ "programme": {
+  "title": "1-storey private house, white silicate brick, about 5 x 10 m (no exact plan found; Soviet rural-house handbook type plans used as closest reference)",
+  "found": false,
+  "sources": [
+   "vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-5",
+   "vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-4"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Прихожая",
+    "kind": "hall",
+    "area": 8.21,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Гостиная",
+    "kind": "living",
+    "area": 18.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 14,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 10.6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Столовая",
+    "kind": "living",
+    "area": 7.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 7.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Постирочная",
+    "kind": "workshop",
+    "area": 2.24,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Подсобное помещение",
+    "kind": "store",
+    "area": 6.46,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Санузел",
+    "kind": "bath",
+    "area": 3.88,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Веранда",
+    "kind": "corridor",
+    "area": 19.35,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Summer entrance leads through the veranda straight into the living room",
+   "Utility entrance is linked to the plot",
+   "Bathroom sits near both the day zone and the sleeping zone",
+   "Entrance room doubles as a vestibule and opens into the dining hall",
+   "One room is a walk-through in another plan"
+  ],
+  "notes": "The plan is split into a living part and a utility part, and into a day zone and a night zone. The boiler sits in the entrance room in one plan. The brick-type plan is far larger than 5 x 10 m (about 50 m2 footprint), so it is only a reference. Silicate brick walls are not documented in these sources. Suggested for 5 x 10 m: a two-room layout with entrance room, kitchen and stove, marked as an assumption. A two-room plan (p4-3) with living area 31.45 m2 fits the size better but is not included in the rooms list."
+ },
+ "layouts": [
+  {
+   "house": 1640,
+   "length": 10.16,
+   "width": 4.7,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.36,
+        "v0": 0.3,
+        "u1": 5.4,
+        "v1": 2.3,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.24,
+        "v1": 4.4,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 3.36,
+        "v0": 2.42,
+        "u1": 5.4,
+        "v1": 4.4,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 5.52,
+        "v0": 0.3,
+        "u1": 7.4,
+        "v1": 4.4,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 7.52,
+        "v0": 0.3,
+        "u1": 9.86,
+        "v1": 4.4,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 1
+}

@@ -16,8 +16,8 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#d4d4cc",
-  "colour2": "#b5533c",
+  "colour": "#b8b8b0",
+  "colour2": "#4f7a4a",
   "wear": 1
  },
  "plinth_h": 0.4,
@@ -28,8 +28,8 @@
   "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#5a2a22",
- "nalichnik": false,
+ "frame_colour": "#3a2420",
+ "nalichnik": true,
  "features": [
   {
    "kind": "veranda",

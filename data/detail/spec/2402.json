@@ -1,0 +1,162 @@
+{
+ "id": 2402,
+ "addr": "Skolas iela 28, Daugavpils",
+ "inferred": false,
+ "road": 39066573,
+ "street_normal": [
+  0.9746,
+  0.224
+ ],
+ "length": 8.45,
+ "width": 4.96,
+ "visible": true,
+ "confidence": 0.35,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "boards_h",
+  "colour": "#ebe3c8",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#6b3a2e",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#f0ece0",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.5
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.8,
+  "colour": "#5e4650",
+  "setback": 4,
+  "gate_u": 0.1
+ },
+ "plants": [],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.15,
+     "floor": 0,
+     "w": 0.6,
+     "h": 0.8,
+     "sill": 1.2,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.85,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic"
+    }
+   ],
+   "door": {
+    "u": 0.6,
+    "style": "panel",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.5,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.5,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "2402_1_2014-08.webp",
+   "date": "2014-08",
+   "pano": "6nU2ACBoJaBD_dAiCccwEw",
+   "dist": 20.8
+  },
+  {
+   "file": "2402_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "H3yRdJsrjy6fEJW9P-QQ-Q",
+   "dist": 23.2
+  },
+  {
+   "file": "2402_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Fz7XmZVKcS_FgGDM5lVpUQ",
+   "dist": 31.3
+  },
+  {
+   "file": "2402_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Yfc5lsG6YR3IwVbnzTkgmw",
+   "dist": 28.6
+  }
+ ],
+ "notes": []
+}

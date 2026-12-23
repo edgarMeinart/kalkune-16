@@ -1,0 +1,179 @@
+{
+ "id": 983,
+ "addr": "Meduma iela 4, Daugavpils",
+ "inferred": false,
+ "road": 39066567,
+ "street_normal": [
+  0.9259,
+  -0.3777
+ ],
+ "length": 12.09,
+ "width": 10.65,
+ "visible": true,
+ "confidence": 0.7,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "boards_h",
+  "colour": "#e8e8e4",
+  "colour2": "#dcdcd8",
+  "wear": 1
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "metal",
+  "colour": "#4a3328",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#f4f4f2",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "lean_to",
+   "side": "street",
+   "u": 0.2
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.75
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.8,
+  "colour": "#5a3a2e",
+  "setback": 6,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "birch",
+   "u": 1.05,
+   "dist": 6,
+   "h": 9
+  },
+  {
+   "kind": "shrub",
+   "u": 0.7,
+   "dist": 3,
+   "h": 0.8
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.45,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.82,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.63,
+     "floor": 1,
+     "w": 0.5,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.32,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "983_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "bkbwE80jXUFQT4-GPoLIkw",
+   "dist": 8.9
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one"
+ ]
+}

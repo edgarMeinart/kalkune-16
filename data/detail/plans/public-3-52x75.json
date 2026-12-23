@@ -1,0 +1,789 @@
+{
+ "type": "public-3-52x75",
+ "label": "public building, 3 storeys, about 51 x 76 m outside, walls: plastered",
+ "programme": {
+  "title": "Soviet school (type project, 51 × 76 m, 3 storeys) — no exact match found",
+  "found": false,
+  "sources": [
+   "https://marhi.ru/AMIT/2017/2kvart17/PDF/08_AMIT_39_KLOCHKO_KOROVINA_PDF.pdf",
+   "https://3d-ussr.ru/models/shkola-224-1-142",
+   "https://tehne.com/event/arhivsyachina/planirovka-i-arhitektura-moskovskih-shkol-1935"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Классная комната",
+    "kind": "living",
+    "area": 50,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Коридор",
+    "kind": "corridor",
+    "area": 60,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Лестница",
+    "kind": "stair",
+    "area": 25,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Вестибюль",
+    "kind": "hall",
+    "area": 60,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Classrooms open onto the corridor",
+   "Vestibule connects to the main stair",
+   "Shared rooms grouped in one part of the building"
+  ],
+  "notes": "No exact plan for 51 × 76 m found; the classroom norm of about 50 m² (1935) is the only figure found. Corridor, vestibule and stair areas are typical estimates, not sourced. Classrooms line a light corridor on three floors (1946 Moscow school). Nothing verified for Daugavpils. The 3D-model page is not a reliable room source."
+ },
+ "layouts": [
+  {
+   "house": 2429,
+   "length": 51.3,
+   "width": 75.95,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Канцелярия",
+        "kind": "office",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 20.0,
+        "v1": 10.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Вестибюль",
+        "kind": "hall",
+        "u0": 20.12,
+        "v0": 0.3,
+        "u1": 31.0,
+        "v1": 10.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Мастерская",
+        "kind": "workshop",
+        "u0": 31.12,
+        "v0": 0.3,
+        "u1": 51.0,
+        "v1": 10.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 20.12,
+        "v0": 10.12,
+        "u1": 31.0,
+        "v1": 75.65,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Лестница",
+        "kind": "stair",
+        "u0": 0.3,
+        "v0": 10.12,
+        "u1": 20.0,
+        "v1": 20.94,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 1",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 21.06,
+        "u1": 20.0,
+        "v1": 31.88,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 2",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 32.0,
+        "u1": 20.0,
+        "v1": 42.82,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 3",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 42.94,
+        "u1": 20.0,
+        "v1": 53.76,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 4",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 53.88,
+        "u1": 20.0,
+        "v1": 64.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 5",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 64.82,
+        "u1": 20.0,
+        "v1": 75.65,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 31.12,
+        "v0": 10.12,
+        "u1": 51.0,
+        "v1": 15.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 31.12,
+        "v0": 15.12,
+        "u1": 51.0,
+        "v1": 20.94,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 6",
+        "kind": "living",
+        "u0": 31.12,
+        "v0": 21.06,
+        "u1": 51.0,
+        "v1": 31.88,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 7",
+        "kind": "living",
+        "u0": 31.12,
+        "v0": 32.0,
+        "u1": 51.0,
+        "v1": 42.82,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 8",
+        "kind": "living",
+        "u0": 31.12,
+        "v0": 42.94,
+        "u1": 51.0,
+        "v1": 53.76,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 9",
+        "kind": "living",
+        "u0": 31.12,
+        "v0": 53.88,
+        "u1": 51.0,
+        "v1": 64.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 10",
+        "kind": "living",
+        "u0": 31.12,
+        "v0": 64.82,
+        "u1": 51.0,
+        "v1": 75.65,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        1
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        3,
+        6
+       ],
+       [
+        3,
+        7
+       ],
+       [
+        3,
+        8
+       ],
+       [
+        3,
+        9
+       ],
+       [
+        3,
+        10
+       ],
+       [
+        3,
+        11
+       ],
+       [
+        3,
+        12
+       ],
+       [
+        3,
+        13
+       ],
+       [
+        3,
+        14
+       ],
+       [
+        3,
+        15
+       ],
+       [
+        3,
+        16
+       ]
+      ]
+     },
+     {
+      "level": 1,
+      "rooms": [
+       {
+        "name": "Канцелярия",
+        "kind": "office",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 20.0,
+        "v1": 10.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Рекреация",
+        "kind": "hall",
+        "u0": 20.12,
+        "v0": 0.3,
+        "u1": 31.0,
+        "v1": 10.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Мастерская",
+        "kind": "workshop",
+        "u0": 31.12,
+        "v0": 0.3,
+        "u1": 51.0,
+        "v1": 10.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 20.12,
+        "v0": 10.12,
+        "u1": 31.0,
+        "v1": 75.65,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Лестница",
+        "kind": "stair",
+        "u0": 0.3,
+        "v0": 10.12,
+        "u1": 20.0,
+        "v1": 20.94,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 1",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 21.06,
+        "u1": 20.0,
+        "v1": 31.88,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 2",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 32.0,
+        "u1": 20.0,
+        "v1": 42.82,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 3",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 42.94,
+        "u1": 20.0,
+        "v1": 53.76,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 4",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 53.88,
+        "u1": 20.0,
+        "v1": 64.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 5",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 64.82,
+        "u1": 20.0,
+        "v1": 75.65,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 31.12,
+        "v0": 10.12,
+        "u1": 51.0,
+        "v1": 15.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 31.12,
+        "v0": 15.12,
+        "u1": 51.0,
+        "v1": 20.94,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 6",
+        "kind": "living",
+        "u0": 31.12,
+        "v0": 21.06,
+        "u1": 51.0,
+        "v1": 31.88,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 7",
+        "kind": "living",
+        "u0": 31.12,
+        "v0": 32.0,
+        "u1": 51.0,
+        "v1": 42.82,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 8",
+        "kind": "living",
+        "u0": 31.12,
+        "v0": 42.94,
+        "u1": 51.0,
+        "v1": 53.76,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 9",
+        "kind": "living",
+        "u0": 31.12,
+        "v0": 53.88,
+        "u1": 51.0,
+        "v1": 64.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 10",
+        "kind": "living",
+        "u0": 31.12,
+        "v0": 64.82,
+        "u1": 51.0,
+        "v1": 75.65,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        3,
+        6
+       ],
+       [
+        3,
+        7
+       ],
+       [
+        3,
+        8
+       ],
+       [
+        3,
+        9
+       ],
+       [
+        3,
+        10
+       ],
+       [
+        3,
+        11
+       ],
+       [
+        3,
+        12
+       ],
+       [
+        3,
+        13
+       ],
+       [
+        3,
+        14
+       ],
+       [
+        3,
+        15
+       ],
+       [
+        3,
+        16
+       ]
+      ]
+     },
+     {
+      "level": 2,
+      "rooms": [
+       {
+        "name": "Канцелярия",
+        "kind": "office",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 20.0,
+        "v1": 10.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Рекреация",
+        "kind": "hall",
+        "u0": 20.12,
+        "v0": 0.3,
+        "u1": 31.0,
+        "v1": 10.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Мастерская",
+        "kind": "workshop",
+        "u0": 31.12,
+        "v0": 0.3,
+        "u1": 51.0,
+        "v1": 10.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 20.12,
+        "v0": 10.12,
+        "u1": 31.0,
+        "v1": 75.65,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Лестница",
+        "kind": "stair",
+        "u0": 0.3,
+        "v0": 10.12,
+        "u1": 20.0,
+        "v1": 20.94,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 1",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 21.06,
+        "u1": 20.0,
+        "v1": 31.88,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 2",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 32.0,
+        "u1": 20.0,
+        "v1": 42.82,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 3",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 42.94,
+        "u1": 20.0,
+        "v1": 53.76,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 4",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 53.88,
+        "u1": 20.0,
+        "v1": 64.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 5",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 64.82,
+        "u1": 20.0,
+        "v1": 75.65,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 31.12,
+        "v0": 10.12,
+        "u1": 51.0,
+        "v1": 15.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 31.12,
+        "v0": 15.12,
+        "u1": 51.0,
+        "v1": 20.94,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 6",
+        "kind": "living",
+        "u0": 31.12,
+        "v0": 21.06,
+        "u1": 51.0,
+        "v1": 31.88,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 7",
+        "kind": "living",
+        "u0": 31.12,
+        "v0": 32.0,
+        "u1": 51.0,
+        "v1": 42.82,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 8",
+        "kind": "living",
+        "u0": 31.12,
+        "v0": 42.94,
+        "u1": 51.0,
+        "v1": 53.76,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 9",
+        "kind": "living",
+        "u0": 31.12,
+        "v0": 53.88,
+        "u1": 51.0,
+        "v1": 64.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Классная комната 10",
+        "kind": "living",
+        "u0": 31.12,
+        "v0": 64.82,
+        "u1": 51.0,
+        "v1": 75.65,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        3,
+        6
+       ],
+       [
+        3,
+        7
+       ],
+       [
+        3,
+        8
+       ],
+       [
+        3,
+        9
+       ],
+       [
+        3,
+        10
+       ],
+       [
+        3,
+        11
+       ],
+       [
+        3,
+        12
+       ],
+       [
+        3,
+        13
+       ],
+       [
+        3,
+        14
+       ],
+       [
+        3,
+        15
+       ],
+       [
+        3,
+        16
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 1
+}

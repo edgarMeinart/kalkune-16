@@ -1,0 +1,189 @@
+{
+ "type": "flats-1a-16x18",
+ "label": "block of flats, 1 storeys and an attic, about 16 x 19 m outside, walls: plastered",
+ "programme": {
+  "title": "Block of flats, 1 storey plus attic, about 16 × 19 m, plastered walls",
+  "found": false,
+  "sources": [
+   "ru.wikipedia.org/wiki/1-447",
+   "kvmeter.ru/information/homes_series/1_447/"
+  ],
+  "years": null,
+  "rooms": [],
+  "links": [],
+  "notes": "No plan found; the 1-447 series (brick, late 1950s, 3–5 storeys, 2.48–2.50 m ceilings, no lift or rubbish chute, gas cookers) is the wrong type and its flat sizes (1-room 28–33 m², 2-room 40–45 m², 3-room 40–57 m²; kitchens about 5–6 m², combined bathrooms) are not directly applicable. Any layout is an assumption: 2–3 flats per storey, small hall, kitchen about 6 m², combined bathroom, attic reached by stair. Next step: look for a pre-1991 catalogue such as Типовые проекты малоэтажных жилых домов or Latvian SSR type projects, or Daugavpils BTI archives."
+ },
+ "layouts": [
+  {
+   "house": 4235,
+   "length": 19.4,
+   "width": 15.58,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 9.0,
+        "v0": 0.3,
+        "u1": 10.4,
+        "v1": 15.28,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 8.8,
+        "v1": 8.44,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 2.52,
+        "v0": 8.56,
+        "u1": 8.8,
+        "v1": 10.08,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 0.3,
+        "v0": 8.56,
+        "u1": 2.4,
+        "v1": 10.08,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 10.2,
+        "u1": 4.8,
+        "v1": 15.28,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 4.92,
+        "v0": 10.2,
+        "u1": 8.8,
+        "v1": 15.28,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Комната",
+        "kind": "living",
+        "u0": 10.6,
+        "v0": 0.3,
+        "u1": 19.1,
+        "v1": 8.44,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 10.6,
+        "v0": 8.56,
+        "u1": 16.9,
+        "v1": 10.08,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 17.02,
+        "v0": 8.56,
+        "u1": 19.1,
+        "v1": 10.08,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 15.02,
+        "v0": 10.2,
+        "u1": 19.1,
+        "v1": 15.28,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 10.6,
+        "v0": 10.2,
+        "u1": 14.9,
+        "v1": 15.28,
+        "flat": 2,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        2,
+        1
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        2,
+        5
+       ],
+       [
+        0,
+        7
+       ],
+       [
+        7,
+        6
+       ],
+       [
+        7,
+        8
+       ],
+       [
+        7,
+        9
+       ],
+       [
+        7,
+        10
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 1
+}
