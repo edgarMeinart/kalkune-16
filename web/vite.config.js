@@ -4,6 +4,7 @@ import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 import { sharedTextures } from './sharedTextures.js';
+import { START_FILES } from './startFiles.js';
 
 // The files of public/ (model, meta, sounds, textures) keep their names: the page asks for them with the hash of their
 // content (`asset` in src/assets.js). GitHub Pages lets a browser keep a file for 10 minutes; without the hash a new
@@ -38,10 +39,11 @@ const townTiles = () => ({
 });
 
 const assetHashes = hashes(PUBLIC);
-const textures = sharedTextures(PUBLIC, assetHashes);
+const startSizes = Object.fromEntries(START_FILES.map((name) => [name, statSync(join(PUBLIC, name)).size]));
+const textures = sharedTextures(PUBLIC, assetHashes, startSizes);
 
 export default defineConfig({
-  define: { __ASSET_HASH__: JSON.stringify(assetHashes) },
+  define: { __ASSET_HASH__: JSON.stringify(assetHashes), __START_SIZE__: JSON.stringify(startSizes) },
   worker: { format: 'es' },      // lodWorker.js and townWorker.js are modules (they import meshoptimizer)
   // The libraries in files of their own: a change of the game code does not change their names, so that a new deploy
   // does not make the players download them again.

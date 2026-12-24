@@ -305,6 +305,7 @@ class Growable {
       this.mesh = new THREE.Mesh(this.geo, this.material);
       this.mesh.frustumCulled = false;
       this.mesh.receiveShadow = true;
+      this.mesh.visible = false;
     }
   }
   push(p, n, uv, cell) {
@@ -320,7 +321,7 @@ class Growable {
   commit() {
     this.geo.setDrawRange(0, this.count);
     for (const a of Object.values(this.geo.attributes)) a.needsUpdate = true;
-    if (this.count) this.mesh.visible = true;
+    this.mesh.visible = this.count > 0;
   }
   clear() {
     this.count = 0;
@@ -839,7 +840,7 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
   const debrisSets = [brickMat, concreteMat, soilChunkMat].map((src) => {
     const m = src.clone();
     m.onBeforeCompile = () => {};
-    m.customProgramCacheKey = () => `${src.name}_debris`;
+    m.customProgramCacheKey = () => 'k16-debris';
     m.userData = {};
     light.patch(m);
     const mesh = new THREE.InstancedMesh(rockGeo, m, DEBRIS_CAP);
@@ -910,14 +911,9 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
     }
   }
 
-  // the chunks of one house go (all chunks without `owner`)
-  function clearDebris(owner = null) {
+  // the chunks of one house go
+  function clearDebris(owner) {
     for (const set of debrisSets) {
-      if (!owner) {
-        set.mesh.count = 0;
-        set.next = 0;
-        continue;
-      }
       for (let i = 0; i < set.mesh.count; i++) {
         const c = set.chunks[i];
         if (c.owner !== owner) continue;
@@ -1457,7 +1453,7 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
       m.color = m.color.clone().multiplyScalar(shade);
       m.side = THREE.DoubleSide;
       m.onBeforeCompile = () => {};
-      m.customProgramCacheKey = () => m.name;
+      m.customProgramCacheKey = () => 'k16-liner';      // the maps and the defines are in the key of three.js
       m.userData = { house: id };
       patch(m, { liner: true, slab, fallen });
       light.patch(m);
@@ -1833,7 +1829,7 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
         const m = (src ?? new THREE.MeshStandardMaterial({ color, roughness: 0.8 })).clone();
         m.name = `${m.name}_fallen`;
         m.onBeforeCompile = () => {};
-        m.customProgramCacheKey = () => m.name;
+        m.customProgramCacheKey = () => 'k16-fallen';
         m.userData = { house: id };
         patch(m, { fallen: u });
         light.patch(m);
@@ -1847,6 +1843,13 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
         mats: { concrete: own(concreteMat), screen: own(mats.k16_screen, 0x9a9a92), metal: own(mats.k16_metal_dark, 0x2c2c2c), liner: linerMat(concreteMat, 0.55, true, u) },
       };
       return fall;
+    }
+    // For the shader queue: one mesh for each material of a broken-off balcony. No scene has them before the first break.
+    function fallSamples() {
+      if (!balconies.length) return [];
+      const F = needFall(), geo = new THREE.BufferGeometry();
+      for (const [name, size] of [['position', 3], ['normal', 3], ['uv', 2], ['k16rest', 3], ['k16fall', 1]]) geo.setAttribute(name, new THREE.BufferAttribute(new Float32Array(3 * size), size));
+      return Object.values(F.mats).map((mat) => fallMesh(geo, mat));
     }
     // the hinge frame of a balcony at rest (frame of the house); the front balconies turn half round
     function restMatrix(b) {
@@ -2291,11 +2294,35 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
       holeGen++;
       clearHoles();
       clearDebris(H);
-      if (warm >= WARM) H.hideEmpty();
+    }
+
+    // `material` with the cut while `fn` runs (the shader queue compiles it): the cut of the house does not change
+    function withCut(material, fn) {
+      if (!material.userData.k16d) { fn(); return; }      // the depth material of three.js
+      const was = material.defines.K16D_CUT;
+      material.defines.K16D_CUT = plan.key;
+      material.needsUpdate = true;
+      try {
+        fn();
+      } finally {
+        if (was === undefined) delete material.defines.K16D_CUT;
+        material.needsUpdate = true;
+      }
     }
 
     const H = {
       id, site, plan,
+      /**
+       * The programs with the cut are compiled (main.js `prepareRest`). Before that the holes of this house wait in
+       * `waiting`: [x, y, z, r] (frame of the house) in the order of the server; the first `still` of them have no
+       * effects (`welcome`).
+       */
+      ready: false,
+      waiting: [],
+      still: 0,
+      get cutMats() { return cutMats; },
+      withCut,
+      fallSamples,
       /** The holes of this house, [x, y, z, r] in the frame of the house, in the order of the server. */
       holes,
       holesW,
@@ -2369,18 +2396,6 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
       reset,
       /** Local only (debug): the house stands again, the craters nearest to it go. */
       rebuild: () => rebuildHouse(id),
-      /** The liners and the rebar of a house without holes are not drawn. */
-      hideEmpty() {
-        for (const l of [...Object.values(liners), rebar]) if (!l.count) l.mesh.visible = false;
-      },
-      /** One triangle without an area in each empty liner: a draw of no vertices does not warm its program. */
-      warmLiners() {
-        for (const l of [...Object.values(liners), rebar]) {
-          if (l.count) continue;
-          for (let i = 0; i < 3; i++) l.push([0, 0, 0], [0, 1, 0], [0, 0], NOCUT);
-          l.commit();
-        }
-      },
       /** This house has work in each frame: a balcony falls, rods wait for a prune. */
       get busy() { return rebarDirty || falling.some((f) => f.phase !== 'done'); },
       update(dt) {
@@ -2398,10 +2413,18 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
   const insts = houses.map((h) => createHouse(h, plans[h.plan]));
   // The cut of the shaders (K16D_CUT) only where it can discard: a house with holes, or craters on the site. Without
   // them the hole field gives s = 1 and the crater map no change: the result is the same.
-  let forceCut = null;     // the warm-up: true / false = all houses; null = by the state
   function syncCut() {
     const craters = terrain.count > 0;
-    for (const H of insts) H.setCut(forceCut ?? (craters || H.holes.length > 0));
+    let later = false;      // the switch looks up the program of each material: one house in a frame where no crater is near
+    for (const H of insts) {
+      const holed = H.holes.length > 0;
+      let on = H.ready && (craters || holed);
+      if (on && !H.cut && !holed && H !== insts[0] && !terrain.craters.some(([x, , z]) => nearest(x, z) === H)) {
+        on = !later;
+        later = true;
+      }
+      H.setCut(on);
+    }
   }
 
   // the house of a game point: inside its outer walls (`pad` m wider), else null
@@ -2436,26 +2459,55 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
       if (H.reaches(_lp.x, _lp.y, _lp.z, r)) fn(H, _lp.x, _lp.y, _lp.z);
     }
   }
+  // The first hole of a house and the first crater need programs that the game compiles after the start. Until they are
+  // ready, holes wait in their house and craters here: the wall stays whole for the eye and for the collision.
+  let waitingCraters = [];
+  // the ground of the site has the materials of house 16, the yard those of the nearest house
+  const canDig = ([x, , z]) => insts[0].ready && nearest(x, z).ready;
+  function setCraters(list) {
+    terrain.set(list.filter(canDig));
+    waitingCraters = list.filter((c) => !canDig(c));
+  }
+
+  /**
+   * The programs of house `h` are ready: its holes and the craters that waited appear, in the order of the server.
+   * Returns the holes: [{ p (game point), r, still (without effects) }].
+   */
+  function markReady(h) {
+    const H = insts[h], { waiting, still } = H;
+    H.ready = true;
+    H.waiting = [];
+    H.still = 0;
+    if (still) H.setHoles(waiting.slice(0, still));
+    for (const c of waiting.slice(still)) H.addHole(...c);
+    const dig = waitingCraters.filter(canDig);
+    waitingCraters = waitingCraters.filter((c) => !canDig(c));
+    for (const c of dig) terrain.crater(...c);
+    if (waiting.length || dig.length) {
+      hideProps();
+      physics?.refresh();
+      renderer.shadowMap.needsUpdate = true;
+    }
+    syncCut();
+    return waiting.map(([x, y, z, r], i) => ({ p: H.toGame(new THREE.Vector3(x, y, z)), r, still: i < still }));
+  }
+
   // The house `h` stands again. `craters` = the craters that stay (the server sends them); without it the craters
   // go for which this house is the nearest one (the rule of the server).
   function rebuildHouse(h, craters = null) {
     const H = insts[h];
     H.reset();
-    terrain.set(craters ?? terrain.craters.filter(([x, , z]) => nearest(x, z) !== H));
+    H.waiting = [];
+    H.still = 0;
+    setCraters(craters ?? [...terrain.craters, ...waitingCraters].filter(([x, , z]) => nearest(x, z) !== H));
     hideProps();
     physics?.refresh();
     renderer.shadowMap.needsUpdate = true;
     syncCut();
   }
 
-  // the first frames draw the empty liners once: their shaders compile at the start, not at the first blast
-  const WARM = 20;
-  let warm = 0;
   return {
     world,
-    /** Debug and warm-up: the cut on (true) or off (false) in all houses; null = by the state (syncCut). */
-    get forceCut() { return forceCut; },
-    set forceCut(v) { forceCut = v; syncCut(); },
     /** Patches a material for the house `material.userData.house` (house 16 without it). */
     patch: (material, options) => insts[material.userData.house ?? 0].patch(material, options),
     /** The instance of house `h` (0 = house 16, 1 = house 18, 2 = house 20, 3 = house 14, 4 = the water tower, 5 = house 22, 6 = the garages). */
@@ -2486,49 +2538,52 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
     /**
      * A blast at the game point `p`: effects for everyone; a hole and a crater when the server reports them (their
      * radius). The hole goes to each house whose box it reaches. `jet` = the flight direction
-     * (Vector3) of a rocket with a shaped charge.
+     * (Vector3) of a rocket with a shaped charge. The effects start at once; a house that is not ready gets its hole
+     * later (`markReady`).
      */
     blast(p, power, hole, crater = 0, jet = null) {
       let owner = null;
       if (hole > 0) {
         eachReached(p[0], p[1], p[2], hole, (H, x, y, z) => {
           owner ??= H;
-          H.addHole(x, y, z, hole);
+          if (H.ready) H.addHole(x, y, z, hole);
+          else H.waiting.push([x, y, z, hole]);
         });
       }
-      const dug = crater > 0 && terrain.crater(p[0], p[1], p[2], crater);
+      const later = crater > 0 && !canDig(p);
+      if (later) waitingCraters.push([p[0], p[1], p[2], crater]);
+      const dug = crater > 0 && !later && terrain.crater(p[0], p[1], p[2], crater);
       if (dug) {
         hideProps();
         physics?.refresh(new THREE.Vector3().fromArray(p), crater * 2.5);
         renderer.shadowMap.needsUpdate = true;
       }
-      explosion(new THREE.Vector3().fromArray(p), power, hole, dug ? crater : 0, jet, owner);
+      explosion(new THREE.Vector3().fromArray(p), power, hole, dug || later ? crater : 0, jet, owner);
       syncCut();
     },
     /** Holes and craters of `welcome` (game coordinates), without effects. */
     setHoles(list, craters = []) {
-      terrain.set(craters);
+      setCraters(craters);
       hideProps();
       const per = insts.map(() => []);
       for (const [x, y, z, r] of list) eachReached(x, y, z, r, (H, lx, ly, lz) => per[H.id].push([lx, ly, lz, r]));
-      for (const H of insts) if (per[H.id].length || H.holes.length) H.setHoles(per[H.id]);
+      for (const H of insts) {
+        if (!H.ready) {
+          H.waiting = per[H.id];
+          H.still = H.waiting.length;
+        } else if (per[H.id].length || H.holes.length) H.setHoles(per[H.id]);
+      }
       physics?.refresh();
       renderer.shadowMap.needsUpdate = true;
       syncCut();
     },
     /** House `h` stands again; `craters` = the craters that stay (game coordinates), from the server. */
     rebuild: (h = 0, craters = null) => rebuildHouse(h, craters),
-    /** The warm-up: the liners and the rebar of each house are drawn (`rebuild` empties them again). */
-    warmLiners() {
-      for (const H of insts) H.warmLiners();
-    },
-    /** Removes the fire, the smoke, the debris and the shake of the blasts (the end of the warm-up of the loading). */
-    clearEffects() {
-      fire.clear();
-      smoke.clear();
-      clearDebris();
-      shake = 0;
-    },
+    markReady,
+    /** A hole or a crater waits for house `H`. */
+    wanted: (H) => H.waiting.length > 0 || waitingCraters.some(([x, , z]) => H === insts[0] || H === nearest(x, z)),
+    /** Debug: the craters that wait for `markReady`. */
+    get waitingCraters() { return waitingCraters; },
     /** Camera shake offset for this frame (metres). */
     shake(out) {
       return out.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(shake * 0.18);
@@ -2541,7 +2596,6 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
       fire.update(dt);
       smoke.update(dt);
       shake = Math.max(0, shake - dt * 1.6);
-      if (warm < WARM && ++warm === WARM) for (const H of insts) H.hideEmpty();
     },
     terrain,
   };

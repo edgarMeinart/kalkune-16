@@ -181,7 +181,7 @@ export function setupAudio({ camera, doors }) {
   let dry = null, wetIn = null, places = null, hearCut = null, hearGain = null, ringBus = null;
   let deaf = 0, lastUpdate = 0, place = 'yard';     // place: the reverb of the place of the ears (REVERB)
   const pendingDeaf = [];        // [time of arrival, step]: a blast dulls the ears when its sound arrives
-  let quiet = false;      // the warm-up of the loading (game.warmStart): its blasts make no sound
+  let quiet = false;      // the warm-up of the loading (game.warmStart): nothing makes a sound
   let rainLevel = 0, wetness = 0, rainMix = -1, rainInside = false;      // the weather of autumn.js: `weather(rain, wet)`
   const buffers = new Map();     // name -> AudioBuffer of each take
   const lastTake = new Map();

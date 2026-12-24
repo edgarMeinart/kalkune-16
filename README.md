@@ -157,18 +157,23 @@ turns, fewer cells can be hidden.
 
 ## Loading
 
-After the model is loaded, the page warms up for some seconds (2.5 s at least, 15 s at most; `warmUp` in
-`web/src/main.js`): with the canvas hidden and the sound off it plays each effect once — a C4 blast at a
-balcony, rockets into a wall and into the yard, broken glass, lamps and a meter, each item and each look — so that the
-driver compiles all shader programs before the game starts. Then it puts the houses back as new. Without this, the
-first rocket hit stopped the game for up to a second. If the player goes to another tab, the warm-up waits for the
-player to come back. A fault in the warm-up does not stop the loading.
+The large files (106 MB) download while the player is in the menu, except with the data saver of the browser. The world is
+built after the choice. The textures are pixelated near the eye (`CAPS` in `web/sharedTextures.js`).
+
+The page then compiles the shader programs of what the player sees at the start, in small portions (`warmUp` in
+`web/src/main.js`, `web/src/shaderQueue.js`), so that the tab answers all the time. The other programs follow while the
+game runs (`prepareRest`): in the first 2 to 3 minutes a blast shows its fire and debris at once, and its hole some
+seconds later. If the player goes to another tab, the loading waits for the player to come back. A fault in the warm-up
+does not stop the loading.
+
+If the graphics card fails, the page says so and offers a reload. After a loading that did not end, the next visit
+starts with light graphics; the stored options stay.
 
 ## Multiplayer
 
 On entry the page asks for a name (`Играть`) and a look (`Внешность`: 5 men and 3 women in different clothes), or starts
-the spectator mode (`Только наблюдать`). The model is loaded and
-the collision data is built only after this choice (`?debug` loads at once). Up to 100 players share
+the spectator mode (`Только наблюдать`). The world is
+built only after this choice (`?debug` builds it at once). Up to 100 players share
 the site. A player starts at a random point of the yard round house 16 with 100 HP and the 5 weapons of the
 kit (at the first start АК-74М, СВД, ПМ, РПГ-7, C4) with full magazines; the reserve has no end. All numbers of the guns and
 the modules are in `web/src/arsenal.json`; `tools/points.py` of the server copies it.

@@ -542,6 +542,7 @@ vec3 k16sTriNrm(int l, vec3 p, vec3 n, vec3 w) {
 
   // ---------------------------------------------------------------- meshes
   const surface = new THREE.Mesh(new THREE.BufferGeometry(), surfaceMat);
+  for (const name of ['position', 'normal']) surface.geometry.setAttribute(name, new THREE.Float32BufferAttribute([], 3));      // the shader queue selects the program by them
   surface.receiveShadow = true;
   surface.frustumCulled = false;
   surface.visible = false;

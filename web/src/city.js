@@ -352,6 +352,14 @@ export async function createCity({ renderer, gltfLoader, autumn, lit, windows })
     state: () => ({ houses: meshes.length, triangles, trees: meta.trees, lamps: meta.lamps, haze: Math.round(own.uHaze.value), visible: +visible.toFixed(3), drawn, size: [main.width, main.height] }),
     scene,
   };
+  // its programs for the target they draw to; `compileAsync` takes the target that is set when it is called
+  {
+    const prev = renderer.getRenderTarget();
+    renderer.setRenderTarget(main);
+    const ready = renderer.compileAsync(scene, eye);
+    renderer.setRenderTarget(prev);
+    await ready;
+  }
   autumn.setCity(api);
   return api;
 }

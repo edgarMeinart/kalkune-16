@@ -49,7 +49,7 @@ const PAINTS = ['#c9c2ae', '#2f5d8a', '#5d6f4a', '#b9851f', '#d8d6cd', '#6f1d1b'
  *   locked(c)               the water holds the doors: deep water, the cabin not full yet
  *   headUnder(c, s, lean)   the eye of seat `s` is under water; footPoints(c, s, out) = the ankles on the car floor
  *   holdDoor(c, s, t)       the door of seat `s` closes only after `t` s
- *   warm(at), warmEnd(), state(), hide(on), shell(c)
+ *   state(), hide(on), shell(c)
  */
 
 export const CAR_HP = 600;
@@ -240,7 +240,7 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
   await Promise.all(lodJobs);
 
   const V = {
-    cars: [], extra: [], me: ME_OFFLINE, offline: true,
+    cars: [], me: ME_OFFLINE, offline: true,
     tracks,                       // the marks of the tyres (tracks.js)
     boxed: null,                  // (place of a car) => true: a closed garage hides it (garages.js `hides`)
     onRun: null, onCrash: null, onWake: null, onRest: null, remoteBodies: () => [],
@@ -464,8 +464,7 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
     setKind(C);
   }
 
-  // the cars of the warm-up (`extra`) are never simulated: kinematic, at their place
-  const mine = (C) => !C.extra && (V.offline || (C.auth !== 0 && C.auth === V.me));
+  const mine = (C) => V.offline || (C.auth !== 0 && C.auth === V.me);
   const driverMe = (C) => C.seats[0] !== 0 && C.seats[0] === V.me;
 
   function setKind(C) {
@@ -850,7 +849,7 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
     audio.play('glass_shards', at, 1, 0.25);
   }
   function breakPane(c, i, point = null, dir = null) {
-    const C = V.cars[c] ?? V.extra.find((x) => x.c === c);
+    const C = V.cars[c];
     const p = C?.panes[i];
     if (!p || p.broken) return;
     C.group.updateMatrixWorld(true);
@@ -1293,7 +1292,7 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
 
   // ---------------------------------------------------------------- lamps, sounds
   function setLights(c, on) {
-    const C = V.cars[c] ?? V.extra.find((x) => x.c === c);
+    const C = V.cars[c];
     if (!C) return;
     C.lights = on;
     if (on && !C.headlight) C.headlight = lights.flash('headlight', _v.copy(lightFront).applyQuaternion(C.quat).add(C.pos));
@@ -1387,7 +1386,7 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
   function update(dt, time) {
     rt = time;
     const now = performance.now() / 1000;
-    for (const C of [...V.cars, ...V.extra]) {
+    for (const C of V.cars) {
       let throttle = C.pedal;
       if (C.body && mine(C) && C.body.bodyType() === RAPIER.RigidBodyType.Dynamic) {
         physics.pose(C.body, C.pos, C.quat);
@@ -1427,7 +1426,7 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
         throttle = C.remoteThrottle ?? 0;
       }
       draw(C, dt, now, throttle);
-      if (!C.extra) marks(C, dt, throttle);
+      marks(C, dt, throttle);
       if (C.vel.lengthSq() > 0.25 && C.pos.distanceToSquared(camera.position) < 900) occlusion.hold();
     }
     tracks.update(dt);
@@ -1942,32 +1941,6 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
     return { kmh, gear, engine: Math.max(0, Math.round(C.hp / 6)), braking: C.braking, handbrake: C.handbrake, flat: C.flat, st: C.st, stalled: C.stalled, flood: C.flood, over: C.over > 0, boom: until ? Math.max(0, until - performance.now() / 1000) : null };
   }
 
-  // ---------------------------------------------------------------- warm-up (main.js warmUp)
-  function warm(at) {
-    const base = V.cars.length + 10;
-    for (let k = 0; k < 2; k++) {
-      const C = makeCar(base + k, [at.x - 3 + 6 * k, null, at.z + 7, Math.PI / 2]);
-      C.extra = true;
-      setKind(C);
-      V.extra.push(C);
-    }
-    const [A, B] = V.extra;
-    breakPane(A.c, 2);
-    breakPane(A.c, 0, A.pos.clone().setY(A.pos.y + 1.1), new THREE.Vector3(0, 0, 1));
-    A.flat = 1;
-    squash(A);
-    setLights(A.c, true);
-    A.braking = true;
-    B.fireLight = lights.flash('carfire', B.pos);
-    B.st = 1;
-    burntLook(B, true);
-  }
-  function warmEnd() {
-    for (const C of V.extra) removeCar(C);
-    V.extra.length = 0;
-    for (const C of V.cars) respawn(C.c);
-  }
-
   function state() {
     return V.cars.map((C) => {
       const h = hud(C.c);
@@ -1983,7 +1956,7 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
   Object.assign(V, {
     create, fromWelcome, setAuth, setSeat, setDamage, crash, cover, fire, boom, respawn, push, breakPane, lowerWindow,
     setControls(c, ctl) { const C = V.cars[c]; if (C) Object.assign(C.input, ctl); if (C && (ctl.throttle || ctl.steer || ctl.brake || ctl.foot)) C.body.wakeUp(); },
-    setLights, setHorn, update, ray, collide, aim, near, seatPose, eye, exitPoint, throwPoint, packState, applyRemote, hud, warm, warmEnd, state,
+    setLights, setHorn, update, ray, collide, aim, near, seatPose, eye, exitPoint, throwPoint, packState, applyRemote, hud, state,
     setFlood, locked, headUnder, footPoints, holdDoor,
     isMine: (c) => !!V.cars[c] && mine(V.cars[c]),
     yaw(c) { _w.set(0, 0, -1).applyQuaternion(V.cars[c].quat); return Math.atan2(-_w.x, -_w.z); },

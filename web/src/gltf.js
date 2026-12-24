@@ -1,3 +1,4 @@
+import { bytes } from './assets.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -24,3 +25,6 @@ export function createGltfLoader(renderer) {
   const ktx2 = new SharedKTX2Loader().detectSupport(renderer);
   return new GLTFLoader().setKTX2Loader(ktx2).setMeshoptDecoder(MeshoptDecoder);
 }
+
+/** The model `name` of public/ from its bytes (assets.js). The empty path: `shared/*.ktx2` lies beside the page. */
+export const loadModel = async (loader, name) => loader.parseAsync(await bytes(name), '');

@@ -19,6 +19,7 @@ import {
   carried, defaultMods, effective, isBullet, isHeld, loadKit, mod, options, sanitizeKit, saveKit,
 } from './arsenal.js';
 import { createDevices } from './devices.js';
+import { pause } from './pause.js';
 
 // Multiplayer layer: the other players, weapons, armor, items, rockets, C4 charges and the combat HUD.
 // The server (repo kalkune-16-server) owns HP, armor, the magazines, items, deaths, respawns, charges, wall holes and
@@ -59,7 +60,6 @@ const round2 = (n) => Math.round(n * 100) / 100;
 const point = (v) => [round2(v.x), round2(v.y), round2(v.z)];
 const unit = (v) => [Math.round(v.x * 1e4) / 1e4, Math.round(v.y * 1e4) / 1e4, Math.round(v.z * 1e4) / 1e4];
 const clock = () => performance.now() / 1000;
-const ROCKET_HOLE = 1.5, C4_HOLE = 4.5;        // ROCKET.hole and C4.hole of the server, for the warm-up before `welcome`
 // the car (vehicles.js): the seats of the seat wheel, the kill causes of the server (`kill.w` 200 and 201)
 const SEATS = ['Водитель', 'Спереди справа', 'Сзади слева', 'Сзади посередине', 'Сзади справа'];
 const KILL_NAMES = { 200: 'взрыв машины', 201: 'Москвич-2140' };
@@ -2283,78 +2283,35 @@ export function setupGame(ctx) {
 
   // ---------------------------------------------------------------- warm-up (loading, main.js)
   // The first use of a shader program stops the game while the driver compiles it: 0.1–0.8 s for a building
-  // material. The first rockets brought several (glass shards of each glass material, the falling balcony, the muzzle
-  // flash, the weapons and the arms), and the first crater decoded and uploaded the soil textures. The loading shows
-  // these things once in front of the camera (the canvas is hidden): their programs, textures and code are ready
-  // before the game starts. `warmEnd` removes all of it: the houses as new.
+  // material. The loading shows the things of the first minute in front of the camera (the canvas is hidden): the
+  // carried weapons, a player of each body, a rocket, the charges. `shaderSamples` has the rest: main.js compiles it
+  // while the game runs.
   const WARM_ID = -1;           // charges, items and players of the warm-up have negative ids
   let warm = null;
-  /** Starts the warm-up; returns the place of its camera { x, feet, z, yaw, pitch }. `looks` = number of looks. */
-  async function warmStart(looks) {
-    warm = { shell: null, dummies: [], frame: 0 };     // `warmEnd` removes what is there, also after a fault
+  /** Starts the warm-up in front of `at` = { x, feet, z } (the view to +z). */
+  function warmStart({ x, feet, z }) {
+    warm = { shell: null, dummies: [], frame: 0, list: [] };     // `warmEnd` removes what is there, also after a fault
     audio.silent(true);
-    await destruction.terrain.loadTextures();
-    const b = destruction.balconies[0];       // section A, F2, entrance facade (house 16 = game frame)
-    const x = (b.X0 + b.X1) / 2, z = -12;
-    const feet = destruction.terrain.surfaceY(x, z);
-    const ground = destruction.terrain.surfaceY(x + 4, -5);
-    // C4 at the balcony (it breaks off), a rocket into the wall, a rocket into the yard (a crater)
-    const c4 = [x, b.Y + 0.3, (b.Z0 + b.wall) / 2];
-    destruction.blast(c4, 3, C4_HOLE, 0);
-    blastMark(new THREE.Vector3().fromArray(c4), new THREE.Vector3(0, 0, 1), 'c4');
-    const rocket = [x + 8, 1.4, -0.16], jet = new THREE.Vector3(0, 0, 1);
-    destruction.blast(rocket, 1, ROCKET_HOLE, 0, jet);
-    blastMark(new THREE.Vector3().fromArray(rocket), jet, 'heat', true);
-    destruction.blast([x + 4, ground + 0.1, -5], 1, ROCKET_HOLE, ROCKET_HOLE, new THREE.Vector3(0, -0.3, 1).normalize());
-    // a pane of each glass material (window and door panes) of all houses
-    const kinds = new Set();
-    for (const p of glass.panes) {
-      const key = `${p.material.uuid}|${!!p.door}`;
-      if (kinds.has(key)) continue;
-      kinds.add(key);
-      glass.breakPane(p.i, null, null, 3, null);
-    }
-    const wreck = ctx.lights.blastHits(new THREE.Vector3().fromArray(c4), 10, C4_HOLE);
-    for (const i of wreck.lamps) ctx.lights.breakLamp(i, null);
-    for (const i of wreck.meters) ctx.lights.breakMeter(i, null);
-    // a rocket, the two C4 modules, the vest item and a player of each look, in front of the camera
     const shell = warm.shell = actors.pg7v();
     shell.position.set(x - 1, feet + 1.5, z + 3);
     scene.add(shell);
     addCharge({ id: WARM_ID, by: 0, p: [x + 0.5, feet + 1.2, z + 2], n: [0, 0, -1], fuse: 10 }, clock());
     addCharge({ id: WARM_ID - 1, by: 0, p: [x + 0.8, feet + 1.2, z + 2], n: [0, 0, -1], fuse: 0 }, clock());
     addItem({ id: WARM_ID, k: ARMOR_KIND, p: [x - 2, feet, z + 3] });
-    for (let l = 0; l < looks; l++) {
-      const id = WARM_ID - l;
-      addPlayer(id, '', l);
+    ['m', 'f'].forEach((body, i) => {
+      const look = actors.looks.findIndex((l) => l.body === body);
+      if (look < 0) return;
+      const id = WARM_ID - i;
+      addPlayer(id, '', look);
       const pl = players.get(id);
-      putPlayer(pl, x - 4 + l, feet, z + 5, 0);
-      setPose(pl, false, true, HELD[l % HELD.length], l % 2 === 0, l % 3 === 2);
+      putPlayer(pl, x - 1 + 2 * i, feet, z + 5, 0);
+      setPose(pl, false, true, HELD[i], i === 0);
       warm.dummies.push(id);
-    }
-    if (!fp) setLook(myLook);
-    warm.list = warmList();
+    });
+    setLook(myLook);
+    warm.list = carried(kit).filter(isHeld).map((w) => ({ w, mods: kit.m[w] }));
     if (!wheel) makeWheel();        // the icons are drawn from the models once
-    for (let w = 0; w < GUNS.length; w++) iconOf(w, defaultMods(w));     // the inventory
     if (!seatWheel) makeSeatWheel();
-    V?.warm({ x, feet, z });         // a car with a broken pane, a flat tyre, the lamps; a burning, burnt car
-    return { x, feet, z, yaw: Math.PI, pitch: Math.atan2(b.Y + 0.3 - feet - 1.6, -z) };
-  }
-  // The guns of the warm-up: each one as built, then each sight, muzzle and grip, the skins, the laser and the light.
-  function warmList() {
-    const out = HELD.map((w) => ({ w, mods: defaultMods(w) }));
-    const seen = new Set();
-    for (const w of HELD) for (const s of [SIGHT, MUZZLE, UNDER, SIDE, SKIN]) for (const v of options(w, s)) {
-      const key = `${s}|${v}`;
-      if (!v || seen.has(key)) continue;
-      seen.add(key);
-      const mods = defaultMods(w);
-      mods[s] = v;
-      // modules of other slots that this gun shows first go on it too: fewer guns in the list
-      const last = out[out.length - 1];
-      if (out.length > HELD.length && last.w === w && !last.set.has(s)) { last.mods[s] = v; last.set.add(s); } else out.push({ w, mods, set: new Set([s]) });
-    }
-    return out;
   }
   const WARM_FRAMES = 3;        // frames for each gun of the list
   /**
@@ -2381,13 +2338,6 @@ export function setupGame(ctx) {
     removeCharge(WARM_ID - 1);
     removeItem(WARM_ID);
     for (const id of warm.dummies) removePlayer(players.get(id));
-    for (const H of destruction.houses) {
-      destruction.rebuild(H.id, []);
-      ctx.onRebuild(H.id);
-    }
-    glass.mendAll();
-    destruction.clearEffects();
-    V?.warmEnd();
     if (fp) fp.flashT = 0;
     testWeapon = -1;
     testMods = null;
@@ -2397,6 +2347,43 @@ export function setupGame(ctx) {
     showWeapon();
     audio.silent(false);
     warm = null;
+  }
+
+  // Each gun as built, then each sight, muzzle and grip, the skins, the laser and the light.
+  function allGuns() {
+    const out = HELD.map((w) => ({ w, mods: defaultMods(w) }));
+    const seen = new Set();
+    for (const w of HELD) for (const s of [SIGHT, MUZZLE, UNDER, SIDE, SKIN]) for (const v of options(w, s)) {
+      const key = `${s}|${v}`;
+      if (!v || seen.has(key)) continue;
+      seen.add(key);
+      const mods = defaultMods(w);
+      mods[s] = v;
+      // modules of other slots that this gun shows first go on it too: fewer guns in the list
+      const last = out[out.length - 1];
+      if (out.length > HELD.length && last.w === w && !last.set.has(s)) { last.mods[s] = v; last.set.add(s); } else out.push({ w, mods, set: new Set([s]) });
+    }
+    return out;
+  }
+  /**
+   * A group that no scene has, for the shader queue (main.js `prepareRest`): all guns with all modules and skins, and
+   * what comes into the scene at its first use. It also draws the icons of the inventory.
+   */
+  async function shaderSamples() {
+    const g = new THREE.Group(), line = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+    // the led, the screen and the name of a player lose their materials with their owner: these keep the programs
+    g.add(new THREE.Line(line, tracerMat), new THREE.Line(line, brightMat), nameSprite(''), new THREE.Mesh(ledGeo, new THREE.MeshBasicMaterial({ color: 0x220000 })),
+      new THREE.Mesh(screenGeo, new THREE.MeshBasicMaterial({ map: screenTexture(), toneMapped: false })), ...devices.samples());
+    for (const { w, mods } of allGuns()) {
+      g.add(actors.fitted(w, mods).obj);
+      await pause();
+    }
+    g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+    for (let w = 0; w < GUNS.length; w++) {
+      iconOf(w, defaultMods(w));
+      await pause();
+    }
+    return g;
   }
 
   // ---------------------------------------------------------------- scripted checks (k16.test, ?debug only)
@@ -2916,6 +2903,7 @@ export function setupGame(ctx) {
     /** Each gun and module of the warm-up was drawn. */
     get warmDone() { return !warm || warm.frame >= warm.list.length * WARM_FRAMES; },
     warmEnd,
+    shaderSamples,
     /** The own player can restore the map: the server knows the player under the name RESTORE_NAME. */
     get canRestore() { return mode !== 'menu' && welcomed && myName === RESTORE_NAME; },
     /** "Восстановить карту": the server rebuilds the houses and the yard and sends `rebuild` to all players. */

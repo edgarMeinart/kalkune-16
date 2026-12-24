@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { asset } from './assets.js';
+import { loadModel } from './gltf.js';
 import { LAMP_KINDS } from './lights.js';
 import { TileCollision } from './townCollide.js';
 
@@ -123,7 +124,7 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
   const keyOf = (house, part) => (house << PART_BITS) + part;
 
   // ---------------------------------------------------------------- the materials (detail_parts.glb)
-  const parts = await gltfLoader.loadAsync(asset('detail_parts.glb'));
+  const parts = await loadModel(gltfLoader, 'detail_parts.glb');
   const mats = {}, leaves = {}, props = {}, quads = [];
   parts.scene.updateMatrixWorld(true);
   parts.scene.traverse((o) => {
@@ -260,7 +261,8 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
     if (cut) cutMats.push({ m, side: m.side });
   }
   // The materials test the holes only while a hole is near: a `discard` turns the early depth test off.
-  let cutting = false;
+  // `cutReady` = the programs with the holes are compiled (main.js `prepareRest`): before that a hole does not show.
+  let cutting = false, cutReady = false;
   function setCutting(on) {
     if (on === cutting) return;
     cutting = on;
@@ -277,12 +279,14 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
   group.name = 'detail';
   group.userData.k16static = true;
   scene.add(group);
-  const instanced = [];
+  const instanced = [], samples = [];      // `samples`: [geometry, material] of each pool
   /** An instanced mesh with a growing number of instances: `set(list)`, `list` = [[matrix, colour, room]]. */
   function pool(geometry, material, { room = false, cast = true } = {}) {
     let mesh = null, cap = 0;
     const own = geometry.clone();
     if (!own.attributes.color && material.vertexColors) own.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(own.attributes.position.count * 3).fill(1), 3));
+    if (room) own.setAttribute('_feature_id_1', new THREE.InstancedBufferAttribute(new Float32Array(1), 1));
+    samples.push([own, material]);
     return {
       set(list) {
         if (list.length > cap) {
@@ -683,7 +687,7 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
     const near = active.map((h) => [Math.hypot(h[0] - cam.x, h[1] - cam.y, h[2] - cam.z), h]).filter(([d]) => d < HOLE_FAR).sort((a, b) => a[0] - b[0]).slice(0, HOLE_MAX);
     near.forEach(([, h], i) => holeU[i].set(h[0], h[1], h[2], h[3]));
     uniforms.k16DtHoleN.value = near.length;
-    setCutting(near.length > 0);
+    setCutting(cutReady && near.length > 0);
   }
 
   // ---------------------------------------------------------------- panes and lamps that break
@@ -997,29 +1001,40 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
       if (roomsDirty) { roomsDirty = false; roomTex.needsUpdate = true; }
       if (panesDirty) { panesDirty = false; paneTex.needsUpdate = true; }
     },
-    /** The warm-up: a quad of each material, with a hole and without. */
-    warmStart(at, cut) {
+    /** For the shader queue: a quad of each material, never drawn. */
+    warmStart() {
       const g = new THREE.Group();
-      quads.forEach((q, i) => {
+      g.visible = false;
+      quads.forEach((q) => {
         const geo = q.geometry.clone(), n = geo.attributes.position.count;
-        if (!geo.attributes.color) geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+        // the meshes of the tiles have a colour without alpha: another program than with it
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(1), 3));
         geo.setAttribute('_feature_id_1', new THREE.Float32BufferAttribute(new Float32Array(n), 1));
         const mesh = new THREE.Mesh(geo, q.material);
-        mesh.position.set(at.x + 2 - 0.2 * (i % 20), at.feet + 0.5 + 0.2 * Math.floor(i / 20), at.z + 4);
         mesh.castShadow = mesh.receiveShadow = true;
         g.add(mesh);
       });
-      g.updateMatrixWorld(true);
-      scene.add(g);
-      this._warm = g;
-      setCutting(cut);
+      // the instanced parts: the lamps, the switches and the doors with a colour, the props of the street with and without
+      const add = (geometry, material, tinted) => {
+        const im = new THREE.InstancedMesh(geometry, material, 1);
+        if (tinted) im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(3), 3);
+        im.castShadow = im.receiveShadow = true;
+        g.add(im);
+      };
+      for (const [geometry, material] of samples) add(geometry, material, true);
+      for (const src of Object.values(props).flat()) for (const tinted of [false, true]) add(src.geometry, src.material, tinted);
+      return g;
     },
-    setCutting,
-    warmEnd() {
-      if (this._warm) scene.remove(this._warm);
-      this._warm = null;
-      setCutting(false);
+    /** The materials with the holes while `fn` runs. */
+    withCut(fn) {
+      const was = cutting;
+      setCutting(true);
+      try { fn(); } finally { setCutting(was); }
     },
+    /** The programs without holes are compiled (main.js `prepareRest`): the tiles of town.js come into the scene. */
+    drawable: false,
+    get cutReady() { return cutReady; },
+    set cutReady(on) { cutReady = on; },
     state: () => ({
       houses: houses.size, chunks: [...houses.values()].flatMap((h) => [...h.chunks.values()].filter((c) => c.state === 'ready').map((c) => [h.id, c.c])),
       loading: inflight, ready: ready.length, doors: doors.length, lit: [...houses.values()].reduce((n, h) => n + h.rooms.filter((r) => r.lit).length, 0),

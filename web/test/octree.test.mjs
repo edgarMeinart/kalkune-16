@@ -6,6 +6,7 @@ import { Box3, Ray, Sphere, Triangle, Vector3 } from 'three';
 import { Capsule } from 'three/addons/math/Capsule.js';
 import { Octree } from 'three/addons/math/Octree.js';
 import { CubeOctree } from '../src/octree.js';
+import { buildTree } from '../src/octreeCore.js';
 
 test('collision queries preserve the order and identity of three.js triangles', () => {
   const tree = new CubeOctree(), old = new Octree();
@@ -44,4 +45,46 @@ test('collision queries preserve the order and identity of three.js triangles', 
   const out = [];
   tree.getBoxTriangles(old.box, out);
   assert.equal(out.length, 0);
+});
+
+// The leaves of three.js in the order of its children, with the numbers of the triangles.
+function flat(tree, ids) {
+  const nodes = [], refs = [];
+  const walk = (node) => node.subTrees.forEach((sub) => {
+    const s = sub.box.min, p = node.box.min;
+    const octant = (s.x > p.x ? 4 : 0) | (s.y > p.y ? 2 : 0) | (s.z > p.z ? 1 : 0), k = nodes.length;
+    if (sub.subTrees.length) {
+      nodes.push(octant, 0);
+      walk(sub);
+      nodes[k + 1] = nodes.length;
+    } else {
+      nodes.push((sub.triangles.length << 3) | octant, refs.length);
+      for (const t of sub.triangles) refs.push(ids.get(t));
+    }
+  });
+  walk(tree);
+  return { nodes, refs };
+}
+
+test('the tree of the worker has the nodes and the triangle order of three.js', () => {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const old = new Octree(), ids = new Map(), verts = [];
+  for (let i = 0; i < 1500; i++) {
+    const at = new Vector3(rnd() * 14, rnd() * 5, rnd() * 9), size = i % 20 ? 0.8 : 9;
+    const [a, b, c] = [0, 1, 2].map(() => new Vector3(rnd() - 0.5, rnd() - 0.5, i % 3 ? rnd() - 0.5 : 0).multiplyScalar(size).add(at));
+    const t = new Triangle(a, b, c);
+    ids.set(t, i);
+    old.addTriangle(t);
+    verts.push(...a.toArray(), ...b.toArray(), ...c.toArray());
+  }
+  const { min, max } = old.bounds;
+  const tree = buildTree(new Float64Array(verts), [...min.toArray(), ...max.toArray()], old.trianglesPerLeaf);
+  old.box = new Box3(new Vector3().fromArray(tree.box), new Vector3().fromArray(tree.box, 3));
+  old.maxLevel = tree.maxLevel;
+  old.split(0);
+  const expected = flat(old, ids);
+  assert.ok(expected.nodes.length > 200);
+  assert.deepEqual([...tree.nodes], expected.nodes);
+  assert.deepEqual([...tree.refs], expected.refs);
 });

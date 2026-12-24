@@ -1032,15 +1032,14 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
   // ground there. Its middle goes in steps of SHADOW_GRID m, and the shadows fade out from SHADOW_FADE[0] to
   // SHADOW_FADE[1] m from the camera (the shader), before the edge of the map: no shadow comes or goes at once.
   // The map has the same size (m) in each direction of the light, and its texels keep their place on the ground.
-  let shadowKey = '', warmAll = false;      // `warmAll` = the warm-up: all houses are in the map (their depth programs compile)
+  let shadowKey = '';
   let groundAt = () => 0;
   function aimShadow() {
     const p = camera.position, x = Math.round(p.x / SHADOW_GRID) * SHADOW_GRID, z = Math.round(p.z / SHADOW_GRID) * SHADOW_GRID;
-    const y = Math.round(groundAt(x, z)), key = `${x},${y},${z},${warmAll}`;
+    const y = Math.round(groundAt(x, z)), key = `${x},${y},${z}`;
     if (key === shadowKey) return;
     shadowKey = key;
-    if (warmAll) center.set(32, 0, 0);
-    else center.set(x, y, z);
+    center.set(x, y, z);
     sun.target.position.copy(center);
     sun.target.updateMatrixWorld();
     sun.shadow.needsUpdate = true;
@@ -1048,7 +1047,7 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
   // `dir` = the direction to the light; the axes of the shadow camera are x = up × dir and y = dir × x.
   const _sx = new THREE.Vector3(), _sy = new THREE.Vector3();
   function fitShadow(dir) {
-    const cam = sun.shadow.camera, r = warmAll ? 420 : SHADOW_R, flat = Math.hypot(dir.x, dir.z);
+    const cam = sun.shadow.camera, r = SHADOW_R, flat = Math.hypot(dir.x, dir.z);
     _sx.set(dir.z, 0, -dir.x).normalize();
     _sy.crossVectors(dir, _sx);
     const w = 2 * r / sun.shadow.mapSize.x, h0 = -r * Math.abs(dir.y) + SHADOW_LOW * flat, h1 = r * Math.abs(dir.y) + SHADOW_TOP * flat;
@@ -1058,7 +1057,7 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
     cam.right = dx + r;
     cam.bottom = h0 + dy;
     cam.top = h1 + dy;
-    cam.near = warmAll ? -500 : 20;
+    cam.near = 20;
     cam.far = SUN_DIST + r * flat - Math.min(SHADOW_LOW * dir.y, SHADOW_TOP * dir.y) + 2;      // a finer depth, a bias in metres
     cam.updateProjectionMatrix();
   }
@@ -1603,10 +1602,6 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
       resize();
     },
     get scale() { return scale; },
-    /** The warm-up of the loading: `true` = every house is in the sun shadow map. */
-    warmShadows(on) {
-      warmAll = on;
-    },
     /** Debug: the formats of the HDR targets and of the scope picture. */
     formats: () => ({
       view: HDR.type === THREE.UnsignedInt101111Type ? 'R11F_G11F_B10F' : 'RGBA16F',

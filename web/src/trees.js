@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { asset } from './assets.js';
+import { asset, bytes } from './assets.js';
+import { loadModel } from './gltf.js';
 
 // The trees of the site (k16_meta.json `trees`, blender/build_site.py `place_trees`) and of the tiles of the territory
 // (town.js `addSet`), in the manner of SpeedTree. The models come from blender/build_trees.py (public/trees.glb: the
@@ -75,8 +76,8 @@ float cut(float a) {
 export async function setupTrees({ scene, meta, camera, renderer, terrain, gltfLoader, light, scope }) {
   const [table, bin, gltf] = await Promise.all([
     fetch(asset('trees/trees.json')).then((r) => r.json()),
-    fetch(asset('trees/trees.bin')).then((r) => { if (!r.ok) throw new Error(`trees.bin: ${r.status}`); return r.arrayBuffer(); }),
-    gltfLoader.loadAsync(asset('trees.glb')),
+    bytes('trees/trees.bin'),
+    loadModel(gltfLoader, 'trees.glb'),
   ]);
   const mats = {};
   gltf.scene.traverse((o) => { if (o.isMesh) mats[o.material.name] = o.material; });

@@ -698,7 +698,23 @@ export function createGlass({ scene, meta, root, doors, physics, fx, destruction
       }
     },
     mend: mendList,
-    mendAll: () => mendList(panes.filter((p) => p.broken).map((p) => p.i)),
+    /** For the shader queue: the shards of each glass material, as `breakPane` makes them. */
+    shardSamples() {
+      const out = [], seen = new Set(), b = buffers();
+      addPrism(b, [[0, 0], [1, 0], [0, 1]], 0, 0, 0.002, () => [0, 0], 0);
+      const geo = toGeometry(b);
+      for (const p of panes) {
+        const key = p.material && `${p.material.uuid}|${!!p.door}`;
+        if (!key || seen.has(key)) continue;
+        seen.add(key);
+        const material = shardMaterial(p.material);
+        if (p.door) out.push(new THREE.Mesh(geo, material));
+        const batch = new THREE.BatchedMesh(1, geo.attributes.position.count, geo.index.count, material);
+        batch.addInstance(batch.addGeometry(geo));
+        out.push(batch);
+      }
+      return out;
+    },
     /** Mends the panes of house `h` (its rebuild). */
     mendHouse: (h) => mendList(panes.filter((p) => p.broken && p.H.id === h).map((p) => p.i)),
     collide,

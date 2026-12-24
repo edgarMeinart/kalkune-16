@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { asset } from './assets.js';
+import { loadModel } from './gltf.js';
 import { TileCollision, TownCollision } from './townCollide.js';
 import { withoutCity } from './citySide.js';
 import { createCity } from './city.js';
@@ -111,7 +111,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
     const tint = m.userData.k16_tint;
     if (tint) m.color.setRGB(tint[0], tint[1], tint[2], THREE.LinearSRGBColorSpace);
     for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    if (m.transparent) m.depthWrite = false;
+    if (m.transparent && m !== river) m.depthWrite = false;      // the city goes over the river by the depth of its surface (autumn.js cityQuad)
   }
   // the weather on the exterior materials: autumn.patch takes a tree of meshes
   {
@@ -139,7 +139,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
   for (const m of Object.values(mats)) lights.patch(m, false, true);
 
   // ---------------------------------------------------------------- the far layer (town_far.glb)
-  const farGltf = await gltfLoader.loadAsync(asset('town_far.glb'));
+  const farGltf = await loadModel(gltfLoader, 'town_far.glb');
   const farBatches = new Map();        // material name -> { batch, geoIds }
   const farOf = new Map();             // "i,j" -> [{ batch, id }]
   {
@@ -188,8 +188,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       farBatches.set(name, { batch });
     }
   }
-  // the city on the other bank of the river; without it (a fault of the download) the game goes on
-  const city = await createCity({ renderer, gltfLoader, autumn, lit: LIT_GLSL, windows: uniforms }).catch((e) => { console.warn(`city: ${e.message}`); return null; });
+  let city = null;                 // the other bank of the river (`startCity`)
 
   let farHidden = 0;
   function showFar(key, on) {
@@ -408,7 +407,8 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       planTimer -= dt;
       if (planTimer <= 0) { planTimer = PLAN_TICK; plan(); }
       // integrate at most one tile a frame, within the budget
-      if (done.length && performance.now() - frameStart < BUDGET_MS) {
+      // (the first ones wait for the programs of the detailed houses and streets that they bring)
+      if (done.length && (!detail || detail.drawable) && performance.now() - frameStart < BUDGET_MS) {
         const d = done.shift();
         const key = `${d.i},${d.j}`;
         if (wanted.has(key) && !tiles.has(key)) integrate(d);
@@ -527,6 +527,10 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       };
     },
     get city() { return city; },
+    /** Loads the city on the other bank, when the game runs already. Without it (a fault of the download) the game goes on. */
+    async startCity() {
+      try { city = await createCity({ renderer, gltfLoader, autumn, lit: LIT_GLSL, windows: uniforms }); } catch (e) { console.warn(`city: ${e.message}`); }
+    },
     get collision() { return collision; },
     get materials() { return mats; },
   };
