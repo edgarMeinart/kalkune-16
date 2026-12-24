@@ -552,7 +552,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       const s = stall;
       stall = 0;
       return {
-        loaded: tiles.size, loading: loading.size, wanted: wanted.size, pending: done.length, failed: failed.size, simple: [...simple.keys()].filter((k) => tiles.has(k)).length,
+        loaded: tiles.size, loading: loading.size, wanted: wanted.size, pending: done.length, failed: [...failed.keys()].filter((k) => wanted.has(k)).length, simple: [...simple.keys()].filter((k) => tiles.has(k)).length,
         tiles: [...tiles.values()].map((t) => [t.i, t.j]), triangles, instances, trees: nTrees, stall: +s.toFixed(2), workers: workers.length,
         far: { instances: [...farOf.values()].reduce((a, b) => a + b.length, 0), hidden: farHidden, tiles: farOf.size, keys: [...farOf.keys()].filter((k) => !/^\d+,\d+$/.test(k)).slice(0, 5) }, hour: uniforms.k16TownHour.value, night: uniforms.k16TownNight.value, base,
       };

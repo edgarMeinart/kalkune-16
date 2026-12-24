@@ -48,7 +48,7 @@ const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart
  * detail.json or water.json of this page. The site has a copy; after a release it is the one of the next page: then the
  * host has ours. Without both the game goes on with `none`.
  */
-export async function catalog(name, none) {
+export async function readCatalog(name, none) {
   const read = async (url, check) => {
     const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
     if (!res.ok) throw new Error(`${res.status}`);

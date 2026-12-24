@@ -18,7 +18,7 @@ import { createWindows } from './windows.js';
 import { loadActors, fetchActorFiles } from './actors.js';
 import { setupCurtains } from './curtains.js';
 import { arrived, asset, json, loaded } from './assets.js';
-import { catalog } from './tiles.js';
+import { readCatalog } from './tiles.js';
 import { pause } from './pause.js';
 import { createShaderQueue } from './shaderQueue.js';
 import { setupShadows } from './shadows.js';
@@ -472,8 +472,8 @@ async function buildWorld() {
   await arrived();
   const actorFiles = fetchActorFiles(gltfLoader);      // the characters and weapons download in parallel
   const townMetaReq = json('town_meta.json');
-  const watersReq = NOWATER ? { tiles: [], bodies: [] } : catalog('water.json', { tiles: [], bodies: [] });
-  const catalogReq = NODETAIL ? { tiles: {} } : catalog('detail.json', { tiles: {} });
+  const watersReq = NOWATER ? { tiles: [], bodies: [] } : readCatalog('water.json', { tiles: [], bodies: [] });
+  const catalogReq = NODETAIL ? { tiles: {} } : readCatalog('detail.json', { tiles: {} });
   const kvReq = json('kvartal.json'), kvModel = loadModel(gltfLoader, 'kvartal.glb'), townParts = loadModel(gltfLoader, 'town_parts.glb');
   meta = await json('k16_meta.json');
   // the quarter is the last house: its doors, panes, lamps and switches have the numbers after all others

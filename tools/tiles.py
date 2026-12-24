@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The streamed files of the page: web/public/detail/*.glb, web/public/water/*.glb and their catalogs detail.json and
-water.json (AGENTS.md section 2t). The GLBs are not in git and not in the Pages site: web/tiles.json names each file with the
+water.json (AGENTS.md section 2x). The GLBs are not in git and not in the Pages site: web/tiles.json names each file with the
 first 16 digits of the SHA-256 of its content and its size, and the host serves them as
 <host>/files/d_<i>_<j>.<hash>.glb. A file on the host never changes, so an older page always finds its own files.
 
@@ -17,7 +17,7 @@ first 16 digits of the SHA-256 of its content and its size, and the host serves 
   tiles.py status
 
 K16_HOST the ssh alias of the host (vult), K16_ROOT its directory (/opt/k16), K16_TILES the address of the files instead
-of the one in web/tiles.json, K16_STORE the store of this machine (~/.cache/k16-tiles).
+of the one in web/tiles.json, K16_LIVE the index of the live site, K16_STORE the store of this machine (~/.cache/k16-tiles).
 """
 import argparse
 import concurrent.futures as cf
@@ -33,6 +33,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import threading
 import time
 import urllib.parse
@@ -42,7 +43,7 @@ ROOT = pathlib.Path(os.environ.get('K16_TREE') or pathlib.Path(__file__).resolve
 PUB, INDEX = ROOT / 'web' / 'public', ROOT / 'web' / 'tiles.json'
 STORE = pathlib.Path(os.environ.get('K16_STORE') or pathlib.Path.home() / '.cache' / 'k16-tiles')
 HOST, BASE = os.environ.get('K16_HOST', 'vult'), os.environ.get('K16_ROOT', '/opt/k16')
-LIVE = 'https://edgarmeinart.github.io/kalkune-16/tiles.json'
+LIVE = os.environ.get('K16_LIVE', 'https://edgarmeinart.github.io/kalkune-16/tiles.json')
 BATCH = 64 << 20                 # bytes of files in one upload
 STORE_DAYS = 60
 
@@ -202,8 +203,15 @@ def pull(sync):
     print(f'tiles.py: {sum(got)} files from the store, {len(got) - sum(got)} from the host, {extra} removed, {len(files) - len(got)} were here')
 
 
-def ssh(*args, stdin=b''):
-    r = subprocess.run(['ssh', HOST, f'{BASE}/remote-files.sh', '--root', BASE, *args], input=stdin, capture_output=True)
+def ssh(*args, stdin=b'', tries=4):
+    """One command of remote-files.sh. The firewall of the host refuses the 6th new connection in 30 s: all commands go through one."""
+    share = f'{os.environ.get("XDG_RUNTIME_DIR", tempfile.gettempdir())}/k16-tiles-%C'
+    for i in range(tries):
+        r = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', '-o', 'ControlMaster=auto', '-o', f'ControlPath={share}', '-o', 'ControlPersist=60',
+                            HOST, f'{BASE}/remote-files.sh', '--root', BASE, *args], input=stdin, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        if r.returncode != 255 or i == tries - 1:          # 255: the connection, not the command; each command can run twice
+            break
+        time.sleep(35)
     if r.returncode:
         raise Fault(f'the host: {r.stderr.decode().strip()[-400:] or r.returncode}')
     if r.stderr:
@@ -284,10 +292,15 @@ def verify(new=frozenset(), everything=False):
         except Fault as e:
             return str(e)
         return None
+    faults = []
     with cf.ThreadPoolExecutor(8) as pool:
-        faults = [f for f in pool.map(one, files.items()) if f]
+        for f in pool.map(one, files.items()):
+            faults += [f] if f else []
+            if len(faults) == 10:                      # the host is away, or it is another host
+                pool.shutdown(wait=False, cancel_futures=True)
+                break
     if faults:
-        raise Fault(f'{len(faults)} of {len(files)} files are not right at {base()}:\n  ' + '\n  '.join(faults[:10]))
+        raise Fault(f'{len(faults)}{" or more" if len(faults) == 10 else ""} of {len(files)} files are not right at {base()}:\n  ' + '\n  '.join(faults))
     whole = len(files) if everything else len(new)
     print(f'tiles.py: {base()}: {whole} files right by content, {len(files) - whole} by size ({time.time() - t0:.0f} s)')
 

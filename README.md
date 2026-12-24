@@ -437,6 +437,9 @@ buildings), `tools/classify_town.py` (the types; `--batches` and `--merge` round
 `blender/build_town.py -- --tiles 0-7` (4 ranges in parallel) and `-- --far --parts`, `tools/pack_town.sh`,
 then `tools/publish_town.sh` (the owner: ssh to the host).
 
+The tiles of the detailed streets and of the waters are not in git. `tools/tiles.py pull` gets them into `web/public/`,
+`tools/tiles.py push` sends new ones to the host before a release; `web/tiles.json` names them (`AGENTS.md`, section 2x).
+
 ## The detailed streets
 
 The streets round the site get real houses, one block after the other: modelled after Google Street View (photos of
