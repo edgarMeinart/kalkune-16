@@ -5,9 +5,15 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 ## 2026-12-24
 
 - The detailed streets: 11 houses and 88 fields in Nīderkūni, Lower Kalkūni, Randene, Grīva. [Details](changelog/2026-12-24-streets-z2-f01-12.md)
+- The characters get into a car and out of it, reload with both hands while they lie, hold the C4 in the hand and put it on the wall, and kneel or stand at a sill by its height. [Details](changelog/2026-12-24-car-prone-c4-sill.md)
 
 ## 2026-12-23
 
+- The characters swim, climb the ladders rung by rung, jump and land, go through a window on one hand, lie down and get up, step aside, turn with steps and carry the gun across the chest in a sprint. [Details](changelog/2026-12-23-character-animations.md)
+- Windows: Space jumps out through the glass, V puts the gun on the sill or its bipod on it. After a death the camera flies to the respawn as in GTA V. A chosen time or weather comes in a quick run. [Details](changelog/2026-12-23-windows-death-time.md)
+- The shadows no longer come and go in a fast car, a day is 2 hours and the sun moves its shadows without jumps, a shot has no second sound. [Details](changelog/2026-12-23-shadows-clock-shots.md)
+- Several agents on one machine share the QA Chrome and the heavy builds through a queue; its size follows the free memory. [Details](changelog/2026-12-23-agent-queue.md)
+- The tabs at the top of the menu pages are readable, also while the game loads. [Details](changelog/2026-12-23-menu-tabs.md)
 - Nīderkūni, Lower Kalkūni and Randene in detail: 1893 more buildings with their real shape, 479 of them open inside, sheds and garages in the yards, real roads; fields with tractors, haystacks and scarecrows. The doors of the flats and the glazed doors have their leaves and open. [Details](changelog/2026-12-23-detail-zones-2-4.md)
 - More frames in a second where many houses are near (in front of house 12: 27.5 → 8.7 ms for a frame). The start page loads 23 KB of code in place of 2.2 MB. [Details](changelog/2026-12-23-house12-frame.md)
 - Worn asphalt and faded parking bays around Kalkūnes 16, individual willows, weathered balconies and breakable loggia glass at 18. [Details](changelog/2026-12-23-exteriors.md)

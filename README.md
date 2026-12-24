@@ -21,13 +21,16 @@ has a vertical ladder from its top landing through hatches up to the roof; E ope
 see the same lids).
 P opens the page `Время и погода` of the pause: a slider and 6 buttons (dawn, morning, day, sunset, evening, night)
 for the time of day, and a button for each of the 7 kinds of weather. A living player sets them for all players.
+The time then runs to the chosen hour in a few seconds, and the weather changes as quickly.
 The player with the name `SuperEdgar` has the button `Восстановить карту` in the pause: it rebuilds the 3
 houses and the yard for all players at once (no holes, craters, broken glass and lamps; new armor items).
 Weapons: a player carries 2 main weapons, a pistol, the RPG-7 and C4 (keys 1–5). I opens the inventory: 13 guns and
 their modules (sights, suppressor, compensator, grips, bipod, laser, light, extended magazine, rounds, paint), all free,
 to change at any time; the page keeps the kit and 3 stored kits. B changes the fire mode, N switches the laser or the
 light. A gun with a bipod (РПК-74М, «Печенег», M249, or the module) opens it when the player lies still: much less recoil
-and spread. The mouse wheel selects the next or the previous weapon. The middle mouse
+and spread. At a window Space jumps out (whole glass breaks), and V puts the gun on the sill: on its bipod if it has one,
+else on the frame; a step takes it up again. After a death the camera goes up from the body and flies to the respawn.
+The mouse wheel selects the next or the previous weapon. The middle mouse
 button opens the weapon wheel (`web/src/wheel.js`, as in GTA V): one sector for each weapon with its icon, its number
 key and the rounds in its magazine (or `перезарядка…`). Hold the button, point at a sector and release it; or click
 once, then the left or the middle button selects the sector under the pointer, the right button or Esc closes the
@@ -192,7 +195,8 @@ the PSO-1 scope) and the RPG-7 (PG-7V grenade), at real size, with one baked tex
 bolt (`blender/weapons/`, `blender/build_props.py`); the armor is an olive plate carrier. The players are MPFB2 humans
 (MakeHuman, CC0) in 8 looks, animated by retargeted mocap (Quaternius Universal Animation Library, CC0): idle, walk, jog,
 sprint, crouch, jump, an aim pose per weapon, the upper body follows the look pitch (`blender/build_chars.py`,
-`web/src/actors.js`). The first-person clips of the Sketchfab weapon packs (idle, shot, reload, reload of an empty
+`web/src/actors.js`). Swimming, ladders, the jump through a window, lying down and getting up, steps aside, turns, the gun
+carried in a sprint a hand that opens a door, the way into a car seat and a reload on the floor come from `tools/build_anims.mjs`. The first-person clips of the Sketchfab weapon packs (idle, shot, reload, reload of an empty
 magazine, draw) are put on the arms of each character with inverse kinematics: the own arms play them in first person,
 and the other players play the same clips (the server tells them about a reload). The own arms and weapon are drawn in
 first person with bob, sway and recoil.
@@ -522,8 +526,8 @@ has no steps on broken glass and no blow.
 
 ## Time of day, weather and light
 
-Late October in Latgale (`web/src/autumn.js`). The game has a clock: one game minute is one real second, a day is 24
-minutes. The sun follows the path of latitude 55.9° (it rises about 07:15 and sets about 16:45), then the moon and the
+Late October in Latgale (`web/src/autumn.js`). The game has a clock: one game minute is 5 real seconds, a day is 2
+hours. The sun follows the path of latitude 55.9° (it rises about 07:15 and sets about 16:45), then the moon and the
 stars come. The weather is one of clear, cloudy, overcast, drizzle, rain, fog and wet snow; it changes every 2–5 minutes
 and blends in 20 s: clouds, sun, haze, rain or snow, wet facades with streaks and rising damp, puddles with rain rings.
 The lawn is yellowed, with fallen leaves; AgX tone mapping and a muted colour grade. The server holds the clock and

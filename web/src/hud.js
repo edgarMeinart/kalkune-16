@@ -50,8 +50,9 @@ const CAR_SVG = `<svg viewBox="-14 0 158 250" aria-hidden="true">
 export function createHud() {
   const ui = {
     hud: $('hud'), body: $('body'), gun: $('gun'), slots: $('slots'), car: $('car'), feed: $('feed'), note: $('toast'), hint: $('hint'), dead: $('dead'),
-    dirs: $('dirs'), breath: $('breath'), air: $('air'), boom: $('boom'),
+    acts: $('acts'), dirs: $('dirs'), breath: $('breath'), air: $('air'), boom: $('boom'),
   };
+  const flash = $('flash');
   const sig = {};
   /** True when `value` is new for the part `key`. */
   const fresh = (key, value) => sig[key] !== value && ((sig[key] = value), true);
@@ -88,7 +89,7 @@ export function createHud() {
       ui.body.setAttribute('aria-label', `Здоровье ${hp}, броня ${armor}`);
     },
     /**
-     * The gun in the hand: { w, n, max, mode, c4, fuse (s, 0 = radio), radio (own radio charges), legs, device,
+     * The gun in the hand: { w, n, max, mode, c4, fuse (s, 0 = radio), radio (own radio charges), legs, rest, device,
      * reload (0..1 or null) }; null = none.
      */
     gun(g) {
@@ -101,6 +102,7 @@ export function createHud() {
       if (g.c4) row.append(...(g.fuse ? [icon('timer'), el('b', '', String(g.fuse))] : [icon('radio', g.radio ? 'dim' : '')]));
       if (g.device) row.append(icon('torch'));
       if (g.legs) row.append(icon('bipod'));
+      if (g.rest) row.append(icon('rest'));
       if (g.reload != null) row.append(icon('reload'));
       else if (g.mode) row.append(icon(MODE_ICONS[g.mode]));
       if (g.c4 || g.max === 1) {
@@ -137,6 +139,12 @@ export function createHud() {
       if (!fresh('hint', key === null ? null : `${key && label(key)}|${text}`)) return;
       ui.hint.hidden = key === null;
       if (key !== null) fill(ui.hint, key ? [keycap(label(key)), ...parts()] : parts(), text);
+    },
+    /** What the keys do at a window: [[slot of the key, pictogram, its class, text]]. */
+    acts(list) {
+      if (!fresh('acts', list.map(([k, pic, cls]) => `${label(k)}|${pic}|${cls}`).join())) return;
+      ui.acts.hidden = !list.length;
+      fill(ui.acts, list.flatMap(([k, pic, cls]) => [keycap(label(k)), icon(pic, cls)]), list.map(([k, , , text]) => `${label(k)}: ${text}`).join(', '));
     },
     get hintText() { return want.key === null ? '' : want.text; },
     /** A line of the feed. */
@@ -217,10 +225,16 @@ export function createHud() {
         fill(ui.boom, [boom, keycap(label('KeyE')), locked ? icon('closed', 'bad ban') : icon('exit')], `Взрыв через ${boomS} с`);
       }
     },
+    /** The picture after the own death: without colour (`gray` 0..1), the light of a cut (`white` 0..1). */
+    grade(gray, white) {
+      if (fresh('gray', gray.toFixed(2))) document.querySelector('canvas.gl').style.filter = gray > 0.004 ? `grayscale(${gray.toFixed(2)}) contrast(${(1 + 0.15 * gray).toFixed(3)})` : '';
+      if (fresh('white', white.toFixed(2))) flash.style.opacity = white.toFixed(2);
+    },
     /** The time after the own death: who, with what, how long; null = alive. `total` = the whole wait in s. */
     dead(parts, left, total, text) {
       if (!fresh('dead', parts && `${text}|${left}`)) return;
       ui.dead.hidden = !parts;
+      ui.hud.classList.toggle('away', !!parts);
       if (!parts) return;
       const r = ring('');
       r.set(left / total);

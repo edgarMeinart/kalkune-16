@@ -11,6 +11,7 @@ A pond with willows is in the yard of house 16, in front of its drive. Blender b
 
 This file uses Simplified Technical English (ASD-STE100 style). Each term in the glossary has one meaning only.
 Make each change in a separate git worktree, never in the main checkout (section 5.5).
+Several agents work on this machine at the same time. Take a place in the queue before you start a QA Chrome or a heavy build (section 5.9).
 
 ## 1. Glossary
 
@@ -157,6 +158,10 @@ These requirements come from the owner. Do not change them without an instructio
 74. The car is the original model of the Moskvich (owner, 2026-12-22): the sedan 2140 SL of the source, not the wagon that an earlier script cut out of it. Do not change its shape. It has few triangles, but looks as the original (owner, 2026-12-22): `build_car.py` measures the distance of the source from the light mesh (99.9 % within 4 mm) and fails above it. The steering wheel and the dash look as in the real 2140 SL, with needles for the speed and the engine speed (owner, 2026-12-22). The space bar brakes, the left Shift is the handbrake. At a steady speed the gearbox does not shift, and the engine sounds steady.
 
 75. The menus and the HUD (owner, 2026-12-22): a menu with the entry, the settings and a section of the key combinations; the HUD has a minimum of text and a maximum of icons; no look of a typical generated page. The entry is only the name, no password. The number of the health always shows. The minimap stays. The name of the place shows only on the map (key M).
+76. The windows (owner, 2026-12-23): a player at a window sees the key Space with a pictogram and can jump out; whole glass breaks. At a window he can also put the gun on the sill ("сошки"), so that the spread is small.
+77. The death (owner, 2026-12-23): as in GTA V, the camera goes up from the body and flies to the place of the respawn.
+78. A chosen time of day or weather (owner, 2026-12-23): the time runs quickly to the chosen hour, and the weather changes in the same quick way.
+79. The characters have a full, realistic animation for each action that a player can do (owner, 2026-12-23): check all actions and make the missing ones.
 
 ## 2a. Build decisions
 
@@ -197,7 +202,7 @@ The agents made these decisions. The owner did not ask for them. Change a decisi
 33. A bullet starts at the eye, raised by the zero angle of its sights (`ZERO`: pistol 25 m, rifles 100 m). The aim down the sights moves the first-person weapon so that its sight line is on the view axis (the empties `sight` and `eye` of `weapons.glb`, `sights` in `actors.js`); the main camera and the arms camera keep the same field of view. Recoil turns the view; 70% of it returns by itself.
 34. The PSO-1 scope draws the world with a second camera (6° field) into a texture on the eye lens (`scope.js`). The reticle is an approximation of the real one.
 35. The graphics options (`k16.gfx` in `localStorage`) are on by default, but the bloom, the light shafts and the anti-aliasing are off (owner instruction; the bloom: in Firefox on Windows it shows a black square now and then; a saved choice of a player stays as it is). The ambient occlusion (GTAO) and the light shafts use the depth of the world before the arms pass. With dynamic shadows, the sun shadow map is drawn in each frame by day. The option "bump" switches the baked normal maps of the interior finishes (`BUMP` in `autumn.js`, decision 76). The options are a panel of their own (owner request): the button "Настройки графики" of the menu shows it in place of the menu, "Назад" returns, a pause shows the menu. The option `aa` (owner request: the anti-aliasing as an option) switches the 4 × MSAA of the world, of the arms and of the scope picture. The final pass replaces a NaN colour with black, and the option `fxaa` (off by default) is a cheap anti-aliasing (decision 67).
-36. The clock: 1 game minute is 1 real second (a day is 24 minutes). The server starts at 14:30 with drizzle (`START_HOUR`, `DAY_RATE`, `START_WEATHER` in `src/game.rs`) and sends `env {hour, rate, weather}`: `hour` counts from the first midnight and is not wrapped at 24. Without a server the client runs the same clock (`autumn.js`). Supersedes build decision 7 for the fixed time.
+36. The clock: 1 game minute is 5 real seconds (a day is 2 hours; owner instruction of 2026-12-23: slower, and the shadows must not jump). The sun shadow map is made again each 0.05° of the sun (`SUN_STEP` in `autumn.js`), about once in a second. The server starts at 14:30 with drizzle (`START_HOUR`, `DAY_RATE`, `START_WEATHER` in `src/game.rs`) and sends `env {hour, rate, weather}`: `hour` counts from the first midnight and is not wrapped at 24. Without a server the client runs the same clock (`autumn.js`). Supersedes build decision 7 for the fixed time.
 37. The weather is one of 7 kinds (`WEATHERS` in `autumn.js`: clear, cloudy, overcast, drizzle, rain, fog, wet snow). The server selects a new kind by weight each 120–300 s; the client blends to it in 20 s. Surfaces become wet in 20 s and dry in 180 s.
 38. The sun follows latitude 55.9° with the declination of late October (−12.5°). An azimuth offset keeps the view of 14:30 that the fixed sun had: the sun is on the side of the entrance facade. This does not agree with "+X = east" of section 3. If the owner gives the real orientation of the house, change `AZIMUTH_OFFSET`.
 39. Lamp kinds beyond the owner's photos: a "tablet" plafond, a silk lampshade with a fringe, a bulb on a cord, a lamp under each canopy and 2 street lamps on poles across the drive. `lamp_kind` in `build_k16.py` selects the kind of each room by a hash of the flat and the room. To remove a kind, delete its rows in `place_lights`.
@@ -296,7 +301,7 @@ The agents made these decisions. The owner did not ask for them. Change a decisi
    - A shot of another player blends 3 recordings by the distance (`SHOT_LAYERS`): near (to 15–50 m), mid, far (from 90–250 m). Shots are heard up to 700 m (PM), 900 m (AK-74M), 1200 m (SVD, RPG-7); `game.js` no longer drops shots farther than 60 m. A blast blends its near and far recordings (`blast`).
    - A rocket in flight is a loop over a delay line of distance / 343 m/s: Doppler (higher when it comes near), the delay changes at most 0.5 s/s.
    - The hearing (`deafen`): a loud sound dulls it (low-pass down to 350 Hz and a lower volume, back in 4 s): a shot of another player within 5 m (shots alone at most 0.55), a blast within about 14 m (rocket) or 30 m (C4), less behind a wall, when its sound arrives. The own shots and the blasts of the own rockets do not dull it (owner instruction of 2026-12-22: no such effect for the shooter); the own C4 does. A large step makes the ears ring (a whistle of about 4 kHz and a recording, 3–11 s), which the dulling does not cut.
-   - The magazines and the actions at the events of the first-person clips (`FOLEY`: PM, AK-74M, SVD lower, RPG-7), also of the other players at their hands (`Actor.onEvent`). The case falls loud on hard floors and soft on grass.
+   - The magazines and the actions at the events of the first-person clips (`FOLEY`: PM, AK-74M, SVD lower, RPG-7), also of the other players at their hands (`Actor.onEvent`). The own shot has no sound of the falling case: it came 0.35–0.55 s after each shot as a second sound (owner report of 2026-12-23). The near takes of the AK come from one recording: takes of another recording in a burst sounded like a second gun.
    - Debug: `k16.audio.state()` has `deaf` (0..1) and `place` (`room` or `yard`).
 86. Ambience and new house sounds (owner request of 2026-12-22: replace the current sounds and add new ones; nature in the groups of trees; cars far away; the noise of the flats in the stair hall, through the door; a flat falls silent when its door opens; the flats in the yard in the evening). The method and the numbers are agent decisions (`web/src/ambience.js`). The sounds are local: each client has its own birds, cars and neighbours (no server change).
    - New recordings (Freesound, decision 15) replace the game packs for the doors, the steps (concrete, wood, grass, wet, ladder), the switches, the C4 beep and blast, the rubble of a collapse, the hit on a vest, the vest, the clothes and the rain. A recording of a real war is not used.
@@ -322,7 +327,25 @@ The agents made these decisions. The owner did not ask for them. Change a decisi
    - Protocol 8: `kit`, `m` of each player, state flags bit 2 = lies, bit 3 = laser or light on (snapshot bits 4 and 5).
 88. Modules on a gun: `fit` in `attachments.js` puts the models of `attachments.glb` (`blender/build_attachments.py`) on the empties `mount_*` of a clone. The mark of a reflex sight is a shader: its place is the angle of the view ray. The magnifying sights use the scope camera (`scope.configure`). A paint is a material clone with its own shader line. The laser and the light (`devices.js`) point where the shot goes; the light is one held short light (`FLASHES.torch`).
 89. Lying down: a capsule of 0.62 m, the eye at 0.42 m, the pitch −0.35..0.6 rad, not in water deeper than 0.25 m. The bipod opens after 0.25 s without a move: view climb × 0.25, spread × 0.35 (hip) and × 0.5 (sights). Lying without a bipod: × 0.65 and × 0.6. Other players: the clips `ProneIdle`, `ProneCrawl` and the stills `AimProne_<w>`; a clip then moves only the magazine, the bolt and the cover.
-90. Keys: I inventory, Z lie down or get up, B fire mode, N laser or light, 1–5 the carried weapons.
+90. Keys: I inventory, Z lie down or get up, B fire mode, N laser or light, V at a window the gun on the sill, Space at a window out of it, 1–5 the carried weapons.
+93. The windows (requirement 76; the numbers are agent values; `web/src/windows.js`). The rules come from PUBG (a jump on Space only toward the opening, not through bars or an obstacle), Call of Duty MW 2019 (the rested gun is let go by a move) and Battlefield 6 (a prompt when a rest is possible).
+   - A window is a pane that is not in a door, at least 0.4 × 0.8 m, of the site (`glass.near`) or of a detailed house (`detail.panesNear`), at most 1.2 m in front of the player, its sill −0.1 to 1.35 m above his feet. It works from both sides. 9 rays from each side and a crouched capsule prove that the way is free; the bars of the window itself (7 cm round the glass) stop nobody.
+   - The jump (`moveVault` in `main.js`) is a fixed curve without collision, because a sash is narrower than a player: 0.2 s + 0.1 s for each metre of the sill, then 0.2 s through the opening, then 3 m/s out (Shift 4.5 m/s). No shot during it. There is no damage of the fall: the game has none.
+   - Key V puts each gun that fires bullets on the sill (not the RPG-7 and C4). With a bipod: the factors of `BIPOD`; without: `REST` (climb × 0.55, spread × 0.55 and × 0.6, sway × 0.35). The eye is 0.4 m over the sill and 0.15 m before the glass; the view turns ±50°, −46° to +26°. WASD, Space, C, Z or V take the gun up.
+   - The glass: `smash {g}` (protocol 12), one pane; of a detailed house `tbreak`. State flag bit 6 (snapshot bit 7) = the gun lies on a sill: the others see the open bipod.
+94. The view after the death (requirement 77; `web/src/deathView.js`). 0–1.3 s over the body (a ragdoll of the own look), without colour; under a roof a flash hides the cut to the air over the roof; up to 55–200 m, over to the respawn, down into the new eyes at 5 s. The server chooses the place at the death (`next {p, yaw}`, only to the dead player) and takes another one if somebody or a car stands there after the 5 s: then the view jumps.
+95. The quick run of the time and the weather (requirement 78; `rush` in `autumn.js`). `setEnv(…, false, true)`: the shown clock (`state().abs`) runs from its hour to that of the server (`state().goal`) in 3.5 to 7 s, the weather blends in the same time, the clouds go up to 80 times faster. Only a choice of a player (`by` of `env`) runs; the own changes of the server blend in 20 s. During the run the sun shadow is made again each 0.6° (`RUSH_SUN`), not each `SUN_STEP`.
+96. The clips of the other actions (requirement 79; the numbers are agent values). `tools/build_anims.mjs` makes them without Blender from the body files in `web/public` and `data/ual`; they are files of their own (`anims_m.glb`, `anims_f.glb`, 780 KB each: bones and tracks only), so the bodies stay as they are.
+   - From motion capture: the push of a jump and its landing, `SwimIdle`, `SwimFwd`, `Use` and `Take` (the left arm only). From key poses with IK: `Climb`, `Vault`, `Sill0`..`Sill5`, `LieDown`, `GetUp`, `StepL/R`, `TurnL/R`, and `Carry_<w>` (the gun across the chest in a sprint; the two hands stay on the gun as in `Aim_<w>`; not for the RPG-7).
+   - The way into a car seat (`CarDrive`, `CarSitL`, `CarSitR`; backward: out). `web/src/ride.js` has the phases (up to 0.6 s of steps to the door, 1.0 s in, 0.75 s out) in the frame of the car; only the picture is late: the server gives and frees the seat at once, and a player who runs away gets a faster clip. The root goes on the path `car` of `anims_meta.json`, so the clip itself blends with a walk and with the seat. No way: from another seat, a blocked door, a car on its side or in water. The own eye goes the same way in 0.8 s in and 0.5 s out (`board`, `alight` in `main.js`), without a gun and without a shot.
+   - `Prone_<w>_reload` and `Prone_<w>_reload_empty`: the hands go on the gun as in the clip of an upright player, but the gun lies in the place of `AimProne_<w>` and turns its magazine to the left hand. `Overlay.step` shares the weight by `proneT`.
+   - The charge (C4) lies in the right hand of the others (`HoldC4`, `takeHeld`); the event `charge` plays `PlantC4`, and the event `reload` brings the next charge.
+   - The pose at a sill has 6 heights, 0.5 to 1.25 m (`sills`); `setSill` blends the two nearest. The protocol has no height: the page of the viewer finds the window before the other player (`windowAt`).
+   - `playAct` in `actors.js` plays a clip once over the pose of the moment. The mixer divides by the sum of the weights, so a part k of the pose has the weight k / (1 − k).
+   - The ladder: the time of `Climb` is the height over the foot of the ladder, so the hands and feet stay on the rungs. This needs rungs each 0.3 m and 0.41 m from the climber (`ladder` in `build_k16.py`). The client finds the ladder of another player from his place (`ladderAt` in `main.js`).
+   - The feet of a player who stands stay where they are until the look is 55° away; then he makes one step of 60°. To 2 m/s he steps aside with the hips forward; faster, the hips turn as before.
+   - In the air = no floor under the feet (a ray, `onGround` in `game.js`), not the speed up or down: a run on a stair is a run.
+   - `act {a}` (protocol 13) tells the others an action that no pose shows: the index in `ACTS` (`actors.js`): jump out of a window, use a thing, take a thing. The server knows only their number.
 91. Trees in the manner of SpeedTree (owner request of 2026-12-22: trees in the style of TES Oblivion, no loss of FPS, cheap far trees; late October stays, and the mesh willows of `build_pond.py` stay). The method and the numbers are agent decisions (`web/src/trees.js`, `blender/build_trees.py`).
    - Near tree: a bark mesh (2 levels, at most 2500 and 500 triangles) and 260 to 900 cards, each with the picture of a twig. A card turns to the place of the eye (a turn of the head moves no card), rocks in the wind and is darker near the trunk. From 10 to 18 m (`THIN`, `L0`) the cards become fewer and larger (`PART` 0.34): a card shrinks by its rank, no card pops.
    - Far tree: an impostor, one card of 4 triangles with the picture of the same model from 8 directions and a normal map. From 40 to 48 m (`SWAP`) the 2 forms share the pixels by one dither pattern. `IMP_TONE` (0.92, spruce 0.86, pine 0.76) makes the brightness of the 2 forms equal (measured on each kind from 8 directions).
@@ -364,7 +387,7 @@ The owner did not ask for the decisions in this section, if the text does not sa
 6. Roads (`roads` in `build_site.py`). The ground of the site is one surface of grass and asphalt on the heights of section 2d, without overlaps, open over the 3 basements, in tiles of 64 m (`solid__K0_<i>_<j>`); the curbs are `solid__K0_curbs`. From OpenStreetMap (`data/k18/osm_site.json`): the drive in front of house 16 on to the junction (way 716932374), the road between houses 16 and 18 and the road from the parking place of house 20 to the junction (way 716932375), the road from the junction to the street, Kalkūnes iela (way 1298791183). From the satellite image: the parking place in front of house 20 (`LOT`), the track from its north-west end (`TRACK`), the path past the end of house 18 (OpenStreetMap shows it 4 m to the west), the parking place at the end of the road between the houses. All roads have the asphalt of the drive: the image shows the track and the parking place more grey.
 6a. The model of the drive at 16 uses the parking and curb lines from views 7 and 17–18. View 31 shows the worn surface of another lane. The owner selected this finish for 16. Run `python3 tools/make_drive_wear.py` with NumPy, Pillow and SciPy to regenerate `drive-wear.webp`. In `autumn.js` this map changes colour, roughness, wetness and normals. It does not change the terrain heights.
 7. The drive in front of house 20 is as at house 16: 5.75 to 11.75 m from the facade, behind a curb. The image shows gardens to 4 m and the drive from 4 to 9 m. The model has no gardens, no cars and no trees.
-8. The shadow of the sun covers the houses within 80 m of the camera (`fitShadow` in `autumn.js`; a house leaves the shadow map at 95 m). The shadow map is drawn in each frame, and house 20 is 0.4 million triangles in it. A house farther away has no sun shadows. With the 3 houses in the map one texel is about 5 cm (4 cm with houses 16 and 18).
+8. The sun shadow map covers one area round the camera, the same in the yards and in the territory (`aimShadow`, `fitShadow` in `autumn.js`): a cylinder of 112 m (`SHADOW_R`) from 14 m below to 34 m over the ground, one texel about 5.5 cm. Its middle goes in steps of 16 m, and the texels keep their place on the ground. The shader fades the shadows out from 70 to 100 m from the camera (`SHADOW_FADE`), before the edge of the map: no shadow comes or goes at once. Set the middle first, then the place of the light: else the map gets another direction of the light. Supersedes the boxes of the houses that went on at 80 m.
 9. Cost. A house behind another house is not drawn (2a, decision 62), if its box is fully in the view or the camera does not turn. One frame at the entrance of house 16 has 0.47 million triangles (1.3 million before the shadow cache, the plant levels and the occlusion culling). The ground has 52 000 triangles.
 
 ## 2d. The ground (relief)
@@ -451,7 +474,7 @@ The owner asked for the requirements 38–42. The decisions in this section are 
 13. The tower is outside the crater map of `ground`: no craters there. `wt.ground` of the meta is the ground on a 2 m grid round it (`ground_grid` in `build_site.py`); `terrain.baseY` uses it outside the crater map.
 14. The doors of the tower: the shaft door, the booth door, the 2 leaves of the gate (numbers 1613–1616). The tower has no panes, lamps, switches, panels or curtains.
 15. Text of the place (`locWT` in `main.js`): `Ūdenstornis, Randene · ствол опоры · высота 12 м`, `· верхняя площадка`, `· аппаратная будка`, `· за оградой`, `· у ограды`; west of x −48 outside these places `Randene · Kalkūnes pagasts`. The messages name it `Водонапорная башня` (`title`, `acc`, `fem` in `houses.js`).
-16. Sun shadow. The fenced yard up to the top of the mast is a region of the sun shadow (`setDry` in `autumn.js`); the light looks at the middle of the regions that are on (`recenter`), because the tower is 190 m from the houses.
+16. Sun shadow. See section 2c, item 8.
 
 ## 2h. House 22
 
@@ -466,7 +489,7 @@ The owner asked for the requirements 43–45 and approved the model of this sect
 7. Destruction (`plan22` in `web/src/plans.js`). The walls of the meta (`k22.walls`) are the wall boxes of the package with their own heights and a brick flag. Nothing is cut in the 4 stair halls and above the flights to the basement up to 0.3 m above F1. The debris is mostly light (`brickShare` 0.35).
 8. Craters. The crater map is larger: game x −100..192 (`CRATER_MAP` in `build_site.py`, `X0`, `NX` in `terrain.js`).
 9. Text of the place (`locK22` in `main.js`, the yard `YARD22`): `Kalkūnes iela 22 · крыло A · 3-й этаж · лестничная клетка`, `· переход · сквозной проход`, `Двор · Kalkūnes iela 22, Kalkūni · недострой`.
-10. Rain and sound. The roofs of the wings with their stair towers and the roof of J are dry places (`setDry`; `DRY_MAX` 32, all slots in use); the house with its court is a region of the sun shadow; `audio.shelter` has house 22.
+10. Rain and sound. The roofs of the wings with their stair towers and the roof of J are dry places (`setDry`; `DRY_MAX` 32, all slots in use); `audio.shelter` has house 22.
 11. Roof access (owner requirement 47). Each of the 4 stair halls keeps the hatch of the package in the attic floor over the 5th floor landing (1.08 × 1.02 m) as its attic hatch, with a lid and a ladder on its stair-well side; the attic is 1.07 m high. In front of it, toward the well, a roof hatch of 1.08 × 0.90 m with a curb 0.255 m above the roof (`RHATCH`, `coping` in `k22_geometry.py`, `hatches` in `build_k22.py`). The lids are the doors `door_N<n>_<AT|RF>_hatch0` (numbers after the water tower). In the attic the floor ends 1.2 m in front of the roof hatch: beyond it the stair tower is open (a fall of 4.2 m).
 
 ## 2i. The pond in the yard of house 16
@@ -497,7 +520,7 @@ The owner asked for the requirements 48–51 and answered the questions of the p
 8. Client (`web/src/town.js`, `townWorker.js`, `townCollide.js`). The worker (2, or 1 below 6 cores) fetches a tile, decodes the GLB (meshopt), builds the collision columns (32 × 32 of 8 m, the `solid__`, `col__` and `glass__` meshes and the boxes of the fence panels; a house of the tile can reach into the next tile: its triangles go into the edge columns, and `TownCollision` selects the tiles by the box of their triangles, `bounds`, not by the tile square), the height field (129 × 129, 2 m), the instance matrices of the parts (panels, pillars, sleepers, poles, signs, barriers) and the trees, and transfers the arrays. The main thread plans each 0.25 s (load within 480 m of the camera + 1.5 s of its speed, the tile under the camera and its 8 neighbours first, the tiles in view before the others; 2 downloads at a time; unload beyond 620 m or over 40 tiles, one a frame), integrates at most one tile a frame within 2 ms, and gives each tile to `trees.addSet`, `terrain.addGrid`, the `TownCollision` of `destruction.world` (`setTown`) and `physics.addSource`. A triangle of the town has `k16h = SITE`, its surface, `seeThrough` for the shore wall and `k16town` = the house id. Outside the site a player waits (no gravity, no movement) until the tile under the player is loaded (`town.ready`). The kill plane is −60 m (the Daugava is at −27).
 9. Lit windows. `k16TownLit` in `town.js`: a hash of the house, the window and the day gives each window a schedule (the evening 16:30–22:00 with 62 % lit, the night 7 %, the morning 6:00–7:30 40 %), scaled by the night factor of `autumn.js`; the near panes glow with a curtain gradient, the far boxes draw the same windows by rule. The lamp heads of the poles are lit from 16:40 to 07:20.
 10. HUD. Outside the site rectangle `town.loc` gives `<b>place</b> · street · у дома <address> · у забора · у воды / Даугава` from the nearest address (150 m, the street 120 m) or the nearest settlement centroid (600 m), else `Kalkūnes pagasts`; a point outside the built tiles is `Лес · за оградой`. `town.aim` names the house the player looks at (80 m): the line gets `· перед вами <address>` (a house without an address: its type). The minimap outside the houses draws the houses of the site and the roads, rails, water, house rings and the fence from `town_meta.json`. The big map (M): section 2l.
-11. Sun shadow. Outside the site (40 m) `autumn.setRoam(x, z)` makes a region of 160 × 160 m round the camera, snapped to 32 m, the only region on; its height follows the camera. The baked weather noise (`uK16Wx`) repeats outside its box (408 × 272 m). The camera far plane is 1200 m.
+11. The sun shadow: section 2c, item 8. The baked weather noise (`uK16Wx`) repeats outside its box (408 × 272 m). The camera far plane is 1200 m.
 12. Network protocol 5: the state frame (18 B) and the snapshot entry (20 B) carry the positions as int32 cm (`net.js`, `game.js`, `src/proto.rs` of the server). `data/points.json` did not change.
 13. Hosting. The server serves `/town/<version>/t_<i>_<j>.glb` from `K16_TOWN_DIR` (`/town` in the container, the volume `/opt/k16/town:/town:ro`) with `Cache-Control: immutable` (on 2xx only: a 404 must not stay in a browser) and `Access-Control-Allow-Origin: *` (`tower-http` `ServeDir`; `pack_town.sh` writes a `.gz` beside each tile, served to a browser that accepts gzip). A tile that failed to load is asked again after 15 s (`RETRY_MS`). `deploy/remote-town.sh` of the server (installed by the owner in `/opt/k16/`) unpacks a version that `tools/publish_town.sh` of the client sends by ssh and keeps the 3 newest. The dev server serves `/town/` from `data/town/dist/` (`web/vite.config.js`); `?town=<url>` sets another base. Order of a release: tiles, server, client.
 14. Not in the plan: the spectator flight is limited to the territory (`FLY_MIN`, `FLY_MAX` in `main.js`).
@@ -582,7 +605,7 @@ The owner asked for the requirements 58 and 59 and approved the look of the mode
    - Server: `turned` of the house `G` in `points.json` (one turned box for each garage), from `gar.plan`. After a change of the boxes run `tools/points.py`.
 9. Ground. `level()` puts the ground under the floors and level in front of the gates; the lanes are trodden soil (`k16_gar_dirt`). The 2 asphalt service ways of the map between the rows are gone: the photos show soil. The edges of a ground polygon need a point each 1.5 m (`fine`): a long edge cuts through the relief. `gar.ground` of the meta is the ground of the game outside the crater map.
 10. In the ring `KEEP` no random tree of the site stands; the trees of the scan stand there.
-11. The sun shadow has 2 regions for the garages that go on at 35 m (`late` in `setDry`), else the yard of house 16 pays for them.
+11. The garages have no part of their own in the sun shadow (section 2c, item 8).
 
 ## 2o. The lake Mičurinieša ezers and its dachas
 
@@ -614,7 +637,7 @@ The owner asked for the requirements 64 and 65 and approved the models. The othe
 5. The 15 buildings at Jubilejas iela have no wall holes and no craters. The parts with `cut` (section 2r) break; the plan `KV` (`plans.js`) has the rules only for them.
 6. Lamps. `zones` of `kvartal.json` are the grids in the axes of the buildings (`kvPlan`, `zoneCell` in `lights.js`): each cell has the 2 nearest lamps of its room; a surface takes the cell in front of it. Only materials with the define `K16L_KV` have this code (the quarter, and all that moves). Give `patch` or `patchTree` the argument `still` for a material that never comes into the quarter. A lamp without a switch has the hours of the stair halls; the shelter has one switch.
 7. Materials (`export_kvartal.py`). `SAME`: a material of `k16.glb` by its name. `SHARE`: the texture of a material of `k16.glb` or `town_parts.glb` with a tint. The plain colours are cells of one palette (`kv_paint`, `kv_metal`, `kv_small`; `kv_small` is not drawn far away).
-8. Rain stops under turned roofs (`setRows` in `autumn.js`, at most `ROW_MAX` = 56; now 52). The sun shadow follows the player in the quarter (`setRoam` in `town.js`).
+8. Rain stops under turned roofs (`setRows` in `autumn.js`, at most `ROW_MAX` = 56; now 52).
 9. Carpets (`blender/carpets.py`): 128 × 64 pixels, own drawings. `_carpet_places` in `build_furniture.py`: along the bed, else over its head; over the sofa in a flat with one room.
 10. After a change of the model, do the flood fill of section 5.2i.
 
@@ -837,6 +860,7 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`blender/detail_arch.py`|The arched hangars of the detail layer.|
 |`blender/detail_sheds.py`|The outbuildings of the yards: sheds and garages by rule, closed.|
 |`blender/detail_street.py`, `detail_field.py`, `detail_field_props.py`, `detail_props/`|The roads, fences, plants, railway and fields of the detail layer, and their props.|
+|`tools/agent_queue.py`, `tools/test_agent_queue.py`|The queue of the agents for the QA Chrome and the heavy builds (section 5.9), and its tests.|
 |`tools/street/`, `data/detail/`|The survey pipeline and its data (blocks, specs, streets).|
 |`tools/build_block.sh`, `tools/check_detail.py`, `tools/pack_detail.sh`, `tools/town_ground.mjs`|Check, build and pack a block; the ground of a published tile.|
 |`web/src/physics.js`|The Rapier world: static colliders from the octree, fixed time step.|
@@ -847,6 +871,8 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`web/src/scope.js`|The PSO-1 scope of the SVD: second camera, render target, lens shader, reticle.|
 |`web/src/fx.js`|Bullet holes (decals), dust, chips, sparks, blood, muzzle flashes, rocket smoke, scorch marks. `surfaceOf` gives the surface of a building material. The flipbooks of `fx/volumes.png` (`BOOK_GLSL`, `volumesTexture`), also for `destruction.js`.|
 |`web/src/glass.js`|Breakable window and door panes: radial fracture, shards (Rapier), remains in the frame, pane collision.|
+|`web/src/windows.js`|The window in front of the player: can he jump through it, can the gun lie on its sill (decision 93).|
+|`web/src/deathView.js`|The flight of the camera from the own body to the respawn (decision 94).|
 |`web/src/actors.js`|Characters: looks, animation, hit capsules, wounds, flinch, ragdoll; the first-person arms and weapon; the weapon clips (`Overlay`, decision 83).|
 |`blender/build_props.py`|Builds the weapons and the PG-7V from `blender/weapons/` (one UV atlas, baked textures), draws the decal atlases. Writes `data/glb/weapons.glb`, `web/public/fx/decals.png` and `decals_n.png`.|
 |`blender/weapons/`|The Sketchfab weapons (decision 83): `sources.json`, `README.md` (the contract), `prepare()` of each root (`w_pm.py`, `w_ak74m.py`, `w_svd.py`, `w_rpg7.py`, `pg7v.py`), the clip extractors `w_<w>_fp.py` and their data `w_<w>_fp.json`, helpers (`rifle_*.py`, `rpg_src.py`, `pm_*.py`).|
@@ -855,6 +881,8 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`blender/build_lights.py`|Models the 9 lamp kinds, the wall switch and the panel, bakes their textures. Writes `web/public/lights.glb` and `blender/previews/lights_*.png`. `LIGHTS_FAST=1` = small textures, `LIGHTS_ONLY=<kind,…>` = some models and no GLB.|
 |`blender/ref/lights/`|The owner's photos of the lamps and of the panel.|
 |`blender/build_chars.py`|Builds the characters (MPFB2), the vest, the retargeted clips and the aim poses. Writes `web/public/chars_m.glb`, `chars_f.glb`, `chars_meta.json`.|
+|`web/src/ride.js`|The way of a body to the door and into a car seat, and out of it (decision 96). `web/test/ride.test.mjs` checks it.|
+|`tools/build_anims.mjs`, `tools/anim_lib.mjs`|The clips of the other actions (decision 96), and the skeleton, IK, retarget and GLB code for them. Write `data/glb/anims_{m,f}.glb` and `web/public/anims_meta.json`; `web/test/anims.test.mjs` checks the packed clips.|
 |`tools/setup_mpfb.sh`, `tools/mpfb_assets.py`|Install MPFB2 and the MakeHuman assets into the project Blender profile `.blender-user/`.|
 |`data/ual/`|Quaternius Universal Animation Library (glTF, CC0).|
 |`data/mpfb/`|The MPFB2 extension and the MakeHuman asset zip (not in git; `tools/fetch_assets.py` downloads them).|
@@ -1098,6 +1126,51 @@ Owner instruction of 2026-12-22, issue [#44](https://github.com/edgarMeinart/kal
 - Until then: commit a GLB only when the model of the game changes, once for each pull request with the final build, not each trial build. Before the commit, check that no file is larger than 100 MB.
 - Not part of the plan: a rewrite of the history (it needs a force push and a separate permission of the owner) and Git LFS (it has its own quotas for storage and traffic).
 
+### 5.9 Several agents on one machine
+
+Owner instruction of 2026-12-23. Several agents work at the same time on one Linux machine, in different worktrees. They share the RAM, the GPU, the ports and the QA Chrome. `tools/agent_queue.py` is their queue. All worktrees, also those of the server repository, use the same queue: call the script from any client worktree that has it.
+
+| Resource | Take it before |
+| --- | --- |
+| `chrome` | each browser that opens the game: the browser tool, `playwright-cli`, puppeteer, a script |
+| `heavy` | a Blender build, `cargo build --release`, `tools/pack_*.sh`, `tools/build_block.sh` |
+
+The unit tests, `bunx vite build`, reading and editing need no place.
+
+A command that ends by itself: use `run`. It frees the place at the end, also after an error or a kill.
+
+```sh
+tools/agent_queue.py run heavy --as window-glb --why "k16.glb" --max 1800 -- blender -b -P blender/build_k16.py
+```
+
+A browser that you use in more than one step: take a lease.
+
+```sh
+tools/agent_queue.py acquire chrome --as window-qa --why "walk test of the window jump"   # prints --user-data-dir=<profile>
+tools/agent_queue.py renew --as window-qa        # before each long step, at least each 10 minutes
+tools/agent_queue.py release --as window-qa      # at the end, also after an error
+```
+
+1. Start Chrome with the printed `--user-data-dir`. The queue finds your browser by this profile: `release` stops it. A script in `run chrome` gets the profile in `AQ_PROFILE`. Without the profile the browser stays in the memory after a fault.
+2. `--as` is your own name, `<worktree>-<task>`. Each subagent uses its own name. Subagents do not read this file: put these rules in their task.
+3. One agent has one lease at a time. The script refuses a second one, so two agents cannot wait for each other. Build first, release, then test.
+4. The number of places is not fixed. The script calculates the maximum from the RAM, the VRAM and the cores of the machine, and gives a place only if the free memory is enough for it. `status` shows the numbers, the holders and the queue.
+5. Look at the exit code. Never write a loop around the script.
+
+| Code | Meaning | What to do |
+| --- | --- | --- |
+| 0 | You have the place. | Work. |
+| 75 | You are in the queue. | Do work that needs no place, or call the same command again. After 3 minutes without a call you lose your place in the queue. |
+| 69 | The queue gave nothing in 60 minutes. | Do not try again. Finish the other work and tell the owner which check is missing. The same agent can queue again after 10 minutes. |
+| 70 | You lost the lease, or you hold it for more than 45 minutes and an agent waits. | Stop, release, then acquire again if you still need it. |
+| 73 | Refused: a second lease, the name of another session, or too early after 69. | Do not repeat the command. Read the text. |
+
+6. The queue cannot hang on one agent. A lease without `renew` ends after 10 minutes, a `run` after `--max`, and a lease of a dead process at once; the next agent in the queue takes the place back and stops the old browser or command. Take a `--max` that is longer than the build.
+7. Messages: `tools/agent_queue.py tell <name> "<text>" --as <your name>`. The other agent sees the text at its next call of the queue. `renew` shows who waits: release early if you can. Do not wait for an answer, and do not answer a message that asks nothing.
+8. Stop only your own processes. Never use `pkill chrome`, `killall` or `kill` for a process of another agent or of the owner. If a browser outside the queue takes the memory, tell the owner.
+9. Ports: do not take 5173 for granted. Start `bunx vite` in your own worktree and open the address that it prints; a server on another port can show the code of another agent. Stop your server at the end.
+10. A measurement of the frame time needs an empty machine: `acquire chrome --exclusive`. It waits for the end of all leases, and nobody gets a place during it. Release it immediately after the measurement.
+
 ## 6. Change a flat layout
 
 1. Read the owner plan. Write down each room, door and wall in `x_w` and plan y.
@@ -1174,6 +1247,7 @@ The debug API is `window.k16`:
 |`k16.test.dummy(look, x, feet, z, yaw, weapon, armored, pitch)`|An offline player (id ≥ 60000). `k16.test.move(id, x, feet, z, yaw, vx, vz, crouched)` moves it.|
 |`k16.test.equip(w, mods)`, `k16.test.look(l)`|The first-person weapon (−1 = none) with its modules (7 numbers) and look, without the server.|
 |`k16.prone(on)`|Lies down or gets up. `k16.state().prone`, `k16.game.state().deployed` (on the bipod).|
+|`k16.vault()`, `k16.mount(on)`, `k16.windows.find(feet, yaw)`|Jumps out of the window in front of the player; the gun on its sill or up; the window of a place. `k16.state()` has `window`, `vaulting`, `mounted`, `eye`; `k16.game.state().stance` the factors of the recoil and the spread.|
 |`k16.test.clip(name, dur, id)`|Plays a weapon clip (`fire`, `reload`, `reload_empty`, `draw`) of the first-person weapon, or with `id` of an offline player; `dur` = its length in s (0 = its own).|
 |`k16.test.shoot(w)`|A local shot along the view: `{surface, panes, hit: {id, part, uv}, p, rico}` (`rico` = ricochets). No network, no ammo.|
 |`k16.test.event(ev)`|Gives a server event to the game layer, for example `shot`, `rico`, `rocket` or `deflect` of a dummy. Local only.|
@@ -1271,7 +1345,7 @@ k16.state().loc;   // "Подъезд B · 2-й этаж · кв. B-F2-L (2-ко
 - The build script exports the static building in cells of one section and one level (`solid__B_F2`, `deco__A_site`). `batchCells` in `main.js` puts all cells of one material into one `BatchedMesh`. The renderer then skips each cell outside the view (frustum culling). Give new static geometry to `GEO['solid']`, `GEO['deco']` or `GEO['glass']`. Then it gets culling automatically.
 - Two faces in one plane that face the same way flicker (z-fighting). `wall_end` in `build_k16.py` stops each wall end at the face of the wall that it meets, so that walls never overlap. Do not make a new box that touches a wall face with its own face. Keep a gap of at least 5 mm, or make the faces meet edge to edge. After a change of walls, doors, windows or facade parts, run `tools/check_overlaps.py`. Each listed pair must face into other geometry (hidden). The number of gaps must be 0.
 - The shadow maps have a cache (`web/src/shadows.js`, owner request: more FPS). A caster is static or moving. Static: each object below an object with `userData.k16static = true` (the nodes of `k16.glb`, the batches of the cells, of the doors and of the curtains). Its shadow is drawn only when `renderer.shadowMap.needsUpdate = true` (or `light.shadow.needsUpdate` of one light): set it in each frame in which a static caster moves or changes (a door, a curtain, a hole). Moving: each other object that casts (players, bodies, items, debris). It is drawn in each frame in which `lights.js` asks for it (`shadows.moved(light)`: a body of `game.casters()` moved; the sun also 5 times in a second). A new static object needs the flag `k16static`, else it is drawn in each moving pass.
-- `shadows.js` replaces `renderer.shadowMap.render`. It uses the layers 29 and 30 for the 2 kinds of casters: give these layers to no camera and to no other code. Between two caches of the sun, its shadow camera stays as it was for the cache (the sun moves in each frame, the cache is made each 0.4°).
+- `shadows.js` replaces `renderer.shadowMap.render`. It uses the layers 29 and 30 for the 2 kinds of casters: give these layers to no camera and to no other code. Between two caches of the sun, its shadow camera stays as it was for the cache (the sun moves in each frame, the cache is made each 0.05°, `SUN_STEP`).
 - `MAIN_GLSL` of `lights.js` must call `RE_Direct` one time and `k16Behind` one time (2a, decision 64). A second call of one of them in a loop makes the fragment shader of each building material 2 times slower on Metal, also when the loop does not run. Put a new kind of light into the one loop.
 - The world and the arms are drawn into `view` (`autumn.js`), not into the buffers of the composer (2a, decision 65). A pass that needs the depth of the world reads `view.depthTexture` and must come before the arms (as the quads `rays` and `aoQuad` on the layer of the arms): the arms pass clears the depth. The buffers of the composer have no depth.
 - Levels of detail (`web/src/lod.js`). A level is a geometry with the vertex data of the file and its own index: do not change the vertex data of a level in place, and do not dispose a level. A new model that moves needs `capLevels(geometry, CAPS.hard)` at the loading and `lods.add(root)` when it comes into the scene (`ctx.lods` in `game.js`), else it is drawn with the mesh of the file at each distance. A new piece of clothing needs no step: `lookLevels` in `actors.js` makes the levels of each look at its first use (the warm-up makes a player of each look). All meshes of a body file must have the same bind matrix: `uncovered` compares their vertices in the frame of the file.
@@ -1319,6 +1393,7 @@ k16.state().loc;   // "Подъезд B · 2-й этаж · кв. B-F2-L (2-ко
 - The character materials discard the vertices whose `_mask` bit (look index, or bit 15 for the first-person view: the vest) is set in `k16Hide`. The first-person view shows only the meshes `fp_skin` and `fp_sleeve` (`FP_MESHES` in `actors.js` and `build_chars.py`); a body seen from outside drops them. A new clothing asset needs its cover set in `_mask` (`build_chars.py`), or the skin shows through it.
 - The first-person layer (2) has its own lights: a new light that must shine on the arms needs `layers.enable(2)`.
 - A new weapon clip needs a row in the JSON of its pack (`blender/weapons/w_<w>_fp.json`), `build_chars.py` and `tools/pack_glb.sh`: the bone tracks are in the body files, the part tracks in `weapon_anims.json`, and both must come from the same build. The part tracks address the nodes `k16_mag` and `k16_bolt` (`setPartNames` renames the parts of the weapon in hand). `fx/volumes.png` is data (sqrt of heat, light × opacity, opacity, no colour space): a change of the layout of its books needs the same change in `BOOK_GLSL` (`fx.js`) and in `build_fx.py`; a change of the tiles of `particles.png` needs `P` in `fx.js` and the tiles of `makeFlash` in `actors.js`.
+- After a build of the characters (`build_chars.py`), a new gun, new weapon clips (`weapon_anims.json`) or a car with other seats (`CAR` in `build_anims.mjs`), run `bun tools/build_anims.mjs` and `tools/pack_glb.sh anims_m.glb anims_f.glb`: the clips hold the bones of the body files and the grips of `Aim_<w>`.
 - A new gun needs: a row at the end of `guns` in `arsenal.json`, `GUNS` in `src/arsenal.rs` of the server, `blender/weapons/w_<id>.py` and `w_<id>_fp.json` (README there), a row in `WEAPONS` of `build_props.py` and `build_chars.py`, and rows in `SHOT_LAYERS` and `FOLEY` of `audio.js`. Run the 3 builds in the order props, attachments, chars.
 - The server checks the Origin of a page: a dev server on another port than 5173 needs `K16_ORIGINS=http://localhost:<port>` for a local server.
 - `tools/pack_glb.sh` packs all GLBs of `data/glb/`. A raw GLB from another checkout (an older or newer house) then replaces `web/public/k16.glb`: put back the files that your change did not build.

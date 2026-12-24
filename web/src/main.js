@@ -14,6 +14,7 @@ import { createAmbience } from './ambience.js';
 import { createPhysics, GROUP_STATIC } from './physics.js';
 import { createFx, surfaceOf } from './fx.js';
 import { createGlass } from './glass.js';
+import { createWindows } from './windows.js';
 import { loadActors, fetchActorFiles } from './actors.js';
 import { setupCurtains } from './curtains.js';
 import { asset } from './assets.js';
@@ -162,6 +163,9 @@ addEventListener('keydown', (e) => {
     }
   }
   if (seat && !e.repeat) seatKey(code);
+  if (!e.repeat && mount && MOUNT_ENDS.has(code)) endMount();
+  else if (code === 'KeyV' && !e.repeat) startMount();
+  if (code === 'Space' && !e.repeat && startVault()) keys.Space = false;      // this press jumps out: no second jump behind the window
   if (!e.repeat && !seat && prone && (code === 'Space' || code === 'KeyC' || code === 'KeyZ')) {
     keys[code] = false;       // this press gets up: no jump, no crouch
     getUp();
@@ -192,8 +196,7 @@ document.addEventListener('mousemove', (e) => {
   mouseDX += dx;
   mouseDY += dy;
   if (seat) { seatLook(-dx, -dy); return; }
-  yaw -= dx;
-  pitch = clampPitch(pitch - dy);
+  turnView(-dx, -dy);
 });
 document.addEventListener('mousedown', (e) => {
   if (document.pointerLockElement !== document.body) return;
@@ -219,7 +222,7 @@ document.addEventListener('wheel', (e) => {
 });
 
 // A spectator and a dead player cannot open doors.
-const canAct = () => !thrown && (!game || game.mode === 'menu' || game.alive);
+const canAct = () => !thrown && !vault && (!game || game.mode === 'menu' || game.alive);
 
 // The model is loaded and the collision tree is built only after the choice in the start panel (start.js).
 let enter = null;       // the chosen start; it waits for the model, and for a click if the mouse lock needs a new one
@@ -309,15 +312,23 @@ function chooseEnv(change) {
   if (game?.sendEnv(change)) return;        // the server answers with `env` to all players
   const s = autumn.state();
   // the clock goes forward to this hour, as on the server
-  autumn.setEnv({ hour: change.hour === undefined ? undefined : s.abs + (((change.hour - s.hour) % 24) + 24) % 24, weather: change.weather });
+  autumn.setEnv({ hour: change.hour === undefined ? undefined : s.goal + (((change.hour - s.goal) % 24) + 24) % 24, weather: change.weather }, false, true);
+}
+// While the clock runs to the chosen time, the open page runs with it (not under the finger on the slider).
+let envDrag = false;
+function runEnvMenu() {
+  if (envBox.hidden || envDrag || !autumn.state().rushing) return;
+  const s = autumn.state();
+  envHour.value = String(s.hour);
+  envClock.textContent = s.clock;
 }
 function openEnvMenu() {
   if (document.pointerLockElement !== document.body) return;
   envNext = true;
   document.exitPointerLock();      // the pause comes with the mouse pointer
 }
-envHour.addEventListener('input', () => { envClock.textContent = clockText(+envHour.value); });
-envHour.addEventListener('change', () => chooseEnv({ hour: +envHour.value }));
+envHour.addEventListener('input', () => { envDrag = true; envClock.textContent = clockText(+envHour.value); });
+envHour.addEventListener('change', () => { envDrag = false; chooseEnv({ hour: +envHour.value }); });
 
 // ---------------------------------------------------------------- world
 const octree = new CubeOctree();
@@ -337,6 +348,7 @@ const walk = audio.walker(true);
 let physics = null;         // Rapier world: glass shards, ragdolls (physics.js)
 let fx = null;              // bullet holes, dust, sparks, blood (fx.js)
 let glass = null;           // breakable panes (glass.js)
+let windows = null;         // the window in front of the player: the jump, the sill (windows.js)
 let actors = null;          // characters and weapons (actors.js)
 let curtains = null;        // curtains at the windows (curtains.js)
 let props = null;           // the plants and manholes at the entrances, with levels of detail (props.js)
@@ -435,17 +447,10 @@ async function load() {
   // the water tower: the shaft of the ladder and the booth, as rectangles of the game frame round them
   const gameBox = ([x0, z0, x1, z1]) => boundsOf([[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => { const [gx, gz] = wt.world(x, z); return [gx, gz, gx, gz]; }));
   // house 22: the roofs of the wings and of their stair towers, the lower roof of the link
-  const k22 = meta.k22, b22 = boundsOf(k22.boxes);
+  const k22 = meta.k22;
   autumn.setDry([{ rects: rects18, roof: meta.k18.roof }, { rects: [body14], roof: meta.k14.roof }, { rects: towers14, roof: meta.k14.top },
     { rects: [gameBox(meta.wt.shaft)], roof: wt.y + meta.wt.deck + 2 }, { rects: [gameBox(meta.wt.blocks.T2)], roof: wt.y + 3.3 },
-    { rects: [k22.wings.A, k22.wings.B, ...k22.boxes.slice(3)], roof: k22.roof }, { rects: [k22.wings.J], roof: k22.link_roof }], k20,
-  // the sun shadow of the water tower with its yard, up to the top of the mast, and of house 22 with its court
-  [[meta.wt.fence[0] - 4, meta.wt.fence[1] - 4, meta.wt.fence[2] + 4, meta.wt.fence[3] + 4, wt.y + meta.wt.mast + 0.5],
-    [b22[0] - 6, b22[1] - 6, b22[2] + 6, b22[3] + 6, k22.top + 0.5],
-    // the garages with their trees: the rows in the west, the rows at the road
-    [-104, -200, -44, -84, 8, -7, 45], [-44, -216, 30, -86, 8, -7, 45],
-    // the yards (kvartal.js): the farmstead, house 12, the street side with houses 17 and 19
-    [44, -74, 124, -8, 8, -3, 45], [-14, -118, 42, -66, 10, -3, 45], [116, -148, 192, -46, 6, -4, 45]]);
+    { rects: [k22.wings.A, k22.wings.B, ...k22.boxes.slice(3)], roof: k22.roof }, { rects: [k22.wings.J], roof: k22.link_roof }], k20);
   autumn.setRows([...meta.gar.rows.map((q) => ({ q, top: Math.max(...meta.gar.gates.filter((g) => inPoly(q, (g.q[0][0] + g.q[2][0]) / 2, (g.q[0][1] + g.q[2][1]) / 2)).flatMap((g) => g.y)) })), ...kvartal.rows]);
   audio.shelter(meta.k18, k20, meta.k14, k22);
   audio.roofs(kvartal.inside);
@@ -540,6 +545,7 @@ async function load() {
   world = destruction.world;
   destruction.terrain.loadTextures();      // the soil of the craters: fetched now, ready for the warm-up (warmUp)
   physics.setFilter(world.staticParts, world.soilParts);
+  autumn.setGround(destruction.terrain.surfaceY);
   garages = createGarages({ meta, doors, lights, physics, group: GROUP_STATIC, camera, turn: turnDoor, audio, holes: destruction.house(6), ground: destruction.terrain.surfaceY,
     // a leaf that flew off lies at another place now
     lies: (d) => addToCells(doorGrid, d.at.x, d.at.z, d.reach, DOOR_CELL, d), place: placeDoor });
@@ -578,6 +584,7 @@ async function load() {
   fx = createFx({ scene, octree, world, light: lights, ambient: autumn.light });
   lights.attach({ world, destruction, audio, fx });
   glass = createGlass({ scene, meta, root: gltf.scene, doors, physics, fx, destruction, world, light: lights, place: placeDoor });
+  windows = createWindows({ glass, detail: () => detail, world, radius: RADIUS, height: CROUCH_H });
   batches.push(...glass.batches);
   curtains = setupCurtains({ renderer, meta, houses, destruction, world, lights, glass, audio });
   batches.push(...curtains.batches);
@@ -859,10 +866,17 @@ let onFloor = false, onLadder = false, crouched = false, height = STAND_H;
 let prone = false, proneT = 0;            // lies; 0 = upright .. 1 = down
 let eyeH = STAND_H - EYE_DROP;            // the eye above the feet: it follows the stance at EYE_SPEED
 let airTime = 0;                          // s off the floor
-const eyeOf = () => (prone ? PRONE_EYE : height - EYE_DROP);
+const eyeOf = () => (mount ? mount.eye : prone ? PRONE_EYE : height - EYE_DROP);
 const clampPitch = (p) => THREE.MathUtils.clamp(p, THREE.MathUtils.lerp(-1.5, PRONE_PITCH[0], proneT), THREE.MathUtils.lerp(1.5, PRONE_PITCH[1], proneT));
 
+function turnView(dYaw, dPitch) {
+  yaw += dYaw;
+  pitch = clampPitch(pitch + dPitch);
+  if (mount) aimMount();
+}
+
 function placePlayer(x, feetY, z, yawRad) {
+  vault = mount = null;
   player.start.set(x, feetY + RADIUS + 0.02, z);
   player.end.set(x, feetY + height - RADIUS + 0.02, z);
   velocity.set(0, 0, 0);
@@ -917,12 +931,120 @@ function getUp(quiet = false) {
 }
 // A spawn, a death, a seat: upright at once.
 function endProne() {
+  vault = mount = null;
   crouchOn = false;
   if (!prone) return;
   prone = false;
   proneT = 0;
   crouched = false;
   setHeight(STAND_H);
+}
+
+// ---------------------------------------------------------------- the windows (windows.js)
+// Space at a window: over the sill and through the opening; whole glass breaks when the body meets it. The way is a
+// fixed curve without collision (a sash is narrower than the player); windows.js proved that both ends are free.
+let vault = null;                     // { t, x, y, z (the feet at the start), win, up (s), broke, speed }
+const VAULT_THROUGH = 0.2;            // s from the glass to the place behind it
+const VAULT_NEAR = 0.35;              // m from the glass to the axis of the player when his shoulder meets it
+const VAULT_SPEED = 3, VAULT_RUN = 4.5, VAULT_LIFT = 1.2;      // m/s behind the window
+// Key V at a window: the gun lies on the sill, on its bipod if it has one. The player stands at the sill, bends down to
+// the gun and can turn only so far as it turns there. A key of the movement or V takes the gun up again.
+let mount = null;                     // { win, eye (m above the feet), yaw (the way out), t }
+const MOUNT_ENDS = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'KeyC', 'ControlLeft', 'ControlRight', 'KeyZ', 'KeyV']);
+const MOUNT_EYE = 0.4;                // m: the eye over the sill
+const MOUNT_YAW = 0.87, MOUNT_PITCH = [-0.8, 0.45];     // rad
+const MOUNT_STEP = 0.5;               // s: the step to the sill
+const MOUNT_LEAN = 0.15, LEAN_MAX = 0.6;      // m: the eye before the glass; the eye before the feet at most
+const lean = new THREE.Vector3(), _lean = new THREE.Vector3();
+let atWindow = null;                  // the window in front of the player, each frame
+
+const onFoot = () => !seat && !prone && !vault && !swims && onFloor && !onLadder && canAct() && game?.mode !== 'spec';
+const findWindow = () => (windows && onFoot() ? windows.find(_feet.set(player.start.x, player.start.y - RADIUS, player.start.z), yaw) : null);
+function startVault() {
+  const win = findWindow();
+  if (!win?.land) return false;
+  mount = null;
+  const y = player.start.y - RADIUS;
+  vault = { t: 0, x: player.start.x, y, z: player.start.z, win, up: 0.2 + 0.1 * Math.max(0, win.sill - y), broke: false, speed: keys.ShiftLeft || keys.ShiftRight ? VAULT_RUN : VAULT_SPEED };
+  velocity.set(0, 0, 0);
+  crouched = true;
+  setHeight(CROUCH_H);
+  audio.play('jump');
+  audio.play('cloth');
+  game.act('Vault');
+  return true;
+}
+function moveVault(dt) {
+  const { win, up } = vault, near = windows.at(win, -Math.min(win.dist, VAULT_NEAR), win.lat, windows.LIFT, _p);
+  vault.t += dt;
+  onFloor = false;
+  if (vault.t < up) {
+    const k = vault.t / up, e = k * k * (3 - 2 * k), rise = 1 - (1 - k) * (1 - k);
+    setFeet(THREE.MathUtils.lerp(vault.x, near.x, e), THREE.MathUtils.lerp(vault.y, near.y, rise), THREE.MathUtils.lerp(vault.z, near.z, e));
+    return;
+  }
+  if (!vault.broke) {
+    vault.broke = true;
+    game.smash(win, windows.at(win, 0, win.lat, 0.55, new THREE.Vector3()), win.out);
+  }
+  const k = Math.min(1, (vault.t - up) / VAULT_THROUGH), { land } = win;
+  setFeet(THREE.MathUtils.lerp(near.x, land.x, k), land.feet, THREE.MathUtils.lerp(near.z, land.z, k));
+  if (k < 1) return;
+  velocity.copy(win.out).multiplyScalar(vault.speed).y = VAULT_LIFT;
+  vault = null;          // `controls` stands him up where there is room
+}
+function setFeet(x, y, z) {
+  player.start.set(x, y + RADIUS, z);
+  player.end.copy(player.start).y += height - 2 * RADIUS;
+}
+function startMount() {
+  const win = game?.sillGun ? findWindow() : null;
+  if (!win?.rest) return false;
+  crouchOn = false;
+  if (crouched && standFree()) { crouched = false; setHeight(STAND_H); }
+  mount = { win, eye: win.sill - (player.start.y - RADIUS) + MOUNT_EYE, yaw: Math.atan2(-win.out.x, -win.out.z), t: 0 };
+  aimMount();
+  audio.play('cloth');
+  // the barrel goes out through the glass
+  game.smash(win, windows.at(win, 0, win.lat, 0.25, new THREE.Vector3()), win.out);
+  return true;
+}
+function endMount() { mount = null; }
+function aimMount() {
+  const d = yaw - mount.yaw, off = d - 2 * Math.PI * Math.round(d / (2 * Math.PI));
+  yaw = mount.yaw + THREE.MathUtils.clamp(off, -MOUNT_YAW, MOUNT_YAW);
+  pitch = THREE.MathUtils.clamp(pitch, ...MOUNT_PITCH);
+}
+// The step to the sill in place of `controls`; then the player stands.
+function holdMount(dt) {
+  mount.t += dt;
+  const { win } = mount;
+  windows.at(win, -VAULT_NEAR, win.lat, 0, _p);
+  _d.set(_p.x - player.start.x, 0, _p.z - player.start.z);
+  const far = _d.length();
+  if (mount.t < MOUNT_STEP) velocity.x = _d.x * 8, velocity.z = _d.z * 8;
+  else velocity.x = velocity.z = 0;
+  airTime = onFloor ? 0 : airTime + dt;
+  if (airTime > 0.2 || far > 1.5 || !game.sillGun || windows.gone(win)) endMount();
+}
+// The eye leans to the gun, and back when it is up again.
+function moveLean(dt) {
+  if (mount) {
+    windows.at(mount.win, -MOUNT_LEAN, mount.win.lat, 0, _lean).sub(player.start).y = 0;
+    _lean.clampLength(0, LEAN_MAX);
+  } else _lean.set(0, 0, 0);
+  lean.lerp(_lean, 1 - Math.exp(-12 * dt));
+}
+function showActs() {
+  atWindow = findWindow();
+  const list = [];
+  if (atWindow && !game.aiming) {
+    if (atWindow.land) list.push(['Space', 'window', '', 'выпрыгнуть из окна']);
+    const gun = game.sillGun;
+    if (mount) list.push(['KeyV', gun ?? 'rest', 'ban', 'снять оружие с подоконника']);
+    else if (atWindow.rest && gun) list.push(['KeyV', gun, '', gun === 'bipod' ? 'поставить сошки на подоконник' : 'положить оружие на подоконник']);
+  }
+  hud.acts(list);
 }
 /** All keys up: the inventory opens. */
 function releaseKeys() {
@@ -1022,19 +1144,24 @@ function collideLeaves(list) {
 // near the top who holds S takes the ladder 0.6 m round its opening too: a curb stands round a roof hatch.
 let ladder = null;
 const TOP_BAND = 0.85;      // the top of a ladder: from Z1 - TOP_BAND (the floor at the exit is in it)
-function ladderZone() {
-  const feet = player.start.y - RADIUS;
+function ladderZone(px = player.start.x, feet = player.start.y - RADIUS, pz = player.start.z, wide = keys.KeyS) {
   for (const l of ladders) {
-    let x = player.start.x, z = player.start.z;
+    let x = px, z = pz;
     if (l.house) {
       const dx = x - l.house.x, dz = z - l.house.z;
       x = dx * l.house.cos - dz * l.house.sin;
       z = dx * l.house.sin + dz * l.house.cos;
     }
-    const m = keys.KeyS && feet > l.Z1 - TOP_BAND ? 0.6 : 0;
+    const m = wide && feet > l.Z1 - TOP_BAND ? 0.6 : 0;
     if (x > l.X0 - 0.1 - m && x < l.X1 + 0.1 + m && z > l.Y0 - 0.15 - m && z < l.Y1 + 0.1 + m && feet > l.Z0 - 0.2 && feet < l.Z1) return l;
   }
   return null;
+}
+
+/** The ladder that another player with the feet at `p` climbs, or null: over its foot, under the floor at its top. */
+function ladderAt(p) {
+  const l = ladderZone(p.x, p.y, p.z, false);
+  return l && p.y > l.Z0 + 0.15 && p.y < l.Z1 - 0.5 ? l : null;
 }
 
 // Deep water: the player swims where it is deeper than SWIM_IN over his feet (until SWIM_OUT). Without a key he rises and
@@ -1253,8 +1380,45 @@ let seatYaw = 0, seatPitch = 0, camYaw = 0, droneTheta = 0, droneH = 9;
 const VIEWS = ['fp', 'tp', 'drone'];
 const LEAN_SIDE = { 1: -Math.PI / 2, 2: Math.PI / 2, 4: -Math.PI / 2 };
 const _sp = new THREE.Vector3(), _sq = new THREE.Quaternion(), _carQ = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
+// The own view on the way into the seat and out of it: the eye goes by the door, below the edge of the roof; no weapon in
+// the hands until it is there.
+let board = null;                     // { t, side, p, q (the start in the frame of the car) }
+let alight = null;                    // { t, from (world), off (from the eye now to it) }
+const BOARD = 0.8, ALIGHT = 0.5;      // s
+const _b0 = new THREE.Vector3(), _bq = new THREE.Quaternion();
+function startBoard(c, s) {
+  const C = vehicles.cars[c], side = s === 1 || s === 4 ? 1 : -1;
+  alight = board = null;
+  _bq.copy(C.quat).invert();
+  const p = camera.position.clone().sub(C.pos).applyQuaternion(_bq);
+  if (lastView === 'fp' && p.x * side > 0.7 && p.length() < 4) board = { t: 0, side, p, q: _bq.clone().multiply(camera.quaternion) };
+}
+function moveBoard(dt, C) {
+  board.t += dt;
+  const k = Math.min(1, board.t / BOARD), e = k * k * (3 - 2 * k), a = (1 - e) * (1 - e), b = 2 * e * (1 - e);
+  const eye = _b0.copy(camera.position).sub(C.pos).applyQuaternion(_bq.copy(C.quat).invert());
+  const door = _d.set(1.05 * board.side, eye.y, eye.z + 0.1);
+  camera.position.copy(eye).multiplyScalar(e * e).addScaledVector(door, b).addScaledVector(board.p, a).applyQuaternion(C.quat).add(C.pos);
+  camera.quaternion.slerpQuaternions(_bq.copy(C.quat).multiply(board.q), camera.quaternion, e);
+  if (k < 1) return;
+  board = null;
+  game.refreshWeapon();
+}
+function moveAlight(dt) {
+  alight.off ??= alight.from.clone().sub(camera.position);
+  alight.t += dt;
+  const k = Math.min(1, alight.t / ALIGHT), e = k * k * (3 - 2 * k), up = THREE.MathUtils.smoothstep(k, 0.35, 1);
+  camera.position.x += alight.off.x * (1 - e);
+  camera.position.z += alight.off.z * (1 - e);
+  camera.position.y += alight.off.y * (1 - up);
+  if (k < 1 && alight.off.lengthSq() < 6) return;
+  alight = null;
+  game.refreshWeapon();
+}
 function enterSeat(c, s) {
+  if (!seat) startBoard(c, s);
   seat = { c, s, view: lastView, lean: false };
+  lean.set(0, 0, 0);
   swims = false;
   thrown = null;
   seatYaw = seatPitch = 0;
@@ -1270,6 +1434,8 @@ function enterSeat(c, s) {
 function exitSeat(c, s, keep = false) {
   if (!seat) return;
   if (seat.lean) vehicles.lowerWindow(c, vehicles.seatPane(s), false);
+  board = null;
+  alight = !keep && seat.view === 'fp' ? { t: 0, from: camera.position.clone(), off: null } : null;
   seat = null;
   if (!keep) {
     const p = vehicles.exitPoint(c, s);
@@ -1290,7 +1456,7 @@ const THROWN_REST = 1, THROWN_MAX = 6;
 function throwOut(c, s, at) {
   if (!seat) return;
   if (seat.lean) vehicles.lowerWindow(c, vehicles.seatPane(s), false);
-  seat = null;
+  seat = board = null;
   crouched = true;
   setHeight(CROUCH_H);
   placePlayer(at.x, at.feet, at.z, yaw);
@@ -1369,8 +1535,10 @@ function seatCamera(dt) {
     camera.position.add(destruction.shake(_shake));
     _carQ.copy(C.quat);
     camera.quaternion.copy(_carQ).multiply(_sq.setFromEuler(_e.set(seatPitch, seatYaw, 0, 'YXZ')));
+    if (board) moveBoard(dt, C);
     return;
   }
+  board = null;
   _tgt.copy(C.pos).y += 1.0;
   if (seat.view === 'tp') {
     const want = vehicles.yaw(seat.c) + seatYaw;
@@ -1391,6 +1559,7 @@ const UP_AXIS = new THREE.Vector3(0, 1, 0);
 // A door opens away from the player, so the swinging leaf never sweeps through them. A door with a fixed swing
 // opens into its room, as built, unless the player stands inside its sweep there (e.g. in a small toilet).
 function interact() {
+  if (aimedCurtain || aimedSwitch || aimedPanel || (aimed && (aimed.town === undefined || detail.usable(aimed)))) game?.act('Use');
   if (aimedCurtain) {
     game?.onCurtain(aimedCurtain.i, curtains.toggle(aimedCurtain.i));
     return;
@@ -1972,20 +2141,23 @@ function updatePerf(now) {
 const _ray = new THREE.Ray(), _shake = new THREE.Vector3();
 const DOWN_EYE = 0.5;       // m: the eye of a thrown player is this much lower
 function syncCamera(dt = 0) {
+  if (game?.deathView()) { board = alight = null; return; }
   if (seat) { seatCamera(dt); return; }
   moveEye(dt);
-  camera.position.copy(player.start);
+  moveLean(dt);
+  camera.position.copy(player.start).add(lean);
   camera.position.y += eyeH - RADIUS;
   camera.position.add(destruction.shake(_shake));
-  // visual only: the fall of a dead player, the punch of a hit (yaw/pitch stay as aimed)
+  // visual only: the punch of a hit (yaw/pitch stay as aimed)
   const off = game?.viewOffset();
   if (off) {
     // a thrown player lies on the side; he gets up in 0.6 s
     downE = THREE.MathUtils.clamp(downE + (thrown && game.alive ? dt / 0.2 : -dt / 0.6), 0, 1);
     const down = downE * downE * (3 - 2 * downE);
-    camera.position.y -= Math.min(Math.max(off.dy, DOWN_EYE * down), Math.max(0, eyeH - 0.3));
-    camera.rotation.set(pitch + off.pitch, yaw + off.yaw, Math.max(off.roll, down));
+    camera.position.y -= Math.min(DOWN_EYE * down, Math.max(0, eyeH - 0.3));
+    camera.rotation.set(pitch + off.pitch, yaw + off.yaw, down);
   } else camera.rotation.set(pitch, yaw, 0);
+  if (alight) moveAlight(dt);
 }
 function frame(now = performance.now()) {
   const dt = Math.min(0.05, (now - last) / 1000);
@@ -2005,14 +2177,16 @@ function frame(now = performance.now()) {
       occlusion.hold();
     }
     if (thrown) moveThrown(dt);      // also in the pause and after the death
+    else if (vault) moveVault(dt);
     else if (active) {
-      if (prone && game.mode === 'play' && !game.alive) endProne();
+      if ((prone || mount) && game.mode === 'play' && !game.alive) endProne();
       const sub = 5;
       if (game.mode === 'spec') fly(dt);
       else if (seat) driveControls(true);
       else if (game.mode !== 'play' || game.alive) {
         for (let i = 0; i < sub; i++) {
-          controls(dt / sub);
+          if (mount) holdMount(dt / sub);
+          else controls(dt / sub);
           step(dt / sub);
         }
         walk(_feet.set(player.start.x, player.start.y - RADIUS, player.start.z), dt, crouched || prone, onFloor, onLadder);
@@ -2040,12 +2214,15 @@ function frame(now = performance.now()) {
     breathe(dt);
     audio.update();
     autumn.update(dt);
+    runEnvMenu();
     const env = autumn.state();
     audio.weather(env.rain, env.wet);
     ambience.update(dt, env);
     beacon.update(dt, env.day);
-    if (active && canAct() && !seat) updateAim();
+    if (active && canAct() && !seat) { updateAim(); showActs(); }
     else {
+      atWindow = null;
+      hud.acts([]);
       aimed = aimedSwitch = aimedCurtain = null;
       hud.hint(null);
     }
@@ -2109,8 +2286,8 @@ function driveControls(on) {
   vehicles.setHorn(seat.c, !!k('KeyH'));
 }
 
-const _feet = new THREE.Vector3(), _view = { yaw: 0, pitch: 0, crouched: false, prone: false };
-const _motion = { speed: 0, onFloor: true, crouched: false, prone: false, breath: false, dx: 0, dy: 0 };
+const _feet = new THREE.Vector3(), _view = { yaw: 0, pitch: 0, crouched: false, prone: false, mounted: false };
+const _motion = { speed: 0, onFloor: true, crouched: false, prone: false, mounted: false, breath: false, dx: 0, dy: 0 };
 let loading = null;
 // Loading: the effects of the destruction once, with the canvas hidden (game.warmStart). The frames compile their
 // shader programs and upload their textures; then the first rocket does not stop the game. The frames go on until no
@@ -2224,27 +2401,37 @@ const loadWorld = () => loading ??= load().then(async () => {
   placePlayer(meta.spawn.x, meta.spawn.y, meta.spawn.z, Math.PI);
   game = setupGame({
     scene, camera, world, destruction, c4Models, doors, doorsOn, audio, onMode, onRebuild, meta, hud,
-    place: (...at) => { thrown = null; endProne(); placePlayer(...at); },
+    place: (...at) => {
+      thrown = null;
+      endProne();
+      placePlayer(...at);
+      eyeH = eyeOf();      // the flight of the death ends in these eyes
+      lean.set(0, 0, 0);
+      pitch = 0;
+    },
     actors, fx, glass, physics, fpLayer: FP_LAYER, leafLayer: LEAF_LAYER, fpCamera, autumn, lights, curtains, velocity, lods,
     vehicles, garages, detail, enterSeat, exitSeat, seatState,
-    throwOut, thrown: () => !!thrown, land: () => { thrown = null; },
+    boarding: () => !!(board || alight),
+    windowAt: (feet, at) => windows?.find(feet, at) ?? null,
+    throwOut, thrown: () => !!(thrown || vault), land: () => { thrown = null; },
     waterOver,
     // the start of an own shot: the eye of the seat in a car (also in the views from outside), else the camera
     shotOrigin: (out) => (seat ? vehicles.eye(seat.c, seat.s, seat.lean, out) : out.copy(camera.position)),
     // a car ran over the own player: the push of the server
     knock: (v) => {
+      endMount();
       velocity.add(v);
       onFloor = false;
     },
     // recoil turns the view (rad)
     turn: (dYaw, dPitch) => {
       if (seat) { seatLook(dYaw, dPitch); return; }
-      yaw += dYaw;
-      pitch = clampPitch(pitch + dPitch);
+      turnView(dYaw, dPitch);
     },
     // the own movement and the mouse turn of this frame: bob and sway of the first-person weapon
     motion: () => {
-      _motion.speed = Math.hypot(velocity.x, velocity.z);
+      _motion.speed = mount ? 0 : Math.hypot(velocity.x, velocity.z);
+      _motion.mounted = !!mount;
       _motion.onFloor = onFloor;
       _motion.crouched = crouched;
       _motion.prone = prone;
@@ -2255,11 +2442,15 @@ const loadWorld = () => loading ??= load().then(async () => {
       return _motion;
     },
     feet: () => _feet.set(player.start.x, player.start.y - RADIUS, player.start.z),
+    ladderAt,
     view: () => {
       _view.yaw = yaw;
       _view.pitch = pitch;
       _view.crouched = crouched;
       _view.prone = prone;
+      _view.ladder = onLadder && player.start.y - RADIUS > ladder.Z0 + 0.15 && player.start.y - RADIUS < ladder.Z1 - 0.5 ? ladder : null;
+      _view.mounted = !!mount;
+      _view.sill = mount ? mount.eye - MOUNT_EYE : undefined;
       _view.swims = swims && !seat;
       _view.under = under;
       return _view;
@@ -2345,8 +2536,12 @@ const loadWorld = () => loading ??= load().then(async () => {
       // the inventory: open(), close(), state(), set(gun, slot, module id), carry(slot, gun)
       inv: inventory,
       prone: (on) => (on ? (lieDown(), prone) : getUp()),
+      // the window in front of the player (windows.js); the jump through it; the gun on its sill
+      windows,
+      vault: startVault,
+      mount: (on) => (on ? startMount() : (endMount(), true)),
       tick: (dt = 0.066) => { syncCamera(dt); camera.updateMatrixWorld(); game.update(dt, performance.now() / 1000, true); },
-      state: () => ({ x: player.start.x, feet: player.start.y - RADIUS, z: player.start.z, yaw, pitch, v: velocity.toArray().map((v) => +v.toFixed(2)), onFloor, onLadder, crouched, prone, swims, under, air: +air.toFixed(1), loc: locEl.textContent, house: aimedHouse, key: label('KeyE'), aimed: aimedCurtain ? 'curtain' : aimedSwitch ? 'switch' : aimedPanel ? (aimedPanel.meter < 0 ? 'panel' : `meter ${aimedPanel.meter}`) : aimed?.kind ?? null, hint: hud.hintText }),
+      state: () => ({ x: player.start.x, feet: player.start.y - RADIUS, z: player.start.z, yaw, pitch, v: velocity.toArray().map((v) => +v.toFixed(2)), onFloor, onLadder, crouched, prone, window: atWindow && { town: atWindow.town, i: atWindow.i, rest: atWindow.rest, land: atWindow.land }, vaulting: !!vault, mounted: !!mount, eye: camera.position.toArray(), swims, under, air: +air.toFixed(1), loc: locEl.textContent, house: aimedHouse, key: label('KeyE'), aimed: aimedCurtain ? 'curtain' : aimedSwitch ? 'switch' : aimedPanel ? (aimedPanel.meter < 0 ? 'panel' : `meter ${aimedPanel.meter}`) : aimed?.kind ?? null, hint: hud.hintText }),
       // calls and triangles of whole frames (all passes), and the frame time: medians of `n` frames. Keep the tab active.
       perf: async (n = 30) => {
         const info = renderer.info, calls = [], tris = [], ms = [];

@@ -47,6 +47,7 @@ const PAINTS = ['#c9c2ae', '#2f5d8a', '#5d6f4a', '#b9851f', '#d8d6cd', '#6f1d1b'
  *   setFlood(c, v, deep)    the water in a car of another client; onFlood(c, v, deep) = that of a mine car
  *   locked(c)               the water holds the doors: deep water, the cabin not full yet
  *   headUnder(c, s, lean)   the eye of seat `s` is under water; footPoints(c, s, out) = the ankles on the car floor
+ *   holdDoor(c, s, t)       the door of seat `s` closes only after `t` s
  *   warm(at), warmEnd(), state(), hide(on), shell(c)
  */
 
@@ -823,6 +824,12 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
       door.close = 0.35;
       audio.play('car_door_open', C.pos);
     }
+  }
+
+  /** The door of seat `s`, which just opened, stays open for `t` s. */
+  function holdDoor(c, s, t) {
+    const door = V.cars[c]?.doors[DOOR_OF_SEAT[s]];
+    if (door && door.close !== undefined) door.close = t;
   }
 
   // ---------------------------------------------------------------- damage
@@ -1943,7 +1950,7 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
     create, fromWelcome, setAuth, setSeat, setDamage, crash, cover, fire, boom, respawn, push, breakPane, lowerWindow,
     setControls(c, ctl) { const C = V.cars[c]; if (C) Object.assign(C.input, ctl); if (C && (ctl.throttle || ctl.steer || ctl.brake || ctl.foot)) C.body.wakeUp(); },
     setLights, setHorn, update, ray, collide, aim, near, seatPose, eye, exitPoint, throwPoint, packState, applyRemote, hud, warm, warmEnd, state,
-    setFlood, locked, headUnder, footPoints,
+    setFlood, locked, headUnder, footPoints, holdDoor,
     isMine: (c) => !!V.cars[c] && mine(V.cars[c]),
     yaw(c) { _w.set(0, 0, -1).applyQuaternion(V.cars[c].quat); return Math.atan2(-_w.x, -_w.z); },
     seatPane: (s) => SEAT_PANE[s],

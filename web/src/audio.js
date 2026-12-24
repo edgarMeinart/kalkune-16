@@ -476,11 +476,6 @@ export function setupAudio({ camera, doors }) {
         play(L.near, null, 1, 0, null, L.rate);
         if (L.clank) play('lmg_clank', null, L.clank);
       }
-      if (gun.v0) {      // the case falls on the floor: loud on wood and stone, soft on grass and carpets
-        _x.copy(camera.position).y -= 1.55;
-        const floor = house ? floorAt(_x) : 'plaster';
-        play('shell', null, floor === 'grass' || floor === 'soft' ? 0.25 : 1, 0.35 + Math.random() * 0.2);
-      }
       return;
     }
     const d = at.distanceTo(camera.position);
