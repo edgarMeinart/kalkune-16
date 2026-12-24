@@ -38,7 +38,7 @@ const TABS = [
     const guns = carried(loadKit());
     return {
       ...MOVE, ...COMMON, ShiftLeft: ['run', 'Бежать, в прицеле — не дышать'], Space: ['jump', 'Прыжок, у окна — выпрыгнуть'], KeyC: CROUCH, ControlLeft: CROUCH, KeyZ: ['prone', 'Лечь, встать'],
-      KeyE: ['door', 'Открыть, включить, сесть в машину'], KeyV: ['bipod', 'У окна: оружие на подоконник'], KeyR: ['reload', 'Перезарядить'], KeyB: ['mode', 'Режим огня'], KeyN: ['torch', 'Фонарь или лазер'], KeyI: ['bag', 'Снаряжение'],
+      KeyE: ['door', 'Открыть, включить, сесть в машину'], KeyV: ['bipod', 'У окна: оружие на подоконник'], KeyQ: ['peekL', 'Держать: выглянуть влево'], KeyX: ['peekR', 'Держать: выглянуть вправо'], KeyR: ['reload', 'Перезарядить'], KeyB: ['mode', 'Режим огня'], KeyN: ['torch', 'Фонарь или лазер'], KeyI: ['bag', 'Снаряжение'],
       Digit1: [guns[0], 'Основное оружие 1'], Digit2: [guns[1], 'Основное оружие 2'], Digit3: [guns[2], 'Пистолет'], Digit4: [guns[3], 'РПГ-7'], Digit5: [guns[4], 'C4'],
     };
   } },
@@ -70,7 +70,7 @@ const then = () => el('i', 'then'), plus = () => el('i', 'plus', '+');
 const COMBOS = {
   foot: () => [
     [[mouse(2, true), plus(), key('ShiftLeft', true)], 'задержать дыхание'], [[mouse(1, true), then(), icon('right'), then(), mouse(1)], 'круг оружия'], [[key('KeyZ'), then(), icon('bipod')], 'пулемёт на сошки'], [[icon('eye'), plus(), key('KeyV'), then(), mouse(0)], 'с подоконника'], [[icon('eye'), plus(), key('Space')], 'выпрыгнуть из окна'],
-    [[key('ShiftLeft', true), plus(), key('KeyW', true)], 'бежать'], [[icon('ladder'), plus(), key('KeyW', true)], 'лезть по лестнице'], [[key('KeyM'), then(), key('Digit1'), key('Digit2')], 'слои карты'],
+    [[key('ShiftLeft', true), plus(), key('KeyW', true)], 'бежать'], [[icon('ladder'), plus(), key('KeyW', true)], 'лезть по лестнице'], [[key('KeyQ', true), plus(), mouse(2, true), plus(), mouse(0)], 'стрелять из-за угла'], [[key('KeyM'), then(), key('Digit1'), key('Digit2')], 'слои карты'],
   ],
   car: () => [
     [[key('KeyE'), then(), key('Digit1'), icon('right'), key('Digit5')], 'выбрать место'], [[key('KeyQ'), then(), mouse(0)], 'стрелять из окна'], [[icon('brake'), then(), key('KeyS', true)], 'задний ход'],

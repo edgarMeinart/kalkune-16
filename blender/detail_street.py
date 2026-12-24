@@ -1816,13 +1816,19 @@ def decal_atlas(size=1024):
         sl = (slice(r * 256, r * 256 + 256), slice(c * 256, c * 256 + 256))
         u, v = (X[sl] - c * 256 - 127.5) / 122, (Y[sl] - r * 256 - 127.5) / 122
         return sl, u, v, fine[sl]
-    for name, k0, seed in (('patch_a', 0.17, 71), ('patch_b', 0.25, 72)):
+    # asphalt thrown into a hole and rolled flat: a lump with a ragged edge that thins out, stones on top, a piece of an
+    # open joint. Never a rectangle with one tone: that looks like a square puddle (owner, 2026-12-24).
+    for name, k0, seed in (('patch_a', 0.22, 71), ('patch_b', 0.27, 72)):
         sl, u, v, f = cell(name)
-        e = np.maximum(np.abs(u), np.abs(v)) + 0.05 * (noise(X[sl] / 23, Y[sl] / 23, seed) - 0.5)
-        a = smooth((0.965 - e) * 30)
-        seam = smooth((0.965 - e) * 30) * smooth((e - 0.90) * 30)
-        k = k0 + 0.13 * (f - 0.5) + 0.04 * (noise(X[sl] / 40, Y[sl] / 40, seed + 1) - 0.5) - 0.10 * seam
-        out[sl] = np.stack([k, k, k * 0.98, a * (0.90 + 0.08 * seam)], 2)
+        big, mid = noise(u * 1.7 + 7, v * 1.7 + 3, seed), noise(u * 5 + 7, v * 5 + 3, seed + 1)
+        e = (np.abs(u) ** 2.6 + np.abs(v) ** 2.6) ** (1 / 2.6) + 0.42 * big + 0.20 * mid + 0.16 * (f - 0.5)
+        body = smooth((0.98 - e) * 5)
+        crumbs = smooth((f - 0.66) * 14) * smooth((1.12 - e) * 5)
+        joint = smooth(1 - np.abs(e - 0.90) / 0.035) * smooth((noise(u * 2.3 + 1, v * 2.3 + 5, seed + 2) - 0.52) * 9)
+        a = np.maximum(np.maximum(0.62 * body * (0.75 + 0.5 * mid), 0.5 * crumbs), 0.8 * joint)
+        a = a * smooth((0.99 - np.maximum(np.abs(u), np.abs(v))) * 12)
+        k = k0 + 0.22 * (f - 0.5) + 0.07 * (big - 0.5) + 0.10 * crumbs * (1 - body) - 0.15 * joint
+        out[sl] = np.stack([k * 1.01, k, k * 0.97, np.clip(a, 0, 1)], 2)
     # the net of cracks: the borders of Voronoi cells
     for name, cells_, seed in (('web', 9, 81), ('star', 5, 82)):
         sl, u, v, f = cell(name)

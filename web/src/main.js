@@ -950,6 +950,7 @@ function onRebuild(h) {
   lights.rebuild(h);
   curtains.rebuild(h);
   fx.clear();           // a new house: no bullet holes
+  vehicles.tracks.clear();
   if (houses[h].plan === 'G') garages.mend();
   for (const d of doors) {
     if (d.house !== h) continue;
@@ -1095,6 +1096,43 @@ function moveLean(dt) {
     _lean.clampLength(0, LEAN_MAX);
   } else _lean.set(0, 0, 0);
   lean.lerp(_lean, 1 - Math.exp(-12 * dt));
+}
+// ---------------------------------------------------------------- the look round a corner (Q left, X right, held)
+// The body stays behind the wall, only the head and the gun go aside: the eye moves to the side and the view rolls. The
+// head stops at what is beside it (a wall, a door, a pane, a car, a trunk).
+const PEEK_SIDE = 0.45, PEEK_DROP = 0.07, PEEK_ROLL = 0.21;      // m, m, rad at the full lean
+const PEEK_HEAD = 0.16, PEEK_STEPS = 6;
+let peek = 0;                         // -1 = left .. 1 = right
+const _head = new Capsule(new THREE.Vector3(), new THREE.Vector3(), PEEK_HEAD);
+function headFree(part) {
+  const s = part * PEEK_SIDE;
+  _head.start.set(player.start.x + Math.cos(yaw) * s, player.start.y - RADIUS + eyeH - PEEK_DROP * Math.abs(part), player.start.z - Math.sin(yaw) * s);
+  _head.end.copy(_head.start).y += 0.02;
+  if (world.capsuleIntersect(_head) || glass.collide(_head) || trees.collide(_head) || vehicles.collide(_head, -1)) return false;
+  return !leafAt(doors, _head.start, PEEK_HEAD) && !(detail && leafAt(detail.doors, _head.start, PEEK_HEAD));
+}
+function leafAt(list, at, r) {
+  for (const door of list) {
+    if (!door.node.visible || door.broken || Math.abs(door.at.x - at.x) > 3 || Math.abs(door.at.z - at.z) > 3 || Math.abs(door.at.y - at.y) > 3) continue;
+    _p.copy(at).applyMatrix4(_doorInv.copy(door.node.matrixWorld).invert());
+    if (_q.copy(_p).clamp(door.box.min, door.box.max).distanceToSquared(_p) < r * r && world.sdf(at.x, at.y, at.z) >= -0.1) return true;
+  }
+  return false;
+}
+const canPeek = () => !seat && !prone && !vault && !mount && !thrown && !swims && !onLadder && airTime < 0.2 && canAct() && game?.mode !== 'spec'
+  && !((keys.ShiftLeft || keys.ShiftRight) && !game?.aiming && Math.hypot(velocity.x, velocity.z) > 2);
+function movePeek(dt) {
+  const want = canPeek() ? (keys.KeyX ? 1 : 0) - (keys.KeyQ ? 1 : 0) : 0;
+  if (!want && Math.abs(peek) < 1e-3) { peek = 0; return; }
+  peek += (want - peek) * (1 - Math.exp(-13 * dt));
+  // as far as there is room, also when the player walks along a wall with the head aside
+  const way = Math.sign(peek), n = Math.ceil(Math.abs(peek) * PEEK_STEPS);
+  for (let i = 1; i <= n; i++) {
+    const part = Math.min(Math.abs(peek), i / PEEK_STEPS);
+    if (headFree(way * part)) continue;
+    peek = way * (i - 1) / PEEK_STEPS;
+    break;
+  }
 }
 function showActs() {
   atWindow = findWindow();
@@ -1289,7 +1327,7 @@ function controls(dt) {
   swims = !onLadder && depth > (swims ? SWIM_OUT : SWIM_IN);
   if (swims) { swim(dt, depth); return; }
   // slower in the water of the pond
-  const accel = (onFloor || onLadder ? 1 : 0.25) * (prone ? 4.5 : crouched ? 9 : sprint ? 30 : 17) * (game?.moveFactor ?? 1) * pond.slow(player.start.x, feet, player.start.z);
+  const accel = (onFloor || onLadder ? 1 : 0.25) * (prone ? 4.5 : crouched ? 9 : sprint ? 30 : 17) * (1 - 0.4 * Math.abs(peek)) * (game?.moveFactor ?? 1) * pond.slow(player.start.x, feet, player.start.z);
   // at the top W steps off forward: onto the floor above, over the curb of a roof hatch
   const atTop = onLadder && feet > ladder.Z1 - 0.45;
   const wish = _wish.set(0, 0, 0);
@@ -2206,8 +2244,11 @@ function syncCamera(dt = 0) {
   if (seat) { seatCamera(dt); return; }
   moveEye(dt);
   moveLean(dt);
+  movePeek(dt);
   camera.position.copy(player.start).add(lean);
-  camera.position.y += eyeH - RADIUS;
+  camera.position.x += Math.cos(yaw) * PEEK_SIDE * peek;
+  camera.position.z -= Math.sin(yaw) * PEEK_SIDE * peek;
+  camera.position.y += eyeH - RADIUS - PEEK_DROP * Math.abs(peek);
   camera.position.add(destruction.shake(_shake));
   // visual only: the punch of a hit (yaw/pitch stay as aimed)
   const off = game?.viewOffset();
@@ -2216,8 +2257,8 @@ function syncCamera(dt = 0) {
     downE = THREE.MathUtils.clamp(downE + (thrown && game.alive ? dt / 0.2 : -dt / 0.6), 0, 1);
     const down = downE * downE * (3 - 2 * downE);
     camera.position.y -= Math.min(DOWN_EYE * down, Math.max(0, eyeH - 0.3));
-    camera.rotation.set(pitch + off.pitch, yaw + off.yaw, down);
-  } else camera.rotation.set(pitch, yaw, 0);
+    camera.rotation.set(pitch + off.pitch, yaw + off.yaw, down - PEEK_ROLL * peek);
+  } else camera.rotation.set(pitch, yaw, -PEEK_ROLL * peek);
   if (alight) moveAlight(dt);
 }
 function frame(now = performance.now()) {
@@ -2560,6 +2601,7 @@ async function startWorld() {
       _view.ladder = onLadder && player.start.y - RADIUS > ladder.Z0 + 0.15 && player.start.y - RADIUS < ladder.Z1 - 0.5 ? ladder : null;
       _view.mounted = !!mount;
       _view.sill = mount ? mount.eye - MOUNT_EYE : undefined;
+      _view.peek = peek;
       _view.swims = swims && !seat;
       _view.under = under;
       return _view;
@@ -2595,6 +2637,7 @@ async function startWorld() {
     console.error('shaders', e);
     if (!lost) releaseRest();
   });
+  town.startCity();
   if (DEBUG) {
     overlay.classList.add('hidden');
     // scripted play for automated checks: k16.place(x, feetY, z, yaw), k16.keys.KeyW = true, k16.state()
@@ -2658,7 +2701,7 @@ async function startWorld() {
       vault: startVault,
       mount: (on) => (on ? startMount() : (endMount(), true)),
       tick: (dt = 0.066) => { syncCamera(dt); camera.updateMatrixWorld(); game.update(dt, performance.now() / 1000, true); },
-      state: () => ({ x: player.start.x, feet: player.start.y - RADIUS, z: player.start.z, yaw, pitch, v: velocity.toArray().map((v) => +v.toFixed(2)), onFloor, onLadder, crouched, prone, window: atWindow && { town: atWindow.town, i: atWindow.i, rest: atWindow.rest, land: atWindow.land }, vaulting: !!vault, mounted: !!mount, eye: camera.position.toArray(), swims, under, air: +air.toFixed(1), loc: locEl.textContent, house: aimedHouse, key: label('KeyE'), aimed: aimedCurtain ? 'curtain' : aimedSwitch ? 'switch' : aimedPanel ? (aimedPanel.meter < 0 ? 'panel' : `meter ${aimedPanel.meter}`) : aimed?.kind ?? null, hint: hud.hintText }),
+      state: () => ({ x: player.start.x, feet: player.start.y - RADIUS, z: player.start.z, yaw, pitch, v: velocity.toArray().map((v) => +v.toFixed(2)), onFloor, onLadder, crouched, prone, peek: +peek.toFixed(3), window: atWindow && { town: atWindow.town, i: atWindow.i, rest: atWindow.rest, land: atWindow.land }, vaulting: !!vault, mounted: !!mount, eye: camera.position.toArray(), swims, under, air: +air.toFixed(1), loc: locEl.textContent, house: aimedHouse, key: label('KeyE'), aimed: aimedCurtain ? 'curtain' : aimedSwitch ? 'switch' : aimedPanel ? (aimedPanel.meter < 0 ? 'panel' : `meter ${aimedPanel.meter}`) : aimed?.kind ?? null, hint: hud.hintText }),
       // calls and triangles of whole frames (all passes), and the frame time: medians of `n` frames. Keep the tab active.
       perf: async (n = 30) => {
         const info = renderer.info, calls = [], tris = [], ms = [];

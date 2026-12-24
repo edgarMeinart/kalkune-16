@@ -163,6 +163,10 @@ These requirements come from the owner. Do not change them without an instructio
 78. A chosen time of day or weather (owner, 2026-12-23): the time runs quickly to the chosen hour, and the weather changes in the same quick way.
 79. The characters have a full, realistic animation for each action that a player can do (owner, 2026-12-23): check all actions and make the missing ones.
 80. The loading (owner, 2026-12-24): it must be short and must not stop the tab. The textures are pixelated near the eye, as the carpets: 256 px, the guns and their modules 512 px (decision 97). In the first minutes a blast shows its fire and its debris at once, and the hole appears some seconds later; the game does not stop.
+81. The city on the other bank (owner, 2026-12-24): where a wood stood beyond the Daugava, Daugavpils is visible from the river bank, and it shines at night. The heating plant, the road bridge, the railway bridge, the cathedral of Boris and Gleb and the churches beside it are models after Street View (section 2u). The requirement 48 (a wood outside the fence) holds for the other sides.
+82. The tyres leave marks (owner, 2026-12-24): when a car brakes, and in other cases.
+83. No square patch on the ground that looks like a puddle (owner, 2026-12-24).
+84. A player can look round a corner as in other shooters, with an animation (owner, 2026-12-24).
 
 ## 2a. Build decisions
 
@@ -708,6 +712,20 @@ Requirement 75. The other decisions are agent decisions. The look comes from the
 8. The font is Fira Sans Extra Condensed (OFL, `web/src/font/`), Latin, Latin Extended and Cyrillic. Do not use Sofia Sans: its Cyrillic has the Bulgarian letter forms.
 9. A headless Chromium draws 1 frame in a second in a tab that is not in front, and refuses the mouse lock there: call `page.bringToFront()` before a check.
 
+## 2u. The city on the other bank, the look round a corner, the tyre marks
+
+The owner asked for the requirements 81–84. The numbers and the methods are agent decisions.
+
+1. Data. `tools/build_city.py` (uv, no Blender) reads OpenStreetMap (`data/city/osm.json`, not in git), the laser scan and the orthophoto of 2016–2018 (`data/lidar`, `data/ortho`: links to `<workspace>/.street/las` and `.street/ortho`; the orthophoto with its `.tfw`). It writes `data/glb/city.glb` and `web/public/city/`. 6008 houses have the outline of the map, the height and the shape of the roof of the scan (flat, gabled, hipped, higher parts) and the colour of the roof of the photo. The colour of a wall comes from a rule; `data/city/known.json` has the colours of the houses that Street View shows from the river. 46,000 trees and 3410 street lamps (by rule along the streets).
+2. Landmarks: functions of their own in `build_city.py` with the sizes of the scan: the cathedral of Boris and Gleb (10 domes), the cathedral of Martin Luther, the church of the Virgin Mary, the church of the Old Believers, the TV tower (205 m), the chimneys, Vienības tilts, the railway bridge. The walls of the heating plant come from the general rule with its brick.
+3. Who owns what (`web/src/citySide.js`, checked by `web/test/citySide.test.mjs`): beyond the middle of the river (`RIVER`, the same points in `build_city.py`) the city draws everything. The tile worker keeps the collision of the tiles there and takes their triangles, parts and trees out of the picture. The wood outside the fence at the river, the decks of the two bridges and the panels of the fence that stand in the river are not drawn; the fence stays solid.
+4. Drawing (`web/src/city.js`). The city has a camera (15 m to 9 km) and a target of its own with 4 × MSAA, drawn before the world: with the near plane of 0.1 m of the game two surfaces 5 m apart at 3 km have the same depth. The sky shader shows the picture (`K16_CITY` in `autumn.js`); a quad after the world shows the parts that are nearer than the world behind them (a bridge before the river). The picture in the scope gets a second target. Near the river (700 m) the city is drawn a second time, mirrored, at half size, and the water reads it.
+5. The haze of the city follows the fog of the weather (`uHaze`). The fog of the game is thinner than before (clear 0.0016 in place of 0.0030, and so on): the old one hid everything beyond 600 m. At 1200 m a rest of about 3 % stays visible in clear weather.
+6. The city (5 MB) downloads when the game runs already (`town.startCity`): it does not make the loading longer. Cost of the city on an RTX 4060 at 1280 × 720, other programs running: about 100 draw calls and 640,000 triangles at the river, 1 to 4 ms. It is drawn when its box is in the view, also behind houses.
+7. The look round a corner (`movePeek` in `main.js`): Q left, X right, held. The eye goes 0.45 m aside and rolls 12°; the head (a sphere of 0.16 m) stops at walls, doors, panes, cars and trunks. Not in a sprint, lying, on a ladder, in water, in a car. The bullets start at the eye. On foot the state flag bit 1 = it looks, bit 6 with it = to the right: the server sends both on as they are, no new protocol. The body bends in `postPose` (`actors.js`); the legs keep the feet in their place (`legTo`).
+8. Tyre marks (`web/src/tracks.js`, `markOf`): rubber when a car brakes harder than about 5 m/s², slides, uses the handbrake or spins its wheels at the start; a print of each wheel in soft ground; earth on the road for 28 m after soft ground; a flat tyre scratches. Less rubber on a wet road. 8192 quads for all cars, 180 s. Each page makes them from the drawn motion of the cars: no network data. A crater and a rebuild take them away.
+9. The patches of asphalt (`patch_a`, `patch_b` of `decal_atlas` in `blender/detail_street.py`) are lumps with a ragged edge. The geometry did not change: only `detail_parts.glb` is new.
+
 ## 3. Directions
 
 The owner checks each layout by left and right. Always give left and right from the view of the player. Give the place where the player stands and the direction that the player looks.
@@ -778,6 +796,9 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`data/randene/`|The owner's package for the water tower: `Randene_225m3.pdf` (reference sheet), `Building_…xml`, `Address_…xml` (VZD), `KKEngineeringStructurePoly.csv`, `Randene_XY_m.dxf` (the polygon), `Randene_supports.svg`, `Randene_pieprasijums_LV.txt` (a request to the archive). `osm_tower.json`: OpenStreetMap round the tower. Do not edit.|
 |`blender/build_randene.py`|The water tower, its booth, fence and gate (section 2g). `build_k16.py` loads it and calls it after house 14; the geometry goes into `k16.glb`, the data into the key `wt` of `k16_meta.json`. Its textures (`wt_*` in `blender/tex/`) come from Poly Haven photos, tinted, with procedural joints, streaks, rust and the chain-link mesh.|
 |`blender/ref/randene/`|The owner's photos of the mast and of the booth with the fence, and the satellite image (not in git).|
+|`web/src/tracks.js`|The marks of the tyres (section 2u).|
+|`web/src/city.js`, `citySide.js`|The city on the other bank: its picture, its light; what the tiles leave to it (section 2u).|
+|`tools/build_city.py`|Makes the city from the map, the laser scan and the orthophoto. Then `tools/pack_glb.sh city.glb`.|
 |`web/src/vehicles.js`|The cars (section 2m): physics, crashes, dents, doors, water, damage, seats. Debug: `k16.vehicles.state()`, `sit(c, s)`, `run(s, ctl)`.|
 |`web/src/drive.js`|The pedals, the engine, the automatic gearbox and the steering of a car (pure functions).|
 |`web/src/dash.js`|The instruments of a car: the pictures of the dash, the needles, the lamps, the clock.|
@@ -1072,6 +1093,13 @@ tools/build_block.sh z1-h01                           # check (stops at a fault)
 ```
 
 Look at it in the page with `?debug` (`?nodetail` shows the placeholder houses). `k16.detail.state()`: houses, loaded chunks, lit rooms, holes. Then `check()` of `tools/street/play.mjs`: `doubled` must be `[]` and `missed` `[]`. A headless Chromium needs the GPU (`--use-angle=gl`) and a timer in place of `requestAnimationFrame` (it gives 2 frames a second there).
+
+### 5.2l Rebuild the city on the other bank
+
+```sh
+uv run tools/build_city.py          # 20 s; needs data/lidar, data/ortho (section 2u); --refresh asks Overpass again
+tools/pack_glb.sh city.glb
+```
 
 ### 5.3 Read the plan data without a build
 

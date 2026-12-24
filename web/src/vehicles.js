@@ -7,6 +7,7 @@ import { bend, bendArrays } from './dent.js';
 import { GROUP_STATIC } from './physics.js';
 import { PoseTrack } from './remote.js';
 import { P } from './fx.js';
+import { createTracks } from './tracks.js';
 import { CUTOFF, drive, newDrive, steer } from './drive.js';
 import { setupDash } from './dash.js';
 
@@ -128,6 +129,7 @@ const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
 
 export async function setupVehicles({ scene, physics, world, fx, audio, lights, lods, autumn, town, pond, trees, occlusion, gltf, spots, camera, destruction }) {
   const RAPIER = physics.RAPIER;
+  const tracks = createTracks({ scene, world, lights, waterOver: (p) => waterDepth(p.x, p.z, p.y) });
   const tpl = gltf.scene.getObjectByName('car') ?? gltf.scene;
   tpl.updateMatrixWorld(true);
   const toCar = new THREE.Matrix4().copy(tpl.matrixWorld).invert();
@@ -239,6 +241,7 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
 
   const V = {
     cars: [], me: ME_OFFLINE, offline: true,
+    tracks,                       // the marks of the tyres (tracks.js)
     boxed: null,                  // (place of a car) => true: a closed garage hides it (garages.js `hides`)
     onRun: null, onCrash: null, onWake: null, onRest: null, remoteBodies: () => [],
   };
@@ -357,7 +360,7 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
       body: null, ctl: null, colliders: [],
       auth: 0, seats: [0, 0, 0, 0, 0], hp: CAR_HP, flat: 0, glass: 0, st: 0, left: 0,
       input: { ...NO_KEYS }, lights: false, horn: false,
-      ...newDrive(), spin: [0, 0, 0, 0], susp: [0.11, 0.11, 0.11, 0.11], braking: false, reverse: false, handbrake: false, tone: 0,
+      ...newDrive(), marks: [0, 1, 2, 3].map(() => tracks.wheel()), slow: 0, markV: 0, markYaw: 0, spin: [0, 0, 0, 0], susp: [0.11, 0.11, 0.11, 0.11], braking: false, reverse: false, handbrake: false, tone: 0,
       grip: [1, 1, 1, 1], gripT: 0, stalled: false,
       pos: new THREE.Vector3(), quat: new THREE.Quaternion(), vel: new THREE.Vector3(), hasPrev: false,
       // the velocity after the last step and before it, the part of the water; the open crash, the push of a car that rammed it
@@ -1423,11 +1426,42 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
         throttle = C.remoteThrottle ?? 0;
       }
       draw(C, dt, now, throttle);
+      marks(C, dt, throttle);
       if (C.vel.lengthSq() > 0.25 && C.pos.distanceToSquared(camera.position) < 900) occlusion.hold();
     }
+    tracks.update(dt);
     moveTrunks(dt);
     moveDoors(dt);
     if (V.cars.length) contacts(dt);
+  }
+
+  // The marks of the tyres, for the mine cars and those of the others: all from the drawn motion of the car.
+  const _hub = new THREE.Vector3(), _go = new THREE.Vector3();
+  function marks(C, dt, throttle) {
+    if (dt <= 0 || C.pos.distanceToSquared(camera.position) > 250 * 250) { for (const W of C.marks) W.end = null; return; }
+    _w.set(0, 0, -1).applyQuaternion(C.quat);
+    const vf = C.vel.dot(_w), yaw = Math.atan2(-_w.x, -_w.z);
+    let turn = yaw - C.markYaw;
+    turn = (turn - 2 * Math.PI * Math.round(turn / (2 * Math.PI))) / dt;
+    const slower = C.braking ? (Math.abs(C.markV) - Math.abs(vf)) / dt : 0;
+    C.slow += (clamp(slower, 0, 12) - C.slow) * Math.min(1, 8 * dt);
+    C.markV = vf;
+    C.markYaw = yaw;
+    if (C.asleep || (C.vel.lengthSq() < 0.09 && !throttle) || Math.abs(turn) > 12) { for (const W of C.marks) W.end = null; return; }
+    // the clutch bites at a start with the full pedal: the driven wheels spin
+    const spin = C.st === 0 && throttle > 0.85 && C.rpm > 2200 && C.gear <= 1 && Math.abs(vf) < 3.5 && Math.abs(vf) > 0.2;
+    const wet = autumn.state().wet;
+    for (let i = 0; i < 4; i++) {
+      _hub.set(WHEELS[i][0], CONNECT_Y - C.susp[i], WHEELS[i][1]).applyQuaternion(C.quat);
+      // the velocity of the wheel: that of the car and its turn about the vertical axis
+      _go.set(C.vel.x + turn * _hub.z, 0, C.vel.z - turn * _hub.x);
+      _hub.add(C.pos);
+      const speed = _go.length(), h = yaw + (i < 2 ? C.steer : 0);
+      const side = _go.x * Math.cos(h) - _go.z * Math.sin(h);
+      if (speed > 0.05) _go.divideScalar(speed); else _go.copy(_w).setY(0).normalize();
+      const flat = !!((C.flat >> i) & 1);
+      tracks.roll(C.marks[i], _hub, _go, { speed, side, brake: C.slow, locked: i > 1 && C.handbrake, spin: i > 1 && spin, flat, wet }, flat ? FLAT_RADIUS : RADIUS, 0.95 * WHEEL_W);
+    }
   }
 
   // the bytes of a frame (34, as `packState` from byte 2) that the drawing needs: steer, rpm, lamps, gear, suspension

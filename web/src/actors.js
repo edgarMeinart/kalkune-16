@@ -682,6 +682,7 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
       this.airT = 0;                  // s in the air
       this.fall = 0;                  // the largest speed down of this fall (m/s)
       this.lay = null;                // the last `prone`
+      this.peek = 0;                  // the look round a corner: -1 = left .. 1 = right
       this.wet = 0;                   // 0 = upright .. 1 = swims along (the body lies in the water)
       this.tilt = 0;                  // the angle of a dive
       this.seated = false;            // the last update had `st.seat`
@@ -968,6 +969,9 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
         this.group.quaternion.identity();
       }
       this.busy = Math.max(0, this.busy - dt);
+      const aside = st.prone || st.thrown || st.swims || st.ladder ? 0 : st.peek ?? 0;
+      this.peek += (aside - this.peek) * (1 - Math.exp(-11 * dt));
+      if (Math.abs(this.peek) < 0.005) this.peek = 0;
       // locomotion
       const s = Math.hypot(st.vel.x, st.vel.z);
       const fx = -Math.sin(st.yaw), fz = -Math.cos(st.yaw);
@@ -1200,6 +1204,17 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
         this.turn(bones.spine_02, _q.setFromAxisAngle(up, 0.075 * k * Math.cos(a)).multiply(_qy.setFromAxisAngle(right, 0.02 * k * Math.cos(2 * a))));
       }
       this.turn(bones.head, _q.setFromAxisAngle(right, this.seatDead ? -1.2 : this.pitch * 0.3));
+      if (this.peek && !this.seated) {
+        // round a corner: the hips and the spine bend aside, the head stays more upright, the feet stay where they are
+        const ahead = _ahead.crossVectors(UP, right), roll = (k) => _q.setFromAxisAngle(ahead, k * this.peek);
+        this.group.updateMatrixWorld(true);
+        for (const [i, side] of ['l', 'r'].entries()) _planted[i].setFromMatrixPosition(bones[`foot_${side}`].matrixWorld);
+        this.turn(bones.pelvis, roll(0.16));
+        for (const name of SPINE) this.turn(bones[name], roll(0.19));
+        this.turn(bones.head, roll(-0.3));
+        this.group.updateMatrixWorld(true);
+        for (const [i, side] of ['l', 'r'].entries()) this.legTo(side, _planted[i]);
+      }
       const n = Math.ceil(dt * 120), h = dt / n;
       for (const [bone, sp] of this.springs) {
         for (let i = 0; i < n; i++) {
@@ -1900,7 +1915,7 @@ function worldQuat(o, out) {
   return out;
 }
 const _hip = new THREE.Vector3(), _knee = new THREE.Vector3(), _shin = new THREE.Vector3(), _dir = new THREE.Vector3(), _pole = new THREE.Vector3();
-const _foot = new THREE.Vector3();
+const _foot = new THREE.Vector3(), _ahead = new THREE.Vector3(), _planted = [new THREE.Vector3(), new THREE.Vector3()];
 const _legQ1 = new THREE.Quaternion(), _legQ2 = new THREE.Quaternion();
 /** Turns a bone by a world-space rotation `q` (local' = parentW⁻¹ · q · parentW · local). The caller updates the matrices. */
 function rotateBoneWorld(bone, q) {
