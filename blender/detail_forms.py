@@ -184,6 +184,11 @@ def part_houses(houses, more=()):
     return pool
 
 
+SIDE_STEP = 0.14            # m: the player gets over a higher edge only when he walks straight at a flight of steps
+RISE_MAX = 0.18
+ONE_EDGE = 0.12             # m: the highest edge before a door without a flight
+
+
 class Forms:
     xf = None               # the frame of the facet that is being built: (origin, direction) in the frame of the house
 
@@ -526,20 +531,23 @@ class Forms:
                             g.poly(pts, edge, (*n, 0), uv=[(u[0], pts[0][2]), (u[1], pts[1][2]), (u[1], pts[2][2]), (u[0], pts[3][2])])
 
     # ---- steps before a facade
+    rails, flights = (), ()
+
     def _flight(self, sd, a0, a1, dep, top, mat, sides=(False, False), front=True):
         """A landing at the facade and steps down to the ground before it (`sides`: also to its low and high end; without
         `front` only there: a fence stands before it). The
         number of steps follows from the ground where the last one stands. Returns the outer depth."""
         n, tread = 0, 0.30
-        while n < 14:
+        while n < 26:
             z = dep + tread * n * front
             e = [tread * n * s for s in sides]
             gr = [self.ground_at(*sd.P(a, -q, 0)[:2]) for q in (z + 0.05, z + 0.25) for a in np.linspace(a0 - e[0], a1 + e[1], 5)]
-            if top - 0.17 * (n + 1) <= max(gr) + 0.02:
+            # the ground before the last step is not level: each point of it must be in reach (one edge alone is no flight)
+            if top - (0.17 * (n + 1) if n else ONE_EDGE) <= max(gr) + 0.02 and (n == 0 or top - min(gr) <= RISE_MAX * (n + 1) + 0.005):
                 break
             n += 1
-        drop = top - float(np.median(gr))
-        rise = min(0.19, max(0.08, drop / (n + 1)))
+        drop = top - min(gr) if n else top - float(np.median(gr))
+        rise = min(RISE_MAX, max(0.08, drop / (n + 1)))
         yb = min(gr + [self.ground_at(*sd.P(a, -0.2, 0)[:2]) for a in (a0, a1)]) - 0.8
         # no step in the plane of the plinth top of a bay or an annex
         feet = [PLINTH_TOP - 0.03 * (i + 1) for i in range(max(1, len(self.annex)))]
@@ -553,6 +561,11 @@ class Forms:
                       (min(b[0] for b in bx), max(b[1] for b in bx), min(b[2] for b in bx), max(b[3] for b in bx), yb - 1, yb)])
         g.keep = 0
         out = tread * n
+        # the edges that nobody gets over: the sides of the steps, the front of a landing without steps there (detail_yard.no_way)
+        e, f = [a0 - out * sides[0], a1 + out * sides[1]], dep + out * front
+        self.flights = [*self.flights, (sd, a0, a1, e, dep, out, sides, front)]
+        if (rise if n else drop) > SIDE_STEP:
+            self.rails = [*self.rails] + [(sd.P(e[k], 0.0, 0)[:2], sd.P(e[k], -f, 0)[:2]) for k in (0, 1) if not sides[k]] + ([] if front else [(sd.P(e[0], -f, 0)[:2], sd.P(e[1], -f, 0)[:2])])
         self.porch.append(sd.b6(a0 - out * sides[0], a1 + out * sides[1], -dep - out * front - 0.1, 0, 0, 1))
         return dep + out * front
 

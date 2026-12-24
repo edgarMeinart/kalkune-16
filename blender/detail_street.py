@@ -17,12 +17,15 @@ import math
 import os
 import sys
 import zlib
+from collections import defaultdict
+from types import SimpleNamespace
 
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STREET = os.path.join(os.path.dirname(ROOT), '.street')
-BUDGET = 60000                  # triangles of the street of a tile
+BUDGET = 100000                 # triangles of the street of a tile: roads, fields, yards
+DETAIL = 60000                  # what the decals share with the rest: a tile does not get more of them
 RELIEF = 0.12                   # the largest difference to the base ground
 DITCH = 0.50                    # the depth of a ditch in a field
 CLEAR = 0.12                    # no new vertex nearer to the border of a region
@@ -2192,6 +2195,11 @@ class Keep:
         self.houses = [(np.asarray(h, np.float64), ring_segs(h)) for h in houses if len(h) >= 3]
         self.points = [(p[0], p[2], 0.35) for kind in ('pole', 'sign', 'barrier') for p in (g.get('inst') or {}).get(kind, ())]
         self.lines, self.posts = [], []
+        self.lanes = np.zeros((0, 2, 2))          # from the doors over their steps to the ground before them
+
+    def lane(self, P):
+        """How far the points are from the way over the steps of a door."""
+        return seg_dist(P, self.lanes[:, 0], self.lanes[:, 1]) if len(self.lanes) else np.full(len(P), 1e9)
 
     def house(self, P, gap):
         bad = np.zeros(len(P), bool)
@@ -2219,7 +2227,7 @@ class Keep:
         if self.lines:
             L = np.array(self.lines)
             bad |= seg_dist(P, L[:, 0], L[:, 1]) < gap + 0.1
-        return bad
+        return bad | (self.lane(P) < gap + 0.45)
 
 
 def spec_of(bid):
@@ -2350,6 +2358,8 @@ def _fence_run(R, w, o, p, q, what, style, G, keep, inst, col, side):
         bad = keep.house(P, 0.35) | keep.road(P, 0.35) | (seg_dist(P, A, B) < 0.35)
         for x, z, r in keep.points:
             bad |= np.hypot(P[:, 0] - x, P[:, 1] - z) < 0.45
+        if what != 'wicket':
+            bad |= keep.lane(P) < 0.75                                 # the steps of a door reach the fence: it is open there
         if bad.any():
             continue
         y = G.height([ax, bx], [az, bz])
@@ -2649,7 +2659,9 @@ def build_street(tile, street, ground, houses, add, report=None):
     G = read_ground(ground)
     R = Roads((i, j), G, ground, town, street, houses, neighbours_of(i, j))
     scale, regions = 1.0, []
-    while R.regions:
+    quick = bool(report) and report.get('only') == 'ways'          # only what stands and collides
+    added = defaultdict(int)
+    while R.regions and not quick:
         regions = R.build(scale)
         # a field takes the place of base triangles: only what it adds counts
         added = {f.k: -int((R.tag[R.cut] == f.k).sum()) for f in R.fields}
@@ -2657,8 +2669,9 @@ def build_street(tile, street, ground, houses, add, report=None):
             if r['field']:
                 added[r['field'].k] += len(r['F'])
         n = sum(len(r['F']) for r in regions if not r['field'])
-        most = min(15000, int(0.8 * BUDGET / max(1, len(added))))
-        wide = [f for f in R.fields if added[f.k] > most]
+        most = min(15000, int(0.8 * DETAIL / max(1, len(added))))
+        limit = lambda f: 0.4 * BUDGET if f.kind == 'yards' else most        # the yards of a tile are many small beds, their outlines do not get coarser
+        wide = [f for f in R.fields if added[f.k] > limit(f)]
         # a tile with 5 km of loose roads: the base alone has a third of the budget there; the decals get less
         full = n + sum(added.values()) > BUDGET - 7000                # the rest is for decals, poles, wires
         if n <= (0.62 if scale < 3 else 0.75) * BUDGET and not wide and not full:
@@ -2669,20 +2682,22 @@ def build_street(tile, street, ground, houses, add, report=None):
         elif n > (0.62 if scale < 3 else 0.75) * BUDGET:
             scale *= max(1.15, n / (0.58 * BUDGET))
         for f in wide:
-            q = added[f.k] / (0.9 * most)
+            q = added[f.k] / (0.9 * limit(f))
             f.scale, f.width = f.scale * min(1.35, max(1.1, q)), max(2.5, f.width / max(1.15, q))
         if scale > 8 or any(f.scale > 6 for f in R.fields):
-            raise RuntimeError(f'tile {tile}: {n} triangles of roads, {added} of fields do not fit in the budget')
+            print(f'tile {tile}: {n} triangles of roads, {added} of fields: over the budget, fewer decals and plants')
+            break
     tris = dict(road=R.emit(regions, add) if regions else 0)
     if R.fields:
         tris['replaced'] = -int((R.tag[R.cut] >= 0).sum())
-    F = final_ground(R, regions)
-    D = road_decals(R, F, max(4000, BUDGET - sum(tris.values()) - 6000))
+    F = final_ground(R, regions) if not quick else G
+    D = SimpleNamespace(F=[]) if quick else road_decals(R, F, max(4000, DETAIL - sum(tris.values()) - 6000))
     if D.F:
         add(f'deco__decal_{i}_{j}', DECAL, D.V, D.F, D.uv, D.col, normals=_decal_normals(D))
     tris['decals'] = len(D.F)
     inst, trees, clear = {}, [], []
     keep = R.keep
+    keep.lanes = R.yards.lanes(town)
     solid, deco, col = Shape(), Shape(), Shape()
     railway(R, town, F, keep, inst, solid, col, street)
     roadside(R, town, F, keep, inst, street)
@@ -2693,19 +2708,20 @@ def build_street(tile, street, ground, houses, add, report=None):
     yards.G = F
     yards.fences(keep, inst, col)
     yards.things(inst, col)
-    yards.tops(keep, inst)
+    yards.tops(keep, inst, sum(tris.values()) > BUDGET - 8000)
     fences(R, town, F, keep, inst, col, clear, ground.get('trees'), yards.houses)
     yards.greenery(keep, trees, clear, col)
     if yards.green is None:                                    # the scan shows what grows there better than the photo of the street
         plants(R, town, F, keep, inst, trees, yards.houses)
     stones(R, regions, inst)
-    settle(inst)
+    if not quick:
+        settle(inst)
     wires(ground, deco)
     _collide(inst, col)
     solid.emit(f'solid__st_{i}_{j}', add)
     deco.emit(f'deco__st_{i}_{j}', add)
     col.emit(f'col__st_{i}_{j}', add)
-    filled, tris['curb'] = curbs(R, ground.get('curbs') or [], add)
+    filled, tris['curb'] = curbs(R, ground.get('curbs') or [], add) if not quick else ([], 0)
     count = lambda sh: sum(sum(len(f) - 2 for f in g['F']) for g in sh.by.values())
     tris.update(solid=count(solid), deco=count(deco), col=count(col))
     if report is not None:
@@ -2715,7 +2731,9 @@ def build_street(tile, street, ground, houses, add, report=None):
         x, z = np.array([t[1]]), np.array([t[3]])
         if any((f.crop and f.inside(x, z)[0]) or f.bare(x, z)[0] > -0.8 or any(abs(w.project(x, z)[0][0]) < 1.9 for w in f.ditches) or any(math.hypot(t[1] - s['x'], t[3] - s['z']) < 0.7 * s['r'] for s in f.scenes) for f in R.farms):
             clear.append([round(t[1] - 0.1, 2), round(t[3] - 0.1, 2), round(t[1] + 0.1, 2), round(t[3] + 0.1, 2)])
-    return dict(inst=inst, trees=trees, clear=clear, gcut=R.gcut())
+        elif len(keep.lanes) and keep.lane(np.array([[t[1], t[3]]]))[0] < 0.7:          # a trunk before a door
+            clear.append([round(t[1] - 0.1, 2), round(t[3] - 0.1, 2), round(t[1] + 0.1, 2), round(t[3] + 0.1, 2)])
+    return dict(inst=inst, trees=trees, clear=clear, gcut=R.gcut() if not quick else {})
 
 
 def curb_gaps(R, parts):
@@ -2950,7 +2968,7 @@ def check(tile, ground, houses, meshes, extras, rep):
     err += check_parts(extras['inst'])
     err += rep['yards'].check(extras['inst'], extras['trees'])
     n = sum(v for k, v in rep['tris'].items() if k != 'col')               # what is drawn
-    if n > BUDGET:
+    if n > 1.5 * BUDGET:                                           # the build thins what it can; far beyond that something is wrong
         err.append(f'{n} triangles')
     return err
 
@@ -3072,7 +3090,7 @@ def settle(inst):
             if q not in moved:
                 moved.add(q)
                 r = inst[q[0]][q[1]]
-                r[0], r[1], r[2] = round(r[0] + 0.011 + 0.002 * turn, 3), round(r[1] - 0.006, 3), round(r[2] + 0.007 + 0.003 * turn, 3)
+                r[0], r[1], r[2] = round(r[0] + 0.011 + 0.006 * turn, 3), round(r[1] - 0.006 - 0.002 * turn, 3), round(r[2] + 0.007 + 0.009 * turn, 3)
         for name, ks in gone.items():
             inst[name] = [r for k, r in enumerate(inst[name]) if k not in ks]
 

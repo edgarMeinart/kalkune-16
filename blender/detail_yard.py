@@ -109,10 +109,11 @@ def build_parts(add):
 # ============================================================================= the data
 
 _LAND = {}
-front_doors = None            # build_detail.py puts its function here: house -> [(x, z, nx, nz)], the outside doors of a house one can enter
+front_doors = None            # build_detail.py puts its function here: house -> [(foot, door way, porches)] of the outside doors of a
+                             # house one can enter: where one stands before the steps, the points from there to the door, the outlines of all its steps
 OPENING = {'brick_posts': 1.55, 'wall': 1.5, 'concrete': 1.35}         # m from post to post of a wicket, else 1.25: a body is 0.7 m wide, and nobody aims well
 BODY = 0.35
-STEP = 0.25                  # m: the player of the game has no step-up, his round foot of 0.3 m gets over an edge lower than that
+STEP, FLIGHT = 0.14, 0.20    # m: the player of the game stops at a higher edge (measured); he gets over the front of a flight of steps
 EASE = 0.10                  # m of room on each side of a body, else the player gets stuck at a post
 
 
@@ -180,7 +181,7 @@ class Yards:
         self.built = [(np.asarray(h, np.float64), ring_segs(h)) for h in houses if len(h) > 2]
         self.green = greenery_of(tile)
         self.panels, self.posts, self.runs, self.trunks, self.roads_in, self.ways = [], {}, [], [], [], []
-        self.reserved, self.shut, self.free = [], [], []                 # the ways from the doors to the road, their segments
+        self.reserved, self.shut, self.landings, self.free = [], [], [], []                 # the ways from the doors to the road, their segments
         self.beds, self.stuff, self.lost, self.seats, self.stand = [], [], [], [], []
         self._plan()
         self._beds()
@@ -255,16 +256,16 @@ class Yards:
     def _ways_out(self, make):
         """The way from each outside door to the road. make: where it must cross a fence, the points per border for a wicket;
         else the ways are kept in `reserved`."""
-        self.reserved, self.shut, need = [], [], {}
+        self.reserved, self.shut, self.landings, need = [], [], [], {}
         A, B = np.array([r[0] for r in self.runs]), np.array([r[1] for r in self.runs])
         doors = []
         for bid, c in sorted({h: c for c, p in sorted(self.plots.items(), reverse=True) for h in p['houses']}.items()):
             for d in front_doors(bid):
-                if seg_dist(np.array([d[:2]]), A, B)[0] < 45:
+                if seg_dist(np.array([d[0]]), A, B)[0] < 45:
                     doors.append((bid, c, d))
         for bid, c, d in doors:
             for pad in (22.0, 55.0):
-                way = self._walk(np.array(d[:2]), np.array(d[2:4]), pad, A, B, need, make)
+                way = self._walk(np.array(d[0]), d[2], pad, A, B, need, make)
                 if way is not None:
                     break
             if way is None:
@@ -285,10 +286,11 @@ class Yards:
                             old.append(x)
             else:
                 self.reserved.append((c, bid, way))
+                self.landings.append(np.array([*d[1], d[0]]))
         return {k: v for k, v in need.items() if v}
 
-    def _walk(self, p, n, pad, A, B, need, make):
-        """The cheapest way of a body from the door p (n looks out) to a carriageway, on a grid of 25 cm."""
+    def _walk(self, p, porches, pad, A, B, need, make):
+        """The cheapest way of a body from the foot p of the steps of a door, round all steps (`porches`), to a carriageway, on a grid of 25 cm."""
         step = 0.25
         o = np.floor((p - pad) / step) * step
         m = int(2 * pad / step)
@@ -304,6 +306,10 @@ class Yards:
                 d = np.where(in_poly(H.tolist(), P[k, 0], P[k, 1]), 0.0, seg_dist(P[k], a, b))
                 wall[k] |= d < BODY + 0.08
                 cost[k] += 1.5 * (d < 0.75)
+        for q in porches:
+            H = np.array(q)
+            k = near_(H.min(0), H.max(0), 0.6)
+            wall[k] |= in_poly(H.tolist(), P[k, 0], P[k, 1]) | (seg_dist(P[k], *ring_segs(H)) < 0.25)
         for r in self.rails:
             wall |= seg_dist(P, r[:-1], r[1:]) < 1.8
         for w in self.ways:
@@ -360,10 +366,10 @@ class Yards:
             q = P - c
             k = (np.abs(q @ u) < 0.20) & (np.abs(q @ np.array([-u[1], u[0]])) < 0.7)
             wall[k], cost[k] = False, 1.0
-        k = np.hypot(*(P - (p + n * 0.95)).T)
+        k = np.hypot(*(P - p).T)
         k[wall] = 1e9
         s = int(k.argmin())
-        if k[s] > 1.3 or not goal.any():
+        if k[s] > 0.8 or not goal.any():
             return None
         cost, wall, goal = cost.tolist(), wall.tolist(), goal.tolist()
         best, back, heap = {s: 0.0}, {}, [(0.0, s)]
@@ -588,6 +594,7 @@ class Yards:
             if c in self.yards:
                 self._way('path_dirt', list(way), 0.8, (c, 'w', n), None)
             self.free += list(zip(*S))
+        self.free += [s for w in self.landings for s in zip(w[:-1], w[1:])]
         for k, d in enumerate(doors):
             if d['goal'] is not None and not d['used']:
                 kind = ('drive_gravel' if h01(d['plot'], 'drive') < 0.5 else 'drive_dirt') if d['gate'] else 'path_dirt'
@@ -713,6 +720,19 @@ class Yards:
 
     # ------------------------------------------------------------------------- the things, what is left in the beds
 
+    def lanes(self, town):
+        """The segments from the doors of all houses here that one can enter over their steps, and 0.8 m on: nothing stands there."""
+        out = []
+        x0, z0, x1, z1 = self.rect
+        for b in near(town['buildings'], self.rect, 4) if front_doors else ():
+            for foot, way, _ in front_doors(b['id']):
+                P = np.array([*way, foot])
+                d = P[-1] - P[-2]
+                P = np.concatenate([P, [P[-1] + d / max(np.hypot(*d), 1e-6) * 0.8]])
+                out += list(zip(P[:-1], P[1:]))
+        self.free += out
+        return np.array(out).reshape(-1, 2, 2)
+
     def _seats(self):
         """Where the things of the yard files stand: on their measured place, up to 1.5 m aside if something is there. A measured
         greenhouse slides along its axis and gets shorter before it stays away."""
@@ -805,7 +825,7 @@ class Yards:
         y = self.height(P)
         return not ds._on_road(self.R, P).any() and float(np.ptp(y)) < 0.45
 
-    def tops(self, keep, inst):
+    def tops(self, keep, inst, few=False):
         """Dead haulm, cabbage stems, stakes, dry flowers in the beds; tall weeds in the forgotten corners."""
         lines = np.array([(a, b) for a, b, _ in keep.lines]).reshape(-1, 2, 2)
         beds = [(b, None) for b in self.beds if b.kind in ('vegetables', 'flowerbed')]
@@ -822,7 +842,7 @@ class Yards:
                     r = lambda *k: h01(b.key, i, q, *k)
                     if weeds:
                         kind = 'weed_grass' if r('w') < 0.7 else 'weed_tall'
-                    if kind is None or r('gap') < 0.28:
+                    if kind is None or r('gap') < (0.7 if few else 0.28):
                         continue
                     p = b.u * (pu.min() + step * (q + 0.3 + 0.4 * r('u'))) + b.v * (i * row + 0.12 * (r('v') - 0.5))
                     P = p[None]
@@ -1310,10 +1330,11 @@ def _thin(P, tol):
     return np.array([P[0], P[-1]]) if d[k - 1] < tol else np.concatenate([_thin(P[:k + 1], tol)[:-1], _thin(P[k:], tol)])
 
 
-def no_way(yards, doors, rings, meshes, trees, steps):
+def no_way(yards, doors, rings, meshes, trees, steps, rails, flights):
     """The outside doors that nobody can reach from the road: [(house, x, z)]. A flood of a body of 0.35 m radius over a grid of
     20 cm from the carriageways, against the colliders that the build made (not against its plans). rings: the outlines of the houses, meshes: those of build_street, trees: [(x, z)] of the trunks,
-    steps: the faces [(x, y, z), ...] of the porches one can stand on. The doors: (house, x, y, z, nx, nz)."""
+    steps: the faces [(x, y, z), ...] of the porches one can stand on, rails: [(a, b)] the edges of
+    their steps that nobody gets over from the side, flights: the outlines of the steps. The doors: (house, x, y, z, nx, nz)."""
     step, x0, z0 = 0.2, yards.rect[0] - 40, yards.rect[1] - 40
     nx, nz = int((yards.rect[2] + 40 - x0) / step), int((yards.rect[3] + 40 - z0) / step)
     house, stuff = np.zeros((nz, nx), bool), np.zeros((nz, nx), bool)
@@ -1346,6 +1367,8 @@ def no_way(yards, doors, rings, meshes, trees, steps):
         V = np.array(V, np.float64)
         for f in F:
             q = V[list(f)]
+            if np.isnan(q).any():                                       # over a hole of the base ground (a bridge)
+                continue
             if len(q) == 3:
                 q = np.concatenate([q, q[2:]])
             n, m = (max(2, int(np.ceil(max(np.linalg.norm(q[b] - q[a]), np.linalg.norm(q[d] - q[c])) / 0.15)) + 1) for a, b, c, d in ((0, 1, 3, 2), (1, 2, 0, 3)))
@@ -1367,14 +1390,35 @@ def no_way(yards, doors, rings, meshes, trees, steps):
                 stuff[w] |= (in_poly(q[0].tolist(), P[:, 0], P[:, 1]) | (seg_dist(P, *q[1]) < BODY)).reshape(shape)
     if len(trees):
         mark(np.asarray(trees, np.float64), BODY + 0.12)
+    for a, b in rails:
+        a, b = np.array(a, np.float64), np.array(b, np.float64)
+        mark(a + (b - a) * np.linspace(0, 1, max(2, int(np.hypot(*(b - a)) / 0.08) + 1))[:, None], 0.15)
     # the porches: how far their top is above the ground; a body gets up STEP
-    up = np.zeros((nz, nx))
-    for q in steps:
+    up, flight = np.zeros((nz, nx)), np.zeros((nz, nx), bool)
+    for q in flights:                                                   # and the first step from the ground
+        H = np.array(q)
+        w, P, shape = window(H.min(0), H.max(0))
+        if P.size:
+            flight[w] |= in_poly(H.tolist(), P[:, 0], P[:, 1]).reshape(shape)
+    flight = flight.ravel()
+    inside = lambda P: (P > np.array(yards.rect[:2]) + 0.02).all(1) & (P < np.array(yards.rect[2:]) - 0.02).all(1)
+
+    def ground(P, more):                                                # a house at the edge stands on the ground of two tiles
+        y = yards.height(P)
+        for n in np.nonzero(~inside(P))[0].tolist():
+            v = more(*P[n])
+            y[n] = y[n] if v is None else v
+        return y
+    for q, more in steps:
         q = np.asarray(q, np.float64)
         w, P, shape = window(q[:, [0, 2]].min(0), q[:, [0, 2]].max(0))
         if P.size:
             m = in_poly(q[:, [0, 2]].tolist(), P[:, 0], P[:, 1])
-            up[w] = np.maximum(up[w], np.where(m, q[:, 1].mean() - yards.height(P), 0.0).reshape(shape))
+            c, v = q.mean(0), np.zeros(len(P))
+            if m.any():
+                n = sum(np.cross(q[k] - q[0], q[k + 1] - q[0]) for k in range(1, len(q) - 1))
+                v[m] = c[1] - ((P[m] - c[[0, 2]]) @ n[[0, 2]]) / n[1] - ground(P[m], more)
+            up[w] = np.maximum(up[w], v.reshape(shape))
     up = up.ravel()
     free, seen = ~(house | stuff).ravel(), np.zeros(nx * nz, bool)
     for w in yards.R.ways:
@@ -1391,17 +1435,16 @@ def no_way(yards, doors, rings, meshes, trees, steps):
     free &= ~rim.ravel()
     while len(edge):
         n = np.concatenate([edge + 1, edge - 1, edge + nx, edge - nx])
-        edge = np.unique(n[free[n] & ~seen[n] & (np.abs(up[n] - np.tile(up[edge], 4)) <= STEP)])
+        edge = np.unique(n[free[n] & ~seen[n] & (np.abs(up[n] - np.tile(up[edge], 4)) <= np.where(flight[n] | np.tile(flight[edge], 4), FLIGHT, STEP))])
         seen[edge] = True
     seen, up, out = seen.reshape(nz, nx), up.reshape(nz, nx), []
-    for bid, x, y, z, ux, uz in doors:
+    for bid, x, y, z, ux, uz, more in doors:
         ok = False
-        sill = y - float(yards.height([x + ux * 0.8, z + uz * 0.8])[0])
-        for d in np.arange(0.4, 1.3, 0.1):                              # the landing before the door
+        for d in np.arange(0.4, 1.0, 0.1):                              # the landing before the door
             i, k = int(round((x + ux * d - x0) / step)), int(round((z + uz * d - z0) / step))
             if stuff[k, i] and d > 0.45:
                 break
-            if seen[k, i] and sill - up[k, i] <= STEP:
+            if seen[k, i] and y - up[k, i] - float(ground(np.array([[x0 + step * i, z0 + step * k]]), more)[0]) <= STEP + 0.03:          # the sill lies 1 cm above the slab
                 ok = True
                 break
         if not ok:

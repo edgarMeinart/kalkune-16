@@ -117,7 +117,9 @@ class Ground:
         T = self.near(x0, z0, x1, z1)
         a, b, c = T[:, 0], T[:, 1], T[:, 2]
         den = (b[:, 2] - c[:, 2]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 2] - c[:, 2])
-        den = np.where(np.abs(den) < 1e-12, 1e-12, den)
+        # a triangle without an area would be under every point, with the height of its corner: the house would hang in the air
+        ok = np.abs(den) > 1e-9
+        a, b, c, den = a[ok], b[ok], c[ok], den[ok]
 
         def f(x, z):
             l0 = ((b[:, 2] - c[:, 2]) * (x - c[:, 0]) + (c[:, 0] - b[:, 0]) * (z - c[:, 2])) / den
@@ -660,7 +662,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
                 wins = (self._bay_wins(width) if width else []) + plain
                 hin = plans.HouseIn(self.bid, self.L, self.W, self.t, self.kind, self.storeys, self.sh, [w for w, _ in wins], [(d[0], d[1]) for d in doors], s.get('layout'))
                 plan = plans.make_plan(hin)
-                bad = plans.validate(plan, hin) if plan.floors else plan.errors
+                bad = (plans.validate(plan, hin) or self._blind_doors(plan)) if plan.floors else plan.errors
                 score = -1.0 if bad else self._bay_fit(plan)[0]
                 if best is None or score > best[0]:
                     best = (score, plan, wins, hin, bad)
@@ -687,6 +689,17 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         self._features(holes)
         return self._cleaned()
 
+    def _blind_doors(self, plan):
+        """The outside doors of a plan (it can have some that the spec does not know) that open against another building."""
+        out = []
+        for d in plan.floors[0].doors:
+            if d.kind == 'outer':
+                sd = Side(d.side, self.rect)
+                a0, a1 = sorted(((d.u if sd.along_u else d.v) + e for e in (0.0, d.hinge * d.w)))
+                if self._covered(sd, a0 - 0.1, a1 + 0.1, deep=0.9):
+                    out.append(f'the street door on {d.side} is behind an annex or a neighbour')
+        return out
+
     def _library_plan(self, best, wins, doors):
         """A real plan of the type of this house (tools/street/archive.py), stretched to its rooms, as it is or mirrored: the first
         that the validator accepts with the windows and doors of this house, or None."""
@@ -695,7 +708,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             for layout in stretched(v, self.L, self.W):
                 hin = plans.HouseIn(self.bid, self.L, self.W, self.t, self.kind, self.storeys, self.sh, [w for w, _ in wins], [(d[0], d[1]) for d in doors], layout)
                 plan = plans.make_plan(hin)
-                if plan.floors and not plans.validate(plan, hin):
+                if plan.floors and not plans.validate(plan, hin) and not self._blind_doors(plan):
                     print(f'house {self.bid}: plan of {lib["programme"]["title"]}')
                     return 0.0, plan, wins, hin, []
         return None
@@ -1209,6 +1222,12 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         """(sides, front) for `_flight`: the steps go straight on, but to the sides where a fence leaves no room for a person before them."""
         import detail_yard
         A, B = detail_yard.fence_lines()
+        # a neighbour is in the way like a fence
+        c = self.world((self.L / 2, self.W / 2, 0))
+        S = [(p, q) for i in np.nonzero(np.hypot(*(CENTRES - (c[0], c[2])).T) < 40)[0].tolist() if i != self.bid for r in [TOWN['buildings'][i]['pts']] for p, q in zip(r, r[1:] + r[:1])]
+        if S:
+            S = np.array(S)
+            A, B = np.concatenate([A.reshape(-1, 2), S[:, 0]]), np.concatenate([B.reshape(-1, 2), S[:, 1]])
         out = 0.30 * max(0, math.ceil((top - self.ground_at(*sd.P((p0 + p1) / 2, -dep - 0.6, 0)[:2])) / 0.17 - 1))
         if not len(A):
             return (False, False), True
@@ -1222,8 +1241,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             end = np.array([self.world(sd.P(q, -d, 0))[::2] for q in np.linspace(a, e, 5) for d in (0.6, dep)])
             free.append(not self._covered(sd, lo, hi, deep=dep) and not any(h_['a0'] < hi + 0.4 and lo - 0.4 < h_['a1'] for h_ in others) and detail_yard.seg_dist(end, A, B).min() > 0.3)
         if not any(free):
-            self.notes.append(f'the fence before the steps on {sd.name} leaves no way round')
-            return (False, False), True
+            return (False, False), True                                 # narrow, but the check of the ways says whether it is enough
         return tuple(free), False
 
     def _porch(self, sd, h):
@@ -1534,6 +1552,10 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
                 T = hi - lo
                 trim = A('in_enamel', '#ddd8c8') if h01(self.bid, 'dt') < 0.7 else A('in_wood_dark', '#6b4326')
                 b, e, cw = 0.02, 0.014, 0.06
+                # the casing reaches 1 mm into the outer wall: its face must not lie in the plane of a reveal there
+                reveals = [h_[k] for h_ in self.holes if Side(h_['side'], self.rect).along_u != along_u for k in ('a0', 'a1')]
+                while any(abs(p - q) < 0.0035 for q in reveals for p in (lo - e, hi + e)):
+                    e += 0.004
                 # one body: the lining in the hole and the casings on both faces
                 spans = [(a0 - cw, a0 + b), (a1 - b, a1 + cw)]
                 for q, (d0, d1) in ((0, (-e, 0.0)), (1, (T, T + e))):
@@ -1934,6 +1956,14 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             out.append([round(f(p[i] for p in c), 2) for f, i in ((min, 0), (min, 2), (max, 0), (max, 2))])
         return out
 
+    def flight_rings(self):
+        """The outlines (game x, z) of the steps before its doors, in the order of `flights`."""
+        out = []
+        for sd, a0, a1, e, dep, run, _, ahead in self.flights:
+            f = -(dep + run * ahead)
+            out.append([self.world((*sd.P(a, d, 0)[:2], 0))[::2] for a, d in ((e[0], 0.0), (e[1], 0.0), (e[1], f), (e[0], f))])
+        return out
+
     def outline(self):
         """The rings (game x, z) of the house and its annexes."""
         return [[self.world((u, v, 0))[::2] for u, v in ((q[0], q[1]), (q[2], q[1]), (q[2], q[3]), (q[0], q[3]))] for q in [self.rect, *self.annex, *(b['rect'] for b in self.bays)]]
@@ -2155,25 +2185,46 @@ def _ground_of(i, j):
     return Ground(i, j) if os.path.exists(os.path.join(STREET, 'tiles', f'g_{i}_{j}.json')) else None
 
 
+_BUILT = {}                 # the houses that this run made
+
+
 @functools.lru_cache(None)
 def front_doors(bid):
-    """[(x, z, nx, nz)]: the outside doors of a house that one can enter; the same in the tile of the house and in the one beside it."""
+    """[(foot, way, porches)] of the outside doors of a house that one can enter: the point before the steps, the points from the
+    door to it, the outlines of all steps of the house. The same in the tile of the house and in the one beside it."""
     b = TOWN['buildings'][bid]
     if not b.get('rect') or b['type'] not in KIND or not (spec_path(bid) or bid in _FORCED):
         return []
-    g = _ground_of(*tile_of(b))
-    if g is None:
-        return []
-    h = House.__new__(House)
-    h.porch = []
-    h.__init__(b, g)
+    h = _BUILT.get(bid)
+    if h is None:
+        g = _ground_of(*tile_of(b))
+        if g is None or bid not in houses_of(*tile_of(b)) and bid not in _FORCED:
+            return []
+        h = make_house(b, g)
     if not h.enter:
         return []
-    out = []
-    for side, a, *_ in h.openings()[1]:
-        sd = Side(side, (0, 0, h.L, h.W))
-        p, q = h.world(sd.P(a, 0.0, 0.0)), h.world(sd.P(a, -1.0, 0.0))
-        out.append((p[0], p[2], q[0] - p[0], q[2] - p[2]))
+    at = lambda p: h.world((*p[:2], 0))[::2]
+    porches, out = h.flight_rings(), []
+    for d in h.doors:
+        if not d['ext']:
+            continue
+        c, s = math.cos(d['yaw']), math.sin(d['yaw'])
+        p = (d['at'][0] + c * d['w'] / 2, d['at'][2] - s * d['w'] / 2)
+        n = next(((q * s, q * c) for q in (1, -1) if not any(inside(r, p[0] + q * s * 0.4, p[1] + q * c * 0.4) for r in h.outline())), None)
+        if n is None:
+            continue
+        front = (p[0] + n[0] * 0.65, p[1] + n[1] * 0.65)
+        fl = next((f for f, r in zip(h.flights, porches) if inside(r, *front)), None)
+        if fl is None:
+            out.append((front, [p], porches))
+            continue
+        sd, a0, a1, e, dep, run, sides, ahead = fl
+        if ahead:
+            foot, way = at(sd.P((a0 + a1) / 2, -(dep + run + 0.45), 0)), [p]
+        else:
+            k = 0 if sides[0] else 1
+            foot, way = at(sd.P(e[k] + (0.45 if k else -0.45), -dep / 2, 0)), [p, at(sd.P((a0 + a1) / 2, -dep / 2, 0))]
+        out.append((foot, way, porches))
     return out
 
 
@@ -2186,7 +2237,8 @@ def make_house(b, ground):
     h = House.__new__(House)
     h.porch = []
     h.__init__(b, ground)
-    return h.build()
+    _BUILT[b['id']] = h.build()
+    return _BUILT[b['id']]
 
 
 def neighbours(houses, i, j):
