@@ -107,7 +107,10 @@ class Sheds:
             u0, v0, u1, v1 = rect
             far = {'left': 'right', 'right': 'left', 'street': 'back', 'back': 'street'}.get(c, 'back')
             plane = {'street': (ye - t * v0, 0, t), 'back': (ye + t * v1, 0, -t), 'left': (ye - t * u0, t, 0), 'right': (ye + t * u1, -t, 0)}[far]
-            self._shed_body(rect, [plane], {n: -0.01 if n == c else 0.16 + 0.011 * i for n in SIDES}, (c,) if c else ())
+            # a wing that is wider than the contact with the main body has a wall there too: the rest of it lies in that body
+            k = 1 if c in ('left', 'right') else 0
+            wide = c and (rect[k] < self.rect[k] - 0.01 or rect[k + 2] > self.rect[k + 2] + 0.01)
+            self._shed_body(rect, [plane], {n: (0.02 if wide else -0.01) if n == c else 0.16 + 0.011 * i for n in SIDES}, (c,) if c and not wide else ())
         self._shed_front(planes)
         return self._cleaned()
 
