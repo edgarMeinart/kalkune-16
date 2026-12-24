@@ -1,6 +1,6 @@
 # Into the car, a reload on the floor, the charge in the hand, the height of a sill
 
-Date: 2026-12-24. Pull request: CLIENT_PR.
+Date: 2026-12-24. Pull request: [#69](https://github.com/edgarMeinart/kalkune-16/pull/69).
 
 ## Cause
 
