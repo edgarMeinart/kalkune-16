@@ -186,6 +186,8 @@ class Yards:
         self._plan()
         self._beds()
         self._seats()
+        for b in self.beds:                                              # the ground of a yard ends at the walls
+            b.cuts = [(H, s) for H, s in self.built if (H.min(0) < b.hi).all() and (H.max(0) > b.lo).all()]
 
     # ------------------------------------------------------------------------- the plan of the fences
 
@@ -421,7 +423,9 @@ class Yards:
             if not len(m):
                 continue
             o, s = w.project(P[m, 0], P[m, 1])
-            on = (np.abs(o) < w.half * (1.04 if w.cls != 'path' else 1.0) + (ROAD_GAP if w.cls != 'path' else 0.1)) & (s > 0) & (s < w.L)
+            on = np.abs(o) < w.half * (1.04 if w.cls != 'path' else 1.0) + (ROAD_GAP if w.cls != 'path' else 0.1)       # with the round end of a dead end, as `_on_road`
+            if w.cls == 'path':
+                on &= (s > 0) & (s < w.L)
             if w.cls == 'path' and on.any():
                 k = np.clip(np.searchsorted(w.S, s, side='right') - 1, 0, len(w.U) - 1)
                 on &= np.abs(w.U[k] @ u) < 0.87                     # one along the fence is no gap
@@ -611,10 +615,27 @@ class Yards:
         return out if len(out) > 1 else [pts[0], pts[-1]]
 
     def _way(self, kind, pts, w, key, _):
-        ring = strip(pts, w)
-        if ring:
-            self.beds.append(Bed(kind, ring, pts[-1] - pts[0] if len(pts) == 2 else pts[1] - pts[0], key))
-            self.roads_in += [(p, q, w / 2) for p, q in zip(pts, pts[1:])]
+        for n, pts in enumerate(self._outside(pts)):
+            ring = strip(pts, w)
+            if ring:
+                self.beds.append(Bed(kind, ring, pts[-1] - pts[0] if len(pts) == 2 else pts[1] - pts[0], (*key, n)))
+                self.roads_in += [(p, q, w / 2) for p, q in zip(pts, pts[1:])]
+
+    def _outside(self, pts):
+        """The parts of a path outside the buildings; each ends in the face of the wall. A stub under 0.8 m is no path."""
+        pts = [np.asarray(p, np.float64) for p in pts]
+        D = np.array([0.0, *np.cumsum([np.hypot(*(q - p)) for p, q in zip(pts, pts[1:])])])
+        S = np.linspace(0, D[-1], max(2, int(D[-1] / 0.1) + 1))
+        at = lambda s: np.stack([np.interp(s, D, [p[k] for p in pts]) for k in (0, 1)], -1)
+        bad = _in_house(self.built, at(S), 0.0)
+        if not bad.any():
+            return [pts]
+        out = []
+        for run in np.split(np.arange(len(S)), np.nonzero(np.diff(bad.astype(int)))[0] + 1):
+            a, b = S[max(run[0] - 1, 0)], S[min(run[-1] + 1, len(S) - 1)]
+            if not bad[run[0]] and b - a > 0.8:
+                out.append([at(a), *(p for p, d in zip(pts, D) if a + 0.05 < d < b - 0.05), at(b)])
+        return out
 
     def _to_road(self, m, n):
         """The point in the carriageway before a gate, up to 14 m away."""
@@ -1108,6 +1129,20 @@ class Yards:
                             high.append((gap, [round(r[0], 1), round(r[2], 1)]))
             if high:
                 err.append(f'yards: {len(high)} panels with a hole of up to {max(high)[0] + 0.05:.2f} m under them, e.g. at {max(high)[1]}')
+        # the ground of a yard ends at the walls: none of it well inside a building
+        for H in {id(H): H for b in self.beds for H, _ in b.cuts}.values():
+            X, Z = np.meshgrid(np.arange(H[:, 0].min(), H[:, 0].max(), 0.3), np.arange(H[:, 1].min(), H[:, 1].max(), 0.3))
+            P = np.stack([X.ravel(), Z.ravel()], 1)
+            P = P[in_poly(H.tolist(), P[:, 0], P[:, 1])]
+            P = P[seg_dist(P, *ring_segs(H)) > 0.45] if len(P) else P
+            if len(P):
+                t, _ = self.G.locate(P[:, 0], P[:, 1])
+                on = np.zeros(len(P), bool)
+                for b in self.beds:
+                    on |= b.raw(P[:, 0], P[:, 1], cut=False) > 0
+                on &= (t >= 0) & np.char.startswith(self.G.mat[np.maximum(t, 0)].astype(str), ds.RD)
+                if on.any():
+                    err.append(f'yards: {0.09 * on.sum():.1f} m2 of a path or a bed in a building at {P[on][0].round(1).tolist()}')
         for n, (kind, R, y, y0, rise, hx) in enumerate(self.stand):
             at = R.mean(0).round(1).tolist()
             P = np.concatenate([R[q] + (R[(q + 1) % 4] - R[q]) * np.linspace(0, 1, 12)[:, None] for q in range(4)])
@@ -1171,19 +1206,33 @@ class Bed:
         I = Q - self._out(Q) * inset
         self.inner = I[self.raw(I[:, 0], I[:, 1]) > 0.8 * inset].tolist()
 
+    cuts = ()                   # the buildings that stand on it
+
     @staticmethod
     def _out(Q):
         t = np.roll(Q, -1, 0) - np.roll(Q, 1, 0)
         return np.stack([t[:, 1], -t[:, 0]], 1) / np.maximum(np.hypot(*t.T), 1e-9)[:, None]
 
-    def raw(self, x, z):
+    def raw(self, x, z, cut=True):
         d = np.full(np.shape(x), -9.0)
         m = (x > self.lo[0] - 2) & (x < self.hi[0] + 2) & (z > self.lo[1] - 2) & (z < self.hi[1] + 2)
         if m.any():
             P = np.stack([x[m], z[m]], 1)
             e = seg_dist(P, *self.segs)
             d[m] = np.where(in_poly(self.ring, P[:, 0], P[:, 1]), e, -e)
+            if cut:
+                for H, s in self.cuts:
+                    e = seg_dist(P, *s)
+                    d[m] = np.minimum(d[m], np.where(in_poly(H.tolist(), P[:, 0], P[:, 1]), -e, e))
         return d
+
+
+def _dense(H, step=0.5):
+    out = []
+    for a, b in zip(H, np.roll(H, -1, 0)):
+        n = max(1, int(math.ceil(np.hypot(*(b - a)) / step)))
+        out += [(a + (b - a) * k / n).tolist() for k in range(n)]
+    return out
 
 
 def strip(pts, w):
@@ -1245,11 +1294,13 @@ class YardGround:
             if (b.lo > hi).any() or (b.hi < lo).any():
                 continue
             top = [c for c in self.beds if c.rank > b.rank and (c.lo < b.hi).all() and (c.hi > b.lo).all()]
-            for ring in (b.ring, b.inner):
+            for ring in (b.ring, b.inner, *(_dense(H) for H, _ in b.cuts)):
                 if len(ring) < 3:
                     continue
                 P = np.array(ring + ring[:1])
                 ok = inside(P)
+                if b.cuts:
+                    ok &= b.raw(P[:, 0], P[:, 1]) > -0.02
                 for c in top:                                           # no border where something lies on it
                     ok &= c.raw(P[:, 0], P[:, 1]) < 0.02
                 for part in np.split(np.arange(len(P)), np.nonzero(~ok)[0]):
