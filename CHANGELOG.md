@@ -5,7 +5,6 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 ## 2026-12-24
 
 - The tiles of the detailed streets and the waters come from the game host, not from GitHub Pages: the site has 140 MB in place of 540 MB. When the host does not answer, the simple houses stand there until it is back. [Details](changelog/2026-12-24-tiles-on-the-host.md)
-- The rivers, streams, ditches and ponds have real beds, banks and running water after the laser scan, with culverts, planks, reeds and stones; a player wades and swims in them. [Details](changelog/2026-12-24-waters.md)
 - The rivers, streams, ditches and ponds have real beds, banks and running water after the laser scan, with culverts, reeds and stones; a player wades and swims in them. [Details](changelog/2026-12-24-waters.md)
 - The fences, lamp posts and signs of the streets fall to a car, a blast or bullets, and the gates and wickets open, the same for all players. [Details](changelog/2026-12-24-things-fall.md)
 - Daugavpils stands on the other bank of the Daugava, with its churches, the heating plant and both bridges, and shines at night. Q and X look round a corner. Tyres leave marks. No more square patches on the asphalt. [Details](changelog/2026-12-24-city-lean-tyres.md)
