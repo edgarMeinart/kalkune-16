@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2026-12-24
+
+- The detailed streets: 11 houses and 88 fields in Nīderkūni, Lower Kalkūni, Randene, Grīva. [Details](changelog/2026-12-24-streets-z2-f01-12.md)
+
 ## 2026-12-23
 
 - Nīderkūni, Lower Kalkūni and Randene in detail: 1893 more buildings with their real shape, 479 of them open inside, sheds and garages in the yards, real roads; fields with tractors, haystacks and scarecrows. The doors of the flats and the glazed doors have their leaves and open. [Details](changelog/2026-12-23-detail-zones-2-4.md)
