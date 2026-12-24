@@ -17,7 +17,7 @@ Output: `data/glb/city.glb` (chunks of 600 m, one material: vertex colour, windo
 `web/public/city/ground.webp`, `web/public/city/city.bin` + `city.json` (lamps and trees).
 The frame is the game frame. Heights: LAS-2000.5 minus F1.
 """
-import base64, glob, json, math, os, struct, sys, time, urllib.parse, urllib.request, zlib
+import glob, json, math, os, struct, sys, time, urllib.parse, urllib.request, zlib
 
 import numpy as np
 import mapbox_earcut
