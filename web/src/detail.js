@@ -1005,7 +1005,7 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
     warmStart() {
       const g = new THREE.Group();
       g.visible = false;
-      quads.forEach((q, i) => {
+      quads.forEach((q) => {
         const geo = q.geometry.clone(), n = geo.attributes.position.count;
         // the meshes of the tiles have a colour without alpha: another program than with it
         geo.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(1), 3));
