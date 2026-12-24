@@ -191,7 +191,7 @@
    "s1": 300.0,
    "road": {
     "surface": "gravel",
-    "width": 5,
+    "width": 4.5,
     "wear": 1,
     "potholes": 0,
     "ruts": null,
@@ -201,7 +201,14 @@
     "marking": "none"
    },
    "manholes": 0,
-   "features": [],
+   "features": [
+    {
+     "kind": "bin",
+     "side": "left",
+     "d": 4.5,
+     "s": 297.5
+    }
+   ],
    "photos": [
     {
      "file": "r39066565_11f_2011-09.webp",
@@ -499,11 +506,11 @@
    "s1": 650.0,
    "road": {
     "surface": "asphalt",
-    "width": 5.5,
+    "width": 5.0,
     "wear": 0,
     "potholes": 0,
     "ruts": null,
-    "puddles": 1,
+    "puddles": 0,
     "shoulder": "gravel",
     "loose_stone": 0,
     "marking": "none"

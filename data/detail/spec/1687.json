@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "boards_h",
-  "colour": "#e0dccb",
+  "colour": "#8c8c85",
   "colour2": null,
   "wear": 1
  },
@@ -137,5 +137,6 @@
    "dist": 32.6
   }
  ],
- "notes": []
+ "notes": [],
+ "needs_review": true
 }

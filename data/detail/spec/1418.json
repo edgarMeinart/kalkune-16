@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "metal",
-  "colour": "#4a3028",
+  "colour": "#3a2a22",
   "ridge": "along",
   "chimneys": 1
  },
@@ -135,7 +135,7 @@
     {
      "u": 0.55,
      "floor": 0,
-     "w": 1.2,
+     "w": 2.0,
      "h": 1.4,
      "sill": 0.9,
      "type": "plastic"
@@ -211,5 +211,6 @@
   "street: window at u 0.50, floor 1 left out (no room)",
   "right: window at u 0.20, floor 1 left out (no room)",
   "right: window at u 0.55, floor 1 left out (no room)"
- ]
+ ],
+ "needs_review": true
 }

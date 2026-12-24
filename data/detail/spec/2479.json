@@ -1,0 +1,255 @@
+{
+ "id": 2479,
+ "addr": "Pieneņu iela 32, Daugavpils",
+ "inferred": false,
+ "road": 39066574,
+ "street_normal": [
+  0.9776,
+  0.2105
+ ],
+ "length": 9.17,
+ "width": 10.4,
+ "visible": true,
+ "confidence": 0.7,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d8c9b0",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#6e7070",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#f2f2f2",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "antenna",
+   "side": "street",
+   "u": 0.9
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.97
+  },
+  {
+   "kind": "gas_pipe",
+   "side": "street",
+   "u": 0.02
+  }
+ ],
+ "fence": {
+  "type": "chainlink",
+  "h": 1.0,
+  "colour": "#2f6b3a",
+  "setback": 6,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "flowers",
+   "u": 0.4,
+   "dist": 2,
+   "h": 0.8
+  },
+  {
+   "kind": "shrub",
+   "u": 0.7,
+   "dist": 3,
+   "h": 1.5
+  },
+  {
+   "kind": "apple",
+   "u": 0.1,
+   "dist": 8,
+   "h": 4
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.2,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.8,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.3,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.85,
+     "floor": 0,
+     "w": 0.6,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.3,
+     "floor": 1,
+     "w": 0.6,
+     "h": 1.0,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "2479_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "ndEBnDJ853BbNdfIDxI03Q",
+   "dist": 9.2
+  },
+  {
+   "file": "2479_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "xhlaiZTx3adUf8xApaDrCQ",
+   "dist": 15.5
+  },
+  {
+   "file": "2479_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "LhrgTOwTswrla0I74iIYlA",
+   "dist": 18.7
+  },
+  {
+   "file": "2479_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "T30uqcUTifivHpDg-QXFUw",
+   "dist": 16.8
+  },
+  {
+   "file": "2479_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "x56bk0jTcuNuTqyk6pcLUA",
+   "dist": 22
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one"
+ ]
+}
