@@ -1380,7 +1380,43 @@ let seatYaw = 0, seatPitch = 0, camYaw = 0, droneTheta = 0, droneH = 9;
 const VIEWS = ['fp', 'tp', 'drone'];
 const LEAN_SIDE = { 1: -Math.PI / 2, 2: Math.PI / 2, 4: -Math.PI / 2 };
 const _sp = new THREE.Vector3(), _sq = new THREE.Quaternion(), _carQ = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ');
+// The own view on the way into the seat and out of it: the eye goes by the door, below the edge of the roof; no weapon in
+// the hands until it is there.
+let board = null;                     // { t, side, p, q (the start in the frame of the car) }
+let alight = null;                    // { t, from (world), off (from the eye now to it) }
+const BOARD = 0.8, ALIGHT = 0.5;      // s
+const _b0 = new THREE.Vector3(), _bq = new THREE.Quaternion();
+function startBoard(c, s) {
+  const C = vehicles.cars[c], side = s === 1 || s === 4 ? 1 : -1;
+  alight = board = null;
+  _bq.copy(C.quat).invert();
+  const p = camera.position.clone().sub(C.pos).applyQuaternion(_bq);
+  if (lastView === 'fp' && p.x * side > 0.7 && p.length() < 4) board = { t: 0, side, p, q: _bq.clone().multiply(camera.quaternion) };
+}
+function moveBoard(dt, C) {
+  board.t += dt;
+  const k = Math.min(1, board.t / BOARD), e = k * k * (3 - 2 * k), a = (1 - e) * (1 - e), b = 2 * e * (1 - e);
+  const eye = _b0.copy(camera.position).sub(C.pos).applyQuaternion(_bq.copy(C.quat).invert());
+  const door = _d.set(1.05 * board.side, eye.y, eye.z + 0.1);
+  camera.position.copy(eye).multiplyScalar(e * e).addScaledVector(door, b).addScaledVector(board.p, a).applyQuaternion(C.quat).add(C.pos);
+  camera.quaternion.slerpQuaternions(_bq.copy(C.quat).multiply(board.q), camera.quaternion, e);
+  if (k < 1) return;
+  board = null;
+  game.refreshWeapon();
+}
+function moveAlight(dt) {
+  alight.off ??= alight.from.clone().sub(camera.position);
+  alight.t += dt;
+  const k = Math.min(1, alight.t / ALIGHT), e = k * k * (3 - 2 * k), up = THREE.MathUtils.smoothstep(k, 0.35, 1);
+  camera.position.x += alight.off.x * (1 - e);
+  camera.position.z += alight.off.z * (1 - e);
+  camera.position.y += alight.off.y * (1 - up);
+  if (k < 1 && alight.off.lengthSq() < 6) return;
+  alight = null;
+  game.refreshWeapon();
+}
 function enterSeat(c, s) {
+  if (!seat) startBoard(c, s);
   seat = { c, s, view: lastView, lean: false };
   lean.set(0, 0, 0);
   swims = false;
@@ -1398,6 +1434,8 @@ function enterSeat(c, s) {
 function exitSeat(c, s, keep = false) {
   if (!seat) return;
   if (seat.lean) vehicles.lowerWindow(c, vehicles.seatPane(s), false);
+  board = null;
+  alight = !keep && seat.view === 'fp' ? { t: 0, from: camera.position.clone(), off: null } : null;
   seat = null;
   if (!keep) {
     const p = vehicles.exitPoint(c, s);
@@ -1418,7 +1456,7 @@ const THROWN_REST = 1, THROWN_MAX = 6;
 function throwOut(c, s, at) {
   if (!seat) return;
   if (seat.lean) vehicles.lowerWindow(c, vehicles.seatPane(s), false);
-  seat = null;
+  seat = board = null;
   crouched = true;
   setHeight(CROUCH_H);
   placePlayer(at.x, at.feet, at.z, yaw);
@@ -1497,8 +1535,10 @@ function seatCamera(dt) {
     camera.position.add(destruction.shake(_shake));
     _carQ.copy(C.quat);
     camera.quaternion.copy(_carQ).multiply(_sq.setFromEuler(_e.set(seatPitch, seatYaw, 0, 'YXZ')));
+    if (board) moveBoard(dt, C);
     return;
   }
+  board = null;
   _tgt.copy(C.pos).y += 1.0;
   if (seat.view === 'tp') {
     const want = vehicles.yaw(seat.c) + seatYaw;
@@ -2101,7 +2141,7 @@ function updatePerf(now) {
 const _ray = new THREE.Ray(), _shake = new THREE.Vector3();
 const DOWN_EYE = 0.5;       // m: the eye of a thrown player is this much lower
 function syncCamera(dt = 0) {
-  if (game?.deathView()) return;
+  if (game?.deathView()) { board = alight = null; return; }
   if (seat) { seatCamera(dt); return; }
   moveEye(dt);
   moveLean(dt);
@@ -2117,6 +2157,7 @@ function syncCamera(dt = 0) {
     camera.position.y -= Math.min(DOWN_EYE * down, Math.max(0, eyeH - 0.3));
     camera.rotation.set(pitch + off.pitch, yaw + off.yaw, down);
   } else camera.rotation.set(pitch, yaw, 0);
+  if (alight) moveAlight(dt);
 }
 function frame(now = performance.now()) {
   const dt = Math.min(0.05, (now - last) / 1000);
@@ -2370,6 +2411,8 @@ const loadWorld = () => loading ??= load().then(async () => {
     },
     actors, fx, glass, physics, fpLayer: FP_LAYER, leafLayer: LEAF_LAYER, fpCamera, autumn, lights, curtains, velocity, lods,
     vehicles, garages, detail, enterSeat, exitSeat, seatState,
+    boarding: () => !!(board || alight),
+    windowAt: (feet, at) => windows?.find(feet, at) ?? null,
     throwOut, thrown: () => !!(thrown || vault), land: () => { thrown = null; },
     waterOver,
     // the start of an own shot: the eye of the seat in a car (also in the views from outside), else the camera
@@ -2407,6 +2450,7 @@ const loadWorld = () => loading ??= load().then(async () => {
       _view.prone = prone;
       _view.ladder = onLadder && player.start.y - RADIUS > ladder.Z0 + 0.15 && player.start.y - RADIUS < ladder.Z1 - 0.5 ? ladder : null;
       _view.mounted = !!mount;
+      _view.sill = mount ? mount.eye - MOUNT_EYE : undefined;
       _view.swims = swims && !seat;
       _view.under = under;
       return _view;

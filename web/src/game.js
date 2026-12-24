@@ -3,6 +3,7 @@ import { partCounts } from './houses.js';
 import { createNet, PROTO } from './net.js';
 import { BUFFER, Track, createPlayout } from './remote.js';
 import { ACTS } from './actors.js';
+import { doorTime, driftFrom, rideIn, rideOut, stepDrift, stepRide } from './ride.js';
 import {
   MAX_FLIGHT, stepBullet,
   MAX_RICOCHETS, RICOCHET_DRAG, MIN_RICOCHET_SPEED, ROCKET_GLANCE, bulletRicochet, rocketGlance,
@@ -143,6 +144,7 @@ export function setupGame(ctx) {
   const _n = new THREE.Vector3(), _q = new THREE.Quaternion();
   const _right = new THREE.Vector3(), _up = new THREE.Vector3(), _seg = new THREE.Vector3(), _out = new THREE.Vector3();
   const _sa = new THREE.Vector3(), _sd = new THREE.Vector3();
+  if (c4Models) actors.setCharge(c4Models.charge);
 
   // ---------------------------------------------------------------- C4 looks
   // The charge is a CC0 model (data/c4, tools/make_c4.py). The timer module and the radio receiver on top of it
@@ -191,7 +193,8 @@ export function setupGame(ctx) {
 
   // The own player has a body: it walks (also on the start panel of ?debug) and is not a spectator.
   const hasBody = () => mode === 'menu' || (mode === 'play' && alive);
-  const _own = { pos: null, yaw: 0, pitch: 0, crouched: false, prone: false, mounted: false, swims: false, ladder: null, vel: null, onFloor: true };
+  const _own = { pos: null, yaw: 0, pitch: 0, crouched: false, prone: false, mounted: false, sill: undefined, swims: false, ladder: null, vel: null, onFloor: true };
+  const mine = { ride: null, drift: null };      // the own body on its way into a car or out of it
   const _ownLadder = { yaw: 0, h: 0 }, _stLadder = { yaw: 0, h: 0 };
   const ladderField = (out, l, feet) => {
     out.yaw = l.yaw;
@@ -218,16 +221,17 @@ export function setupGame(ctx) {
     _own.swims = v.swims;
     _own.ladder = v.ladder ? ladderField(_ownLadder, v.ladder, _own.pos) : null;
     _own.mounted = v.mounted;
+    _own.sill = v.sill;
     _own.vel = ctx.velocity;
     _own.onFloor = motion.onFloor;
     const w = testWeapon >= 0 ? testWeapon : mode === 'play' ? cur : -1;
     shade.setWeapon(w, ownMods(w));
     shade.setArmor(armor > 0);
     if (!players.size) actors.beginFrame(camera);      // else movePlayers did it
-    seatFields(_own, ctx.seatState(), v.yaw, false);
+    const seat = ctx.seatState();
+    if (!rideFields(mine, _own, dt)) seatFields(_own, seat, v.yaw, false);
     shade.update(dt, _own);
     // the own body in the car, for the views from outside
-    const seat = ctx.seatState();
     if (seat && seat.view !== 'fp') {
       if (selfLook !== myLook) {
         selfActor?.dispose();
@@ -245,6 +249,7 @@ export function setupGame(ctx) {
   // car), `relYaw` (the yaw of the head against the car), `seatDead`. `st.seat` = undefined: not in a car.
   const _seatPos = new THREE.Vector3(), _seatQ = new THREE.Quaternion(), _feetAt = [new THREE.Vector3(), new THREE.Vector3()];
   function seatFields(st, seat, yaw, dead) {
+    st.ride = undefined;
     if (!seat || !V?.cars[seat.c]) {
       st.seat = undefined;
       st.seatDead = false;
@@ -259,6 +264,45 @@ export function setupGame(ctx) {
     st.relYaw = turn - TWO_PI * Math.round(turn / TWO_PI);
     st.seatDead = dead;
     return true;
+  }
+
+  // The way into a seat and out of it (ride.js): `who` = a player or `mine`, { ride, drift }.
+  const upright = (C) => _p.set(0, 1, 0).applyQuaternion(C.quat).y > 0.85 && C.flood < 0.3;
+  function sitDown(who, c, s, feet, yaw) {
+    const C = V.cars[c];
+    // from one seat to another of the same car: no way outside
+    const moved = who.ride?.dir < 0 && who.ride.c === c && who.ride.t < 0.2;
+    who.drift = null;
+    who.ride = !moved && upright(C) ? rideIn(C, c, s, V.exitPoint(c, s), feet, yaw) : null;
+    if (who.ride) V.holdDoor(c, s, doorTime(who.ride));
+  }
+  function getOut(who, c, s) {
+    const C = V.cars[c];
+    who.drift = null;
+    who.ride = upright(C) ? rideOut(C, c, s, V.exitPoint(c, s)) : null;
+    if (who.ride) V.holdDoor(c, s, doorTime(who.ride));
+  }
+  function stopRide(who) { who.ride = who.drift = null; }
+  const _ride = { k: 0, at: null, right: false, pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0 }, _drifted = new THREE.Vector3();
+  /** The fields of the actor on that way; `st.pos` = the real feet before it. False: it has none (now `seatFields`). */
+  function rideFields(who, st, dt) {
+    const r = who.ride, C = r && V?.cars[r.c];
+    if (C) {
+      const phase = stepRide(r, dt, C, st.pos, _ride);
+      if (phase === 'walk') {
+        Object.assign(st, { seat: undefined, ride: undefined, seatDead: false, pos: _ride.pos, vel: _ride.vel, yaw: _ride.yaw, pitch: 0, crouched: false, prone: false, mounted: false, swims: false, ladder: null, onFloor: true });
+        return true;
+      }
+      if (phase === 'seat') {
+        seatFields(st, r, V.yaw(r.c), false);
+        st.ride = _ride;
+        return true;
+      }
+      who.ride = null;
+      if (r.dir < 0) who.drift = driftFrom(r.at, st.pos);
+    }
+    if (who.drift && !stepDrift(who.drift, dt, st.pos = _drifted.copy(st.pos))) who.drift = null;
+    return false;
   }
 
   // ---------------------------------------------------------------- HUD (hud.js; the names come from other users: text nodes only)
@@ -330,7 +374,7 @@ export function setupGame(ctx) {
   function showWeapon() {
     // in a car: the first-person weapon only in the view from the eye, not for the driver
     const seat = ctx.seatState?.();
-    const hands = !seat || (seat.view === 'fp' && seat.s !== 0);
+    const hands = !ctx.boarding?.() && (!seat || (seat.view === 'fp' && seat.s !== 0));
     c4Hand.visible = hands && !hidden && alive && cur === C4;
     detonator.visible = hands && !hidden && alive && (cur === C4 || detonatorShow > 0);
     if (!fp) return;
@@ -376,7 +420,7 @@ export function setupGame(ctx) {
     scene.add(tag);
     const pl = {
       id, name, look, actor: actors.create(look), tag, alive: false, crouched: false, prone: false, device: false, mods, weapon: NO_WEAPON, armored: false,
-      track: new Track(), pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, pitch: 0, walk: audio.walker(false),
+      ride: null, drift: null, sill: null, track: new Track(), pos: new THREE.Vector3(), vel: new THREE.Vector3(), yaw: 0, pitch: 0, walk: audio.walker(false),
     };
     // the magazine and the action of a remote reload, at the hands
     pl.actor.onEvent = (ev) => audio.foley(pl.actor.weapon, ev, _p.copy(pl.pos).setY(pl.pos.y + 1.3));
@@ -385,6 +429,7 @@ export function setupGame(ctx) {
 
   /** The player stands at this place (a spawn, a dummy): no walk from the last place. */
   function putPlayer(pl, x, y, z, yaw, vx = 0, vz = 0) {
+    stopRide(pl);
     pl.track.reset(x, y, z, yaw, vx, 0, vz);
     pl.pos.set(x, y, z);
     pl.vel.set(vx, 0, vz);
@@ -464,7 +509,7 @@ export function setupGame(ctx) {
     }
   }
 
-  const _st = { pos: null, yaw: 0, pitch: 0, crouched: false, prone: false, mounted: false, swims: false, ladder: null, vel: null, onFloor: true, thrown: undefined };
+  const _st = { pos: null, yaw: 0, pitch: 0, crouched: false, prone: false, mounted: false, sill: undefined, swims: false, ladder: null, vel: null, onFloor: true, thrown: undefined };
 
   /** The own player does something with the body (actors.js ACTS): his shadow does it, and the others see it. */
   function act(name) {
@@ -477,6 +522,7 @@ export function setupGame(ctx) {
   // crash makes a ragdoll of it, outside the car and with its velocity.
   function throwPlayer(pl, at) {
     pl.seat = null;
+    stopRide(pl);
     pl.track.reset(at.x, at.feet, at.z, pl.yaw, at.v.x, at.v.y, at.v.z);
     pl.pos.set(at.x, at.feet, at.z);
     pl.vel.copy(at.v);
@@ -484,7 +530,7 @@ export function setupGame(ctx) {
     if (dir.lengthSq() < 0.01) dir.set(-Math.sin(pl.yaw), 0, -Math.cos(pl.yaw));
     dir.normalize();
     pl.thrown = { axis: new THREE.Vector3(dir.z, 0, -dir.x), yaw: Math.atan2(-dir.x, -dir.z), k: 1, h: 1.45, rest: 0, age: 0, down: false, up: 0 };
-    Object.assign(_st, { pos: pl.pos, yaw: pl.thrown.yaw, swims: false, ladder: null, prone: false, pitch: pl.pitch, crouched: pl.crouched, vel: pl.vel, onFloor: false, seat: undefined, thrown: pl.thrown });
+    Object.assign(_st, { pos: pl.pos, yaw: pl.thrown.yaw, swims: false, ladder: null, prone: false, pitch: pl.pitch, crouched: pl.crouched, vel: pl.vel, onFloor: false, seat: undefined, ride: undefined, thrown: pl.thrown });
     pl.actor.update(0.001, _st);
   }
   // The body flies head first, face down, slides on its belly, and gets up when it lay still for 0.6 s.
@@ -516,6 +562,18 @@ export function setupGame(ctx) {
       pl.air = world.rayDistance(_ray, 1) > (vy > 1 ? 0.52 : 0.75);
     }
     return !pl.air;
+  }
+  // How high over his feet the sill is on which another player has his gun: the window before him, found once.
+  function sillOf(pl) {
+    if (!pl.mounted) {
+      pl.sill = null;
+      return undefined;
+    }
+    if (!pl.sill || Math.hypot(pl.sill.x - pl.pos.x, pl.sill.z - pl.pos.z) > 0.1) {
+      const w = ctx.windowAt(pl.pos, pl.yaw);
+      pl.sill = { x: pl.pos.x, z: pl.pos.z, h: w ? w.sill - pl.pos.y : undefined };
+    }
+    return pl.sill.h;
   }
   function movePlayers(now, dt) {
     if (!players.size) return;
@@ -552,7 +610,8 @@ export function setupGame(ctx) {
       _st.vel = pl.vel;
       _st.onFloor = !!l || onGround(pl, dt);
       _st.thrown = moveThrownPlayer(pl, dt, _st.onFloor);
-      if (seatFields(_st, pl.seat && { ...pl.seat, lean: pl.lean }, pl.yaw, false)) pl.pos.copy(_st.pos);
+      _st.sill = sillOf(pl);
+      if (!rideFields(pl, _st, dt) && seatFields(_st, pl.seat && { ...pl.seat, lean: pl.lean }, pl.yaw, false)) pl.pos.copy(_st.pos);
       pl.actor.update(dt, _st);
       pl.actor.updateWounds();
       pl.walk(pl.pos, dt, pl.crouched || pl.prone);
@@ -1008,7 +1067,7 @@ export function setupGame(ctx) {
   }
 
   function tryFire(now) {
-    if (mode !== 'play' || !alive || !active || hidden || cur < 0 || reload || activeWheel?.open || ctx.thrown()) { burst = 0; return; }
+    if (mode !== 'play' || !alive || !active || hidden || cur < 0 || reload || activeWheel?.open || ctx.thrown() || ctx.boarding()) { burst = 0; return; }
     const seat = ctx.seatState();
     if (!seatAllows(seat)) {
       firing = false;
@@ -1378,7 +1437,6 @@ export function setupGame(ctx) {
       _p.copy(carHit.point).sub(C.pos).applyQuaternion(_q);
       _n.copy(carHit.normal).applyQuaternion(_q);
       net.send({ t: 'plant', p: point(_p), n: unit(_n), fuse: FUSES[fuse], car: carHit.c });
-      act('Use');
       return;
     }
     rc.set(_o, _d);
@@ -1391,7 +1449,6 @@ export function setupGame(ctx) {
     kick = 0.08;
     _p.copy(_o).addScaledVector(_d, dist);
     net.send({ t: 'plant', p: point(_p), n: unit(_n), fuse: FUSES[fuse] });
-    act('Use');
   }
 
   function screenTexture() {
@@ -1638,18 +1695,29 @@ export function setupGame(ctx) {
         const was = V.cars[ev.c].seats[ev.s];
         V.setSeat(ev.c, ev.s, ev.id);
         if (was && was !== ev.id) {
-          if (was === myId) ctx.exitSeat(ev.c, ev.s, !!ev.eject && !alive);
+          if (was === myId) {
+            ctx.exitSeat(ev.c, ev.s, !!ev.eject && !alive);
+            if (alive) getOut(mine, ev.c, ev.s);
+          }
           const pl = players.get(was);
           if (pl?.seat?.c === ev.c && pl.seat.s === ev.s) {
             pl.seat = null;
             if (pl.lean && V.seatPane(ev.s) >= 0) V.lowerWindow(ev.c, V.seatPane(ev.s), false);
-            if (!pl.alive) { pl.actor.group.visible = false; pl.tag.visible = false; }      // the body in the seat is gone
+            if (pl.alive) getOut(pl, ev.c, ev.s);
+            else { pl.actor.group.visible = false; pl.tag.visible = false; }      // the body in the seat is gone
           }
         }
-        if (ev.id === myId) ctx.enterSeat(ev.c, ev.s);
+        if (ev.id === myId) {
+          sitDown(mine, ev.c, ev.s, ctx.feet(), ctx.view().yaw);
+          ctx.enterSeat(ev.c, ev.s);
+        }
         else if (ev.id) {
           const pl = players.get(ev.id);
-          if (pl) { pl.seat = { c: ev.c, s: ev.s }; pl.thrown = null; }
+          if (pl) {
+            pl.seat = { c: ev.c, s: ev.s };
+            pl.thrown = null;
+            sitDown(pl, ev.c, ev.s, pl.pos, pl.yaw);
+          }
         }
         if (seatWheel?.open && seatCar === ev.c) seatWheel.redraw();
         break;
@@ -1662,7 +1730,10 @@ export function setupGame(ctx) {
         const at = V.throwPoint(ev.c, ev.s, ev.way, ev.v);
         V.setSeat(ev.c, ev.s, 0, true);
         const pl = players.get(ev.id);
-        if (ev.id === myId) ctx.throwOut(ev.c, ev.s, at);
+        if (ev.id === myId) {
+          stopRide(mine);
+          ctx.throwOut(ev.c, ev.s, at);
+        }
         else if (pl) {
           if (pl.lean && V.seatPane(ev.s) >= 0) V.lowerWindow(ev.c, V.seatPane(ev.s), false);
           throwPlayer(pl, at);
@@ -1844,6 +1915,7 @@ export function setupGame(ctx) {
       }
       case 'charge':
         addCharge(ev, clock());
+        (ev.by === myId ? shade : players.get(ev.by)?.actor)?.plant();
         audio.play('weapon_pickup', ev.by === myId ? null : _p.fromArray(ev.p));
         showStats();
         break;
@@ -1997,6 +2069,7 @@ export function setupGame(ctx) {
           if (pl?.seat) {
             // in a car: no ragdoll, the body stays in the seat until the server frees it
             pl.alive = false;
+            stopRide(pl);
             pl.tag.visible = false;
             _p.copy(pl.pos).y += 1;
             audio.play(ev.w === DROWNED ? 'bubbles' : 'death', _p);
@@ -2031,6 +2104,7 @@ export function setupGame(ctx) {
     else if (lastBlast && now - lastBlast.t < 0.5) cause = { blast: lastBlast.p };
     pl.alive = false;
     pl.thrown = null;
+    stopRide(pl);
     pl.tag.visible = false;
     pl.actor.die(cause);
   }
@@ -2039,6 +2113,7 @@ export function setupGame(ctx) {
   // the living player is cleared: the body has his weapon and his vest.
   function startDeath(by, w) {
     endDeath();
+    stopRide(mine);
     const eye = camera.position.clone(), v = ctx.view(), feet = ctx.feet(), att = players.get(by);
     _ray.origin.copy(eye);
     const room = world.rayDistance((_ray.direction.set(0, 1, 0), _ray), 6);
@@ -2169,6 +2244,7 @@ export function setupGame(ctx) {
     else {
       // offline: at once
       V.setSeat(seatCar, s, V.me);
+      sitDown(mine, seatCar, s, ctx.feet(), ctx.view().yaw);
       ctx.enterSeat(seatCar, s);
     }
   }
@@ -2180,7 +2256,9 @@ export function setupGame(ctx) {
     if (mode === 'play' && welcomed) net.send({ t: 'unsit' });
     else {
       V.setSeat(seat.c, seat.s, 0);
-      ctx.exitSeat(seat.c, seat.s, false);
+      const { c, s } = seat;
+      ctx.exitSeat(c, s, false);
+      getOut(mine, c, s);
     }
   }
   const pickActive = (i) => (activeWheel === seatWheel ? pickSeat(i) : selectWeapon(list[i]));
@@ -2334,16 +2412,33 @@ export function setupGame(ctx) {
       pl.crouched = crouched;
       pl.prone = prone;
     },
+    /** A dummy takes seat `s` of car `c`, or gets out (`s` < 0). */
+    seat(id, c, s) {
+      const pl = players.get(id);
+      if (s < 0) {
+        const was = pl.seat;
+        V.setSeat(c, was.s, 0);
+        const p = V.exitPoint(c, was.s);
+        putPlayer(pl, p.x, p.feet, p.z, pl.yaw);
+        pl.seat = null;
+        getOut(pl, c, was.s);
+      } else {
+        V.setSeat(c, s, id);
+        pl.seat = { c, s };
+        sitDown(pl, c, s, pl.pos, pl.yaw);
+      }
+    },
     /** A dummy in water, with the gun on a sill, or in the air (`vy`): what `move` does not say. */
     body(id, { swims = false, mounted = false, vy = 0 }) {
       const pl = players.get(id);
       Object.assign(pl, { swims, mounted });
       pl.track.rest.y = vy;
     },
-    /** A dummy does ACTS `name`, `draw`, `fire` or `reload`. */
+    /** A dummy does ACTS `name`, `plant`, `fire` or `reload`. */
     act(id, name) {
       const a = players.get(id).actor;
       if (name === 'reload') a.reloadAnim(false, 2.4);
+      else if (name === 'plant') a.plant();
       else if (name === 'fire') a.fireAnim(a.weapon);
       else a.playAct(name);
     },
