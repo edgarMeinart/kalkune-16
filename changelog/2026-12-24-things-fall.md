@@ -1,6 +1,6 @@
 # The fences, the lamps and the signs fall, the gates open
 
-Date: 2026-12-24. Protocol 14: the server of the same day is necessary. Pull request: PR_LINK.
+Date: 2026-12-24. Protocol 14: the server of the same day is necessary. Pull request: https://github.com/edgarMeinart/kalkune-16/pull/79.
 
 ## What changes
 
