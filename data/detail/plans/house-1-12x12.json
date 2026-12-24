@@ -1,0 +1,612 @@
+{
+ "type": "house-1-12x12",
+ "label": "private house, 1 storeys, about 12 x 12 m outside, walls: white silicate brick",
+ "programme": {
+  "title": "generic one-storey Soviet-era private house (approximation)",
+  "found": false,
+  "sources": [],
+  "years": null,
+  "rooms": [
+   {
+    "name": "прихожая",
+    "kind": "hall",
+    "area": 8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "кухня",
+    "kind": "kitchen",
+    "area": 14,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "гостиная",
+    "kind": "living",
+    "area": 20,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "спальня",
+    "kind": "bed",
+    "area": 12,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "спальня",
+    "kind": "bed",
+    "area": 12,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "спальня",
+    "kind": "bed",
+    "area": 10,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "коридор",
+    "kind": "corridor",
+    "area": 6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "ванная",
+    "kind": "bath",
+    "area": 4,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "санузел",
+    "kind": "bath",
+    "area": 2,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "кладовая",
+    "kind": "store",
+    "area": 6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "веранда",
+    "kind": "hall",
+    "area": 10,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "entrance hall opens to corridor",
+   "entrance hall opens to kitchen",
+   "kitchen opens to living room",
+   "corridor opens to bedrooms",
+   "corridor opens to bathroom and WC",
+   "corridor opens to storage room",
+   "porch or veranda opens to entrance hall"
+  ],
+  "notes": "Unverified general knowledge, not from any source. Typical: central entrance hall, often with porch or veranda; kitchen and heated living room near the stove or boiler; two or three bedrooms off corridor or hall with small bathroom and WC; utility space and cellar common. Room areas, door positions and wall thicknesses are invented approximations; mark as generic in the game."
+ },
+ "layouts": [
+  {
+   "house": 1785,
+   "length": 12.44,
+   "width": 11.56,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "веранда",
+        "kind": "hall",
+        "u0": 5.6,
+        "v0": 0.3,
+        "u1": 8.2,
+        "v1": 2.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "прихожая",
+        "kind": "hall",
+        "u0": 5.6,
+        "v0": 2.72,
+        "u1": 8.2,
+        "v1": 5.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "кухня",
+        "kind": "kitchen",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 5.48,
+        "v1": 5.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "гостиная",
+        "kind": "living",
+        "u0": 8.32,
+        "v0": 0.3,
+        "u1": 12.14,
+        "v1": 5.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "коридор",
+        "kind": "corridor",
+        "u0": 0.3,
+        "v0": 5.62,
+        "u1": 12.14,
+        "v1": 6.82,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 6.94,
+        "u1": 4.4,
+        "v1": 11.26,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "ванная",
+        "kind": "bath",
+        "u0": 4.52,
+        "v0": 6.94,
+        "u1": 6.4,
+        "v1": 9.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "санузел",
+        "kind": "bath",
+        "u0": 6.52,
+        "v0": 6.94,
+        "u1": 8.5,
+        "v1": 9.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "спальня",
+        "kind": "bed",
+        "u0": 8.62,
+        "v0": 6.94,
+        "u1": 12.14,
+        "v1": 11.26,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "кладовая",
+        "kind": "store",
+        "u0": 4.52,
+        "v0": 9.12,
+        "u1": 8.5,
+        "v1": 11.26,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        4,
+        5
+       ],
+       [
+        4,
+        6
+       ],
+       [
+        4,
+        7
+       ],
+       [
+        4,
+        8
+       ],
+       [
+        8,
+        9
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 369,
+   "length": 12.6,
+   "width": 12.06,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.6,
+        "v1": 4.3,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "спальня",
+        "kind": "bed",
+        "u0": 3.72,
+        "v0": 0.3,
+        "u1": 6.8,
+        "v1": 4.3,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "кухня",
+        "kind": "kitchen",
+        "u0": 6.92,
+        "v0": 0.3,
+        "u1": 9.4,
+        "v1": 4.3,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "гостиная",
+        "kind": "living",
+        "u0": 9.52,
+        "v0": 0.3,
+        "u1": 12.3,
+        "v1": 4.3,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "коридор",
+        "kind": "corridor",
+        "u0": 0.3,
+        "v0": 4.42,
+        "u1": 7.88,
+        "v1": 5.72,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "прихожая",
+        "kind": "hall",
+        "u0": 8.0,
+        "v0": 4.42,
+        "u1": 10.18,
+        "v1": 7.4,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "веранда",
+        "kind": "hall",
+        "u0": 10.3,
+        "v0": 4.42,
+        "u1": 12.3,
+        "v1": 8.19,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 5.84,
+        "u1": 4.4,
+        "v1": 11.76,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "кладовая",
+        "kind": "store",
+        "u0": 4.52,
+        "v0": 5.84,
+        "u1": 6.1,
+        "v1": 7.4,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "ванная",
+        "kind": "bath",
+        "u0": 6.22,
+        "v0": 5.84,
+        "u1": 7.88,
+        "v1": 7.4,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "спальня",
+        "kind": "bed",
+        "u0": 4.52,
+        "v0": 7.52,
+        "u1": 10.18,
+        "v1": 11.76,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "кабинет",
+        "kind": "office",
+        "u0": 10.3,
+        "v0": 8.31,
+        "u1": 12.3,
+        "v1": 11.76,
+        "flat": -1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        6
+       ],
+       [
+        6,
+        5
+       ],
+       [
+        5,
+        4
+       ],
+       [
+        5,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        4,
+        1
+       ],
+       [
+        4,
+        7
+       ],
+       [
+        4,
+        8
+       ],
+       [
+        4,
+        9
+       ],
+       [
+        5,
+        10
+       ],
+       [
+        6,
+        11
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 2189,
+   "length": 11.43,
+   "width": 11.68,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "веранда",
+        "kind": "hall",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.3,
+        "v1": 2.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "прихожая",
+        "kind": "hall",
+        "u0": 0.3,
+        "v0": 2.62,
+        "u1": 3.3,
+        "v1": 4.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "кухня",
+        "kind": "kitchen",
+        "u0": 3.42,
+        "v0": 0.3,
+        "u1": 7.5,
+        "v1": 4.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "гостиная",
+        "kind": "living",
+        "u0": 7.62,
+        "v0": 0.3,
+        "u1": 11.13,
+        "v1": 4.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "коридор",
+        "kind": "corridor",
+        "u0": 0.3,
+        "v0": 4.62,
+        "u1": 11.13,
+        "v1": 5.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 6.02,
+        "u1": 3.3,
+        "v1": 11.38,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "спальня",
+        "kind": "bed",
+        "u0": 3.42,
+        "v0": 6.02,
+        "u1": 6.0,
+        "v1": 11.38,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "коридор",
+        "kind": "corridor",
+        "u0": 6.12,
+        "v0": 6.02,
+        "u1": 7.4,
+        "v1": 9.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "спальня",
+        "kind": "bed",
+        "u0": 7.52,
+        "v0": 6.02,
+        "u1": 11.13,
+        "v1": 8.4,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "ванная",
+        "kind": "bath",
+        "u0": 7.52,
+        "v0": 8.52,
+        "u1": 11.13,
+        "v1": 11.38,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "кладовая",
+        "kind": "store",
+        "u0": 6.12,
+        "v0": 9.62,
+        "u1": 7.4,
+        "v1": 11.38,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        4,
+        5
+       ],
+       [
+        4,
+        6
+       ],
+       [
+        4,
+        7
+       ],
+       [
+        7,
+        8
+       ],
+       [
+        7,
+        9
+       ],
+       [
+        7,
+        10
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 4
+}

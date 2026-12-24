@@ -1,0 +1,408 @@
+{
+ "tile": [
+  8,
+  2
+ ],
+ "segments": [
+  {
+   "id": 196145758,
+   "s0": 275.0,
+   "s1": 300.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": 5.5,
+    "wear": 2,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "edge_lines"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r196145758_11f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "fWK1MTpOR1Ju72z3xDdDMw",
+     "dist": 3
+    },
+    {
+     "file": "r196145758_11b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "fWK1MTpOR1Ju72z3xDdDMw",
+     "dist": 3
+    }
+   ]
+  },
+  {
+   "id": 196145758,
+   "s0": 300.0,
+   "s1": 325.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": 6.0,
+    "wear": 2,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "edge_lines"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r196145758_12f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "ODgeAYMFc8XzypyMUy4Rjg",
+     "dist": 3.4
+    },
+    {
+     "file": "r196145758_12b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "ODgeAYMFc8XzypyMUy4Rjg",
+     "dist": 3.4
+    }
+   ]
+  },
+  {
+   "id": 196145758,
+   "s0": 350.0,
+   "s1": 375.0,
+   "road": {
+    "surface": "asphalt",
+    "width": 5.5,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "edge_lines"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r196145758_14f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "tTcmFncAp-FRMkW8ILgngg",
+     "dist": 5.1
+    },
+    {
+     "file": "r196145758_14b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "tTcmFncAp-FRMkW8ILgngg",
+     "dist": 5.1
+    }
+   ]
+  },
+  {
+   "id": 196145758,
+   "s0": 375.0,
+   "s1": 400.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": 5.5,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "edge_lines"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r196145758_15f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "hii8dG5epWUyk2cOUtyBwA",
+     "dist": 8.9
+    },
+    {
+     "file": "r196145758_15b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "hii8dG5epWUyk2cOUtyBwA",
+     "dist": 8.9
+    }
+   ]
+  },
+  {
+   "id": 196145758,
+   "s0": 400.0,
+   "s1": 425.0,
+   "road": {
+    "surface": "asphalt",
+    "width": 5.5,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "edge_lines"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r196145758_16f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "Ac_KzMZFFPQYSF9LehMB9g",
+     "dist": 7.3
+    },
+    {
+     "file": "r196145758_16b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "Ac_KzMZFFPQYSF9LehMB9g",
+     "dist": 7.3
+    }
+   ]
+  },
+  {
+   "id": 196145758,
+   "s0": 425.0,
+   "s1": 450.0,
+   "road": {
+    "surface": "asphalt",
+    "width": 5.5,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "edge_lines"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r196145758_17f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "QF1qcNqHt2ePSy7MOm0EXw",
+     "dist": 3.2
+    },
+    {
+     "file": "r196145758_17b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "QF1qcNqHt2ePSy7MOm0EXw",
+     "dist": 3.2
+    }
+   ]
+  }
+ ],
+ "fields": [
+  {
+   "ring": [
+    [
+     -2185.9,
+     -1543.8
+    ],
+    [
+     -2120.7,
+     -1559.3
+    ],
+    [
+     -2108.3,
+     -1563.0
+    ],
+    [
+     -2090.3,
+     -1569.3
+    ],
+    [
+     -2086.7,
+     -1573.5
+    ],
+    [
+     -2050.9,
+     -1586.0
+    ],
+    [
+     -2049.1,
+     -1587.4
+    ],
+    [
+     -2048.0,
+     -1590.0
+    ],
+    [
+     -2048.4,
+     -1605.8
+    ],
+    [
+     -2050.7,
+     -1608.3
+    ],
+    [
+     -2053.5,
+     -1608.9
+    ],
+    [
+     -2069.1,
+     -1604.2
+    ],
+    [
+     -2185.7,
+     -1589.0
+    ],
+    [
+     -2300.2,
+     -1561.2
+    ],
+    [
+     -2302.6,
+     -1559.8
+    ],
+    [
+     -2304.0,
+     -1556.8
+    ],
+    [
+     -2303.9,
+     -1540.0
+    ],
+    [
+     -2302.5,
+     -1537.5
+    ],
+    [
+     -2299.5,
+     -1536.0
+    ],
+    [
+     -2216.6,
+     -1536.0
+    ],
+    [
+     -2189.1,
+     -1541.7
+    ]
+   ],
+   "holes": [],
+   "kind": "meadow",
+   "rows_deg": 167.6,
+   "tracks": [
+    [
+     [
+      -2255.1,
+      -1542.2
+     ],
+     [
+      -2265.3,
+      -1553.7
+     ],
+     [
+      -2269.2,
+      -1563.2
+     ],
+     [
+      -2270.1,
+      -1568.5
+     ]
+    ],
+    [
+     [
+      -2232.7,
+      -1551.7
+     ],
+     [
+      -2242.5,
+      -1560.3
+     ],
+     [
+      -2243.1,
+      -1571.6
+     ],
+     [
+      -2243.8,
+      -1574.9
+     ]
+    ],
+    [
+     [
+      -2111.2,
+      -1576.8
+     ],
+     [
+      -2111.3,
+      -1585.2
+     ],
+     [
+      -2113.2,
+      -1596.8
+     ],
+     [
+      -2113.7,
+      -1598.4
+     ]
+    ]
+   ],
+   "ditches": [],
+   "shrubs": [
+    [
+     -2291.8,
+     -1562.1,
+     4
+    ],
+    [
+     -2160.8,
+     -1569.0,
+     3
+    ]
+   ],
+   "props": [
+    {
+     "kind": "pasture_fence",
+     "x": -2203.7,
+     "z": -1564.6,
+     "yaw": 0.216
+    },
+    {
+     "kind": "pasture_fence",
+     "x": -2205.1,
+     "z": -1573.4,
+     "yaw": 1.787
+    },
+    {
+     "kind": "pasture_fence",
+     "x": -2191.8,
+     "z": -1576.1,
+     "yaw": 0.216
+    },
+    {
+     "kind": "pasture_fence",
+     "x": -2189.1,
+     "z": -1566.9,
+     "yaw": 1.787
+    },
+    {
+     "kind": "trough",
+     "x": -2197.9,
+     "z": -1569.7,
+     "yaw": 1.787
+    },
+    {
+     "kind": "campfire",
+     "x": -2195.4,
+     "z": -1564.7,
+     "yaw": 2.834
+    },
+    {
+     "kind": "old_pole",
+     "x": -2198.0,
+     "z": -1573.9,
+     "yaw": 2.834
+    }
+   ],
+   "story": "Старый колхозник держал у реки пасеку за жердяной оградой; в октябре ульи увёз в сарай на зиму, а в загородке остались корыто-поилка и пепел от дымаря.",
+   "inferred": false
+  }
+ ]
+}

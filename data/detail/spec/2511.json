@@ -1,0 +1,143 @@
+{
+ "id": 2511,
+ "addr": "Staru iela 10, Daugavpils",
+ "inferred": false,
+ "road": 39066570,
+ "street_normal": [
+  0.2414,
+  -0.9704
+ ],
+ "length": 10.36,
+ "width": 6.42,
+ "visible": true,
+ "confidence": 0.5,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "plaster",
+  "colour": "#d9cdb8",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#6f7470",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#e6e4dc",
+ "nalichnik": false,
+ "features": [],
+ "fence": {
+  "type": "chainlink",
+  "h": 1.2,
+  "colour": "#3a7a3a",
+  "setback": 2.0,
+  "gate_u": 0.4
+ },
+ "plants": [
+  {
+   "kind": "apple",
+   "u": 0.85,
+   "dist": 3.0,
+   "h": 4.0
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.75,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.0,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": {
+    "u": 0.4,
+    "style": "board",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.0,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.0,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.0,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.0,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "2511_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "JW37eMOF5AwrkgnmQ-Hl7Q",
+   "dist": 29.4
+  },
+  {
+   "file": "2511_w1_2014-08.webp",
+   "date": "2014-08",
+   "pano": "t-5iiUssIT-Og7iAOXmAVQ",
+   "dist": 42.3
+  }
+ ],
+ "notes": []
+}

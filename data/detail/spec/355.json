@@ -16,50 +16,56 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8cfbc",
+  "colour": "#d9cbb3",
   "colour2": null,
   "wear": 1
  },
- "plinth_h": 0.5,
+ "plinth_h": 0.4,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#5c5a55",
+  "colour": "#5a5852",
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#f0f0f0",
+ "frame_colour": "#e8e8e4",
  "nalichnik": false,
  "features": [
   {
    "kind": "antenna",
    "side": "street",
-   "u": 0.3
+   "u": 0.8
   },
   {
    "kind": "downpipe",
-   "side": "right",
-   "u": 0.05
+   "side": "street",
+   "u": 0.97
   },
   {
-   "kind": "number_plate",
-   "side": "right",
-   "u": 0.1
+   "kind": "gas_pipe",
+   "side": "street",
+   "u": 0.5
   }
  ],
- "fence": null,
+ "fence": {
+  "type": "sheet",
+  "h": 1.6,
+  "colour": "#5b4a3c",
+  "setback": 3,
+  "gate_u": 0.3
+ },
  "plants": [
   {
-   "kind": "apple",
-   "u": 0.3,
-   "dist": 4,
-   "h": 4
+   "kind": "shrub",
+   "u": 0.2,
+   "dist": 2,
+   "h": 2.5
   },
   {
-   "kind": "shrub",
-   "u": 0.0,
+   "kind": "hedge",
+   "u": 0.9,
    "dist": 3,
-   "h": 2
+   "h": 1.5
   }
  ],
  "entrances": 1,
@@ -68,20 +74,28 @@
    "side": "street",
    "win": [
     {
-     "u": 0.12,
+     "u": 0.25,
      "floor": 0,
-     "w": 1.0,
+     "w": 0.9,
      "h": 1.3,
      "sill": 0.9,
-     "type": "two_sash"
+     "type": "one_sash"
     },
     {
-     "u": 0.4,
+     "u": 0.5,
      "floor": 0,
-     "w": 1.0,
-     "h": 1.3,
+     "w": 0.9,
+     "h": 1.1,
      "sill": 0.9,
-     "type": "two_sash"
+     "type": "one_sash"
+    },
+    {
+     "u": 0.8,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic"
     }
    ],
    "door": null,
@@ -92,19 +106,27 @@
    "side": "left",
    "win": [
     {
-     "w": 1.0,
-     "h": 1.3,
+     "w": 0.9,
+     "h": 1.1,
      "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.25,
+     "type": "one_sash",
+     "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.0,
-     "h": 1.3,
+     "w": 0.9,
+     "h": 1.1,
      "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.75,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 1.1,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.833,
      "floor": 0
     },
     {
@@ -124,20 +146,36 @@
    "side": "right",
    "win": [
     {
-     "u": 0.5,
-     "floor": 0,
-     "w": 1.4,
-     "h": 1.4,
+     "w": 0.9,
+     "h": 1.1,
      "sill": 0.9,
-     "type": "two_sash"
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 1.1,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 1.1,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.833,
+     "floor": 0
     },
     {
      "u": 0.5,
      "floor": 1,
-     "w": 1.1,
-     "h": 1.4,
-     "sill": 0.5,
-     "type": "three_sash"
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": {
@@ -146,25 +184,33 @@
     "canopy": true
    },
    "balcony": [],
-   "inferred": false
+   "inferred": true
   },
   {
    "side": "back",
    "win": [
     {
-     "w": 1.0,
-     "h": 1.3,
+     "w": 0.9,
+     "h": 1.1,
      "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.25,
+     "type": "one_sash",
+     "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.0,
-     "h": 1.3,
+     "w": 0.9,
+     "h": 1.1,
      "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.75,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 1.1,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.833,
      "floor": 0
     }
    ],
@@ -185,6 +231,18 @@
    "date": "2011-09",
    "pano": "VfVFUVrNZBrLwJrH12iW7w",
    "dist": 32.5
+  },
+  {
+   "file": "355_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "yTfVr26vaR6DGC0r1ii7VQ",
+   "dist": 24.1
+  },
+  {
+   "file": "355_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "D8GstSpLkJ85Os0WigAW6w",
+   "dist": 39.5
   }
  ],
  "notes": [

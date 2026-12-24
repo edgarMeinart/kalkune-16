@@ -1,0 +1,274 @@
+{
+ "id": 4467,
+ "addr": null,
+ "inferred": false,
+ "road": 716932465,
+ "street_normal": [
+  -0.3389,
+  0.9408
+ ],
+ "length": 39.18,
+ "width": 15.7,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "industrial",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "brick_red",
+  "colour": "#b05a40",
+  "colour2": "#d9d6cc",
+  "wear": 2
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "flat",
+  "mat": "metal",
+  "colour": "#8c9298",
+  "ridge": null,
+  "chimneys": 0
+ },
+ "frame_colour": "#5a5a5a",
+ "nalichnik": false,
+ "features": [],
+ "fence": null,
+ "plants": [],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.03,
+     "floor": 0,
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.18,
+     "floor": 0,
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.35,
+     "floor": 0,
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.62,
+     "floor": 0,
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.72,
+     "floor": 0,
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.84,
+     "floor": 0,
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.93,
+     "floor": 0,
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash",
+     "u": 0.833,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash",
+     "u": 0.833,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash",
+     "u": 0.062,
+     "floor": 0
+    },
+    {
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash",
+     "u": 0.188,
+     "floor": 0
+    },
+    {
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash",
+     "u": 0.312,
+     "floor": 0
+    },
+    {
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash",
+     "u": 0.438,
+     "floor": 0
+    },
+    {
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash",
+     "u": 0.562,
+     "floor": 0
+    },
+    {
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash",
+     "u": 0.688,
+     "floor": 0
+    },
+    {
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash",
+     "u": 0.812,
+     "floor": 0
+    },
+    {
+     "w": 1.5,
+     "h": 1.8,
+     "sill": 1.2,
+     "type": "one_sash",
+     "u": 0.938,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.5,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "4467_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "ZckuZsg_O9Ya1x5ldKug_w",
+   "dist": 9.2
+  },
+  {
+   "file": "4467_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "QUDBqdmEHKaBzeQmwj9rbg",
+   "dist": 36.3
+  },
+  {
+   "file": "4467_2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "SqIlQdM0gqL23qm4x0kmxQ",
+   "dist": 34
+  }
+ ],
+ "notes": [
+  "door on the back side: no photo shows one"
+ ]
+}

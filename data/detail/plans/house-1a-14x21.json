@@ -1,0 +1,334 @@
+{
+ "type": "house-1a-14x21",
+ "label": "private house, 1 storeys and an attic, about 14 x 21 m outside, walls: wood",
+ "programme": {
+  "title": "Private wooden house, 1 storey plus attic, about 14 × 21 m (Daugavpils suburb, 2011)",
+  "found": false,
+  "sources": [
+   "cyberleninka.ru/article/n/opyt-proektirovaniya-derevyannogo-zhilya-v-sssr"
+  ],
+  "years": null,
+  "rooms": [],
+  "links": [],
+  "notes": "No qualifying plan found; the report gives no confirmed typical features. Article notes: guest room on ground floor, bedrooms on upper or attic floor, living rooms face south, service rooms face north. No room areas used."
+ },
+ "layouts": [
+  {
+   "house": 4501,
+   "length": 13.97,
+   "width": 21.35,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 0.2,
+        "v0": 0.2,
+        "u1": 6.9,
+        "v1": 6.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 7.02,
+        "v0": 0.2,
+        "u1": 13.77,
+        "v1": 6.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.2,
+        "v0": 6.12,
+        "u1": 6.9,
+        "v1": 9.6,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Детская",
+        "kind": "bed",
+        "u0": 7.02,
+        "v0": 6.12,
+        "u1": 13.77,
+        "v1": 9.6,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 0.2,
+        "v0": 9.72,
+        "u1": 13.77,
+        "v1": 12.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 0.2,
+        "v0": 12.12,
+        "u1": 5.9,
+        "v1": 14.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня 2",
+        "kind": "bed",
+        "u0": 0.2,
+        "v0": 14.62,
+        "u1": 5.9,
+        "v1": 21.15,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Зал",
+        "kind": "living",
+        "u0": 6.02,
+        "v0": 12.12,
+        "u1": 10.0,
+        "v1": 21.15,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Столовая",
+        "kind": "living",
+        "u0": 10.12,
+        "v0": 12.12,
+        "u1": 13.77,
+        "v1": 21.15,
+        "flat": 1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        4,
+        5
+       ],
+       [
+        4,
+        7
+       ],
+       [
+        4,
+        8
+       ],
+       [
+        7,
+        6
+       ],
+       [
+        4,
+        -1
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 617,
+   "length": 21.41,
+   "width": 13.8,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 4.9,
+        "v1": 3.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 5.02,
+        "v0": 0.3,
+        "u1": 10.2,
+        "v1": 5.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 10.32,
+        "v0": 0.3,
+        "u1": 21.11,
+        "v1": 6.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 0.3,
+        "v0": 3.62,
+        "u1": 4.9,
+        "v1": 5.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Ванная",
+        "kind": "bath",
+        "u0": 0.3,
+        "v0": 5.62,
+        "u1": 3.5,
+        "v1": 8.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 3.62,
+        "v0": 5.62,
+        "u1": 4.9,
+        "v1": 8.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Холл",
+        "kind": "corridor",
+        "u0": 5.02,
+        "v0": 5.62,
+        "u1": 10.2,
+        "v1": 8.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Комната гостевая",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 8.62,
+        "u1": 6.5,
+        "v1": 13.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня 1",
+        "kind": "bed",
+        "u0": 6.62,
+        "v0": 8.62,
+        "u1": 13.0,
+        "v1": 13.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня 2",
+        "kind": "bed",
+        "u0": 13.12,
+        "v0": 6.12,
+        "u1": 21.11,
+        "v1": 13.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Проходная",
+        "kind": "hall",
+        "u0": 10.32,
+        "v0": 6.12,
+        "u1": 13.0,
+        "v1": 8.5,
+        "flat": 1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        6
+       ],
+       [
+        6,
+        10
+       ],
+       [
+        10,
+        2
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        6,
+        8
+       ],
+       [
+        10,
+        9
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 2
+}

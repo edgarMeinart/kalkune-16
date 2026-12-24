@@ -1,0 +1,187 @@
+{
+ "plot": "05000130503",
+ "fences": [
+  {
+   "id": 3178,
+   "type": "picket",
+   "h": 1.2,
+   "colour": "#3f7a4a",
+   "gate": 0.227,
+   "wicket": 0.678,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 3179,
+   "type": "chainlink",
+   "h": 1.2,
+   "colour": "#8a8a80",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 3180,
+   "type": "chainlink",
+   "h": 1.2,
+   "colour": "#8a8a80",
+   "gate": null,
+   "wicket": null,
+   "gap": [
+    0.303,
+    0.49
+   ],
+   "inferred": true
+  },
+  {
+   "id": 3181,
+   "type": "picket",
+   "h": 1.2,
+   "colour": "#5a6a50",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  }
+ ],
+ "areas": [],
+ "lines": [
+  {
+   "kind": "drive_concrete",
+   "pts": [
+    [
+     -2456.74,
+     -1189.98
+    ],
+    [
+     -2452.12,
+     -1190.32
+    ]
+   ],
+   "w": 3
+  }
+ ],
+ "things": [
+  {
+   "kind": "compost",
+   "x": -2429.62,
+   "z": -1175.97,
+   "yaw": 1.342,
+   "l": 1.5,
+   "w": 1,
+   "colour": null,
+   "inferred": true
+  },
+  {
+   "kind": "clothes_line",
+   "x": -2436.78,
+   "z": -1181.84,
+   "yaw": 1.264,
+   "l": 5,
+   "w": 0.3,
+   "colour": null,
+   "inferred": true
+  }
+ ],
+ "trees": [
+  {
+   "x": -2463.8,
+   "z": -1186.8,
+   "h": 8.2,
+   "r": 2.5,
+   "kind": "broadleaf"
+  },
+  {
+   "x": -2449.8,
+   "z": -1184.8,
+   "h": 4.8,
+   "r": 1.4,
+   "kind": "apple"
+  },
+  {
+   "x": -2465.8,
+   "z": -1183.2,
+   "h": 5.3,
+   "r": 1.7,
+   "kind": "apple"
+  },
+  {
+   "x": -2427.8,
+   "z": -1182.8,
+   "h": 7.2,
+   "r": 2.4,
+   "kind": "apple"
+  },
+  {
+   "x": -2466.2,
+   "z": -1180.2,
+   "h": 5.9,
+   "r": 2.6,
+   "kind": "apple"
+  },
+  {
+   "x": -2427.2,
+   "z": -1177.8,
+   "h": 4.2,
+   "r": 2.0,
+   "kind": "apple"
+  },
+  {
+   "x": -2461.2,
+   "z": -1186.8,
+   "h": 2.3,
+   "r": 0.6,
+   "kind": "shrub"
+  },
+  {
+   "x": -2426.0,
+   "z": -1186.2,
+   "h": 5.6,
+   "r": 0.8,
+   "kind": "broadleaf"
+  },
+  {
+   "x": -2434.8,
+   "z": -1176.4,
+   "h": 2.5,
+   "r": 0.8,
+   "kind": "shrub"
+  },
+  {
+   "x": -2435.2,
+   "z": -1175.1,
+   "h": 2.2,
+   "r": 0.6,
+   "kind": "shrub"
+  },
+  {
+   "x": -2426.2,
+   "z": -1173.2,
+   "h": 1.6,
+   "r": 0.6,
+   "kind": "currant"
+  },
+  {
+   "x": -2461.02,
+   "z": -1185.03,
+   "h": 1.2,
+   "r": 0.8,
+   "kind": "flowers"
+  }
+ ],
+ "hedges": [],
+ "drop": [],
+ "photos": [
+  "1897_w1_2011-09.webp",
+  "2388_w2_2011-09.webp",
+  "1848_w1_2011-09.webp",
+  "330_w1_2011-09.webp",
+  "2509_w1_2011-09.webp",
+  "1897_w2_2011-09.webp",
+  "r39066554_0f_2011-09.webp",
+  "r39066554_2b_2011-09.webp",
+  "r39066554_3b_2011-09.webp"
+ ],
+ "inferred": false
+}

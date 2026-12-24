@@ -1,0 +1,451 @@
+{
+ "type": "house-1a-8x12",
+ "label": "private house, 1 storeys and an attic, about 9 x 12 m outside, walls: plastered",
+ "programme": {
+  "title": "Type project, Bakhmetyevo (Tula region), one storey plus attic",
+  "found": true,
+  "sources": [
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p3-3",
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-6"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Гостиная",
+    "kind": "living",
+    "area": 20,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 7.3,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 11.2,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 12.6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 10.75,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Прихожая",
+    "kind": "hall",
+    "area": 7,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Living room and kitchen-dining room open onto the veranda (typical, similar handbook examples)",
+   "Street entrance leads to the entrance hall, then to the hall with dining area next to the kitchen (typical)",
+   "One room sometimes used as a walk-through to save on stoves (typical)",
+   "Door positions in this exact house not confirmed"
+  ],
+  "notes": "Veranda of 13.9 m² is listed but has no matching room kind, so it is omitted. The floor split is not confirmed: the source gives plans of the first floor and attic but does not say which rooms are where, so all rooms are set to level 0 and the attic bedroom location is unknown. No project number or year confirmed. Typical: clear split between day and sleeping rooms, main and service entrances, a veranda, living room about 20–23 m², bedrooms 7–13 m², kitchen about 10–11 m². Comparison house (87.8 m² total, one storey) not included as it is a different plan."
+ },
+ "layouts": [
+  {
+   "house": 551,
+   "length": 8.58,
+   "width": 12.17,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.0,
+        "v1": 4.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.12,
+        "v0": 0.3,
+        "u1": 4.6,
+        "v1": 4.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 4.72,
+        "v0": 0.3,
+        "u1": 8.28,
+        "v1": 3.3,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 4.12,
+        "u1": 4.72,
+        "v1": 8.4,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 4.84,
+        "v0": 3.42,
+        "u1": 8.28,
+        "v1": 7.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 4.84,
+        "v0": 7.12,
+        "u1": 8.28,
+        "v1": 11.87,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 8.52,
+        "u1": 3.0,
+        "v1": 11.87,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 3.12,
+        "v0": 8.52,
+        "u1": 4.72,
+        "v1": 11.87,
+        "flat": 1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        1
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        3,
+        6
+       ],
+       [
+        3,
+        7
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 1432,
+   "length": 8.83,
+   "width": 11.32,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.5,
+        "v1": 2.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 3.62,
+        "v0": 0.3,
+        "u1": 8.53,
+        "v1": 3.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 0.3,
+        "v0": 2.62,
+        "u1": 3.5,
+        "v1": 7.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 3.62,
+        "v0": 3.62,
+        "u1": 8.53,
+        "v1": 6.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 3.62,
+        "v0": 6.12,
+        "u1": 8.53,
+        "v1": 8.32,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 3.62,
+        "v0": 8.44,
+        "u1": 8.53,
+        "v1": 11.02,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.3,
+        "v0": 7.62,
+        "u1": 3.5,
+        "v1": 11.02,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        2,
+        6
+       ],
+       [
+        6,
+        5
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 586,
+   "length": 12.35,
+   "width": 8.1,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 4.52,
+        "v0": 0.3,
+        "u1": 9.08,
+        "v1": 4.2,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 4.4,
+        "v1": 2.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 3.02,
+        "u1": 2.64,
+        "v1": 7.8,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 2.76,
+        "v0": 3.02,
+        "u1": 4.4,
+        "v1": 6.08,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 2.76,
+        "v0": 6.2,
+        "u1": 4.4,
+        "v1": 7.8,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 4.52,
+        "v0": 4.32,
+        "u1": 8.0,
+        "v1": 7.8,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 9.2,
+        "v0": 0.3,
+        "u1": 12.05,
+        "v1": 2.28,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 9.2,
+        "v0": 2.4,
+        "u1": 12.05,
+        "v1": 4.2,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 8.12,
+        "v0": 4.32,
+        "u1": 12.05,
+        "v1": 7.8,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        7
+       ],
+       [
+        7,
+        0
+       ],
+       [
+        7,
+        6
+       ],
+       [
+        7,
+        8
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        3,
+        5
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 3
+}

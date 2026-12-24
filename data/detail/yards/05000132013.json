@@ -1,0 +1,155 @@
+{
+ "plot": "05000132013",
+ "fences": [
+  {
+   "id": 3589,
+   "type": "picket",
+   "h": 1.2,
+   "colour": "#7a6e5e",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 3961,
+   "type": "picket",
+   "h": 1.2,
+   "colour": "#7a6e5e",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 4525,
+   "type": "picket",
+   "h": 1.3,
+   "colour": "#6b5a4a",
+   "gate": 0.295,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 4526,
+   "type": "picket",
+   "h": 1.3,
+   "colour": "#6b5a4a",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  }
+ ],
+ "areas": [],
+ "lines": [
+  {
+   "kind": "drive_concrete",
+   "pts": [
+    [
+     -1828.47,
+     -1125.0
+    ],
+    [
+     -1824.94,
+     -1135.4
+    ],
+    [
+     -1821.7,
+     -1145.13
+    ]
+   ],
+   "w": 2.5
+  }
+ ],
+ "things": [
+  {
+   "kind": "bench",
+   "x": -1819.1,
+   "z": -1141.23,
+   "yaw": -1.826,
+   "l": 1.5,
+   "w": 0.5,
+   "colour": "#7a5a3a",
+   "inferred": true
+  }
+ ],
+ "trees": [
+  {
+   "x": -1826.2,
+   "z": -1137.8,
+   "h": 4.5,
+   "r": 2.5,
+   "kind": "apple"
+  },
+  {
+   "x": -1822.8,
+   "z": -1127.8,
+   "h": 2.7,
+   "r": 1.0,
+   "kind": "shrub"
+  },
+  {
+   "x": -1841.2,
+   "z": -1121.8,
+   "h": 9.3,
+   "r": 2.7,
+   "kind": "broadleaf"
+  },
+  {
+   "x": -1832.5,
+   "z": -1157.5,
+   "h": 2.5,
+   "r": 0.8,
+   "kind": "shrub"
+  },
+  {
+   "x": -1821.0,
+   "z": -1152.0,
+   "h": 1.5,
+   "r": 0.6,
+   "kind": "shrub"
+  },
+  {
+   "x": -1825.9,
+   "z": -1146.1,
+   "h": 1.5,
+   "r": 0.5,
+   "kind": "shrub"
+  },
+  {
+   "x": -1832.2,
+   "z": -1135.9,
+   "h": 1.5,
+   "r": 0.9,
+   "kind": "shrub"
+  }
+ ],
+ "hedges": [],
+ "drop": [
+  [
+   -1823.1,
+   -1144.5
+  ],
+  [
+   -1825.2,
+   -1144.2
+  ],
+  [
+   -1827.3,
+   -1144.7
+  ]
+ ],
+ "photos": [
+  "2166_w2_2011-09.webp",
+  "316_w1_2011-09.webp",
+  "1997_w2_2011-09.webp",
+  "2166_0_2011-09.webp",
+  "316_w2_2011-09.webp",
+  "1997_w3_2011-09.webp",
+  "r1245517841_12b_2011-09.webp",
+  "r1245517841_10f_2011-09.webp"
+ ],
+ "inferred": false
+}

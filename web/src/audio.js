@@ -18,7 +18,7 @@ import ARSENAL from './arsenal.json';
 const SURFACES = {
   wood: ['door_planks', 'bench_wood', 'parquet', 'boards', 'door_white', 'door_apartment', 'handrail', 'frame', 'sash', 'k18_door', 'k14_door', 'furn_veneer', 'furn_laminate', 'door_leather', 'pond_bark', 'pond_cut', 'dt_ex_boards_h', 'dt_ex_boards_v', 'dt_ex_boards_peel', 'dt_ex_boards_green', 'dt_ex_log', 'dt_ex_trim', 'dt_in_floor_planks', 'dt_in_wood', 'dt_in_wood_dark', 'dt_st_wood'],
   metal: ['galvanized', 'grate', 'drip', 'metal_dark', 'flashing', 'vent', 'sign', 'k18_gutter', 'wt_tank', 'wt_tank_low', 'wt_rust', 'wt_booth', 'wt_roof', 'wt_door', 'wt_mesh', 'wt_red', 'wt_white', 'wt_rru', 'wt_dish', 'wt_louvre', 'wt_rack', 'wt_beacon', 'furn_enamel', 'furn_metal', 'door_brass', 'dt_ex_metal', 'dt_ex_roof_metal', 'dt_in_metal', 'dt_in_enamel', 'dt_st_metal', 'dt_st_mesh', 'dt_st_wire', 'dt_st_rust'],
-  soft: ['linoleum', 'mat', 'furn_fabric', 'furn_bedding', 'furn_carpet', 'dt_in_floor_lino', 'dt_in_floor_lino_brown', 'dt_in_fabric', 'dt_in_carpet', 'dt_in_carpet_wall', 'dt_st_hay'],
+  soft: ['linoleum', 'mat', 'furn_fabric', 'furn_bedding', 'furn_carpet', 'dt_in_floor_lino', 'dt_in_floor_lino_brown', 'dt_in_fabric', 'dt_in_carpet', 'dt_in_carpet_wall', 'dt_st_hay', 'dt_st_film'],
   glass: ['glass', 'stair_glass', 'basement_glass', 'furn_dark'],
   grass: ['grass', 'dirt', 'soil', 'leaf', 'petal', 'pond_mud', 'pond_willow', 'park_floor', 'dt_rd_dirt', 'dt_rd_mud', 'dt_rd_puddle', 'dt_rd_stubble', 'dt_rd_ploughed'],
 };

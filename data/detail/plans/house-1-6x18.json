@@ -1,0 +1,153 @@
+{
+ "type": "house-1-6x18",
+ "label": "private house, 1 storeys, about 5 x 17 m outside, walls: plastered",
+ "programme": {
+  "title": "Soviet rural type projects (no match for 5 × 17 m one-storey house)",
+  "found": false,
+  "sources": [
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-4",
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-3",
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-5"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Гостиная",
+    "kind": "living",
+    "area": 18,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 12,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 9,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Прихожая",
+    "kind": "hall",
+    "area": 6,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Central hall joins all rooms (102-A-1-3 pattern, genre only)",
+   "Living room leads to kitchen-dining room (102-A-1-3 pattern)",
+   "Bedrooms form a separate zone (102-A-1-3 pattern)"
+  ],
+  "notes": "No plan found for a 5 × 17 m house. Typical sizes: common room 16–20 m², bedrooms 10–14 m², kitchen 8–10 m². Veranda or entrance hall at the front. A 5 m width would likely force a single row of rooms or a corridor along one side (extrapolation, not sourced). Stove and porch placement not stated in sources."
+ },
+ "layouts": [
+  {
+   "house": 1253,
+   "length": 5.31,
+   "width": 17.17,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 0.3,
+        "v0": 4.6,
+        "u1": 5.01,
+        "v1": 6.6,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 5.01,
+        "v1": 4.48,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Ванная",
+        "kind": "bath",
+        "u0": 0.3,
+        "v0": 6.72,
+        "u1": 2.4,
+        "v1": 8.3,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 8.42,
+        "u1": 5.01,
+        "v1": 12.9,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.3,
+        "v0": 13.02,
+        "u1": 5.01,
+        "v1": 16.87,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 2.52,
+        "v0": 6.72,
+        "u1": 5.01,
+        "v1": 8.3,
+        "flat": -1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        5
+       ],
+       [
+        5,
+        3
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 1
+}

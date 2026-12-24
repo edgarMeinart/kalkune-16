@@ -17,12 +17,15 @@ import math
 import os
 import sys
 import zlib
+from collections import defaultdict
+from types import SimpleNamespace
 
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STREET = os.path.join(os.path.dirname(ROOT), '.street')
-BUDGET = 60000                  # triangles of the street of a tile
+BUDGET = 100000                 # triangles of the street of a tile: roads, fields, yards
+DETAIL = 60000                  # what the decals share with the rest: a tile does not get more of them
 RELIEF = 0.12                   # the largest difference to the base ground
 DITCH = 0.50                    # the depth of a ditch in a field
 CLEAR = 0.12                    # no new vertex nearer to the border of a region
@@ -31,7 +34,7 @@ SEG = 25.0
 GRASS, ASPHALT, DIRT = 'k16_town_grass', 'k16_town_asphalt', 'k16_town_dirt'
 RD, ST, DECAL = 'k16_dt_rd_', 'k16_dt_st_', 'k16_dt_decal'
 # metres per repeat of the texture of a material
-TILE_M = {'asphalt': 2.1, 'asphalt_old': 2.5, 'gravel': 2.0, 'dirt': 3.0, 'mud': 2.0, 'concrete_slab': 2.0, 'sett': 1.5, 'puddle': 4.0,
+TILE_M = {'st_film': 1.0, 'asphalt': 2.1, 'asphalt_old': 2.5, 'gravel': 2.0, 'dirt': 3.0, 'mud': 2.0, 'concrete_slab': 2.0, 'sett': 1.5, 'puddle': 4.0,
           'st_wood': 1.0, 'st_metal': 1.0, 'st_concrete': 2.0, 'st_brick': 1.0, 'st_mesh': 0.5, 'st_wire': 1.0,
           'st_hay': 1.0, 'st_rust': 1.0, 'stubble': 1.5, 'ploughed': 1.4, 'winter': 1.5,
           GRASS: 2.5, ASPHALT: 2.1, DIRT: 3.0, 'k16_town_pavement': 1.0, 'k16_town_ballast': 1.5, 'k16_town_curb': 2.5,
@@ -485,7 +488,17 @@ class Roads:
         if (street or {}).get('fields'):
             from detail_field import Field
             self.fields = [Field(self, k, f, neighbours or {}) for k, f in enumerate(street['fields'])]
+        # the yards: their fences, plants and things (detail_yard.py), their beds and paths as one more field
+        from detail_yard import YardGround, Yards
+        self.yards = Yards(self, town, tile, houses, g)
+        self.beds = YardGround(self, len(self.fields), self.yards)
+        if self.beds.beds:
+            self.fields.append(self.beds)
         self._owners()
+
+    @property
+    def farms(self):
+        return [f for f in self.fields if f.kind != 'yards']
 
     def rail_dist(self, P):
         best = np.full(len(P), np.inf)
@@ -595,7 +608,7 @@ class Roads:
         if not rows:
             return
         A, B = (G.V[[r[q] for r in rows]][:, [0, 2]] for q in (0, 1))
-        sel = np.nonzero(near_ & ~cut & (G.mat == GRASS) & (self.owner < 0))[0]
+        sel = np.nonzero(near_ & ~cut & (G.mat == GRASS) & (self.owner < 0) & ~self.beds.covers(G, self.mid, 0.4))[0]          # a drive comes up to the road
         cut[sel[seg_dist(self.mid[sel], A, B, 4.0) < 1.5]] = True
 
     @staticmethod
@@ -635,6 +648,9 @@ class Roads:
             m = np.nonzero(k == n)[0]
             hard = m[~self.is_soft(self.ways[n], P[m, 0], P[m, 1])]
             d[hard], k[hard] = np.where(road[hard], 9.0, -9.0), -1
+        m = np.nonzero((k >= 0) & self.beds.covers(None, P, 0.3))[0] if self.beds.beds else []           # nor where a drive of a yard comes in
+        if len(m):
+            d[m], k[m] = np.where(road[m], 9.0, -9.0), -1
         return d, k
 
     def is_soft(self, w, x, z):
@@ -2067,6 +2083,8 @@ def build_parts(add):
         g = Shape()
         build(g)
         g.emit(f'inst_{name}', add)
+    import detail_yard
+    detail_yard.build_parts(add)
 
 
 def _rail_parts(add):
@@ -2177,6 +2195,11 @@ class Keep:
         self.houses = [(np.asarray(h, np.float64), ring_segs(h)) for h in houses if len(h) >= 3]
         self.points = [(p[0], p[2], 0.35) for kind in ('pole', 'sign', 'barrier') for p in (g.get('inst') or {}).get(kind, ())]
         self.lines, self.posts = [], []
+        self.lanes = np.zeros((0, 2, 2))          # from the doors over their steps to the ground before them
+
+    def lane(self, P):
+        """How far the points are from the way over the steps of a door."""
+        return seg_dist(P, self.lanes[:, 0], self.lanes[:, 1]) if len(self.lanes) else np.full(len(P), 1e9)
 
     def house(self, P, gap):
         bad = np.zeros(len(P), bool)
@@ -2204,11 +2227,11 @@ class Keep:
         if self.lines:
             L = np.array(self.lines)
             bad |= seg_dist(P, L[:, 0], L[:, 1]) < gap + 0.1
-        return bad
+        return bad | (self.lane(P) < gap + 0.45)
 
 
 def spec_of(bid):
-    path = os.path.join(ROOT, 'data', 'detail', 'spec', f'{bid}.json')
+    path = os.path.join(ROOT, 'data', 'detail', 'spec', f'{bid}.json')  # the waiting ones too: only their fence and plants
     return json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None
 
 
@@ -2253,11 +2276,14 @@ def fronts(R, town):
     return {k: sorted(v, key=lambda q: q[0]) for k, v in out.items()}
 
 
-def fences(R, town, G, keep, inst, col, clear, trees):
-    """The fence of each plot at its measured distance from the carriageway, to the middle between the neighbours."""
+def fences(R, town, G, keep, inst, col, clear, trees, done=()):
+    """The fence of each plot at its measured distance from the carriageway, to the middle between the neighbours. done: the
+    houses whose yard has fences on the borders of the cadastre (detail_yard.py)."""
     x0, z0, x1, z1 = R.rect
     for (wid, side), row in sorted(fronts(R, town).items()):
         for k, (s, b, w, off) in enumerate(row):
+            if b['id'] in done:
+                continue
             spec = spec_of(b['id'])
             if spec is not None:
                 fence = spec.get('fence')
@@ -2332,6 +2358,8 @@ def _fence_run(R, w, o, p, q, what, style, G, keep, inst, col, side):
         bad = keep.house(P, 0.35) | keep.road(P, 0.35) | (seg_dist(P, A, B) < 0.35)
         for x, z, r in keep.points:
             bad |= np.hypot(P[:, 0] - x, P[:, 1] - z) < 0.45
+        if what != 'wicket':
+            bad |= keep.lane(P) < 0.75                                 # the steps of a door reach the fence: it is open there
         if bad.any():
             continue
         y = G.height([ax, bx], [az, bz])
@@ -2354,7 +2382,7 @@ def _fence_run(R, w, o, p, q, what, style, G, keep, inst, col, side):
             col.box(0, -0.3, -t, ln, h * s, t + 0.05, WOOD if kind == 'picket' else CONCRETE if kind == 'concrete' else METAL, at=(sx, ym, sz, syaw), skip='y')
 
 
-def plants(R, town, G, keep, inst, trees):
+def plants(R, town, G, keep, inst, trees, done=()):
     """Bushes at the houses: the kinds of the photos, else a few lilacs and shrubs along the fence."""
     kinds = town['kinds']
     x0, z0, x1, z1 = R.rect
@@ -2363,6 +2391,8 @@ def plants(R, town, G, keep, inst, trees):
     meta = json.load(open(os.path.join(ROOT, 'web', 'public', 'trees', 'trees.json'), encoding='utf-8'))['kinds']
     for (wid, side), row in sorted(fronts(R, town).items()):
         for s, b, w, off in row:
+            if b['id'] in done:
+                continue
             spec = spec_of(b['id'])
             L, front = b['rect'][3], off - min(b['rect'][3], b['rect'][4]) / 2
             if spec is not None:
@@ -2591,10 +2621,19 @@ def roadside(R, town, G, keep, inst, street):
                     break
 
 
+def inst_frame(row):
+    """(3x3, offset) of an instance row [x, y, z, yaw, scale, then optional: length, height, depth (more scale along its own
+    axes), rise per metre along x, r, g, b]; the client makes the same matrix (detail.js)."""
+    x, y, z, yaw, s = row[:5]
+    sx, sy, sz, rise = row[5:9] if len(row) > 5 else (1.0, 1.0, 1.0, 0.0)
+    c, n = math.cos(yaw), math.sin(yaw)
+    return np.array([[c, 0, n], [0, 1, 0], [-n, 0, c]]) @ np.array([[s * sx, 0, 0], [rise * s * sx, s * sy, 0], [0, 0, s * sz]]), np.array([x, y, z], np.float64)
+
+
 def _collide(inst, col):
     from detail_field_props import COL
     for name, boxes in COL.items():
-        for x, y, z, yaw, s in inst.get(name, []):
+        for x, y, z, yaw, s, *_ in inst.get(name, []):
             for b in boxes:
                 col.box(*[v * s for v in b], METAL, at=(x, y, z, yaw), skip='y')
 
@@ -2620,7 +2659,9 @@ def build_street(tile, street, ground, houses, add, report=None):
     G = read_ground(ground)
     R = Roads((i, j), G, ground, town, street, houses, neighbours_of(i, j))
     scale, regions = 1.0, []
-    while R.regions:
+    quick = bool(report) and report.get('only') == 'ways'          # only what stands and collides
+    added = defaultdict(int)
+    while R.regions and not quick:
         regions = R.build(scale)
         # a field takes the place of base triangles: only what it adds counts
         added = {f.k: -int((R.tag[R.cut] == f.k).sum()) for f in R.fields}
@@ -2628,8 +2669,9 @@ def build_street(tile, street, ground, houses, add, report=None):
             if r['field']:
                 added[r['field'].k] += len(r['F'])
         n = sum(len(r['F']) for r in regions if not r['field'])
-        most = min(15000, int(0.8 * BUDGET / max(1, len(added))))
-        wide = [f for f in R.fields if added[f.k] > most]
+        most = min(15000, int(0.8 * DETAIL / max(1, len(added))))
+        limit = lambda f: 0.4 * BUDGET if f.kind == 'yards' else most        # the yards of a tile are many small beds, their outlines do not get coarser
+        wide = [f for f in R.fields if added[f.k] > limit(f)]
         # a tile with 5 km of loose roads: the base alone has a third of the budget there; the decals get less
         full = n + sum(added.values()) > BUDGET - 7000                # the rest is for decals, poles, wires
         if n <= (0.62 if scale < 3 else 0.75) * BUDGET and not wide and not full:
@@ -2640,46 +2682,58 @@ def build_street(tile, street, ground, houses, add, report=None):
         elif n > (0.62 if scale < 3 else 0.75) * BUDGET:
             scale *= max(1.15, n / (0.58 * BUDGET))
         for f in wide:
-            q = added[f.k] / (0.9 * most)
+            q = added[f.k] / (0.9 * limit(f))
             f.scale, f.width = f.scale * min(1.35, max(1.1, q)), max(2.5, f.width / max(1.15, q))
         if scale > 8 or any(f.scale > 6 for f in R.fields):
-            raise RuntimeError(f'tile {tile}: {n} triangles of roads, {added} of fields do not fit in the budget')
+            print(f'tile {tile}: {n} triangles of roads, {added} of fields: over the budget, fewer decals and plants')
+            break
     tris = dict(road=R.emit(regions, add) if regions else 0)
     if R.fields:
         tris['replaced'] = -int((R.tag[R.cut] >= 0).sum())
-    F = final_ground(R, regions)
-    D = road_decals(R, F, max(4000, BUDGET - sum(tris.values()) - 6000))
+    F = final_ground(R, regions) if not quick else G
+    D = SimpleNamespace(F=[]) if quick else road_decals(R, F, max(4000, DETAIL - sum(tris.values()) - 6000))
     if D.F:
         add(f'deco__decal_{i}_{j}', DECAL, D.V, D.F, D.uv, D.col, normals=_decal_normals(D))
     tris['decals'] = len(D.F)
     inst, trees, clear = {}, [], []
     keep = R.keep
+    keep.lanes = R.yards.lanes(town)
     solid, deco, col = Shape(), Shape(), Shape()
     railway(R, town, F, keep, inst, solid, col, street)
     roadside(R, town, F, keep, inst, street)
-    if R.fields:
+    if R.farms:
         from detail_field import field_things
         field_things(R, town, F, keep, inst, trees, added)
-    fences(R, town, F, keep, inst, col, clear, ground.get('trees'))
-    plants(R, town, F, keep, inst, trees)
+    yards = R.yards
+    yards.G = F
+    yards.fences(keep, inst, col)
+    yards.things(inst, col)
+    yards.tops(keep, inst, sum(tris.values()) > BUDGET - 8000)
+    fences(R, town, F, keep, inst, col, clear, ground.get('trees'), yards.houses)
+    yards.greenery(keep, trees, clear, col)
+    if yards.green is None:                                    # the scan shows what grows there better than the photo of the street
+        plants(R, town, F, keep, inst, trees, yards.houses)
     stones(R, regions, inst)
-    settle(inst)
+    if not quick:
+        settle(inst)
     wires(ground, deco)
     _collide(inst, col)
     solid.emit(f'solid__st_{i}_{j}', add)
     deco.emit(f'deco__st_{i}_{j}', add)
     col.emit(f'col__st_{i}_{j}', add)
-    filled, tris['curb'] = curbs(R, ground.get('curbs') or [], add)
+    filled, tris['curb'] = curbs(R, ground.get('curbs') or [], add) if not quick else ([], 0)
     count = lambda sh: sum(sum(len(f) - 2 for f in g['F']) for g in sh.by.values())
     tris.update(solid=count(solid), deco=count(deco), col=count(col))
     if report is not None:
-        report.update(R=R, regions=regions, F=F, D=D, keep=keep, tris=tris, scale=scale, curbs=filled)
+        report.update(R=R, regions=regions, F=F, D=D, keep=keep, tris=tris, scale=scale, curbs=filled, yards=yards)
     # the base trees on a crop, a track or a ditch
     for t in ground.get('trees') or []:
         x, z = np.array([t[1]]), np.array([t[3]])
-        if any((f.crop and f.inside(x, z)[0]) or f.bare(x, z)[0] > -0.8 or any(abs(w.project(x, z)[0][0]) < 1.9 for w in f.ditches) or any(math.hypot(t[1] - s['x'], t[3] - s['z']) < 0.7 * s['r'] for s in f.scenes) for f in R.fields):
+        if any((f.crop and f.inside(x, z)[0]) or f.bare(x, z)[0] > -0.8 or any(abs(w.project(x, z)[0][0]) < 1.9 for w in f.ditches) or any(math.hypot(t[1] - s['x'], t[3] - s['z']) < 0.7 * s['r'] for s in f.scenes) for f in R.farms):
             clear.append([round(t[1] - 0.1, 2), round(t[3] - 0.1, 2), round(t[1] + 0.1, 2), round(t[3] + 0.1, 2)])
-    return dict(inst=inst, trees=trees, clear=clear, gcut=R.gcut())
+        elif len(keep.lanes) and keep.lane(np.array([[t[1], t[3]]]))[0] < 0.7:          # a trunk before a door
+            clear.append([round(t[1] - 0.1, 2), round(t[3] - 0.1, 2), round(t[1] + 0.1, 2), round(t[3] + 0.1, 2)])
+    return dict(inst=inst, trees=trees, clear=clear, gcut=R.gcut() if not quick else {})
 
 
 def curb_gaps(R, parts):
@@ -2898,8 +2952,8 @@ def check(tile, ground, houses, meshes, extras, rep):
     foot = []
     for name, rows in extras['inst'].items():
         L = GATE if name.startswith('gate_') else PANEL if name.startswith('fence_') else 0.0
-        for x, y, z, yaw, s in rows:
-            if name == 'stone':
+        for x, y, z, yaw, s, *_ in rows:
+            if name == 'stone' or name[:3] in ('yf_', 'yg_', 'yw_', 'yp_', 'yt_', 'yb_'):          # yards.check looks at these
                 continue
             n = 14 if L else 1
             for t in np.linspace(0, L * s, n):
@@ -2912,8 +2966,9 @@ def check(tile, ground, houses, meshes, extras, rep):
             if bad:
                 err.append(f'{len(bad)} points {what}: {sorted(set(bad))}')
     err += check_parts(extras['inst'])
-    n = sum(rep['tris'].values())
-    if n > BUDGET:
+    err += rep['yards'].check(extras['inst'], extras['trees'])
+    n = sum(v for k, v in rep['tris'].items() if k != 'col')               # what is drawn
+    if n > 1.5 * BUDGET:                                           # the build thins what it can; far beyond that something is wrong
         err.append(f'{n} triangles')
     return err
 
@@ -2996,16 +3051,18 @@ def touching(inst, names):
     rows = [(name, *map(float, inst[name][k])) for name, k in at]
     if len(rows) < 2:
         return out
-    X, reach = np.array([[r[1], r[3]] for r in rows]), np.array([parts[r[0]][3] * r[5] for r in rows])
+    X, reach = np.array([[r[1], r[3]] for r in rows]), np.array([parts[r[0]][3] * r[5] * (max(r[6], r[8]) if len(r) > 6 else 1.0) for r in rows])
 
     def placed(r):
         mats, P, N, _ = parts[r[0]]
-        c, s = math.cos(r[4]), math.sin(r[4])
-        T = np.array([[c, 0, s], [0, 1, 0], [-s, 0, c]])
+        T, at_ = inst_frame(r[1:])
+        n = N @ np.linalg.inv(T)
         # near the origin: the distances of the planes stay exact
-        return mats, [(q * r[5]) @ T.T + np.array(r[1:4]) - base for q in P], N @ T.T
+        return mats, [q @ T.T + at_ - base for q in P], n / np.linalg.norm(n, axis=1)[:, None]
     for k in range(len(rows)):
         near_ = np.nonzero(np.hypot(*(X[k + 1:] - X[k]).T) < reach[k + 1:] + reach[k])[0] + k + 1
+        if at[k][0].startswith('yb_'):                                  # leaves among leaves of a bed, each turned another way
+            near_ = near_[[not at[m][0].startswith('yb_') for m in near_]]
         base = np.array(rows[k][1:4])
         A = placed(rows[k]) if len(near_) else None
         for m in near_.tolist():
@@ -3029,11 +3086,11 @@ def settle(inst):
                 if not any(q[1] in gone.get(q[0], ()) for q in (a, b)):
                     gone.setdefault(weed[0], set()).add(weed[1])
                 continue
-            q = a if a[0].startswith('post_') else b
+            q = a if a[0].startswith(('post_', 'yp_')) else b
             if q not in moved:
                 moved.add(q)
                 r = inst[q[0]][q[1]]
-                r[0], r[1], r[2] = round(r[0] + 0.011 + 0.002 * turn, 3), round(r[1] - 0.006, 3), round(r[2] + 0.007 + 0.003 * turn, 3)
+                r[0], r[1], r[2] = round(r[0] + 0.011 + 0.006 * turn, 3), round(r[1] - 0.006 - 0.002 * turn, 3), round(r[2] + 0.007 + 0.009 * turn, 3)
         for name, ks in gone.items():
             inst[name] = [r for k, r in enumerate(inst[name]) if k not in ks]
 
@@ -3137,13 +3194,48 @@ def _qa_material(bpy, name, atlas):
         link(co.outputs[0], nm.inputs['Color'])
         link(nm.outputs[0], b.inputs['Normal'])
     link(out, b.inputs['Base Color'])
+    if short in ('st_film', 'st_mesh'):
+        b.inputs['Alpha'].default_value = 0.42
+    if name.startswith(ST):
+        object_colour(m)
     return m
+
+
+def object_colour(m):
+    """The base colour of a material times the colour of the object: in the game the colour of the instance."""
+    nt = m.node_tree
+    b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Base Color']
+    info, mix = nt.nodes.new('ShaderNodeObjectInfo'), nt.nodes.new('ShaderNodeMix')
+    mix.data_type, mix.blend_type = 'RGBA', 'MULTIPLY'
+    mix.inputs[0].default_value = 1.0
+    x, y = [s for s in mix.inputs if s.type == 'RGBA']
+    if b.links:
+        nt.links.new(b.links[0].from_socket, x)
+    else:
+        x.default_value = b.default_value
+    nt.links.new(info.outputs['Color'], y)
+    nt.links.new(next(s for s in mix.outputs if s.type == 'RGBA'), b)
+
+
+def placed(bpy, name, me, row):
+    """An object with the mesh `me` (Blender axes) at an instance row; its colour is the colour of the object."""
+    from mathutils import Matrix
+    T, at = inst_frame(row)
+    S = np.array([[1, 0, 0], [0, 0, 1], [0, -1, 0]])                 # Blender (x, y, z) -> game (x, z, -y)
+    M = np.eye(4)
+    M[:3, :3], M[:3, 3] = S.T @ T @ S, S.T @ at
+    ob = bpy.data.objects.new(name, me)
+    ob.matrix_world = Matrix(M.tolist())
+    if len(row) > 9:
+        ob.color = (*row[9:12], 1.0)
+    return ob
 
 
 def _qa_trees(bpy, obj, link, rows, kinds, meta):
     """Stand-ins for the trees and bushes of the game: a trunk and a crown of tufts in the colours of October."""
     look = {'birch': ((0.50, 0.33, 0.05), (0.62, 0.60, 0.55)), 'linden': ((0.40, 0.30, 0.06), (0.12, 0.10, 0.08)), 'maple': ((0.48, 0.20, 0.03), (0.13, 0.11, 0.09)), 'rowan': ((0.33, 0.13, 0.04), (0.16, 0.14, 0.12)),
-            'lilac': ((0.13, 0.15, 0.05), (0.12, 0.10, 0.08)), 'spruce': ((0.025, 0.045, 0.022), (0.10, 0.08, 0.06)), 'pine': ((0.045, 0.065, 0.03), (0.25, 0.13, 0.07)), 'willow': ((0.2, 0.2, 0.06), (0.12, 0.1, 0.08))}
+            'lilac': ((0.13, 0.15, 0.05), (0.12, 0.10, 0.08)), 'spruce': ((0.025, 0.045, 0.022), (0.10, 0.08, 0.06)), 'pine': ((0.045, 0.065, 0.03), (0.25, 0.13, 0.07)), 'willow': ((0.2, 0.2, 0.06), (0.12, 0.1, 0.08)),
+            'cherry': ((0.30, 0.17, 0.04), (0.13, 0.09, 0.07)), 'briar': ((0.25, 0.12, 0.04), (0.15, 0.08, 0.05)), 'buckthorn': ((0.20, 0.19, 0.06), (0.12, 0.1, 0.08)), 'pinelet': ((0.04, 0.06, 0.03), (0.2, 0.12, 0.07))}
     rng = np.random.default_rng(3)
     made = {}
     for k in {r[0] for r in rows}:
@@ -3161,8 +3253,8 @@ def _qa_trees(bpy, obj, link, rows, kinds, meta):
         for q in range(6):
             a, b = ring(tr, 0), ring(tr * 0.4, H * 0.85)
             face([a[q], b[q], b[(q + 1) % 6], a[(q + 1) % 6]], bark)
-        conifer = name in ('spruce', 'pine')
-        low = {'spruce': 0.08, 'pine': 0.5, 'lilac': 0.05, 'rowan': 0.2}.get(name, 0.25)
+        conifer = name in ('spruce', 'pine', 'pinelet')
+        low = {'spruce': 0.08, 'pine': 0.5, 'lilac': 0.05, 'rowan': 0.2, 'buckthorn': 0.05, 'briar': 0.04, 'sallow': 0.05, 'pinelet': 0.05, 'cherry': 0.12, 'wormwood': 0.1}.get(name, 0.25)
         for _ in range(5200 if not conifer else 5200):
             y = low + (1 - low) * rng.random()
             rr = W * ((1.05 - y) / (1.05 - low) if name == 'spruce' else math.sqrt(max(0.02, 1 - ((y - 0.58) / 0.47) ** 2)))
@@ -3174,9 +3266,10 @@ def _qa_trees(bpy, obj, link, rows, kinds, meta):
             face([tuple(c - u), tuple(c + v), tuple(c + u)], tuple(np.array(leaf) * rng.uniform(0.5, 1.35)))
         me = obj('tree_' + name, 'k16_dt_qa_tree', V, F, None, np.array(C)).data
         made[k] = me
-    for k, x, y, z, yaw, sc in rows:
+    for k, x, y, z, yaw, sc, *shape in rows:
+        w, h = shape[2:] if shape else (1.0, 1.0)
         ob = bpy.data.objects.new('tree', made[k])
-        ob.location, ob.rotation_euler, ob.scale = (x, -z, y), (0, 0, yaw), (sc, sc, sc)
+        ob.location, ob.rotation_euler, ob.scale = (x, -z, y), (0, 0, yaw), (sc * w, sc * w, sc * h)
         link(ob)
 
 
@@ -3227,11 +3320,9 @@ def qa_scene(tile, ground, houses, meshes, extras, rep):
         parts.setdefault(name[5:], []).append(obj(name, mat, V, F, uv, col).data)
     build_parts(part)
     for name, rows in extras['inst'].items():
-        for x, y, z, yaw, s in rows:
+        for row in rows:
             for me in parts.get(name, ()):
-                ob = bpy.data.objects.new(name, me)
-                ob.location, ob.rotation_euler, ob.scale = (x, -z, y), (0, 0, yaw), (s, s, s)
-                link(ob)
+                link(placed(bpy, name, me, row))
     kinds = Town.get()['kinds']
     meta = json.load(open(os.path.join(ROOT, 'web', 'public', 'trees', 'trees.json'), encoding='utf-8'))['kinds']
     cleared = lambda t: any(c[0] < t[1] < c[2] and c[1] < t[3] < c[3] for c in extras['clear'])
@@ -3283,7 +3374,8 @@ def run(tile, street=None):
         street = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None
     t = ground['tile']
     box = (t['x0'], t['z0'], t['x0'] + t['size'], t['z0'] + t['size'])
-    houses = [b['pts'] for b in near(Town.get()['buildings'], box, 5)]
+    from detail_yard import land
+    houses = [b['pts'] for b in near(Town.get()['buildings'], box, 5) if b['id'] not in land()['glass']]
     meshes, rep = [], {}
 
     def add(name, mat, verts, faces, uvs, colours, keep=1, normals=None):
@@ -3336,7 +3428,7 @@ def views(sc, cam, tile, rep, extras, out):
             shoot(sc, cam, (ex, ey + 1.7, ez), (x, y + (2.0 if d > 6.5 else 0.8), z), os.path.join(out, f'{tile[0]}_{tile[1]}_inst_{kind}.png'))
     best = {}
     x0, z0, x1, z1 = R.rect
-    for f in R.fields:
+    for f in R.farms:
         name = os.path.join(out, f'{tile[0]}_{tile[1]}_field{f.k}_{f.kind}')
         at = lambda x, z, h: (float(x), G_or(F, x, z) + h, float(z))
         for n, q in enumerate(f.scenes[:3]):

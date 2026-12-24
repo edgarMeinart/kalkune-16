@@ -1,0 +1,97 @@
+{
+ "type": "flats-5-10x66",
+ "label": "block of flats, 5 storeys, about 10 x 65 m outside, walls: concrete panels",
+ "programme": {
+  "title": "1-464 / 1-464A five-storey panel block",
+  "found": true,
+  "sources": [
+   "ru.wikipedia.org/wiki/1-464",
+   "skedraft.ru/serii-domov/1-464",
+   "t-j.ru/1-464-plan/",
+   "dacha1.ru"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Однокомнатная квартира",
+    "kind": "living",
+    "area": 19.02,
+    "level": 1,
+    "flat": 1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 5,
+    "level": 1,
+    "flat": 1
+   },
+   {
+    "name": "Санузел совмещённый",
+    "kind": "bath",
+    "area": 4,
+    "level": 1,
+    "flat": 1
+   },
+   {
+    "name": "Прихожая",
+    "kind": "hall",
+    "area": 4,
+    "level": 1,
+    "flat": 1
+   },
+   {
+    "name": "Двухкомнатная квартира, жилая комната",
+    "kind": "living",
+    "area": 27.91,
+    "level": 1,
+    "flat": 2
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 6.3,
+    "level": 1,
+    "flat": 2
+   },
+   {
+    "name": "Трёхкомнатная квартира, жилая комната",
+    "kind": "living",
+    "area": 46.62,
+    "level": 1,
+    "flat": 3
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 5,
+    "level": 1,
+    "flat": 3
+   },
+   {
+    "name": "Санузел раздельный",
+    "kind": "bath",
+    "area": 3,
+    "level": 1,
+    "flat": 2
+   },
+   {
+    "name": "Лестничная клетка",
+    "kind": "stair",
+    "area": 10,
+    "level": 1,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "1-464A: kitchens entered from service corridors",
+   "1-464A: most living rooms not walk-through",
+   "1-464A-52: 3-room flats with combined-separate rooms",
+   "Load-bearing internal walls; layout cannot be changed",
+   "Every flat has a balcony and a store"
+  ],
+  "notes": "Five storeys, four sections, 80 flats, 4 flats per floor per stairwell, ceiling 2.5 m. End sections 1-1-2-3 or 1-2-2-2; middle sections 1-2-3-3 or 2-2-2-3. Small kitchens, compact hall, flat roof, outer walls 21-35 cm, paired windows on stair landings. Secondary post-1991 sources only; no Daugavpils plan found, footprint 10 x 65 m unconfirmed, 1-467 possible alternative."
+ },
+ "layouts": [],
+ "tries": 1
+}

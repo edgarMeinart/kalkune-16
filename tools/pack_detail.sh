@@ -39,7 +39,7 @@ placeholders = {h['i'] for h in json.load(open(os.path.join(pub, 'town_meta.json
 for path in sorted(glob.glob(os.path.join(pub, 'detail', 'd_*.glb'))):
     i, j = re.fullmatch(r'd_(\d+)_(\d+)\.glb', os.path.basename(path)).groups()
     ex = json.loads(next(n for n in glb(path)['nodes'] if n.get('name') == 'detail_extras')['extras']['json'])
-    tiles[f'{i},{j}'] = dict(drop=[h['id'] for h in ex['houses']], clear=ex['clear'])
+    tiles[f'{i},{j}'] = dict(drop=[h['id'] for h in ex['houses']] + [b for b in ex.get('gone', []) if b in placeholders], clear=ex['clear'])
     for h in ex['houses']:
         if h['id'] not in placeholders:
             sys.exit(f'pack_detail.sh: house {h["id"]} is not in the tiles any more: take it out of the block')

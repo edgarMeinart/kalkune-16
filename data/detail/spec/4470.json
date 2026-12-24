@@ -1,0 +1,266 @@
+{
+ "id": 4470,
+ "addr": null,
+ "inferred": false,
+ "road": 1088162476,
+ "street_normal": [
+  -0.3609,
+  0.9326
+ ],
+ "length": 30.1,
+ "width": 23.59,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "industrial",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d8d6cc",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "flat",
+  "mat": "felt",
+  "colour": "#4a4a4a",
+  "ridge": null,
+  "chimneys": 0
+ },
+ "frame_colour": "#8a2a22",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "lean_to",
+   "side": "back",
+   "u": 0.9
+  },
+  {
+   "kind": "lean_to",
+   "side": "street",
+   "u": 0.1
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 2.0,
+  "colour": "#8a7a5a",
+  "setback": 6,
+  "gate_u": 0.95
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": -0.1,
+   "dist": 8,
+   "h": 3
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.27,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.9,
+     "floor": 0,
+     "w": 1.4,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.4,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.1,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.3,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.7,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.9,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.4,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.1,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.3,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.7,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.9,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.4,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.083,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.417,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.583,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.917,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.5,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "4470_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "70ufD6rjWePpKiD6-mkDQw",
+   "dist": 17
+  },
+  {
+   "file": "4470_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "hQpRLCQsv_vqk9_fkiOIAw",
+   "dist": 36.1
+  },
+  {
+   "file": "4470_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "aSnWhsyZjTR_MI-AQ-aOHQ",
+   "dist": 39.8
+  }
+ ],
+ "notes": [
+  "door on the back side: no photo shows one"
+ ]
+}

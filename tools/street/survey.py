@@ -23,7 +23,7 @@ DETAIL = os.path.join(ROOT, 'data', 'detail')
 PHOTOS = os.path.join(api.STREET, 'photos')
 ORTHO = os.path.join(api.STREET, 'ortho')
 ORTHO_URL = 'https://s3.storage.pub.lvdc.gov.lv/lgia-opendata/ortofoto_rgb_v4/2443/2443-{}.tif'
-SHEET, PX = 2500, 0.5                       # metres of a sheet, metres of a pixel
+SHEET = 2500                                # metres of a sheet
 SHEETS = {(650000, 192500): '41_1', (652500, 192500): '41_2', (650000, 195000): '41_3', (652500, 195000): '41_4',
           (655000, 192500): '42_1', (657500, 192500): '42_2', (655000, 195000): '42_3', (657500, 195000): '42_4',
           (652500, 190000): '31_4', (655000, 190000): '32_3', (657500, 190000): '32_4'}      # west edge, north edge
@@ -47,6 +47,7 @@ Rules
 - `roof.shape`: gable = the ends of the house are vertical walls up to the ridge; hip = the roof slopes down at the ends too; half_hip = only the top of the ends slopes. Judge the main roof, not the small roof of a bay or a porch. arch = a half barrel of corrugated steel down to the ground (a hangar, a depot): then `storeys` is 1, `attic` false, `kind` industrial, and `wall` is its flat end (`sheet` = corrugated steel).
 - The size must fit: when the building in the middle of the photo is clearly larger or higher than the facts, it is another house: `visible` is false.
 - Colours: the paint in neutral daylight, not the shaded pixel. `colour2` is a second wall colour or material colour (gable, corners), else null.
+- `wall.mat`: brick_red only for red or brown clay brick. White, cream or grey brick is `silicate` (very common here).
 - `nalichnik`: carved or painted wooden trims round the windows.
 - `fence` is the fence between the house and the street; `setback` is its distance from the edge of the carriageway.
 - `plants`: up to 8 that matter in front of the house. `features`: only those you see; `shutters` with their own `colour`.
@@ -135,6 +136,26 @@ def house_request(h, shots, frame):
         content += [text(f'Photo of {s["date"]}, {wide:.0f} degrees wide; the camera stands {s["dist"]:.0f} m from the facade, {where}.'),
                     api.picture(os.path.join(PHOTOS, s['file']))]
     return api.request(api.SURVEY, HOUSE_SYSTEM, content, 8000, schema.HOUSE_ANSWER, 'low')
+
+
+def pale(colour):
+    """A light, nearly grey colour: no clay brick looks so."""
+    c = [int(colour[i:i + 2], 16) for i in (1, 3, 5)]
+    return min(c) > 120 and max(c) - min(c) < 75
+
+
+def second_look(h, a):
+    """Why the cheap model is not enough for this house, or None (measured on 40 houses against Opus: 38 of 40 right about `visible`,
+    94 % the storeys, 88 % the roof; its one habit, white brick called red, is corrected by `pale`)."""
+    if not isinstance(a, dict):
+        return 'no answer'
+    if not a['visible']:
+        return None
+    if h.b['h'] and a['roof']['shape'] != 'arch':
+        top = a['plinth_h'] + a['storeys'] * STOREY[a['kind']] + rise(h, {**a['roof'], 'ridge': a['roof']['ridge'] or 'along'})
+        if abs(top - h.b['h']) / h.b['h'] > 0.25:
+            return 'the scan does not fit'
+    return 'not sure' if a['confidence'] < 0.45 else None
 
 
 def rise(h, roof):
@@ -288,12 +309,21 @@ def survey_houses(town, frame, block, views, ids, rules):
     taken = {i: [v for k, v in sorted(views.items()) if k.split('_')[0] == str(i) and v['visible']] for i in ids}
     shots = {i: [v for v in taken[i] if not houses[i].hidden_from(town, frame, v['pos'])] for i in ids}
     ask = {} if rules else {f'h{i}': house_request(houses[i], shots[i], frame) for i in ids if shots[i]}
-    answers = api.Api().batch(ask, block['id'], 'survey')
+    client = api.Api()
+    first = os.environ.get('K16_DESCRIBE', api.SURVEY)
+    answers = client.batch({k: {**p, 'model': first} for k, p in ask.items()}, block['id'], 'survey')
+    if first != api.SURVEY:                             # the cheap model first, the better one where it is in doubt
+        why = {k: second_look(houses[int(k[1:])], answers.get(k)) for k in ask}
+        again = {k: ask[k] for k, w in why.items() if w}
+        print(f'{len(again)} of {len(ask)} houses go to {api.SURVEY}: ' + ', '.join(f'{k[1:]} ({why[k]})' for k in again))
+        answers.update(client.batch(again, block['id'], 'survey'))
     known, todo = [s for s in known_specs() if s['id'] not in ids], []
     for i in ids:
         a = answers.get(f'h{i}')
         if isinstance(a, dict):
             a = schema.clamp(a, schema.HOUSE_ANSWER)
+            if a['wall']['mat'] == 'brick_red' and pale(a['wall']['colour']):
+                a['wall']['mat'] = 'silicate'
         if not isinstance(a, dict) or not a['visible']:
             todo.append((i, 'no photo' if not taken[i] else 'another house stands in front' if not shots[i]
                          else 'the photos do not show the house' if isinstance(a, dict) else f'no answer: {a}'))
@@ -361,21 +391,25 @@ def survey_roads(town, block, views):
 
 # ---------------------------------------------------------------- fields
 
-def ortho(e0, n0, e1, n1, size):
-    """The orthophoto of an LKS-92 box, north up, `size` px wide."""
+def ortho(e0, n0, e1, n1, size, cycle=4):
+    """The orthophoto of an LKS-92 box, north up, `size` px wide. Cycle 4: 2010-2011, 0.5 m; cycle 6: 2016-2018, 0.25 m."""
     from PIL import Image
     Image.MAX_IMAGE_PIXELS = None
-    out = Image.new('RGB', (round((e1 - e0) / PX), round((n1 - n0) / PX)))
+    px = {4: 0.5, 6: 0.25}[cycle]
+    out = Image.new('RGB', (round((e1 - e0) / px), round((n1 - n0) / px)))
     for (we, nn), name in SHEETS.items():
         if e0 >= we + SHEET or e1 <= we or n0 >= nn or n1 <= nn - SHEET:
             continue
-        path = os.path.join(ORTHO, f'2443-{name}.tif')
+        path = os.path.join(ORTHO, f'{"" if cycle == 4 else "v6-"}2443-{name}.tif')
         if not os.path.exists(path):
             os.makedirs(ORTHO, exist_ok=True)
-            print('download', ORTHO_URL.format(name))
-            urllib.request.urlretrieve(ORTHO_URL.format(name), path + '.part')
+            url = ORTHO_URL.format(name).replace('_v4/', f'_v{cycle}/')
+            print('download', url, flush=True)
+            urllib.request.urlretrieve(url, path + '.part')
             os.replace(path + '.part', path)
-        out.paste(Image.open(path).convert('RGB'), (round((we - e0) / PX), round((n1 - nn) / PX)))
+        im = Image.open(path)                                   # only the needed part: a sheet is 300 MB
+        box = (max(0, round((e0 - we) / px)), max(0, round((nn - n1) / px)), min(im.width, round((e1 - we) / px)), min(im.height, round((nn - n0) / px)))
+        out.paste(im.crop(box).convert('RGB'), (box[0] - round((e0 - we) / px), box[1] - round((nn - n1) / px)))
     return out.resize((size, round(size * (n1 - n0) / (e1 - e0))), Image.BICUBIC)
 
 
@@ -421,20 +455,37 @@ def along_bearing(frame, deg):
     return b[0] - a[0], b[1] - a[1]
 
 
+# for a part that the model left without a story
+PLAIN = {'stubble': 'Сжатое поле: ровная стерня до самой межи, осенью на ней кормятся вороны.', 'ploughed': 'Зябь: землю подняли под зиму, борозды блестят после дождя.',
+         'meadow': 'Луг скосили в августе, отава успела подняться и пожелтеть.', 'hay': 'Сено убрали поздно, на покосе остались клочья и следы телеги.',
+         'winter_crop': 'Озимые взошли ровной зеленью, по краю пробита звериная тропа.', 'fallow': 'Залежь: который год никто не пашет, по колено сухая трава.',
+         'potato': 'Картошку выкопали в сентябре, на грядах осталась почерневшая ботва.', 'orchard': 'Старый сад: яблони давно не стригут, под ними гниют яблоки.',
+         'wasteland': 'Пустырь: бурьян, битый кирпич и тропинка напрямик к дороге.'}
+
+
 def field_rows(frame, area, answer, to_game):
+    import shapely
     from shapely.geometry import LineString, Point, Polygon
     from shapely.ops import nearest_points
-    land = Polygon(area['ring'], area['holes']).buffer(0)
+    grid = lambda g: shapely.set_precision(g.buffer(0), 0.01)          # GEOS fails on crossings that are nearly equal
+    land = grid(Polygon(area['ring'], area['holes']))
     r1 = lambda q: [round(q[0], 1), round(q[1], 1)]
     polys = lambda g: [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > 300]
-    rings = [Polygon([to_game(p) for p in f['ring']]).buffer(0) if len(f['ring']) > 2 else Polygon() for f in answer['fields']]
+
+    def outline(line, most=schema.STREET['properties']['fields']['items']['properties']['ring']['maxItems']):
+        for step in (0, 0.1, 0.2, 0.4, 0.8, 1.6, 3.2):          # the smallest loss of the shape that the schema takes
+            pts = list(line.simplify(step).coords)[:-1]
+            if len(pts) <= most:
+                break
+        return [r1(q) for q in pts]
+    rings = [grid(Polygon([to_game(p) for p in f['ring']])) if len(f['ring']) > 2 else Polygon() for f in answer['fields']]
     out, left = [], land
     for f, ring in zip(answer['fields'], rings):
-        parts = [land] if len(rings) == 1 else polys(left.intersection(ring).buffer(-4).buffer(4).intersection(left))      # one use: the measured outline
+        parts = [land] if len(rings) == 1 else polys(grid(grid(left.intersection(ring)).buffer(-4).buffer(4)).intersection(left))      # one use: the measured outline
         if not parts:
             continue
         part = max(parts, key=lambda p: p.area)
-        left = left.difference(part)
+        left = grid(left.difference(part))
         clip = lambda lines: [[r1(q) for q in g.coords] for ln in lines if len(ln) > 1
                               for g in [LineString([to_game(p) for p in ln]).intersection(part)] for g in getattr(g, 'geoms', [g])
                               if g.geom_type == 'LineString' and g.length > 8]
@@ -453,30 +504,48 @@ def field_rows(frame, area, answer, to_game):
             props.append({'kind': p['kind'], 'x': r1(q.coords[0])[0], 'z': r1(q.coords[0])[1], 'yaw': round(math.atan2(-dz, dx), 3)})
         shrubs = [[*r1(q.coords[0]), round(s['r'], 1)] for s in f['shrubs'] for q in [Point(to_game(s['at']))] if part.contains(q)]
         dx, dz = along_bearing(frame, f['rows'])
-        out.append({'ring': [r1(q) for q in list(part.exterior.coords)[:-1]], 'holes': [[r1(q) for q in list(h.coords)[:-1]] for h in part.interiors],
+        out.append({'ring': outline(part.exterior), 'holes': [outline(h) for h in part.interiors],
                     'kind': f['kind'], 'rows_deg': round(math.degrees(math.atan2(dz, dx)) % 180, 1), 'tracks': tracks[:20], 'ditches': clip(f['ditches'])[:20],
-                    'shrubs': shrubs[:60], 'props': props, 'story': f['story'].strip(), 'inferred': False})
+                    'shrubs': shrubs[:60], 'props': props, 'story': f['story'].strip() if len(f['story'].strip()) >= 8 else PLAIN[f['kind']], 'inferred': False})
     return out
 
 
+THEMES = """козы и овцы соседей|лось или косули и охотник|рыбаки у костра|детский футбол и самодельные ворота|пропавший хутор: фундамент, яблони, колодец|пасека старого колхозника
+картофель выкопали, ботву жгут|сенокос вручную, стога|рулоны на продажу, покупатель не приехал|сломанная сеялка ждёт весны|трактор разобрали на запчасти|пугало, которое нарядили дети
+силосная яма бывшей фермы|мелиорация бросила бетонные кольца|триангуляционный знак и геодезисты|столбы старой линии пилят на дрова|загон для рабочей лошади|водопой и дождевая вода в корыте
+грибники греют руки|субботник: собрали мусор и сожгли|военные учения девяностых|изгородь чинят к весне|огород, который больше некому копать|яблоки никто не собрал
+первый заморозок и иней на отаве|кабаны перерыли край поля|охотничья вышка и солонец|трава, скошенная для кроликов|прицеп с дровами застрял в грязи|жерди для новой изгороди
+перегон скота через просёлок|свадебный костёр прошлым летом|зимняя горка для санок|старая дорога к броду|пустое поле и одинокая ива|озимые взошли ровно, хозяин доволен
+борозды вспахали криво, хозяин был выпивши|борона забыта у межи|сад без дома|колодец с журавлём пересох|аисты жили на столбе|следы мотоциклов подростков""".replace(chr(10), '|').split('|')
+
+
 def survey_fields(frame, block, views, only):
+    """All fields of the block in one batch (half price; Opus writes clearly better stories than the smaller models: 10 fields compared).
+    The requests do not see the answers of each other: each gets its own theme by a hash, and the last stories."""
     from shapely.geometry import Polygon
+    ask, back, seen = {}, {}, set()
+    known = [f['story'] for p in sorted(glob.glob(os.path.join(DETAIL, 'street', '*.json'))) for f in read(p)['fields']]
     for n, area in enumerate(block['fields']):
         if only is not None and n != only:
             continue
+        shots = [v for k, v in views.items() if k == f'f{block["id"]}_{n}' and v['visible']]
+        params, back[n] = field_request(frame, area, known[-30:], shots)
+        k = int(h01(block['id'], n, 'theme') * len(THEMES))
+        while k in seen and len(seen) < len(THEMES):
+            k = (k + 1) % len(THEMES)
+        seen.add(k)
+        params['messages'][0]['content'].append(text(f'A hint for the idea of this land (take it when it fits what the photo shows, else choose your own): {THEMES[k]}.'))
+        ask[f'f{n}'] = params
+    answers = api.Api().batch(ask, block['id'], 'field')
+    for n, to_game in back.items():
+        area, answer = block['fields'][n], answers.get(f'f{n}')
+        if not isinstance(answer, dict):
+            print(f'field {n} of tile {area["tile"]}: {answer}')
+            continue
         path, doc = street_file(area['tile'])
         shape = Polygon(area['ring'])
-        doc['fields'] = [f for f in doc['fields'] if not Polygon(f['ring']).representative_point().within(shape)]
-        stories = [f['story'] for p in glob.glob(os.path.join(DETAIL, 'street', '*.json')) if p != path for f in read(p)['fields']] + [f['story'] for f in doc['fields']]
-        shots = [v for k, v in views.items() if k == f'f{block["id"]}_{n}' and v['visible']]
-        params, to_game = field_request(frame, area, stories, shots)
-        try:
-            answer = schema.clamp(api.Api().ask(params, block['id'], 'field'), schema.FIELD_ANSWER)
-        except (api.Refused, ValueError) as e:
-            print(f'field {n} of tile {area["tile"]}: {e}')
-            continue
-        rows_ = field_rows(frame, area, answer, to_game)
-        doc['fields'] += rows_
+        rows_ = field_rows(frame, area, schema.clamp(answer, schema.FIELD_ANSWER), to_game)
+        doc['fields'] = [f for f in doc['fields'] if not Polygon(f['ring']).representative_point().within(shape)] + rows_
         write(path, doc, schema.STREET)
         for f in rows_:
             print(f'tile {area["tile"]} field {n}: {f["kind"]}, {len(f["props"])} props, {len(f["shrubs"])} shrubs, {len(f["tracks"])} tracks: {f["story"]}')

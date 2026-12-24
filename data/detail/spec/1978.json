@@ -1,0 +1,160 @@
+{
+ "id": 1978,
+ "addr": "Veidenbauma iela 7B, Daugavpils",
+ "inferred": false,
+ "road": 39066553,
+ "street_normal": [
+  -0.9689,
+  -0.2476
+ ],
+ "length": 4.79,
+ "width": 12.48,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d8d0c4",
+  "colour2": "#2e7a3a",
+  "wear": 1
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#4a4f52",
+  "ridge": "across",
+  "chimneys": 0
+ },
+ "frame_colour": "#e8ead8",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.3
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.12
+  }
+ ],
+ "fence": null,
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.85,
+   "dist": 2.0,
+   "h": 2.0
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.8,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "two_sash"
+    }
+   ],
+   "door": {
+    "u": 0.55,
+    "style": "glazed",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1978_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Clcmzq2308ouAbmU7Ob_rg",
+   "dist": 25.5
+  }
+ ],
+ "notes": [
+  "street: window at u 0.30, floor 0 left out (no room)"
+ ]
+}

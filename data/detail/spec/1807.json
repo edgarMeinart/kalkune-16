@@ -16,45 +16,51 @@
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#f1efe9",
+  "colour": "#f2d9a0",
   "colour2": null,
   "wear": 1
  },
- "plinth_h": 0.3,
+ "plinth_h": 0.5,
  "roof": {
   "shape": "gable",
-  "mat": "metal",
-  "colour": "#6b4a3a",
+  "mat": "tile",
+  "colour": "#3a3a3a",
   "ridge": "across",
-  "chimneys": 0
+  "chimneys": 1
  },
- "frame_colour": "#5a2e22",
+ "frame_colour": "#5a3a28",
  "nalichnik": false,
  "features": [
   {
-   "kind": "downpipe",
+   "kind": "gas_pipe",
    "side": "street",
-   "u": 0.02
+   "u": 0.1
   },
   {
    "kind": "downpipe",
    "side": "street",
-   "u": 0.98
+   "u": 0.97
   }
  ],
  "fence": {
-  "type": "brick_posts",
-  "h": 1.2,
-  "colour": "#3a3a3a",
-  "setback": 4,
-  "gate_u": 0.5
+  "type": "sheet",
+  "h": 1.6,
+  "colour": "#3b3b3b",
+  "setback": 2.0,
+  "gate_u": 0.75
  },
  "plants": [
   {
-   "kind": "hedge",
-   "u": 1.2,
-   "dist": 3,
-   "h": 3
+   "kind": "fir",
+   "u": 1.1,
+   "dist": 4.0,
+   "h": 6.0
+  },
+  {
+   "kind": "birch",
+   "u": 0.6,
+   "dist": 5.0,
+   "h": 6.0
   }
  ],
  "entrances": 1,
@@ -65,10 +71,10 @@
     {
      "u": 0.5,
      "floor": 1,
-     "w": 1.0,
-     "h": 1.2,
-     "sill": 0.5,
-     "type": "plastic"
+     "w": 0.6,
+     "h": 0.9,
+     "sill": 0.6,
+     "type": "one_sash"
     }
    ],
    "door": {
@@ -107,17 +113,17 @@
    "side": "right",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
+     "u": 0.7,
+     "floor": 0,
+     "w": 0.6,
+     "h": 0.6,
+     "sill": 1.0,
+     "type": "one_sash"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -150,6 +156,30 @@
    "date": "2026-06",
    "pano": "5wmxFZTXLIEIaiyuTHeceQ",
    "dist": 10.9
+  },
+  {
+   "file": "1807_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Ui6UKw6Td-O4GdDlhDgXCQ",
+   "dist": 18
+  },
+  {
+   "file": "1807_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "u3QbwJydECtIO9Y0KSQzgA",
+   "dist": 18.9
+  },
+  {
+   "file": "1807_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "TWQtD3PLuM16SNbjb6zkrQ",
+   "dist": 33.3
+  },
+  {
+   "file": "1807_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "7zqr-Sq6akj-YxL5lYuVbg",
+   "dist": 42.7
   }
  ],
  "notes": []

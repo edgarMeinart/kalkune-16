@@ -1,0 +1,476 @@
+{
+ "type": "house-1-16x18",
+ "label": "private house, 1 storeys, about 16 x 17 m outside, walls: plastered",
+ "programme": {
+  "title": "Private single-storey house, plastered",
+  "found": true,
+  "sources": [
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-4",
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-5",
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p3-3",
+   "http://elib.bsut.by/bitstream/handle/123456789/683/malkov_arhitektura_bel_sela.pdf"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Общая комната",
+    "kind": "living",
+    "area": 16.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 13.2,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 6.6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Общая комната",
+    "kind": "living",
+    "area": 17.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 14.7,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 10.84,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня-столовая",
+    "kind": "kitchen",
+    "area": 10.84,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Общая комната",
+    "kind": "living",
+    "area": 18.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 14,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 10.6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Столовая",
+    "kind": "living",
+    "area": 7.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 7.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Подсобное помещение",
+    "kind": "store",
+    "area": 2.24,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Передняя",
+    "kind": "hall",
+    "area": 6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Ванная",
+    "kind": "bath",
+    "area": 4,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Entrance through porch or entrance hall (передняя)",
+   "Veranda attached to the entrance hall",
+   "Kitchen connects to common room, in some projects via sliding partition",
+   "Kitchen linked to yard plot",
+   "Central hall serves all rooms",
+   "Boiler room (топочная) optional",
+   "Bathroom optional",
+   "Feed-kitchen (кормокухня) or garage optional"
+  ],
+  "notes": "Compact rectangular plan; day rooms separated from bedrooms; central hall serves all rooms; entrance hall about 5–7 m². No plan for 16×17 m (about 272 m² footprint) was found; the room list covers typical Soviet rural type projects of 62–82 m² total, and the bathroom area is an assumed typical value."
+ },
+ "layouts": [
+  {
+   "house": 614,
+   "length": 17.19,
+   "width": 15.59,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.94,
+        "v1": 6.78,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 4.06,
+        "v0": 0.3,
+        "u1": 7.54,
+        "v1": 6.78,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Общая комната",
+        "kind": "living",
+        "u0": 7.66,
+        "v0": 0.3,
+        "u1": 11.0,
+        "v1": 6.78,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Столовая",
+        "kind": "living",
+        "u0": 11.12,
+        "v0": 0.3,
+        "u1": 16.89,
+        "v1": 6.78,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 0.3,
+        "v0": 6.9,
+        "u1": 11.0,
+        "v1": 9.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Передняя",
+        "kind": "hall",
+        "u0": 11.12,
+        "v0": 6.9,
+        "u1": 16.89,
+        "v1": 9.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 9.12,
+        "u1": 5.5,
+        "v1": 15.29,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Ванная",
+        "kind": "bath",
+        "u0": 5.62,
+        "v0": 9.12,
+        "u1": 7.5,
+        "v1": 11.2,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Подсобное помещение",
+        "kind": "store",
+        "u0": 5.62,
+        "v0": 11.32,
+        "u1": 7.5,
+        "v1": 15.29,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 7.62,
+        "v0": 9.12,
+        "u1": 10.9,
+        "v1": 15.29,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Общая комната",
+        "kind": "living",
+        "u0": 11.02,
+        "v0": 9.12,
+        "u1": 16.89,
+        "v1": 15.29,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        5
+       ],
+       [
+        5,
+        4
+       ],
+       [
+        5,
+        3
+       ],
+       [
+        5,
+        10
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        4,
+        1
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        4,
+        6
+       ],
+       [
+        4,
+        7
+       ],
+       [
+        9,
+        8
+       ],
+       [
+        4,
+        9
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 614,
+   "length": 17.19,
+   "width": 15.59,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Общая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 7.3,
+        "v1": 5.8,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 7.42,
+        "v0": 0.3,
+        "u1": 12.5,
+        "v1": 5.8,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 12.62,
+        "v0": 0.3,
+        "u1": 16.89,
+        "v1": 5.8,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Столовая",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 5.92,
+        "u1": 5.5,
+        "v1": 8.2,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 5.62,
+        "v0": 5.92,
+        "u1": 12.8,
+        "v1": 10.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Ванная",
+        "kind": "bath",
+        "u0": 0.3,
+        "v0": 8.32,
+        "u1": 3.0,
+        "v1": 10.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Подсобное помещение",
+        "kind": "store",
+        "u0": 3.12,
+        "v0": 8.32,
+        "u1": 5.5,
+        "v1": 10.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Передняя",
+        "kind": "hall",
+        "u0": 12.92,
+        "v0": 5.92,
+        "u1": 16.89,
+        "v1": 10.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 10.12,
+        "u1": 5.5,
+        "v1": 15.29,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 5.62,
+        "v0": 10.12,
+        "u1": 10.8,
+        "v1": 15.29,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 10.92,
+        "v0": 10.12,
+        "u1": 16.89,
+        "v1": 15.29,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        7
+       ],
+       [
+        7,
+        4
+       ],
+       [
+        7,
+        2
+       ],
+       [
+        4,
+        0
+       ],
+       [
+        4,
+        1
+       ],
+       [
+        4,
+        3
+       ],
+       [
+        4,
+        9
+       ],
+       [
+        4,
+        10
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        3,
+        6
+       ],
+       [
+        6,
+        8
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 2
+}

@@ -1,0 +1,168 @@
+{
+ "id": 766,
+ "addr": "Stellas iela 7A, Daugavpils",
+ "inferred": false,
+ "road": 39066604,
+ "street_normal": [
+  -0.9755,
+  -0.2199
+ ],
+ "length": 4.59,
+ "width": 9.59,
+ "visible": true,
+ "confidence": 0.4,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d8d2bc",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.5,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#6b6e6a",
+  "ridge": "across",
+  "chimneys": 1
+ },
+ "frame_colour": "#4a3a30",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.9
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.8,
+  "colour": "#7a5a40",
+  "setback": 5,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "birch",
+   "u": 0.5,
+   "dist": 8,
+   "h": 9
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.2,
+     "floor": 1,
+     "w": 0.8,
+     "h": 0.9,
+     "sill": 0.5,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.74,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "766_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "6HG8CNeLAYl1DY7sfVhXvw",
+   "dist": 26.5
+  },
+  {
+   "file": "766_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "XxBVrwXUdIgwzN00GKV2ag",
+   "dist": 37.5
+  }
+ ],
+ "notes": [
+  "door on the right side: no photo shows one",
+  "right: window at u 0.75, floor 0 left out (no room)"
+ ]
+}

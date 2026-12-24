@@ -1,0 +1,644 @@
+{
+ "type": "house-1a-12x15",
+ "label": "private house, 1 storeys and an attic, about 12 x 14 m outside, walls: white silicate brick",
+ "programme": {
+  "title": "1-storey + attic private house",
+  "found": false,
+  "sources": [
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-4"
+  ],
+  "years": "before 1991",
+  "rooms": [
+   {
+    "name": "Прихожая",
+    "kind": "hall",
+    "area": 4,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Тамбур",
+    "kind": "corridor",
+    "area": 3,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 14,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Жилая комната",
+    "kind": "living",
+    "area": 18,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Жилая комната",
+    "kind": "living",
+    "area": 16,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Проходная комната",
+    "kind": "living",
+    "area": 12,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Топочная",
+    "kind": "workshop",
+    "area": 6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Веранда",
+    "kind": "hall",
+    "area": 10,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Санузел",
+    "kind": "bath",
+    "area": 4,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 14,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 12,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Кладовая",
+    "kind": "store",
+    "area": 5,
+    "level": 1,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Entrance hall opens to vestibule",
+   "Vestibule opens to entrance hall",
+   "Entrance hall opens to kitchen",
+   "Entrance hall opens to living room",
+   "Kitchen opens to living room",
+   "Living room opens to walk-through room",
+   "Walk-through room opens to second living room",
+   "Stove room opens to kitchen",
+   "Veranda opens to entrance hall",
+   "Stair rises from entrance hall to attic",
+   "Attic bedrooms open to attic landing",
+   "Bathroom opens to corridor"
+  ],
+  "notes": "Only catalogue entries were found, with no room lists, so the layout is typical general knowledge, not a source. Typical features: entrance hall about 4 m², vestibules, a veranda, stove heating with a stove or boiler room, one room made a walk-through to reduce the number of stoves. Attic holds bedrooms. Room areas and links are estimates."
+ },
+ "layouts": [
+  {
+   "house": 351,
+   "length": 12.35,
+   "width": 14.42,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Тамбур",
+        "kind": "corridor",
+        "u0": 10.0,
+        "v0": 4.82,
+        "u1": 12.05,
+        "v1": 6.14,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 4.42,
+        "v0": 4.82,
+        "u1": 9.88,
+        "v1": 6.14,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Веранда",
+        "kind": "hall",
+        "u0": 0.3,
+        "v0": 4.82,
+        "u1": 4.3,
+        "v1": 6.14,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 4.3,
+        "v1": 4.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 4.42,
+        "v0": 0.3,
+        "u1": 8.0,
+        "v1": 4.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 8.12,
+        "v0": 0.3,
+        "u1": 12.05,
+        "v1": 4.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 6.26,
+        "u1": 4.3,
+        "v1": 10.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 4.42,
+        "v0": 6.26,
+        "u1": 6.38,
+        "v1": 14.12,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Топочная",
+        "kind": "workshop",
+        "u0": 0.3,
+        "v0": 10.12,
+        "u1": 4.3,
+        "v1": 14.12,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Проходная комната",
+        "kind": "living",
+        "u0": 6.5,
+        "v0": 6.26,
+        "u1": 12.05,
+        "v1": 9.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 8.62,
+        "v0": 9.12,
+        "u1": 12.05,
+        "v1": 14.12,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 6.5,
+        "v0": 9.12,
+        "u1": 8.5,
+        "v1": 10.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 6.5,
+        "v0": 10.82,
+        "u1": 8.5,
+        "v1": 14.12,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        5
+       ],
+       [
+        4,
+        3
+       ],
+       [
+        1,
+        7
+       ],
+       [
+        7,
+        6
+       ],
+       [
+        7,
+        8
+       ],
+       [
+        7,
+        11
+       ],
+       [
+        7,
+        12
+       ],
+       [
+        1,
+        9
+       ],
+       [
+        9,
+        10
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 1008,
+   "length": 15.54,
+   "width": 12.38,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 10.5,
+        "v0": 3.0,
+        "u1": 12.72,
+        "v1": 8.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Тамбур",
+        "kind": "corridor",
+        "u0": 12.84,
+        "v0": 5.32,
+        "u1": 15.24,
+        "v1": 8.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 6.5,
+        "v0": 0.3,
+        "u1": 10.38,
+        "v1": 4.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 6.38,
+        "v1": 4.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 8.12,
+        "u1": 6.38,
+        "v1": 12.08,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Проходная комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 4.62,
+        "u1": 6.38,
+        "v1": 8.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Топочная",
+        "kind": "workshop",
+        "u0": 12.84,
+        "v0": 8.72,
+        "u1": 15.24,
+        "v1": 12.08,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Веранда",
+        "kind": "hall",
+        "u0": 12.84,
+        "v0": 0.3,
+        "u1": 15.24,
+        "v1": 5.2,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 10.5,
+        "v0": 0.3,
+        "u1": 12.72,
+        "v1": 2.88,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 6.5,
+        "v0": 4.62,
+        "u1": 10.38,
+        "v1": 8.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 6.5,
+        "v0": 8.72,
+        "u1": 12.72,
+        "v1": 12.08,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        1
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        6
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        7
+       ],
+       [
+        0,
+        8
+       ],
+       [
+        0,
+        9
+       ],
+       [
+        0,
+        10
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        5,
+        4
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 461,
+   "length": 15.92,
+   "width": 12.32,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Тамбур",
+        "kind": "corridor",
+        "u0": 9.92,
+        "v0": 0.3,
+        "u1": 11.72,
+        "v1": 2.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 9.92,
+        "v0": 2.62,
+        "u1": 11.72,
+        "v1": 5.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 6.12,
+        "v0": 0.3,
+        "u1": 9.8,
+        "v1": 5.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 6.0,
+        "v1": 5.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Веранда",
+        "kind": "hall",
+        "u0": 11.84,
+        "v0": 0.3,
+        "u1": 15.62,
+        "v1": 5.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 5.72,
+        "u1": 5.9,
+        "v1": 12.02,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 6.02,
+        "v0": 5.72,
+        "u1": 9.8,
+        "v1": 9.88,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 6.02,
+        "v0": 10.0,
+        "u1": 9.8,
+        "v1": 12.02,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Проходная комната",
+        "kind": "living",
+        "u0": 9.92,
+        "v0": 5.72,
+        "u1": 12.6,
+        "v1": 12.02,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Топочная",
+        "kind": "workshop",
+        "u0": 12.72,
+        "v0": 5.72,
+        "u1": 15.62,
+        "v1": 12.02,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        8
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        2,
+        6
+       ],
+       [
+        6,
+        5
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        6,
+        8
+       ],
+       [
+        9,
+        4
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 3
+}

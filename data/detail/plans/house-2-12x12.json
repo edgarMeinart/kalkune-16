@@ -1,0 +1,236 @@
+{
+ "type": "house-2-12x12",
+ "label": "private house, 2 storeys, about 11 x 11 m outside, walls: red brick",
+ "programme": {
+  "title": "Two-storey red-brick private house, about 11 x 11 m",
+  "found": false,
+  "sources": [
+   "gatavieprojekti.lv",
+   "catalog-plans.ru",
+   "domvm.ru",
+   "ru.wikipedia.org/wiki/Литовский_проект"
+  ],
+  "years": null,
+  "rooms": [],
+  "links": [],
+  "notes": "No documented plan found; the programme is general knowledge only. Soviet-era brick series (I-284, 1953) used 2-4 storey houses with high ceilings, some without bathtubs; floors mostly timber; early flats had a one-and-a-half layout with a larger room (about 15 m2) and a smaller one (about 9 m2). Typical guess: a stair hall in the middle with two or three rooms per floor, unsourced. Mark as reconstructed, not documented. Better sources: Latvian archive type-project albums or the Daugavpils building archive."
+ },
+ "layouts": [
+  {
+   "house": 1233,
+   "length": 11.36,
+   "width": 11.05,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 3.9,
+        "v0": 0.3,
+        "u1": 6.7,
+        "v1": 6.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.9,
+        "v0": 6.2,
+        "u1": 6.7,
+        "v1": 8.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.3,
+        "v0": 5.62,
+        "u1": 3.7,
+        "v1": 10.75,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Малая комната",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.7,
+        "v1": 5.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Большая комната",
+        "kind": "living",
+        "u0": 6.9,
+        "v0": 4.62,
+        "u1": 11.06,
+        "v1": 10.75,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 6.9,
+        "v0": 0.3,
+        "u1": 11.06,
+        "v1": 4.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Ванная",
+        "kind": "bath",
+        "u0": 3.9,
+        "v0": 8.12,
+        "u1": 6.7,
+        "v1": 10.75,
+        "flat": 1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        6
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        4,
+        5
+       ]
+      ]
+     },
+     {
+      "level": 1,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 3.9,
+        "v0": 0.3,
+        "u1": 6.7,
+        "v1": 6.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.9,
+        "v0": 6.2,
+        "u1": 6.7,
+        "v1": 8.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.3,
+        "v0": 5.62,
+        "u1": 3.7,
+        "v1": 10.75,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Малая комната",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.7,
+        "v1": 5.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Большая комната",
+        "kind": "living",
+        "u0": 6.9,
+        "v0": 4.62,
+        "u1": 11.06,
+        "v1": 10.75,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 6.9,
+        "v0": 0.3,
+        "u1": 11.06,
+        "v1": 4.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Ванная",
+        "kind": "bath",
+        "u0": 3.9,
+        "v0": 8.12,
+        "u1": 6.7,
+        "v1": 10.75,
+        "flat": 1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        6
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        4,
+        5
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 4
+}

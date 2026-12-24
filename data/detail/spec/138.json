@@ -1,0 +1,213 @@
+{
+ "id": 138,
+ "addr": "Pērļu iela 11, Daugavpils",
+ "inferred": false,
+ "road": 39066576,
+ "street_normal": [
+  -0.9706,
+  -0.2407
+ ],
+ "length": 9.08,
+ "width": 10.26,
+ "visible": true,
+ "confidence": 0.45,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#e8e0c8",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#4a4038",
+  "ridge": "across",
+  "chimneys": 1
+ },
+ "frame_colour": "#3c9a5c",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "dormer",
+   "side": "street",
+   "u": 0.75,
+   "w": 2.0
+  },
+  {
+   "kind": "antenna",
+   "side": "street",
+   "u": 0.8
+  },
+  {
+   "kind": "shutters",
+   "side": "street",
+   "u": 0.5,
+   "colour": "#3c9a5c"
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.2,
+  "colour": "#3c9a5c",
+  "setback": 3.0,
+  "gate_u": 0.7
+ },
+ "plants": [
+  {
+   "kind": "apple",
+   "u": 0.1,
+   "dist": 6.0,
+   "h": 6.0
+  },
+  {
+   "kind": "shrub",
+   "u": 1.1,
+   "dist": 4.0,
+   "h": 2.5
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.8,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 1,
+     "w": 0.6,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "two_sash"
+    }
+   ],
+   "door": {
+    "u": 0.55,
+    "style": "board",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "138_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "CWgetjkYraQSimf-HsQX3Q",
+   "dist": 12.2
+  },
+  {
+   "file": "138_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "yBSGErSymVWtcTWS-OkXBg",
+   "dist": 19.8
+  },
+  {
+   "file": "138_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "AGkLNM7kmpJlyMt1332l-w",
+   "dist": 21.5
+  }
+ ],
+ "notes": []
+}

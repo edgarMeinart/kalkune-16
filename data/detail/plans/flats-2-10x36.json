@@ -1,0 +1,498 @@
+{
+ "type": "flats-2-10x36",
+ "label": "block of flats, 2 storeys, about 11 x 35 m outside, walls: plastered",
+ "programme": {
+  "title": "Two-storey block of flats, about 11 × 35 m, plastered walls",
+  "found": false,
+  "sources": [
+   "ru.wikipedia.org/wiki/Литовский_проект",
+   "ru.wikipedia.org/wiki/1-528КП-40",
+   "tipdoc.ru/catalog/27347/1624051/",
+   "laacz.lv/2017/08/30/tipveida-projekts-1956-gada"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 9,
+    "level": 0,
+    "flat": 1
+   },
+   {
+    "name": "Жилая комната",
+    "kind": "living",
+    "area": 17,
+    "level": 0,
+    "flat": 1
+   },
+   {
+    "name": "Жилая комната",
+    "kind": "living",
+    "area": 7,
+    "level": 0,
+    "flat": 1
+   },
+   {
+    "name": "Прихожая",
+    "kind": "hall",
+    "area": 4,
+    "level": 0,
+    "flat": 1
+   },
+   {
+    "name": "Санузел",
+    "kind": "bath",
+    "area": 3,
+    "level": 0,
+    "flat": 1
+   },
+   {
+    "name": "Лестничная клетка",
+    "kind": "stair",
+    "area": 12,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 9,
+    "level": 1,
+    "flat": 2
+   },
+   {
+    "name": "Жилая комната",
+    "kind": "living",
+    "area": 17,
+    "level": 1,
+    "flat": 2
+   },
+   {
+    "name": "Жилая комната",
+    "kind": "living",
+    "area": 7,
+    "level": 1,
+    "flat": 2
+   },
+   {
+    "name": "Прихожая",
+    "kind": "hall",
+    "area": 4,
+    "level": 1,
+    "flat": 2
+   },
+   {
+    "name": "Санузел",
+    "kind": "bath",
+    "area": 3,
+    "level": 1,
+    "flat": 2
+   },
+   {
+    "name": "Лестничная клетка",
+    "kind": "stair",
+    "area": 12,
+    "level": 1,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Walk-through large room in early Lithuanian 1.5-room flat (17 m² room, 7 m² room)",
+   "Kitchen opens to hall",
+   "Hall opens to living rooms and bath",
+   "Stair connects storeys in common part"
+  ],
+  "notes": "Only the 1.5-room Lithuanian flat (36 m² total, 17 m² and 7 m² rooms) is attested; the rest is typical 1950s low-rise practice: brick, wooden or slag-block walls, one or two storeys, sectional house with several stairwells, few or no baths in early types, wooden floors. Kitchen, hall, and bath areas are assumed typical values, not sourced. Only the 1.5-room areas and walk-through room are from sources, and the source does not place this series in Daugavpils."
+ },
+ "layouts": [
+  {
+   "house": 4482,
+   "length": 34.89,
+   "width": 10.95,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 13.2,
+        "v0": 0.3,
+        "u1": 16.1,
+        "v1": 10.65,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 6.5,
+        "v1": 5.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 6.62,
+        "v0": 0.3,
+        "u1": 13.0,
+        "v1": 5.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 5.62,
+        "u1": 6.5,
+        "v1": 10.65,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 6.62,
+        "v0": 5.62,
+        "u1": 11.0,
+        "v1": 10.65,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 11.12,
+        "v0": 5.62,
+        "u1": 13.0,
+        "v1": 8.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 11.12,
+        "v0": 8.62,
+        "u1": 13.0,
+        "v1": 10.65,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 16.3,
+        "v0": 0.3,
+        "u1": 23.0,
+        "v1": 5.5,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 23.12,
+        "v0": 0.3,
+        "u1": 34.59,
+        "v1": 5.5,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 16.3,
+        "v0": 5.62,
+        "u1": 18.3,
+        "v1": 8.5,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 16.3,
+        "v0": 8.62,
+        "u1": 18.3,
+        "v1": 10.65,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "bed",
+        "u0": 18.42,
+        "v0": 5.62,
+        "u1": 26.0,
+        "v1": 10.65,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "bed",
+        "u0": 26.12,
+        "v0": 5.62,
+        "u1": 34.59,
+        "v1": 10.65,
+        "flat": 2,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        5
+       ],
+       [
+        5,
+        2
+       ],
+       [
+        5,
+        4
+       ],
+       [
+        4,
+        3
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        0,
+        9
+       ],
+       [
+        9,
+        7
+       ],
+       [
+        9,
+        11
+       ],
+       [
+        11,
+        12
+       ],
+       [
+        12,
+        8
+       ],
+       [
+        9,
+        10
+       ]
+      ]
+     },
+     {
+      "level": 1,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 13.2,
+        "v0": 0.3,
+        "u1": 16.1,
+        "v1": 10.65,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 6.5,
+        "v1": 5.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 6.62,
+        "v0": 0.3,
+        "u1": 13.0,
+        "v1": 5.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 5.62,
+        "u1": 6.5,
+        "v1": 10.65,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 6.62,
+        "v0": 5.62,
+        "u1": 11.0,
+        "v1": 10.65,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 11.12,
+        "v0": 5.62,
+        "u1": 13.0,
+        "v1": 8.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 11.12,
+        "v0": 8.62,
+        "u1": 13.0,
+        "v1": 10.65,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 16.3,
+        "v0": 0.3,
+        "u1": 23.0,
+        "v1": 5.5,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 23.12,
+        "v0": 0.3,
+        "u1": 34.59,
+        "v1": 5.5,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 16.3,
+        "v0": 5.62,
+        "u1": 18.3,
+        "v1": 8.5,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 16.3,
+        "v0": 8.62,
+        "u1": 18.3,
+        "v1": 10.65,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "bed",
+        "u0": 18.42,
+        "v0": 5.62,
+        "u1": 26.0,
+        "v1": 10.65,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "bed",
+        "u0": 26.12,
+        "v0": 5.62,
+        "u1": 34.59,
+        "v1": 10.65,
+        "flat": 2,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        5
+       ],
+       [
+        5,
+        2
+       ],
+       [
+        5,
+        4
+       ],
+       [
+        4,
+        3
+       ],
+       [
+        3,
+        1
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        0,
+        9
+       ],
+       [
+        9,
+        7
+       ],
+       [
+        9,
+        11
+       ],
+       [
+        11,
+        12
+       ],
+       [
+        12,
+        8
+       ],
+       [
+        9,
+        10
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 1
+}

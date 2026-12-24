@@ -1,0 +1,205 @@
+{
+ "id": 1703,
+ "addr": "Pērļu iela 10, Daugavpils",
+ "inferred": false,
+ "road": 39066576,
+ "street_normal": [
+  0.9723,
+  0.2336
+ ],
+ "length": 8.62,
+ "width": 9.4,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#e3dcd0",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#5f6247",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#f2f2ee",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "antenna",
+   "side": "street",
+   "u": 0.85
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.92
+  },
+  {
+   "kind": "shutters",
+   "side": "street",
+   "u": 0.5,
+   "colour": "#3f6fb0"
+  }
+ ],
+ "fence": {
+  "type": "chainlink",
+  "h": 1.2,
+  "colour": "#3f8a4a",
+  "setback": 4,
+  "gate_u": 0.15
+ },
+ "plants": [
+  {
+   "kind": "apple",
+   "u": -0.2,
+   "dist": 6,
+   "h": 5
+  },
+  {
+   "kind": "lilac",
+   "u": 1.1,
+   "dist": 3,
+   "h": 2.5
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.22,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.26,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1703_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "u-bhgYyxSuVQa_oXEOkWCg",
+   "dist": 11.3
+  },
+  {
+   "file": "1703_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "77FPyiQy1EZydh2U6Vq-iw",
+   "dist": 23.2
+  },
+  {
+   "file": "1703_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "AGkLNM7kmpJlyMt1332l-w",
+   "dist": 20
+  },
+  {
+   "file": "1703_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "tWgCBMdig2z0hnGEiLvsSQ",
+   "dist": 38.5
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one",
+  "left: window at u 0.25, floor 0 left out (no room)"
+ ]
+}

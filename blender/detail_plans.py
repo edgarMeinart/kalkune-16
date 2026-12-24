@@ -38,6 +38,7 @@ RISER = 0.19
 WIN_GAP = 0.15      # from a partition to the opening of a window
 JAMB = 0.05         # from a corner of a room to the opening of a door
 PASS = 0.5          # the clear depth in front of a door
+LEAN = 0.07         # from the hinge jamb of a door to a stair beside its open leaf
 R_BODY = 0.3
 DOOR = {'inner': (0.86, 2.05), 'bath': (0.80, 2.05), 'flat': (0.90, 2.05), 'outer': (0.96, 2.10)}
 NEED = DOOR['inner'][0] + 2 * JAMB          # the shared wall that a door needs
@@ -958,7 +959,7 @@ class Storey:
                         continue
                     q = (x, min(face, face + inward * PASS), x + w, max(face, face + inward * PASS))
                     q = q if axis == 0 else (q[1], q[0], q[3], q[2])
-                    out.append((abs(x + w / 2 - l['c']), (x, 1, -inward, axis, line, w, hh), None, q))
+                    out.append((abs(x + w / 2 - l['c']), (x, 1, -inward, axis, line, w, hh), None, q, None))
             return out
         B = self.rooms[l['b']]
         got = door_room(A.rect, B.rect, self.blocked)
@@ -985,9 +986,19 @@ class Storey:
                         R = B if swing == sg else A
                         if s2[0] < R.u0 - E or s2[1] < R.v0 - E or s2[2] > R.u1 + E or s2[3] > R.v1 + E:
                             continue
-                        if any(overlap(s2, z) for z in self.blocked):
+                        # the leaf opens to 92 degrees: with its thickness it leans past the jamb, and the rail stands 0.03 m out of the stair
+                        lean = (x - LEAN, x + w) if hinge > 0 else (x, x + w + LEAN)
+                        s3 = (lean[0], sweep[1], lean[1], sweep[3])
+                        s3 = s3 if axis == 0 else (s3[1], s3[0], s3[3], s3[2])
+                        if any(overlap(s3, z) for z in self.blocked):
                             continue
-                        out.append((c, (jamb, hinge, swing, axis, (l0 + l1) / 2, w, hh), s2, q2))
+                        # a narrow room: nobody passes the end of the open leaf, `shut` = the part of the room behind it
+                        n0, n1, m0, m1 = (R.v0, R.v1, R.u0, R.u1) if axis == 0 else (R.u0, R.u1, R.v0, R.v1)
+                        shut = None
+                        if n1 - n0 - w < 2 * R_BODY + 0.1:
+                            shut = (m0, n0, jamb, n1) if hinge > 0 else (jamb, n0, m1, n1)
+                            shut = shut if axis == 0 else (shut[1], shut[0], shut[3], shut[2])
+                        out.append((c, (jamb, hinge, swing, axis, (l0 + l1) / 2, w, hh), s2, q2, shut))
         out.sort(key=lambda o: o[0])
         return out
 
@@ -998,12 +1009,13 @@ class Storey:
             return None
         ends = [{l['a'], l['b']} - {-1} for l in self.links]
         near = [[j for j in range(len(ends)) if j != i and ends[i] & ends[j]] for i in range(len(ends))]
-        budget = [3000]
+        budget, strict = [3000], [True]
 
         def clash(o, p):
-            """The leaves, the free places in front of the doors: a leaf meets none of them."""
+            """The leaves, the free places in front of the doors: a leaf meets none of them, and shuts none of them off (`strict`)."""
             return (o[2] and (overlap(o[2], p[3]) or p[2] and overlap(o[2], p[2])) or p[2] and overlap(p[2], o[3])
-                    or (o[2] is None or p[2] is None) and overlap(o[3], p[3]))
+                    or (o[2] is None or p[2] is None) and overlap(o[3], p[3])
+                    or strict[0] and (o[4] and overlap(o[4], p[3], 0.1) or p[4] and overlap(p[4], o[3], 0.1)))
 
         def go(opts, chosen):
             """The door with the fewest places left goes first; its choice strikes the places of its neighbours."""
@@ -1027,6 +1039,9 @@ class Storey:
             return None
 
         used = go(opts, {})
+        if used is None:            # no such places: an open leaf may shut a part of a narrow room
+            strict[0], budget[0] = False, 3000
+            used = go(opts, {})
         if used is None:
             return None
         doors = []

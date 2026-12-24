@@ -1,0 +1,200 @@
+{
+ "id": 901,
+ "addr": "Komunālā iela 19, Daugavpils",
+ "inferred": false,
+ "road": 1092407012,
+ "street_normal": [
+  -0.2059,
+  0.9786
+ ],
+ "length": 14.25,
+ "width": 12.85,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d8d6d0",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "metal",
+  "colour": "#4a2a30",
+  "ridge": "across",
+  "chimneys": 0
+ },
+ "frame_colour": "#f2f2f2",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "porch",
+   "side": "street",
+   "u": 0.8
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 2.0,
+  "colour": "#6b3a32",
+  "setback": 3,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "apple",
+   "u": 0.3,
+   "dist": 8,
+   "h": 7
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.15,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.4,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.4,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.4,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.3,
+     "floor": 1,
+     "w": 1.2,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.7,
+     "floor": 1,
+     "w": 1.2,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "plastic"
+    }
+   ],
+   "door": {
+    "u": 0.65,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.4,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "901_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "yuvjIaSBC3F29FSEO8oHYA",
+   "dist": 24.2
+  },
+  {
+   "file": "901_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "QN952CEd92gkenXZ0kwa-w",
+   "dist": 17.8
+  }
+ ],
+ "notes": [
+  "storeys 2 -> 1: the scan gives 8.78 m",
+  "right: window at u 0.50, floor 2 left out (no room)"
+ ]
+}

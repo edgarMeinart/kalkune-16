@@ -74,7 +74,7 @@
    "side": "street",
    "win": [
     {
-     "u": 0.2,
+     "u": 0.18,
      "floor": 0,
      "w": 1.4,
      "h": 1.3,
@@ -90,7 +90,7 @@
      "type": "two_sash"
     },
     {
-     "u": 0.87,
+     "u": 0.88,
      "floor": 0,
      "w": 1.1,
      "h": 1.3,
@@ -238,5 +238,6 @@
  "notes": [
   "door on the left side: no photo shows one",
   "left: window at u 0.30, floor 0 left out (no room)"
- ]
+ ],
+ "needs_review": true
 }

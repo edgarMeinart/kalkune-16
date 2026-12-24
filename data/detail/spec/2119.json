@@ -1,0 +1,164 @@
+{
+ "id": 2119,
+ "addr": "Skolas iela 1, Daugavpils",
+ "inferred": false,
+ "road": 39066573,
+ "street_normal": [
+  -0.977,
+  -0.2134
+ ],
+ "length": 11.11,
+ "width": 11.33,
+ "visible": true,
+ "confidence": 0.7,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "plaster",
+  "colour": "#8c8373",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.9,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#4a4f45",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#6b2a22",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.2
+  },
+  {
+   "kind": "meter_box",
+   "side": "street",
+   "u": 0.1
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.8,
+  "colour": "#7a3b2e",
+  "setback": 1.5,
+  "gate_u": -0.2
+ },
+ "plants": [
+  {
+   "kind": "birch",
+   "u": 0.6,
+   "dist": 3,
+   "h": 9
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.36,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.85,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.9,
+     "floor": 0,
+     "w": 0.8,
+     "h": 1.2,
+     "sill": 0.85,
+     "type": "one_sash"
+    }
+   ],
+   "door": {
+    "u": 0.07200720072007201,
+    "style": "board",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.85,
+     "type": "one_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.85,
+     "type": "one_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.85,
+     "type": "one_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.85,
+     "type": "one_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.85,
+     "type": "one_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "2119_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "9FFl2Gyri-6c1v8bKP9BZw",
+   "dist": 9.7
+  }
+ ],
+ "notes": []
+}

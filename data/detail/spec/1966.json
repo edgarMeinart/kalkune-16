@@ -1,0 +1,156 @@
+{
+ "id": 1966,
+ "addr": "Komunālā iela 27, Daugavpils",
+ "inferred": false,
+ "road": 1092407012,
+ "street_normal": [
+  -0.2229,
+  0.9748
+ ],
+ "length": 10.96,
+ "width": 9.36,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "plaster",
+  "colour": "#b8a08a",
+  "colour2": "#e8e8e0",
+  "wear": 2
+ },
+ "plinth_h": 0.6,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#5e5b55",
+  "ridge": "along",
+  "chimneys": 2
+ },
+ "frame_colour": "#f2f2f0",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "porch",
+   "side": "street",
+   "u": 0.72
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.02
+  },
+  {
+   "kind": "meter_box",
+   "side": "street",
+   "u": 0.22
+  }
+ ],
+ "fence": null,
+ "plants": [],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.22,
+     "floor": 0,
+     "w": 0.8,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.6,
+     "floor": 0,
+     "w": 0.9,
+     "h": 0.9,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": {
+    "u": 0.9,
+    "style": "board",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 0.9,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 0.9,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 0.9,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 0.9,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 0.9,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1966_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "zQpvzbnMSZrY_4KyKhZgGA",
+   "dist": 23.9
+  }
+ ],
+ "notes": []
+}

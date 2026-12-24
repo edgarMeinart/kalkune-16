@@ -1,0 +1,438 @@
+{
+ "type": "house-1-12x18",
+ "label": "private house, 1 storeys, about 13 x 17 m outside, walls: white silicate brick",
+ "programme": {
+  "title": "184-115-82, one-storey private house, type 3B",
+  "found": false,
+  "sources": [
+   "https://tipdoc.ru/catalog/odnoetag/material_sten_iz-arbolitovykh-blokov/",
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-5",
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-6"
+  ],
+  "years": "2011",
+  "rooms": [
+   {
+    "name": "Общая комната",
+    "kind": "living",
+    "area": 18.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 14,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 10.6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Столовая",
+    "kind": "living",
+    "area": 7.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 7.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Постирочная",
+    "kind": "workshop",
+    "area": 2.24,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Прихожая",
+    "kind": "hall",
+    "area": 6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Ванная",
+    "kind": "bath",
+    "area": 4,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Котельная",
+    "kind": "store",
+    "area": 4,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Main entrance opens into the entrance hall",
+   "Service entrance from the yard opens next to the utility room",
+   "Summer entrance through the veranda into the common room or kitchen",
+   "Kitchen linked to the dining area",
+   "Bathroom placed close to both the day zone and the sleeping zone"
+  ],
+  "notes": "Split into a day zone and a sleeping zone; living part separate from utility part; common room and a bedroom face the street; boiler or stove room, veranda and often a garage. No plan for this 13 × 17 m house was found; the sample areas are from other Soviet rural plans, and the hall, bathroom and boiler room areas are typical estimates."
+ },
+ "layouts": [
+  {
+   "house": 1469,
+   "length": 12.58,
+   "width": 16.84,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Общая комната",
+        "kind": "living",
+        "u0": 6.12,
+        "v0": 0.3,
+        "u1": 12.28,
+        "v1": 5.16,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 4.4,
+        "v1": 3.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 4.02,
+        "u1": 4.4,
+        "v1": 7.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Столовая",
+        "kind": "living",
+        "u0": 6.12,
+        "v0": 7.52,
+        "u1": 12.28,
+        "v1": 13.58,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.3,
+        "v0": 8.02,
+        "u1": 4.4,
+        "v1": 13.58,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Постирочная",
+        "kind": "workshop",
+        "u0": 0.3,
+        "v0": 13.7,
+        "u1": 4.4,
+        "v1": 16.54,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 4.52,
+        "v0": 0.3,
+        "u1": 6.0,
+        "v1": 4.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Ванная",
+        "kind": "bath",
+        "u0": 6.12,
+        "v0": 5.28,
+        "u1": 8.4,
+        "v1": 7.4,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Котельная",
+        "kind": "store",
+        "u0": 4.52,
+        "v0": 13.7,
+        "u1": 12.28,
+        "v1": 16.54,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 4.52,
+        "v0": 4.72,
+        "u1": 6.0,
+        "v1": 13.58,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 8.52,
+        "v0": 5.28,
+        "u1": 12.28,
+        "v1": 7.4,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        6
+       ],
+       [
+        6,
+        0
+       ],
+       [
+        6,
+        1
+       ],
+       [
+        6,
+        9
+       ],
+       [
+        9,
+        2
+       ],
+       [
+        9,
+        4
+       ],
+       [
+        9,
+        3
+       ],
+       [
+        9,
+        7
+       ],
+       [
+        9,
+        8
+       ],
+       [
+        5,
+        8
+       ],
+       [
+        3,
+        10
+       ],
+       [
+        3,
+        8
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 7449,
+   "length": 17.61,
+   "width": 12.92,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 0.3,
+        "v0": 6.12,
+        "u1": 3.6,
+        "v1": 8.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.6,
+        "v1": 6.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Столовая",
+        "kind": "living",
+        "u0": 3.72,
+        "v0": 0.3,
+        "u1": 8.0,
+        "v1": 6.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 8.12,
+        "v0": 0.3,
+        "u1": 12.5,
+        "v1": 6.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Ванная",
+        "kind": "bath",
+        "u0": 12.62,
+        "v0": 0.3,
+        "u1": 14.9,
+        "v1": 6.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Котельная",
+        "kind": "store",
+        "u0": 15.02,
+        "v0": 0.3,
+        "u1": 17.31,
+        "v1": 6.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.3,
+        "v0": 8.12,
+        "u1": 3.6,
+        "v1": 12.62,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Общая комната",
+        "kind": "living",
+        "u0": 3.72,
+        "v0": 6.12,
+        "u1": 9.8,
+        "v1": 12.62,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 9.92,
+        "v0": 6.12,
+        "u1": 14.0,
+        "v1": 8.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Постирочная",
+        "kind": "store",
+        "u0": 14.12,
+        "v0": 6.12,
+        "u1": 17.31,
+        "v1": 8.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 9.92,
+        "v0": 8.12,
+        "u1": 17.31,
+        "v1": 12.62,
+        "flat": -1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        7
+       ],
+       [
+        0,
+        6
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        7,
+        2
+       ],
+       [
+        7,
+        8
+       ],
+       [
+        8,
+        3
+       ],
+       [
+        8,
+        4
+       ],
+       [
+        8,
+        9
+       ],
+       [
+        9,
+        5
+       ],
+       [
+        8,
+        10
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 2
+}

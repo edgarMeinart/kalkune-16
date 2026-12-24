@@ -346,6 +346,7 @@ const WEATHER = {
   k16_dt_st_brick: { macro: 0.12, wet: 1, paint: 1 },
   k16_dt_st_hay: { macro: 0.12, wet: 1, paint: 1 },
   k16_dt_st_metal: { wet: 0.8, paint: 1 },
+  k16_dt_st_film: { wet: 0.8, paint: 1 },
   k16_dt_st_mesh: { wet: 0.8, paint: 1 },
   k16_dt_st_rust: { wet: 0.8, paint: 1 },
   k16_dt_rd_asphalt: { macro: 0.2, wet: 1, puddles: 1, leaves: 0.3, paint: 1 },

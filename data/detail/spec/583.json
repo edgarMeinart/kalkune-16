@@ -1,0 +1,184 @@
+{
+ "id": 583,
+ "addr": "Dostojevska iela 19, Daugavpils",
+ "inferred": false,
+ "road": 178446348,
+ "street_normal": [
+  -0.9667,
+  -0.2558
+ ],
+ "length": 9.76,
+ "width": 8.29,
+ "visible": true,
+ "confidence": 0.45,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "plaster",
+  "colour": "#e6ebe8",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "metal",
+  "colour": "#2e5e3a",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#f2f2f0",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "shutters",
+   "side": "street",
+   "u": 0.25,
+   "colour": "#2e5e3a"
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 2.0,
+  "colour": "#1f4d2b",
+  "setback": 4,
+  "gate_u": 0.8
+ },
+ "plants": [
+  {
+   "kind": "lilac",
+   "u": 0.1,
+   "dist": 3,
+   "h": 2.5
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.75,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": {
+    "u": 0.55,
+    "style": "glazed",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.6,
+     "h": 0.9,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "583_0_2023-05.webp",
+   "date": "2023-05",
+   "pano": "nQuSB450loNlfu4IQNhzWA",
+   "dist": 14.4
+  },
+  {
+   "file": "583_1_2022-11.webp",
+   "date": "2022-11",
+   "pano": "BVfChyyQSmTMdkIJmmf80Q",
+   "dist": 21.6
+  },
+  {
+   "file": "583_w2_2022-11.webp",
+   "date": "2022-11",
+   "pano": "nqbUNOpykmdNiRhwjYBm_Q",
+   "dist": 26.4
+  },
+  {
+   "file": "583_w3_2022-11.webp",
+   "date": "2022-11",
+   "pano": "q0D2nJh4SbDdsPEiCCswWQ",
+   "dist": 22.9
+  },
+  {
+   "file": "583_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "LTDOcX8idiL3ZIvbz9UI4g",
+   "dist": 23.2
+  }
+ ],
+ "notes": []
+}

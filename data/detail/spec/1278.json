@@ -1,0 +1,160 @@
+{
+ "id": 1278,
+ "addr": "Martas iela 4, Daugavpils",
+ "inferred": false,
+ "road": 39066601,
+ "street_normal": [
+  0.2241,
+  -0.9746
+ ],
+ "length": 8.17,
+ "width": 10.23,
+ "visible": true,
+ "confidence": 0.6,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d8c7b2",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.5,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#5a5e5a",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#f2f2f0",
+ "nalichnik": false,
+ "features": [],
+ "fence": null,
+ "plants": [],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.71,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.8,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.3,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1278_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "28urtHDTdBXen2_1pytz2w",
+   "dist": 12.9
+  },
+  {
+   "file": "1278_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "gd6peDZULwlvEwiWEjnVgQ",
+   "dist": 11.5
+  },
+  {
+   "file": "1278_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "FPUFBByWVkBrn7e3SMyhAg",
+   "dist": 14.6
+  },
+  {
+   "file": "1278_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "4dq7ZkpF_VLTNe8hTo_QGg",
+   "dist": 43.7
+  }
+ ],
+ "notes": [
+  "door on the right side: no photo shows one"
+ ]
+}

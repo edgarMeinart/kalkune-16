@@ -1,0 +1,418 @@
+{
+ "type": "house-2a-10x12",
+ "label": "private house, 2 storeys and an attic, about 11 x 11 m outside, walls: red brick",
+ "programme": {
+  "title": "2-storey plus attic red-brick private house, about 11 x 11 m, Daugavpils suburb, 2011",
+  "found": false,
+  "sources": [],
+  "years": null,
+  "rooms": [],
+  "links": [],
+  "notes": "Nothing verified. No pre-1991 plan with rooms or areas was found. Modern catalogue plans were excluded. The 2014 Daugavpils rules allow 2 storeys plus attic for detached houses but give no layout. Search the Latvian state archive and Daugavpils building archive for pre-1991 type projects."
+ },
+ "layouts": [
+  {
+   "house": 806,
+   "length": 10.87,
+   "width": 10.16,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.4,
+        "v1": 5.85,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 0.3,
+        "v0": 6.05,
+        "u1": 3.4,
+        "v1": 9.86,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.6,
+        "v0": 0.3,
+        "u1": 5.6,
+        "v1": 2.6,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 5.72,
+        "v0": 0.3,
+        "u1": 10.57,
+        "v1": 4.7,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 3.6,
+        "v0": 2.72,
+        "u1": 5.6,
+        "v1": 4.7,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 3.6,
+        "v0": 4.82,
+        "u1": 10.57,
+        "v1": 9.86,
+        "flat": 1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        0,
+        -1
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        3,
+        5
+       ]
+      ]
+     },
+     {
+      "level": 1,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.4,
+        "v1": 5.85,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.6,
+        "v0": 0.3,
+        "u1": 5.6,
+        "v1": 2.6,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 5.72,
+        "v0": 0.3,
+        "u1": 10.57,
+        "v1": 4.7,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 3.6,
+        "v0": 2.72,
+        "u1": 5.6,
+        "v1": 4.7,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Комната",
+        "kind": "bed",
+        "u0": 3.6,
+        "v0": 4.82,
+        "u1": 10.57,
+        "v1": 9.86,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 0.3,
+        "v0": 6.05,
+        "u1": 3.4,
+        "v1": 9.86,
+        "flat": -1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        0,
+        5
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 526,
+   "length": 10.84,
+   "width": 10.74,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.1,
+        "v1": 5.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.3,
+        "v0": 5.82,
+        "u1": 3.1,
+        "v1": 10.44,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "corridor",
+        "u0": 3.22,
+        "v0": 0.3,
+        "u1": 4.42,
+        "v1": 10.44,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 4.54,
+        "v0": 0.3,
+        "u1": 10.54,
+        "v1": 5.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 4.54,
+        "v0": 5.82,
+        "u1": 6.2,
+        "v1": 8.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 6.32,
+        "v0": 5.82,
+        "u1": 10.54,
+        "v1": 10.44,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 4.54,
+        "v0": 8.12,
+        "u1": 6.2,
+        "v1": 10.44,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        2,
+        6
+       ]
+      ]
+     },
+     {
+      "level": 1,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.1,
+        "v1": 5.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 3.22,
+        "v0": 0.3,
+        "u1": 4.42,
+        "v1": 5.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня 1",
+        "kind": "bed",
+        "u0": 4.54,
+        "v0": 0.3,
+        "u1": 10.54,
+        "v1": 5.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня 2",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 5.82,
+        "u1": 4.42,
+        "v1": 10.44,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 4.54,
+        "v0": 5.82,
+        "u1": 6.2,
+        "v1": 8.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня 3",
+        "kind": "bed",
+        "u0": 6.32,
+        "v0": 5.82,
+        "u1": 10.54,
+        "v1": 10.44,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 4.54,
+        "v0": 8.12,
+        "u1": 6.2,
+        "v1": 10.44,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        2,
+        5
+       ],
+       [
+        3,
+        6
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 4
+}

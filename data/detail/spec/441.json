@@ -10,47 +10,47 @@
  "length": 8.68,
  "width": 10.27,
  "visible": true,
- "confidence": 0.8,
+ "confidence": 0.7,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#a8a07a",
-  "colour2": null,
+  "colour": "#b5ad84",
+  "colour2": "#e3dcc0",
   "wear": 1
  },
  "plinth_h": 0.4,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#5a4a40",
+  "colour": "#5e4a40",
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#f0ead8",
- "nalichnik": false,
+ "frame_colour": "#f2f2ee",
+ "nalichnik": true,
  "features": [
   {
    "kind": "dormer",
    "side": "street",
    "u": 0.5,
-   "w": 2.2
+   "w": 2.4
   },
   {
    "kind": "antenna",
    "side": "street",
-   "u": 0.5
+   "u": 0.55
   },
   {
    "kind": "downpipe",
    "side": "street",
-   "u": 0.1
+   "u": 0.05
   },
   {
    "kind": "downpipe",
    "side": "street",
-   "u": 0.93
+   "u": 0.95
   },
   {
    "kind": "number_plate",
@@ -60,10 +60,10 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.2,
-  "colour": "#b8bcc0",
+  "h": 1.3,
+  "colour": "#9ea4a6",
   "setback": 4,
-  "gate_u": 1.3
+  "gate_u": 1.4
  },
  "plants": [
   {
@@ -74,9 +74,9 @@
   },
   {
    "kind": "shrub",
-   "u": 1.1,
-   "dist": 3,
-   "h": 2.5
+   "u": 0.0,
+   "dist": 2,
+   "h": 1.5
   }
  ],
  "entrances": 1,
@@ -85,9 +85,9 @@
    "side": "street",
    "win": [
     {
-     "u": 0.12,
+     "u": 0.15,
      "floor": 0,
-     "w": 1.2,
+     "w": 1.1,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash"
@@ -95,7 +95,7 @@
     {
      "u": 0.5,
      "floor": 0,
-     "w": 1.2,
+     "w": 1.1,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash"
@@ -103,7 +103,7 @@
     {
      "u": 0.85,
      "floor": 0,
-     "w": 1.2,
+     "w": 1.1,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash"
@@ -113,8 +113,8 @@
      "floor": 1,
      "w": 1.3,
      "h": 1.1,
-     "sill": 0.8,
-     "type": "two_sash"
+     "sill": 0.5,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -125,7 +125,7 @@
    "side": "left",
    "win": [
     {
-     "w": 1.2,
+     "w": 1.1,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash",
@@ -133,7 +133,7 @@
      "floor": 0
     },
     {
-     "w": 1.2,
+     "w": 1.1,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash",
@@ -141,7 +141,7 @@
      "floor": 0
     },
     {
-     "w": 1.2,
+     "w": 1.1,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash",
@@ -165,7 +165,7 @@
    "side": "right",
    "win": [
     {
-     "w": 1.2,
+     "w": 1.1,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash",
@@ -173,7 +173,7 @@
      "floor": 0
     },
     {
-     "w": 1.2,
+     "w": 1.1,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash",
@@ -201,7 +201,7 @@
    "side": "back",
    "win": [
     {
-     "w": 1.2,
+     "w": 1.1,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash",
@@ -209,7 +209,7 @@
      "floor": 0
     },
     {
-     "w": 1.2,
+     "w": 1.1,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash",
@@ -217,7 +217,7 @@
      "floor": 0
     },
     {
-     "w": 1.2,
+     "w": 1.1,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash",
@@ -242,6 +242,18 @@
    "date": "2011-09",
    "pano": "urkWBkLXu2X4f2rb-92JDw",
    "dist": 27.2
+  },
+  {
+   "file": "441_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "AIKQIxwmrHFXCfzR8z3rhA",
+   "dist": 32.6
+  },
+  {
+   "file": "441_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "7RaWakPxyhkLMu9zJDD7-A",
+   "dist": 31.8
   }
  ],
  "notes": [

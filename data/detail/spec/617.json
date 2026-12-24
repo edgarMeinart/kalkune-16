@@ -1,0 +1,263 @@
+{
+ "id": 617,
+ "addr": "Aptiekas iela 18, Daugavpils",
+ "inferred": false,
+ "road": 39066564,
+ "street_normal": [
+  -0.2098,
+  -0.9777
+ ],
+ "length": 21.41,
+ "width": 13.8,
+ "visible": true,
+ "confidence": 0.5,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "plaster",
+  "colour": "#8c8f90",
+  "colour2": "#a8a9a6",
+  "wear": 2
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "metal",
+  "colour": "#5f6659",
+  "ridge": "along",
+  "chimneys": 2
+ },
+ "frame_colour": "#f2f2f0",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "dormer",
+   "side": "street",
+   "u": 0.41,
+   "w": 0.8
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.02
+  }
+ ],
+ "fence": {
+  "type": "chainlink",
+  "h": 1.5,
+  "colour": "#2e8b57",
+  "setback": 4.0,
+  "gate_u": 0.8
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.1,
+   "dist": 3.0,
+   "h": 1.2
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.27,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.43,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.81,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.41,
+     "floor": 1,
+     "w": 0.6,
+     "h": 0.6,
+     "sill": 0,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.73,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.125,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.375,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.625,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.875,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "617_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "bCosahZ1JhrEMDqvSpD3Ww",
+   "dist": 7.5
+  },
+  {
+   "file": "617_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Fp2WumAMCk45yejDt8O9xw",
+   "dist": 18
+  },
+  {
+   "file": "617_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "7llRSOpSHExJa2V_xkK9Gw",
+   "dist": 17.5
+  },
+  {
+   "file": "617_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "bdhOMYgp1iKIjWYuLdGZ4g",
+   "dist": 35.5
+  },
+  {
+   "file": "617_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "eb1cpQAASS9jV-EK8uvVTg",
+   "dist": 33.8
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one"
+ ]
+}

@@ -1,0 +1,407 @@
+{
+ "type": "house-1-8x15",
+ "label": "private house, 1 storeys, about 9 x 14 m outside, walls: plastered",
+ "programme": {
+  "title": "Soviet-era single-storey rural house (type project)",
+  "found": true,
+  "sources": [
+   "https://zen.yandex.ru/media/domnasele/proekt-selskogo-doma-iz-sssr-5ccfc1fd8b758300b4f81e0f",
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-4",
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p3-3"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "прихожая",
+    "kind": "hall",
+    "area": 5.6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "общая комната",
+    "kind": "living",
+    "area": 20.3,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "спальня",
+    "kind": "bed",
+    "area": 11.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "спальня",
+    "kind": "bed",
+    "area": 9.7,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "кухня-столовая",
+    "kind": "kitchen",
+    "area": 10.0,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "подсобное помещение",
+    "kind": "workshop",
+    "area": 5.4,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "ванная с прачечной",
+    "kind": "bath",
+    "area": 4.4,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "туалет",
+    "kind": "bath",
+    "area": 1,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "кладовая",
+    "kind": "store",
+    "area": 5.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "веранда",
+    "kind": "corridor",
+    "area": 6.0,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "kitchen and common room open to veranda",
+   "bedrooms grouped apart from day rooms",
+   "common room and kitchen-dining room joined by sliding partition (handbooks)"
+  ],
+  "notes": "No source gives a plan for a 9 x 14 m house; the rooms above are from 50-87 m2 type projects and are an extrapolation. Rural houses had a kitchen, bedrooms and a common room of 17-22 m2. The common room often joined a glazed veranda. Cold stores of 5-6 m2 were common. Stove placement and porch not found in sources. Cupboard and WC areas partly estimated."
+ },
+ "layouts": [
+  {
+   "house": 1689,
+   "length": 14.26,
+   "width": 8.51,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "прихожая",
+        "kind": "hall",
+        "u0": 11.0,
+        "v0": 3.72,
+        "u1": 13.96,
+        "v1": 6.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "кухня-столовая",
+        "kind": "kitchen",
+        "u0": 11.0,
+        "v0": 0.3,
+        "u1": 13.96,
+        "v1": 3.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "общая комната",
+        "kind": "living",
+        "u0": 7.6,
+        "v0": 0.3,
+        "u1": 10.88,
+        "v1": 6.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 7.48,
+        "v1": 3.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 5.0,
+        "u1": 4.0,
+        "v1": 8.21,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "коридор",
+        "kind": "corridor",
+        "u0": 0.3,
+        "v0": 3.12,
+        "u1": 7.48,
+        "v1": 4.88,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "ванная с прачечной",
+        "kind": "bath",
+        "u0": 4.12,
+        "v0": 5.0,
+        "u1": 7.48,
+        "v1": 8.21,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "туалет",
+        "kind": "bath",
+        "u0": 11.0,
+        "v0": 6.62,
+        "u1": 13.96,
+        "v1": 8.21,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "кладовая",
+        "kind": "store",
+        "u0": 7.6,
+        "v0": 6.62,
+        "u1": 10.88,
+        "v1": 8.21,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        2,
+        5
+       ],
+       [
+        5,
+        3
+       ],
+       [
+        5,
+        4
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        2,
+        8
+       ],
+       [
+        0,
+        7
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 1813,
+   "length": 14.29,
+   "width": 7.21,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "прихожая",
+        "kind": "hall",
+        "u0": 0.3,
+        "v0": 3.12,
+        "u1": 2.4,
+        "v1": 6.91,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "общая комната",
+        "kind": "living",
+        "u0": 10.02,
+        "v0": 0.3,
+        "u1": 13.99,
+        "v1": 4.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.6,
+        "v1": 3.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "спальня",
+        "kind": "bed",
+        "u0": 3.72,
+        "v0": 0.3,
+        "u1": 7.0,
+        "v1": 3.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "кухня-столовая",
+        "kind": "kitchen",
+        "u0": 7.12,
+        "v0": 3.12,
+        "u1": 9.9,
+        "v1": 6.91,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "подсобное помещение",
+        "kind": "workshop",
+        "u0": 7.12,
+        "v0": 0.3,
+        "u1": 9.9,
+        "v1": 3.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "ванная с прачечной",
+        "kind": "bath",
+        "u0": 2.52,
+        "v0": 4.52,
+        "u1": 4.1,
+        "v1": 6.91,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "туалет",
+        "kind": "bath",
+        "u0": 4.22,
+        "v0": 4.52,
+        "u1": 5.8,
+        "v1": 6.91,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "кладовая",
+        "kind": "store",
+        "u0": 5.92,
+        "v0": 4.52,
+        "u1": 7.0,
+        "v1": 6.91,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "веранда",
+        "kind": "corridor",
+        "u0": 10.02,
+        "v0": 5.02,
+        "u1": 13.99,
+        "v1": 6.91,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "коридор",
+        "kind": "corridor",
+        "u0": 2.52,
+        "v0": 3.12,
+        "u1": 7.0,
+        "v1": 4.4,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        10
+       ],
+       [
+        10,
+        2
+       ],
+       [
+        10,
+        3
+       ],
+       [
+        10,
+        4
+       ],
+       [
+        10,
+        6
+       ],
+       [
+        10,
+        7
+       ],
+       [
+        10,
+        8
+       ],
+       [
+        4,
+        5
+       ],
+       [
+        4,
+        9
+       ],
+       [
+        1,
+        9
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 2
+}

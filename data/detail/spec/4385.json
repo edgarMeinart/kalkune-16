@@ -1,0 +1,178 @@
+{
+ "id": 4385,
+ "addr": null,
+ "inferred": true,
+ "road": 716932469,
+ "street_normal": [
+  -0.9737,
+  -0.2277
+ ],
+ "length": 17.73,
+ "width": 6.81,
+ "visible": false,
+ "confidence": 0.2,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "boards_h",
+  "colour": "#a8894f",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "metal",
+  "colour": "#6d4a3d",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#e8e6df",
+ "nalichnik": false,
+ "features": [],
+ "fence": null,
+ "plants": [],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.7,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.9,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.55,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.1,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.3,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.7,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.9,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "4385_0_2023-05.webp",
+   "date": "2023-05",
+   "pano": "5agCDPlx0zvzsmUglRIUGg",
+   "dist": 34
+  },
+  {
+   "file": "4385_w2_2023-05.webp",
+   "date": "2023-05",
+   "pano": "5agCDPlx0zvzsmUglRIUGg",
+   "dist": 31.5
+  },
+  {
+   "file": "4385_w3_2023-05.webp",
+   "date": "2023-05",
+   "pano": "5agCDPlx0zvzsmUglRIUGg",
+   "dist": 31.5
+  },
+  {
+   "file": "4385_w4_2023-05.webp",
+   "date": "2023-05",
+   "pano": "5agCDPlx0zvzsmUglRIUGg",
+   "dist": 31.5
+  }
+ ],
+ "notes": [
+  "the photos do not show the house",
+  "door on the street side: no photo shows one",
+  "street: window at u 0.50, floor 0 left out (no room)"
+ ]
+}

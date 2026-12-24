@@ -1,0 +1,160 @@
+{
+ "id": 377,
+ "addr": "Skolas iela 33, Daugavpils",
+ "inferred": false,
+ "road": 39066573,
+ "street_normal": [
+  -0.9781,
+  -0.2083
+ ],
+ "length": 6.36,
+ "width": 10.9,
+ "visible": true,
+ "confidence": 0.45,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#b9b4a8",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#4a4a4a",
+  "ridge": "across",
+  "chimneys": 1
+ },
+ "frame_colour": "#8a8a8a",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "gas_pipe",
+   "side": "street",
+   "u": 0.9
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.97
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.6,
+  "colour": "#7a7f6e",
+  "setback": 1.5,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "fir",
+   "u": 0.8,
+   "dist": 6,
+   "h": 3
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 0.4,
+     "h": 0.5,
+     "sill": 1.2,
+     "type": "small_panes"
+    }
+   ],
+   "door": {
+    "u": 0.7,
+    "style": "metal",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 0.4,
+     "h": 0.5,
+     "sill": 1.2,
+     "type": "small_panes",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 0.4,
+     "h": 0.5,
+     "sill": 1.2,
+     "type": "small_panes",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.4,
+     "h": 0.5,
+     "sill": 1.2,
+     "type": "small_panes",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.4,
+     "h": 0.5,
+     "sill": 1.2,
+     "type": "small_panes",
+     "u": 0.5,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "377_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "0X9og4rpYnYqFLJ_orf0RQ",
+   "dist": 15.3
+  },
+  {
+   "file": "377_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "ekFNfv0UouzGmgisnUL2rg",
+   "dist": 23.4
+  },
+  {
+   "file": "377_w2_2014-08.webp",
+   "date": "2014-08",
+   "pano": "zxrX9p-Yesvrh_M6hFlE_w",
+   "dist": 23.9
+  }
+ ],
+ "notes": []
+}

@@ -1,0 +1,208 @@
+{
+ "id": 982,
+ "addr": "Skolas iela 24, Daugavpils",
+ "inferred": false,
+ "road": 39066573,
+ "street_normal": [
+  0.9757,
+  0.2192
+ ],
+ "length": 9.06,
+ "width": 11.06,
+ "visible": true,
+ "confidence": 0.7,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "plaster",
+  "colour": "#e8e8e4",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#6e6a62",
+  "ridge": "across",
+  "chimneys": 1
+ },
+ "frame_colour": "#f2f2ee",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "antenna",
+   "side": "street",
+   "u": 0.5
+  },
+  {
+   "kind": "downpipe",
+   "side": "right",
+   "u": 0.5
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.4,
+  "colour": "#2f7a3c",
+  "setback": 2,
+  "gate_u": 0.6
+ },
+ "plants": [
+  {
+   "kind": "apple",
+   "u": 0.1,
+   "dist": 4,
+   "h": 5
+  },
+  {
+   "kind": "apple",
+   "u": 0.85,
+   "dist": 5,
+   "h": 4
+  },
+  {
+   "kind": "lilac",
+   "u": 0.4,
+   "dist": 3,
+   "h": 2.5
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.8,
+     "h": 1.0,
+     "sill": 0.9,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.5,
+    "style": "panel",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.4,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "982_0_2014-08.webp",
+   "date": "2014-08",
+   "pano": "Asex8O9UwmnmFDE-ur-TtQ",
+   "dist": 9.7
+  },
+  {
+   "file": "982_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Ukdam2cxCGLLs1wwVI3SXw",
+   "dist": 18.7
+  },
+  {
+   "file": "982_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "7ZzgJKyzb4xZjMkG7pt0Zw",
+   "dist": 17.9
+  },
+  {
+   "file": "982_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "pioE0SKVqfuBFEdVc9RYcg",
+   "dist": 39
+  },
+  {
+   "file": "982_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "0X9og4rpYnYqFLJ_orf0RQ",
+   "dist": 43.8
+  }
+ ],
+ "notes": []
+}

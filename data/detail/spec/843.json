@@ -1,0 +1,187 @@
+{
+ "id": 843,
+ "addr": "Aptiekas iela 7, Daugavpils",
+ "inferred": false,
+ "road": 39066564,
+ "street_normal": [
+  0.3949,
+  0.9187
+ ],
+ "length": 9.55,
+ "width": 7.35,
+ "visible": true,
+ "confidence": 0.7,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d8cfc4",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#3a3a3a",
+  "ridge": "along",
+  "chimneys": 2
+ },
+ "frame_colour": "#f2f2f2",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.5
+  },
+  {
+   "kind": "meter_box",
+   "side": "street",
+   "u": 0.55
+  },
+  {
+   "kind": "letterbox",
+   "side": "street",
+   "u": 0.6
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.6,
+  "colour": "#6b2e1e",
+  "setback": 3,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.85,
+   "dist": 3,
+   "h": 1.8
+  },
+  {
+   "kind": "hedge",
+   "u": -0.2,
+   "dist": 4,
+   "h": 1.5
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.12,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.8,
+     "floor": 0,
+     "w": 0.8,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash"
+    }
+   ],
+   "door": {
+    "u": 0.5,
+    "style": "glazed",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.25,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "843_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "vY9SQyo7BZlf_ozv7nkLOA",
+   "dist": 8.7
+  },
+  {
+   "file": "843_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "vY9SQyo7BZlf_ozv7nkLOA",
+   "dist": 11.5
+  },
+  {
+   "file": "843_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "DYmM1b_Z3k9KnZHJIwTYpg",
+   "dist": 19.9
+  },
+  {
+   "file": "843_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "bnF_J5ng9Ems0pgUU_YHqQ",
+   "dist": 36.2
+  }
+ ],
+ "notes": [
+  "street: window at u 0.62, floor 0 left out (no room)"
+ ]
+}

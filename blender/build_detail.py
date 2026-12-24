@@ -117,7 +117,9 @@ class Ground:
         T = self.near(x0, z0, x1, z1)
         a, b, c = T[:, 0], T[:, 1], T[:, 2]
         den = (b[:, 2] - c[:, 2]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 2] - c[:, 2])
-        den = np.where(np.abs(den) < 1e-12, 1e-12, den)
+        # a triangle without an area would be under every point, with the height of its corner: the house would hang in the air
+        ok = np.abs(den) > 1e-9
+        a, b, c, den = a[ok], b[ok], c[ok], den[ok]
 
         def f(x, z):
             l0 = ((b[:, 2] - c[:, 2]) * (x - c[:, 0]) + (c[:, 0] - b[:, 0]) * (z - c[:, 2])) / den
@@ -228,7 +230,20 @@ def rule_spec(b):
                 fence=None, plants=[], entrances=entr, street_normal=list(n), length=L, width=W)
 
 
+@functools.lru_cache(None)
+def waiting():
+    """The houses of the blocks whose turn has not come (data/detail/waiting.json, written by the harness before a build): their
+    specs exist, but nobody compared them with the photos. They stay the simple houses of the base tile."""
+    path = os.path.join(ROOT, 'data', 'detail', 'waiting.json')
+    if not os.path.exists(path):
+        return frozenset()
+    ids = set(json.load(open(path, encoding='utf-8')))
+    return frozenset(i for b in json.load(open(os.path.join(ROOT, 'data', 'detail', 'blocks.json'), encoding='utf-8'))['blocks'] if b['id'] in ids for i in b['houses'])
+
+
 def spec_path(bid):
+    if bid in waiting():
+        return None
     return next((p for p in (os.path.join(d, f'{bid}.json') for d in SPEC_DIRS) if os.path.exists(p)), None)
 
 
@@ -660,10 +675,12 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
                 wins = (self._bay_wins(width) if width else []) + plain
                 hin = plans.HouseIn(self.bid, self.L, self.W, self.t, self.kind, self.storeys, self.sh, [w for w, _ in wins], [(d[0], d[1]) for d in doors], s.get('layout'))
                 plan = plans.make_plan(hin)
-                bad = plans.validate(plan, hin) if plan.floors else plan.errors
+                bad = (plans.validate(plan, hin) or self._blind_doors(plan)) if plan.floors else plan.errors
                 score = -1.0 if bad else self._bay_fit(plan)[0]
                 if best is None or score > best[0]:
                     best = (score, plan, wins, hin, bad)
+            if not s.get('layout') and self.kind != 'industrial':
+                best = self._library_plan(best, plain, doors) or best
             _, self.plan, wins, hin, bad = best
             if bad and hin.layout:
                 self.notes.append(f'layout of the spec dropped, template instead: {"; ".join(bad[:3])}')
@@ -684,6 +701,30 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             self._floor(fl)
         self._features(holes)
         return self._cleaned()
+
+    def _blind_doors(self, plan):
+        """The outside doors of a plan (it can have some that the spec does not know) that open against another building."""
+        out = []
+        for d in plan.floors[0].doors:
+            if d.kind == 'outer':
+                sd = Side(d.side, self.rect)
+                a0, a1 = sorted(((d.u if sd.along_u else d.v) + e for e in (0.0, d.hinge * d.w)))
+                if self._covered(sd, a0 - 0.1, a1 + 0.1, deep=0.9):
+                    out.append(f'the street door on {d.side} is behind an annex or a neighbour')
+        return out
+
+    def _library_plan(self, best, wins, doors):
+        """A real plan of the type of this house (tools/street/archive.py), stretched to its rooms, as it is or mirrored: the first
+        that the validator accepts with the windows and doors of this house, or None."""
+        lib = plan_library(plan_key(self.spec))
+        for v in lib['layouts'] if lib else ():
+            for layout in stretched(v, self.L, self.W):
+                hin = plans.HouseIn(self.bid, self.L, self.W, self.t, self.kind, self.storeys, self.sh, [w for w, _ in wins], [(d[0], d[1]) for d in doors], layout)
+                plan = plans.make_plan(hin)
+                if plan.floors and not plans.validate(plan, hin) and not self._blind_doors(plan):
+                    print(f'house {self.bid}: plan of {lib["programme"]["title"]}')
+                    return 0.0, plan, wins, hin, []
+        return None
 
     def _cleaned(self):
         clean([self.geo['solid'], self.geo['deco']])
@@ -1190,15 +1231,47 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             self._leaf(sd.along_u, hinge, end, line, y0 + 0.012, y1 - y0 - b - 0.016, 0.05, dr.swing, style, colour, 'metal' if style == 'metal' else 'wood', self.rooms[h['room']]['c'], [h['room'], -1], True)
         self._porch(sd, h)
 
+    def _steps_to(self, sd, p0, p1, dep, top, others):
+        """(sides, front) for `_flight`: the steps go straight on, but to the sides where a fence leaves no room for a person before them."""
+        import detail_yard
+        A, B = detail_yard.fence_lines()
+        # a neighbour is in the way like a fence
+        c = self.world((self.L / 2, self.W / 2, 0))
+        S = [(p, q) for i in np.nonzero(np.hypot(*(CENTRES - (c[0], c[2])).T) < 40)[0].tolist() if i != self.bid for r in [TOWN['buildings'][i]['pts']] for p, q in zip(r, r[1:] + r[:1])]
+        if S:
+            S = np.array(S)
+            A, B = np.concatenate([A.reshape(-1, 2), S[:, 0]]), np.concatenate([B.reshape(-1, 2), S[:, 1]])
+        out = 0.30 * max(0, math.ceil((top - self.ground_at(*sd.P((p0 + p1) / 2, -dep - 0.6, 0)[:2])) / 0.17 - 1))
+        if not len(A):
+            return (False, False), True
+        at = np.array([self.world(sd.P(a, -q, 0))[::2] for a in np.linspace(p0, p1, 5) for q in (dep, dep + out / 2, dep + out)])
+        if detail_yard.seg_dist(at, A, B).min() > 0.95:
+            return (False, False), True
+        free = []
+        for a, s in ((p0, -1), (p1, 1)):
+            e = a + s * (out + 0.8)
+            lo, hi = min(a, e), max(a, e)
+            end = np.array([self.world(sd.P(q, -d, 0))[::2] for q in np.linspace(a, e, 5) for d in (0.6, dep)])
+            free.append(not self._covered(sd, lo, hi, deep=dep) and not any(h_['a0'] < hi + 0.4 and lo - 0.4 < h_['a1'] for h_ in others) and detail_yard.seg_dist(end, A, B).min() > 0.3)
+        if not any(free):
+            return (False, False), True                                 # narrow, but the check of the ways says whether it is enough
+        return tuple(free), False
+
     def _porch(self, sd, h):
         """The slab and the steps before a street door, the canopy over it."""
         a0, a1 = h['a0'], h['a1']
         ac, w = (a0 + a1) / 2, max(1.5, a1 - a0 + 0.6)
         dep, top = 1.35, h['y0'] - 0.03
         p0, p1 = max(sd.lo - 0.3, ac - w / 2), min(sd.hi + 0.3, ac + w / 2)
+        # two doors side by side: each porch and canopy ends before the middle of the wall between them
+        others = [h_ for h_ in self.holes if h_ is not h and h_['kind'] == 'door' and h_['side'] == sd.name and abs(h_['y0'] - h['y0']) < 1.0]
+        m0 = max([(h_['a1'] + a0) / 2 + 0.02 for h_ in others if h_['a1'] <= a0 + 0.001], default=-1e9)
+        m1 = min([(h_['a0'] + a1) / 2 - 0.02 for h_ in others if h_['a0'] >= a1 - 0.001], default=1e9)
+        p0, p1 = max(p0, m0), min(p1, m1)
         mat = A('ex_concrete', '#a09d95') if not self.wood else A('ex_boards_h', '#7d7462')
         if top - min(self.ground_at(*sd.P(a, -q, 0)[:2]) for a in (p0, ac, p1) for q in (0.3, dep)) > 0.04:
-            self._flight(sd, p0, p1, dep, top, mat)
+            sides, front = self._steps_to(sd, p0, p1, dep, top, others)
+            self._flight(sd, p0, p1, dep, top, mat, sides, front)
         if not h['canopy']:
             return
         d = self.geo['deco']
@@ -1206,8 +1279,17 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         cw = w / 2 + 0.12
         # its ends run into the wall: none of their faces in the plane of a reveal or a trim of the opening beside the door
         near = [q + s * e for h_ in self.holes if h_['side'] == sd.name for q, s in ((h_['a0'], -1), (h_['a1'], 1)) for e in (0.0, 0.04, 0.05, 0.10, 0.13, -0.05)] + [sd.lo, sd.hi]
-        for _ in range(40):
-            c0, c1 = ac - cw, ac + cw
+        if self.wood:               # the corner boards
+            near += [sd.lo - 0.025, sd.lo + 0.12, sd.hi - 0.12, sd.hi + 0.025]
+        # nor its ends or its front in the plane of a wall or a roof edge of an annex or a bay
+        rs = [(r, 0.25) for _, r, _, _ in self._annex_rects()] + [(b['rect'], 0.35) for b in self.bays]
+        beside = lambda k: [q for r, e in rs for q in (r[k], r[k] - e, r[k + 2], r[k + 2] + e)]
+        near += beside(0 if sd.along_u else 1) + [q for s, *ends in self.dormers if s == sd.name for q in ends]       # a wide dormer cuts the eave there
+        m, front = 1 if sd.along_u else 0, 1.15
+        while any(abs(sd.P(0, -front, 0)[m] - q) < 0.005 for q in beside(m)):
+            front -= 0.007
+        for i in range(40):
+            c0, c1 = max(ac - cw, m0 + i * 0.007), min(ac + cw, m1 - i * 0.007)
             if all(abs(p + s * e - q) > 0.005 for p, s in ((c0, 1), (c1, -1)) for e in (0.0, 0.065, 0.115) for q in near):
                 break
             cw += 0.007
@@ -1215,7 +1297,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         cm = A('ex_roof_metal', roof['colour']) if roof['mat'] in ('metal', 'slate', 'tile') else A('ex_concrete', '#8f8c85')
         P = lambda a, q, z: sd.P(a, q, z)
         und = A('ex_boards_h', '#8f8570')
-        k16.hexa(d, [P(c0, 0.04, y), P(c1, 0.04, y), P(c1, -1.15, y - 0.22), P(c0, -1.15, y - 0.22), P(c0, 0.04, y + 0.05), P(c1, 0.04, y + 0.05), P(c1, -1.15, y - 0.17), P(c0, -1.15, y - 0.17)],
+        k16.hexa(d, [P(c0, 0.04, y), P(c1, 0.04, y), P(c1, -front, y - 0.22), P(c0, -front, y - 0.22), P(c0, 0.04, y + 0.05), P(c1, 0.04, y + 0.05), P(c1, -front, y - 0.17), P(c0, -front, y - 0.17)],
                  lambda key, fc, nh: cm if key == '+z' else und)
         for a in (c0 + 0.09, c1 - 0.09):
             k16.beam(d, P(a, 0.03, y - 0.75), P(a, -0.95, y - 0.17), 0.05, 0.05, self.trim)
@@ -1483,6 +1565,10 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
                 T = hi - lo
                 trim = A('in_enamel', '#ddd8c8') if h01(self.bid, 'dt') < 0.7 else A('in_wood_dark', '#6b4326')
                 b, e, cw = 0.02, 0.014, 0.06
+                # the casing reaches 1 mm into the outer wall: its face must not lie in the plane of a reveal there
+                reveals = [h_[k] for h_ in self.holes if Side(h_['side'], self.rect).along_u != along_u for k in ('a0', 'a1')]
+                while any(abs(p - q) < 0.0035 for q in reveals for p in (lo - e, hi + e)):
+                    e += 0.004
                 # one body: the lining in the hole and the casings on both faces
                 spans = [(a0 - cw, a0 + b), (a1 - b, a1 + cw)]
                 for q, (d0, d1) in ((0, (-e, 0.0)), (1, (T, T + e))):
@@ -1490,7 +1576,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
                         continue
                     r = fl.rooms[sides[q]]
                     x0, x1 = (r.u0, r.u1) if along_u else (r.v0, r.v1)
-                    c = [(max(p, x0 + 0.001), min(s, x1 - 0.001)) for p, s in spans]
+                    c = [(max(p, x0 - 0.001), min(s, x1 + 0.001)) for p, s in spans]        # 1 mm into the side wall: no slit in the corner
                     d.part = max(0, rid[q])
                     bx = [(*sd.b6(p, s, d0, d1, y, y + h + cw), trim) for p, s in c if s - p > 0.004]
                     bx.append((*sd.b6(a0 + b, a1 - b, d0, d1, y + h - b, y + h + cw), trim))
@@ -1883,6 +1969,14 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             out.append([round(f(p[i] for p in c), 2) for f, i in ((min, 0), (min, 2), (max, 0), (max, 2))])
         return out
 
+    def flight_rings(self):
+        """The outlines (game x, z) of the steps before its doors, in the order of `flights`."""
+        out = []
+        for sd, a0, a1, e, dep, run, _, ahead in self.flights:
+            f = -(dep + run * ahead)
+            out.append([self.world((*sd.P(a, d, 0)[:2], 0))[::2] for a, d in ((e[0], 0.0), (e[1], 0.0), (e[1], f), (e[0], f))])
+        return out
+
     def outline(self):
         """The rings (game x, z) of the house and its annexes."""
         return [[self.world((u, v, 0))[::2] for u, v in ((q[0], q[1]), (q[2], q[1]), (q[2], q[3]), (q[0], q[3]))] for q in [self.rect, *self.annex, *(b['rect'] for b in self.bays)]]
@@ -2042,6 +2136,33 @@ def drop(objs):
 CENTRE = {h['i']: h['c'] for h in reversed(json.load(open(os.path.join(ROOT, 'web', 'public', 'town_meta.json'), encoding='utf-8'))['houses'])}
 
 
+def plan_key(s):
+    """The type of a house: its use, storeys and rounded size (also tools/street/archive.py)."""
+    a, b = sorted((s['length'], s['width']))
+    return f'{s["kind"]}-{s["storeys"]}{"a" if s["attic"] else ""}-{round(a / 2) * 2:.0f}x{round(b / 3) * 3:.0f}'
+
+
+@functools.lru_cache(None)
+def plan_library(key):
+    path = os.path.join(ROOT, 'data', 'detail', 'plans', f'{key}.json')
+    return json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None
+
+
+def stretched(v, L, W):
+    """The layout `v` ({length, width, layout}) in the size L x W, as it is and mirrored."""
+    turned = (v['length'] >= v['width']) != (L >= W)
+    for flip in (False, True):
+        out = json.loads(json.dumps(v['layout']))
+        for r in (r for fl in out['floors'] for r in fl['rooms']):
+            u0, u1, v0, v1 = r['u0'] / v['length'], r['u1'] / v['length'], r['v0'] / v['width'], r['v1'] / v['width']
+            if turned:
+                u0, u1, v0, v1 = v0, v1, u0, u1
+            if flip:
+                u0, u1 = 1 - u1, 1 - u0
+            r.update(u0=round(u0 * L, 3), u1=round(u1 * L, 3), v0=round(v0 * W, 3), v1=round(v1 * W, 3))
+        yield out
+
+
 def tile_of(b):
     """The tile that has the placeholder house: build_town.py goes by the centre of the outline, not of the rectangle."""
     x, z = CENTRE.get(b['id'], b['rect'][:2])
@@ -2063,16 +2184,74 @@ def published(i, j):
     return [h['id'] for h in json.loads(ex['json'])['houses']] if ex else []
 
 
+def greenhouses():
+    """The outbuildings that are greenhouses (detail_yard.py): they stand in the street part of the tile, not as houses."""
+    import detail_yard
+    return set(detail_yard.land()['glass'])
+
+
+_FORCED = set()             # houses that are asked for without a spec
+
+
+@functools.lru_cache(4)
+def _ground_of(i, j):
+    return Ground(i, j) if os.path.exists(os.path.join(STREET, 'tiles', f'g_{i}_{j}.json')) else None
+
+
+_BUILT = {}                 # the houses that this run made
+
+
+@functools.lru_cache(None)
+def front_doors(bid):
+    """[(foot, way, porches)] of the outside doors of a house that one can enter: the point before the steps, the points from the
+    door to it, the outlines of all steps of the house. The same in the tile of the house and in the one beside it."""
+    b = TOWN['buildings'][bid]
+    if not b.get('rect') or b['type'] not in KIND or not (spec_path(bid) or bid in _FORCED):
+        return []
+    h = _BUILT.get(bid)
+    if h is None:
+        g = _ground_of(*tile_of(b))
+        if g is None or bid not in houses_of(*tile_of(b)) and bid not in _FORCED:
+            return []
+        h = make_house(b, g)
+    if not h.enter:
+        return []
+    at = lambda p: h.world((*p[:2], 0))[::2]
+    porches, out = h.flight_rings(), []
+    for d in h.doors:
+        if not d['ext']:
+            continue
+        c, s = math.cos(d['yaw']), math.sin(d['yaw'])
+        p = (d['at'][0] + c * d['w'] / 2, d['at'][2] - s * d['w'] / 2)
+        n = next(((q * s, q * c) for q in (1, -1) if not any(inside(r, p[0] + q * s * 0.4, p[1] + q * c * 0.4) for r in h.outline())), None)
+        if n is None:
+            continue
+        front = (p[0] + n[0] * 0.65, p[1] + n[1] * 0.65)
+        fl = next((f for f, r in zip(h.flights, porches) if inside(r, *front)), None)
+        if fl is None:
+            out.append((front, [p], porches))
+            continue
+        sd, a0, a1, e, dep, run, sides, ahead = fl
+        if ahead:
+            foot, way = at(sd.P((a0 + a1) / 2, -(dep + run + 0.45), 0)), [p]
+        else:
+            k = 0 if sides[0] else 1
+            foot, way = at(sd.P(e[k] + (0.45 if k else -0.45), -dep / 2, 0)), [p, at(sd.P((a0 + a1) / 2, -dep / 2, 0))]
+        out.append((foot, way, porches))
+    return out
+
+
 def houses_of(i, j, extra=()):
     ids = {b['id'] for b in TOWN['buildings'] if b.get('rect') and tile_of(b) == (i, j) and (b['id'] in extra or spec_path(b['id']) or b['id'] in outbuildings())}
-    return sorted(ids | {n for n in published(i, j) if tile_of(TOWN['buildings'][n]) == (i, j)})
+    return sorted((ids | {n for n in published(i, j) if tile_of(TOWN['buildings'][n]) == (i, j)}) - greenhouses() - waiting())
 
 
 def make_house(b, ground):
     h = House.__new__(House)
     h.porch = []
     h.__init__(b, ground)
-    return h.build()
+    _BUILT[b['id']] = h.build()
+    return _BUILT[b['id']]
 
 
 def neighbours(houses, i, j):
@@ -2117,14 +2296,14 @@ def build_houses(i, j, extra=()):
 
 def keep_clear(i, j, houses):
     """The outlines (game x, z) that the street must not touch: the detailed houses with their porches, the other houses."""
-    own = {h.bid for h in houses}
+    own, glass = {h.bid for h in houses}, greenhouses()
     x0, z0 = TX0 + TILE * i, TZ0 + TILE * j
     out = [r for h in houses for r in h.outline()]
     for h in houses:
         for q in h.porch:
             out.append([h.world((u, v, 0))[::2] for u, v in ((q[0], q[2]), (q[1], q[2]), (q[1], q[3]), (q[0], q[3]))])
     for b in TOWN['buildings']:
-        if b['id'] not in own and b.get('rect') and x0 - 40 < b['rect'][0] < x0 + TILE + 40 and z0 - 40 < b['rect'][1] < z0 + TILE + 40:
+        if b['id'] not in own and b['id'] not in glass and b.get('rect') and x0 - 40 < b['rect'][0] < x0 + TILE + 40 and z0 - 40 < b['rect'][1] < z0 + TILE + 40:
             out.append([tuple(p) for p in b['pts']])
     # the hand-made buildings of the quarter (AGENTS.md section 2p) and their court
     import kv_site
@@ -2138,6 +2317,9 @@ def street_of(i, j, ground, houses, add, report=None):
     if not os.path.exists(os.path.join(ROOT, 'blender', 'detail_street.py')) or not os.path.exists(path):
         return {}
     import detail_street
+    import detail_yard
+    detail_yard.front_doors = front_doors
+    _FORCED.update(h.bid for h in houses if h.enter)
     return detail_street.build_street((i, j), json.load(open(path, encoding='utf-8')), ground.data, keep_clear(i, j, houses), add, report) or {}
 
 
@@ -2157,7 +2339,8 @@ def build_tile(i, j, extra, coll, mats, out_dir):
     add = StreetAdd(coll, mats)
     sx = street_of(i, j, ground, houses, add)
     sobj = add.objects()
-    ex = dict(houses=[h.extras() for h in houses], inst=defaultdict(list), trees=sx.get('trees', []), clear=[c for h in houses for c in h.clear()] + sx.get('clear', []), gcut=sx.get('gcut', {}))
+    ex = dict(houses=[h.extras() for h in houses], inst=defaultdict(list), trees=sx.get('trees', []), clear=[c for h in houses for c in h.clear()] + sx.get('clear', []), gcut=sx.get('gcut', {}),
+              gone=sorted(b for b in greenhouses() if sx and tile_of(TOWN['buildings'][b]) == (i, j)))
     for src in [h.inst for h in houses] + [sx.get('inst', {})]:
         for n, rows in src.items():
             ex['inst'][n] += rows
@@ -2381,6 +2564,10 @@ def render(ground, houses, ids, coll, out_dir, cameras=()):
     T = {}
     tex.load(T)
     mats = tex.materials(T, vertex=True)
+    import detail_street
+    for n, m in mats.items():
+        if 'dt_st_' in n and m.use_nodes:
+            detail_street.object_colour(m)
     sc = bpy.context.scene
     sc.render.engine = 'BLENDER_EEVEE'
     sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 960, 600, 100
@@ -2544,10 +2731,8 @@ def _instances(coll, mats, rows):
     for r in rows:
         for n, places in r.items():
             src = meshes.get(n)
-            for x, y, z, yaw, k in places if src else ():
-                ob = bpy.data.objects.new(n, src.data)
-                ob.location, ob.rotation_euler, ob.scale = (x, -z, y), (0, 0, yaw), (k, k, k)
-                coll.objects.link(ob)
+            for row in places if src else ():
+                coll.objects.link(detail_street.placed(bpy, n, src.data, row))
     for o in meshes.values():
         bpy.data.objects.remove(o, do_unlink=True)
 

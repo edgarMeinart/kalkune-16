@@ -1,0 +1,431 @@
+{
+ "type": "public-2a-14x21",
+ "label": "public building, 2 storeys and an attic, about 14 x 22 m outside, walls: red brick",
+ "programme": {
+  "title": "public building (2 storeys + attic, red brick)",
+  "found": false,
+  "sources": [],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Вестибюль",
+    "kind": "hall",
+    "area": 24,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Коридор",
+    "kind": "corridor",
+    "area": 40,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Лестница",
+    "kind": "stair",
+    "area": 12,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кабинет",
+    "kind": "office",
+    "area": 18,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кабинет",
+    "kind": "office",
+    "area": 18,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Склад",
+    "kind": "store",
+    "area": 10,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Санузел",
+    "kind": "bath",
+    "area": 8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Коридор",
+    "kind": "corridor",
+    "area": 40,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Лестница",
+    "kind": "stair",
+    "area": 12,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Кабинет",
+    "kind": "office",
+    "area": 18,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Кабинет",
+    "kind": "office",
+    "area": 18,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Санузел",
+    "kind": "bath",
+    "area": 8,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Чердак",
+    "kind": "store",
+    "area": 60,
+    "level": 2,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Hall opens onto central corridor, ground floor",
+   "Corridor has rooms on both sides",
+   "Stair at each end of corridor",
+   "Stair links ground floor to first floor",
+   "Stair links first floor to attic",
+   "Offices open off corridor",
+   "Store opens off corridor",
+   "Bathrooms open off corridor",
+   "Attic reached by stair only"
+  ],
+  "notes": "Typical guess, not documented: central corridor layout with a stair at each end and rooms on both sides. Areas are typical values, not from a source. Small footprint (14 x 22 m) suits a polyclinic, office, club or small school. Stove, porch and kitchen placement not confirmed. Verify against the building's inventory plan (tehniskā inventarizācija) from Latvian State Archives or Daugavpils building authority."
+ },
+ "layouts": [
+  {
+   "house": 2641,
+   "length": 14.05,
+   "width": 21.88,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Лестница",
+        "kind": "stair",
+        "u0": 5.0,
+        "v0": 0.3,
+        "u1": 8.8,
+        "v1": 5.7,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 4.88,
+        "v1": 5.7,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 8.92,
+        "v0": 0.3,
+        "u1": 13.75,
+        "v1": 5.7,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 5.0,
+        "v0": 5.82,
+        "u1": 8.8,
+        "v1": 19.48,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Вестибюль",
+        "kind": "hall",
+        "u0": 5.0,
+        "v0": 19.6,
+        "u1": 8.8,
+        "v1": 21.58,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кабинет",
+        "kind": "office",
+        "u0": 0.3,
+        "v0": 5.82,
+        "u1": 4.88,
+        "v1": 11.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кабинет",
+        "kind": "office",
+        "u0": 0.3,
+        "v0": 11.12,
+        "u1": 4.88,
+        "v1": 20.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кабинет",
+        "kind": "office",
+        "u0": 8.92,
+        "v0": 5.82,
+        "u1": 13.75,
+        "v1": 10.8,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кабинет",
+        "kind": "office",
+        "u0": 8.92,
+        "v0": 10.92,
+        "u1": 13.75,
+        "v1": 20.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Склад",
+        "kind": "store",
+        "u0": 0.3,
+        "v0": 20.12,
+        "u1": 4.88,
+        "v1": 21.58,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Склад",
+        "kind": "store",
+        "u0": 8.92,
+        "v0": 20.12,
+        "u1": 13.75,
+        "v1": 21.58,
+        "flat": -1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        4,
+        -1
+       ],
+       [
+        4,
+        3
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        3,
+        6
+       ],
+       [
+        3,
+        7
+       ],
+       [
+        3,
+        8
+       ],
+       [
+        4,
+        9
+       ],
+       [
+        4,
+        10
+       ]
+      ]
+     },
+     {
+      "level": 1,
+      "rooms": [
+       {
+        "name": "Лестница",
+        "kind": "stair",
+        "u0": 5.0,
+        "v0": 0.3,
+        "u1": 8.8,
+        "v1": 5.7,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 4.88,
+        "v1": 5.7,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 8.92,
+        "v0": 0.3,
+        "u1": 13.75,
+        "v1": 5.7,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 5.0,
+        "v0": 5.82,
+        "u1": 8.8,
+        "v1": 21.58,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кабинет",
+        "kind": "office",
+        "u0": 0.3,
+        "v0": 5.82,
+        "u1": 4.88,
+        "v1": 11.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кабинет",
+        "kind": "office",
+        "u0": 0.3,
+        "v0": 11.12,
+        "u1": 4.88,
+        "v1": 20.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кабинет",
+        "kind": "office",
+        "u0": 8.92,
+        "v0": 5.82,
+        "u1": 13.75,
+        "v1": 10.8,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кабинет",
+        "kind": "office",
+        "u0": 8.92,
+        "v0": 10.92,
+        "u1": 13.75,
+        "v1": 20.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Склад",
+        "kind": "store",
+        "u0": 0.3,
+        "v0": 20.12,
+        "u1": 4.88,
+        "v1": 21.58,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Склад",
+        "kind": "store",
+        "u0": 8.92,
+        "v0": 20.12,
+        "u1": 13.75,
+        "v1": 21.58,
+        "flat": -1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        3,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        3,
+        6
+       ],
+       [
+        3,
+        7
+       ],
+       [
+        3,
+        8
+       ],
+       [
+        3,
+        9
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 1
+}

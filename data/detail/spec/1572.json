@@ -1,7 +1,7 @@
 {
  "id": 1572,
  "addr": "Skuju iela 14, Daugavpils",
- "inferred": true,
+ "inferred": false,
  "road": 39066569,
  "street_normal": [
   0.2566,
@@ -9,70 +9,116 @@
  ],
  "length": 9.04,
  "width": 10.76,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.7,
  "kind": "house",
- "storeys": 2,
+ "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#bdb8ab",
+  "colour": "#c8c4b8",
   "colour2": null,
-  "wear": 2
+  "wear": 1
  },
  "plinth_h": 0.4,
  "roof": {
   "shape": "gable",
   "mat": "metal",
-  "colour": "#6d4a3d",
-  "ridge": "across",
+  "colour": "#a84a46",
+  "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#e8e6df",
+ "frame_colour": "#d8d8d0",
  "nalichnik": false,
- "features": [],
- "fence": null,
- "plants": [],
+ "features": [
+  {
+   "kind": "antenna",
+   "side": "street",
+   "u": 0.9
+  },
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.92
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.6,
+  "colour": "#6b6450",
+  "setback": 3.0,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "birch",
+   "u": 0.35,
+   "dist": 5.0,
+   "h": 9.0
+  },
+  {
+   "kind": "shrub",
+   "u": 1.1,
+   "dist": 3.0,
+   "h": 2.0
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "u": 0.2,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.55,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.85,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
      "type": "two_sash",
      "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
      "type": "two_sash",
-     "u": 0.833,
+     "u": 0.5,
      "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 1
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 1
     },
     {
      "u": 0.5,
-     "floor": 2,
+     "floor": 1,
      "w": 0.9,
      "h": 1.0,
      "sill": 0.8,
@@ -88,167 +134,55 @@
    "inferred": true
   },
   {
-   "side": "left",
-   "win": [
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 1
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.5,
-     "floor": 1
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 1
-    }
-   ],
-   "door": null,
-   "balcony": [],
-   "inferred": true
-  },
-  {
    "side": "right",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
      "u": 0.5,
-     "floor": 0
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 1
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
      "u": 0.5,
-     "floor": 1
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 1
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "attic"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 1
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.5,
-     "floor": 1
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 1
-    },
-    {
-     "u": 0.5,
-     "floor": 2,
-     "w": 0.9,
-     "h": 1.0,
+     "w": 1.1,
+     "h": 1.3,
      "sill": 0.8,
-     "type": "attic"
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
     }
    ],
    "door": null,
@@ -262,10 +196,21 @@
    "date": "2011-09",
    "pano": "vCRCYKrqfCGl6a4TGaU3oA",
    "dist": 10.9
+  },
+  {
+   "file": "1572_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "vCRCYKrqfCGl6a4TGaU3oA",
+   "dist": 16.2
+  },
+  {
+   "file": "1572_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "wU_wrD1N0822oEyvvF4GFA",
+   "dist": 23.6
   }
  ],
  "notes": [
-  "the photos do not show the house",
-  "door on the street side: no photo shows one"
+  "door on the left side: no photo shows one"
  ]
 }

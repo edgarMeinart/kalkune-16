@@ -1,0 +1,417 @@
+{
+ "type": "house-1a-10x15",
+ "label": "private house, 1 storeys and an attic, about 10 x 16 m outside, walls: wood",
+ "programme": {
+  "title": "Wooden private house, 1 storey plus attic, about 10 × 16 m",
+  "found": false,
+  "sources": [
+   "https://northouse.lv/koka-eku-buvnieciba-sentevu-metodes/",
+   "https://pulse.mail.ru/article/tipovoj-proekt-zhilogo-doma-sovetskogo-kolhoznika-8404716282693019167-2961657354299213264/"
+  ],
+  "years": null,
+  "rooms": [],
+  "links": [],
+  "notes": "No period plan found; the programme is general knowledge, unverified. Typical: central or side entrance through a porch (seni), a kitchen with the stove, two or three rooms opening off it, and the attic reached by a steep stair."
+ },
+ "layouts": [
+  {
+   "house": 3456,
+   "length": 10.17,
+   "width": 16.29,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Сени",
+        "kind": "hall",
+        "u0": 0.2,
+        "v0": 10.2,
+        "u1": 2.4,
+        "v1": 12.2,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.2,
+        "v0": 12.32,
+        "u1": 9.97,
+        "v1": 16.09,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 0.2,
+        "v0": 6.3,
+        "u1": 2.4,
+        "v1": 10.08,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Ванная",
+        "kind": "bath",
+        "u0": 0.2,
+        "v0": 0.2,
+        "u1": 2.4,
+        "v1": 2.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.2,
+        "v0": 2.82,
+        "u1": 4.6,
+        "v1": 6.18,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Комната",
+        "kind": "living",
+        "u0": 2.52,
+        "v0": 6.3,
+        "u1": 9.97,
+        "v1": 10.08,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 4.72,
+        "v0": 0.2,
+        "u1": 9.97,
+        "v1": 6.18,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Холл",
+        "kind": "hall",
+        "u0": 2.52,
+        "v0": 10.2,
+        "u1": 9.97,
+        "v1": 12.2,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 2.52,
+        "v0": 0.2,
+        "u1": 4.6,
+        "v1": 2.7,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        7
+       ],
+       [
+        2,
+        5
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        4,
+        6
+       ],
+       [
+        4,
+        3
+       ],
+       [
+        4,
+        8
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 2326,
+   "length": 9.59,
+   "width": 14.03,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Сени",
+        "kind": "hall",
+        "u0": 5.78,
+        "v0": 7.6,
+        "u1": 9.29,
+        "v1": 10.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Зал",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 6.24,
+        "u1": 5.66,
+        "v1": 10.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 5.78,
+        "v0": 0.3,
+        "u1": 9.29,
+        "v1": 7.48,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Комната",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 5.66,
+        "v1": 6.12,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Детская",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 10.12,
+        "u1": 3.2,
+        "v1": 13.73,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня 2",
+        "kind": "bed",
+        "u0": 3.32,
+        "v0": 10.12,
+        "u1": 5.66,
+        "v1": 13.73,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 7.42,
+        "v0": 10.12,
+        "u1": 9.29,
+        "v1": 13.73,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 5.78,
+        "v0": 10.12,
+        "u1": 7.3,
+        "v1": 13.73,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        6
+       ],
+       [
+        0,
+        7
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        5
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 1669,
+   "length": 10.68,
+   "width": 14.99,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 4.6,
+        "v1": 4.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 5.02,
+        "u1": 4.6,
+        "v1": 9.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня 2",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 9.62,
+        "u1": 4.6,
+        "v1": 14.69,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 4.72,
+        "v0": 0.3,
+        "u1": 10.38,
+        "v1": 6.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Сени",
+        "kind": "hall",
+        "u0": 4.72,
+        "v0": 6.12,
+        "u1": 10.38,
+        "v1": 8.3,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Большая комната",
+        "kind": "living",
+        "u0": 7.12,
+        "v0": 8.42,
+        "u1": 10.38,
+        "v1": 14.69,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 4.72,
+        "v0": 8.42,
+        "u1": 7.0,
+        "v1": 12.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 4.72,
+        "v0": 12.12,
+        "u1": 7.0,
+        "v1": 14.69,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        4
+       ],
+       [
+        4,
+        3
+       ],
+       [
+        4,
+        1
+       ],
+       [
+        4,
+        6
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        6,
+        2
+       ],
+       [
+        6,
+        5
+       ],
+       [
+        6,
+        7
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 3
+}

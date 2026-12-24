@@ -1,0 +1,381 @@
+{
+ "type": "house-1a-4x12",
+ "label": "private house, 1 storeys and an attic, about 5 x 11 m outside, walls: white silicate brick",
+ "programme": {
+  "title": "Type project house, 5 x 11 m, white silicate brick, 1 storey with attic (no matching plan found)",
+  "found": false,
+  "sources": [
+   "https://tipdoc.ru/proevtsorg/1608149/",
+   "http://proektabc.ru/",
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-4"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Передняя",
+    "kind": "hall",
+    "area": 4,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Тамбур",
+    "kind": "corridor",
+    "area": 1.54,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Тамбур",
+    "kind": "corridor",
+    "area": 3.08,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кладовая",
+    "kind": "store",
+    "area": 1.75,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Веранда",
+    "kind": "hall",
+    "area": 12.9,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Хозяйственное помещение",
+    "kind": "workshop",
+    "area": 6.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 10,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Жилая комната",
+    "kind": "living",
+    "area": 15,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 10,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Лестница",
+    "kind": "stair",
+    "area": 3,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Мансарда",
+    "kind": "bed",
+    "area": 14.7,
+    "level": 1,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Main entrance opens into front hall, then living room",
+   "Kitchen joined to dining area",
+   "Service entrance through vestibule to utility room",
+   "Veranda on side or end of house",
+   "Stair from ground floor to attic",
+   "Some rooms walk-through"
+  ],
+  "notes": "No plan found for this footprint. Pages were not read; the areas for hall, vestibules, storeroom, veranda and utility room come from handbook fragments; the kitchen, living room, bedroom, stair and attic sizes are typical assumptions. Stove or boiler sits in the service vestibule; the street faces the common room and parents' bedroom. Walls in 5 x 11 m silicate-brick house are assumed, not documented."
+ },
+ "layouts": [
+  {
+   "house": 318,
+   "length": 4.9,
+   "width": 11.12,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 4.6,
+        "v1": 3.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Передняя",
+        "kind": "hall",
+        "u0": 0.3,
+        "v0": 4.02,
+        "u1": 2.6,
+        "v1": 7.2,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Лестница",
+        "kind": "stair",
+        "u0": 2.72,
+        "v0": 4.02,
+        "u1": 4.6,
+        "v1": 7.2,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.3,
+        "v0": 7.32,
+        "u1": 4.6,
+        "v1": 10.82,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        1
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 1978,
+   "length": 4.79,
+   "width": 12.48,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Тамбур",
+        "kind": "corridor",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 2.57,
+        "v1": 1.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 1.72,
+        "u1": 2.57,
+        "v1": 5.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 2.69,
+        "v0": 0.3,
+        "u1": 4.49,
+        "v1": 5.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Передняя",
+        "kind": "hall",
+        "u0": 0.3,
+        "v0": 5.12,
+        "u1": 4.49,
+        "v1": 8.76,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 8.88,
+        "u1": 4.49,
+        "v1": 12.18,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 1011,
+   "length": 4.62,
+   "width": 10.99,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Тамбур",
+        "kind": "corridor",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 2.0,
+        "v1": 1.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 2.12,
+        "v0": 0.3,
+        "u1": 4.32,
+        "v1": 1.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Тамбур",
+        "kind": "corridor",
+        "u0": 0.3,
+        "v0": 2.02,
+        "u1": 1.8,
+        "v1": 3.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 1.92,
+        "v0": 2.02,
+        "u1": 4.32,
+        "v1": 5.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Передняя",
+        "kind": "hall",
+        "u0": 0.3,
+        "v0": 3.62,
+        "u1": 1.8,
+        "v1": 5.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Веранда",
+        "kind": "hall",
+        "u0": 0.3,
+        "v0": 5.12,
+        "u1": 4.32,
+        "v1": 7.28,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 7.4,
+        "u1": 4.32,
+        "v1": 10.69,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        4,
+        5
+       ],
+       [
+        5,
+        6
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 3
+}

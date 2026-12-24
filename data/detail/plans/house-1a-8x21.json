@@ -1,0 +1,228 @@
+{
+ "type": "house-1a-8x21",
+ "label": "private house, 1 storeys and an attic, about 8 x 21 m outside, walls: white silicate brick",
+ "programme": {
+  "title": "Latvian SSR type project 181-000-449.13.86 (attic house, 1 storey + attic, Latkolkhozproekt 1986) - no fitting plan found",
+  "found": false,
+  "sources": [
+   "https://tipdoc.ru/catalog/27346/1622958/"
+  ],
+  "years": "1986",
+  "rooms": [
+   {
+    "name": "Прихожая",
+    "kind": "hall",
+    "area": 6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 10,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Жилая комната",
+    "kind": "living",
+    "area": 18,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 12,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Санузел",
+    "kind": "bath",
+    "area": 4,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Лестница",
+    "kind": "stair",
+    "area": 6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня на мансарде",
+    "kind": "bed",
+    "area": 14,
+    "level": 1,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Hall opens into kitchen and living room (typical, not from sources)",
+   "Bedrooms and bathroom on ground level (typical, not from sources)",
+   "Stair from ground level up to attic bedroom (typical, not from sources)"
+  ],
+  "notes": "Only the existence of type project 181-000-449.13.86 (1986) is confirmed by the tipdoc catalogue passport; no room list, areas, wall material or 8 x 21 m footprint were found. Room areas, levels and links are general typical knowledge for Soviet farm-type attic houses, not from sources. Typically a stove is in the living room and the kitchen is near the entrance; a porch or vestibule at the entrance; a boiler room or utility annex may sit at one end."
+ },
+ "layouts": [
+  {
+   "house": 2013,
+   "length": 21.1,
+   "width": 8.43,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 4.8,
+        "v1": 4.9,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 4.92,
+        "v0": 0.3,
+        "u1": 6.7,
+        "v1": 4.9,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Лестница",
+        "kind": "stair",
+        "u0": 6.82,
+        "v0": 0.3,
+        "u1": 8.12,
+        "v1": 4.9,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 8.24,
+        "v0": 0.3,
+        "u1": 14.0,
+        "v1": 4.9,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 14.12,
+        "v0": 0.3,
+        "u1": 17.5,
+        "v1": 4.9,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 17.62,
+        "v0": 0.3,
+        "u1": 20.8,
+        "v1": 4.9,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 5.02,
+        "u1": 4.8,
+        "v1": 8.13,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 4.92,
+        "v0": 5.02,
+        "u1": 6.8,
+        "v1": 8.13,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 6.92,
+        "v0": 5.02,
+        "u1": 12.0,
+        "v1": 8.13,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 12.12,
+        "v0": 5.02,
+        "u1": 20.8,
+        "v1": 8.13,
+        "flat": 1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        1
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        7
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        3,
+        8
+       ],
+       [
+        4,
+        9
+       ],
+       [
+        9,
+        5
+       ],
+       [
+        0,
+        6
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 2
+}

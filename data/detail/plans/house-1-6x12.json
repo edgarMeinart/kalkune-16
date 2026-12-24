@@ -1,0 +1,232 @@
+{
+ "type": "house-1-6x12",
+ "label": "private house, 1 storeys, about 6 x 13 m outside, walls: white silicate brick",
+ "programme": {
+  "title": "Single-storey rural house, about 6 x 13 m, silicate brick",
+  "found": true,
+  "sources": [
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-3",
+   "https://vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-4",
+   "https://ussr.totalarch.com/general_history_architecture/1955_1970/village",
+   "https://ceemat.ru/arxitekturno-planirovochnaya-struktura-selskogo-odnoetazhnogo-zhilogo-doma/"
+  ],
+  "years": "1955-1970",
+  "rooms": [
+   {
+    "name": "общая комната",
+    "kind": "living",
+    "area": 17.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "спальня",
+    "kind": "bed",
+    "area": 12.7,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "спальня",
+    "kind": "bed",
+    "area": 8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "кухня",
+    "kind": "kitchen",
+    "area": 8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "передняя",
+    "kind": "hall",
+    "area": 6.8,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "veranda adjoins the common room (analogue 2, type project 184-16-27/1)",
+   "one room is a walk-through room (analogue 1, type project 184-16-18/77)"
+  ],
+  "notes": "Analogue 1 (184-16-18/77): gable end faces the street, entrance on the side facade, common room and parents' bedroom face the street; the walk-through room saves a stove. Common rooms were typically 17-22 m2; cold pantries of 5-6 m2 were attached; glazed verandas adjoined common rooms. The 6 x 13 m footprint (about 78 m2) suits a 3-room layout like analogue 1; any detailed layout is an inference, not a documented plan."
+ },
+ "layouts": [
+  {
+   "house": 7444,
+   "length": 13.38,
+   "width": 5.66,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "общая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 6.9,
+        "v1": 2.76,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 2.88,
+        "u1": 5.9,
+        "v1": 5.36,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "спальня",
+        "kind": "bed",
+        "u0": 6.02,
+        "v0": 2.88,
+        "u1": 10.6,
+        "v1": 5.36,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "передняя",
+        "kind": "hall",
+        "u0": 7.02,
+        "v0": 0.3,
+        "u1": 10.6,
+        "v1": 2.76,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "кухня",
+        "kind": "kitchen",
+        "u0": 10.72,
+        "v0": 0.3,
+        "u1": 13.08,
+        "v1": 5.36,
+        "flat": -1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        3
+       ],
+       [
+        3,
+        0
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        2,
+        1
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 7445,
+   "length": 5.49,
+   "width": 11.92,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "общая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 5.19,
+        "v1": 2.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "передняя",
+        "kind": "hall",
+        "u0": 0.3,
+        "v0": 3.02,
+        "u1": 5.19,
+        "v1": 5.22,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 5.34,
+        "u1": 2.6,
+        "v1": 11.62,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "кухня",
+        "kind": "kitchen",
+        "u0": 2.72,
+        "v0": 5.34,
+        "u1": 5.19,
+        "v1": 8.3,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "спальня",
+        "kind": "bed",
+        "u0": 2.72,
+        "v0": 8.42,
+        "u1": 5.19,
+        "v1": 11.62,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        1
+       ],
+       [
+        1,
+        0
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        3,
+        4
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 4
+}

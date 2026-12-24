@@ -1,0 +1,306 @@
+{
+ "type": "house-1-14x15",
+ "label": "private house, 1 storeys, about 15 x 16 m outside, walls: plastered",
+ "programme": {
+  "title": "Soviet-era rural house type projects",
+  "found": true,
+  "sources": [
+   "vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-4",
+   "vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-5",
+   "vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-6"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Общая комната",
+    "kind": "living",
+    "area": 23.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 13.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 11,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 8.7,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 11.4,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Холл",
+    "kind": "hall",
+    "area": 6.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Ванная",
+    "kind": "bath",
+    "area": 4,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Общая комната (проект 184-16-18/77)",
+    "kind": "living",
+    "area": 17.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня (проект 184-16-18/77)",
+    "kind": "bed",
+    "area": 12.7,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня (проект 184-16-18/77)",
+    "kind": "bed",
+    "area": 8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня (проект 184-16-18/77)",
+    "kind": "kitchen",
+    "area": 8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Общая комната (трёхкомнатный дом)",
+    "kind": "living",
+    "area": 18.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня (трёхкомнатный дом)",
+    "kind": "bed",
+    "area": 14,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня (трёхкомнатный дом)",
+    "kind": "bed",
+    "area": 10.6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Столовая",
+    "kind": "living",
+    "area": 7.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня (трёхкомнатный дом)",
+    "kind": "kitchen",
+    "area": 7.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Холл (трёхкомнатный дом)",
+    "kind": "hall",
+    "area": 7.7,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Common room, hall and one bedroom face the street",
+   "Main entrance leads through hall to dining area",
+   "Dining area linked directly to kitchen",
+   "One room sometimes made walk-through to save stoves",
+   "Service entrance from yard next to utility room"
+  ],
+  "notes": "Typical: large common room, small bedrooms 8-14 m2, kitchen 8-11 m2, veranda, service entrance. No plan found for 15x16 m (240 m2) house; closest examples are 50-90 m2 total. Bathroom area 4 m2 is an estimate, not from source. Project 184-115-82 gave no room areas."
+ },
+ "layouts": [
+  {
+   "house": 621,
+   "length": 14.72,
+   "width": 16.24,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Холл",
+        "kind": "hall",
+        "u0": 8.12,
+        "v0": 0.3,
+        "u1": 14.42,
+        "v1": 3.3,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Общая комната",
+        "kind": "living",
+        "u0": 3.0,
+        "v0": 0.3,
+        "u1": 8.0,
+        "v1": 5.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 2.88,
+        "v1": 5.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 8.12,
+        "v0": 3.42,
+        "u1": 10.38,
+        "v1": 5.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 10.5,
+        "v0": 3.42,
+        "u1": 14.42,
+        "v1": 9.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 0.3,
+        "v0": 5.12,
+        "u1": 10.38,
+        "v1": 6.8,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Ванная",
+        "kind": "bath",
+        "u0": 0.3,
+        "v0": 6.92,
+        "u1": 4.88,
+        "v1": 9.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 0.3,
+        "v0": 9.12,
+        "u1": 4.88,
+        "v1": 15.94,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 5.0,
+        "v0": 6.92,
+        "u1": 10.38,
+        "v1": 15.94,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 10.5,
+        "v0": 9.12,
+        "u1": 14.42,
+        "v1": 15.94,
+        "flat": 1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        3
+       ],
+       [
+        0,
+        4
+       ],
+       [
+        3,
+        5
+       ],
+       [
+        5,
+        2
+       ],
+       [
+        5,
+        1
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        5,
+        8
+       ],
+       [
+        8,
+        9
+       ],
+       [
+        8,
+        7
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 1
+}

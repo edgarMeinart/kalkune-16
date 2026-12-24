@@ -350,7 +350,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
     detail?.addTile(key, d.detail, group);
     // the trees of the tile
     const rows = [];
-    for (let k = 0; k + 5 < d.trees.length; k += 6) rows.push([d.trees[k], d.trees[k + 1], d.trees[k + 2], d.trees[k + 3], d.trees[k + 4], d.trees[k + 5]]);
+    for (let k = 0; k < d.trees.length; k += 10) rows.push(Array.from(d.trees.subarray(k, k + 10)));
     tile.trees = rows.length;
     trees.addSet(key, rows);
     reeds.addTile(key, d.extras.reeds);

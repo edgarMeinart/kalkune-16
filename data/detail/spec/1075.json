@@ -1,0 +1,163 @@
+{
+ "id": 1075,
+ "addr": "Druvu iela 23, Daugavpils",
+ "inferred": false,
+ "road": 39066558,
+ "street_normal": [
+  -0.9738,
+  -0.2272
+ ],
+ "length": 7.45,
+ "width": 6.16,
+ "visible": true,
+ "confidence": 0.55,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#e4e2da",
+  "colour2": "#b5533c",
+  "wear": 1
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#4a4440",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#f2f2ee",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "antenna",
+   "side": "street",
+   "u": 0.3
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.02
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.97
+  }
+ ],
+ "fence": null,
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.6,
+   "dist": 5,
+   "h": 2
+  },
+  {
+   "kind": "flowers",
+   "u": 0.2,
+   "dist": 6,
+   "h": 0.8
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.35,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.8,
+     "floor": 0,
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [],
+   "door": {
+    "u": 0.7,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1075_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "RuJhV5rocnHXWeT8SxRJnw",
+   "dist": 42.8
+  },
+  {
+   "file": "1075_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "CcHYiDiFbGt7AomrD9hZ0w",
+   "dist": 38.9
+  }
+ ],
+ "notes": [
+  "storeys 2 -> 1: the scan gives 6.12 m",
+  "door on the right side: no photo shows one",
+  "street: window at u 0.30, floor 1 left out (no room)",
+  "right: window at u 0.50, floor 0 left out (no room)"
+ ]
+}

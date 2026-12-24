@@ -1,0 +1,91 @@
+{
+ "plot": "05000130905",
+ "fences": [
+  {
+   "id": 3106,
+   "type": "none",
+   "h": 0,
+   "colour": "#808080",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 3107,
+   "type": "none",
+   "h": 0,
+   "colour": "#808080",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 3108,
+   "type": "none",
+   "h": 0,
+   "colour": "#808080",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 3109,
+   "type": "none",
+   "h": 0,
+   "colour": "#808080",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 3110,
+   "type": "chainlink",
+   "h": 1.4,
+   "colour": "#3a6a5a",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 3111,
+   "type": "chainlink",
+   "h": 1.4,
+   "colour": "#3a6a5a",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  }
+ ],
+ "areas": [],
+ "lines": [],
+ "things": [],
+ "trees": [
+  {
+   "x": -2268.2,
+   "z": -1514.2,
+   "h": 3.4,
+   "r": 0.7,
+   "kind": "shrub"
+  }
+ ],
+ "hedges": [],
+ "drop": [],
+ "photos": [
+  "212_w2_2011-09.webp",
+  "1169_w2_2011-09.webp",
+  "1383_w2_2011-09.webp",
+  "212_w3_2011-09.webp",
+  "1169_w3_2011-09.webp",
+  "1383_w3_2011-09.webp",
+  "r694354733_0b_2011-09.webp",
+  "r39066553_16b_2011-09.webp",
+  "r196145758_20f_2011-09.webp"
+ ],
+ "inferred": false
+}

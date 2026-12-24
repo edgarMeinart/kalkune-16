@@ -79,9 +79,10 @@ MATS = {
     'st_brick': ((1.0, 1.0), 0.9, 0, 256, 256),
     'st_mesh': ((0.5, 0.5), 0.6, 0.5, 256, 0),
     'st_wire': ((1.0, 1.0), 0.7, 0.3, 256, 0),
+    'st_film': ((1.0, 1.0), 0.35, 0, 256, 0),
     'st_shrub': ((1.0, 1.0), 0.8, 0, 512, 0),
 }
-MODE = {'glass': 'blend', 'decal': 'blend', 'st_mesh': 'clip', 'st_shrub': 'clip'}
+MODE = {'glass': 'blend', 'decal': 'blend', 'st_mesh': 'clip', 'st_film': 'blend', 'st_shrub': 'clip'}
 GLASS = ('#7c95a0', 0.32)
 
 k = None                # the module build_k16.py (build_detail.py sets it with `init`)
@@ -370,6 +371,9 @@ def _textures(T):
     al = np.clip((3.6 - d) / 1.2, 0, 1)
     _put(T, 'st_mesh', np.repeat((0.62 + 0.2 * br)[..., None], 3, 2), alpha=al)
     _put(T, 'st_wire', np.repeat((0.35 + 0.1 * br)[..., None], 3, 2), mode='raw')
+    # foil of a greenhouse: milky, clouded, with folds
+    fold = np.clip(1 - np.abs(((x * 3 + 2 * br) % 8) - 4) / 0.5, 0, 1)
+    _put(T, 'st_film', np.repeat((0.80 + 0.10 * br)[..., None], 3, 2), alpha=np.clip(0.30 + 0.22 * br + 0.12 * fold, 0, 1), mode='raw')
 
 
 # ----------------------------------------------------------------------------- the atlases of the Poly Haven models

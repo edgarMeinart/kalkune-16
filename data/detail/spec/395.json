@@ -16,48 +16,48 @@
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#6e6556",
+  "colour": "#7d7262",
   "colour2": null,
   "wear": 1
  },
- "plinth_h": 0.4,
+ "plinth_h": 0.3,
  "roof": {
   "shape": "gable",
   "mat": "metal",
-  "colour": "#5a4a4c",
+  "colour": "#5a5358",
   "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#cfc8b8",
+ "frame_colour": "#e8e8e4",
  "nalichnik": false,
  "features": [
   {
-   "kind": "antenna",
+   "kind": "meter_box",
    "side": "street",
-   "u": 0.1
-  },
-  {
-   "kind": "number_plate",
-   "side": "street",
-   "u": 0.3
+   "u": 0.85
   },
   {
    "kind": "downpipe",
+   "side": "left",
+   "u": 0.5
+  },
+  {
+   "kind": "antenna",
    "side": "street",
-   "u": 0.12
+   "u": 0.5
   }
  ],
  "fence": {
-  "type": "sheet",
+  "type": "concrete",
   "h": 1.8,
-  "colour": "#b8b4a8",
-  "setback": 4,
-  "gate_u": 0.5
+  "colour": "#c9c9c4",
+  "setback": 1.5,
+  "gate_u": 0.9
  },
  "plants": [
   {
-   "kind": "shrub",
-   "u": 0.95,
+   "kind": "lilac",
+   "u": 0.85,
    "dist": 3,
    "h": 3
   }
@@ -68,23 +68,27 @@
    "side": "street",
    "win": [
     {
-     "u": 0.4,
+     "u": 0.5,
      "floor": 0,
-     "w": 1.1,
-     "h": 1.3,
+     "w": 1.2,
+     "h": 1.2,
      "sill": 0.9,
-     "type": "plastic"
+     "type": "one_sash"
     },
     {
-     "u": 0.8,
-     "floor": 0,
-     "w": 1.1,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "plastic"
+     "u": 0.2,
+     "floor": 1,
+     "w": 0.6,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "one_sash"
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.12,
+    "style": "panel",
+    "canopy": false
+   },
    "balcony": [],
    "inferred": false
   },
@@ -92,28 +96,52 @@
    "side": "left",
    "win": [
     {
-     "u": 0.2,
-     "floor": 0,
-     "w": 1.0,
-     "h": 1.3,
+     "w": 0.9,
+     "h": 1.2,
      "sill": 0.9,
-     "type": "plastic"
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
     },
     {
-     "u": 0.4,
-     "floor": 0,
-     "w": 1.1,
-     "h": 1.3,
+     "w": 0.9,
+     "h": 1.2,
      "sill": 0.9,
-     "type": "plastic"
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 0.6,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash"
     },
     {
      "u": 0.5,
      "floor": 1,
-     "w": 0.8,
-     "h": 1.2,
-     "sill": 0.5,
-     "type": "attic"
+     "w": 0.6,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "one_sash"
     }
    ],
    "door": null,
@@ -121,41 +149,21 @@
    "inferred": false
   },
   {
-   "side": "right",
-   "win": [
-    {
-     "w": 1.1,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "plastic",
-     "u": 0.25,
-     "floor": 0
-    }
-   ],
-   "door": {
-    "u": 0.73,
-    "style": "board",
-    "canopy": true
-   },
-   "balcony": [],
-   "inferred": true
-  },
-  {
    "side": "back",
    "win": [
     {
-     "w": 1.1,
-     "h": 1.3,
+     "w": 0.9,
+     "h": 1.2,
      "sill": 0.9,
-     "type": "plastic",
+     "type": "two_sash",
      "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.1,
-     "h": 1.3,
+     "w": 0.9,
+     "h": 1.2,
      "sill": 0.9,
-     "type": "plastic",
+     "type": "two_sash",
      "u": 0.75,
      "floor": 0
     },
@@ -185,10 +193,25 @@
    "date": "2011-09",
    "pano": "VfVFUVrNZBrLwJrH12iW7w",
    "dist": 22.1
+  },
+  {
+   "file": "395_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "OO5g-ryX3HREZW-OqhWzcA",
+   "dist": 12.8
+  },
+  {
+   "file": "395_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "OO5g-ryX3HREZW-OqhWzcA",
+   "dist": 12.8
+  },
+  {
+   "file": "395_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "33VqNlS1XXrhqOLxsfZc0g",
+   "dist": 23.9
   }
  ],
- "notes": [
-  "door on the right side: no photo shows one",
-  "right: window at u 0.75, floor 0 left out (no room)"
- ]
+ "notes": []
 }

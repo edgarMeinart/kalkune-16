@@ -1,0 +1,177 @@
+{
+ "id": 1062,
+ "addr": "Meduma iela 8, Daugavpils",
+ "inferred": false,
+ "road": 39066567,
+ "street_normal": [
+  0.9285,
+  -0.3714
+ ],
+ "length": 7.93,
+ "width": 7.9,
+ "visible": true,
+ "confidence": 0.5,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#c9c5b8",
+  "colour2": "#4a3a2c",
+  "wear": 2
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#4d4c46",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#6b4a2a",
+ "nalichnik": false,
+ "features": [],
+ "fence": {
+  "type": "picket",
+  "h": 1.5,
+  "colour": "#6a3a2a",
+  "setback": 4,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.1,
+   "dist": 6,
+   "h": 1.5
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.2,
+     "floor": 0,
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.0,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.55,
+     "floor": 0,
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.0,
+     "type": "small_panes"
+    }
+   ],
+   "door": {
+    "u": 0.38,
+    "style": "board",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.0,
+     "type": "small_panes",
+     "u": 0.25,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.0,
+     "type": "small_panes",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.0,
+     "type": "small_panes",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.0,
+     "type": "small_panes",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.0,
+     "type": "small_panes",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1062_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "hPSwvqUjs00ki5SYn3mCXA",
+   "dist": 24.3
+  },
+  {
+   "file": "1062_1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Y9r2p_jYw8NQoMyW5gVnMQ",
+   "dist": 11.9
+  },
+  {
+   "file": "1062_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "nz7jZZ9qCASSW6AV4yp33w",
+   "dist": 14.5
+  },
+  {
+   "file": "1062_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Y9r2p_jYw8NQoMyW5gVnMQ",
+   "dist": 11.9
+  },
+  {
+   "file": "1062_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "bdhOMYgp1iKIjWYuLdGZ4g",
+   "dist": 30.4
+  }
+ ],
+ "notes": []
+}

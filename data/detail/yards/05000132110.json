@@ -1,0 +1,177 @@
+{
+ "plot": "05000132110",
+ "fences": [
+  {
+   "id": 3328,
+   "type": "chainlink",
+   "h": 1.2,
+   "colour": "#7a7a6a",
+   "gate": null,
+   "wicket": null,
+   "gap": [
+    0.579,
+    0.943
+   ],
+   "inferred": true
+  },
+  {
+   "id": 3932,
+   "type": "chainlink",
+   "h": 1.2,
+   "colour": "#7a3a2a",
+   "gate": 0.604,
+   "wicket": 0.413,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 3933,
+   "type": "sheet",
+   "h": 1.8,
+   "colour": "#8a8a8a",
+   "gate": null,
+   "wicket": null,
+   "gap": [
+    0.698,
+    0.968
+   ],
+   "inferred": true
+  },
+  {
+   "id": 3934,
+   "type": "picket",
+   "h": 1.2,
+   "colour": "#6a4a30",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  }
+ ],
+ "areas": [],
+ "lines": [
+  {
+   "kind": "drive_concrete",
+   "pts": [
+    [
+     -1831.06,
+     -1199.56
+    ],
+    [
+     -1829.92,
+     -1208.83
+    ],
+    [
+     -1827.1,
+     -1220.55
+    ]
+   ],
+   "w": 3.0
+  }
+ ],
+ "things": [
+  {
+   "kind": "greenhouse",
+   "x": -1828.11,
+   "z": -1201.78,
+   "yaw": -0.307,
+   "l": 5,
+   "w": 2.5,
+   "colour": "#d8e0e0",
+   "inferred": false
+  },
+  {
+   "kind": "clothes_line",
+   "x": -1825.35,
+   "z": -1211.89,
+   "yaw": 1.264,
+   "l": 8,
+   "w": 0.2,
+   "colour": null,
+   "inferred": true
+  }
+ ],
+ "trees": [
+  {
+   "x": -1829.2,
+   "z": -1231.2,
+   "h": 5.5,
+   "r": 2.5,
+   "kind": "apple"
+  },
+  {
+   "x": -1821.2,
+   "z": -1216.2,
+   "h": 3.4,
+   "r": 1.1,
+   "kind": "apple"
+  },
+  {
+   "x": -1821.8,
+   "z": -1213.8,
+   "h": 3.4,
+   "r": 2.4,
+   "kind": "apple"
+  },
+  {
+   "x": -1830.2,
+   "z": -1203.2,
+   "h": 4.4,
+   "r": 1.7,
+   "kind": "apple"
+  },
+  {
+   "x": -1833.6,
+   "z": -1215.6,
+   "h": 0.9,
+   "r": 0.6,
+   "kind": "flowers"
+  },
+  {
+   "x": -1830.9,
+   "z": -1213.3,
+   "h": 1.7,
+   "r": 0.9,
+   "kind": "shrub"
+  },
+  {
+   "x": -1830.2,
+   "z": -1201.2,
+   "h": 1.5,
+   "r": 0.7,
+   "kind": "shrub"
+  },
+  {
+   "x": -1824.1,
+   "z": -1196.4,
+   "h": 1.7,
+   "r": 0.9,
+   "kind": "shrub"
+  },
+  {
+   "x": -1839.06,
+   "z": -1202.73,
+   "h": 1.2,
+   "r": 0.8,
+   "kind": "flowers"
+  }
+ ],
+ "hedges": [],
+ "drop": [
+  [
+   -1834.9,
+   -1216.5
+  ]
+ ],
+ "photos": [
+  "998_w1_2011-09.webp",
+  "1344_w1_2011-09.webp",
+  "1020_w1_2011-09.webp",
+  "2061_w1_2011-09.webp",
+  "998_w2_2011-09.webp",
+  "1344_w2_2011-09.webp",
+  "r39066569_10f_2011-09.webp",
+  "r39066570_13f_2011-09.webp"
+ ],
+ "inferred": false
+}

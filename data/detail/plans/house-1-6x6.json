@@ -1,0 +1,198 @@
+{
+ "type": "house-1-6x6",
+ "label": "private house, 1 storeys, about 6 x 7 m outside, walls: white silicate brick",
+ "programme": {
+  "title": "one-storey house about 6 × 7 m in white silicate brick (no type project found)",
+  "found": false,
+  "sources": [
+   "vodalos.ru/spravochniki-stroitelya/selyskii-dom/razdel-1/p4-4",
+   "domnasele.ru/page/home_3.html",
+   "tipdoc.ru/catalog/odnoetag/material_sten_iz-arbolitovykh-blokov/"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Прихожая",
+    "kind": "hall",
+    "area": 3,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Общая комната",
+    "kind": "living",
+    "area": 12,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 6,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "front hall opens into the common room",
+   "common room connects to the bedroom",
+   "kitchen connects to the plot at the back",
+   "second entrance leads to the kitchen and utility zone"
+  ],
+  "notes": "No plan for this size was found. Room areas are typical estimates, not from a source. In rural houses the common room and parents' bedroom face the street, the kitchen opens to the back of the plot, and a veranda or entrance lobby sits at the front. The stove position was not documented in the report."
+ },
+ "layouts": [
+  {
+   "house": 7455,
+   "length": 6.59,
+   "width": 6.39,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 4.1,
+        "v0": 0.3,
+        "u1": 6.29,
+        "v1": 2.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Общая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.98,
+        "v1": 3.6,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 3.72,
+        "u1": 3.98,
+        "v1": 6.09,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 4.1,
+        "v0": 2.12,
+        "u1": 6.29,
+        "v1": 6.09,
+        "flat": -1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        0,
+        3
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 2223,
+   "length": 6.35,
+   "width": 6.9,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 0.2,
+        "v0": 3.72,
+        "u1": 2.0,
+        "v1": 6.7,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Общая комната",
+        "kind": "living",
+        "u0": 0.2,
+        "v0": 0.2,
+        "u1": 3.0,
+        "v1": 3.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 3.12,
+        "v0": 0.2,
+        "u1": 6.15,
+        "v1": 3.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 2.12,
+        "v0": 3.72,
+        "u1": 6.15,
+        "v1": 6.7,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        0,
+        3
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 4
+}

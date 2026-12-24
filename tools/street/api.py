@@ -16,9 +16,11 @@ STREET = os.path.join(SPACE, '.street')
 LEDGER = os.path.join(STREET, 'ledger.jsonl')
 ENV = os.path.join(SPACE, '.env')
 TOTAL_LIMIT, BLOCK_LIMIT = 330.0, 12.0
-SURVEY, HERO, CODE = 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-opus-5-6'
-PRICE = {SURVEY: (2.0, 10.0), HERO: (4.0, 20.0), CODE: (4.0, 20.0)}       # USD per million tokens: input, output
-BATCH, CACHE_WRITE, CACHE_READ = 0.5, 1.25, 0.1
+SCOUT, SURVEY, HERO, CODE = 'claude-haiku-5-5', 'claude-sonnet-5-5', 'claude-opus-5-5', 'claude-opus-5-6'
+PRICE = {SCOUT: (0.1, 0.5), SURVEY: (2.0, 10.0), HERO: (4.0, 20.0), CODE: (4.0, 20.0)}       # USD per million tokens: input, output (Haiku: prompts up to 100k tokens)
+READ = {SCOUT: 0.1}                                                      # a cache hit against the input price; the 5.5 and 5.6 models: 0.05
+BATCH, CACHE_WRITE = 0.5, 1.25
+SEARCH = 0.01                                                            # USD for one web search of the server tool
 
 
 class BudgetExceeded(RuntimeError):
@@ -77,8 +79,9 @@ def cost(model, usage, batch=False):
     pin, pout = PRICE[model]
     get = lambda k: getattr(usage, k, None) or 0
     usd = (get('input_tokens') * pin + get('cache_creation_input_tokens') * pin * CACHE_WRITE
-           + get('cache_read_input_tokens') * pin * CACHE_READ + get('output_tokens') * pout) / 1e6
-    return usd * (BATCH if batch else 1)
+           + get('cache_read_input_tokens') * pin * READ.get(model, 0.05) + get('output_tokens') * pout) / 1e6
+    found = getattr(getattr(usage, 'server_tool_use', None), 'web_search_requests', None) or 0
+    return usd * (BATCH if batch else 1) + found * SEARCH
 
 
 class Api:
@@ -168,6 +171,19 @@ class Api:
         self._call(hold, block, task, params['model'], m, False)
         self._release(hold)
         return self.answer(params, m)
+
+    def turn(self, params, block, task, most=None):
+        """One turn of a talk with tools: the message itself. `most`: the largest sum of this talk so far plus this turn (USD)."""
+        import anthropic
+        hold = self._hold(min(estimate(params), most) if most else estimate(params), block, task)
+        try:
+            m = self.client.messages.create(**params, timeout=600)
+        except anthropic.APIStatusError:
+            self._release(hold)
+            raise
+        usd = self._call(hold, block, task, params['model'], m, False)
+        self._release(hold)
+        return m, usd
 
     @staticmethod
     def answer(params, m):

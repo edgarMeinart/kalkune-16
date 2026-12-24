@@ -1,0 +1,69 @@
+{
+ "type": "house-1a-6x6",
+ "label": "private house, 1 storeys and an attic, about 7 x 7 m outside, walls: plastered",
+ "programme": {
+  "title": "1-storey + attic private house, about 7 x 7 m, plastered",
+  "found": false,
+  "sources": [
+   "https://tipdoc.ru/catalog/27346/1622958/",
+   "https://tipdoc.ru/catalog/27346/1622943/",
+   "https://tipdoc.ru/catalog/1_stroy/vosmidesyatykh-godov/000/iz-krupnykh-blokov-keramzitobetona-i-penobetona/"
+  ],
+  "years": "1986-1988",
+  "rooms": [
+   {
+    "name": "Прихожая",
+    "kind": "hall",
+    "area": 7.7,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кладовая",
+    "kind": "store",
+    "area": 3,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Общая комната",
+    "kind": "living",
+    "area": 18.5,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 7.8,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня родителей",
+    "kind": "bed",
+    "area": 14,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Лестница на мансарду",
+    "kind": "stair",
+    "area": 4,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 10,
+    "level": 1,
+    "flat": -1
+   }
+  ],
+  "links": [],
+  "notes": "No plan with room areas was found; the catalogue entries give only the type, the number of rooms and the year. Room areas are typical Soviet norms, so treat them as estimates. A 49 m² footprint may hold a hall with stair and store, a kitchen, a common room on the ground floor, and bedrooms under the roof. Typical Soviet practice: the hall has a store room where a stair to the attic is later fitted. Some projects use stove heating and aerated-concrete walls."
+ },
+ "layouts": [],
+ "tries": 1
+}

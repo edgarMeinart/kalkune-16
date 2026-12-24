@@ -1,7 +1,7 @@
 {
  "id": 1895,
  "addr": "Veidenbauma iela 17, Daugavpils",
- "inferred": true,
+ "inferred": false,
  "road": 39066553,
  "street_normal": [
   -0.9659,
@@ -9,86 +9,110 @@
  ],
  "length": 10.54,
  "width": 9.93,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.5,
  "kind": "house",
  "storeys": 1,
- "attic": false,
+ "attic": true,
  "wall": {
-  "mat": "silicate",
-  "colour": "#bdb8ab",
-  "colour2": null,
+  "mat": "boards_v",
+  "colour": "#3b3634",
+  "colour2": "#8c3429",
   "wear": 2
  },
- "plinth_h": 0.4,
+ "plinth_h": 0.3,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#83847f",
+  "colour": "#4a4a4a",
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#6b4a35",
+ "frame_colour": "#e8e8e0",
  "nalichnik": false,
- "features": [],
- "fence": null,
- "plants": [],
+ "features": [
+  {
+   "kind": "porch",
+   "side": "street",
+   "u": 0.1
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.97
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.8,
+  "colour": "#7a6a50",
+  "setback": 2.0,
+  "gate_u": 0.7
+ },
+ "plants": [
+  {
+   "kind": "birch",
+   "u": 1.1,
+   "dist": 4.0,
+   "h": 7.0
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 0
+     "u": 0.52,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 0
+     "u": 0.84,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
     }
    ],
    "door": {
-    "u": 0.66,
+    "u": 0.1,
     "style": "board",
     "canopy": true
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.5,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.75,
      "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -99,46 +123,21 @@
    "side": "right",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
      "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 0
+     "floor": 1,
+     "w": 0.7,
+     "h": 1.0,
+     "sill": 0.9,
+     "type": "attic"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
-   "win": [
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
    "inferred": true
@@ -150,11 +149,19 @@
    "date": "2011-09",
    "pano": "D8GstSpLkJ85Os0WigAW6w",
    "dist": 13.3
+  },
+  {
+   "file": "1895_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "D8GstSpLkJ85Os0WigAW6w",
+   "dist": 18.1
+  },
+  {
+   "file": "1895_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "yTfVr26vaR6DGC0r1ii7VQ",
+   "dist": 22.3
   }
  ],
- "notes": [
-  "the photos do not show the house",
-  "storeys 2 -> 1: the scan gives 6.85 m",
-  "door on the street side: no photo shows one"
- ]
+ "notes": []
 }

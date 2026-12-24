@@ -688,7 +688,7 @@ def field_things(R, town, G, keep, inst, trees, ground):
         inst.setdefault(name, []).append([round(float(x), 3), round(float(np.median(y)) + dy, 3), round(float(z), 3), round(yaw, 4), round(s, 3)])
         return True
 
-    for f in R.fields:
+    for f in R.farms:
         spent = [ground.get(f.k, 0)]
         r = f.r
         axes = [(m.w.P, 1.35 if m.kind == WHEELS else 0.4) for m in f.marks] + [(w.P, 1.2) for w in f.ditches]

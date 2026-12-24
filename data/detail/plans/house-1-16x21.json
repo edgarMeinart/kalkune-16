@@ -1,0 +1,278 @@
+{
+ "type": "house-1-16x21",
+ "label": "private house, 1 storeys, about 17 x 20 m outside, walls: wood",
+ "programme": {
+  "title": "Type project 102A-1-3, one-storey three-room one-flat house (closest match, not the requested size)",
+  "found": true,
+  "sources": [
+   "http://domnasele.ru/page/home_3.html"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Передняя",
+    "kind": "hall",
+    "area": 5.6,
+    "level": 0,
+    "flat": 1
+   },
+   {
+    "name": "Гостиная",
+    "kind": "living",
+    "area": 20.3,
+    "level": 0,
+    "flat": 1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 11.5,
+    "level": 0,
+    "flat": 1
+   },
+   {
+    "name": "Спальня",
+    "kind": "bed",
+    "area": 9.7,
+    "level": 0,
+    "flat": 1
+   },
+   {
+    "name": "Кухня-столовая",
+    "kind": "kitchen",
+    "area": 10.0,
+    "level": 0,
+    "flat": 1
+   },
+   {
+    "name": "Подсобное помещение",
+    "kind": "store",
+    "area": 5.4,
+    "level": 0,
+    "flat": 1
+   },
+   {
+    "name": "Ванная и прачечная",
+    "kind": "bath",
+    "area": 4.4,
+    "level": 0,
+    "flat": 1
+   },
+   {
+    "name": "Уборная",
+    "kind": "bath",
+    "area": 1,
+    "level": 0,
+    "flat": 1
+   },
+   {
+    "name": "Кладовая",
+    "kind": "store",
+    "area": 1,
+    "level": 0,
+    "flat": 1
+   },
+   {
+    "name": "Веранда",
+    "kind": "corridor",
+    "area": 10.0,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Central hall connects all rooms",
+   "Living room in day zone, kitchen-dining room behind it",
+   "Bedrooms in sleeping zone off the central hall",
+   "Veranda outside the heated volume"
+  ],
+  "notes": "Walls are wooden panels; pitched roof over attic. Total area 71.8 m2, living area 41.5 m2. Hobby site republishing Soviet data, treat as secondary. Typical one-flat type projects have a hall and veranda outside the heated volume, a general room, 2-3 bedrooms, a kitchen-dining room, a utility room and a WC attached to the kitchen chimney; a walk-through room is sometimes used to save stoves. The 17 x 20 m footprint (about 340 m2) is not confirmed by any source found."
+ },
+ "layouts": [
+  {
+   "house": 3992,
+   "length": 16.63,
+   "width": 19.96,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Веранда",
+        "kind": "corridor",
+        "u0": 3.0,
+        "v0": 0.2,
+        "u1": 5.0,
+        "v1": 1.8,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Передняя",
+        "kind": "hall",
+        "u0": 3.0,
+        "v0": 1.92,
+        "u1": 5.0,
+        "v1": 12.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.2,
+        "v0": 0.2,
+        "u1": 2.88,
+        "v1": 5.1,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 5.12,
+        "v0": 0.2,
+        "u1": 11.5,
+        "v1": 5.56,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня-столовая",
+        "kind": "kitchen",
+        "u0": 11.62,
+        "v0": 0.2,
+        "u1": 16.43,
+        "v1": 5.56,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.2,
+        "v0": 5.22,
+        "u1": 2.88,
+        "v1": 12.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Ванная и прачечная",
+        "kind": "bath",
+        "u0": 5.12,
+        "v0": 5.68,
+        "u1": 8.0,
+        "v1": 8.4,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Уборная",
+        "kind": "bath",
+        "u0": 5.12,
+        "v0": 8.52,
+        "u1": 8.0,
+        "v1": 10.2,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Подсобное помещение",
+        "kind": "store",
+        "u0": 5.12,
+        "v0": 10.32,
+        "u1": 8.0,
+        "v1": 12.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 8.12,
+        "v0": 5.68,
+        "u1": 16.43,
+        "v1": 12.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Общая комната",
+        "kind": "living",
+        "u0": 0.2,
+        "v0": 12.12,
+        "u1": 8.0,
+        "v1": 19.76,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 8.12,
+        "v0": 12.12,
+        "u1": 16.43,
+        "v1": 19.76,
+        "flat": 1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        1,
+        5
+       ],
+       [
+        1,
+        6
+       ],
+       [
+        1,
+        7
+       ],
+       [
+        1,
+        8
+       ],
+       [
+        3,
+        9
+       ],
+       [
+        1,
+        10
+       ],
+       [
+        10,
+        11
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 1
+}
