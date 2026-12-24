@@ -65,6 +65,7 @@ const SEATS = ['Водитель', 'Спереди справа', 'Сзади с
 const KILL_NAMES = { 200: 'взрыв машины', 201: 'Москвич-2140' };
 const DROWNED = 202;
 const CAR_NAME = 'Москвич-2140';
+const CAR_BLAST = 7;                   // m: BOOM_R of the server
 // a bullet slower than 80 m/s stops in a panel of a car body (`keep` of arsenal.json: the speed behind it)
 const MAX_CAR_PANELS = 4, MAX_CAR_PANES = 8;
 
@@ -679,6 +680,7 @@ export function setupGame(ctx) {
     const info = { dist: 0, point: new THREE.Vector3(), normal: new THREE.Vector3(), surface: null, door: null };
     info.dist = world.rayDistance(_ray, range, info.normal, _tri);
     if (_tri.tri) info.surface = _tri.tri.surface ?? 'plaster';
+    info.thing = _tri.tri?.k16thing ?? null;
     rc.set(o, d);
     rc.far = info.dist;
     // the wire mesh of a gate does not stop a shot; the leaves of the water tower are steel
@@ -686,7 +688,8 @@ export function setupGame(ctx) {
     if (door) {
       info.dist = door.distance;
       info.door = door.object.userData.door;
-      info.surface = /^k16_(wt_|drip|galvanized)/.test(door.object.material.name) ? 'metal' : 'wood';
+      info.thing = info.door.thing ?? null;
+      info.surface = /^k16_(wt_|drip|galvanized|dt_st_metal)/.test(door.object.material.name) ? 'metal' : 'wood';
       info.normal.copy(door.face.normal).transformDirection(door.object.matrixWorld);
       if (info.normal.dot(d) > 0) info.normal.negate();
     }
@@ -696,7 +699,7 @@ export function setupGame(ctx) {
       const solid = hits.length && hits[hits.length - 1].kind !== 'pane' ? hits[hits.length - 1] : null;
       if (solid && solid.t < info.dist) {
         info.dist = solid.t;
-        info.door = null;
+        info.door = info.thing = null;
         info.surface = 'metal';
         info.normal.copy(solid.normal);
         info.car = solid;
@@ -777,7 +780,7 @@ export function setupGame(ctx) {
     const e = effective(w, mods);
     const b = {
       own, s, id, w, o: o.clone(), p: o.clone(), prev: new THREE.Vector3(), v: d.clone().normalize().multiplyScalar(e.v0), k: e.k, e,
-      t: 0, flown: 0, rico: 0, leg: 0, g: [], l: [], m: [], town: { g: [], l: [] }, cg: [], cp: [],
+      t: 0, flown: 0, rico: 0, leg: 0, g: [], l: [], m: [], th: [], town: { g: [], l: [] }, cg: [], cp: [],
       line: streak(), whizzed: false, from, stopped: false,
     };
     b.line.material = e.tracer ? brightMat : tracerMat;
@@ -873,6 +876,8 @@ export function setupGame(ctx) {
       ctx.detail.breakParts({ [x.kind]: [x.i] }, d);
       list.push(x.i);
     }
+    // the fences: a bullet flies through wire, mesh and rails, and wears them; the other ones stop it (landOwn)
+    ctx.things.thru(prev, d, Math.min(tr.dist, tr.carStop), b.th);
     // the cars: the panes break, a panel lets the bullet through (slower), a wheel or the engine or the tank stops it
     for (const h of tr.car) {
       if (h.kind !== 'pane' || h.t > tr.dist) continue;
@@ -962,6 +967,9 @@ export function setupGame(ctx) {
       if (res.car) { ev.car = res.car.c; ev.part = res.car.part; }
       if (b.cp.length) ev.cp = b.cp;
       if (b.cg.length) ev.cg = b.cg;
+      const thing = res.car || hit !== null ? null : res.tr?.info.thing, hp = thing ? ctx.things.strength(thing) : 0;
+      if (hp && !b.th.some(([i]) => i === thing.id)) b.th.push([thing.id, hp]);
+      if (b.th.length) ev.th = b.th.slice(-3);      // as the server
       net.send(ev);
       sendBroken(b.town);
     }
@@ -1643,6 +1651,10 @@ export function setupGame(ctx) {
   const holeOf = (ev) => (ev.town && !ctx.detail?.addHole(ev.p, ev.hole) ? 0 : ev.hole);
   const sendSet = (k, i, v) => net.send({ t: 'set', k, i, v });
 
+  // the things of the streets: this page tells what its car or its rocket felled, and which gate its player used
+  ctx.things.onFell = (f, v) => { if (mode === 'play') net.send({ t: 'tfell', f, v }); };
+  ctx.things.onGate = (i, open) => { if (mode === 'play') net.send({ t: 'tset', k: 'gate', i, v: open }); };
+
   function onEvent(ev) {
     switch (ev.t) {
       case 'welcome': {
@@ -1678,6 +1690,7 @@ export function setupGame(ctx) {
         });
         ctx.curtains.setServer(tb.curtain);
         ctx.detail?.setServer(ev.town);
+        ctx.things.setServer(ev.town);
         // the cars as the server has them: places, seats, authority, damage
         if (V) {
           V.me = myId;
@@ -1765,6 +1778,7 @@ export function setupGame(ctx) {
         const p = new THREE.Vector3().fromArray(ev.p);
         V?.boom(ev.c, ev.p);
         V?.push(ev.p, 'car');
+        ctx.things.blast(p, CAR_BLAST, ev.by === myId);
         lastBlast = { p, t: clock() };
         feed([...(ev.by ? [nameOf(ev.by)] : []), icon('boom'), icon('car')], `${CAR_NAME} взорвался`);
         break;
@@ -1908,6 +1922,7 @@ export function setupGame(ctx) {
         destruction.blast(ev.p, 1, hole, ev.crater ?? 0, jet);
         if (ev.crater) V?.tracks.cut(ev.p[0], ev.p[2], ev.crater);
         if (hole > 0) ctx.garages.wreck(p, hole);
+        ctx.things.blast(p, rocketRule.radius, r?.owner === myId);
         blastMark(p, jet, 'heat', true);
         for (const i of ev.g ?? []) glass.breakPane(i, null, null, 3, p);
         if (ev.g?.length) glassSound(p);
@@ -1933,6 +1948,7 @@ export function setupGame(ctx) {
         if (ev.crater) V?.tracks.cut(ev.p[0], ev.p[2], ev.crater);
         const p = new THREE.Vector3().fromArray(ev.p);
         if (ev.hole > 0) ctx.garages.wreck(p, ev.hole);
+        ctx.things.blast(p, GUNS[C4].range, c?.by === myId);
         blastMark(p, c ? _n.fromArray(c.n).negate() : _n.set(0, -1, 0), 'c4');
         // the server keeps only the panes, lamps and meters of shots and rockets: those of a C4 blast break on each
         // client
@@ -1984,11 +2000,18 @@ export function setupGame(ctx) {
         TABLES[ev.k]?.(ev.i, ev.v, ev.at);
         break;
       case 'tset':          // a door or a switch of a detailed house
-        if (ev.k === 'door') ctx.detail?.setDoor(ev.i, ev.v);
+        if (ev.k === 'gate') ctx.things.setGate(ev.i, ev.v);
+        else if (ev.k === 'door') ctx.detail?.setDoor(ev.i, ev.v);
         else ctx.detail?.setSwitch(ev.i, ev.v !== 0, ev.at);
         break;
       case 'tbreak':
         ctx.detail?.breakParts(ev);
+        break;
+      case 'tfell':         // fences, posts, signs: felled by the car, the blast or the bullets of a player
+        ctx.things.fall(ev.f, ev.v);
+        break;
+      case 'tstand':
+        ctx.things.raise(ev.i);
         break;
       case 'tmend':
         ctx.detail?.mendParts(ev);
@@ -1998,6 +2021,7 @@ export function setupGame(ctx) {
         break;
       case 'treset':
         ctx.detail?.reset();
+        ctx.things.reset();
         break;
       case 'relamp':
         ctx.lights.mend(ev.i ?? []);
@@ -2953,6 +2977,7 @@ export function setupGame(ctx) {
       for (const C of V?.cars ?? []) {
         if (C.vel.lengthSq() > 0.01 && C.pos.distanceToSquared(camera.position) < 3600) _casters.push(C.pos);
       }
+      ctx.things.casters(_casters);
       return _casters;
     },
     /** The places [x, z] of all living players, the own one too, for the crowds of the world map (written into `out`). */

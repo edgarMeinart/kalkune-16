@@ -393,7 +393,15 @@ export function createGrass({ renderer, scene, camera, root, houses, meta, terra
     heights.clear();
     dirty = true;
   }
+  let lying = null;             // the fences that lie (things.js)
   return {
+    /** `pos` = the triangles (x, y, z) of the fences and posts that lie on the ground: no blades through them. */
+    lay(pos) {
+      lying ??= addProxy(new THREE.BufferGeometry(), blockMat, null, null);
+      lying.mesh.geometry.dispose();
+      lying.mesh.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      dirty = true;
+    },
     /** Once in a frame, with the final camera of the frame, before the picture is drawn. `cars` = the cars of vehicles.js. */
     update(cars) {
       if (!enabled) return;

@@ -4,6 +4,7 @@
 // and the trees. The main thread only makes the BufferGeometry objects from the arrays (town.js integrates one tile
 // a frame).
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { ownWalls, thingMeshes, thingsOf } from './thingKinds.js';
 import { cityOwns, fenceInRiver, hidesCity, nearCity, onBridge, withoutCity } from './citySide.js';
 
 const GLB_MAGIC = 0x46546c67, CHUNK_JSON = 0x4e4f534a, CHUNK_BIN = 0x004e4942;
@@ -425,7 +426,7 @@ function mergeDetail(meshes, extras, file, msg) {
 
 const buffersOf = (meshes, col) => {
   const out = [col.cellStart.buffer, col.cellTri.buffer, col.meshOf.buffer, col.bounds.buffer];
-  for (const m of meshes) for (const k of ['pos', 'nor', 'uv', 'uv1', 'uv2', 'col', 'fid', 'fid1', 'idx', 'show']) if (m[k]) out.push(m[k].buffer);
+  for (const m of meshes) for (const k of ['pos', 'nor', 'uv', 'uv1', 'uv2', 'col', 'fid', 'fid1', 'thing', 'idx', 'show']) if (m[k]) out.push(m[k].buffer);
   return out;
 };
 
@@ -457,9 +458,18 @@ async function load(msg) {
   if (cancelled.has(id)) return null;
   const { meshes, extras } = await readTile(buf);
   const hf = heightField(meshes, tile);
+  // the posts and the signs of the other bank go first: a thing (things.js) finds its instance by the number of its row
+  if (nearCity([tile.x0, tile.z0])) {
+    for (const [k, rows] of Object.entries(extras.inst ?? {})) extras.inst[k] = rows.filter((r) => { const [x, y, z] = r.map(Math.fround); return !cityOwns(x, z) && !onBridge(x, y, z); });      // as keepParts
+  }
   const { mats, boxes } = instances(extras, hf, tile);
   const detail = more && mergeDetail(meshes, extras, more, msg);      // after the height field: the new roads have holes in the base ground
   if (boxes.length) meshes.push(fenceMesh(boxes));
+  // what falls (things.js): the walls of the generator for it go, each thing gets its own
+  const lists = [[extras.inst, null], [detail?.inst, detail?.brk]];
+  const things = thingsOf(lists), own = ownWalls(lists);
+  for (const m of meshes) if (m.name.startsWith('col__st_')) dropTriangles(m, (t) => own(m.pos, m.idx[t], m.idx[t + 1], m.idx[t + 2]));
+  meshes.push(...thingMeshes(things));
   const col = collision(meshes, tile);
   // The other bank of the Daugava belongs to the city (city.js): the meshes there stay solid, but are not drawn. The parts
   // go, and so does the wood outside the fence that would stand in the view.
@@ -471,7 +481,7 @@ async function load(msg) {
   // [kind, x, y, z, yaw, scale, lean x, lean z, width, height]: the last four only for the measured trees of the yards
   const trees = new Float32Array((extras.trees ?? []).flatMap((r) => (r.length > 6 ? r : [...r, 0, 0, 1, 1])));
   const transfer = [hf.buffer, trees.buffer, ...Object.values(mats).map((m) => m.buffer), ...buffersOf(meshes, col)];
-  const out = { op: 'tile', id, i: msg.i, j: msg.j, meshes, col, hf, inst: mats, trees, detail, extras: { ...extras, trees: undefined } };
+  const out = { op: 'tile', id, i: msg.i, j: msg.j, meshes, col, hf, inst: mats, trees, detail, things, extras: { ...extras, trees: undefined } };
   return { out, transfer: [...new Set(transfer)] };
 }
 

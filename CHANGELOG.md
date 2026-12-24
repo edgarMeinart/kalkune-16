@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-24
 
+- The fences, lamp posts and signs of the streets fall to a car, a blast or bullets, and the gates and wickets open, the same for all players. [Details](changelog/2026-12-24-things-fall.md)
 - Daugavpils stands on the other bank of the Daugava, with its churches, the heating plant and both bridges, and shines at night. Q and X look round a corner. Tyres leave marks. No more square patches on the asphalt. [Details](changelog/2026-12-24-city-lean-tyres.md)
 - The fences, roads, trees and open houses next to Kalkūnes 16 show again in three tiles where they were lost. [Details](changelog/2026-12-24-tiles-round-the-site.md)
 - The game loads faster and the tab does not stop: the files download in the menu, the textures are half the download and pixelated near the eye, the holes of the first blasts appear some seconds after the blast. [Details](changelog/2026-12-24-fast-load.md)
