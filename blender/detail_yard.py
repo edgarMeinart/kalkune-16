@@ -924,11 +924,13 @@ class Yards:
                 'broadleaf': 'aspen' if slim < 0.24 else 'boxelder' if h < 10 else 'maple'}.get(kind, kind)
 
     def plant(self, trees, x, z, h, r, kind, key, garden=True, wide=None):
+        y = float(self.height([x, z])[0])
+        if math.isnan(y):                       # the ground of the site (k16.glb), not of the tile: the site plants its own trees
+            return
         name = self.species(kind, h, r, key, garden)
         m = self.meta[name]
         s = h / m['h']
         width = float(np.clip((r if wide is None else wide) / (m['w'] / 2 * s), 0.45, 1.9))
-        y = float(self.height([x, z])[0])
         lean = 0.05 * (h01(key, 'lx') - 0.5), 0.05 * (h01(key, 'lz') - 0.5)
         trees.append([self.kinds.index(name), round(x, 2), round(y - 0.06, 2), round(z, 2), round(6.283 * h01(key, 'yaw'), 2), round(s, 3), round(lean[0], 3), round(lean[1], 3), round(width, 2), 1.0])
         self.trunks.append((x, z, m['trunk'] * s * width, h))

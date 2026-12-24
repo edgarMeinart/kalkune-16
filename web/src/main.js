@@ -2463,6 +2463,26 @@ const SOON = { size: 1, gap: 0 };          // a hole waits
 let restDone = false;
 const withShadows = (list) => [...list, ...queue.shadows(list)];
 const compileRest = (s, options, wrap = null) => queue.run([s], { ...options, wrap, shadow: !!s.k16aim });
+// House `H` takes the holes that wait, and the garages lose the gates that were in them.
+function takeHoles(H) {
+  const holes = destruction.markReady(H.id);
+  if (H.plan.key !== 'G') return;
+  if (holes.some((h) => h.still)) garages.wreck();
+  for (const h of holes) if (!h.still) garages.wreck(h.p, h.r);
+}
+// After a fault in `prepareRest`: nothing waits for its programs any more. A first use can stop the game for a moment.
+function releaseRest() {
+  if (detail) detail.drawable = detail.cutReady = true;
+  for (const H of destruction.houses) {
+    if (H.ready) continue;
+    try {
+      takeHoles(H);
+    } catch (e) {
+      console.error('holes', H.id, e);
+    }
+  }
+  restDone = true;
+}
 async function prepareRest() {
   await destruction.terrain.loadTextures();
   // in this order: the houses and the streets of the first tiles, the broken glass and the hidden things
@@ -2501,11 +2521,7 @@ async function prepareRest() {
     if (s) await compileRest(s, soon ? SOON : REST, (compile) => H.withCut(s.material, compile));
     if (left.get(H).length) continue;
     left.delete(H);
-    const holes = destruction.markReady(H.id);
-    if (H.plan.key === 'G') {      // the gates that were in the holes
-      if (holes.some((h) => h.still)) garages.wreck();
-      for (const h of holes) if (!h.still) garages.wreck(h.p, h.r);
-    }
+    takeHoles(H);
     H = null;
   }
 
@@ -2617,7 +2633,10 @@ async function startWorld() {
   await warmUp().catch((e) => console.error('warm-up', e));
   if (lost) return;
   localStorage.removeItem(LOADING_KEY);
-  prepareRest().catch((e) => console.error('shaders', e));
+  prepareRest().catch((e) => {
+    console.error('shaders', e);
+    if (!lost) releaseRest();
+  });
   town.startCity();
   if (DEBUG) {
     overlay.classList.add('hidden');
