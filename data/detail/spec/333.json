@@ -10,56 +10,57 @@
  "length": 9.03,
  "width": 10.79,
  "visible": true,
- "confidence": 0.7,
+ "confidence": 0.6,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d9d0c0",
+  "colour": "#d8cbb8",
   "colour2": null,
   "wear": 1
  },
- "plinth_h": 0.6,
+ "plinth_h": 0.8,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#5a5a5a",
+  "colour": "#5a5a58",
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#f2f2f2",
+ "frame_colour": "#f2f2f0",
  "nalichnik": false,
  "features": [
   {
-   "kind": "gas_pipe",
-   "side": "left",
-   "u": 0.02
+   "kind": "meter_box",
+   "side": "street",
+   "u": 0.1
   },
   {
    "kind": "downpipe",
    "side": "street",
    "u": 0.02
-  },
-  {
-   "kind": "number_plate",
-   "side": "street",
-   "u": 0.25
   }
  ],
  "fence": {
   "type": "picket",
   "h": 1.2,
-  "colour": "#7a8a6a",
-  "setback": 3,
+  "colour": "#8a7a5a",
+  "setback": 8,
   "gate_u": 0.9
  },
  "plants": [
   {
-   "kind": "birch",
-   "u": 1.15,
-   "dist": 4,
-   "h": 6
+   "kind": "fir",
+   "u": 0.9,
+   "dist": 5,
+   "h": 5
+  },
+  {
+   "kind": "lilac",
+   "u": 0.2,
+   "dist": 2,
+   "h": 1.5
   }
  ],
  "entrances": 1,
@@ -70,24 +71,24 @@
     {
      "u": 0.2,
      "floor": 0,
-     "w": 1.1,
-     "h": 1.3,
+     "w": 1.2,
+     "h": 1.4,
      "sill": 0.85,
      "type": "two_sash"
     },
     {
      "u": 0.5,
      "floor": 0,
-     "w": 1.1,
-     "h": 1.3,
+     "w": 1.2,
+     "h": 1.4,
      "sill": 0.85,
      "type": "two_sash"
     },
     {
      "u": 0.8,
      "floor": 0,
-     "w": 1.1,
-     "h": 1.3,
+     "w": 1.2,
+     "h": 1.4,
      "sill": 0.85,
      "type": "two_sash"
     }
@@ -100,44 +101,16 @@
    "side": "left",
    "win": [
     {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "attic"
-    }
-   ],
-   "door": {
-    "u": 0.42,
-    "style": "board",
-    "canopy": true
-   },
-   "balcony": [],
-   "inferred": false
-  },
-  {
-   "side": "right",
-   "win": [
-    {
-     "w": 1.1,
-     "h": 1.3,
+     "w": 1.2,
+     "h": 1.4,
      "sill": 0.85,
      "type": "two_sash",
      "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.1,
-     "h": 1.3,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.1,
-     "h": 1.3,
+     "w": 1.2,
+     "h": 1.4,
      "sill": 0.85,
      "type": "two_sash",
      "u": 0.833,
@@ -152,32 +125,60 @@
      "type": "attic"
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.42,
+    "style": "board",
+    "canopy": true
+   },
    "balcony": [],
    "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
   },
   {
    "side": "back",
    "win": [
     {
-     "w": 1.1,
-     "h": 1.3,
+     "w": 1.2,
+     "h": 1.4,
      "sill": 0.85,
      "type": "two_sash",
      "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.1,
-     "h": 1.3,
+     "w": 1.2,
+     "h": 1.4,
      "sill": 0.85,
      "type": "two_sash",
      "u": 0.5,
      "floor": 0
     },
     {
-     "w": 1.1,
-     "h": 1.3,
+     "w": 1.2,
+     "h": 1.4,
      "sill": 0.85,
      "type": "two_sash",
      "u": 0.833,
@@ -201,10 +202,27 @@
    "date": "2011-09",
    "pano": "PwuH2an5k6bP7JuLwCKv3Q",
    "dist": 15.7
+  },
+  {
+   "file": "333_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "7PTcc46TLy5vaU4-WnSDMA",
+   "dist": 16.7
+  },
+  {
+   "file": "333_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "REzuVPzT6vmoZMWeKSUNYQ",
+   "dist": 22.3
+  },
+  {
+   "file": "333_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "-H7DL-REbhB-V2bnpdW9vQ",
+   "dist": 23.6
   }
  ],
  "notes": [
-  "door on the left side: no photo shows one",
-  "left: window at u 0.40, floor 0 left out (no room)"
+  "door on the left side: no photo shows one"
  ]
 }

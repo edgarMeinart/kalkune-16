@@ -16,33 +16,39 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d9c49a",
+  "colour": "#d9c8a0",
   "colour2": "#5a3a30",
   "wear": 1
  },
  "plinth_h": 0.4,
  "roof": {
-  "shape": "gable",
+  "shape": "shed",
   "mat": "metal",
-  "colour": "#2f4a3a",
+  "colour": "#2f4f3a",
   "ridge": "along",
   "chimneys": 0
  },
- "frame_colour": "#4a3025",
+ "frame_colour": "#3a2a25",
  "nalichnik": false,
  "features": [
   {
    "kind": "downpipe",
    "side": "left",
-   "u": 0.1
+   "u": 0.9
   }
  ],
  "fence": null,
  "plants": [
   {
+   "kind": "apple",
+   "u": 0.2,
+   "dist": 8,
+   "h": 5
+  },
+  {
    "kind": "vine",
-   "u": 0.8,
-   "dist": 10,
+   "u": 0.9,
+   "dist": 6,
    "h": 5
   }
  ],
@@ -63,10 +69,10 @@
    "side": "left",
    "win": [
     {
-     "u": 0.5,
+     "u": 0.7,
      "floor": 0,
      "w": 0.5,
-     "h": 1.4,
+     "h": 1.55,
      "sill": 0.9,
      "type": "one_sash"
     }
@@ -80,7 +86,7 @@
    "win": [
     {
      "w": 0.5,
-     "h": 1.4,
+     "h": 1.55,
      "sill": 0.9,
      "type": "one_sash",
      "u": 0.25,
@@ -88,19 +94,11 @@
     },
     {
      "w": 0.5,
-     "h": 1.4,
+     "h": 1.55,
      "sill": 0.9,
      "type": "one_sash",
      "u": 0.75,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -112,7 +110,7 @@
    "win": [
     {
      "w": 0.5,
-     "h": 1.4,
+     "h": 1.55,
      "sill": 0.9,
      "type": "one_sash",
      "u": 0.5,
@@ -136,6 +134,12 @@
    "date": "2011-09",
    "pano": "kEQGikMKJskRNS1kJdXfug",
    "dist": 28.9
+  },
+  {
+   "file": "1101_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "ioB3-9uU2Zrg57OkFOXKoA",
+   "dist": 30.8
   }
  ],
  "notes": [

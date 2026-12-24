@@ -1,7 +1,7 @@
 {
  "id": 1387,
  "addr": "Lielā iela 18, Daugavpils",
- "inferred": true,
+ "inferred": false,
  "road": 196145758,
  "street_normal": [
   -0.2302,
@@ -9,48 +9,79 @@
  ],
  "length": 8.21,
  "width": 8.81,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.45,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
-  "mat": "silicate",
-  "colour": "#c9c5ba",
+  "mat": "boards_h",
+  "colour": "#5a5048",
   "colour2": null,
-  "wear": 1
+  "wear": 3
  },
- "plinth_h": 0.4,
+ "plinth_h": 0.3,
  "roof": {
   "shape": "gable",
-  "mat": "slate",
-  "colour": "#83847f",
+  "mat": "tile",
+  "colour": "#8a4a3c",
   "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#6b4a35",
+ "frame_colour": "#3a6fb0",
  "nalichnik": false,
- "features": [],
+ "features": [
+  {
+   "kind": "shutters",
+   "side": "left",
+   "u": 0.3,
+   "colour": "#2a6ec0"
+  },
+  {
+   "kind": "shutters",
+   "side": "left",
+   "u": 0.5,
+   "colour": "#2a6ec0"
+  },
+  {
+   "kind": "shutters",
+   "side": "left",
+   "u": 0.7,
+   "colour": "#2a6ec0"
+  },
+  {
+   "kind": "lean_to",
+   "side": "left",
+   "u": 0.85
+  }
+ ],
  "fence": null,
- "plants": [],
+ "plants": [
+  {
+   "kind": "lilac",
+   "u": 0.8,
+   "dist": 4,
+   "h": 2.5
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash",
      "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash",
      "u": 0.75,
      "floor": 0
     },
@@ -75,35 +106,59 @@
    "side": "left",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.25,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.75,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.833,
      "floor": 0
     }
    ],
@@ -115,18 +170,18 @@
    "side": "back",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash",
      "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash",
      "u": 0.75,
      "floor": 0
     },
@@ -150,11 +205,21 @@
    "date": "2011-09",
    "pano": "Ac_KzMZFFPQYSF9LehMB9g",
    "dist": 14.9
+  },
+  {
+   "file": "1387_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "a57VfIwOCIHFoLnMK7UkNQ",
+   "dist": 23.2
+  },
+  {
+   "file": "1387_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "bmOCKeMsaq0AFRqy0bBP7A",
+   "dist": 25.3
   }
  ],
  "notes": [
-  "the photos do not show the house",
-  "storeys 2 -> 1: the scan gives 5.66 m",
   "door on the street side: no photo shows one"
  ]
 }

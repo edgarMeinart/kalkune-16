@@ -144,9 +144,16 @@
    "inferred": true
   }
  ],
- "photos": [],
+ "photos": [
+  {
+   "file": "1235_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "kLZwHtPEQPKywqhy0prHsg",
+   "dist": 32.9
+  }
+ ],
  "notes": [
-  "another house stands in front",
+  "the photos do not show the house",
   "door on the street side: no photo shows one"
  ]
 }

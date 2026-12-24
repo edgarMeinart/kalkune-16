@@ -10,40 +10,51 @@
  "length": 12.84,
  "width": 8.05,
  "visible": true,
- "confidence": 0.45,
+ "confidence": 0.35,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
-  "mat": "plaster",
-  "colour": "#8c8a80",
-  "colour2": "#e8e6df",
+  "mat": "boards_v",
+  "colour": "#6b5a4a",
+  "colour2": "#8a8070",
   "wear": 3
  },
- "plinth_h": 0.4,
+ "plinth_h": 1.2,
  "roof": {
   "shape": "gable",
-  "mat": "metal",
-  "colour": "#2f4a3a",
+  "mat": "felt",
+  "colour": "#2f4a3c",
   "ridge": "along",
-  "chimneys": 2
+  "chimneys": 1
  },
- "frame_colour": "#6b5a44",
+ "frame_colour": "#ffffff",
  "nalichnik": false,
- "features": [],
+ "features": [
+  {
+   "kind": "antenna",
+   "side": "street",
+   "u": 0.6
+  },
+  {
+   "kind": "lean_to",
+   "side": "left",
+   "u": 0.3
+  }
+ ],
  "fence": null,
  "plants": [
   {
    "kind": "shrub",
-   "u": 0.7,
+   "u": 0.5,
    "dist": 4,
-   "h": 2.5
+   "h": 2
   },
   {
-   "kind": "flowers",
-   "u": 0.4,
-   "dist": 2,
-   "h": 0.8
+   "kind": "apple",
+   "u": 0.8,
+   "dist": 6,
+   "h": 4
   }
  ],
  "entrances": 1,
@@ -154,6 +165,18 @@
    "date": "2011-09",
    "pano": "bnF_J5ng9Ems0pgUU_YHqQ",
    "dist": 22.4
+  },
+  {
+   "file": "2419_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "L6TmnQcJ7EXv2itvAV7ZyQ",
+   "dist": 29.2
+  },
+  {
+   "file": "2419_w2_2014-08.webp",
+   "date": "2014-08",
+   "pano": "mcwLTCE_Yqbh8v97lKOgxw",
+   "dist": 36.5
   }
  ],
  "notes": [

@@ -10,50 +10,49 @@
  "length": 10.23,
  "width": 8.73,
  "visible": true,
- "confidence": 0.45,
+ "confidence": 0.55,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d2c4",
+  "colour": "#d9cbb0",
   "colour2": "#2e7d3a",
   "wear": 1
  },
- "plinth_h": 0.3,
+ "plinth_h": 0.4,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#6e6e6e",
-  "ridge": "along",
+  "colour": "#4a4a4a",
+  "ridge": "across",
   "chimneys": 2
  },
- "frame_colour": "#e8efe8",
+ "frame_colour": "#e8ecea",
  "nalichnik": false,
  "features": [
   {
-   "kind": "dormer",
+   "kind": "lean_to",
    "side": "street",
-   "u": 0.5,
-   "w": 1.6
+   "u": 0.12
+  },
+  {
+   "kind": "antenna",
+   "side": "street",
+   "u": 0.85
   },
   {
    "kind": "downpipe",
    "side": "street",
-   "u": 0.95
-  },
-  {
-   "kind": "meter_box",
-   "side": "street",
-   "u": 0.7
+   "u": 0.5
   }
  ],
  "fence": {
-  "type": "chainlink",
-  "h": 1.2,
-  "colour": "#4a5a4a",
-  "setback": 2.5,
-  "gate_u": 0.85
+  "type": "sheet",
+  "h": 1.8,
+  "colour": "#7f8a92",
+  "setback": 1.5,
+  "gate_u": 0.2
  },
  "plants": [
   {
@@ -64,15 +63,15 @@
   },
   {
    "kind": "flowers",
-   "u": 0.3,
+   "u": 0.5,
    "dist": 1.5,
    "h": 0.8
   },
   {
    "kind": "shrub",
-   "u": 0.1,
-   "dist": 2,
-   "h": 1.5
+   "u": 0.95,
+   "dist": 3,
+   "h": 2
   }
  ],
  "entrances": 1,
@@ -83,23 +82,31 @@
     {
      "u": 0.22,
      "floor": 0,
-     "w": 1.1,
-     "h": 1.3,
-     "sill": 0.85,
-     "type": "one_sash"
-    },
-    {
-     "u": 0.5,
-     "floor": 0,
-     "w": 1.1,
-     "h": 1.3,
-     "sill": 0.85,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
      "type": "two_sash"
     },
     {
-     "u": 0.5,
+     "u": 0.55,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.85,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.7,
      "floor": 1,
-     "w": 1.1,
+     "w": 0.9,
      "h": 1.2,
      "sill": 0.9,
      "type": "two_sash"
@@ -113,28 +120,20 @@
    "side": "left",
    "win": [
     {
-     "w": 1.1,
-     "h": 1.3,
-     "sill": 0.85,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
      "type": "two_sash",
      "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.1,
-     "h": 1.3,
-     "sill": 0.85,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -145,20 +144,12 @@
    "side": "right",
    "win": [
     {
-     "w": 1.1,
-     "h": 1.3,
-     "sill": 0.85,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": {
@@ -173,20 +164,36 @@
    "side": "back",
    "win": [
     {
-     "w": 1.1,
-     "h": 1.3,
-     "sill": 0.85,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.25,
+     "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.1,
-     "h": 1.3,
-     "sill": 0.85,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.75,
+     "u": 0.5,
      "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -206,6 +213,18 @@
    "date": "2011-09",
    "pano": "5yCpFptLqAiZKt-KgZsh8Q",
    "dist": 23.3
+  },
+  {
+   "file": "1193_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "dQj0g1GjrhpQpgolGK6R5Q",
+   "dist": 21
+  },
+  {
+   "file": "1193_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "G4RRKsFDUeRq17V9br5VzQ",
+   "dist": 44.9
   }
  ],
  "notes": [

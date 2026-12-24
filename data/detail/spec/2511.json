@@ -1,7 +1,7 @@
 {
  "id": 2511,
  "addr": "Staru iela 10, Daugavpils",
- "inferred": true,
+ "inferred": false,
  "road": 39066570,
  "street_normal": [
   0.2414,
@@ -9,70 +9,75 @@
  ],
  "length": 10.36,
  "width": 6.42,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.5,
  "kind": "house",
  "storeys": 1,
- "attic": true,
+ "attic": false,
  "wall": {
-  "mat": "silicate",
-  "colour": "#c9c5ba",
+  "mat": "plaster",
+  "colour": "#d9cdb8",
   "colour2": null,
   "wear": 1
  },
- "plinth_h": 0.4,
+ "plinth_h": 0.3,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#83847f",
+  "colour": "#6f7470",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 0
  },
- "frame_colour": "#e8e6df",
+ "frame_colour": "#e6e4dc",
  "nalichnik": false,
  "features": [],
- "fence": null,
- "plants": [],
+ "fence": {
+  "type": "chainlink",
+  "h": 1.2,
+  "colour": "#3a7a3a",
+  "setback": 2.0,
+  "gate_u": 0.4
+ },
+ "plants": [
+  {
+   "kind": "apple",
+   "u": 0.85,
+   "dist": 3.0,
+   "h": 4.0
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 0
+     "u": 0.75,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.0,
+     "sill": 0.9,
+     "type": "two_sash"
     }
    ],
    "door": {
-    "u": 0.52,
+    "u": 0.4,
     "style": "board",
-    "canopy": true
+    "canopy": false
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",
    "win": [
     {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
+     "w": 1.0,
      "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
     }
    ],
    "door": null,
@@ -83,28 +88,12 @@
    "side": "right",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.75,
-     "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
+     "w": 1.0,
      "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
     }
    ],
    "door": null,
@@ -115,19 +104,19 @@
    "side": "back",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.0,
+     "h": 1.0,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.167,
+     "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.0,
+     "h": 1.0,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.5,
+     "u": 0.75,
      "floor": 0
     }
    ],
@@ -142,11 +131,13 @@
    "date": "2011-09",
    "pano": "JW37eMOF5AwrkgnmQ-Hl7Q",
    "dist": 29.4
+  },
+  {
+   "file": "2511_w1_2014-08.webp",
+   "date": "2014-08",
+   "pano": "t-5iiUssIT-Og7iAOXmAVQ",
+   "dist": 42.3
   }
  ],
- "notes": [
-  "the photos do not show the house",
-  "door on the street side: no photo shows one",
-  "street: window at u 0.50, floor 0 left out (no room)"
- ]
+ "notes": []
 }

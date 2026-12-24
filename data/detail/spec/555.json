@@ -10,7 +10,7 @@
  "length": 10.08,
  "width": 13.14,
  "visible": true,
- "confidence": 0.7,
+ "confidence": 0.6,
  "kind": "house",
  "storeys": 1,
  "attic": true,
@@ -25,17 +25,12 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#5a5a58",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 0
  },
- "frame_colour": "#5a2a2a",
+ "frame_colour": "#5b2a2a",
  "nalichnik": false,
  "features": [
-  {
-   "kind": "number_plate",
-   "side": "street",
-   "u": 0.85
-  },
   {
    "kind": "downpipe",
    "side": "street",
@@ -43,35 +38,35 @@
   },
   {
    "kind": "antenna",
-   "side": "back",
-   "u": 0.9
+   "side": "street",
+   "u": 0.85
   }
  ],
  "fence": {
   "type": "chainlink",
-  "h": 1.3,
-  "colour": "#2e6b3a",
+  "h": 1.5,
+  "colour": "#2f5a3a",
   "setback": 2.0,
   "gate_u": 0.5
  },
  "plants": [
   {
    "kind": "shrub",
-   "u": 0.7,
+   "u": 0.25,
    "dist": 2.5,
    "h": 1.2
   },
   {
-   "kind": "shrub",
-   "u": 0.25,
+   "kind": "fir",
+   "u": 0.8,
    "dist": 2.0,
-   "h": 1.0
+   "h": 1.8
   },
   {
-   "kind": "birch",
-   "u": 0.45,
-   "dist": 5.0,
-   "h": 8.0
+   "kind": "flowers",
+   "u": 0.5,
+   "dist": 1.5,
+   "h": 0.5
   }
  ],
  "entrances": 1,
@@ -142,6 +137,14 @@
      "type": "two_sash",
      "u": 0.875,
      "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -174,6 +177,14 @@
      "type": "two_sash",
      "u": 0.875,
      "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": {
@@ -194,14 +205,6 @@
      "type": "two_sash",
      "u": 0.5,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -215,6 +218,18 @@
    "date": "2011-09",
    "pano": "59SNYOsgf0TKNgdmPjOS2w",
    "dist": 12.8
+  },
+  {
+   "file": "555_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "ra05nGBFZQHofMAaG2xAFw",
+   "dist": 23.1
+  },
+  {
+   "file": "555_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "1kjOeDfwDOm9wFxtwdPXhg",
+   "dist": 28.7
   }
  ],
  "notes": [

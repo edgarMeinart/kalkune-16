@@ -2231,7 +2231,7 @@ class Keep:
 
 
 def spec_of(bid):
-    path = os.path.join(ROOT, 'data', 'detail', 'spec', f'{bid}.json')
+    path = os.path.join(ROOT, 'data', 'detail', 'spec', f'{bid}.json')  # the waiting ones too: only their fence and plants
     return json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None
 
 

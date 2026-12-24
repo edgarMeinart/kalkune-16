@@ -1391,24 +1391,17 @@
    "s1": 175.0,
    "road": {
     "surface": "asphalt_patched",
-    "width": 8.5,
+    "width": 7.5,
     "wear": 2,
     "potholes": 1,
     "ruts": null,
     "puddles": 0,
-    "shoulder": "gravel",
+    "shoulder": "dirt",
     "loose_stone": 1,
-    "marking": "edge_lines"
+    "marking": "centre_dashed"
    },
    "manholes": 1,
-   "features": [
-    {
-     "kind": "road_sign",
-     "side": "left",
-     "d": 8,
-     "s": 152.5
-    }
-   ],
+   "features": [],
    "photos": [
     {
      "file": "r178446348_6f_2023-05.webp",
@@ -1437,7 +1430,7 @@
     "puddles": 0,
     "shoulder": "dirt",
     "loose_stone": 1,
-    "marking": "edge_lines"
+    "marking": "centre_dashed"
    },
    "manholes": 0,
    "features": [],

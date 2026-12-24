@@ -103,7 +103,7 @@ SPEC = obj({
     'road': maybe({'type': 'integer', 'description': 'id of the road in town.json that the street facade faces'}),
     'street_normal': {'type': 'array', 'items': num(-1, 1), 'minItems': 2, 'maxItems': 2,
                       'description': 'outward normal (x, z) of the street facade in the game frame'},
-    'length': num(1, 400, 'length of the street facade (rect), m'), 'width': num(1, 400, 'depth of the house (rect), m'),
+    'length': num(1, 600, 'length of the street facade (rect), m'), 'width': num(1, 600, 'depth of the house (rect), m'),
     **HOUSE,
     'facades': many(obj({**FACADE, 'inferred': YES}), 4, least=4),
     'photos': many(PHOTO, 12), 'notes': many(TEXT, 20, 'what the code changed against the answer'),

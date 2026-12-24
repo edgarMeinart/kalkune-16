@@ -3,7 +3,40 @@
   3,
   5
  ],
- "segments": [],
+ "segments": [
+  {
+   "id": 1475239003,
+   "s0": 300.0,
+   "s1": 325.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": 4.5,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "manholes": 0,
+   "features": [],
+   "photos": [
+    {
+     "file": "r1475239003_12f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "7M8miyMWM6lLxnLDmeUoPQ",
+     "dist": 4.6
+    },
+    {
+     "file": "r1475239003_12b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "7M8miyMWM6lLxnLDmeUoPQ",
+     "dist": 4.6
+    }
+   ]
+  }
+ ],
  "fields": [
   {
    "ring": [

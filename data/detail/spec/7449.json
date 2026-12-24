@@ -1,7 +1,7 @@
 {
  "id": 7449,
  "addr": "Staru iela 16, Daugavpils",
- "inferred": true,
+ "inferred": false,
  "road": 39066570,
  "street_normal": [
   0.2527,
@@ -9,57 +9,106 @@
  ],
  "length": 17.61,
  "width": 12.92,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.35,
  "kind": "house",
  "storeys": 1,
  "attic": false,
  "wall": {
-  "mat": "silicate",
-  "colour": "#bdb8ab",
+  "mat": "plaster",
+  "colour": "#b5705f",
   "colour2": null,
-  "wear": 2
+  "wear": 1
  },
- "plinth_h": 0.4,
+ "plinth_h": 0.5,
  "roof": {
-  "shape": "flat",
-  "mat": "felt",
-  "colour": "#4a4a48",
-  "ridge": null,
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#7d7d78",
+  "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#e8e6df",
+ "frame_colour": "#f2f2f2",
  "nalichnik": false,
  "features": [],
- "fence": null,
- "plants": [],
+ "fence": {
+  "type": "chainlink",
+  "h": 1.2,
+  "colour": "#3a3f3a",
+  "setback": 6,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "apple",
+   "u": 0.3,
+   "dist": 8,
+   "h": 6
+  },
+  {
+   "kind": "apple",
+   "u": 0.8,
+   "dist": 6,
+   "h": 6
+  },
+  {
+   "kind": "flowers",
+   "u": 0.2,
+   "dist": 4,
+   "h": 0.5
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "u": 0.054,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.35,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.55,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.1,
+     "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.3,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.9,
+     "u": 0.75,
      "floor": 0
     }
    ],
@@ -72,62 +121,14 @@
    "inferred": true
   },
   {
-   "side": "left",
-   "win": [
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.125,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.375,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.625,
-     "floor": 0
-    }
-   ],
-   "door": null,
-   "balcony": [],
-   "inferred": true
-  },
-  {
    "side": "right",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.375,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.625,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.875,
+     "u": 0.75,
      "floor": 0
     }
    ],
@@ -139,35 +140,19 @@
    "side": "back",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.1,
+     "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.3,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.7,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.9,
+     "u": 0.5,
      "floor": 0
     }
    ],
@@ -176,10 +161,15 @@
    "inferred": true
   }
  ],
- "photos": [],
+ "photos": [
+  {
+   "file": "7449_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "hA3t8m0LZ_KugEutSxSUNg",
+   "dist": 44.4
+  }
+ ],
  "notes": [
-  "another house stands in front",
-  "door on the street side: no photo shows one",
-  "street: window at u 0.50, floor 0 left out (no room)"
+  "door on the left side: no photo shows one"
  ]
 }

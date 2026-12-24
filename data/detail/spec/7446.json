@@ -125,10 +125,28 @@
    "date": "2011-09",
    "pano": "_RTkjaE8gFRgovik_-z-eQ",
    "dist": 30.4
+  },
+  {
+   "file": "7446_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "bkbwE80jXUFQT4-GPoLIkw",
+   "dist": 37.3
+  },
+  {
+   "file": "7446_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Y9r2p_jYw8NQoMyW5gVnMQ",
+   "dist": 35.3
+  },
+  {
+   "file": "7446_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "nz7jZZ9qCASSW6AV4yp33w",
+   "dist": 38.9
   }
  ],
  "notes": [
-  "the photo seems to show another house: the scan refuses its height",
+  "the photos do not show the house",
   "door on the street side: no photo shows one",
   "street: window at u 0.75, floor 0 left out (no room)"
  ]

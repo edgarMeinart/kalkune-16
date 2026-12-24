@@ -1,0 +1,434 @@
+{
+ "type": "flats-2-12x48",
+ "label": "block of flats, 2 storeys, about 13 x 48 m outside, walls: white silicate brick",
+ "programme": {
+  "title": "2-storey block of flats, about 13 × 48 m, white silicate brick (Daugavpils, 2011)",
+  "found": false,
+  "sources": [
+   "iav-journals.rtu.lv/article/viewFile/IAV.2024.006/3743",
+   "em.gov.lv/lv/media/1039/download"
+  ],
+  "years": null,
+  "rooms": [],
+  "links": [],
+  "notes": "No verified plan found. The report gives only weak context: 1957–58 Soviet two-storey type projects for 8, 12 or 16 flats (e.g. series 1-316-28, no cellar, no bathroom in flats, stove-heated); 1950s silicate-brick flats were very compact; later series such as 464 separated toilet and bathroom; series 103 and 318 used 510 mm silicate-brick walls. Assumed: a 12–16-flat, 1950s-style multi-stair block with 2–3 flats per landing and 1–3 rooms per flat. Any layout built from this is an inference, not a recorded plan."
+ },
+ "layouts": [
+  {
+   "house": 4510,
+   "length": 12.64,
+   "width": 48.41,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 9.54,
+        "v0": 0.3,
+        "u1": 12.34,
+        "v1": 5.7,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 9.54,
+        "v0": 5.82,
+        "u1": 12.34,
+        "v1": 41.9,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 2.6,
+        "v1": 5.7,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 2.72,
+        "v0": 0.3,
+        "u1": 9.34,
+        "v1": 4.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 6.0,
+        "v0": 4.12,
+        "u1": 9.34,
+        "v1": 5.7,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 2.72,
+        "v0": 4.12,
+        "u1": 5.88,
+        "v1": 5.7,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 0.3,
+        "v0": 5.9,
+        "u1": 9.34,
+        "v1": 17.5,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Сушильная",
+        "kind": "store",
+        "u0": 0.3,
+        "v0": 17.62,
+        "u1": 9.34,
+        "v1": 29.5,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Подсобное помещение",
+        "kind": "store",
+        "u0": 0.3,
+        "v0": 29.62,
+        "u1": 9.34,
+        "v1": 41.9,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 9.54,
+        "v0": 42.1,
+        "u1": 12.34,
+        "v1": 43.8,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 4.66,
+        "v0": 42.1,
+        "u1": 9.42,
+        "v1": 43.8,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 42.1,
+        "u1": 4.54,
+        "v1": 48.11,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 4.66,
+        "v0": 43.92,
+        "u1": 9.6,
+        "v1": 48.11,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 9.72,
+        "v0": 43.92,
+        "u1": 12.34,
+        "v1": 48.11,
+        "flat": 2,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        4
+       ],
+       [
+        4,
+        3
+       ],
+       [
+        4,
+        5
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        1,
+        6
+       ],
+       [
+        1,
+        7
+       ],
+       [
+        1,
+        8
+       ],
+       [
+        1,
+        9
+       ],
+       [
+        9,
+        10
+       ],
+       [
+        9,
+        13
+       ],
+       [
+        13,
+        12
+       ],
+       [
+        12,
+        11
+       ]
+      ]
+     },
+     {
+      "level": 1,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 9.54,
+        "v0": 0.3,
+        "u1": 12.34,
+        "v1": 5.7,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 9.54,
+        "v0": 5.82,
+        "u1": 12.34,
+        "v1": 41.9,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 2.6,
+        "v1": 5.7,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 2.72,
+        "v0": 0.3,
+        "u1": 9.34,
+        "v1": 4.0,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 6.0,
+        "v0": 4.12,
+        "u1": 9.34,
+        "v1": 5.7,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 2.72,
+        "v0": 4.12,
+        "u1": 5.88,
+        "v1": 5.7,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 0.3,
+        "v0": 5.9,
+        "u1": 9.34,
+        "v1": 17.5,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Сушильная",
+        "kind": "store",
+        "u0": 0.3,
+        "v0": 17.62,
+        "u1": 9.34,
+        "v1": 29.5,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Подсобное помещение",
+        "kind": "store",
+        "u0": 0.3,
+        "v0": 29.62,
+        "u1": 9.34,
+        "v1": 41.9,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 9.54,
+        "v0": 42.1,
+        "u1": 12.34,
+        "v1": 43.8,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 4.66,
+        "v0": 42.1,
+        "u1": 9.42,
+        "v1": 43.8,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 42.1,
+        "u1": 4.54,
+        "v1": 48.11,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Жилая комната",
+        "kind": "living",
+        "u0": 4.66,
+        "v0": 43.92,
+        "u1": 9.6,
+        "v1": 48.11,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 9.72,
+        "v0": 43.92,
+        "u1": 12.34,
+        "v1": 48.11,
+        "flat": 2,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        4
+       ],
+       [
+        4,
+        3
+       ],
+       [
+        4,
+        5
+       ],
+       [
+        3,
+        2
+       ],
+       [
+        1,
+        6
+       ],
+       [
+        1,
+        7
+       ],
+       [
+        1,
+        8
+       ],
+       [
+        1,
+        9
+       ],
+       [
+        9,
+        10
+       ],
+       [
+        9,
+        13
+       ],
+       [
+        13,
+        12
+       ],
+       [
+        12,
+        11
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 1
+}

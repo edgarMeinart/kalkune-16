@@ -42,7 +42,7 @@
    "s1": 225.0,
    "road": {
     "surface": "asphalt_patched",
-    "width": 6.0,
+    "width": 6,
     "wear": 3,
     "potholes": 3,
     "ruts": null,

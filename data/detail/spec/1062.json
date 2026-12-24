@@ -17,22 +17,35 @@
  "wall": {
   "mat": "silicate",
   "colour": "#c9c5b8",
-  "colour2": null,
+  "colour2": "#4a3a2c",
   "wear": 2
  },
- "plinth_h": 0.4,
+ "plinth_h": 0.3,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#4a4a45",
+  "colour": "#4d4c46",
   "ridge": "along",
   "chimneys": 0
  },
  "frame_colour": "#6b4a2a",
  "nalichnik": false,
  "features": [],
- "fence": null,
- "plants": [],
+ "fence": {
+  "type": "picket",
+  "h": 1.5,
+  "colour": "#6a3a2a",
+  "setback": 4,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.1,
+   "dist": 6,
+   "h": 1.5
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
@@ -47,7 +60,7 @@
      "type": "small_panes"
     },
     {
-     "u": 0.58,
+     "u": 0.55,
      "floor": 0,
      "w": 1.0,
      "h": 0.9,
@@ -56,7 +69,7 @@
     }
    ],
    "door": {
-    "u": 0.4,
+    "u": 0.38,
     "style": "board",
     "canopy": false
    },
@@ -140,6 +153,24 @@
    "date": "2011-09",
    "pano": "Y9r2p_jYw8NQoMyW5gVnMQ",
    "dist": 11.9
+  },
+  {
+   "file": "1062_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "nz7jZZ9qCASSW6AV4yp33w",
+   "dist": 14.5
+  },
+  {
+   "file": "1062_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Y9r2p_jYw8NQoMyW5gVnMQ",
+   "dist": 11.9
+  },
+  {
+   "file": "1062_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "bdhOMYgp1iKIjWYuLdGZ4g",
+   "dist": 30.4
   }
  ],
  "notes": []

@@ -16,47 +16,53 @@
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#c9ccd0",
-  "colour2": "#5f7a56",
+  "colour": "#b9bdc4",
+  "colour2": "#c9a24a",
   "wear": 2
  },
  "plinth_h": 0.5,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#5a5d58",
+  "colour": "#5a5d5a",
   "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#e8e8e0",
+ "frame_colour": "#f0f0ec",
  "nalichnik": false,
  "features": [
   {
    "kind": "dormer",
    "side": "street",
-   "u": 0.35,
-   "w": 3
+   "u": 0.4,
+   "w": 3.0
   }
  ],
  "fence": {
   "type": "chainlink",
-  "h": 1.5,
-  "colour": "#8a8a8a",
-  "setback": 4,
+  "h": 1.2,
+  "colour": "#8a8d8a",
+  "setback": 6,
   "gate_u": 0.5
  },
  "plants": [
   {
+   "kind": "fir",
+   "u": 0.1,
+   "dist": 8,
+   "h": 9
+  },
+  {
    "kind": "apple",
-   "u": 0.8,
-   "dist": 5,
-   "h": 6
+   "u": 0.7,
+   "dist": 6,
+   "h": 5
   },
   {
    "kind": "shrub",
-   "u": 0.1,
+   "u": 0.4,
    "dist": 4,
-   "h": 2
+   "h": 1.5
   }
  ],
  "entrances": 1,
@@ -65,12 +71,20 @@
    "side": "street",
    "win": [
     {
-     "u": 0.35,
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.4,
      "floor": 1,
      "w": 0.9,
-     "h": 1.4,
-     "sill": 0.5,
-     "type": "two_sash"
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -94,10 +108,10 @@
     {
      "u": 0.5,
      "floor": 0,
-     "w": 1.4,
-     "h": 1.5,
+     "w": 1.3,
+     "h": 1.4,
      "sill": 0.9,
-     "type": "small_panes"
+     "type": "three_sash"
     }
    ],
    "door": null,
@@ -108,17 +122,17 @@
    "side": "back",
    "win": [
     {
-     "w": 1.3,
+     "w": 1.2,
      "h": 1.4,
-     "sill": 0.85,
+     "sill": 0.9,
      "type": "two_sash",
      "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.3,
+     "w": 1.2,
      "h": 1.4,
-     "sill": 0.85,
+     "sill": 0.9,
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
@@ -149,6 +163,24 @@
    "date": "2011-09",
    "pano": "JHi_PKVUrhdIMOKV9kiCFQ",
    "dist": 18
+  },
+  {
+   "file": "644_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "CJ3atk_DYdRZEo6rVsIvAA",
+   "dist": 27.6
+  },
+  {
+   "file": "644_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "77FPyiQy1EZydh2U6Vq-iw",
+   "dist": 26.3
+  },
+  {
+   "file": "644_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "DpMEEyOOZBniQMPfiEk0Qw",
+   "dist": 29.8
   }
  ],
  "notes": [

@@ -230,7 +230,20 @@ def rule_spec(b):
                 fence=None, plants=[], entrances=entr, street_normal=list(n), length=L, width=W)
 
 
+@functools.lru_cache(None)
+def waiting():
+    """The houses of the blocks whose turn has not come (data/detail/waiting.json, written by the harness before a build): their
+    specs exist, but nobody compared them with the photos. They stay the simple houses of the base tile."""
+    path = os.path.join(ROOT, 'data', 'detail', 'waiting.json')
+    if not os.path.exists(path):
+        return frozenset()
+    ids = set(json.load(open(path, encoding='utf-8')))
+    return frozenset(i for b in json.load(open(os.path.join(ROOT, 'data', 'detail', 'blocks.json'), encoding='utf-8'))['blocks'] if b['id'] in ids for i in b['houses'])
+
+
 def spec_path(bid):
+    if bid in waiting():
+        return None
     return next((p for p in (os.path.join(d, f'{bid}.json') for d in SPEC_DIRS) if os.path.exists(p)), None)
 
 
@@ -2230,7 +2243,7 @@ def front_doors(bid):
 
 def houses_of(i, j, extra=()):
     ids = {b['id'] for b in TOWN['buildings'] if b.get('rect') and tile_of(b) == (i, j) and (b['id'] in extra or spec_path(b['id']) or b['id'] in outbuildings())}
-    return sorted((ids | {n for n in published(i, j) if tile_of(TOWN['buildings'][n]) == (i, j)}) - greenhouses())
+    return sorted((ids | {n for n in published(i, j) if tile_of(TOWN['buildings'][n]) == (i, j)}) - greenhouses() - waiting())
 
 
 def make_house(b, ground):

@@ -10,13 +10,13 @@
  "length": 9.52,
  "width": 11.03,
  "visible": true,
- "confidence": 0.6,
+ "confidence": 0.8,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#b8d8b0",
+  "colour": "#c8dcc0",
   "colour2": null,
   "wear": 1
  },
@@ -24,42 +24,48 @@
  "roof": {
   "shape": "half_hip",
   "mat": "tile",
-  "colour": "#2e5e48",
+  "colour": "#2e6b4f",
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#3f7a3c",
+ "frame_colour": "#4f7a3a",
  "nalichnik": true,
  "features": [
   {
    "kind": "gas_pipe",
-   "side": "left",
-   "u": 0.05
-  },
-  {
-   "kind": "meter_box",
-   "side": "left",
+   "side": "street",
    "u": 0.1
   },
   {
+   "kind": "ladder",
+   "side": "street",
+   "u": 0.55
+  },
+  {
    "kind": "downpipe",
-   "side": "left",
-   "u": 0
+   "side": "street",
+   "u": 0.8
   }
  ],
  "fence": {
   "type": "sheet",
-  "h": 1.8,
+  "h": 2.0,
   "colour": "#2f6b3a",
-  "setback": 1.5,
-  "gate_u": 0.9
+  "setback": 3,
+  "gate_u": -1
  },
  "plants": [
   {
    "kind": "birch",
    "u": 0.6,
-   "dist": 4.0,
-   "h": 5.0
+   "dist": 4,
+   "h": 5
+  },
+  {
+   "kind": "shrub",
+   "u": 0.05,
+   "dist": 1,
+   "h": 1.2
   }
  ],
  "entrances": 1,
@@ -79,7 +85,7 @@
      "u": 0.8,
      "floor": 0,
      "w": 1.0,
-     "h": 1.3,
+     "h": 1.4,
      "sill": 0.8,
      "type": "two_sash"
     },
@@ -100,9 +106,9 @@
    "side": "left",
    "win": [
     {
-     "u": 0.7,
+     "u": 0.75,
      "floor": 0,
-     "w": 1.4,
+     "w": 1.2,
      "h": 1.4,
      "sill": 0.8,
      "type": "three_sash"
@@ -110,7 +116,7 @@
     {
      "u": 0.5,
      "floor": 1,
-     "w": 0.8,
+     "w": 0.6,
      "h": 1.0,
      "sill": 0.5,
      "type": "attic"
@@ -193,6 +199,24 @@
    "date": "2011-09",
    "pano": "D48rO086btdm0r2rVdN8yw",
    "dist": 14.5
+  },
+  {
+   "file": "2062_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "dh_-E3fwsuzP49BhHEmtbQ",
+   "dist": 18.1
+  },
+  {
+   "file": "2062_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "sLq9yrZrhehV2Pv_Q9k9Bw",
+   "dist": 22.1
+  },
+  {
+   "file": "2062_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "vb8IyftF9lwtIfdQj8rjVA",
+   "dist": 25.8
   }
  ],
  "notes": [

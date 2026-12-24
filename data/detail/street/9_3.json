@@ -361,7 +361,7 @@
     "surface": "dirt",
     "width": 6.0,
     "wear": 2,
-    "potholes": 1,
+    "potholes": 2,
     "ruts": null,
     "puddles": 0,
     "shoulder": "grass",
@@ -394,11 +394,7 @@
     "width": 6.5,
     "wear": 2,
     "potholes": 2,
-    "ruts": {
-     "depth": 0.03,
-     "gauge": 1.5,
-     "grass_mid": false
-    },
+    "ruts": null,
     "puddles": 1,
     "shoulder": "grass",
     "loose_stone": 1,
@@ -1095,8 +1091,8 @@
     "wear": 2,
     "potholes": 1,
     "ruts": null,
-    "puddles": 1,
-    "shoulder": "grass",
+    "puddles": 2,
+    "shoulder": "dirt",
     "loose_stone": 0,
     "marking": "none"
    },
@@ -1128,7 +1124,7 @@
     "potholes": 1,
     "ruts": null,
     "puddles": 1,
-    "shoulder": "grass",
+    "shoulder": "dirt",
     "loose_stone": 0,
     "marking": "none"
    },
@@ -1167,7 +1163,7 @@
     "potholes": 1,
     "ruts": null,
     "puddles": 2,
-    "shoulder": "grass",
+    "shoulder": "dirt",
     "loose_stone": 0,
     "marking": "none"
    },
@@ -1176,8 +1172,8 @@
     {
      "kind": "bin",
      "side": "right",
-     "d": 6,
-     "s": 317.5
+     "d": 7.5,
+     "s": 316.5
     }
    ],
    "photos": [

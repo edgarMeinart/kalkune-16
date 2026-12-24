@@ -492,18 +492,11 @@
     "ruts": null,
     "puddles": 1,
     "shoulder": "grass",
-    "loose_stone": 2,
+    "loose_stone": 1,
     "marking": "none"
    },
    "manholes": 0,
-   "features": [
-    {
-     "kind": "bin",
-     "side": "right",
-     "d": 5,
-     "s": 220.5
-    }
-   ],
+   "features": [],
    "photos": [
     {
      "file": "r39066562_8f_2011-09.webp",

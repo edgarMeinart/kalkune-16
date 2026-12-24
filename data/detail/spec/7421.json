@@ -15,8 +15,8 @@
  "storeys": 2,
  "attic": true,
  "wall": {
-  "mat": "brick_red",
-  "colour": "#9a5442",
+  "mat": "plaster",
+  "colour": "#c9bfa6",
   "colour2": null,
   "wear": 2
  },

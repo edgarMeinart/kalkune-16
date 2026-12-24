@@ -455,6 +455,14 @@ def along_bearing(frame, deg):
     return b[0] - a[0], b[1] - a[1]
 
 
+# for a part that the model left without a story
+PLAIN = {'stubble': 'Сжатое поле: ровная стерня до самой межи, осенью на ней кормятся вороны.', 'ploughed': 'Зябь: землю подняли под зиму, борозды блестят после дождя.',
+         'meadow': 'Луг скосили в августе, отава успела подняться и пожелтеть.', 'hay': 'Сено убрали поздно, на покосе остались клочья и следы телеги.',
+         'winter_crop': 'Озимые взошли ровной зеленью, по краю пробита звериная тропа.', 'fallow': 'Залежь: который год никто не пашет, по колено сухая трава.',
+         'potato': 'Картошку выкопали в сентябре, на грядах осталась почерневшая ботва.', 'orchard': 'Старый сад: яблони давно не стригут, под ними гниют яблоки.',
+         'wasteland': 'Пустырь: бурьян, битый кирпич и тропинка напрямик к дороге.'}
+
+
 def field_rows(frame, area, answer, to_game):
     import shapely
     from shapely.geometry import LineString, Point, Polygon
@@ -498,7 +506,7 @@ def field_rows(frame, area, answer, to_game):
         dx, dz = along_bearing(frame, f['rows'])
         out.append({'ring': outline(part.exterior), 'holes': [outline(h) for h in part.interiors],
                     'kind': f['kind'], 'rows_deg': round(math.degrees(math.atan2(dz, dx)) % 180, 1), 'tracks': tracks[:20], 'ditches': clip(f['ditches'])[:20],
-                    'shrubs': shrubs[:60], 'props': props, 'story': f['story'].strip(), 'inferred': False})
+                    'shrubs': shrubs[:60], 'props': props, 'story': f['story'].strip() if len(f['story'].strip()) >= 8 else PLAIN[f['kind']], 'inferred': False})
     return out
 
 

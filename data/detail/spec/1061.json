@@ -10,57 +10,57 @@
  "length": 8.28,
  "width": 9.62,
  "visible": true,
- "confidence": 0.6,
+ "confidence": 0.7,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#e8b865",
+  "colour": "#e8b862",
   "colour2": null,
   "wear": 1
  },
  "plinth_h": 0.5,
  "roof": {
-  "shape": "half_hip",
+  "shape": "gable",
   "mat": "slate",
-  "colour": "#7a7f78",
+  "colour": "#6b6f6a",
   "ridge": "across",
-  "chimneys": 0
+  "chimneys": 1
  },
- "frame_colour": "#d8dcd8",
+ "frame_colour": "#e8ece8",
  "nalichnik": false,
  "features": [
   {
    "kind": "gas_pipe",
    "side": "street",
-   "u": 0.12
+   "u": 0.9
   },
   {
-   "kind": "meter_box",
+   "kind": "downpipe",
    "side": "street",
-   "u": 0.3
+   "u": 0.1
   }
  ],
  "fence": {
   "type": "chainlink",
-  "h": 1.6,
-  "colour": "#8a8f8c",
-  "setback": 2.5,
-  "gate_u": 0.03
+  "h": 1.2,
+  "colour": "#8a8f8a",
+  "setback": 6,
+  "gate_u": 0.5
  },
  "plants": [
   {
-   "kind": "flowers",
-   "u": 0.4,
-   "dist": 2.0,
-   "h": 0.6
+   "kind": "apple",
+   "u": 0.9,
+   "dist": 4,
+   "h": 5
   },
   {
-   "kind": "apple",
-   "u": 1.2,
-   "dist": 6.0,
-   "h": 5.0
+   "kind": "flowers",
+   "u": 0.5,
+   "dist": 2,
+   "h": 0.6
   }
  ],
  "entrances": 1,
@@ -77,9 +77,9 @@
      "type": "plastic"
     },
     {
-     "u": 0.72,
+     "u": 0.7,
      "floor": 0,
-     "w": 1.4,
+     "w": 1.2,
      "h": 1.4,
      "sill": 0.8,
      "type": "plastic"
@@ -93,7 +93,7 @@
    "side": "left",
    "win": [
     {
-     "w": 1.4,
+     "w": 1.2,
      "h": 1.4,
      "sill": 0.8,
      "type": "plastic",
@@ -120,7 +120,7 @@
    "side": "back",
    "win": [
     {
-     "w": 1.4,
+     "w": 1.2,
      "h": 1.4,
      "sill": 0.8,
      "type": "plastic",
@@ -128,7 +128,7 @@
      "floor": 0
     },
     {
-     "w": 1.4,
+     "w": 1.2,
      "h": 1.4,
      "sill": 0.8,
      "type": "plastic",
@@ -155,6 +155,24 @@
    "date": "2011-09",
    "pano": "8D2DR0CtzGB2fDc3CWvdrw",
    "dist": 12.8
+  },
+  {
+   "file": "1061_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "shPLb2ayFNcfjCs8RlOt_g",
+   "dist": 18.3
+  },
+  {
+   "file": "1061_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "AaEcBkMKnDwVPFTgykjR8A",
+   "dist": 21.9
+  },
+  {
+   "file": "1061_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "1kjOeDfwDOm9wFxtwdPXhg",
+   "dist": 39
   }
  ],
  "notes": [

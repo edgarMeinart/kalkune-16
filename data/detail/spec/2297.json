@@ -10,29 +10,42 @@
  "length": 6.34,
  "width": 6.8,
  "visible": true,
- "confidence": 0.4,
+ "confidence": 0.5,
  "kind": "house",
  "storeys": 1,
  "attic": false,
  "wall": {
   "mat": "boards_v",
-  "colour": "#5a5750",
+  "colour": "#5a554e",
   "colour2": null,
   "wear": 3
  },
- "plinth_h": 0.3,
+ "plinth_h": 0.4,
  "roof": {
   "shape": "shed",
-  "mat": "felt",
-  "colour": "#3a3835",
+  "mat": "metal",
+  "colour": "#4a443e",
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#9fb4c4",
+ "frame_colour": "#c9dde0",
  "nalichnik": true,
- "features": [],
+ "features": [
+  {
+   "kind": "woodpile",
+   "side": "left",
+   "u": 0.2
+  }
+ ],
  "fence": null,
- "plants": [],
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.5,
+   "dist": 4,
+   "h": 2.5
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
@@ -42,7 +55,7 @@
      "u": 0.45,
      "floor": 0,
      "w": 1.0,
-     "h": 1.2,
+     "h": 1.3,
      "sill": 0.8,
      "type": "two_sash"
     }
@@ -56,7 +69,7 @@
    "win": [
     {
      "w": 1.0,
-     "h": 1.2,
+     "h": 1.3,
      "sill": 0.8,
      "type": "two_sash",
      "u": 0.5,
@@ -83,7 +96,7 @@
    "win": [
     {
      "w": 1.0,
-     "h": 1.2,
+     "h": 1.3,
      "sill": 0.8,
      "type": "two_sash",
      "u": 0.5,
@@ -101,6 +114,12 @@
    "date": "2011-09",
    "pano": "Y6eJLkyFoRrYnU_H6gn2YQ",
    "dist": 17.2
+  },
+  {
+   "file": "2297_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "n2fsg21bY75r0lTVsW2GbA",
+   "dist": 23.9
   }
  ],
  "notes": [

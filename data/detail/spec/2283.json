@@ -34,37 +34,32 @@
   {
    "kind": "downpipe",
    "side": "street",
-   "u": 0.25
+   "u": 0.22
   },
   {
    "kind": "downpipe",
    "side": "street",
-   "u": 0.75
+   "u": 0.73
   },
   {
    "kind": "steps",
    "side": "street",
-   "u": 0.66
-  },
-  {
-   "kind": "antenna",
-   "side": "street",
-   "u": 0.1
+   "u": 0.76
   }
  ],
  "fence": null,
  "plants": [
   {
    "kind": "shrub",
-   "u": 0.1,
+   "u": 0.95,
    "dist": 3,
-   "h": 2.5
+   "h": 3
   },
   {
    "kind": "birch",
-   "u": 1.05,
-   "dist": 4,
-   "h": 5
+   "u": -0.1,
+   "dist": 6,
+   "h": 7
   }
  ],
  "entrances": 2,
@@ -75,111 +70,103 @@
     {
      "u": 0.05,
      "floor": 0,
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash"
+     "type": "small_panes"
     },
     {
      "u": 0.15,
      "floor": 0,
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash"
+     "type": "small_panes"
     },
     {
-     "u": 0.26,
+     "u": 0.3,
      "floor": 0,
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash"
+     "type": "small_panes"
     },
     {
-     "u": 0.36,
+     "u": 0.42,
      "floor": 0,
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash"
+     "type": "small_panes"
     },
     {
-     "u": 0.47,
+     "u": 0.52,
      "floor": 0,
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash"
+     "type": "small_panes"
     },
     {
-     "u": 0.57,
+     "u": 0.8,
      "floor": 0,
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash"
+     "type": "small_panes"
     },
     {
-     "u": 0.87,
+     "u": 0.92,
      "floor": 0,
-     "w": 1.2,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "two_sash"
+     "type": "small_panes"
     },
     {
-     "u": 0.96,
-     "floor": 0,
-     "w": 1.2,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "two_sash"
-    },
-    {
-     "u": 0.07,
+     "u": 0.1,
      "floor": 1,
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash"
     },
     {
-     "u": 0.17,
+     "u": 0.2,
      "floor": 1,
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash"
     },
     {
-     "u": 0.27,
+     "u": 0.3,
      "floor": 1,
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash"
     },
     {
-     "u": 0.36,
+     "u": 0.38,
      "floor": 1,
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash"
     },
     {
-     "u": 0.48,
+     "u": 0.46,
      "floor": 1,
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash"
     },
     {
-     "u": 0.57,
+     "u": 0.56,
      "floor": 1,
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash"
@@ -187,7 +174,7 @@
     {
      "u": 0.66,
      "floor": 1,
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash"
@@ -195,30 +182,22 @@
     {
      "u": 0.76,
      "floor": 1,
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "one_sash"
-    },
-    {
-     "u": 0.88,
-     "floor": 1,
-     "w": 1.5,
+     "w": 1.3,
      "h": 1.3,
      "sill": 0.9,
      "type": "two_sash"
     },
     {
-     "u": 0.97,
+     "u": 0.9,
      "floor": 1,
-     "w": 1.5,
+     "w": 1.3,
      "h": 1.3,
      "sill": 0.9,
      "type": "two_sash"
     }
    ],
    "door": {
-    "u": 0.7,
+    "u": 0.72,
     "style": "panel",
     "canopy": false
    },
@@ -229,31 +208,31 @@
    "side": "left",
    "win": [
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash",
+     "type": "small_panes",
      "u": 0.167,
      "floor": 0
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash",
+     "type": "small_panes",
      "u": 0.5,
      "floor": 0
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash",
+     "type": "small_panes",
      "u": 0.833,
      "floor": 0
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash",
@@ -261,7 +240,7 @@
      "floor": 1
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash",
@@ -269,7 +248,7 @@
      "floor": 1
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash",
@@ -293,195 +272,211 @@
    "side": "right",
    "win": [
     {
-     "u": 0.3,
-     "floor": 1,
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash"
+     "type": "small_panes",
+     "u": 0.167,
+     "floor": 0
     },
     {
-     "u": 0.6,
-     "floor": 1,
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash"
+     "type": "small_panes",
+     "u": 0.5,
+     "floor": 0
     },
     {
-     "u": 0.85,
-     "floor": 1,
-     "w": 1.2,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "two_sash"
+     "type": "small_panes",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.167,
+     "floor": 1
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
+     "floor": 1
+    },
+    {
+     "w": 1.1,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.833,
+     "floor": 1
+    },
+    {
+     "u": 0.5,
+     "floor": 2,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": false
+   "inferred": true
   },
   {
    "side": "back",
    "win": [
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash",
-     "u": 0.05,
+     "type": "small_panes",
+     "u": 0.056,
      "floor": 0
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash",
-     "u": 0.15,
+     "type": "small_panes",
+     "u": 0.167,
      "floor": 0
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash",
-     "u": 0.25,
+     "type": "small_panes",
+     "u": 0.278,
      "floor": 0
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash",
-     "u": 0.35,
+     "type": "small_panes",
+     "u": 0.389,
      "floor": 0
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash",
-     "u": 0.45,
+     "type": "small_panes",
+     "u": 0.5,
      "floor": 0
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash",
-     "u": 0.55,
+     "type": "small_panes",
+     "u": 0.611,
      "floor": 0
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash",
-     "u": 0.65,
+     "type": "small_panes",
+     "u": 0.722,
      "floor": 0
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash",
-     "u": 0.75,
+     "type": "small_panes",
+     "u": 0.833,
      "floor": 0
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash",
-     "u": 0.85,
+     "type": "small_panes",
+     "u": 0.944,
      "floor": 0
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash",
-     "u": 0.95,
-     "floor": 0
-    },
-    {
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "one_sash",
-     "u": 0.05,
+     "u": 0.056,
      "floor": 1
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash",
-     "u": 0.15,
+     "u": 0.167,
      "floor": 1
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash",
-     "u": 0.25,
+     "u": 0.278,
      "floor": 1
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash",
-     "u": 0.35,
+     "u": 0.389,
      "floor": 1
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash",
-     "u": 0.45,
+     "u": 0.5,
      "floor": 1
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash",
-     "u": 0.55,
+     "u": 0.611,
      "floor": 1
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash",
-     "u": 0.65,
+     "u": 0.722,
      "floor": 1
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash",
-     "u": 0.75,
+     "u": 0.833,
      "floor": 1
     },
     {
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.9,
      "type": "one_sash",
-     "u": 0.85,
-     "floor": 1
-    },
-    {
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "one_sash",
-     "u": 0.95,
+     "u": 0.944,
      "floor": 1
     }
    ],

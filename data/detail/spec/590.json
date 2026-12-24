@@ -1,7 +1,7 @@
 {
  "id": 590,
  "addr": "Gaujas iela 2, Daugavpils",
- "inferred": true,
+ "inferred": false,
  "road": 39066562,
  "street_normal": [
   0.9697,
@@ -9,93 +9,107 @@
  ],
  "length": 8.87,
  "width": 9.64,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.6,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#bdb8ab",
+  "colour": "#d8c8b0",
   "colour2": null,
   "wear": 1
  },
- "plinth_h": 0.4,
+ "plinth_h": 0.3,
  "roof": {
   "shape": "gable",
-  "mat": "slate",
-  "colour": "#83847f",
+  "mat": "metal",
+  "colour": "#7a7f80",
   "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#e8e6df",
+ "frame_colour": "#f0f0f0",
  "nalichnik": false,
- "features": [],
- "fence": null,
- "plants": [],
+ "features": [
+  {
+   "kind": "porch",
+   "side": "street",
+   "u": 0.8
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.1
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.8,
+  "colour": "#1e6b35",
+  "setback": 1.5,
+  "gate_u": 0.9
+ },
+ "plants": [
+  {
+   "kind": "apple",
+   "u": 0.2,
+   "dist": 6,
+   "h": 5
+  },
+  {
+   "kind": "shrub",
+   "u": 0.5,
+   "dist": 2,
+   "h": 1.2
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
      "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.75,
-     "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
+     "floor": 0,
      "w": 0.9,
-     "h": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.45,
+     "floor": 1,
+     "w": 0.7,
+     "h": 0.9,
      "sill": 0.8,
-     "type": "attic"
+     "type": "two_sash"
     }
    ],
    "door": {
-    "u": 0.42,
+    "u": 0.6,
     "style": "board",
     "canopy": true
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.167,
+     "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
+     "u": 0.75,
      "floor": 0
     }
    ],
@@ -107,27 +121,19 @@
    "side": "right",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.167,
+     "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
+     "u": 0.75,
      "floor": 0
     }
    ],
@@ -139,9 +145,9 @@
    "side": "back",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
      "type": "two_sash",
      "u": 0.25,
      "floor": 0
@@ -172,11 +178,27 @@
    "date": "2011-09",
    "pano": "okFmdPdHYESnLoyHBukk-A",
    "dist": 19.7
+  },
+  {
+   "file": "590_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "-2N9fCDFla9y8vQ2hTnQDw",
+   "dist": 23.7
+  },
+  {
+   "file": "590_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "V4W0GCnsTZzLsrRBsmtlLQ",
+   "dist": 19.4
+  },
+  {
+   "file": "590_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "jvRg3ZqGzI15HbEldWilUg",
+   "dist": 23.7
   }
  ],
  "notes": [
-  "the photos do not show the house",
-  "storeys 2 -> 1: the scan gives 6.93 m",
-  "door on the street side: no photo shows one"
+  "street: window at u 0.70, floor 0 left out (no room)"
  ]
 }

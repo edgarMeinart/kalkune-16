@@ -15,8 +15,8 @@
  "storeys": 1,
  "attic": false,
  "wall": {
-  "mat": "boards_h",
-  "colour": "#6b5a48",
+  "mat": "boards_v",
+  "colour": "#6b5a4a",
   "colour2": null,
   "wear": 3
  },
@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#5e5a50",
+  "colour": "#5e5b53",
   "ridge": "across",
   "chimneys": 2
  },
@@ -40,9 +40,9 @@
    "h": 3
   },
   {
-   "kind": "shrub",
-   "u": 0.0,
-   "dist": 8,
+   "kind": "apple",
+   "u": 0.8,
+   "dist": 10,
    "h": 5
   }
  ],
@@ -51,13 +51,9 @@
   {
    "side": "street",
    "win": [],
-   "door": {
-    "u": 0.72,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",
@@ -115,19 +111,15 @@
      "h": 1.4,
      "sill": 0.85,
      "type": "two_sash",
-     "u": 0.625,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
      "u": 0.875,
      "floor": 0
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.72,
+    "style": "board",
+    "canopy": true
+   },
    "balcony": [],
    "inferred": true
   },
@@ -154,10 +146,22 @@
    "date": "2011-09",
    "pano": "INJucDv0IQ1qh8Xy7fr76Q",
    "dist": 24.4
+  },
+  {
+   "file": "7433_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "LFNgFPS93gneta1NYkyUuQ",
+   "dist": 34.9
+  },
+  {
+   "file": "7433_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "00TALVEK7sOS7voZBIRY5g",
+   "dist": 42.1
   }
  ],
  "notes": [
-  "door on the street side: no photo shows one",
-  "street: window at u 0.50, floor 0 left out (no room)"
+  "door on the right side: no photo shows one",
+  "right: window at u 0.62, floor 0 left out (no room)"
  ]
 }

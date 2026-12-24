@@ -13,11 +13,7 @@
     "width": 6.5,
     "wear": 2,
     "potholes": 2,
-    "ruts": {
-     "depth": 0.03,
-     "gauge": 1.5,
-     "grass_mid": false
-    },
+    "ruts": null,
     "puddles": 1,
     "shoulder": "grass",
     "loose_stone": 1,
@@ -1097,7 +1093,7 @@
     "puddles": 0,
     "shoulder": "dirt",
     "loose_stone": 1,
-    "marking": "edge_lines"
+    "marking": "centre_dashed"
    },
    "manholes": 0,
    "features": [],
