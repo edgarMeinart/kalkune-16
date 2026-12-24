@@ -691,6 +691,7 @@ The owner asked for the requirements 69 to 73 and answered the questions of the 
    A block of flats with its narrow end to the street has its stair halls on a long side (`long_front`). Of two houses of the cadastre whose rooms would lie in each other the smaller one stays closed (`_rooms_taken`).
    Outbuildings (`blender/detail_sheds.py`): the sheds, the garages and the houses of no block within 30 m of a detailed house, and what touches them, get a detailed shape too (`outbuildings` in `build_detail.py`). They have no spec: the hash of the id and the map choose the wall, the roof and the doors. Nobody enters them, they have no room and no pane, and their aim is 100 to 300 triangles. A building that is a part of a larger one (the cadastre has some twice) is `hidden`: only its placeholder goes. The site, the lake and the sands stay as they are (`HAND_MADE`).
 7. Roads. `blender/detail_street.py`: the road between its borders is a new mesh with a relief of at most 12 cm (ruts, potholes); its border has the vertices of the base ground, so there is no gap. A dirt road always has ruts, a gravel road the tracks of the wheels. `solid__rd_*` collides: the cars feel it. A curb that a foot way along the road took out of the base tile is filled (`curbs` of `town_ground.mjs`). Fence posts and other instances with faces in one plane are moved apart, weeds in them go (`settle`).
+   The road map (`data/detail/roads/<i>_<j>.json`, `tools/street/roads.py`) comes from measurement: the strength of the laser echo separates asphalt, gravel and paint, the height shows curbs and islands, the near infrared shows grass. OpenStreetMap gives only what goes where. The photos say what a thing is (`survey_roads.py`), never where it stands. The areas of a level are one map: no overlap, no crack, the same points at both sides of a tile border (`test_roads.py`). `quality` says for each 25 m whether the edges are measured. Checked against 29 places read by hand: measured edges are off by 0.22 m in the median, 90 % by less than 0.6 m. A sidewalk is never supposed. `data/detail/roads_hand.json` has what a person adds.
 8. Fields. `blender/detail_field.py`: outline, direction of the rows, tracks and ditches from the orthophoto of 2010–2011 (LĢIA, open data), a focal scene and small groups by a hash and the `story` of the survey.
 9. Pipeline. `tools/street/` (its README has the steps): blocks of at most 25 houses, capture, survey, plans, review. Each request goes through `api.py` with a ledger: $12 for a block, $330 in total. `inferred: true` in a spec = no photo shows the house.
 10. Checks. `tools/check_detail.py` (geometry, before the export; `--only houses` or `--only street` runs one half) and `tools/street/play.mjs` (in the game: doubled faces for each pixel of a view, with a planted face as the control). Both must be empty.
@@ -741,6 +742,22 @@ The owner asked for requirement 85. The decisions in this section are agent deci
 8. Who tells the server: the page that simulates the car; the page that fired the rocket or planted the C4. The other pages near a blast wait about 1 s and tell only what still stands (the owner of a timed charge can be gone). The server refuses what is not near a car of the sender or a blast; the thing stands up again (`tstand`).
 9. Tiles at the city (`citySide.js`): the worker takes the posts and signs beyond the river out of the rows (`extras.inst`) before it makes the instances and the things: the row of a thing is the number of its instance.
 10. Gates. `E` opens both leaves, into the yard. A gate is closed and a wicket stands open until a player uses it (wider than its row says, 86° in place of 77°: the leaf would stand 0.2 m in the way): so the way from the road to each door is free (section 2s, item 12).
+
+## 2w. The waters
+
+The owner asked for special care with the rivers and streams (2026-12-24). The other decisions are agent decisions. Change a decision when an owner instruction or a better source requires it.
+
+1. Survey. `tools/street/water.py` measures each water in the laser scan and writes `data/detail/water.json`. OpenStreetMap says which waters there are, how they join and which way they flow. The course is the deepest line within 3 to 5.5 m of the line of the map (a cheapest path); the level is the lowest return of the channel, and it never rises with the flow; the width is where the bank is 0.10 m above the level. The scan does not see the bed: its depth is a rule by the kind (`KIND`). A game height is the height of the scan minus 114.494 m (`DATUM`). Median shift against OpenStreetMap: 0.5 m, 95 % 2.6 m, largest 5.3 m.
+2. Layer. The base tiles do not change. `blender/detail_water.py` makes `web/public/water/w_<i>_<j>.glb`: the ground triangles near a water go (`cut`), one new mesh takes their place. Its height is a function of the place alone (`Waters.ground`), so two tiles meet at their border; its rim has the vertices of the base ground. The water sheet is made of the ground triangles below the level, lifted to it: at the shore both share their vertices, so nothing flickers and nothing is open. `web/public/water.json` lists the tiles and the waters of `town_meta.json` that they replace.
+3. Owner of a triangle. `claims` names the grass that belongs to a water. `detail_street.py` leaves it alone (`made`): a road wins against a water, a water wins against a field and a yard. A detail file from before this rule keeps its triangles; `detail_water.py` reads it and stays out of them (`lost`), so build the detail file of such a tile again and then its water. `tools/pack_water.sh` stops when a triangle has two owners.
+4. Crossings. Where a road crosses a course there is a passage (`culverts`): a pipe with a head wall at each end, a vault under a railway and under the roads over the Šuņica, planks where only a path crosses a ditch. The passage is open from end to end; the ground over it is that of the base tile. The bridges over the Laucesa are the slabs of the base tiles; they get walls down into the bed.
+5. Client. `townWorker.js` (`mergeWater`) puts the layer into the tile before the height field is made, so the ground of the game is the real bed. `town.waterDepth` takes the level from the water triangles: wading, swimming and the cars need nothing else. The invisible wall stands only in the Daugava, 5 m from its shore. `town.stream(x, z, r)` gives the nearest running water: the name on the map and the murmur (`stream_loop` in `ambience.js`).
+6. Look (`flow` in `pond.js`, material `k16_flow_water`). The vertex colour is (depth / 4 m, 0.5 + the velocity / 2 m/s along x and z). The picture runs with the water: ripples, drifting leaves, threads of foam on quick shallows. The water is brown and clear at the edge. The bed is mud, gravel in quick shallows.
+7. Plants: reed and cattail in slow water, sedge at the edge (`reeds.js`), 4 × 16 bits for each plant in the extras. Stones, fallen branches near trees.
+8. The server needs no data of the beds: it knows the ground of the site only, and the site has none of these waters.
+9. The page with `?nowater` shows the flat waters of the base tiles (to compare).
+10. The water mill ("Laucesas dzirnavas") stood across the stream at the road, game (790, −772), 55.84145, 26.50022. Sources: the maps 1:25 000 of 1914, 1928 and the Soviet time, the Soviet map 1:10 000, item C024 of the heritage list of the district (the house of its manager, "Dzirnavas 2", stands). Its pond is the round hollow at game x 955..1110, z −805..−655, level 94.5 m above the sea. The water still falls 1.7 m there. The dossier with all polygons is in `<workspace>/.street/water/mill/`. It is not modelled: the owner decides the period.
+11. The Daugava keeps the level of the base tiles (−26.94 m; the scan says −26.70): the far layer and the city on the other bank (section 2u) have it too.
 
 ## 3. Directions
 
@@ -909,6 +926,8 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`blender/detail_street.py`, `detail_field.py`, `detail_field_props.py`, `detail_props/`|The roads, fences, plants, railway and fields of the detail layer, and their props.|
 |`tools/agent_queue.py`, `tools/test_agent_queue.py`|The queue of the agents for the QA Chrome and the heavy builds (section 5.9), and its tests.|
 |`blender/detail_yard.py`, `detail_yard_props.py`|The yards of the plots: fences on the borders of the cadastre, measured trees, beds, paths, things, the way from the road to each door.|
+|`blender/detail_water.py`, `tools/pack_water.sh`|The waters: beds, banks, running water, culverts, plants (section 2w), and their packing into `web/public/water/`.|
+|`tools/street/water.py`, `data/detail/water.json`|The courses, levels and widths of the waters, measured in the laser scan (section 2w).|
 |`tools/street/`, `data/detail/`|The survey pipeline and its data (blocks, specs, streets).|
 |`tools/build_block.sh`, `tools/check_detail.py`, `tools/pack_detail.sh`, `tools/town_ground.mjs`|Check, build and pack a block; the ground of a published tile.|
 |`web/src/physics.js`|The Rapier world: static colliders from the octree, fixed time step.|
@@ -1117,6 +1136,17 @@ Look at it in the page with `?debug` (`?nodetail` shows the placeholder houses).
 uv run tools/build_city.py          # 20 s; needs data/lidar, data/ortho (section 2u); --refresh asks Overpass again
 tools/pack_glb.sh city.glb
 ```
+
+### 5.2m Rebuild the waters
+
+```sh
+uv run --no-project --with numpy --with scipy --with shapely python tools/street/water.py     # data/detail/water.json, 30 s; --scan reads the sheets again
+bun tools/town_ground.mjs --water 11,5 11,6                                                    # the base tiles and their neighbours
+blender -b --factory-startup --python-exit-code 1 -P blender/detail_water.py -- --tiles "11,5;11,6"      # or --all; stops with 1 at a fault
+tools/pack_water.sh
+```
+
+The build checks each tile: the new ground covers the ground it replaces, its rim is that of the base, no water ends in the air, the grounds of two tiles meet (no step longer than 2 cm). After a new detail file of a tile (section 5.2k) build its water too.
 
 ### 5.3 Read the plan data without a build
 
@@ -1334,6 +1364,7 @@ The debug API is `window.k16`:
 |`k16.shadows.state()`|Also `blitPx` (the pixels copied from the caches) and `movers`.|
 |`k16.lights.state().halos`|The number of lamp halos.|
 |`k16.town.state()`|The territory: `loaded`, `loading`, `wanted`, `pending`, `failed`, `tiles`, `triangles`, `instances` (parts), `trees`, `stall` (the longest integration in ms since the last call), `far` (`instances`, `hidden`), `hour`, `night`, `base`.|
+|`k16.town.waterDepth(x, z, feet)`, `k16.town.stream(x, z, r)`|The water of the territory over the height `feet`; the nearest running water within `r` m: `d`, `kind`, `name`, `v` (m/s).|
 |`k16.town.ready(x, z)`|The tile under the point is loaded (or the point is on the site, or outside the built tiles).|
 |`k16.town.loc(x, z)`, `k16.town.aim(ray)`, `k16.town.address(bid)`|The HUD text of a point, the address of the house on a ray (80 m), the address of house `bid` of `town_meta.houses`.|
 |`k16.townMeta`|`web/public/town_meta.json`.|

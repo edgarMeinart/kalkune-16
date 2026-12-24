@@ -135,9 +135,11 @@ export function setupPond({ root, meta, autumn }) {
   /**
    * The water shader on a MeshStandardMaterial. The pond reads the depth of the water from the vertex colour
    * (build_pond.py); `river` (the water bodies of the territory, town.js) has no vertex colour: the water is deep
-   * everywhere, without duckweed and with few leaves.
+   * everywhere, without duckweed and with few leaves. `flow` (blender/detail_water.py): running water, clear and brown over
+   * its bed; the vertex colour is (depth / 4 m, 0.5 + the velocity along x and z / 2 m/s).
    */
-  function patchWater(wm, river = false, lake = false) {
+  function patchWater(wm, kind) {
+    const river = kind === 'river', lake = kind === 'lake', flow = kind === 'flow';
     wm.transparent = true;
     wm.depthWrite = true;           // the bottom is drawn before (opaque); rain and smoke under the surface are hidden
     wm.envMapIntensity = 1.0;       // autumn.patch gives a material without weather the light of a room
@@ -147,6 +149,7 @@ export function setupPond({ root, meta, autumn }) {
     prev.call(wm, shader, r);
     Object.assign(shader.uniforms, { uPondTime: time, uPondRain: rain, uPondWind: wind });
     if (river) shader.defines = { ...shader.defines, K16_RIVER: '' };
+    if (flow) shader.defines = { ...shader.defines, K16_FLOW: '' };
     if (lake) { shader.defines = { ...shader.defines, K16_LAKE: '' }; Object.assign(shader.uniforms, SSR); }
     shader.vertexShader = 'varying vec3 vPondP;\n' + shader.vertexShader.replace('#include <project_vertex>',
       '#include <project_vertex>\nvPondP = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -161,12 +164,19 @@ export function setupPond({ root, meta, autumn }) {
         pDepth = vColor.r * 8.0;                       // build_lake.py DEEP
         #endif
         vec2 pP = vPondP.xz;
+        #ifdef K16_FLOW
+        pDepth = vColor.r * 4.0;                       // detail_water.py DEEP
+        vec2 pVel = (vColor.gb - 0.5) * 2.0;           // m/s
+        // the picture runs with the water: two copies, half a period apart; each starts again while the other one shows
+        float pPh = fract(uPondTime * 0.3), pPh2 = fract(uPondTime * 0.3 + 0.5), pMix = abs(1.0 - 2.0 * pPh);
+        vec2 pA = pP - pVel * (pPh - 0.5) / 0.3, pB = pP - pVel * (pPh2 - 0.5) / 0.3 + 7.31;
+        #endif
         // duckweed (the owner's photo): a mat of fronds over half of the water, more at the shore, with gaps of open
         // water; the fronds are a fine noise that fades out far away (no flicker)
         vec2 pR = mat2(0.8, -0.6, 0.6, 0.8) * pP;            // turned: no edges along the axes of the noise
         float pWeed = 0.55 * pondNoise(pP * 0.42 + 3.1) + 0.3 * pondNoise(pR * 1.3 + 9.4) + 0.15 * pondNoise(pR.yx * 3.7);
         pWeed = smoothstep(0.45, 0.55, pWeed + 0.3 * (1.0 - smoothstep(0.04, 0.45, pDepth)));
-        #if defined(K16_RIVER) || defined(K16_LAKE)
+        #if defined(K16_RIVER) || defined(K16_LAKE) || defined(K16_FLOW)
         pWeed = 0.0;
         #endif
         float pFw = length(fwidth(pP));                       // metres of water in one pixel
@@ -199,6 +209,29 @@ export function setupPond({ root, meta, autumn }) {
           diffuseColor.rgb = pBody;
           diffuseColor.a = max(pLv, smoothstep(0.0, 0.05, pDepth) * mix(0.10, 1.0, pMurk));
         }
+        #endif
+        #ifdef K16_FLOW
+        {
+          // brown bog water: the bed shows through where it is shallow
+          vec3 pV = normalize(cameraPosition - vPondP);
+          float pWay = pDepth / max(0.32, sqrt(1.0 - (1.0 - pV.y * pV.y) / 1.77));      // refracted
+          float pMurk = 1.0 - exp(-2.1 * pWay), pV2 = length(pVel);
+          vec3 pBody = mix(vec3(0.050, 0.038, 0.018), vec3(0.012, 0.014, 0.009), smoothstep(0.05, 0.9, pDepth));
+          // the leaves of the year: they drift with the water and gather where it stands still
+          vec3 pC0 = pBody, pC1 = pBody;
+          float pStill = 1.0 - smoothstep(0.03, 0.25, pV2), pLd = mix(0.035, 0.16, pStill) * (1.0 - pFar);
+          float pL0 = pondLeaf(pA, 4.1, pLd, pC0), pL1 = pondLeaf(pB, 4.1, pLd, pC1);
+          pBody = mix(pC0, pC1, pMix);
+          pFlat = mix(pL0, pL1, pMix);
+          // threads of foam on the quick shallows
+          vec2 pDir = pV2 > 0.01 ? pVel / pV2 : vec2(1.0, 0.0);
+          vec2 pS0 = vec2(dot(pA, pDir) * 0.9, dot(pA, vec2(-pDir.y, pDir.x)) * 7.0), pS1 = vec2(dot(pB, pDir) * 0.9, dot(pB, vec2(-pDir.y, pDir.x)) * 7.0);
+          float pFoam = mix(pondNoise(pS0), pondNoise(pS1), pMix);
+          pFoam = smoothstep(0.80, 0.97, pFoam) * smoothstep(0.35, 0.8, pV2) * (1.0 - smoothstep(0.12, 0.45, pDepth)) * (1.0 - pFar) * 0.5;
+          pBody = mix(pBody, vec3(0.42, 0.40, 0.34), pFoam);
+          diffuseColor.rgb = pBody;
+          diffuseColor.a = smoothstep(0.0, 0.03, pDepth) * max(max(pFlat, pFoam), mix(0.12, 1.0, pMurk));
+        }
         #endif`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(0.035, 0.92, pFlat);')
       .replace('#include <normal_fragment_maps>', /* glsl */ `#include <normal_fragment_maps>
@@ -213,6 +246,19 @@ export function setupPond({ root, meta, autumn }) {
           + pondGrad(pP * 1.7 + vec2(t * 0.75, t * 0.36)) * 0.55 * (1.0 - smoothstep(0.15, 0.6, lFw))
           + pondGrad(pP * 4.9 - vec2(t * 0.9, -t * 0.5)) * 0.3 * (1.0 - smoothstep(0.05, 0.2, lFw)))
           * 0.075 * uPondWind * mix(0.3, 1.0, lCalm) * smoothstep(0.02, 0.9, pDepth);
+        #endif
+        #ifdef K16_FLOW
+        {
+          // the surface of running water: ripples stretched along the stream, rougher where it is quick and shallow
+          float fw = length(fwidth(pP)), v2 = length(pVel), quick = smoothstep(0.08, 0.7, v2);
+          vec2 dir = v2 > 0.01 ? pVel / v2 : vec2(1.0, 0.0), side = vec2(-dir.y, dir.x);
+          vec2 qA = vec2(dot(pA, dir) * 1.6, dot(pA, side) * 4.2), qB = vec2(dot(pB, dir) * 1.6, dot(pB, side) * 4.2);
+          vec2 s0 = pondGrad(qA) + 0.6 * pondGrad(qA * 2.3 + 3.7), s1 = pondGrad(qB) + 0.6 * pondGrad(qB * 2.3 + 3.7);
+          vec2 s2 = mix(s0, s1, pMix) * (1.0 - smoothstep(0.06, 0.35, fw));
+          float amp = 0.085 * quick * (0.5 + 0.9 * (1.0 - smoothstep(0.1, 0.6, pDepth)));
+          g = g * mix(0.7, 0.35, quick) + (dir * s2.x * 0.5 + side * s2.y) * amp;
+          g *= smoothstep(0.0, 0.05, pDepth);
+        }
         #endif
         vec2 rp = pP * 2.4, rc = floor(rp);
         vec2 dv = fract(rp) - (vec2(pondHash(rc), pondHash(rc + 17.0)) * 0.6 + 0.2);
@@ -232,9 +278,11 @@ export function setupPond({ root, meta, autumn }) {
         lR.y = max(lR.y, 0.004);
         vec4 lS = lakeSsr(vPondP, normalize(lR));
         radiance = mix(radiance, lS.rgb, lS.a * (1.0 - pFlat));
-      }`)
-        // the mirror of the surface hides the bottom: more alpha where the water reflects
-        .replace('#include <opaque_fragment>', /* glsl */ `
+      }`);
+    }
+    if (lake || flow) {
+      // the mirror of the surface hides the bottom: more alpha where the water reflects
+      shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', /* glsl */ `
         {
           float lF = 0.02 + 0.98 * pow(1.0 - clamp(dot(normalize(vViewPosition), normal), 0.0, 1.0), 5.0);
           float lA = diffuseColor.a + (1.0 - diffuseColor.a) * lF * smoothstep(0.0, 0.05, pDepth);
@@ -245,14 +293,14 @@ export function setupPond({ root, meta, autumn }) {
         .replace('outgoingDiffuse(', '(');
     }
     };
-    wm.customProgramCacheKey = () => (lake ? 'k16-lake-water' : river ? 'k16-river-water' : 'k16-pond-water');
+    wm.customProgramCacheKey = () => `k16-${kind}-water`;
     wm.needsUpdate = true;
   }
   const wm = water.material;
-  patchWater(wm, false);
+  patchWater(wm, 'pond');
   water.renderOrder = 1;
   water.castShadow = false;
-  let riverMat = null, lakeMat = null;
+  let riverMat = null, lakeMat = null, flowMat = null;
 
   // ---------------------------------------------------------------- the willow leaves
   const lm = leaves.material;
@@ -342,7 +390,7 @@ export function setupPond({ root, meta, autumn }) {
     waterMaterial() {
       if (!riverMat) {
         riverMat = new THREE.MeshStandardMaterial({ name: 'k16_pond_water', color: 0x3b5566, roughness: 0.1, metalness: 0 });
-        patchWater(riverMat, true);
+        patchWater(riverMat, 'river');
       }
       return riverMat;
     },
@@ -351,9 +399,17 @@ export function setupPond({ root, meta, autumn }) {
     lakeMaterial() {
       if (!lakeMat) {
         lakeMat = new THREE.MeshStandardMaterial({ name: 'k16_lake_water', color: 0x3b5566, roughness: 0.05, metalness: 0, vertexColors: true });
-        patchWater(lakeMat, false, true);
+        patchWater(lakeMat, 'lake');
       }
       return lakeMat;
+    },
+    /** The running and the still waters with a real bed (blender/detail_water.py), one shared instance. */
+    flowMaterial() {
+      if (!flowMat) {
+        flowMat = new THREE.MeshStandardMaterial({ name: 'k16_flow_water', color: 0x3b5566, roughness: 0.05, metalness: 0, vertexColors: true });
+        patchWater(flowMat, 'flow');
+      }
+      return flowMat;
     },
     state() {
       const leafTriangles = groups.map(({ mesh }) => mesh.geometry.index.count / 3);

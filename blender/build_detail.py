@@ -438,6 +438,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         self.chunks = {}
         self.rooms, self.panes, self.doors, self.inst, self.notes = [], [], [], defaultdict(list), []
         self._heights(ground)
+        self.fronts = []                # what stands before the facades at the doors, canopies and porches: (side, a0, a1, y0, y1)
         self.bodies = []                # the closed volumes of the shells: (rectangle, half spaces of the roof)
         self.near = self._near_rings()
         self._find_bays([(q[0] - main[0], q[1] - main[1]) for q in ring])
@@ -627,7 +628,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
                 if w['type'] == 'attic' or w['floor'] >= self.storeys:
                     attic.append((fc['side'], sd.at(w['u']), w))
                     continue
-                wd = min(w['w'], sd.len - 1.4)
+                wd = min(max(w['w'], 0.5 if self.enter else 0.0), sd.len - 1.4)          # a room takes no narrower one (`validate` of the plans)
                 a = min(max(sd.at(w['u']), sd.lo + 0.65 + wd / 2), sd.hi - 0.65 - wd / 2)
                 sill, h, ty = max(0.05, w['sill']), w['h'], w['type']
                 if any(q['floor'] == w['floor'] and abs(sd.at(q['u']) - a) < 0.8 for q in fc['balcony']) and w['floor'] > 0:
@@ -1278,6 +1279,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         if top - min(self.ground_at(*sd.P(a, -q, 0)[:2]) for a in (p0, ac, p1) for q in (0.3, dep)) > 0.04:
             sides, front = self._steps_to(sd, p0, p1, dep, top, others)
             self._flight(sd, p0, p1, dep, top, mat, sides, front)
+            self.fronts.append((sd.name, self.flights[-1][3][0] - 0.05, self.flights[-1][3][1] + 0.05, -9.0, top + 0.05))
         if not h['canopy']:
             return
         d = self.geo['deco']
@@ -1302,6 +1304,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         roof = self.spec['roof']
         cm = A('ex_roof_metal', roof['colour']) if roof['mat'] in ('metal', 'slate', 'tile') else A('ex_concrete', '#8f8c85')
         P = lambda a, q, z: sd.P(a, q, z)
+        self.fronts.append((sd.name, c0 - 0.03, c1 + 0.03, y - 0.25, y + 0.09))
         und = A('ex_boards_h', '#8f8570')
         k16.hexa(d, [P(c0, 0.04, y), P(c1, 0.04, y), P(c1, -front, y - 0.22), P(c0, -front, y - 0.22), P(c0, 0.04, y + 0.05), P(c1, 0.04, y + 0.05), P(c1, -front, y - 0.17), P(c0, -front, y - 0.17)],
                  lambda key, fc, nh: cm if key == '+z' else und)
@@ -1761,6 +1764,9 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             if h['side'] in SIDES:
                 spots[h['side']].append((h['a0'] - 0.16, h['a1'] + 0.16, h['y0'] - 0.16, h['y1'] + 0.2 + (0.45 if h['kind'] == 'door' else 0)))
 
+        for side, *q in self.fronts:
+            spots[side].append(tuple(q))
+
         def place(side, u, w, y0, y1):
             """The free place for a thing of width w nearest to the wanted one."""
             sd = Side(side, rect)
@@ -1861,12 +1867,23 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         bpy.data.objects.remove(ob)
         bpy.data.curves.remove(cu)
 
+    def _pipe_at(self, sd, wish, r, clear, spots):
+        """The place of a pipe of the radius r: `wish`, or the other end of the facade when a canopy or a porch is in the way."""
+        hit = lambda a, rows: any(q[0] < a + r and q[1] > a - r for q in rows)
+        front = [q[1:] for q in self.fronts if q[0] == sd.name]
+        for a in (wish, sd.lo + sd.hi - wish):
+            if not self._covered(sd, a - clear, a + clear) and not hit(a, spots[sd.name]):
+                return a
+            if not hit(a, front):
+                break
+        return None
+
     def _downpipe(self, sd, u, spots, flat):
         """A pipe at a corner, from the gutter to 0.25 m over the ground; the gutter along an eave."""
         d = self.geo['deco']
         m = A('ex_metal', '#8d9192')
-        a = sd.lo + 0.22 if (u < 0.5) == sd.left_first() else sd.hi - 0.22
-        if self._covered(sd, a - 0.4, a + 0.4) or any(q[0] < a + 0.06 and q[1] > a - 0.06 for q in spots[sd.name]):
+        a = self._pipe_at(sd, sd.lo + 0.22 if (u < 0.5) == sd.left_first() else sd.hi - 0.22, 0.06, 0.4, spots)
+        if a is None:
             return
         off = PLINTH_OUT + 0.055            # it runs down 1 cm before the plinth: its lower end can be at the height of the plinth top
         yg = self.ground_at(*sd.P(a, -0.1, 0)[:2])
@@ -1898,8 +1915,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
     def _gas_pipe(self, sd, spots):
         d = self.geo['deco']
         m = A('ex_metal', '#c9a227')
-        a = sd.hi - 0.45
-        if self._covered(sd, a - 0.3, a + 0.3) or any(q[0] < a + 0.05 and q[1] > a - 0.05 for q in spots[sd.name]):
+        a = self._pipe_at(sd, sd.hi - 0.45, 0.05, 0.3, spots)
+        if a is None:
             return
         yg = self.ground_at(*sd.P(a, -0.1, 0)[:2])
         p = sd.P(a, -PLINTH_OUT - 0.028, 0)
@@ -2324,21 +2341,26 @@ def keep_clear(i, j, houses):
     return out + [r for r in [kv_site.corners(p) for p in kv_site.PADS + kv_site.CLEAR] + [kv_site.COURT] if near(r)]
 
 
+def has_street(i, j):
+    """The tile has a survey of its streets (`street`) or measured roads (`roads`)."""
+    return any(os.path.exists(os.path.join(ROOT, 'data', 'detail', d, f'{i}_{j}.json')) for d in ('street', 'roads'))
+
+
 def street_of(i, j, ground, houses, add, report=None):
     """The street of the tile through `add` (detail_street.py), when its builder and its data exist: its extras."""
-    path = os.path.join(ROOT, 'data', 'detail', 'street', f'{i}_{j}.json')
-    if not os.path.exists(os.path.join(ROOT, 'blender', 'detail_street.py')) or not os.path.exists(path):
+    if not has_street(i, j):
         return {}
+    path = os.path.join(ROOT, 'data', 'detail', 'street', f'{i}_{j}.json')
     import detail_street
     import detail_yard
     detail_yard.front_doors = front_doors
     _FORCED.update(h.bid for h in houses if h.enter)
-    return detail_street.build_street((i, j), json.load(open(path, encoding='utf-8')), ground.data, keep_clear(i, j, houses), add, report) or {}
+    return detail_street.build_street((i, j), json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None, ground.data, keep_clear(i, j, houses), add, report) or {}
 
 
 def build_tile(i, j, extra, coll, mats, out_dir):
     ground, houses = build_houses(i, j, extra)
-    if not houses and not os.path.exists(os.path.join(ROOT, 'data', 'detail', 'street', f'{i}_{j}.json')):
+    if not houses and not has_street(i, j):
         print(f'tile {i} {j}: nothing to build')
         return []
     objs = []
@@ -2357,8 +2379,9 @@ def build_tile(i, j, extra, coll, mats, out_dir):
     for src in [h.inst for h in houses] + [sx.get('inst', {})]:
         for n, rows in src.items():
             ex['inst'][n] += rows
+    ex.update({q: sx[q] for q in ('icut', 'ccut', 'brk', 'spans') if sx.get(q)})             # the measured roads (detail_pave.py, detail_things.py)
     e = bpy.data.objects.new('detail_extras', None)
-    e['json'] = json.dumps(ex, ensure_ascii=False, separators=(',', ':'), allow_nan=False)      # the browser cannot read NaN: the tile would be lost
+    e['json'] = json.dumps(ex, ensure_ascii=False, separators=(',', ':'), allow_nan=False)          # the browser reads no NaN: the whole tile would stay without its detail
     coll.objects.link(e)
     objs = [o for o in objs + sobj if o] + [e]
     prims = sum(len(o.data.materials) for o in objs if o.data)

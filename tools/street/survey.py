@@ -3,6 +3,7 @@
 
     uv run --no-project --with anthropic --with pillow --with jsonschema --with shapely python tools/street/survey.py z1-h01
         --only ID,...   these houses only        --no-street   houses only        --rules   no API: by rule (`inferred`)
+        --fresh         only the houses made by rule that have a new photo
         --field N       only the field N of a field block
 
 A house block goes through the Batch API. The code then checks each answer against the laser scan and fills the facades
@@ -301,13 +302,27 @@ def known_specs():
     return [read(f) for f in glob.glob(os.path.join(DETAIL, 'spec', '*.json'))]
 
 
-def survey_houses(town, frame, block, views, ids, rules):
+def clear_shots(town, frame, views, ids):
+    """(houses, all photos of each, those that no other building hides)"""
     houses = {i: House(town, i) for i in ids}
     town.near_house = GridIndex(50)
     for b in town.houses:
         town.near_house.add(b, bbox(b['pts']))
     taken = {i: [v for k, v in sorted(views.items()) if k.split('_')[0] == str(i) and v['visible']] for i in ids}
-    shots = {i: [v for v in taken[i] if not houses[i].hidden_from(town, frame, v['pos'])] for i in ids}
+    return houses, taken, {i: [v for v in taken[i] if not houses[i].hidden_from(town, frame, v['pos'])] for i in ids}
+
+
+def fresh(town, frame, block, views):
+    """The houses made by rule that a photo shows now which was not there when their spec was made. The others stay: the
+    review corrected them."""
+    path = lambda i: os.path.join(DETAIL, 'spec', f'{i}.json')
+    old = {i: s for i in block['houses'] if os.path.exists(path(i)) and (s := read(path(i)))['inferred']}
+    shots = clear_shots(town, frame, views, list(old))[2]
+    return [i for i, s in old.items() if {v['file'] for v in shots[i]} - {p['file'] for p in s['photos']}]
+
+
+def survey_houses(town, frame, block, views, ids, rules):
+    houses, taken, shots = clear_shots(town, frame, views, ids)
     ask = {} if rules else {f'h{i}': house_request(houses[i], shots[i], frame) for i in ids if shots[i]}
     client = api.Api()
     first = os.environ.get('K16_DESCRIBE', api.SURVEY)
@@ -558,12 +573,18 @@ def main():
     ap.add_argument('--field', type=int)
     ap.add_argument('--no-street', action='store_true')
     ap.add_argument('--rules', action='store_true')
+    ap.add_argument('--fresh', action='store_true', help='only the houses made by rule that have a photo now which their spec has not seen')
     a = ap.parse_args()
     town, frame = route.Town(), Frame()
     block = next(b for b in read(route.BLOCKS)['blocks'] if b['id'] == a.block)
     index = os.path.join(PHOTOS, 'index.json')
     views = read(index)['views'] if os.path.exists(index) else {}
-    if block['kind'] == 'fields':
+    if a.fresh:
+        ids = fresh(town, frame, block, views)
+        print(f'FRESH {len(ids)}')
+        if ids:
+            survey_houses(town, frame, block, views, ids, False)
+    elif block['kind'] == 'fields':
         survey_fields(frame, block, views, a.field)
     else:
         survey_houses(town, frame, block, views, [int(v) for v in a.only.split(',')] if a.only else block['houses'], a.rules)

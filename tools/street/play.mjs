@@ -199,3 +199,39 @@ export async function check(tab, { houses, inside, limit = 0, shots = null }) {
     return report;
   }, { args: [src, houses, inside ?? [], limit, shots], timeout: 290 });
 }
+
+/**
+ * Pictures of the game from given points, each with the test for doubled faces (the roads: review_roads.py, the harness).
+ * @param {object} tab
+ * @param {object} o
+ * @param {{name: string, x: number, z: number, yaw: number, pitch: number, fov: number}[]} o.points
+ * @param {string} o.shots     folder of <name>.webp
+ */
+export async function look(tab, { points, shots, limit = 0 }) {
+  const src = [doubled, still].map((f) => f.toString()).join('\n');
+  return tab.run(async ({ page }, code, list, dir, max) => {
+    const run = (body) => page.evaluate(new Function('code', `return (async () => { const { doubled, still } = new Function(code + '; return { doubled, still };')(); return (${body})(); })()`), code);
+    const report = { views: 0, doubled: [], base: [], failed: 0, unpatched: [] };
+    const stand = (p) => page.evaluate((q) => {
+      const k = window.k16;
+      k.spectateAt = null;
+      k.place(q.x, k.destruction.terrain.surfaceY(q.x, q.z) + 0.05, q.z, q.yaw);
+      k.look(q.yaw, q.pitch);
+    }, p);
+    for (const p of list) {
+      await stand(p);
+      await page.waitForFunction((x, z) => window.k16.town.ready(x, z), { timeout: 60000 }, p.x, p.z);
+      await run('() => still(true)');
+      await stand(p);
+      await new Promise((f) => setTimeout(f, 1500));
+      const was = await page.evaluate((q) => { const c = window.k16.camera, v = c.fov; c.fov = q.fov; c.updateProjectionMatrix(); return v; }, p);
+      const f = await run('() => doubled()');
+      report.views++;
+      if (f.bad > max) (f.worst.some(([, , names]) => names.some((s) => s.includes('k16_dt_'))) ? report.doubled : report.base).push({ view: p.name, at: [p.x, p.z], ...f });
+      await page.screenshot({ path: `${dir}/${p.name}.webp`, type: 'webp', quality: 80 });
+      await page.evaluate((v) => { const c = window.k16.camera; c.fov = v; c.updateProjectionMatrix(); }, was);
+      await run('() => still(false)');
+    }
+    return Object.assign(report, await page.evaluate(() => ({ failed: window.k16.town.state().failed, unpatched: window.k16.lights.unpatched() })));
+  }, { args: [src, points, shots, limit], timeout: 290 });
+}

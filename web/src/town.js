@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { asset } from './assets.js';
 import { loadModel } from './gltf.js';
 import { TileCollision, TownCollision } from './townCollide.js';
 import { withoutCity } from './citySide.js';
@@ -57,10 +58,13 @@ vec3 k16TownGlow(float h2) { return mix(vec3(1.0, 0.82, 0.54), vec3(0.87, 0.91, 
  * @param {object} o.grass             grass.js: addTile, removeTile
  * @param {object} o.reeds             reeds.js: addTile, removeTile
  * @param {object | null} o.detail     detail.js: the detailed houses
+ * @param {object} o.roadLamps         roadLamps.js: the light of the lamps at the measured roads
  * @param {object} o.things            things.js: the fences, gates, posts and signs that fall
+ * @param {{ tiles: string[], bodies: number[] }} o.waters   water.json: the tiles with real waters (blender/detail_water.py), the
+ *   places in `water` of town_meta.json that they replace
  * @param {() => THREE.Vector3} o.velocity   the velocity of the player (the look-ahead of the loading)
  */
-export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader, k16Root, lights, autumn, destruction, physics, trees, pond, occlusion, grass, reeds, detail, things, velocity, parts }) {
+export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader, k16Root, lights, autumn, destruction, physics, trees, pond, occlusion, grass, reeds, detail, things, waters: real, roadLamps, velocity, parts }) {
   const M = townMeta;
   const T = M.tiles, SITE = M.site;
   const houseOf = new Map([...M.houses].reverse().map((h) => [h.i, h]));      // the id in the tiles -> the house
@@ -70,6 +74,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
   const base = params.get('town') ?? (local ? '/town' : M.base);
   const tileUrl = (i, j) => `${base}/${M.version}/t_${i}_${j}.glb`;
   const inSite = (x, z, pad = 0) => x >= SITE[0] - pad && x <= SITE[2] + pad && z >= SITE[1] - pad && z <= SITE[3] + pad;
+  const realTiles = new Set(real.tiles), replaced = new Set(real.bodies);
   const terrain = destruction.terrain, world = destruction.world;
 
   // ---------------------------------------------------------------- the materials (town_parts.glb)
@@ -103,6 +108,8 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
   mats.k16_pond_water = river;
   // the lake (build_lake.py): its water, the paint of the boards, roofs and posts in the vertex colour
   const lake = mats.k16_lake_water = pond.lakeMaterial();
+  // the rivers, streams, ditches and ponds with a real bed: the vertex colour has the depth and the velocity
+  const flow = mats.k16_flow_water = pond.flowMaterial();
   for (const n of ['k16_lake_paint', 'k16_lake_roof', 'k16_lake_solid', 'k16_sands_concrete']) if (mats[n]) mats[n].vertexColors = true;
   if (mats.k16_lake_mesh) Object.assign(mats.k16_lake_mesh, { alphaTest: 0, transparent: true, side: THREE.DoubleSide });      // as k16_wt_mesh (main.js)
   const groundNames = ['k16_town_grass', 'k16_town_asphalt', 'k16_town_dirt', 'k16_town_pavement', 'k16_town_ballast', 'k16_lake_sand', 'k16_lake_bed', 'k16_lake_soil', 'k16_lake_gravel',
@@ -112,13 +119,13 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
     const tint = m.userData.k16_tint;
     if (tint) m.color.setRGB(tint[0], tint[1], tint[2], THREE.LinearSRGBColorSpace);
     for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    if (m.transparent && m !== river) m.depthWrite = false;      // the city goes over the river by the depth of its surface (autumn.js cityQuad)
+    if (m.transparent && m !== river && m !== flow) m.depthWrite = false;      // the city goes over the river by the depth of its surface (autumn.js cityQuad)
   }
   // the weather on the exterior materials: autumn.patch takes a tree of meshes
   {
     const g = new THREE.Group();
     for (const m of Object.values(mats)) {
-      if (m === river || m === lake) continue;
+      if (m === river || m === lake || m === flow) continue;
       const mesh = new THREE.Mesh(new THREE.BufferGeometry(), m);
       if (m.vertexColors) mesh.geometry.setAttribute('color', new THREE.Float32BufferAttribute([1, 1, 1], 3));
       g.add(mesh);
@@ -129,6 +136,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
   patchWire(mats.k16_lake_wire, uniforms);
   patchFar(mats.k16_town_far, uniforms);
   patchLamp(mats.k16_town_lamp, uniforms);
+  patchLamp(detail?.materials.k16_dt_st_lamp, uniforms);      // the lamps of the measured roads (detail_things.py)
   if (mats.k16_treeline) {
     const m = mats.k16_treeline;
     m.alphaTest = 0.5;
@@ -283,7 +291,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       const id = ++nextId;
       const worker = workers[w++ % workers.length];
       loading.set(key, { id, worker, i, j });
-      worker.postMessage({ op: 'load', id, i, j, url: tileUrl(i, j), tile: { x0: T.x0 + T.size * i, z0: T.z0 + T.size * j, size: T.size }, detail: detail?.tile(key) ?? null });
+      worker.postMessage({ op: 'load', id, i, j, url: tileUrl(i, j), tile: { x0: T.x0 + T.size * i, z0: T.z0 + T.size * j, size: T.size }, detail: detail?.tile(key) ?? null, water: realTiles.has(key) ? new URL(asset(`water/w_${i}_${j}.glb`), location.href).href : null });
     }
   }
 
@@ -311,7 +319,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       if (m.fid) g.setAttribute('_feature_id_0', new THREE.BufferAttribute(m.fid, 1));
       if (m.fid1) g.setAttribute('_feature_id_1', new THREE.BufferAttribute(m.fid1, 1));
       let mat = mats[m.material] ?? detail?.materials[m.material];
-      if (m.name.startsWith('water__')) mat = m.material === 'k16_lake_water' ? lake : river;
+      if (m.name.startsWith('water__')) mat = { k16_lake_water: lake, k16_flow_water: flow }[m.material] ?? river;
       if (mat === lake) tile.lake = true;
       if (!mat) { console.warn('town: no material', m.material); continue; }
       if (mat.vertexColors) g.setAttribute('color', m.col ? new THREE.BufferAttribute(m.col, 3) : new THREE.Float32BufferAttribute(new Float32Array(m.pos.length).fill(1), 3));
@@ -370,10 +378,12 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
     tile.grid = { x0: r[0], z0: r[1], cell: T.size / 128, nx: 129, nz: 129, h: d.hf, unit: 'm' };
     terrain.addGrid(tile.grid);
     grass.addTile(key, tile.meshes);
+    if (d.water) tile.water = wetTile(d.meshes.filter((m) => m.material === 'k16_flow_water'), d.water.flow);
     tile.tc = new TileCollision(d, { x0: r[0], z0: r[1], size: T.size });
     collision.add(key, tile.tc);
     things.addTile(key, d.things, [{ inst: d.extras.inst, ims, srcs: partGeo }, more], tile.meshes.filter((m) => m.name.startsWith('deco__') && m.material.name === 'k16_dt_st_wire'),
       [...spansOf(d.extras.inst?.pole ?? []), ...(d.detail?.spans ?? [])]);
+    roadLamps.addTile(key, d.detail?.inst);
     physics.refresh(_p.set((r[0] + r[2]) / 2, 0, (r[1] + r[3]) / 2), tileRadius + 100);
     showFar(key, false);
     tiles.set(key, tile);
@@ -384,6 +394,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
   }
   function unload(tile) {
     things.removeTile(tile.key);
+    roadLamps.removeTile(tile.key);
     detail?.removeTile(tile.key);
     scene.remove(tile.group);
     grass.removeTile(tile.key);
@@ -401,10 +412,10 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
   }
 
   // the rings of the water with their boxes (m)
-  const waters = M.water.flatMap((w) => w.rings.map((ring) => {
+  const waters = M.water.flatMap((w, at) => w.rings.map((ring) => {
     let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
     for (let k = 0; k < ring.length; k += 2) { x0 = Math.min(x0, ring[k]); x1 = Math.max(x1, ring[k]); z0 = Math.min(z0, ring[k + 1]); z1 = Math.max(z1, ring[k + 1]); }
-    return { w, ring, x0: x0 / 10, z0: z0 / 10, x1: x1 / 10, z1: z1 / 10 };
+    return { w, ring, real: replaced.has(at), x0: x0 / 10, z0: z0 / 10, x1: x1 / 10, z1: z1 / 10 };
   }));
   const nearBox = (b, x, z, r) => x >= b.x0 - r && x <= b.x1 + r && z >= b.z0 - r && z <= b.z1 + r;
 
@@ -464,8 +475,9 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       const h = nearHouse(x, z, 12);
       if (h && h.a >= 0) html += ` · у дома ${M.addr[h.a]}`;
       if (fenceDist(x, z) < 6) html += ' · у забора';
-      const w = nearWater(x, z, 8);
-      if (w) html += w.name === 'Daugava' ? ' · Даугава' : /ezers$/.test(w.name ?? '') ? ` · у озера ${w.name}` : ' · у воды';
+      const s = stream(x, z, 6), w = s && s.kind !== 'river' ? null : nearWater(x, z, 8);
+      if (s) html += s.name === 'Laucesa' ? ' · река Лауцеса' : s.name ? ` · ${s.name}` : s.kind === 'stream' ? ' · у ручья' : ' · у канавы';
+      else if (w) html += w.name === 'Daugava' ? ' · Даугава' : /ezers$/.test(w.name ?? '') ? ` · у озера ${w.name}` : ' · у воды';
       return html;
     },
     /** The address of the placeholder house that the ray meets within 80 m, else null. */
@@ -487,6 +499,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
     },
     /** The water of the river and the ponds of the territory over a point at the height `feet` (m). */
     waterDepth,
+    stream,
     /** The tile under the point is loaded (collision ready), or the point is on the site. */
     ready(x, z) {
       return inSite(x, z) || collision.solidAt(x, z) || !built.has(`${Math.floor((x - T.x0) / T.size)},${Math.floor((z - T.z0) / T.size)}`);
@@ -580,11 +593,35 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
     for (const b of waters) if (nearBox(b, x, z, r) && (ringDist(b.ring, x, z) < r || inRing(b.ring, x, z))) return b.w;
     return null;
   }
-  // how deep the height `feet` is in the river or a pond of the territory (m), 0 outside the water and above it
+  function tileAt(x, z) {
+    return tiles.get(`${Math.floor((x - T.x0) / T.size)},${Math.floor((z - T.z0) / T.size)}`);
+  }
+  // how deep the height `feet` is in a water of the territory (m), 0 outside the water and above it. A tile with real
+  // waters knows them from its water triangles, the others from the rings of the map
   function waterDepth(x, z, feet) {
-    let d = 0;
-    for (const b of waters) if (b.w.level - feet > d && nearBox(b, x, z, 0) && inRing(b.ring, x, z)) d = b.w.level - feet;
+    const wet = tileAt(x, z)?.water;
+    let d = wet ? Math.max(0, wet.level(x, z) - feet) : 0;
+    for (const b of waters) if (!(wet && b.real) && b.w.level - feet > d && nearBox(b, x, z, 0) && inRing(b.ring, x, z)) d = b.w.level - feet;
     return d;
+  }
+  /** The nearest running water within `r` m: { d, kind, name, v (m/s), x, y, z }, or null. */
+  function stream(x, z, r) {
+    let best = null, bd = r;
+    for (const t of tiles.values()) {
+      if (!t.water || rectDist(rectOf(t.i, t.j), x, z) > bd) continue;
+      for (const s of t.water.flow) {
+        const p = s.p;
+        for (let k = 0; k + 7 < p.length; k += 4) {
+          const dx = p[k + 4] - p[k], dz = p[k + 5] - p[k + 1];
+          const u = Math.max(0, Math.min(1, ((x - p[k]) * dx + (z - p[k + 1]) * dz) / (dx * dx + dz * dz || 1)));
+          const d = Math.hypot(p[k] + u * dx - x, p[k + 1] + u * dz - z);
+          if (d >= bd) continue;
+          bd = d;
+          best = { d, kind: s.kind, name: s.name, v: p[k + 3], x: p[k] + u * dx, y: p[k + 2], z: p[k + 1] + u * dz };
+        }
+      }
+    }
+    return best;
   }
   function inRing(p, x, z) {
     let hit = false;
@@ -595,6 +632,40 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
     }
     return hit;
   }
+}
+
+/** The waters of a tile: `level(x, z)` = the height of the surface over a point (-Infinity: dry), from the water triangles. */
+function wetTile(meshes, flow) {
+  const CELL = 4, cells = new Map();
+  meshes.forEach((m) => {
+    for (let t = 0; t < m.idx.length; t += 3) {
+      const [a, b, c] = [m.idx[t] * 3, m.idx[t + 1] * 3, m.idx[t + 2] * 3], p = m.pos;
+      for (let i = Math.floor(Math.min(p[a], p[b], p[c]) / CELL); i <= Math.floor(Math.max(p[a], p[b], p[c]) / CELL); i++) {
+        for (let k = Math.floor(Math.min(p[a + 2], p[b + 2], p[c + 2]) / CELL); k <= Math.floor(Math.max(p[a + 2], p[b + 2], p[c + 2]) / CELL); k++) {
+          const key = i * 65536 + k;
+          let l = cells.get(key);
+          if (!l) cells.set(key, l = []);
+          l.push(p, a, b, c);
+        }
+      }
+    }
+  });
+  return {
+    flow,
+    level(x, z) {
+      const l = cells.get(Math.floor(x / CELL) * 65536 + Math.floor(z / CELL));
+      if (!l) return -Infinity;
+      for (let q = 0; q < l.length; q += 4) {
+        const p = l[q], a = l[q + 1], b = l[q + 2], c = l[q + 3];
+        const d = (p[b + 2] - p[c + 2]) * (p[a] - p[c]) + (p[c] - p[b]) * (p[a + 2] - p[c + 2]);
+        if (Math.abs(d) < 1e-9) continue;
+        const u = ((p[b + 2] - p[c + 2]) * (x - p[c]) + (p[c] - p[b]) * (z - p[c + 2])) / d;
+        const v = ((p[c + 2] - p[a + 2]) * (x - p[c]) + (p[a] - p[c]) * (z - p[c + 2])) / d;
+        if (u > -1e-6 && v > -1e-6 && u + v < 1.000001) return u * p[a + 1] + v * p[b + 1] + (1 - u - v) * p[c + 1];
+      }
+      return -Infinity;
+    },
+  };
 }
 
 // ---------------------------------------------------------------- the shader patches

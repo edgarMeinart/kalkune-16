@@ -149,6 +149,7 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
       for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = aniso;
       m.vertexColors = true;
       if (m.name === 'k16_dt_decal') Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+      if (m.name === 'k16_dt_rd_dirt') m.normalScale.set(0.45, 0.45);      // trodden earth: the wet light made waves of the gravel in the picture
       if (m.name === 'k16_dt_glass') Object.assign(m, { transparent: true, depthWrite: false, side: THREE.DoubleSide });
       if (m.name === 'k16_dt_st_film') Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, side: THREE.DoubleSide });
       if (m.name === 'k16_dt_st_mesh') {

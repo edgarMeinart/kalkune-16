@@ -2,7 +2,7 @@
 // (blender/build_detail.py, blender/detail_street.py). The published tile is the only source of heights: the raw
 // scan and the height grid are not in git, and the new road surface must meet the vertices that the game draws.
 //
-//   bun tools/town_ground.mjs [--force] 14,6 [13,6 ...]
+//   bun tools/town_ground.mjs [--force] [--water] 14,6 [13,6 ...]
 //
 // Writes into ../.street/tiles/ (outside git): t_<i>_<j>.glb as served, and g_<i>_<j>.json:
 //   meshes  [{material, pos, nor, col, idx}] of solid__W_<i>_<j>_ground, one per material, triangle order as in the file
@@ -12,8 +12,13 @@
 //   decks   [[[x, z] x 3]] the triangles of the bridge slabs (the road there is not the ground)
 //   curbs   [[ax, ay, az, bx, by, bz]] the middle of the top at both ends of each part (0.15 m wide), with those of the
 //           neighbour tiles up to 4 m beyond the border
+//   curb_mesh {pos, idx} of solid__W_<i>_<j>_curbs, triangle order as in the file
 //   houses  {bid: {ymin, ymax}} of the placeholder houses
 //   tile    {x0, z0, size},  version of the tiles
+// With --water also s_<i>_<j>.json for blender/detail_water.py: what the base tile has of its waters
+//   water   [{material, n}]                          n = the length of the index
+//   shore   {n, at: [[x, z], ...]}                   the middle of each triangle of the invisible wall on the shore
+//   decks   [[[x, y, z] x 3]]                        the slabs of the bridges
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -115,10 +120,15 @@ function curbsOf(glb) {
 function extract(glb, i, j) {
   const { json } = glb;
   const meshes = [], houses = {}, decks = [];
-  let extras = {};
+  let extras = {}, curbMesh = null;
   for (const node of json.nodes) {
     if (node.name === 'town_extras') extras = JSON.parse(node.extras?.json ?? '{}');
     if (node.mesh === undefined) continue;
+    if (node.name === `solid__W_${i}_${j}_curbs`) {
+      const P = json.meshes[node.mesh].primitives;
+      if (P.length !== 1) throw new Error(`${node.name}: ${P.length} primitives`);
+      curbMesh = { pos: Array.from(accessor(glb, P[0].attributes.POSITION)), idx: Array.from(accessor(glb, P[0].indices)) };
+    }
     const ground = node.name === `solid__W_${i}_${j}_ground`, house = /_(houses|dachas)$/.test(node.name), deck = node.name.endsWith('_decks');
     if (!ground && !house && !deck) continue;
     if (!plain(node)) throw new Error(`${node.name}: the node has a transform`);
@@ -146,13 +156,36 @@ function extract(glb, i, j) {
   const T = META.tiles;
   return {
     version: META.version, tile: { x0: T.x0 + T.size * i, z0: T.z0 + T.size * j, size: T.size },
-    meshes, houses, trees: extras.trees ?? [], inst: extras.inst ?? {}, rails: extras.rails ?? [], decks, curbs: curbsOf(glb),
+    meshes, houses, trees: extras.trees ?? [], inst: extras.inst ?? {}, rails: extras.rails ?? [], decks, curbs: curbsOf(glb), curb_mesh: curbMesh,
   };
 }
 
+/** The water surfaces, the walls on the shore and the bridge slabs of a tile. */
+function waters(glb) {
+  const out = { version: META.version, water: [], shore: { n: 0, at: [] }, decks: [] };
+  const { json } = glb;
+  for (const node of json.nodes) {
+    if (node.mesh === undefined || !/^(water__|col__W_)|_decks$/.test(node.name)) continue;
+    for (const p of json.meshes[node.mesh].primitives) {
+      const material = json.materials[p.material].name, idx = accessor(glb, p.indices);
+      if (node.name.startsWith('water__')) { out.water.push({ material, n: idx.length }); continue; }
+      const deck = node.name.endsWith('_decks');
+      if (!deck && material !== 'k16_town_shore') continue;
+      const pos = accessor(glb, p.attributes.POSITION);
+      if (!deck) out.shore.n = idx.length;
+      for (let t = 0; t < idx.length; t += 3) {
+        const c = [0, 1, 2].map((k) => Array.from(pos.subarray(idx[t + k] * 3, idx[t + k] * 3 + 3), (v) => Math.round(v * 1e3) / 1e3));
+        if (deck) out.decks.push(c);
+        else out.shore.at.push([(c[0][0] + c[1][0] + c[2][0]) / 3, (c[0][2] + c[1][2] + c[2][2]) / 3].map((v) => Math.round(v * 100) / 100));
+      }
+    }
+  }
+  return out;
+}
+
 const args = process.argv.slice(2);
-const force = args.includes('--force');
-const tiles = args.filter((a) => a !== '--force').flatMap((a) => a.split(';')).filter(Boolean).map((a) => a.split(',').map(Number));
+const force = args.includes('--force'), withWater = args.includes('--water');
+const tiles = args.filter((a) => !a.startsWith('--')).flatMap((a) => a.split(';')).filter(Boolean).map((a) => a.split(',').map(Number));
 if (!tiles.length || tiles.some((t) => t.length !== 2 || t.some(Number.isNaN))) {
   console.error('usage: bun tools/town_ground.mjs [--force] i,j [i,j ...]');
   process.exit(2);
@@ -160,9 +193,11 @@ if (!tiles.length || tiles.some((t) => t.length !== 2 || t.some(Number.isNaN))) 
 mkdirSync(OUT, { recursive: true });
 for (const [i, j] of tiles) {
   const src = join(OUT, `t_${i}_${j}.glb`), dst = join(OUT, `g_${i}_${j}.json`);
+  const more = (bytes) => { if (withWater) writeFileSync(join(OUT, `s_${i}_${j}.json`), JSON.stringify(waters(parse(bytes)))); };
   if (!force && existsSync(dst) && existsSync(src)) {
     const old = JSON.parse(readFileSync(dst, 'utf8'));
-    if (old.version === META.version && old.curbs) {
+    if (old.version === META.version && old.curbs && old.curb_mesh !== undefined) {
+      more(readFileSync(src));
       console.log(`tile ${i} ${j}: up to date`);
       continue;
     }
@@ -185,5 +220,6 @@ for (const [i, j] of tiles) {
   if (!g.meshes.length) throw new Error(`tile ${i} ${j}: no ground mesh`);
   writeFileSync(src, bytes);
   writeFileSync(dst, JSON.stringify(g));
+  more(bytes);
   console.log(`tile ${i} ${j}: ${g.meshes.map((m) => `${m.material} ${m.idx.length / 3}`).join(', ')} triangles, ${g.trees.length} trees, ${g.curbs.length} parts of curbs, ${Object.keys(g.houses).length} houses`);
 }

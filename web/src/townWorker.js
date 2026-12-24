@@ -5,6 +5,7 @@
 // a frame).
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { ownWalls, thingMeshes, thingsOf } from './thingKinds.js';
+import OFF from './townOff.json';            // posts of the tiles that stand on a carriageway (tools/base_things.py)
 import { cityOwns, fenceInRiver, hidesCity, nearCity, onBridge, withoutCity } from './citySide.js';
 
 const GLB_MAGIC = 0x46546c67, CHUNK_JSON = 0x4e4f534a, CHUNK_BIN = 0x004e4942;
@@ -14,6 +15,7 @@ const COLS = 32;                 // collision columns across a tile
 const HF_N = 129;                // height field nodes across a tile (2 m)
 const PANEL = 2.5, PANEL_H = 2.0, PANEL_T = 0.12, SLEEPER = 0.6;
 const KEEP = 1024, PART = 1023, KEEP_BIT = 1 << 19;      // `_FEATURE_ID_1` of the detail files; as in detail.js
+const GROUND = /^solid__W_\d+_\d+_ground$/;
 const cancelled = new Set();
 
 /** The JSON and the binary chunk of a GLB. */
@@ -103,13 +105,14 @@ async function readTile(buf) {
   const { json, bin } = parseGlb(buf);
   const views = await bufferViews(json, bin);
   const meshes = [];
-  let extras = null, detail = null;
+  let extras = null, detail = null, water = null;
   const visit = (ni, parent) => {
     const node = json.nodes[ni];
     let m = nodeMatrix(node);
     if (parent) m = mul(parent, m);
     if (node.name === 'town_extras') extras = JSON.parse(node.extras?.json ?? '{}');
     if (node.name === 'detail_extras') detail = JSON.parse(node.extras?.json ?? '{}');
+    if (node.name === 'water_extras') water = JSON.parse(node.extras?.json ?? '{}');
     if (node.mesh !== undefined) {
       for (const prim of json.meshes[node.mesh].primitives) {
         const at = prim.attributes;
@@ -138,7 +141,7 @@ async function readTile(buf) {
     for (const c of node.children ?? []) visit(c, m);
   };
   for (const ni of json.scenes?.[json.scene ?? 0]?.nodes ?? []) visit(ni, null);
-  return { meshes, extras: extras ?? {}, detail };
+  return { meshes, extras: extras ?? {}, detail, water };
 }
 
 function mul(a, b) {
@@ -161,7 +164,7 @@ function place(out, o, x, y, z, yaw, sx = 1) {
 /** The height field of the tile from the ground mesh (NaN where no ground face is: the site rectangle). */
 function heightField(meshes, tile) {
   const hf = new Float32Array(HF_N * HF_N).fill(NaN);
-  const ground = meshes.filter((m) => /^solid__W_\d+_\d+_ground$/.test(m.name));
+  const ground = meshes.filter((m) => GROUND.test(m.name) || m.name.startsWith('solid__wt_'));      // with the beds of the waters
   if (!ground.length) return hf;
   const cell = tile.size / (HF_N - 1);          // the nodes 2 m apart, the last one on the far edge (hfAt, terrain.addGrid)
   const { x0, z0, size } = tile;
@@ -395,29 +398,84 @@ function numberParts(meshes, bases) {
   }
 }
 
+const inBoxes = (boxes, x, z) => boxes.some(([x0, z0, x1, z1]) => x > x0 && x < x1 && z > z0 && z < z1);
+const without = (trees, boxes) => (trees && boxes?.length ? trees.filter((r) => !inBoxes(boxes, r[1], r[3])) : trees);
+
+/** The triangles `cuts` ({material: {n, t}}, `n` = the size of the mesh they were made for, `t` = their numbers, or `r` = runs of
+ * them: first, count, …) of the ground go. */
+function cutGround(meshes, cuts, size) {
+  for (const m of meshes) {
+    const c = GROUND.test(m.name) ? cuts[m.material] : null;
+    if (!c) continue;
+    const tris = new Set(c.t), at = size.get(m);
+    for (let k = 0; c.r && k < c.r.length; k += 2) for (let q = 0; q < c.r[k + 1]; q++) tris.add(c.r[k] + q);
+    // the numbers are those of the whole mesh: `at` = the first index of each triangle that is left -> its number
+    let n = 0;
+    const { idx } = m, kept = [];
+    for (let t = 0; t < idx.length; t += 3) {
+      if (tris.has(at.num[t / 3])) continue;
+      kept.push(at.num[t / 3]);
+      idx[n++] = idx[t]; idx[n++] = idx[t + 1]; idx[n++] = idx[t + 2];
+    }
+    m.idx = idx.slice(0, n);
+    at.num = kept;
+  }
+}
+const sizes = (meshes) => new Map(meshes.filter((m) => GROUND.test(m.name)).map((m) => [m, { n: m.idx.length, num: Array.from({ length: m.idx.length / 3 }, (_, t) => t) }]));
+const fits = (size, cuts) => Object.entries(cuts).every(([mat, c]) => [...size].find(([m]) => m.material === mat)?.[1].n === c.n);
+
+/** The plants of a water ([x, y, z, height, kind, …] of reeds.js) from their 4 x 16 bits (`plants` in detail_water.py). */
+function plants(W, tile) {
+  const b = Uint8Array.from(atob(W?.d ?? ''), (c) => c.charCodeAt(0)), v = new Uint16Array(b.buffer), out = [];
+  for (let k = 0; k < v.length; k += 4) out.push(tile.x0 + v[k] / 100, W.y0 + v[k + 2] / 100, tile.z0 + v[k + 1] / 100, (v[k + 3] >> 2) / 100, v[k + 3] & 3);
+  return out;
+}
+
+/**
+ * Puts the waters into a tile (blender/detail_water.py): the real bed and the running water take the place of the ground
+ * triangles `cut`, of the flat water of the base tile (not of the lake) and of the invisible wall on its shores.
+ */
+function mergeWater(meshes, extras, file, size, msg) {
+  const W = file.water ?? {};
+  if (!fits(size, W.cut ?? {})) {
+    console.warn(`town: the waters of ${msg.i},${msg.j} were made for another ground`);
+    return null;
+  }
+  cutGround(meshes, W.cut ?? {}, size);
+  for (let k = meshes.length - 1; k >= 0; k--) {
+    const m = meshes[k];
+    if (m.name.startsWith('water__') && m.material !== 'k16_lake_water') meshes.splice(k, 1);
+    else if (W.shore && m.material === 'k16_town_shore' && m.idx.length === W.shore.n) {
+      const tris = new Set(W.shore.t);
+      dropTriangles(m, (t) => tris.has(t / 3));
+    }
+  }
+  meshes.push(...file.meshes);
+  extras.trees = without(extras.trees, W.clear);
+  extras.reeds = [...(extras.reeds ?? []), ...plants(W.reeds, msg.tile)];
+  return { flow: W.flow ?? [] };
+}
+
 /**
  * Puts the detail layer into a tile: the placeholder houses `drop` and the trees in `clear` go, the meshes of the
  * detail file come. A new road surface (`solid__rd_*`) replaces the ground triangles `gcut`, but only when the ground is
- * the one it was made for. Returns the extras of the detail file.
+ * the one it was made for (`ccut`: the same for the curbs of the base). Returns the extras of the detail file.
  */
-function mergeDetail(meshes, extras, file, msg) {
+function mergeDetail(meshes, extras, file, size, msg) {
   const { drop, clear } = msg.detail;
   const gone = new Set(drop);
   for (const m of meshes) if (m.fid) dropTriangles(m, (t) => gone.has(m.fid[m.idx[t]]));
-  if (extras.trees && clear.length) {
-    extras.trees = extras.trees.filter((r) => !clear.some(([x0, z0, x1, z1]) => r[1] > x0 && r[1] < x1 && r[3] > z0 && r[3] < z1));
-  }
+  extras.trees = without(extras.trees, clear);
   const D = file.detail ?? {};
   if (D.trees) extras.trees = [...(extras.trees ?? []), ...D.trees];
-  const grounds = meshes.filter((m) => /^solid__W_\d+_\d+_ground$/.test(m.name));
-  const cuts = Object.entries(D.gcut ?? {});
-  const same = cuts.every(([mat, c]) => grounds.find((m) => m.material === mat)?.idx.length === c.n);
+  const same = fits(size, D.gcut ?? {});
   if (!same) console.warn(`town: the roads of ${msg.i},${msg.j} were made for another ground`);
-  else {
-    for (const [mat, c] of cuts) {
-      const tris = new Set(c.t);
-      dropTriangles(grounds.find((m) => m.material === mat), (t) => tris.has(t / 3));
-    }
+  else cutGround(meshes, D.gcut ?? {}, size);
+  // the curbs of the base on the measured roads: the new surface has its own
+  const curbs = D.ccut && meshes.find((m) => m.name === `solid__W_${msg.i}_${msg.j}_curbs`);
+  if (same && curbs && curbs.idx.length === D.ccut.n) {
+    const tris = new Set(D.ccut.t);
+    dropTriangles(curbs, (t) => tris.has(t / 3));
   }
   numberParts(file.meshes, msg.detail.bases);
   for (const m of file.meshes) if (same || !m.name.startsWith('solid__rd_')) meshes.push(m);
@@ -452,18 +510,23 @@ function keepParts(m, fence) {
 
 async function load(msg) {
   const { id, url, tile } = msg;
-  // without its detail file a tile shows the placeholder houses
-  const [buf, more] = await Promise.all([fetchBuffer(url),
-    msg.detail ? fetchBuffer(msg.detail.url).then(readTile).catch((e) => { console.warn(`town: no detail: ${e.message}`); return null; }) : null]);
+  // without its detail file a tile shows the placeholder houses, without its waters the flat ones
+  const optional = (u, what) => (u ? fetchBuffer(u).then(readTile).catch((e) => { console.warn(`town: no ${what}: ${e.message}`); return null; }) : null);
+  const [buf, more, wet] = await Promise.all([fetchBuffer(url), optional(msg.detail?.url, 'detail'), optional(msg.water, 'water')]);
   if (cancelled.has(id)) return null;
   const { meshes, extras } = await readTile(buf);
+  const off = url.includes(`/${OFF.version}/`) ? OFF.tiles[`${msg.i},${msg.j}`] : null;
+  for (const k in off ?? {}) if (extras.inst?.[k]) extras.inst[k] = extras.inst[k].filter((_, n) => !off[k].includes(n));
+  for (const k of more?.detail?.icut ?? []) if (extras.inst) delete extras.inst[k];      // the measured poles and signs come with the detail
+  const size = sizes(meshes);
+  const water = wet && mergeWater(meshes, extras, wet, size, msg);      // before the height field: the bed is the ground there
   const hf = heightField(meshes, tile);
   // the posts and the signs of the other bank go first: a thing (things.js) finds its instance by the number of its row
   if (nearCity([tile.x0, tile.z0])) {
     for (const [k, rows] of Object.entries(extras.inst ?? {})) extras.inst[k] = rows.filter((r) => { const [x, y, z] = r.map(Math.fround); return !cityOwns(x, z) && !onBridge(x, y, z); });      // as keepParts
   }
   const { mats, boxes } = instances(extras, hf, tile);
-  const detail = more && mergeDetail(meshes, extras, more, msg);      // after the height field: the new roads have holes in the base ground
+  const detail = more && mergeDetail(meshes, extras, more, size, msg);      // after the height field: the new roads have holes in the base ground
   if (boxes.length) meshes.push(fenceMesh(boxes));
   // what falls (things.js): the walls of the generator for it go, each thing gets its own
   const lists = [[extras.inst, null], [detail?.inst, detail?.brk]];
@@ -481,7 +544,7 @@ async function load(msg) {
   // [kind, x, y, z, yaw, scale, lean x, lean z, width, height]: the last four only for the measured trees of the yards
   const trees = new Float32Array((extras.trees ?? []).flatMap((r) => (r.length > 6 ? r : [...r, 0, 0, 1, 1])));
   const transfer = [hf.buffer, trees.buffer, ...Object.values(mats).map((m) => m.buffer), ...buffersOf(meshes, col)];
-  const out = { op: 'tile', id, i: msg.i, j: msg.j, meshes, col, hf, inst: mats, trees, detail, things, extras: { ...extras, trees: undefined } };
+  const out = { op: 'tile', id, i: msg.i, j: msg.j, meshes, col, hf, inst: mats, trees, detail, water, things, extras: { ...extras, trees: undefined } };
   return { out, transfer: [...new Set(transfer)] };
 }
 

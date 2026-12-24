@@ -264,6 +264,7 @@ FREESOUND = {
     267223: ('gkillhour', 3112522, 'Sinking_Submarine.wav', 'by-4.0'),
     90794: ('kMoon', 1437582, 'Water_Bubbles_Bassy.wav', 'by-3.0'),
     67884: ('Benboncan', 634166, 'Lake Waves 2.wav', 'by-4.0'),
+    425141: ('gis_sweden', 1391542, 'Small Brook Loopable (field recording walk with daughter - rec 4).wav'),
 }
 
 # key -> (author, page, licence key) of the files in data/sfx/<key>/. The Soundly Free library has no download URL:
@@ -435,6 +436,7 @@ SOUNDS = {
     'bullet_water': [(675947, None, t, 0.6) for t in (0.85, 2.65, 4.1, 5.5, 8.4, 11.0, 13.55, 15.1)],
     'blast_water': [(519008,), (147879, None, 0, 3.5)],
     'shore_loop': [(67884, None, 8.0, 18.0)],
+    'stream_loop': [(425141, None, 6.0, 16.0)],
     # ---- the car in the water: it falls in, drives through it, fills, sinks; its air comes up
     'car_splash': [(442773,), (529794, None, 0.1, 2.4), (273834, None, 0.05, 2.0)],
     'car_wade_loop': [(453676, None, 10.0, 8.0)],

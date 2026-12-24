@@ -35,6 +35,7 @@ import { setupPond } from './pond.js';
 import { setupTown } from './town.js';
 import { setupDetail } from './detail.js';
 import { createThings } from './things.js';
+import { createRoadLamps } from './roadLamps.js';
 import { createWorldMap, MAP_W, MAP_H } from './worldMap.js';
 import { createGarages } from './garages.js';
 import { createSigns } from './signs.js';
@@ -66,6 +67,7 @@ const LEVEL_NAMES = { B1: 'Подвал', F1: '1-й этаж', F2: '2-й эта�
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const NOCULL = new URLSearchParams(location.search).has('nocull');      // no occlusion culling (to compare)
+const NOWATER = new URLSearchParams(location.search).has('nowater');    // the flat waters of the base tiles (to compare)
 const NODETAIL = new URLSearchParams(location.search).has('nodetail');  // the placeholder houses everywhere (to compare)
 const $ = (id) => document.getElementById(id);
 const overlay = $('overlay');
@@ -394,6 +396,7 @@ let kvartal = null;         // the quarter at Jubilejas iela: its buildings, roo
 let garages = null;         // the garages: gates, light of the day, colliders, HUD (garages.js)
 let inventory = null;       // the weapons and their modules (inventory.js, key I)
 let ambience = null;        // trees, birds, wind, traffic far away, the sounds of the flats (ambience.js)
+let roadLamps = null;       // the light of the lamps at the measured roads (roadLamps.js)
 let things = null;          // the fences, gates, posts and signs of the territory (things.js)
 let detail = null;          // the detailed houses of the territory (detail.js); null = there are none
 let townMeta = null;        // web/public/town_meta.json
@@ -468,6 +471,7 @@ async function buildWorld() {
   await arrived();
   const actorFiles = fetchActorFiles(gltfLoader);      // the characters and weapons download in parallel
   const townMetaReq = json('town_meta.json');
+  const watersReq = NOWATER ? { tiles: [], bodies: [] } : fetch(asset('water.json')).then((r) => r.json());
   const catalogReq = NODETAIL ? { tiles: {} } : fetch(asset('detail.json')).then((r) => r.json());
   const kvReq = json('kvartal.json'), kvModel = loadModel(gltfLoader, 'kvartal.glb'), townParts = loadModel(gltfLoader, 'town_parts.glb');
   meta = await json('k16_meta.json');
@@ -652,11 +656,12 @@ async function buildWorld() {
   reeds = createReeds({ renderer, scene, camera, autumn, lights });
   reeds.enabled = gfx.grass;
   things = createThings({ scene, renderer, physics, world, audio, fx, camera, grass });
+  roadLamps = createRoadLamps({ camera, lights, autumn, things });
   if (Object.keys(catalog.tiles).length) {
     detail = await setupDetail({ scene, renderer, camera, gltfLoader, catalog, townHouses: townMeta.houses, fixtures: (await fixtures).scene, lights, destruction, physics, autumn, audio, fx, occlusion, things });
   }
-  town = await setupTown({ scene, renderer, camera, townMeta, gltfLoader, k16Root: gltf.scene, lights, autumn, destruction, physics, trees, pond, occlusion, grass, reeds, detail, things, velocity: () => velocity, parts: townParts });
-  ambience = createAmbience({ audio, camera, lights, doors, curtains, trees, townMeta, pond: meta.pond, root: gltf.scene });
+  town = await setupTown({ scene, renderer, camera, townMeta, gltfLoader, k16Root: gltf.scene, lights, autumn, destruction, physics, trees, pond, occlusion, grass, reeds, detail, things, waters: await watersReq, roadLamps, velocity: () => velocity, parts: townParts });
+  ambience = createAmbience({ audio, camera, lights, doors, curtains, trees, townMeta, stream: town.stream, pond: meta.pond, root: gltf.scene });
   lods = createLods({ camera, zoom });
   lods.enabled = gfx.lod;
   // the cars: offline each car is simulated here; `welcome.cars` of the server replaces them (game.js)
@@ -978,7 +983,7 @@ function setHeight(h) {
 // Key Z: down on the floor (not on a ladder, in a car, in deep water).
 function lieDown() {
   if (prone || seat || !onFloor || onLadder || !game || game.mode === 'spec' || !canAct()) return;
-  if (pond.depth(player.start.x, player.start.z, player.start.y - RADIUS) >= PRONE_WATER) return;
+  if (waterOver(player.start.x, player.start.z, player.start.y - RADIUS) >= PRONE_WATER) return;
   prone = true;
   crouched = false;
   setHeight(PRONE_H);
@@ -2324,6 +2329,7 @@ function advance(dt, now) {
     town.update(dt);
     detail?.update(dt);
     things.update(dt);
+    roadLamps.update(dt);
     reeds.update(dt);
     pond.update(dt);
     if (seat && !active) driveControls(false);

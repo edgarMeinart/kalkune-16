@@ -16,6 +16,7 @@ import numpy as np
 
 import detail_street as ds
 import detail_yard_props as props
+from detail_pave import measured
 from detail_street import CONCRETE, METAL, WIRE, WOOD, Shape, Way, h01, in_poly, lin, near, noise, ring_segs, seg_dist, smooth
 
 DETAIL = os.path.join(ds.ROOT, 'data', 'detail')
@@ -430,6 +431,7 @@ class Yards:
                 k = np.clip(np.searchsorted(w.S, s, side='right') - 1, 0, len(w.U) - 1)
                 on &= np.abs(w.U[k] @ u) < 0.87                     # one along the fence is no gap
             bad[m] |= on
+        bad |= measured(P, 0.12)                                     # the measured roads with their sidewalks and paths
         for r in self.rails:
             bad |= seg_dist(P, r[:-1], r[1:]) < 2.6
         return bad
@@ -649,13 +651,17 @@ class Yards:
             on = np.nonzero((np.abs(o) < w.half - 0.3) & (s > 0) & (s < w.L))[0]
             if len(on) and (best is None or on[0] < best):
                 best = int(on[0])
+        on = np.nonzero(measured(P))[0]                             # a measured road, its sidewalk or a path comes first
+        if len(on):
+            best = int(on[0]) if best is None else min(best, int(on[0]))
         return P[best] if best is not None else None
 
     # ------------------------------------------------------------------------- the fences in the tile
 
     def mine(self, p):
+        """The point is in this tile, and the tile has ground there (the site of the game is a hole in some tiles)."""
         x0, z0, x1, z1 = self.rect
-        return x0 <= p[0] < x1 and z0 <= p[1] < z1
+        return x0 <= p[0] < x1 and z0 <= p[1] < z1 and not np.isnan(self.height(p)[0])
 
     def height(self, P):
         """The ground; a point beyond the edge of the tile gets the height at the edge."""
@@ -1143,6 +1149,7 @@ class Yards:
                 for b in self.beds:
                     on |= b.raw(P[:, 0], P[:, 1], cut=False) > 0
                 on &= (t >= 0) & np.char.startswith(self.G.mat[np.maximum(t, 0)].astype(str), ds.RD)
+                on &= ~measured(P, 0.6)                                # a measured road under a roof on posts
                 if on.any():
                     err.append(f'yards: {0.09 * on.sum():.1f} m2 of a path or a bed in a building at {P[on][0].round(1).tolist()}')
         for n, (kind, R, y, y0, rise, hx) in enumerate(self.stand):
