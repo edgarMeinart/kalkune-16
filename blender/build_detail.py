@@ -2358,7 +2358,7 @@ def build_tile(i, j, extra, coll, mats, out_dir):
         for n, rows in src.items():
             ex['inst'][n] += rows
     e = bpy.data.objects.new('detail_extras', None)
-    e['json'] = json.dumps(ex, ensure_ascii=False, separators=(',', ':'))
+    e['json'] = json.dumps(ex, ensure_ascii=False, separators=(',', ':'), allow_nan=False)      # the browser cannot read NaN: the tile would be lost
     coll.objects.link(e)
     objs = [o for o in objs + sobj if o] + [e]
     prims = sum(len(o.data.materials) for o in objs if o.data)
