@@ -42,7 +42,7 @@
    "s1": 225.0,
    "road": {
     "surface": "asphalt_patched",
-    "width": 6,
+    "width": 6.0,
     "wear": 3,
     "potholes": 3,
     "ruts": null,
@@ -564,7 +564,7 @@
    "s1": 475.0,
    "road": {
     "surface": "asphalt_patched",
-    "width": 6.5,
+    "width": 6.2,
     "wear": 2,
     "potholes": 1,
     "ruts": null,
@@ -577,9 +577,9 @@
    "features": [
     {
      "kind": "road_sign",
-     "side": "right",
-     "d": 7,
-     "s": 471.5
+     "side": "left",
+     "d": 5.5,
+     "s": 468.5
     }
    ],
    "photos": [
@@ -831,14 +831,10 @@
    "s1": 75.0,
    "road": {
     "surface": "gravel",
-    "width": 4.5,
+    "width": 5,
     "wear": 2,
     "potholes": 1,
-    "ruts": {
-     "depth": 0.03,
-     "gauge": 1.5,
-     "grass_mid": false
-    },
+    "ruts": null,
     "puddles": 0,
     "shoulder": "grass",
     "loose_stone": 2,

@@ -10,14 +10,14 @@
  "length": 13.45,
  "width": 9.28,
  "visible": true,
- "confidence": 0.55,
+ "confidence": 0.6,
  "kind": "house",
  "storeys": 1,
- "attic": true,
+ "attic": false,
  "wall": {
   "mat": "brick_red",
   "colour": "#a8523f",
-  "colour2": "#c9c3b0",
+  "colour2": "#b9b3a2",
   "wear": 2
  },
  "plinth_h": 0.4,
@@ -26,7 +26,7 @@
   "mat": "metal",
   "colour": "#4a4a4a",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 2
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -34,33 +34,38 @@
   {
    "kind": "downpipe",
    "side": "street",
-   "u": 0.96
+   "u": 0.97
+  },
+  {
+   "kind": "antenna",
+   "side": "left",
+   "u": 0.4
   }
  ],
  "fence": {
   "type": "picket",
-  "h": 1.3,
+  "h": 1.5,
   "colour": "#2f6b3a",
   "setback": 4,
-  "gate_u": 0.5
+  "gate_u": 1.1
  },
  "plants": [
   {
-   "kind": "shrub",
-   "u": 0.35,
-   "dist": 4,
+   "kind": "apple",
+   "u": 0.3,
+   "dist": 8,
+   "h": 5
+  },
+  {
+   "kind": "apple",
+   "u": 0.7,
+   "dist": 9,
    "h": 5
   },
   {
    "kind": "shrub",
-   "u": 0.05,
-   "dist": 5,
-   "h": 4
-  },
-  {
-   "kind": "shrub",
-   "u": 1.0,
-   "dist": 4,
+   "u": 0.1,
+   "dist": 6,
    "h": 3
   }
  ],
@@ -70,28 +75,20 @@
    "side": "street",
    "win": [
     {
-     "u": 0.1,
+     "u": 0.12,
      "floor": 0,
-     "w": 0.9,
-     "h": 1.3,
+     "w": 0.8,
+     "h": 1.2,
      "sill": 0.9,
      "type": "one_sash"
     },
     {
-     "u": 0.72,
+     "u": 0.62,
      "floor": 0,
      "w": 1.3,
-     "h": 1.5,
-     "sill": 0.9,
-     "type": "two_sash"
-    },
-    {
-     "u": 0.66,
-     "floor": 1,
-     "w": 0.95,
      "h": 1.4,
-     "sill": 0.5,
-     "type": "attic"
+     "sill": 0.9,
+     "type": "plastic"
     }
    ],
    "door": null,
@@ -110,9 +107,9 @@
    "win": [
     {
      "w": 1.3,
-     "h": 1.5,
+     "h": 1.4,
      "sill": 0.9,
-     "type": "two_sash",
+     "type": "plastic",
      "u": 0.25,
      "floor": 0
     }
@@ -130,19 +127,11 @@
    "win": [
     {
      "w": 1.3,
-     "h": 1.5,
+     "h": 1.4,
      "sill": 0.9,
-     "type": "two_sash",
+     "type": "plastic",
      "u": 0.75,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -156,10 +145,24 @@
    "date": "2011-09",
    "pano": "6IlaxN1HAbjd3xo1SofIZw",
    "dist": 13.3
+  },
+  {
+   "file": "737_w1_2019-08.webp",
+   "date": "2019-08",
+   "pano": "Fl8zyVFuHdmrwCy9wkzSGw",
+   "dist": 19.8
+  },
+  {
+   "file": "737_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "tV3l048JwvmXR2_OVT-U1w",
+   "dist": 21.1
   }
  ],
  "notes": [
+  "storeys 2 -> 1: the scan gives 7.28 m",
   "door on the right side: no photo shows one",
+  "street: window at u 0.62, floor 1 left out (no room)",
   "right: window at u 0.75, floor 0 left out (no room)"
  ]
 }

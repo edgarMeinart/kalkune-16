@@ -1,7 +1,7 @@
 {
  "id": 285,
  "addr": "Lielā iela 44, Daugavpils",
- "inferred": true,
+ "inferred": false,
  "road": 1453748935,
  "street_normal": [
   0.1604,
@@ -9,28 +9,34 @@
  ],
  "length": 6.3,
  "width": 12.22,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.5,
  "kind": "house",
  "storeys": 1,
  "attic": false,
  "wall": {
-  "mat": "boards_h",
-  "colour": "#5f7a52",
+  "mat": "silicate",
+  "colour": "#cfc6b4",
   "colour2": null,
   "wear": 2
  },
- "plinth_h": 0.4,
+ "plinth_h": 0.3,
  "roof": {
-  "shape": "gable",
-  "mat": "slate",
-  "colour": "#83847f",
-  "ridge": "across",
-  "chimneys": 1
+  "shape": "flat",
+  "mat": "felt",
+  "colour": "#3a3a3a",
+  "ridge": null,
+  "chimneys": 0
  },
- "frame_colour": "#6b4a35",
- "nalichnik": true,
- "features": [],
+ "frame_colour": "#808080",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "meter_box",
+   "side": "street",
+   "u": 0.85
+  }
+ ],
  "fence": null,
  "plants": [],
  "entrances": 1,
@@ -39,12 +45,12 @@
    "side": "street",
    "win": [],
    "door": {
-    "u": 0.57,
-    "style": "board",
-    "canopy": true
+    "u": 0.3,
+    "style": "metal",
+    "canopy": false
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",
@@ -151,10 +157,31 @@
    "inferred": true
   }
  ],
- "photos": [],
- "notes": [
-  "no photo",
-  "door on the street side: no photo shows one",
-  "street: window at u 0.75, floor 0 left out (no room)"
- ]
+ "photos": [
+  {
+   "file": "285_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "7e03_Q9A5W1B1f_bVwK2SQ",
+   "dist": 14
+  },
+  {
+   "file": "285_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "2G__fWHCaBSTsLXg2iyfaA",
+   "dist": 13.1
+  },
+  {
+   "file": "285_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "HSgYkBFQlJ6XOsLPiidQNA",
+   "dist": 20.5
+  },
+  {
+   "file": "285_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "nIG-pq6upaQ9Vng2QQY5qg",
+   "dist": 29.3
+  }
+ ],
+ "notes": []
 }

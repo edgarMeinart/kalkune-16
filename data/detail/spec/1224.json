@@ -1,7 +1,7 @@
 {
  "id": 1224,
  "addr": "Vītolu iela 14, Daugavpils",
- "inferred": true,
+ "inferred": false,
  "road": 39066577,
  "street_normal": [
   0.2415,
@@ -9,78 +9,95 @@
  ],
  "length": 7.03,
  "width": 5.95,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.5,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#bdb8ab",
+  "colour": "#d8d8d0",
   "colour2": null,
-  "wear": 1
+  "wear": 2
  },
- "plinth_h": 0.4,
+ "plinth_h": 0.3,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#83847f",
-  "ridge": "along",
+  "colour": "#5a5f5e",
+  "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#6b4a35",
+ "frame_colour": "#6b3a2e",
  "nalichnik": false,
- "features": [],
- "fence": null,
- "plants": [],
+ "features": [
+  {
+   "kind": "antenna",
+   "side": "street",
+   "u": 0.9
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.2,
+  "colour": "#9a9a8a",
+  "setback": 2.0,
+  "gate_u": 0.1
+ },
+ "plants": [
+  {
+   "kind": "apple",
+   "u": 0.1,
+   "dist": 6.0,
+   "h": 5.0
+  },
+  {
+   "kind": "shrub",
+   "u": 0.8,
+   "dist": 3.0,
+   "h": 1.5
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
+     "u": 0.3,
+     "floor": 0,
+     "w": 0.8,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 0.8,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash"
     }
    ],
    "door": {
-    "u": 0.59,
-    "style": "board",
-    "canopy": true
+    "u": 0.8862019914651493,
+    "style": "panel",
+    "canopy": false
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 0.8,
+     "h": 1.2,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.75,
-     "floor": 0
-    },
-    {
      "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "floor": 0
     }
    ],
    "door": null,
@@ -91,20 +108,12 @@
    "side": "right",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 0.8,
+     "h": 1.2,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
      "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "floor": 0
     }
    ],
    "door": null,
@@ -115,20 +124,28 @@
    "side": "back",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 0.8,
+     "h": 1.2,
+     "sill": 0.9,
      "type": "two_sash",
      "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 0.8,
+     "h": 1.2,
+     "sill": 0.9,
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -142,11 +159,31 @@
    "date": "2011-09",
    "pano": "AlJSVbWewH2ks9zABXEt1Q",
    "dist": 20.8
+  },
+  {
+   "file": "1224_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "IJ0uBZ8oyI94lmqH-1B6Lw",
+   "dist": 29.9
+  },
+  {
+   "file": "1224_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "EbGWofKqeOSRdRiQthYvpw",
+   "dist": 26.4
+  },
+  {
+   "file": "1224_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "PcupdeN0cPPQtMOtd8RyOQ",
+   "dist": 33.9
+  },
+  {
+   "file": "1224_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Md9-D3KhizjcBLb6jMuIaw",
+   "dist": 35
   }
  ],
- "notes": [
-  "the photos do not show the house",
-  "door on the street side: no photo shows one",
-  "street: window at u 0.75, floor 0 left out (no room)"
- ]
+ "notes": []
 }

@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.4,
  "roof": {
-  "shape": "gable",
+  "shape": "shed",
   "mat": "metal",
   "colour": "#3a3f44",
   "ridge": "across",
@@ -35,12 +35,6 @@
    "kind": "porch",
    "side": "street",
    "u": 0.25
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.5,
-   "colour": "#5a4a3a"
   }
  ],
  "fence": {
@@ -240,5 +234,6 @@
  ],
  "notes": [
   "street: window at u 0.30, floor 0 left out (no room)"
- ]
+ ],
+ "needs_review": true
 }

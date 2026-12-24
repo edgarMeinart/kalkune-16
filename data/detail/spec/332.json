@@ -15,8 +15,8 @@
  "storeys": 1,
  "attic": true,
  "wall": {
-  "mat": "brick_red",
-  "colour": "#8d4a3b",
+  "mat": "silicate",
+  "colour": "#bdb8ab",
   "colour2": null,
   "wear": 2
  },
@@ -174,6 +174,24 @@
    "date": "2011-09",
    "pano": "CHklUUUCIXUrmp7BWbTvyA",
    "dist": 27.2
+  },
+  {
+   "file": "332_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "redCuMF3YLCNwVzU8wjdRQ",
+   "dist": 34.2
+  },
+  {
+   "file": "332_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "w0X7HMVCdJyODlszVdwL1g",
+   "dist": 34.7
+  },
+  {
+   "file": "332_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "KdL_LC5mvd0BF2Xht__s7A",
+   "dist": 37.5
   }
  ],
  "notes": [

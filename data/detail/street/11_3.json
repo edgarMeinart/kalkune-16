@@ -692,8 +692,8 @@
     {
      "kind": "bin",
      "side": "right",
-     "d": 4.5,
-     "s": 67.5
+     "d": 4.0,
+     "s": 69.5
     }
    ],
    "photos": [
@@ -716,14 +716,14 @@
    "s0": 75.0,
    "s1": 100.0,
    "road": {
-    "surface": "gravel",
+    "surface": "dirt",
     "width": 5.0,
     "wear": 2,
-    "potholes": 1,
+    "potholes": 0,
     "ruts": null,
     "puddles": 0,
     "shoulder": "grass",
-    "loose_stone": 2,
+    "loose_stone": 1,
     "marking": "none"
    },
    "manholes": 0,
