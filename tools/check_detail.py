@@ -572,20 +572,35 @@ def locked(i, j, ground, houses, meshes, ex, yards):
             x, z = d['at'][0] + c * d['w'] / 2, d['at'][2] - s * d['w'] / 2
             out = [sg for sg in (1, -1) if not any(inside(r, x + sg * s * 0.4, z + sg * c * 0.4) for r in h.outline())]
             if out:
-                doors.append((h.bid, x, d['at'][1], z, out[0] * s, out[0] * c))
+                doors.append((h.bid, x, d['at'][1], z, out[0] * s, out[0] * c, h.g))
     steps = []
     for h in houses:
         g = h.geo['solid']
         for q in h.porch if h.enter else ():
             for f in g.F:
                 V = [g.V[k] for k in f]
-                if all(q[0] - 0.05 < p[0] < q[1] + 0.05 and q[2] - 0.05 < p[1] < q[3] + 0.05 and -2 < p[2] < 0.3 for p in V) and max(p[2] for p in V) - min(p[2] for p in V) < 0.02:
-                    steps.append([h.world(p) for p in V])
+                if all(q[0] - 0.05 < p[0] < q[1] + 0.05 and q[2] - 0.05 < p[1] < q[3] + 0.05 and -3 < p[2] < 0.3 for p in V) and bd.k16.newell(V)[2] > 0.7 * float(np.linalg.norm(bd.k16.newell(V))):          # also the slope before a gate
+                    steps.append(([h.world(p) for p in V], h.g))
+    # the side of a flight that touches the next one is no edge
+    rails = []
+    for h in houses:
+        for a, b in h.rails if h.enter else ():
+            m = [(a[k] + b[k]) / 2 for k in (0, 1)]
+            if sum(q[0] - 0.12 < m[0] < q[1] + 0.12 and q[2] - 0.12 < m[1] < q[3] + 0.12 for q in h.porch) < 2:
+                rails.append((h.world((*a, 0))[::2], h.world((*b, 0))[::2]))
     own = {h.bid for h in houses} | bd.greenhouses()
     rings = [r for h in houses for r in h.outline()] + [b['pts'] for b in bd.TOWN['buildings'] if b['id'] not in own and b.get('rect') and max(abs(i - bd.tile_of(b)[0]), abs(j - bd.tile_of(b)[1])) < 2]
     gone = ex.get('clear') or []
     base = [(t[1], t[3]) for t in ground.data.get('trees') or [] if not any(c[0] < t[1] < c[2] and c[1] < t[3] < c[3] for c in gone)]
-    return detail_yard.no_way(yards, doors, rings, meshes, base + [(t[1], t[3]) for t in ex.get('trees') or []], steps)
+    return detail_yard.no_way(yards, doors, rings, meshes, base + [(t[1], t[3]) for t in ex.get('trees') or []], steps,
+                              rails, [r for h in houses if h.enter for r in h.flight_rings()])
+
+
+def ways(i, j, ground, houses):
+    """Only the ways to the doors: the street without its surfaces."""
+    meshes, rep = [], dict(only='ways')
+    ex = bd.street_of(i, j, ground, houses, lambda name, mat, v, f, uv, c, keep=1, normals=None: meshes.append((name, mat, v, f, uv, c, normals)), rep)
+    return [f'house {b}: no way from the road to the door at [{x}, {z}]' for b, x, z in locked(i, j, ground, houses, meshes, ex, rep['yards'])] if ex else []
 
 
 def street(i, j, ground, houses):
@@ -624,16 +639,22 @@ def min_dist(ring, p):
 
 def main():
     argv, only = sys.argv[sys.argv.index('--') + 1:], None
-    if '--only' in argv:                # houses | street: one half of the checks
+    if '--only' in argv:                # houses | street: one half of the checks; ways: only the ways from the road to the doors
         k = argv.index('--only')
         only = argv[k + 1]
         del argv[k:k + 2]
-        if only not in ('houses', 'street'):
-            sys.exit('--only houses or --only street')
+        if only not in ('houses', 'street', 'ways'):
+            sys.exit('--only houses, --only street or --only ways')
     opt = bd.parse_args(argv)
     faults = defaultdict(list)
     for i, j in opt.tiles:
         ground, houses = bd.build_houses(i, j, opt.houses)
+        if only == 'ways':
+            rows = ways(i, j, ground, houses)
+            n = [sum(q['ext'] for q in h.doors) for h in houses if h.enter]
+            print(f'ways {i},{j}: {len(n)} houses, {sum(n)} doors, {len(rows)} without a way', flush=True)
+            faults['street'] += rows
+            continue
         for h in houses if only != 'street' else ():
             w = f'house {h.bid}'
             ext = [(n, g) for n, g in h.geo.items() if n != 'col']
