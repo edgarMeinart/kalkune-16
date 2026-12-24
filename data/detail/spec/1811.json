@@ -10,13 +10,13 @@
  "length": 9.81,
  "width": 8.31,
  "visible": true,
- "confidence": 0.6,
+ "confidence": 0.7,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#d9a094",
+  "colour": "#d9a08f",
   "colour2": null,
   "wear": 1
  },
@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "tile",
-  "colour": "#8b3a2a",
+  "colour": "#8a3b2e",
   "ridge": "across",
   "chimneys": 1
  },
@@ -37,7 +37,7 @@
    "u": 0.6
   },
   {
-   "kind": "gas_pipe",
+   "kind": "steps",
    "side": "street",
    "u": 0.5
   }
@@ -45,16 +45,22 @@
  "fence": {
   "type": "sheet",
   "h": 1.8,
-  "colour": "#5a3d2e",
-  "setback": 1.5,
-  "gate_u": 0.1
+  "colour": "#5a2f2a",
+  "setback": 2,
+  "gate_u": 0.85
  },
  "plants": [
   {
+   "kind": "shrub",
+   "u": 0.7,
+   "dist": 1.5,
+   "h": 1.2
+  },
+  {
    "kind": "hedge",
-   "u": 0.4,
+   "u": 0.3,
    "dist": 1.0,
-   "h": 1.0
+   "h": 0.8
   }
  ],
  "entrances": 1,
@@ -63,9 +69,17 @@
    "side": "street",
    "win": [
     {
-     "u": 0.4,
+     "u": 0.3,
      "floor": 0,
-     "w": 0.8,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 0.9,
      "h": 1.3,
      "sill": 0.9,
      "type": "plastic"
@@ -79,7 +93,7 @@
      "type": "plastic"
     },
     {
-     "u": 0.6,
+     "u": 0.55,
      "floor": 1,
      "w": 0.7,
      "h": 1.3,
@@ -95,7 +109,7 @@
    "side": "left",
    "win": [
     {
-     "w": 0.8,
+     "w": 0.9,
      "h": 1.3,
      "sill": 0.9,
      "type": "plastic",
@@ -115,23 +129,23 @@
    "side": "right",
    "win": [
     {
-     "u": 0.5,
-     "floor": 0,
      "w": 0.9,
      "h": 1.3,
      "sill": 0.9,
-     "type": "one_sash"
+     "type": "plastic",
+     "u": 0.5,
+     "floor": 0
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": false
+   "inferred": true
   },
   {
    "side": "back",
    "win": [
     {
-     "w": 0.8,
+     "w": 0.9,
      "h": 1.3,
      "sill": 0.9,
      "type": "plastic",
@@ -164,6 +178,24 @@
    "date": "2011-09",
    "pano": "uPuB8RjjTRQ3EDyVoRR0xQ",
    "dist": 12.3
+  },
+  {
+   "file": "1811_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "UOdvi9_QakVYbvnreMChRQ",
+   "dist": 21.5
+  },
+  {
+   "file": "1811_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "16GeWJFICL7fikXaqMbT3Q",
+   "dist": 16.6
+  },
+  {
+   "file": "1811_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "tlrK2NED6X_AsTko8URSWA",
+   "dist": 40.7
   }
  ],
  "notes": [

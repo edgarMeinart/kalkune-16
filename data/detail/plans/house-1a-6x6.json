@@ -64,6 +64,207 @@
   "links": [],
   "notes": "No plan with room areas was found; the catalogue entries give only the type, the number of rooms and the year. Room areas are typical Soviet norms, so treat them as estimates. A 49 m² footprint may hold a hall with stair and store, a kitchen, a common room on the ground floor, and bedrooms under the roof. Typical Soviet practice: the hall has a store room where a stair to the attic is later fitted. Some projects use stove heating and aerated-concrete walls."
  },
- "layouts": [],
- "tries": 1
+ "layouts": [
+  {
+   "house": 1224,
+   "length": 7.03,
+   "width": 5.95,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.12,
+        "v0": 0.3,
+        "u1": 6.73,
+        "v1": 1.6,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.0,
+        "v1": 2.4,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Общая комната",
+        "kind": "living",
+        "u0": 3.12,
+        "v0": 1.72,
+        "u1": 6.73,
+        "v1": 4.2,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Спальня родителей",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 2.52,
+        "u1": 3.0,
+        "v1": 5.65,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Лестница на мансарду",
+        "kind": "stair",
+        "u0": 5.53,
+        "v0": 4.32,
+        "u1": 6.73,
+        "v1": 5.65,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 3.12,
+        "v0": 4.32,
+        "u1": 5.41,
+        "v1": 5.65,
+        "flat": -1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        0,
+        -1
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        2,
+        5
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "house": 1441,
+   "length": 7.0,
+   "width": 5.96,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 5.14,
+        "v0": 2.22,
+        "u1": 6.7,
+        "v1": 3.9,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Лестница на мансарду",
+        "kind": "stair",
+        "u0": 5.14,
+        "v0": 4.02,
+        "u1": 6.7,
+        "v1": 5.66,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 2.82,
+        "v0": 0.3,
+        "u1": 6.7,
+        "v1": 2.1,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Общая комната",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 2.7,
+        "v1": 4.5,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Спальня родителей",
+        "kind": "bed",
+        "u0": 2.82,
+        "v0": 2.22,
+        "u1": 5.02,
+        "v1": 5.66,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 0.3,
+        "v0": 4.62,
+        "u1": 2.7,
+        "v1": 5.66,
+        "flat": -1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        0,
+        -1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        4
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        4,
+        5
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 4
 }

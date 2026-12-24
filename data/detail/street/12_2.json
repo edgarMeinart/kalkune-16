@@ -137,14 +137,14 @@
    "s0": 50.0,
    "s1": 75.0,
    "road": {
-    "surface": "dirt",
-    "width": 4.5,
+    "surface": "gravel",
+    "width": 4.0,
     "wear": 2,
     "potholes": 1,
     "ruts": null,
     "puddles": 1,
     "shoulder": "grass",
-    "loose_stone": 1,
+    "loose_stone": 2,
     "marking": "none"
    },
    "manholes": 0,

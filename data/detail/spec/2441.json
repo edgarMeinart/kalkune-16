@@ -127,9 +127,28 @@
    "inferred": true
   }
  ],
- "photos": [],
+ "photos": [
+  {
+   "file": "2441_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "1vclJ9Y3MH1m_r-UPO994Q",
+   "dist": 32.9
+  },
+  {
+   "file": "2441_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "FOqs8-PWetIPanIw3ke0NA",
+   "dist": 35.1
+  },
+  {
+   "file": "2441_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "eelKxl6CNaVqGjSD79EvFQ",
+   "dist": 33.2
+  }
+ ],
  "notes": [
-  "another house stands in front",
+  "the photos do not show the house",
   "door on the street side: no photo shows one",
   "street: window at u 0.25, floor 0 left out (no room)"
  ]
