@@ -98,7 +98,7 @@ if (unfinished) netStatus.textContent = 'Прошлая загрузка не з
 // The large files and the libraries download while the player is in the menu. The code of the game and the world wait for
 // the choice.
 if (!navigator.connection?.saveData) {
-  preload();
-  for (const lib of [import('three'), import('@dimforge/rapier3d-compat')]) lib.catch(() => {});      // main.js reports a fault
+  // the libraries first: they are small, and the game cannot start without them (main.js reports a fault)
+  Promise.allSettled([import('three'), import('@dimforge/rapier3d-compat')]).then(preload);
 }
 if (new URLSearchParams(location.search).has('debug')) import('./main.js');      // scripted checks use window.k16 without the start panel
