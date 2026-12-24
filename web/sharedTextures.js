@@ -1,22 +1,62 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { read, write } from 'three/addons/libs/ktx-parse.module.js';
+
+// The largest side of a texture of each model in the build (px). The GLBs in public/ keep the full textures; the build
+// drops the upper mip levels: half of the download. The texels show near a surface (NEAREST), as on the wall carpets.
+// Not in the table: trees.glb (atlases of 8 views of a tree). The car keeps its look (AGENTS.md, requirement 74).
+export const CAPS = {
+  'k16.glb': 256, 'kvartal.glb': 256, 'chars_m.glb': 256, 'chars_f.glb': 256, 'lights.glb': 256, 'town_parts.glb': 256, 'detail_parts.glb': 256,
+  'weapons.glb': 512, 'arsenal.glb': 512, 'attachments.glb': 512, 'c4.glb': 512, 'car.glb': 1024,
+};
+const SMOOTH = 'car.glb';
+const LEAVES = /^k16_(pond_willow|treeline)$/;      // the trees keep their look: these textures stay as they are
+const NEAREST = 9728;
+
+/** The KTX2 file `data` without the mip levels that are larger than `cap` px; `data` itself if there are none. */
+export function capKtx2(data, cap) {
+  const c = read(data);
+  const size = Math.max(c.pixelWidth, c.pixelHeight);
+  let k = 0;
+  while (k < c.levels.length - 1 && size >> k > cap) k++;
+  if (!k) return data;
+  c.levels.splice(0, k);
+  c.pixelWidth >>= k;
+  c.pixelHeight >>= k;
+  c.levelCount = c.levels.length;
+  if (c.globalData) c.globalData.imageDescs = c.globalData.imageDescs.slice(k);
+  return write(c, { keepWriter: true });
+}
 
 // gltfpack 1.3 writes the KTX2 views first and all Meshopt streams last. Keep the
 // source GLBs self-contained. Only the files served by Vite share texture bytes.
-function readModel(path) {
-  const file = readFileSync(path);
+/** The indices of the textures of the trees (LEAVES) in a glTF. */
+export function treeTextures(json) {
+  return json.materials.filter(m => LEAVES.test(m.name)).flatMap(m => [m.pbrMetallicRoughness?.baseColorTexture, m.pbrMetallicRoughness?.metallicRoughnessTexture, m.normalTexture])
+    .filter(Boolean).map(t => t.index);
+}
+
+function readModel(dir, name) {
+  const path = join(dir, name), file = readFileSync(path);
   const end = 20 + file.readUInt32LE(12);
   const json = JSON.parse(file.toString('utf8', 20, end));
   const bin = file.subarray(end + 8);
+  const trees = treeTextures(json).map(i => json.textures[i]), whole = new Set(trees.map(t => t.extensions.KHR_texture_basisu.source));
   const images = json.images.map((image, i) => {
     const view = json.bufferViews[i];
     if (image.mimeType !== 'image/ktx2' || image.bufferView !== i || view.buffer !== 0) {
       throw new Error('Unexpected image layout in ' + path);
     }
-    const data = bin.subarray(view.byteOffset, view.byteOffset + view.byteLength);
+    const source = bin.subarray(view.byteOffset, view.byteOffset + view.byteLength);
+    const data = whole.has(i) ? source : capKtx2(source, CAPS[name]);
     return { data, hash: createHash('sha256').update(data).digest('hex') };
   });
+  if (name !== SMOOTH) {
+    const smooth = trees.map(t => ({ ...json.samplers[t.sampler] }));
+    for (const s of json.samplers) s.magFilter = NEAREST;
+    trees.forEach((t, i) => { t.sampler = json.samplers.push(smooth[i]) - 1; });
+  }
   return { json, bin, images };
 }
 
@@ -68,10 +108,11 @@ function pack({ json, bin, images }, shared, files) {
   return Buffer.concat([head, ...chunks, bin.subarray(start)]);
 }
 
-export function sharedTextures(dir, hashes) {
+/** `hashes` and `sizes` get the new values of the models: the hash of the content, the size in bytes. */
+export function sharedTextures(dir, hashes, sizes = {}) {
   const files = new Map();
-  const names = ['chars_m.glb', 'chars_f.glb', 'k16.glb', 'town_parts.glb', 'detail_parts.glb'];
-  const models = names.map(name => readModel(join(dir, name)));
+  const names = Object.keys(CAPS);
+  const models = names.map(name => readModel(dir, name));
   const seen = new Set(), shared = new Set();
   for (const model of models) {
     for (const hash of new Set(model.images.map(image => image.hash))) {
@@ -82,6 +123,7 @@ export function sharedTextures(dir, hashes) {
   models.forEach((model, i) => {
     const data = pack(model, shared, files);
     files.set(names[i], data);
+    sizes[names[i]] = data.length;
     hashes[names[i]] = createHash('sha1').update(data).digest('hex').slice(0, 10);
   });
   return {

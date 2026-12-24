@@ -100,6 +100,12 @@ export function createDevices({ scene, camera, lights, trace }) {
         else drop(id);
       }
     },
+    /** For the shader queue: the dot and the beam of a laser, the glow of a light. */
+    samples() {
+      const g = new THREE.BufferGeometry();
+      for (const name of ['position', 'color']) g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(6), 3));
+      return [new THREE.Sprite(dotMat), new THREE.Line(g, beamMat), new THREE.Sprite(glowMat)];
+    },
     clear() { for (const id of [...holders.keys()]) drop(id); },
     get count() { return holders.size; },
   };

@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { sharedTextures } from '../sharedTextures.js';
+import { capKtx2, CAPS, sharedTextures, treeTextures } from '../sharedTextures.js';
 
-// Compare full KTX2 payloads including mip levels, and every compressed stream.
+// Compare full KTX2 payloads including mip levels (without those above the cap), and every compressed stream.
 function unpack(dir, name) {
   const file = readFileSync(join(dir, name));
   const end = 20 + file.readUInt32LE(12);
@@ -32,7 +32,21 @@ function unpack(dir, name) {
   };
 }
 
-test('sharing KTX2 images keeps the packed models intact', t => {
+// what the build makes of a source model
+function expected(name, model) {
+  const trees = treeTextures(model), whole = trees.map(i => model.textures[i].extensions.KHR_texture_basisu.source);
+  model.images.forEach((image, i) => { if (!whole.includes(i)) image.payload = Buffer.from(capKtx2(image.payload, CAPS[name])); });
+  if (name === 'car.glb') return model;
+  const smooth = trees.map(i => ({ ...model.samplers[model.textures[i].sampler] }));
+  for (const s of model.samplers) s.magFilter = 9728;
+  for (const [k, i] of trees.entries()) {
+    assert.equal(smooth[k].magFilter, 9729);
+    model.textures[i].sampler = model.samplers.push(smooth[k]) - 1;
+  }
+  return model;
+}
+
+test('capped and shared KTX2 images keep the rest of the packed models intact', t => {
   const dir = fileURLToPath(new URL('../public/', import.meta.url));
   const out = mkdtempSync(join(tmpdir(), 'k16-'));
   t.after(() => rmSync(out, { recursive: true, force: true }));
@@ -40,10 +54,11 @@ test('sharing KTX2 images keeps the packed models intact', t => {
   sharedTextures(dir, hashes).writeBundle({ dir: out });
   let saved = 0;
   for (const name of Object.keys(hashes)) {
-    assert.deepEqual(unpack(out, name), unpack(dir, name), name);
+    assert.deepEqual(unpack(out, name), expected(name, unpack(dir, name)), name);
     saved += statSync(join(dir, name)).size - statSync(join(out, name)).size;
   }
   for (const name of readdirSync(join(out, 'shared'))) saved -= statSync(join(out, 'shared', name)).size;
   assert.ok(saved > 0);
+  assert.equal(treeTextures(unpack(dir, 'k16.glb')).length, 1);      // the willows of the pond
   t.diagnostic('GLB and KTX2 bytes saved: ' + saved);
 });

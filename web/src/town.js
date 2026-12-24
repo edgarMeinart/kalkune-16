@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { asset } from './assets.js';
+import { loadModel } from './gltf.js';
 import { TileCollision, TownCollision } from './townCollide.js';
 
 // The territory round the site (AGENTS.md section 2j): the fence polygon of the owner, the roads, railways, water,
@@ -137,7 +137,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
   for (const m of Object.values(mats)) lights.patch(m, false, true);
 
   // ---------------------------------------------------------------- the far layer (town_far.glb)
-  const farGltf = await gltfLoader.loadAsync(asset('town_far.glb'));
+  const farGltf = await loadModel(gltfLoader, 'town_far.glb');
   const farBatches = new Map();        // material name -> { batch, geoIds }
   const farOf = new Map();             // "i,j" -> [{ batch, id }]
   {
@@ -399,7 +399,8 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       planTimer -= dt;
       if (planTimer <= 0) { planTimer = PLAN_TICK; plan(); }
       // integrate at most one tile a frame, within the budget
-      if (done.length && performance.now() - frameStart < BUDGET_MS) {
+      // (the first ones wait for the programs of the detailed houses and streets that they bring)
+      if (done.length && (!detail || detail.drawable) && performance.now() - frameStart < BUDGET_MS) {
         const d = done.shift();
         const key = `${d.i},${d.j}`;
         if (wanted.has(key) && !tiles.has(key)) integrate(d);
