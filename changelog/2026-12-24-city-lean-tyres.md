@@ -1,5 +1,7 @@
 # The city on the other bank, a look round a corner, tyre marks
 
+Date: 2026-12-24. Pull request: [#78](https://github.com/edgarMeinart/kalkune-16/pull/78). The server does not change.
+
 ## What changes
 
 - Daugavpils stands on the other bank of the Daugava in place of a wood: 6008 houses with the outline of the map and the height and roof of the laser scan, the heating plant with its chimney, the cathedral of Boris and Gleb, the cathedral of Martin Luther, the church of the Virgin Mary, the church of the Old Believers, the TV tower, Vienības tilts and the railway bridge. At night it shines and the river reflects it.
