@@ -53,3 +53,7 @@ data/park/esri/
 data/city/osm.json
 data/city/scan.npz
 data/ortho
+
+# the streamed tiles: the host serves them, web/tiles.json names them (tools/tiles.py pull)
+web/public/detail/*.glb
+web/public/water/*.glb
