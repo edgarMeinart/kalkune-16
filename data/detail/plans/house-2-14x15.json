@@ -61,6 +61,264 @@
   ],
   "notes": "No verified plan found; the report gives only general 2001 Russian minimum room sizes (living 12 m2, bedroom 8 m2, kitchen 9 m2, hall 6-8 m2, bath 3-4 m2) and the usual layout with day rooms downstairs and bedrooms upstairs. Typical area values for missing rooms are assumptions. Stove and porch placement not documented; the diploma outline mentions an entrance through a cold porch with a stair."
  },
- "layouts": [],
- "tries": 1
+ "layouts": [
+  {
+   "house": 999,
+   "length": 15.71,
+   "width": 13.2,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 6.78,
+        "v1": 6.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.3,
+        "v0": 6.62,
+        "u1": 6.78,
+        "v1": 12.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Холл",
+        "kind": "hall",
+        "u0": 6.9,
+        "v0": 0.3,
+        "u1": 15.41,
+        "v1": 3.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Лестница",
+        "kind": "stair",
+        "u0": 6.9,
+        "v0": 3.12,
+        "u1": 9.7,
+        "v1": 8.52,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 9.82,
+        "v0": 3.12,
+        "u1": 12.5,
+        "v1": 5.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 12.62,
+        "v0": 3.12,
+        "u1": 15.41,
+        "v1": 5.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Столовая",
+        "kind": "living",
+        "u0": 9.82,
+        "v0": 5.72,
+        "u1": 15.41,
+        "v1": 12.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 6.9,
+        "v0": 8.64,
+        "u1": 9.7,
+        "v1": 12.9,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        2
+       ],
+       [
+        2,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        2,
+        5
+       ],
+       [
+        3,
+        6
+       ],
+       [
+        6,
+        7
+       ]
+      ]
+     },
+     {
+      "level": 1,
+      "rooms": [
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 6.78,
+        "v1": 6.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 6.62,
+        "u1": 6.78,
+        "v1": 12.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 6.9,
+        "v0": 0.3,
+        "u1": 15.41,
+        "v1": 3.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Лестница",
+        "kind": "stair",
+        "u0": 6.9,
+        "v0": 3.12,
+        "u1": 9.7,
+        "v1": 8.52,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 9.82,
+        "v0": 3.12,
+        "u1": 11.5,
+        "v1": 8.52,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 11.62,
+        "v0": 3.12,
+        "u1": 15.41,
+        "v1": 7.3,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 11.62,
+        "v0": 7.42,
+        "u1": 15.41,
+        "v1": 9.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 11.62,
+        "v0": 9.12,
+        "u1": 15.41,
+        "v1": 12.9,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 6.9,
+        "v0": 8.64,
+        "u1": 11.5,
+        "v1": 12.9,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        3,
+        4
+       ],
+       [
+        4,
+        2
+       ],
+       [
+        4,
+        5
+       ],
+       [
+        4,
+        6
+       ],
+       [
+        4,
+        8
+       ],
+       [
+        8,
+        7
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        1,
+        8
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 2
 }

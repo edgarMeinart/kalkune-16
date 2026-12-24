@@ -329,15 +329,11 @@
     "surface": "gravel",
     "width": 5.5,
     "wear": 2,
-    "potholes": 1,
-    "ruts": {
-     "depth": 0.03,
-     "gauge": 1.5,
-     "grass_mid": false
-    },
+    "potholes": 0,
+    "ruts": null,
     "puddles": 0,
     "shoulder": "grass",
-    "loose_stone": 2,
+    "loose_stone": 1,
     "marking": "none"
    },
    "manholes": 0,
@@ -363,7 +359,7 @@
    "s1": 200.0,
    "road": {
     "surface": "gravel",
-    "width": 5.5,
+    "width": 5.0,
     "wear": 2,
     "potholes": 1,
     "ruts": {
@@ -399,7 +395,7 @@
    "s1": 225.0,
    "road": {
     "surface": "asphalt_patched",
-    "width": 6,
+    "width": 6.0,
     "wear": 3,
     "potholes": 3,
     "ruts": null,
@@ -470,7 +466,7 @@
    "s1": 50.0,
    "road": {
     "surface": "asphalt",
-    "width": 5.5,
+    "width": 6.0,
     "wear": 1,
     "potholes": 0,
     "ruts": null,

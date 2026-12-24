@@ -793,8 +793,9 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         return out
 
     # ---- the outer shell
-    def _shell(self, rect, holes, attic=(), top=None, roof=None, plinth_out=PLINTH_OUT, skip=(), mat=None, foot=PLINTH_TOP):
-        """Walls, reveals, windows, plinth and roof of a rectangle. `skip`: sides without a wall (against the main house)."""
+    def _shell(self, rect, holes, attic=(), top=None, roof=None, plinth_out=PLINTH_OUT, skip=(), mat=None, foot=PLINTH_TOP, stubs=()):
+        """Walls, reveals, windows, plinth and roof of a rectangle. `skip`: sides without a wall (against the main house),
+        `stubs`: [(side, a0, a1)] the parts of such a side that stand free beside the main house."""
         g = self.geo['solid']
         mat = mat or self.wall_mat
         s = self.spec
@@ -847,6 +848,11 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
                     if any(q[0] == side for q in self.dormers):
                         continue
                     self._attic_window(sides.get(side), a, w, planes)
+        for n, a0, a1 in stubs:
+            sd = Side(n, rect)
+            sd.quad(g, a0, a1, 0, self.gmin - self.y0 - 0.8, foot, A('ex_plinth', '#7b786f'))
+            cuts = [a0, *sorted(a for a in self._breaks(planes, sd) if a0 + 0.01 < a < a1 - 0.01), a1]
+            g.poly([sd.P(a0, 0, foot), sd.P(a1, 0, foot)] + [sd.P(a, 0, self._under(planes, *sd.P(a, 0, 0)[:2]) + 0.02) for a in cuts[::-1]], mat, sd.n)
         if self.wood and roof is None:
             e, w, bx = 0.025, 0.12, []
             u0, v0, u1, v1 = rect
@@ -1362,6 +1368,13 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             out = {n: 0.25 for n in SIDES}
             if c:
                 out[c] = -0.01 if not vault else self._arch_edge(ye + t * depth + ROOF_T)
+            # an extension that is wider than its contact with the main house has a wall beside it; its roof ends in that wall
+            stubs = []
+            if c and not vault:
+                k = 0 if Side(c, rect).along_u else 1
+                stubs = [(c, p, q) for p, q in ((rect[k], min(mr[k] + 0.01, rect[k + 2])), (max(mr[k + 2] - 0.01, rect[k]), rect[k + 2])) if q - p > 0.02]
+                if stubs:
+                    out[c] = 0.02
             holes = []
             for n in SIDES:
                 sd = Side(n, rect)
@@ -1369,7 +1382,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
                 if n == c or n not in (far, 'street') or sd.len < 1.8 or self._near_other(rect, i, sd, a):
                     continue
                 holes.append(dict(side=n, a0=a - 0.45, a1=a + 0.45, y0=0.95, y1=min(1.95, ye - 0.15), kind='win', type='small_panes', room=self.pseudo_room(), floor=0))
-            self._shell(rect, holes, top=ye, roof=dict(shape='shed', planes=[plane], out=out), plinth_out=PLINTH_OUT - 0.012 * (i % 3 + 1), skip=(c,) if c and not vault else (), foot=PLINTH_TOP - 0.03 * (i + 1))
+            self._shell(rect, holes, top=ye, roof=dict(shape='shed', planes=[plane], out=out), plinth_out=PLINTH_OUT - 0.012 * (i % 3 + 1), skip=(c,) if c and not vault else (), foot=PLINTH_TOP - 0.03 * (i + 1), stubs=stubs)
 
     def _near_other(self, rect, i, sd, a):
         p = sd.P(a, -0.4, 0)

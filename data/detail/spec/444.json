@@ -16,37 +16,37 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#c8c4bc",
+  "colour": "#c9c4b8",
   "colour2": null,
   "wear": 1
  },
- "plinth_h": 0.4,
+ "plinth_h": 0.3,
  "roof": {
   "shape": "gable",
   "mat": "tile",
-  "colour": "#3a3530",
+  "colour": "#4a4440",
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#5a3a2a",
+ "frame_colour": "#4a3a2e",
  "nalichnik": false,
  "features": [
   {
    "kind": "dormer",
    "side": "street",
    "u": 0.3,
-   "w": 0.9
+   "w": 0.8
   },
   {
    "kind": "dormer",
    "side": "street",
-   "u": 0.72,
-   "w": 0.9
+   "u": 0.7,
+   "w": 0.8
   },
   {
-   "kind": "meter_box",
-   "side": "street",
-   "u": 0.92
+   "kind": "antenna",
+   "side": "right",
+   "u": 0.9
   },
   {
    "kind": "downpipe",
@@ -56,35 +56,29 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.6,
-  "colour": "#2e6b48",
-  "setback": 2.0,
-  "gate_u": 0.9
+  "h": 1.5,
+  "colour": "#2e7a4a",
+  "setback": 1.5,
+  "gate_u": 0.85
  },
  "plants": [
   {
-   "kind": "lilac",
+   "kind": "apple",
    "u": 0.55,
-   "dist": 3.0,
-   "h": 4.0
-  },
-  {
-   "kind": "shrub",
-   "u": 0.25,
-   "dist": 2.0,
-   "h": 1.2
+   "dist": 3,
+   "h": 4
   },
   {
    "kind": "flowers",
-   "u": 0.5,
-   "dist": 1.0,
-   "h": 0.6
+   "u": 0.4,
+   "dist": 2,
+   "h": 0.8
   },
   {
-   "kind": "apple",
-   "u": 1.1,
-   "dist": 5.0,
-   "h": 4.0
+   "kind": "shrub",
+   "u": 0.2,
+   "dist": 3,
+   "h": 2
   }
  ],
  "entrances": 1,
@@ -93,36 +87,20 @@
    "side": "street",
    "win": [
     {
-     "u": 0.3,
+     "u": 0.22,
      "floor": 0,
-     "w": 1.3,
-     "h": 1.4,
+     "w": 1.1,
+     "h": 1.3,
      "sill": 0.8,
      "type": "two_sash"
     },
     {
-     "u": 0.7,
+     "u": 0.62,
      "floor": 0,
-     "w": 1.3,
-     "h": 1.4,
+     "w": 1.1,
+     "h": 1.3,
      "sill": 0.8,
      "type": "two_sash"
-    },
-    {
-     "u": 0.3,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.6,
-     "type": "attic"
-    },
-    {
-     "u": 0.72,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.6,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -133,16 +111,16 @@
    "side": "left",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
+     "w": 1.1,
+     "h": 1.3,
      "sill": 0.8,
      "type": "two_sash",
      "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
+     "w": 1.1,
+     "h": 1.3,
      "sill": 0.8,
      "type": "two_sash",
      "u": 0.75,
@@ -165,20 +143,12 @@
    "side": "right",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.8,
-     "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
      "u": 0.5,
      "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "w": 0.6,
+     "h": 0.9,
+     "sill": 0.9,
+     "type": "plastic"
     }
    ],
    "door": {
@@ -187,14 +157,14 @@
     "canopy": true
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
+     "w": 1.1,
+     "h": 1.3,
      "sill": 0.8,
      "type": "two_sash",
      "u": 0.25,
@@ -212,10 +182,27 @@
    "date": "2011-09",
    "pano": "JDyDOEupHnSJXkIKK21vZg",
    "dist": 9.6
+  },
+  {
+   "file": "444_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "cf4VIY-btLl4h3t3FTcerw",
+   "dist": 18.4
+  },
+  {
+   "file": "444_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "8SyhkrCFq7MbxnfDASzDLw",
+   "dist": 19.7
+  },
+  {
+   "file": "444_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "CpghyRdq7dwXqtMTC5jWyQ",
+   "dist": 43
   }
  ],
  "notes": [
-  "door on the right side: no photo shows one",
-  "right: window at u 0.75, floor 0 left out (no room)"
+  "door on the right side: no photo shows one"
  ]
 }

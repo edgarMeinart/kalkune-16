@@ -16,31 +16,25 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d4b48a",
+  "colour": "#c9a070",
   "colour2": null,
   "wear": 0
  },
  "plinth_h": 0.9,
  "roof": {
-  "shape": "gable",
+  "shape": "shed",
   "mat": "tile",
   "colour": "#3a3a3a",
   "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#4a2e22",
+ "frame_colour": "#5a2a22",
  "nalichnik": false,
  "features": [
   {
    "kind": "porch",
    "side": "street",
    "u": 0.25
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.5,
-   "colour": "#5a3a2a"
   }
  ],
  "fence": {
@@ -256,5 +250,6 @@
    "dist": 43
   }
  ],
- "notes": []
+ "notes": [],
+ "needs_review": true
 }

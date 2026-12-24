@@ -266,18 +266,27 @@ def gaps(h):
     far = 80 if h.next else 1           # under a closed neighbour there is no floor: the ground
     floor.poly([(u, v, bd.PLINTH_TOP - 0.02) for u, v in ((-far, -far), (h.L + far, -far), (h.L + far, h.W + far), (-far, h.W + far))], 'dt_ex_trim')
     base = bvh([floor])
-    for s in range(h.storeys):
-        for u in (0.3, 0.7):
-            o = Vector((h.L * u, h.W / 2, s * h.sh + 1.3))
-            for v in sphere(1500):
-                out_ = lambda w: shell.ray_cast(o, w, 200)[0] is None and base.ray_cast(o, w, 200)[0] is None
-                # a ray through the common edge of two faces can miss both: a gap also lets its neighbours out
-                # (2 to 10 mm: where two houses touch, planes up to 4 mm apart are one)
-                eps = 1.5e-3 if h.next else 2e-4
-                if out_(v) and all(out_(v + v.orthogonal() * a * eps + v.cross(v.orthogonal()) * b * eps) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                    e = o + v * (h.L + h.W)
-                    out.append(f'house {h.bid}: shell open from storey {s} toward {[round(q, 2) for q in v]}')
-                    break
+    # from the middle of each storey; in each extension, wing or bay also from beside its corners
+    eyes = [(f'shell open from storey {s}', Vector((h.L * u, h.W / 2, s * h.sh + 1.3)), 1500, base) for s in range(h.storeys) for u in (0.3, 0.7)]
+    for i, ((u0, v0, u1, v1), roof) in enumerate(h.bodies[1:]):
+        a, b = min(0.3, (u1 - u0) / 3), min(0.3, (v1 - v0) / 3)
+        under = bd.DGeo()               # its ground, to the foot of its walls
+        under.poly([(p, q, 0.0) for p, q in ((u0 - 0.1, v0 - 0.1), (u1 + 0.1, v0 - 0.1), (u1 + 0.1, v1 + 0.1), (u0 - 0.1, v1 + 0.1))], 'dt_ex_trim')
+        under = bvh([under])
+        for u, v in (((u0 + u1) / 2, (v0 + v1) / 2), (u0 + a, v0 + b), (u1 - a, v0 + b), (u1 - a, v1 - b), (u0 + a, v1 - b)):
+            z = next((z for z in (1.2, 0.9, 0.6) if all(n[0] * u + n[1] * v + n[2] * (z + 0.3) < c for n, c in roof)), None)
+            if z is not None:
+                eyes.append((f'extension {i} open', Vector((u, v, z)), 700, under))
+    for what, o, rays, low in eyes:
+        for v in sphere(rays):
+            out_ = lambda w: shell.ray_cast(o, w, 200)[0] is None and base.ray_cast(o, w, 200)[0] is None and low.ray_cast(o, w, 200)[0] is None
+            # a ray through the common edge of two faces can miss both: a gap also lets its neighbours out
+            # (2 to 10 mm: where two houses touch, planes up to 4 mm apart are one)
+            eps = 1.5e-3 if h.next else 2e-4
+            if out_(v) and all(out_(v + v.orthogonal() * a * eps + v.cross(v.orthogonal()) * b * eps) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                e = o + v * (h.L + h.W)
+                out.append(f'house {h.bid}: {what} toward {[round(q, 2) for q in v]}, seen from {[round(q, 1) for q in o]}')
+                break
     if not h.plan:
         return out
     inner = [g for c in h.chunks.values() for g in (c['solid'], c['deco'])]

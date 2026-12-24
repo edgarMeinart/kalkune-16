@@ -10,8 +10,8 @@
    "s1": 350.0,
    "road": {
     "surface": "gravel",
-    "width": 4.5,
-    "wear": 2,
+    "width": 5.0,
+    "wear": 1,
     "potholes": 0,
     "ruts": null,
     "puddles": 0,
@@ -552,28 +552,26 @@
    "s1": 275.0,
    "road": {
     "surface": "gravel",
-    "width": 4.5,
+    "width": 5,
     "wear": 2,
-    "potholes": 1,
-    "ruts": null,
+    "potholes": 0,
+    "ruts": {
+     "depth": 0.03,
+     "gauge": 1.5,
+     "grass_mid": false
+    },
     "puddles": 0,
     "shoulder": "grass",
-    "loose_stone": 2,
+    "loose_stone": 1,
     "marking": "none"
    },
    "manholes": 0,
    "features": [
     {
      "kind": "bin",
-     "side": "left",
-     "d": 5,
-     "s": 274.5
-    },
-    {
-     "kind": "bin",
      "side": "right",
      "d": 5,
-     "s": 252.5
+     "s": 256.5
     }
    ],
    "photos": [

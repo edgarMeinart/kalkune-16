@@ -361,7 +361,7 @@
     "surface": "dirt",
     "width": 6.0,
     "wear": 2,
-    "potholes": 2,
+    "potholes": 1,
     "ruts": null,
     "puddles": 0,
     "shoulder": "grass",
@@ -394,7 +394,11 @@
     "width": 6.5,
     "wear": 2,
     "potholes": 2,
-    "ruts": null,
+    "ruts": {
+     "depth": 0.03,
+     "gauge": 1.5,
+     "grass_mid": false
+    },
     "puddles": 1,
     "shoulder": "grass",
     "loose_stone": 1,

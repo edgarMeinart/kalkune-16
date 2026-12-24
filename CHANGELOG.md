@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-24
 
+- The detailed streets: 32 houses and 56 fields in Randene, Grīva. [Details](changelog/2026-12-24-streets-z4-f22-11.md)
 - The detailed streets: 51 fields in Randene. [Details](changelog/2026-12-24-streets-z4-f14-8.md)
 - The detailed streets: 57 fields in Randene. [Details](changelog/2026-12-24-streets-z4-f06-8.md)
 - The detailed streets: 11 houses and 88 fields in Nīderkūni, Lower Kalkūni, Randene, Grīva. [Details](changelog/2026-12-24-streets-z2-f01-12.md)

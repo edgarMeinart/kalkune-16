@@ -2,7 +2,8 @@
 # Packs the GLBs of the detail layer (blender/build_detail.py, data/glb/detail/, not in git) into web/public/:
 # detail_parts.glb (KTX2 textures, meshopt), detail/d_<i>_<j>.glb and detail/n_<bid>_<c>.glb (meshopt, no textures).
 # A tile that is packed again loses the chunks that its houses no longer have. Then it writes web/public/detail.json
-# from the files that are in web/public/detail/. Without arguments it packs all raw files; `--index` only writes the index.
+# from the files that are in web/public/detail/. Without arguments it packs the raw files that are newer than their packed ones
+# (--all: all of them); `--index` only writes the index.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 RAW="$ROOT/data/glb/detail"
@@ -14,11 +15,12 @@ have=$("$GLTFPACK" -h 2>&1 | head -n 1 || true)
 KEEP=(-kn -km -ke -kv -noq -cc -ce ext)
 mkdir -p "$PUB/detail"
 if [ "${1:-}" != "--index" ]; then
-  if [ -f "$RAW/detail_parts.glb" ]; then
+  if [ -f "$RAW/detail_parts.glb" ] && { [ "${1:-}" = --all ] || [ "$RAW/detail_parts.glb" -nt "$PUB/detail_parts.glb" ]; }; then
     "$GLTFPACK" -i "$RAW/detail_parts.glb" -o "$PUB/detail_parts.glb" "${KEEP[@]}" -tc -tp -tu normal,attrib
   fi
   for f in "$RAW"/d_*.glb "$RAW"/n_*.glb; do
     [ -f "$f" ] || continue
+    [ "${1:-}" = --all ] || [ "$f" -nt "$PUB/detail/$(basename "$f")" ] || continue
     "$GLTFPACK" -i "$f" -o "$PUB/detail/$(basename "$f")" "${KEEP[@]}" >/dev/null
   done
 fi
@@ -62,8 +64,9 @@ for path in glob.glob(os.path.join(pub, 'detail', '*.glb')):
 rooms, panes = (sum(h[q] for h in houses.values()) for q in (0, 1))
 if rooms > 65000 or panes > 260000:
     sys.exit(f'pack_detail.sh: {rooms} rooms, {panes} panes: over the limits 65000 and 260000 of the client')
-with open(os.path.join(pub, 'detail.json'), 'w', encoding='utf-8') as f:
+with open(os.path.join(pub, 'detail.json.new'), 'w', encoding='utf-8') as f:
     json.dump(dict(tiles=tiles, chunks=chunks, houses=houses), f, separators=(',', ':'))
+os.replace(os.path.join(pub, 'detail.json.new'), os.path.join(pub, 'detail.json'))         # a game that loads now reads a whole file
 print(f'pack_detail.sh: {len(tiles)} tiles, {len(houses)} houses, {len(chunks)} chunks, {rooms} rooms, {panes} panes, {tris} triangles, '
       f'{size // 1024} KiB in detail/, {os.path.getsize(os.path.join(pub, "detail_parts.glb")) // 1024 if os.path.exists(os.path.join(pub, "detail_parts.glb")) else 0} KiB parts')
 PY

@@ -1,7 +1,7 @@
 {
  "id": 908,
  "addr": "Komunālā iela 4A, Daugavpils",
- "inferred": false,
+ "inferred": true,
  "road": 1092407012,
  "street_normal": [
   0.2172,
@@ -9,46 +9,29 @@
  ],
  "length": 8.16,
  "width": 10.08,
- "visible": true,
- "confidence": 0.4,
+ "visible": false,
+ "confidence": 0.2,
  "kind": "house",
  "storeys": 2,
- "attic": true,
+ "attic": false,
  "wall": {
-  "mat": "plaster",
-  "colour": "#b9b2a0",
-  "colour2": "#2a2523",
-  "wear": 2
+  "mat": "silicate",
+  "colour": "#c9c5ba",
+  "colour2": null,
+  "wear": 1
  },
- "plinth_h": 0.5,
+ "plinth_h": 0.4,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#575a58",
+  "colour": "#83847f",
   "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#e8e8e8",
+ "frame_colour": "#6b4a35",
  "nalichnik": false,
- "features": [
-  {
-   "kind": "antenna",
-   "side": "street",
-   "u": 0.3
-  },
-  {
-   "kind": "downpipe",
-   "side": "right",
-   "u": 0.05
-  }
- ],
- "fence": {
-  "type": "sheet",
-  "h": 2.0,
-  "colour": "#5a3430",
-  "setback": 4,
-  "gate_u": 0.5
- },
+ "features": [],
+ "fence": null,
  "plants": [],
  "entrances": 1,
  "facades": [
@@ -56,97 +39,33 @@
    "side": "street",
    "win": [
     {
-     "u": 0.75,
-     "floor": 0,
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "two_sash"
-    },
-    {
-     "u": 0.3,
-     "floor": 1,
-     "w": 1.6,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "two_sash"
-    }
-   ],
-   "door": null,
-   "balcony": [],
-   "inferred": false
-  },
-  {
-   "side": "left",
-   "win": [
-    {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
      "type": "two_sash",
      "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
     },
     {
-     "w": 1.6,
-     "h": 1.3,
-     "sill": 0.9,
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
      "type": "two_sash",
      "u": 0.25,
      "floor": 1
     },
     {
-     "w": 1.6,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.75,
-     "floor": 1
-    }
-   ],
-   "door": null,
-   "balcony": [],
-   "inferred": true
-  },
-  {
-   "side": "right",
-   "win": [
-    {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.75,
-     "floor": 0
-    },
-    {
-     "w": 1.6,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.25,
-     "floor": 1
-    },
-    {
-     "w": 1.6,
-     "h": 1.3,
-     "sill": 0.9,
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
      "type": "two_sash",
      "u": 0.75,
      "floor": 1
@@ -161,31 +80,143 @@
    "inferred": true
   },
   {
-   "side": "back",
+   "side": "left",
    "win": [
     {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
      "type": "two_sash",
      "u": 0.5,
      "floor": 0
     },
     {
-     "w": 1.6,
-     "h": 1.3,
-     "sill": 0.9,
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 1
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
      "type": "two_sash",
      "u": 0.5,
      "floor": 1
     },
     {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 1
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
      "u": 0.5,
-     "floor": 2,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 1
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 1
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 1
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 1
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 1
     }
    ],
    "door": null,
@@ -205,9 +236,17 @@
    "date": "2011-09",
    "pano": "9FFl2Gyri-6c1v8bKP9BZw",
    "dist": 28
+  },
+  {
+   "file": "908_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "rIx1s3WW8yQc4BLUfByr1Q",
+   "dist": 31.8
   }
  ],
  "notes": [
-  "door on the right side: no photo shows one"
+  "the photos do not show the house",
+  "storeys 1 -> 2: the scan gives 8.58 m",
+  "door on the street side: no photo shows one"
  ]
 }

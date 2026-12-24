@@ -1,0 +1,357 @@
+{
+ "type": "public-2-12x30",
+ "label": "public building, 2 storeys, about 13 x 29 m outside, walls: red brick",
+ "programme": {
+  "title": "Red-brick two-storey public building, Daugavpils suburb (2011), function not stated",
+  "found": false,
+  "sources": [
+   "rusneb.ru/catalog/000200_000018_rc_4846318/",
+   "marhi.ru/AMIT/2025/4kvart25/PDF/08_karatseyeva.pdf",
+   "bestruicon.cba.pl/tipovoj-proekt-shkoli-2s-02-7.html",
+   "ussr.totalarch.com/general_history_architecture/1941_1954/social_buildings"
+  ],
+  "years": "2011",
+  "rooms": [
+   {
+    "name": "Коридор",
+    "kind": "corridor",
+    "area": 30,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Вестибюль",
+    "kind": "hall",
+    "area": 30,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Лестница",
+    "kind": "stair",
+    "area": 16,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Класс",
+    "kind": "living",
+    "area": 50,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Класс",
+    "kind": "living",
+    "area": 50,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Класс",
+    "kind": "living",
+    "area": 50,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Класс",
+    "kind": "living",
+    "area": 50,
+    "level": 1,
+    "flat": -1
+   },
+   {
+    "name": "Туалет",
+    "kind": "bath",
+    "area": 12,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Corridor opens to classrooms on both sides",
+   "Hall connects to corridor",
+   "Stair in hall connects ground and upper floor"
+  ],
+  "notes": "Low confidence, mostly inference: type schools of the era used a corridor layout with rooms on both sides; storey height about 3.3 m; 13 m depth fits a central corridor; 29 m length holds about 4-5 bays per storey. Room areas are typical estimates, not sourced. Function and exact plan unconfirmed."
+ },
+ "layouts": [
+  {
+   "house": 361,
+   "length": 29.4,
+   "width": 12.66,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Вестибюль",
+        "kind": "hall",
+        "u0": 12.3,
+        "v0": 0.3,
+        "u1": 17.1,
+        "v1": 6.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Лестница",
+        "kind": "stair",
+        "u0": 12.3,
+        "v0": 6.12,
+        "u1": 17.1,
+        "v1": 12.36,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 0.3,
+        "v0": 5.0,
+        "u1": 12.18,
+        "v1": 7.2,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Класс",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 12.18,
+        "v1": 4.88,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Класс",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 7.32,
+        "u1": 12.18,
+        "v1": 12.36,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 17.22,
+        "v0": 4.9,
+        "u1": 23.88,
+        "v1": 7.2,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Класс",
+        "kind": "living",
+        "u0": 17.22,
+        "v0": 0.3,
+        "u1": 29.1,
+        "v1": 4.78,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Класс",
+        "kind": "living",
+        "u0": 17.22,
+        "v0": 7.32,
+        "u1": 29.1,
+        "v1": 12.36,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Туалет",
+        "kind": "bath",
+        "u0": 24.0,
+        "v0": 4.9,
+        "u1": 29.1,
+        "v1": 7.2,
+        "flat": -1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        0,
+        -1
+       ],
+       [
+        2,
+        -1
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        5
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        5,
+        7
+       ],
+       [
+        5,
+        8
+       ]
+      ]
+     },
+     {
+      "level": 1,
+      "rooms": [
+       {
+        "name": "Холл",
+        "kind": "hall",
+        "u0": 12.3,
+        "v0": 0.3,
+        "u1": 17.1,
+        "v1": 6.0,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Лестница",
+        "kind": "stair",
+        "u0": 12.3,
+        "v0": 6.12,
+        "u1": 17.1,
+        "v1": 12.36,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 0.3,
+        "v0": 5.0,
+        "u1": 12.18,
+        "v1": 7.2,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Класс",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 12.18,
+        "v1": 4.88,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Класс",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 7.32,
+        "u1": 12.18,
+        "v1": 12.36,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 17.22,
+        "v0": 4.9,
+        "u1": 23.88,
+        "v1": 7.2,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Класс",
+        "kind": "living",
+        "u0": 17.22,
+        "v0": 0.3,
+        "u1": 29.1,
+        "v1": 4.78,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Класс",
+        "kind": "living",
+        "u0": 17.22,
+        "v0": 7.32,
+        "u1": 29.1,
+        "v1": 12.36,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Туалет",
+        "kind": "bath",
+        "u0": 24.0,
+        "v0": 4.9,
+        "u1": 29.1,
+        "v1": 7.2,
+        "flat": -1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        0,
+        1
+       ],
+       [
+        0,
+        2
+       ],
+       [
+        0,
+        5
+       ],
+       [
+        2,
+        3
+       ],
+       [
+        2,
+        4
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        5,
+        7
+       ],
+       [
+        5,
+        8
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 1
+}
