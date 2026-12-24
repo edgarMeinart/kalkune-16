@@ -15,7 +15,7 @@ bun install
 bunx vite            # http://localhost:5173
 ```
 
-WASD move, mouse look, Shift run, Space jump, C/Ctrl crouch, Z lie down and get up, E door, hatch, curtain, light switch, stair panel or meter,
+WASD move, mouse look, Shift run, Space jump, C/Ctrl crouch, Z lie down and get up, Q and X (held) look round a corner to the left and to the right, E door, hatch, curtain, light switch, stair panel or meter,
 M map of the whole territory (1 relief, 2 crowds of players, mouse wheel zoom ×1–×8), in a house the plan of its floor. W/S on a ladder: look at the rungs and hold W to climb, W at the top steps off. Each stair hall of each house
 has a vertical ladder from its top landing through hatches up to the roof; E opens and closes a hatch lid (all players
 see the same lids).
@@ -81,6 +81,8 @@ a survivor lies for about 1 s and gets up. The car that was hit follows the same
 but it never explodes in the same moment.
 Water: in the pond, a river or a lake the engine stalls (30 cm of water at the engine) and the water brakes the car; it
 stays there until the map is restored, and starts again only after 3 s on dry ground.
+Marks: tyres leave rubber when a car brakes hard, slides, uses the handbrake or spins its wheels at the start, prints in
+soft ground, and earth on the road after it (`web/src/tracks.js`). They fade after 3 minutes.
 Overturned: a car on its side or its roof explodes 10 s after it went over (the HUD counts down), if it does not stand
 on its wheels again before. Each car explosion kills its occupants and everybody within 5 m of it.
 The model: the Sketchfab model "AZLH-2140 SL Moskvich" (zhe_kan, CC BY 4.0,
@@ -250,6 +252,13 @@ T selects the fuse for the next charges: radio or a timer of 5, 10, 20 or 30 s. 
 display. F fires all own radio charges. A blast sets off other charges within 3 m. E on a charge defuses it.
 The charge is the CC0 model "C4 Explosive" (3dmodelscc0, "Free CC0 Guns & Explosives Pack", `data/c4/`);
 `tools/make_c4.py` (Python of Blender) models the radio detonator and writes `web/public/c4.glb`.
+
+## The city on the other bank
+
+From the bank of the Daugava the player sees Daugavpils: 6000 houses with their real outline, height and roof, the
+heating plant with its chimney, the TV tower, the churches of Baznīcu kalns, Vienības tilts and the railway bridge. At
+night the windows, the street lamps and the red lights shine and the river reflects them. Nobody can go there. Data:
+OpenStreetMap (ODbL), laser scan and orthophoto of LĢIA (CC BY 4.0). `AGENTS.md`, section 2u, has the decisions.
 
 ## The second house: Kalkūnes iela 18
 

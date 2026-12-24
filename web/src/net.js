@@ -102,7 +102,8 @@ export function createNet({ onOpen, onClose, onEvent, onSnapshot, onCars }) {
     /**
      * Feet position in metres, yaw and pitch in radians, flags bit0 = crouched, bit1 = leans out of a car window,
      * bit2 = lies, bit3 = the laser or the light of the gun is on, bit4 = the head is under water (the server counts the
-     * air), bit5 = swims, bit6 = the gun lies on a window sill, weapon = its number or 255. A state that is equal to the
+     * air), bit5 = swims, bit6 = the gun lies on a window sill; on foot bit1 = looks round a corner, to the right with
+     * bit6, else to the left (nobody does it at a sill), weapon = its number or 255. A state that is equal to the
      * last one is not sent: the server sends a player to the others only when its state changed.
      */
     sendState(x, y, z, yaw, pitch, flags, weapon) {

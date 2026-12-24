@@ -33,6 +33,8 @@ const G = {
   brake: `<circle cx="24" cy="24" r="12" fill="none" stroke="currentColor" stroke-width="4"/>`+S('M8 10c-6 8-6 20 0 28M40 10c6 8 6 20 0 28',4) + S('M24 17.5v7',4.5) + C(24,30.5,2.5),
   park: `<circle cx="24" cy="24" r="12" fill="none" stroke="currentColor" stroke-width="4"/>`+S('M8 10c-6 8-6 20 0 28M40 10c6 8 6 20 0 28',4) + S('M21.5 31V17.5h4a3.7 3.7 0 0 1 0 7.5h-4',3.2),
   cam: F('M4 14h26v22H4zM32 22l12-7v20l-12-7z'),
+  peekL: F('M34 4h8v40h-8z') + C(14,11,5) + S('M19 20l7 9',10) + S('M17 21l-7 7-6-2',4.5) + S('M26 31v13M23 31l-2 13',5),
+  peekR: F('M6 4h8v40H6z') + C(34,11,5) + S('M29 20l-7 9',10) + S('M31 21l7 7 6-2',4.5) + S('M22 31v13M25 31l2 13',5),
   lean: F('M8 6h22v4H12v28h18v4H8z') + C(33,15,5) + S('M20 28h9l5-5 9 3',5),
   car: F('M3 28l4-3 5-10h20l8 10 5 2v9h-4a5 5 0 0 1-10 0H17a5 5 0 0 1-10 0H3zM15 18l-3 7h9v-7zM24 18v7h11l-5-7z') + C(12,36,3.5) + C(36,36,3.5),
   up: F('M24 6l15 17H30v19H18V23H9z'),

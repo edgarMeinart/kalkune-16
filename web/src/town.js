@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { asset } from './assets.js';
 import { TileCollision, TownCollision } from './townCollide.js';
+import { withoutCity } from './citySide.js';
+import { createCity } from './city.js';
 
 // The territory round the site (AGENTS.md section 2j): the fence polygon of the owner, the roads, railways, water,
 // placeholder houses and trees of the map, in tiles of 256 m that stream round the player (townWorker.js decodes
@@ -152,6 +154,10 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
     for (const [name, list] of groups) {
       const mat = mats[name] ?? list[0].material;
       let v = 0, ix = 0;
+      for (const o of list) {      // the other bank belongs to the city (citySide.js), the wood in front of it goes
+        const ix = o.geometry.index;
+        if (ix) o.geometry.setIndex(new THREE.BufferAttribute(withoutCity(o.geometry.attributes.position.array, ix.array, { k16_treeline: 'wood', k16_town_fence_far: 'fence' }[name]), 1));
+      }
       for (const o of list) { v += o.geometry.attributes.position.count; ix += o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count; }
       const batch = new THREE.BatchedMesh(list.length, v, ix, mat);
       batch.name = `town_far_${name}`;
@@ -182,6 +188,9 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       farBatches.set(name, { batch });
     }
   }
+  // the city on the other bank of the river; without it (a fault of the download) the game goes on
+  const city = await createCity({ renderer, gltfLoader, autumn, lit: LIT_GLSL, windows: uniforms }).catch((e) => { console.warn(`city: ${e.message}`); return null; });
+
   let farHidden = 0;
   function showFar(key, on) {
     for (const { batch, id } of farOf.get(key) ?? []) batch.setVisibleAt(id, on);
@@ -305,7 +314,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       if (mat === lake) tile.lake = true;
       if (!mat) { console.warn('town: no material', m.material); continue; }
       if (mat.vertexColors) g.setAttribute('color', m.col ? new THREE.BufferAttribute(m.col, 3) : new THREE.Float32BufferAttribute(new Float32Array(m.pos.length).fill(1), 3));
-      g.setIndex(new THREE.BufferAttribute(m.idx, 1));
+      g.setIndex(new THREE.BufferAttribute(m.show ?? m.idx, 1));
       // Wires expand in the shader. Transparent draws use the original centre for depth sorting.
       g.boundingBox = m.box && !mat.transparent && !m.name.endsWith('_wires')
         ? new THREE.Box3(new THREE.Vector3().fromArray(m.box), new THREE.Vector3().fromArray(m.box, 3))
@@ -419,6 +428,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       uniforms.k16TownHour.value = env.hour;
       uniforms.k16TownDay.value = Math.floor(env.abs / 24);
       uniforms.k16TownNight.value = 1 - env.day;
+      city?.update(dt, env, autumn.fog, 0.35);
       uniforms.k16WirePx.value = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / renderer.getDrawingBufferSize(_size).y;
     },
     /** The HUD text of a game point outside the site rectangle, or null inside it. */
@@ -516,6 +526,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
         far: { instances: [...farOf.values()].reduce((a, b) => a + b.length, 0), hidden: farHidden, tiles: farOf.size, keys: [...farOf.keys()].filter((k) => !/^\d+,\d+$/.test(k)).slice(0, 5) }, hour: uniforms.k16TownHour.value, night: uniforms.k16TownNight.value, base,
       };
     },
+    get city() { return city; },
     get collision() { return collision; },
     get materials() { return mats; },
   };

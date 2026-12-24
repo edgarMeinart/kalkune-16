@@ -179,6 +179,8 @@ export function createScope(hdr = { type: THREE.HalfFloatType }) {
     lens: null,
     /** The scope is at the eye: draw its picture this frame. */
     active: false,
+    /** Called with the size of the picture before it is drawn (autumn.js: the city on the other bank). */
+    beforeRender: null,
     /** The render scale of the main view (autumn.js): the picture follows the pixels of the lens on the screen. */
     renderScale: 1,
     /** The enlargement for the levels of detail: a far thing in the sight counts as nearer (main.js `zoom`). */
@@ -215,6 +217,7 @@ export function createScope(hdr = { type: THREE.HalfFloatType }) {
       const rpx = lens.getWorldScale(_ws).x / Math.max(d, 0.01) / Math.tan(THREE.MathUtils.degToRad(viewCamera.fov / 2)) * H / 2;
       const want = Math.min(1024, Math.max(256, Math.ceil(2 * rpx * this.renderScale / 64) * 64));
       if (Math.abs(want - rt.width) >= 64) rt.setSize(want, want);
+      this.beforeRender?.(rt.width, rt.height);
       const prev = renderer.getRenderTarget();
       renderer.setRenderTarget(rt);
       renderer.render(scene, camera);

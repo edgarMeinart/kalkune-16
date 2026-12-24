@@ -81,13 +81,13 @@ export const WXU = { uK16Wx: { value: null }, uK16WxBox: { value: new THREE.Vect
 
 /** The kinds of weather; the index is `weather` of the server. `sun` and `hemi` are light intensities by day. */
 export const WEATHERS = [
-  { id: 'clear', ru: 'ясно', cover: 0.10, sun: 2.2, hemi: 0.75, fog: 0.0030, rain: 0, snow: 0, wet: 0.15, fogH: 120, scatter: 0.6 },
-  { id: 'cloudy', ru: 'облачно', cover: 0.50, sun: 1.6, hemi: 0.85, fog: 0.0045, rain: 0, snow: 0, wet: 0.20, fogH: 100, scatter: 0.4 },
-  { id: 'overcast', ru: 'пасмурно', cover: 0.92, sun: 1.1, hemi: 0.90, fog: 0.0075, rain: 0, snow: 0, wet: 0.35, fogH: 70, scatter: 0.15 },
-  { id: 'drizzle', ru: 'морось', cover: 0.92, sun: 1.1, hemi: 0.90, fog: 0.0105, rain: 0.35, snow: 0, wet: 1, fogH: 50, scatter: 0.1 },
-  { id: 'rain', ru: 'дождь', cover: 1.00, sun: 0.5, hemi: 0.75, fog: 0.0160, rain: 1, snow: 0, wet: 1, fogH: 40, scatter: 0.05 },
+  { id: 'clear', ru: 'ясно', cover: 0.10, sun: 2.2, hemi: 0.75, fog: 0.0016, rain: 0, snow: 0, wet: 0.15, fogH: 120, scatter: 0.6 },
+  { id: 'cloudy', ru: 'облачно', cover: 0.50, sun: 1.6, hemi: 0.85, fog: 0.0022, rain: 0, snow: 0, wet: 0.20, fogH: 100, scatter: 0.4 },
+  { id: 'overcast', ru: 'пасмурно', cover: 0.92, sun: 1.1, hemi: 0.90, fog: 0.0034, rain: 0, snow: 0, wet: 0.35, fogH: 70, scatter: 0.15 },
+  { id: 'drizzle', ru: 'морось', cover: 0.92, sun: 1.1, hemi: 0.90, fog: 0.0055, rain: 0.35, snow: 0, wet: 1, fogH: 50, scatter: 0.1 },
+  { id: 'rain', ru: 'дождь', cover: 1.00, sun: 0.5, hemi: 0.75, fog: 0.0100, rain: 1, snow: 0, wet: 1, fogH: 40, scatter: 0.05 },
   { id: 'fog', ru: 'туман', cover: 0.85, sun: 0.45, hemi: 0.85, fog: 0.0500, rain: 0, snow: 0, wet: 0.6, fogH: 14, scatter: 0.25 },
-  { id: 'sleet', ru: 'мокрый снег', cover: 1.00, sun: 0.6, hemi: 0.85, fog: 0.0180, rain: 0.25, snow: 1, wet: 1, fogH: 35, scatter: 0.05 },
+  { id: 'sleet', ru: 'мокрый снег', cover: 1.00, sun: 0.6, hemi: 0.85, fog: 0.0120, rain: 0.25, snow: 1, wet: 1, fogH: 35, scatter: 0.05 },
 ];
 const FIELDS = ['cover', 'sun', 'hemi', 'fog', 'rain', 'snow', 'wet', 'fogH', 'scatter'];
 const START_HOUR = 14.5, DAY_RATE = 1 / 300, START_WEATHER = 3;    // as the server (src/game.rs)
@@ -626,13 +626,15 @@ function patchSurface(material, cfg, time, rain, wetAll) {
 }
 
 // `shared` = the uniforms that the sky of the scene and the sky of the environment map share.
-function makeSky(time, shared) {
+// `city` = the uniforms of the picture of the city on the other bank (city.js), only for the sky of the scene.
+function makeSky(time, shared, city = null) {
   const geo = new THREE.SphereGeometry(450, 48, 24);
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide,
     depthWrite: false,
     fog: false,
-    uniforms: { uTime: time, ...shared },
+    uniforms: { uTime: time, ...shared, ...city },
+    defines: city ? { K16_CITY: '' } : {},
     vertexShader: /* glsl */ `
       varying vec3 vDir;
       void main() {
@@ -643,6 +645,9 @@ function makeSky(time, shared) {
     fragmentShader: /* glsl */ `
       uniform float uTime, uCover, uNight, uDusk;
       uniform vec3 uSun, uMoon, uZenith, uHorizon, uGround;
+      #ifdef K16_CITY
+      uniform sampler2D tCity; uniform float uCityOn; uniform vec2 uCityPx;
+      #endif
       varying vec3 vDir;
       ${NOISE_GLSL}
       void main() {
@@ -673,6 +678,9 @@ function makeSky(time, shared) {
         float thin = 1.0 - 0.85 * smoothstep(lo + 0.05, lo + 0.5, c);
         col += vec3(1.0, 0.86, 0.66) * (pow(s, 6.0) * 0.18 + pow(s, 64.0) * 0.35 + pow(s, 900.0) * 1.5 * thin) * thin * (1.0 - uNight);
         if (h < 0.0) col = mix(uHorizon, uGround, smoothstep(0.0, -0.25, h));
+        #ifdef K16_CITY
+        if (uCityOn > 0.5) { vec4 c = texture2D(tCity, gl_FragCoord.xy * uCityPx); col = col * (1.0 - c.a) + c.rgb; }
+        #endif
         gl_FragColor = vec4(col, 1.0);
       }`,
   });
@@ -950,7 +958,14 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
   scene.fog = new THREE.FogExp2(0, 0);
   scene.fog.color = horizon;
 
-  const sky = makeSky(cloudTime, skyU);
+  // the city on the other bank (city.js): its picture for the sky, and the light of the day for its shaders
+  let city = null;
+  const cityU = { tCity: { value: null }, uCityOn: { value: 0 }, uCityPx: { value: new THREE.Vector2(1, 1) } };
+  const cityLight = {
+    uSunDir: { value: new THREE.Vector3() }, uSunCol: { value: new THREE.Color() }, uSkyE: { value: new THREE.Color() },
+    uHorizon: skyU.uHorizon, uZenith: skyU.uZenith, uNight: skyU.uNight,
+  };
+  const sky = makeSky(cloudTime, skyU, cityU);
   scene.add(sky);
 
   // image-based light from the sky: wet surfaces and glass reflect it. It is made again when the sky changes.
@@ -1096,6 +1111,9 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
     FOG.k16FogH.value.set(-1.0, 1 / W.fogH, W.scatter * dayF, 0);
     FOG.k16FogSun.value.copy(dir);
     FOG.k16FogSunCol.value.copy(sun.color).multiplyScalar(sun.intensity * 0.5);
+    cityLight.uSunDir.value.copy(dir);
+    cityLight.uSunCol.value.copy(sun.color).multiplyScalar(sun.intensity);
+    cityLight.uSkyE.value.copy(horizon).add(zenith).multiplyScalar(0.4 * Math.PI).add(skyE);      // the hemisphere and the environment
 
     if ((Math.abs(dayF - env.day) > 0.04 || Math.abs(blendK - env.k) > 0.08 || (blendK === 1 && env.k !== 1)) && now - env.t >= (rushing ? 0.3 : 1)) {
       envCam.update(renderer, envScene);
@@ -1256,6 +1274,23 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
     depthTest: false, depthWrite: false,
     blending: THREE.CustomBlending, blendSrc: THREE.DstColorFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.DstAlphaFactor, blendDstAlpha: THREE.ZeroFactor,
   }), -1000);
+
+  // The parts of the city that are nearer than the world behind them (a bridge before the river): the sky shader has the rest
+  const cityQuad = screenQuad(new THREE.ShaderMaterial({
+    uniforms: { ...cityU, tCityDepth: { value: null }, tDepth: { value: depth }, uNear: { value: new THREE.Vector4() } },
+    vertexShader: QUAD_VERTEX,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D tCity; uniform highp sampler2D tCityDepth, tDepth; uniform vec4 uNear; uniform vec2 uCityPx;
+      float lin(float d, float n, float f) { return n * f / (f - (f - n) * d); }
+      void main() {
+        ivec2 p = ivec2(gl_FragCoord.xy);
+        float w = texelFetch(tDepth, p, 0).r, c = texelFetch(tCityDepth, p, 0).r;
+        if (w >= 1.0 || c >= 1.0 || lin(c, uNear.z, uNear.w) >= lin(w, uNear.x, uNear.y)) discard;
+        gl_FragColor = texelFetch(tCity, p, 0);
+      }`,
+    depthTest: false, depthWrite: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+  }), -999);
 
   // The effect pass: the quads and the particles of layer FX_LAYER on the world, with the depth of the world as a
   // texture (soft particles). The lights have this layer too: the same light state as in the world pass.
@@ -1524,6 +1559,10 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
     state: () => st,
     sun,
     light,
+    cityLight,
+    /** The city on the other bank (city.js): it is drawn before each frame. */
+    setCity(c) { city = c; },
+    get fog() { return W.fog; },
     /** For grass.js: the wetness of the ground (uniform), the light of the sky on level ground (see `skyE` above). */
     wet: wetAll,
     skyE,
@@ -1534,8 +1573,24 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
       // the scope draws the particles as plain particles, without the quads of the effect pass
       SOFT.k16Soft.value.x = 0;
       const ao = aoQuad.visible, rv = rays.visible;
-      aoQuad.visible = rays.visible = false;
+      aoQuad.visible = rays.visible = cityQuad.visible = false;
+      cityU.uCityOn.value = 0;
+      scope.beforeRender = !city ? null : (w, h) => {
+        if (!city.render(scope.camera, w, h, true)) return;
+        cityU.uCityOn.value = 1;
+        cityU.tCity.value = city.texture(true);
+        cityU.uCityPx.value.set(1 / w, 1 / h);
+      };
       scope.render(renderer, scene, camera);
+      cityU.uCityOn.value = 0;
+      if (city?.render(camera, view.width, view.height)) {
+        cityU.uCityOn.value = 1;
+        cityU.tCity.value = city.texture();
+        cityU.uCityPx.value.set(1 / view.width, 1 / view.height);
+        cityQuad.material.uniforms.tCityDepth.value = city.depth();
+        cityQuad.material.uniforms.uNear.value.set(camera.near, camera.far, city.near, city.far);
+        cityQuad.visible = true;
+      }
       aoQuad.visible = ao;
       rays.visible = rv;
       composer.render();

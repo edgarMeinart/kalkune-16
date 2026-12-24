@@ -221,6 +221,7 @@ export function setupGame(ctx) {
     _own.swims = v.swims;
     _own.ladder = v.ladder ? ladderField(_ownLadder, v.ladder, _own.pos) : null;
     _own.mounted = v.mounted;
+    _own.peek = v.peek ?? 0;
     _own.sill = v.sill;
     _own.vel = ctx.velocity;
     _own.onFloor = motion.onFloor;
@@ -488,7 +489,10 @@ export function setupGame(ctx) {
       // b3: leans out of the window of a car (the window goes down)
       const lean = (flags & 8) !== 0;
       pl.swims = (flags & 64) !== 0;
-      pl.mounted = (flags & 128) !== 0;
+      // on foot b3 is the look round a corner, and b7 with it its side (net.js sendState)
+      const right = (flags & 128) !== 0;
+      pl.peek = lean && !pl.seat ? (right ? 1 : -1) : 0;
+      pl.mounted = right && !pl.peek;
       if (lean !== !!pl.lean) {
         pl.lean = lean;
         if (pl.seat && V.seatPane(pl.seat.s) >= 0) V.lowerWindow(pl.seat.c, V.seatPane(pl.seat.s), lean);
@@ -604,6 +608,7 @@ export function setupGame(ctx) {
       _st.crouched = pl.crouched;
       _st.prone = pl.prone;
       _st.mounted = !!pl.mounted;
+      _st.peek = pl.peek ?? 0;
       _st.swims = !!pl.swims;
       const l = pl.seat || pl.swims ? null : ctx.ladderAt(pl.pos);
       _st.ladder = l && ladderField(_stLadder, l, pl.pos);
@@ -1901,6 +1906,7 @@ export function setupGame(ctx) {
         const jet = r ? r.d : new THREE.Vector3(0, -1, 0);      // the PG-7V is a shaped charge: its jet goes on along the flight
         const hole = holeOf(ev);
         destruction.blast(ev.p, 1, hole, ev.crater ?? 0, jet);
+        if (ev.crater) V?.tracks.cut(ev.p[0], ev.p[2], ev.crater);
         if (hole > 0) ctx.garages.wreck(p, hole);
         blastMark(p, jet, 'heat', true);
         for (const i of ev.g ?? []) glass.breakPane(i, null, null, 3, p);
@@ -1924,6 +1930,7 @@ export function setupGame(ctx) {
         removeCharge(ev.id);
         const hole = holeOf(ev);
         destruction.blast(ev.p, 3, hole, ev.crater ?? 0);
+        if (ev.crater) V?.tracks.cut(ev.p[0], ev.p[2], ev.crater);
         const p = new THREE.Vector3().fromArray(ev.p);
         if (ev.hole > 0) ctx.garages.wreck(p, ev.hole);
         blastMark(p, c ? _n.fromArray(c.n).negate() : _n.set(0, -1, 0), 'c4');
@@ -2428,10 +2435,10 @@ export function setupGame(ctx) {
         sitDown(pl, c, s, pl.pos, pl.yaw);
       }
     },
-    /** A dummy in water, with the gun on a sill, or in the air (`vy`): what `move` does not say. */
-    body(id, { swims = false, mounted = false, vy = 0 }) {
+    /** A dummy in water, with the gun on a sill, that looks round a corner (−1 or 1), or in the air (`vy`): what `move` does not say. */
+    body(id, { swims = false, mounted = false, peek = 0, vy = 0 }) {
       const pl = players.get(id);
-      Object.assign(pl, { swims, mounted });
+      Object.assign(pl, { swims, mounted, peek });
       pl.track.rest.y = vy;
     },
     /** A dummy does ACTS `name`, `plant`, `fire` or `reload`. */
@@ -3024,7 +3031,8 @@ export function setupGame(ctx) {
           // the server refuses a weapon that is not in the kit it knows
           if (cur !== sentCur) flushKit();
           sentCur = cur;
-          net.sendState(f.x, f.y, f.z, v.yaw, v.pitch, (v.crouched ? 1 : 0) | (seat?.lean ? 2 : 0) | (v.prone ? 4 : 0) | (device ? 8 : 0) | (v.under ? 16 : 0) | (v.swims ? 32 : 0) | (v.mounted ? 64 : 0), cur < 0 ? NO_WEAPON : cur);
+          const side = seat || Math.abs(v.peek) < 0.35 ? 0 : v.peek;
+          net.sendState(f.x, f.y, f.z, v.yaw, v.pitch, (v.crouched ? 1 : 0) | (seat?.lean || side ? 2 : 0) | (v.prone ? 4 : 0) | (device ? 8 : 0) | (v.under ? 16 : 0) | (v.swims ? 32 : 0) | (v.mounted || side > 0 ? 64 : 0), cur < 0 ? NO_WEAPON : cur);
         }
       }
       // the eye of a spectator: the server changes the garages only where nobody looks (no other page gets it)

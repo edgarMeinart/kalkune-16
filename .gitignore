@@ -49,3 +49,7 @@ data/town/dist/
 data/town/types/*.answer.json
 
 data/park/esri/
+# the sources of the city (tools/build_city.py)
+data/city/osm.json
+data/city/scan.npz
+data/ortho

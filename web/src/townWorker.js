@@ -4,6 +4,7 @@
 // and the trees. The main thread only makes the BufferGeometry objects from the arrays (town.js integrates one tile
 // a frame).
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { cityOwns, fenceInRiver, hidesCity, nearCity, onBridge, withoutCity } from './citySide.js';
 
 const GLB_MAGIC = 0x46546c67, CHUNK_JSON = 0x4e4f534a, CHUNK_BIN = 0x004e4942;
 const COMPONENT = { 5120: Int8Array, 5121: Uint8Array, 5122: Int16Array, 5123: Uint16Array, 5125: Uint32Array, 5126: Float32Array };
@@ -424,7 +425,7 @@ function mergeDetail(meshes, extras, file, msg) {
 
 const buffersOf = (meshes, col) => {
   const out = [col.cellStart.buffer, col.cellTri.buffer, col.meshOf.buffer, col.bounds.buffer];
-  for (const m of meshes) for (const k of ['pos', 'nor', 'uv', 'uv1', 'uv2', 'col', 'fid', 'fid1', 'idx']) if (m[k]) out.push(m[k].buffer);
+  for (const m of meshes) for (const k of ['pos', 'nor', 'uv', 'uv1', 'uv2', 'col', 'fid', 'fid1', 'idx', 'show']) if (m[k]) out.push(m[k].buffer);
   return out;
 };
 
@@ -436,6 +437,16 @@ async function loadChunk(msg) {
   numberParts(meshes, msg.bases);
   const col = collision(meshes, msg.tile);
   return { out: { op: 'chunk', id: msg.id, meshes, col }, transfer: [...new Set(buffersOf(meshes, col))] };
+}
+
+/** The instance matrices without those on the bank of the city and on the bridges. */
+function keepParts(m, fence) {
+  const out = [];
+  for (let i = 0; i < m.length; i += 16) {
+    const x = m[i + 12], y = m[i + 13], z = m[i + 14];
+    if (!cityOwns(x, z) && !onBridge(x, y, z) && !(fence && fenceInRiver(x, y, z))) out.push(...m.subarray(i, i + 16));
+  }
+  return out.length === m.length ? m : new Float32Array(out);
 }
 
 async function load(msg) {
@@ -450,6 +461,13 @@ async function load(msg) {
   const detail = more && mergeDetail(meshes, extras, more, msg);      // after the height field: the new roads have holes in the base ground
   if (boxes.length) meshes.push(fenceMesh(boxes));
   const col = collision(meshes, tile);
+  // The other bank of the Daugava belongs to the city (city.js): the meshes there stay solid, but are not drawn. The parts
+  // go, and so does the wood outside the fence that would stand in the view.
+  if (nearCity([tile.x0, tile.z0])) {
+    for (const m of meshes) if (!m.name.startsWith('col__')) m.show = withoutCity(m.pos, m.idx);
+    for (const [k, m] of Object.entries(mats)) mats[k] = keepParts(m, k.startsWith('fence_'));
+    if (extras.trees) extras.trees = extras.trees.filter((r) => !cityOwns(r[1], r[3]) && !hidesCity(r[1], r[3]));
+  }
   // [kind, x, y, z, yaw, scale, lean x, lean z, width, height]: the last four only for the measured trees of the yards
   const trees = new Float32Array((extras.trees ?? []).flatMap((r) => (r.length > 6 ? r : [...r, 0, 0, 1, 1])));
   const transfer = [hf.buffer, trees.buffer, ...Object.values(mats).map((m) => m.buffer), ...buffersOf(meshes, col)];
