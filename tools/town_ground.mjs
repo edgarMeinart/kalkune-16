@@ -33,6 +33,7 @@ const { MeshoptDecoder } = await import(lib);
 await MeshoptDecoder.ready;
 
 const META = JSON.parse(readFileSync(join(ROOT, 'web', 'public', 'town_meta.json'), 'utf8'));
+const HOST = JSON.parse(readFileSync(join(ROOT, 'web', 'tiles.json'), 'utf8')).host;
 const COMPONENT = { 5120: [Int8Array, 'getInt8'], 5121: [Uint8Array, 'getUint8'], 5122: [Int16Array, 'getInt16'], 5123: [Uint16Array, 'getUint16'], 5125: [Uint32Array, 'getUint32'], 5126: [Float32Array, 'getFloat32'] };
 const SIZE = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
 
@@ -202,7 +203,7 @@ for (const [i, j] of tiles) {
       continue;
     }
   }
-  const url = `${META.base}/${META.version}/t_${i}_${j}.glb`;
+  const url = `${HOST}/${META.version}/t_${i}_${j}.glb`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
   const bytes = new Uint8Array(await res.arrayBuffer());
@@ -212,7 +213,7 @@ for (const [i, j] of tiles) {
   for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
     const gap = (c, k) => (a ? (a < 0 ? c[k] - x0 : x0 + size - c[k]) : b < 0 ? c[k + 2] - z0 : z0 + size - c[k + 2]);
     if (!own.some((c) => gap(c, 0) < 4 || gap(c, 3) < 4)) continue;
-    const r = await fetch(`${META.base}/${META.version}/t_${i + a}_${j + b}.glb`);
+    const r = await fetch(`${HOST}/${META.version}/t_${i + a}_${j + b}.glb`);
     if (r.status === 404) continue;                // the edge of the territory
     if (!r.ok) throw new Error(`${r.url}: ${r.status}`);
     g.curbs.push(...curbsOf(parse(new Uint8Array(await r.arrayBuffer()))).filter((c) => Math.min(beyond(c, 0), beyond(c, 3)) < 4));

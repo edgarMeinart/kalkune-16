@@ -18,6 +18,7 @@ if [ "${1:-}" != "--index" ]; then
     "$GLTFPACK" -i "$f" -o "$PUB/water/$(basename "$f")" -kn -km -ke -kv -noq -cc -ce ext >/dev/null
   done
 fi
+"$ROOT/tools/tiles.py" pull >&2        # the index needs every file; after the packing: a file from the store looks new
 python3 - "$ROOT" <<'PY'
 import glob, json, os, re, struct, sys
 
@@ -61,3 +62,4 @@ print(f'pack_water.sh: {len(tiles)} tiles, {tris} triangles, {size // 1024} KiB 
 if twice:
     sys.exit(f'pack_water.sh: ground triangles that the detail layer has too, in {", ".join(twice)}: build these tiles again (detail_water.py)')
 PY
+"$ROOT/tools/tiles.py" index >&2

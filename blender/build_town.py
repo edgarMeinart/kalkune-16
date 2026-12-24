@@ -1600,7 +1600,7 @@ def write_meta():
         houses.append(dict(i=b['id'], a=addr_index.get(b['addr'], -1) if b['addr'] is not None else -1, c=[round(cx, 1), round(cz, 1)], r=round(r, 1),
                            t=b['type'][:1], y=[round(y0, 2), round(ye, 2)], p=[v for x, z in b['pts'] for v in (dm(x), dm(z))]))
     meta = dict(
-        version='dev', base='https://k16.70-34-221-126.sslip.io/town',
+        version='dev',
         tiles=dict(x0=TX0, z0=TZ0, size=TILE, cols=TILES['cols'], rows=TILES['rows'], built=TILES['built']),
         site=list(SITE), polygon=[[round(x, 2), round(z, 2)] for x, z in POLY], fence=[[round(x, 2), round(z, 2)] for x, z in POLY],
         houses=houses, addr=addr_text, addrXZ=[[round(a['x'], 1), round(a['z'], 1)] for a in addrs],

@@ -442,6 +442,8 @@ def published(i, j):
     """{material: the triangles that the detail file of the tile has taken}."""
     path = os.path.join(ROOT, 'web', 'public', 'detail', f'd_{i}_{j}.glb')
     if not os.path.exists(path):
+        if f'detail/d_{i}_{j}.glb' in json.load(open(os.path.join(ROOT, 'web', 'tiles.json'), encoding='utf-8'))['files']:
+            sys.exit(f'detail_water.py: d_{i}_{j}.glb is published, but not here: tools/tiles.py pull')
         return {}
     import struct
     with open(path, 'rb') as f:

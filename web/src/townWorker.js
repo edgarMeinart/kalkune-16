@@ -16,6 +16,7 @@ const HF_N = 129;                // height field nodes across a tile (2 m)
 const PANEL = 2.5, PANEL_H = 2.0, PANEL_T = 0.12, SLEEPER = 0.6;
 const KEEP = 1024, PART = 1023, KEEP_BIT = 1 << 19;      // `_FEATURE_ID_1` of the detail files; as in detail.js
 const GROUND = /^solid__W_\d+_\d+_ground$/;
+const STALL_MS = 15000;
 const cancelled = new Set();
 
 /** The JSON and the binary chunk of a GLB. */
@@ -359,10 +360,33 @@ function collision(meshes, tile) {
   return { cellStart, cellTri, meshOf, bounds };
 }
 
+/** The bytes of a file. A host that sends nothing for STALL_MS is a fault: the load must not keep its place for minutes. */
 async function fetchBuffer(url) {
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`${url}: ${res.status}`);
-  return res.arrayBuffer();
+  const stop = new AbortController();
+  let timer;
+  const alive = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(new Error(`nothing for ${STALL_MS / 1000} s`)), STALL_MS); };
+  try {
+    alive();
+    const res = await fetch(url, { signal: stop.signal });
+    if (!res.ok) throw new Error(`${res.status}`);
+    const parts = [];
+    let n = 0;
+    for (const reader = res.body.getReader(); ;) {
+      alive();
+      const { done, value } = await reader.read();
+      if (done) break;
+      parts.push(value);
+      n += value.length;
+    }
+    const out = new Uint8Array(n);
+    n = 0;
+    for (const p of parts) { out.set(p, n); n += p.length; }
+    return out.buffer;
+  } catch (e) {
+    throw new Error(`${url}: ${e?.message ?? e}`);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 /** Removes the triangles for which `gone(first index of the triangle)` is true. */
@@ -510,8 +534,9 @@ function keepParts(m, fence) {
 
 async function load(msg) {
   const { id, url, tile } = msg;
-  // without its detail file a tile shows the placeholder houses, without its waters the flat ones
-  const optional = (u, what) => (u ? fetchBuffer(u).then(readTile).catch((e) => { console.warn(`town: no ${what}: ${e.message}`); return null; }) : null);
+  // without its detail file a tile shows the placeholder houses, without its waters the flat ones; town.js asks again (`missing`)
+  let missing = null;
+  const optional = (u, what) => (u ? fetchBuffer(u).then(readTile).catch((e) => { missing = `no ${what}: ${e.message}`; return null; }) : null);
   const [buf, more, wet] = await Promise.all([fetchBuffer(url), optional(msg.detail?.url, 'detail'), optional(msg.water, 'water')]);
   if (cancelled.has(id)) return null;
   const { meshes, extras } = await readTile(buf);
@@ -544,7 +569,7 @@ async function load(msg) {
   // [kind, x, y, z, yaw, scale, lean x, lean z, width, height]: the last four only for the measured trees of the yards
   const trees = new Float32Array((extras.trees ?? []).flatMap((r) => (r.length > 6 ? r : [...r, 0, 0, 1, 1])));
   const transfer = [hf.buffer, trees.buffer, ...Object.values(mats).map((m) => m.buffer), ...buffersOf(meshes, col)];
-  const out = { op: 'tile', id, i: msg.i, j: msg.j, meshes, col, hf, inst: mats, trees, detail, water, things, extras: { ...extras, trees: undefined } };
+  const out = { op: 'tile', id, i: msg.i, j: msg.j, meshes, col, hf, inst: mats, trees, detail, water, things, missing, extras: { ...extras, trees: undefined } };
   return { out, transfer: [...new Set(transfer)] };
 }
 

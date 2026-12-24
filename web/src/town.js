@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { asset } from './assets.js';
+import { Backoff, HOST, tileFile } from './tiles.js';
 import { loadModel } from './gltf.js';
 import { TileCollision, TownCollision } from './townCollide.js';
 import { withoutCity } from './citySide.js';
@@ -16,7 +16,7 @@ import { createCity } from './city.js';
 // house of houses.js: no holes, no lamps, no doors. The HUD gets the place (`loc`) and the address of the house the
 // player looks at (`aim`).
 
-const LOAD_R = 480, UNLOAD_R = 620, MAX_TILES = 40, INFLIGHT = 2, BUDGET_MS = 2.0, PLAN_TICK = 0.25, AHEAD = 1.5, RETRY_MS = 15000;
+const LOAD_R = 480, UNLOAD_R = 620, MAX_TILES = 40, INFLIGHT = 2, BUDGET_MS = 2.0, PLAN_TICK = 0.25, AHEAD = 1.5;
 const PARTS = ['fence_panel', 'fence_pillar', 'sleeper', 'pole', 'sign', 'barrier'];
 const _p = new THREE.Vector3(), _v = new THREE.Vector3(), _f = new THREE.Vector3(), _m = new THREE.Matrix4();
 const _size = new THREE.Vector2();
@@ -71,7 +71,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
   const built = new Set(M.built = T.built.map(([i, j]) => `${i},${j}`));
   const params = new URLSearchParams(location.search);
   const local = ['127.0.0.1', 'localhost'].includes(location.hostname);
-  const base = params.get('town') ?? (local ? '/town' : M.base);
+  const base = params.get('town') ?? (local ? '/town' : HOST);
   const tileUrl = (i, j) => `${base}/${M.version}/t_${i}_${j}.glb`;
   const inSite = (x, z, pad = 0) => x >= SITE[0] - pad && x <= SITE[2] + pad && z >= SITE[1] - pad && z <= SITE[3] + pad;
   const realTiles = new Set(real.tiles), replaced = new Set(real.bodies);
@@ -221,12 +221,21 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       const l = loading.get(key);
       if (!l || l.id !== data.id) return;
       loading.delete(key);
-      if (data.op === 'error') { console.warn(`town: tile ${key} failed: ${data.error}`); failed.set(key, performance.now() + RETRY_MS); return; }
-      done.push(data);
+      const fault = data.op === 'error' ? `tile ${key}: ${data.error}` : data.missing;
+      if (fault && !down) console.warn(`town: ${fault}. The next tries come after longer and longer waits.`);
+      down = Boolean(fault);
+      if (data.op === 'error') { if (!l.again) wait(failed, key); return; }
+      if (failed.delete(key) || (l.again && !fault)) Backoff.retryNow();       // the host is there again: the others need not wait
+      if (fault) wait(simple, key); else simple.delete(key);
+      if (!(l.again && fault)) done.push(data);
     };
     workers.push(worker);
   }
-  const failed = new Map();        // key -> the time of the next try (a transient fault of the network or the host)
+  const failed = new Map();        // key -> Backoff: the tile did not arrive (a fault of the network or the host)
+  const simple = new Map();        // key -> Backoff: the tile stands without its detailed houses or waters
+  let down = false;                // the last answer was a fault: one line in the console for one outage
+  const wait = (map, key) => { if (!map.has(key)) map.set(key, new Backoff()); map.get(key).fail(performance.now()); };
+  addEventListener('online', Backoff.retryNow);
   const tiles = new Map();         // key -> { i, j, meshes, inst, tc, grid, key }
   const collision = new TownCollision(T);
   world.setTown(collision);
@@ -262,10 +271,6 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       for (let j = Math.max(0, j0); j <= Math.min(T.rows - 1, j1); j++) {
         const key = `${i},${j}`;
         if (!built.has(key)) continue;
-        if (failed.has(key)) {
-          if (failed.get(key) > performance.now()) continue;
-          failed.delete(key);
-        }
         const r = rectOf(i, j);
         const d = rectDist(r, qx, qz);
         if (d > LOAD_R) continue;
@@ -283,15 +288,20 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       loading.delete(key);
     }
     // start the loads, the highest priority first
-    const order = [...wanted].filter(([key]) => !tiles.has(key) && !loading.has(key) && !done.some((d) => `${d.i},${d.j}` === key)).sort((a, b) => a[1] - b[1]);
+    const now = performance.now(), order = [...wanted].filter(([key]) => !tiles.has(key) && (failed.get(key)?.ready(now) ?? true) && !loading.has(key) && !done.some((d) => `${d.i},${d.j}` === key)).sort((a, b) => a[1] - b[1]);
+    // nothing else to do: a tile that stands with the simple houses tries again
+    if (!order.length && !loading.size) {
+      const again = [...simple].filter(([key, b]) => wanted.has(key) && tiles.has(key) && b.ready(now) && !done.some((d) => `${d.i},${d.j}` === key)).sort((a, b) => wanted.get(a[0]) - wanted.get(b[0]))[0];
+      if (again) order.push(again);
+    }
     let w = 0;
     for (const [key] of order) {
       if (loading.size >= INFLIGHT) break;
       const [i, j] = key.split(',').map(Number);
       const id = ++nextId;
       const worker = workers[w++ % workers.length];
-      loading.set(key, { id, worker, i, j });
-      worker.postMessage({ op: 'load', id, i, j, url: tileUrl(i, j), tile: { x0: T.x0 + T.size * i, z0: T.z0 + T.size * j, size: T.size }, detail: detail?.tile(key) ?? null, water: realTiles.has(key) ? new URL(asset(`water/w_${i}_${j}.glb`), location.href).href : null });
+      loading.set(key, { id, worker, i, j, again: tiles.has(key) });
+      worker.postMessage({ op: 'load', id, i, j, url: tileUrl(i, j), tile: { x0: T.x0 + T.size * i, z0: T.z0 + T.size * j, size: T.size }, detail: detail?.tile(key) ?? null, water: realTiles.has(key) ? tileFile(`water/w_${i}_${j}.glb`) : null });
     }
   }
 
@@ -429,7 +439,8 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       if (done.length && (!detail || detail.drawable) && performance.now() - frameStart < BUDGET_MS) {
         const d = done.shift();
         const key = `${d.i},${d.j}`;
-        if (wanted.has(key) && !tiles.has(key)) integrate(d);
+        // a second load of a tile replaces it in one frame: the simple houses go, the detailed ones come
+        if (wanted.has(key)) { if (tiles.has(key)) unload(tiles.get(key)); integrate(d); }
       }
       // unload: beyond UNLOAD_R, or the farthest when there are too many
       const p = camera.position;
@@ -541,7 +552,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       const s = stall;
       stall = 0;
       return {
-        loaded: tiles.size, loading: loading.size, wanted: wanted.size, pending: done.length, failed: failed.size,
+        loaded: tiles.size, loading: loading.size, wanted: wanted.size, pending: done.length, failed: failed.size, simple: [...simple.keys()].filter((k) => tiles.has(k)).length,
         tiles: [...tiles.values()].map((t) => [t.i, t.j]), triangles, instances, trees: nTrees, stall: +s.toFixed(2), workers: workers.length,
         far: { instances: [...farOf.values()].reduce((a, b) => a + b.length, 0), hidden: farHidden, tiles: farOf.size, keys: [...farOf.keys()].filter((k) => !/^\d+,\d+$/.test(k)).slice(0, 5) }, hour: uniforms.k16TownHour.value, night: uniforms.k16TownNight.value, base,
       };

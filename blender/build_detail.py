@@ -61,6 +61,7 @@ CENTRES = np.array([b['rect'][:2] if b.get('rect') else (1e9, 1e9) for b in TOWN
 STREET = os.path.join(os.path.dirname(ROOT), '.street')
 SPEC_DIRS = [os.path.join(ROOT, 'data', 'detail', 'spec')]
 PUB = os.path.join(ROOT, 'web', 'public', 'detail')
+STREAMED = json.load(open(os.path.join(ROOT, 'web', 'tiles.json'), encoding='utf-8'))['files']      # tools/tiles.py
 OUT = os.path.join(ROOT, 'data', 'glb', 'detail')
 
 SLAB = plans.SLAB
@@ -2209,6 +2210,8 @@ def published(i, j):
     """The house ids of the published exterior file of a tile."""
     p = os.path.join(PUB, f'd_{i}_{j}.glb')
     if not os.path.exists(p):
+        if f'detail/d_{i}_{j}.glb' in STREAMED:
+            sys.exit(f'build_detail.py: d_{i}_{j}.glb is published, but not here: tools/tiles.py pull')
         return []
     ex = next((n['extras'] for n in glb_json(p)['nodes'] if n.get('name') == 'detail_extras'), None)
     return [h['id'] for h in json.loads(ex['json'])['houses']] if ex else []

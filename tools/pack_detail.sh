@@ -24,6 +24,7 @@ if [ "${1:-}" != "--index" ]; then
     "$GLTFPACK" -i "$f" -o "$PUB/detail/$(basename "$f")" "${KEEP[@]}" >/dev/null
   done
 fi
+"$ROOT/tools/tiles.py" pull >&2        # the index needs every file; after the packing: a file from the store looks new
 python3 - "$PUB" <<'PY'
 import glob, json, os, re, struct, sys
 
@@ -70,3 +71,4 @@ os.replace(os.path.join(pub, 'detail.json.new'), os.path.join(pub, 'detail.json'
 print(f'pack_detail.sh: {len(tiles)} tiles, {len(houses)} houses, {len(chunks)} chunks, {rooms} rooms, {panes} panes, {tris} triangles, '
       f'{size // 1024} KiB in detail/, {os.path.getsize(os.path.join(pub, "detail_parts.glb")) // 1024 if os.path.exists(os.path.join(pub, "detail_parts.glb")) else 0} KiB parts')
 PY
+"$ROOT/tools/tiles.py" index >&2

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { asset } from './assets.js';
+import { Backoff, tileFile } from './tiles.js';
 import { loadModel } from './gltf.js';
 import { LAMP_KINDS } from './lights.js';
 import { partOf } from './thingKinds.js';
@@ -29,7 +29,7 @@ export const KEEP_BIT = 1 << 19;       // in `_feature_id_1`: the holes never cu
 const PART_BITS = 10;
 const ROOM_W = 512, ROOM_H = 256;      // two texels for each room: 65536 rooms
 const PANE_W = 512, PANE_H = 512;
-const LOAD_R = 45, UNLOAD_R = 65, INFLIGHT = 2, RETRY_MS = 15000, CHUNK = 32;
+const LOAD_R = 45, UNLOAD_R = 65, INFLIGHT = 2, CHUNK = 32;
 const DOOR_FAR = 60;
 const HOLE_MAX = 32, HOLE_FAR = 150;
 const SLAB_CUT = 0.35;                 // a floor is cut only this far inside the sphere, as in destruction.js
@@ -514,7 +514,7 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
         return { key: keyOf(h.id, i), i: h.paneBase + i, c, u, n: new THREE.Vector3(-u.z, 0, u.x), w: p.w, h: p.h };
       });
       for (const c of def.chunks) {
-        h.chunks.set(c.c, { c: c.c, box: new THREE.Box3(new THREE.Vector3(c.box[0], c.box[1], c.box[2]), new THREE.Vector3(c.box[3], c.box[4], c.box[5])), state: 'far', retry: 0, group: null, cancel: null });
+        h.chunks.set(c.c, { c: c.c, box: new THREE.Box3(new THREE.Vector3(c.box[0], c.box[1], c.box[2]), new THREE.Vector3(c.box[3], c.box[4], c.box[5])), state: 'far', back: null, group: null, cancel: null });
       }
       houses.set(def.id, h);
       ids.push(def.id);
@@ -605,14 +605,14 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
     inflight++;
     const cx = (c.box.min.x + c.box.max.x) / 2, cz = (c.box.min.z + c.box.max.z) / 2;
     const tile = { x0: cx - CHUNK / 2, z0: cz - CHUNK / 2, size: CHUNK };
-    const cancel = link.fetchChunk({ url: new URL(asset(`detail/n_${h.id}_${c.c}.glb`), location.href).href, tile, bases: new Map([[h.id, bases.get(h.id)]]) }, (d) => {
+    const cancel = link.fetchChunk({ url: tileFile(`detail/n_${h.id}_${c.c}.glb`), tile, bases: new Map([[h.id, bases.get(h.id)]]) }, (d) => {
       inflight--;
       c.cancel = null;
       if (d.op === 'error') {
-        console.warn(`detail: the interior ${h.id}/${c.c} failed: ${d.error}`);
+        if (!c.back) console.warn(`detail: the interior ${h.id}/${c.c} failed: ${d.error}`);
         c.state = 'far';
-        c.retry = performance.now() + RETRY_MS;
-      } else ready.push([h, c, d, tile]);
+        (c.back ??= new Backoff()).fail(performance.now());
+      } else { if (c.back) { c.back = null; Backoff.retryNow(); } ready.push([h, c, d, tile]); }
     });
     c.cancel = () => { cancel(); inflight--; };
   }
@@ -674,7 +674,7 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
       for (const c of h.chunks.values()) {
         const d = c.box.distanceToPoint(cam);
         if (c.state !== 'far' && d > UNLOAD_R) dropChunk(h, c);
-        else if (c.state === 'far' && d < bd && c.retry < performance.now()) { bd = d; best = [h, c]; }
+        else if (c.state === 'far' && d < bd && (c.back?.ready(performance.now()) ?? true)) { bd = d; best = [h, c]; }
       }
     }
     if (best && inflight < INFLIGHT) loadChunk(...best);
@@ -841,7 +841,7 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
       if (!t) return null;
       // a placeholder without an entry in the catalog goes without a detailed house: it is a greenhouse, a thing of the yard
       const own = new Map(t.drop.filter((id) => bases.has(id)).map((id) => [id, bases.get(id)]));
-      return { url: new URL(asset(`detail/d_${key.replace(',', '_')}.glb`), location.href).href, drop: t.drop, clear: t.clear ?? [], bases: own };
+      return { url: tileFile(`detail/d_${key.replace(',', '_')}.glb`), drop: t.drop, clear: t.clear ?? [], bases: own };
     },
     addTile, removeTile, sdf, houseAt, roomAt, rayParts, blastParts, panesNear,
     isBroken: (i) => brokenPanes.has(i),
