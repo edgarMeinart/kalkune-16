@@ -1,0 +1,75 @@
+{
+ "plot": "05000132806",
+ "fences": [
+  {
+   "id": 3102,
+   "type": "none",
+   "h": 0,
+   "colour": "#808080",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 3103,
+   "type": "none",
+   "h": 0,
+   "colour": "#808080",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 3104,
+   "type": "none",
+   "h": 0,
+   "colour": "#808080",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 3105,
+   "type": "wire",
+   "h": 1.0,
+   "colour": "#7a6a55",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  }
+ ],
+ "areas": [],
+ "lines": [],
+ "things": [],
+ "trees": [
+  {
+   "x": -1784.8,
+   "z": -1612.2,
+   "h": 3.3,
+   "r": 2.3,
+   "kind": "lilac"
+  },
+  {
+   "x": -1790.2,
+   "z": -1600.2,
+   "h": 4.3,
+   "r": 2.9,
+   "kind": "broadleaf"
+  }
+ ],
+ "hedges": [],
+ "drop": [],
+ "photos": [
+  "2007_w2_2011-09.webp",
+  "490_w1_2011-09.webp",
+  "752_w1_2011-09.webp",
+  "2007_w3_2011-09.webp",
+  "490_w2_2011-09.webp",
+  "752_w2_2011-09.webp"
+ ],
+ "inferred": false
+}

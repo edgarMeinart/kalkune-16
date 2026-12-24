@@ -695,13 +695,13 @@
    "s1": 275.0,
    "road": {
     "surface": "gravel",
-    "width": 5.0,
+    "width": 4.5,
     "wear": 1,
     "potholes": 0,
     "ruts": null,
     "puddles": 0,
     "shoulder": "grass",
-    "loose_stone": 1,
+    "loose_stone": 2,
     "marking": "none"
    },
    "manholes": 0,

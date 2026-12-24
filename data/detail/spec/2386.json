@@ -32,12 +32,6 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.3,
-   "w": 2.4
-  },
-  {
    "kind": "gas_pipe",
    "side": "street",
    "u": 0.85
@@ -225,5 +219,6 @@
    "dist": 24.7
   }
  ],
- "notes": []
+ "notes": [],
+ "needs_review": true
 }

@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": false,
  "wall": {
   "mat": "plaster",
@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.3,
  "roof": {
-  "shape": "hip",
+  "shape": "gable",
   "mat": "metal",
   "colour": "#4a3028",
   "ridge": "along",
@@ -72,6 +72,14 @@
      "u": 0.8,
      "floor": 0,
      "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "plastic"
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 1.0,
      "h": 1.4,
      "sill": 0.9,
      "type": "plastic"

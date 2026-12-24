@@ -612,20 +612,13 @@
     "wear": 2,
     "potholes": 1,
     "ruts": null,
-    "puddles": 0,
+    "puddles": 1,
     "shoulder": "grass",
     "loose_stone": 2,
     "marking": "none"
    },
    "manholes": 0,
-   "features": [
-    {
-     "kind": "bin",
-     "side": "right",
-     "d": 5,
-     "s": 396.5
-    }
-   ],
+   "features": [],
    "photos": [
     {
      "file": "r39066573_15f_2011-09.webp",
@@ -1224,13 +1217,13 @@
    "s1": 275.0,
    "road": {
     "surface": "gravel",
-    "width": 5.0,
+    "width": 4.5,
     "wear": 1,
     "potholes": 0,
     "ruts": null,
     "puddles": 0,
     "shoulder": "grass",
-    "loose_stone": 1,
+    "loose_stone": 2,
     "marking": "none"
    },
    "manholes": 0,
@@ -1256,13 +1249,13 @@
    "s1": 300.0,
    "road": {
     "surface": "gravel",
-    "width": 5.0,
+    "width": 4.5,
     "wear": 1,
     "potholes": 0,
     "ruts": null,
     "puddles": 0,
     "shoulder": "grass",
-    "loose_stone": 1,
+    "loose_stone": 2,
     "marking": "none"
    },
    "manholes": 0,
@@ -1288,7 +1281,7 @@
    "s1": 325.0,
    "road": {
     "surface": "gravel",
-    "width": 5.2,
+    "width": 4.8,
     "wear": 1,
     "potholes": 0,
     "ruts": null,
