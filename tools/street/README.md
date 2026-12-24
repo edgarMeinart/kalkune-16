@@ -16,13 +16,23 @@ U="uv run --no-project --with anthropic --with pillow --with jsonschema --with s
 | 3. Photos | `capture.js` in omp's eval (see the head of the file) | `.street/photos/`, `index.json` |
 | 4. Survey | `$U/survey.py z1-h01` | `data/detail/spec/<bid>.json`, `data/detail/street/<i>_<j>.json` |
 | 5. Fields | `$U/survey.py z1-f01 [--field N]` | `fields` of `data/detail/street/<i>_<j>.json` |
+| 5a. Plots | `$U/plots.py` (needs `--with pyshp`) | `data/detail/plots.json`: plots and shared borders of the open cadastre. Once for the territory. |
+| 5b. Greenery | `$U/greenery.py [--tiles i,j]` (needs `--with scipy`) | `data/detail/greenery/<i>_<j>.json`: trees, bushes, hedges of the laser scan. Once. |
+| 5c. Yards | `$U/yards.py z5-h07 [--missing] [--show DIR]` | `data/detail/yards/<plot>.json` |
+| 5d. Type plans | `$U/archive.py z5-h07`, `--types` | `data/detail/plans/<type>.json`: real floor plans by house type, found by a web search; `build_detail.py` stretches one to each house and keeps the template when none fits |
 | 6. Plans | `$U/hero.py z1-h01` | `layout` in the spec of flats, public houses and works |
 | 7. Objects | `$U/prop.py bus_stop z1-h01 "…"` | `blender/detail_props/<name>.py` |
+| 7a. Repair | `$U/mechanic.py BLOCK --tile i,j --faults FILE --usd 4` | a change of the generator that takes the faults of the checks away, or nothing |
 | 8. Review | `$U/review.py z1-h01 --cameras`, `build_detail.py … --render DIR`, `$U/review.py z1-h01 --renders DIR` | corrected specs, `needs_review` |
 
 Checks: `$U/schema.py` (all JSON files), `$U/prop.py --check FILE`, `uv run --no-project --with anthropic python -m unittest discover -s tools/street`.
 
+The views of step 2 go round each house: at most 5 points on the roads near it, 32 degrees apart, with a free line of sight. The project `../street-harness` runs all the steps (AGENTS.md 2s).
+
 ## Rules
+
+- The describer asks a cheap model first (`K16_DESCRIBE`), and `second_look` sends the doubtful houses to the better one.
+- The orthophoto 2016-2018 (0.25 m, sheets of 300 MB) and the scan files (180 MB each) are open data of LĢIA; they stay in `.street/ortho/` and `.street/las/`.
 
 - Each request goes through `api.py`. It stops before the request with `BudgetExceeded` at $330 in total or $12 for one block. `K16_API_LIMIT` lowers the total for one run. `$U/api.py` prints the sums.
 - The key is `ANTHROPIC_KEY` in `<workspace>/.env`. Do not print it.

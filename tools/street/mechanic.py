@@ -34,7 +34,9 @@ def inside(path):
 
 
 def check(tile, houses=None):
-    cmd = ['blender', '-b', '--factory-startup', '--python-exit-code', '1', '-P', 'tools/check_detail.py', '--', '--tiles', tile] + (['--houses', houses] if houses else [])
+    # a place in the queue of the machine (AGENTS.md 5.9)
+    cmd = ['python3', os.path.join(ROOT, 'tools', 'agent_queue.py'), 'run', 'heavy', '--as', 'street-mechanic', '--why', f'check of {tile}', '--wait', '270', '--max', '1200', '--',
+           'blender', '-b', '--factory-startup', '--python-exit-code', '1', '-P', 'tools/check_detail.py', '--', '--tiles', tile] + (['--houses', houses] if houses else [])
     try:
         out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=1500)
     except subprocess.TimeoutExpired:
