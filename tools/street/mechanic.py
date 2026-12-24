@@ -33,14 +33,22 @@ def inside(path):
     return full
 
 
+class Busy(Exception):
+    """The queue of the machine gives no place: that says nothing about the model of the tile."""
+
+
 def check(tile, houses=None):
     # a place in the queue of the machine (AGENTS.md 5.9)
     cmd = ['python3', os.path.join(ROOT, 'tools', 'agent_queue.py'), 'run', 'heavy', '--as', 'street-mechanic', '--why', f'check of {tile}', '--wait', '270', '--max', '1200', '--',
            'blender', '-b', '--factory-startup', '--python-exit-code', '1', '-P', 'tools/check_detail.py', '--', '--tiles', tile] + (['--houses', houses] if houses else [])
-    try:
-        out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=1500)
-    except subprocess.TimeoutExpired:
-        return False, 'the check took more than 25 minutes'
+    for _ in range(14):
+        out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)          # the queue stops the check after --max
+        if out.returncode != 75:
+            break                                          # 75: in the queue, the same call keeps the place
+    if out.returncode in (69, 70, 73, 75):
+        raise Busy((out.stdout + out.stderr).strip()[-300:])
+    if out.returncode == 124:
+        return False, 'the check took more than 20 minutes'
     text = out.stdout + out.stderr
     rows = [line[:320] for line in text.split('\n') if re.match(r'^(    \S|check_detail|Traceback|\w*Error|  File)', line)]
     return bool(re.search(r'^check_detail: 0 faults', text, re.M)), '\n'.join(rows[-40:]) or text[-1500:]
@@ -136,6 +144,9 @@ def main():
         kept_files = sorted(os.path.relpath(f, ROOT) for f in kept)
         kept.clear()                                    # good: the edits stay
         print('JSON ' + json.dumps({'note': end[:500], 'files': kept_files, 'usd': round(spent, 3)}, ensure_ascii=False))
+    except Busy as e:                                       # the edits go back, the same faults are tried again later
+        print(f'MACHINE BUSY {e}', flush=True)
+        sys.exit(75)
     finally:
         for f, text in kept.items():
             open(f, 'w', encoding='utf-8').write(text)
