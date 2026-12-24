@@ -16,50 +16,45 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d8d0",
+  "colour": "#d8d6cc",
   "colour2": null,
   "wear": 2
  },
  "plinth_h": 0.3,
  "roof": {
   "shape": "shed",
-  "mat": "metal",
-  "colour": "#8a8f92",
+  "mat": "slate",
+  "colour": "#8a8c8e",
   "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#4a6a5a",
+ "frame_colour": "#5a6e5a",
  "nalichnik": false,
  "features": [
   {
    "kind": "gas_pipe",
    "side": "street",
-   "u": 0.5
+   "u": 0.55
   },
   {
    "kind": "downpipe",
    "side": "street",
    "u": 0.6
-  },
-  {
-   "kind": "woodpile",
-   "side": "street",
-   "u": 0.1
   }
  ],
  "fence": {
   "type": "chainlink",
   "h": 1.6,
-  "colour": "#7a7f80",
+  "colour": "#7a8a8a",
   "setback": 3,
-  "gate_u": 0.7
+  "gate_u": 0.9
  },
  "plants": [
   {
    "kind": "birch",
-   "u": 0.9,
+   "u": 1.1,
    "dist": 8,
-   "h": 8
+   "h": 12
   },
   {
    "kind": "shrub",
@@ -72,10 +67,19 @@
  "facades": [
   {
    "side": "street",
-   "win": [],
+   "win": [
+    {
+     "u": 0.25,
+     "floor": 0,
+     "w": 1.2,
+     "h": 0.6,
+     "sill": 1.0,
+     "type": "small_panes"
+    }
+   ],
    "door": {
     "u": 0.1,
-    "style": "board",
+    "style": "panel",
     "canopy": false
    },
    "balcony": [],
@@ -99,35 +103,14 @@
   },
   {
    "side": "right",
-   "win": [
-    {
-     "w": 1.2,
-     "h": 0.6,
-     "sill": 1.0,
-     "type": "small_panes",
-     "u": 0.167,
-     "floor": 0
-    },
-    {
-     "w": 1.2,
-     "h": 0.6,
-     "sill": 1.0,
-     "type": "small_panes",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.2,
-     "h": 0.6,
-     "sill": 1.0,
-     "type": "small_panes",
-     "u": 0.833,
-     "floor": 0
-    }
-   ],
-   "door": null,
+   "win": [],
+   "door": {
+    "u": 0.5,
+    "style": "metal",
+    "canopy": false
+   },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -160,9 +143,19 @@
    "date": "2011-09",
    "pano": "urOZIv2K9T2TmAJSouQKgA",
    "dist": 17.6
+  },
+  {
+   "file": "7479_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "4fteSVWeeWBj2cjqluF_ig",
+   "dist": 13
+  },
+  {
+   "file": "7479_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "6JvxVcZzyUFOfgliRf3jvQ",
+   "dist": 44.2
   }
  ],
- "notes": [
-  "street: window at u 0.20, floor 0 left out (no room)"
- ]
+ "notes": []
 }

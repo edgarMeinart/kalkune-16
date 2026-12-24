@@ -1217,7 +1217,7 @@
    "s1": 275.0,
    "road": {
     "surface": "gravel",
-    "width": 4.5,
+    "width": 5.0,
     "wear": 1,
     "potholes": 0,
     "ruts": null,
@@ -1227,7 +1227,14 @@
     "marking": "none"
    },
    "manholes": 0,
-   "features": [],
+   "features": [
+    {
+     "kind": "hut",
+     "side": "right",
+     "d": 8.0,
+     "s": 274.5
+    }
+   ],
    "photos": [
     {
      "file": "r122135966_10f_2011-09.webp",

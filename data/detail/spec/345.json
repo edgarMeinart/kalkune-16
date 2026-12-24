@@ -10,7 +10,7 @@
  "length": 14.32,
  "width": 11.02,
  "visible": true,
- "confidence": 0.6,
+ "confidence": 0.7,
  "kind": "house",
  "storeys": 1,
  "attic": true,
@@ -20,30 +20,47 @@
   "colour2": null,
   "wear": 1
  },
- "plinth_h": 0.4,
+ "plinth_h": 0.3,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#4a4f4c",
+  "colour": "#5a5f5c",
   "ridge": "across",
-  "chimneys": 0
+  "chimneys": 1
  },
- "frame_colour": "#f2f2f0",
+ "frame_colour": "#f2f2ee",
  "nalichnik": false,
- "features": [],
+ "features": [
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.3
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.97
+  }
+ ],
  "fence": null,
  "plants": [
   {
    "kind": "hedge",
    "u": 0.9,
-   "dist": 3.0,
+   "dist": 2.0,
    "h": 3.0
   },
   {
    "kind": "flowers",
-   "u": 0.1,
+   "u": 0.4,
    "dist": 1.5,
    "h": 0.6
+  },
+  {
+   "kind": "lilac",
+   "u": 1.1,
+   "dist": 4.0,
+   "h": 3.5
   }
  ],
  "entrances": 1,
@@ -52,7 +69,7 @@
    "side": "street",
    "win": [
     {
-     "u": 0.3,
+     "u": 0.35,
      "floor": 0,
      "w": 1.0,
      "h": 1.3,
@@ -60,7 +77,7 @@
      "type": "two_sash"
     },
     {
-     "u": 0.62,
+     "u": 0.6,
      "floor": 0,
      "w": 1.0,
      "h": 1.3,
@@ -70,8 +87,8 @@
     {
      "u": 0.5,
      "floor": 1,
-     "w": 0.6,
-     "h": 0.9,
+     "w": 0.8,
+     "h": 1.0,
      "sill": 0.5,
      "type": "attic"
     }
@@ -163,6 +180,24 @@
    "date": "2011-09",
    "pano": "S4itfSpYrKUsjU60ifruqQ",
    "dist": 12.9
+  },
+  {
+   "file": "345_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "S4itfSpYrKUsjU60ifruqQ",
+   "dist": 18.1
+  },
+  {
+   "file": "345_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "8NOkdVfzaUTU8ag6c9irEg",
+   "dist": 23.5
+  },
+  {
+   "file": "345_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "pBgoAaTWBtETkS5Y8r8XzA",
+   "dist": 44.9
   }
  ],
  "notes": [

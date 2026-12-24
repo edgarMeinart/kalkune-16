@@ -10,68 +10,63 @@
  "length": 9.28,
  "width": 9.61,
  "visible": true,
- "confidence": 0.8,
+ "confidence": 0.6,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#c9b8c4",
-  "colour2": null,
+  "colour": "#c9c4c0",
+  "colour2": "#d8d6d0",
   "wear": 2
  },
  "plinth_h": 0.3,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#3f7a3a",
-  "ridge": "across",
+  "colour": "#8a8c8c",
+  "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#f2f2ee",
+ "frame_colour": "#f2f2f0",
  "nalichnik": false,
  "features": [
   {
+   "kind": "gas_pipe",
+   "side": "street",
+   "u": 0.25
+  },
+  {
    "kind": "meter_box",
    "side": "street",
-   "u": 0.2
-  },
-  {
-   "kind": "downpipe",
-   "side": "street",
-   "u": 0
-  },
-  {
-   "kind": "number_plate",
-   "side": "street",
-   "u": 0.2
+   "u": 0.12
   }
  ],
  "fence": {
   "type": "chainlink",
   "h": 1.2,
-  "colour": "#7a7f84",
+  "colour": "#7a7e80",
   "setback": 1.5,
-  "gate_u": 0.9
+  "gate_u": 0.5
  },
  "plants": [
   {
    "kind": "lilac",
-   "u": -0.3,
-   "dist": 4.0,
-   "h": 5.0
+   "u": 0.85,
+   "dist": 3,
+   "h": 2.5
   },
   {
    "kind": "flowers",
-   "u": 0.85,
-   "dist": 2.0,
+   "u": 0.6,
+   "dist": 1.5,
    "h": 0.8
   },
   {
    "kind": "shrub",
-   "u": 0.5,
-   "dist": 2.0,
-   "h": 1.0
+   "u": 0.1,
+   "dist": 2,
+   "h": 1.5
   }
  ],
  "entrances": 1,
@@ -80,20 +75,20 @@
    "side": "street",
    "win": [
     {
-     "u": 0.3,
+     "u": 0.33,
      "floor": 0,
-     "w": 0.9,
-     "h": 1.2,
+     "w": 1.0,
+     "h": 1.3,
      "sill": 0.8,
-     "type": "small_panes"
+     "type": "one_sash"
     },
     {
-     "u": 0.75,
+     "u": 0.7,
      "floor": 0,
-     "w": 0.8,
-     "h": 1.2,
+     "w": 1.0,
+     "h": 1.3,
      "sill": 0.8,
-     "type": "small_panes"
+     "type": "one_sash"
     },
     {
      "u": 0.5,
@@ -101,7 +96,7 @@
      "w": 0.9,
      "h": 1.2,
      "sill": 0.9,
-     "type": "two_sash"
+     "type": "attic"
     }
    ],
    "door": null,
@@ -112,20 +107,28 @@
    "side": "left",
    "win": [
     {
-     "w": 0.9,
-     "h": 1.2,
+     "w": 1.0,
+     "h": 1.3,
      "sill": 0.8,
-     "type": "small_panes",
+     "type": "one_sash",
      "u": 0.25,
      "floor": 0
     },
     {
-     "w": 0.9,
-     "h": 1.2,
+     "w": 1.0,
+     "h": 1.3,
      "sill": 0.8,
-     "type": "small_panes",
+     "type": "one_sash",
      "u": 0.75,
      "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": {
@@ -140,36 +143,36 @@
    "side": "right",
    "win": [
     {
-     "w": 0.9,
-     "h": 1.2,
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
      "sill": 0.8,
-     "type": "small_panes",
+     "type": "one_sash"
+    },
+    {
      "u": 0.75,
-     "floor": 0
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
    "win": [
     {
-     "w": 0.9,
-     "h": 1.2,
+     "w": 1.0,
+     "h": 1.3,
      "sill": 0.8,
-     "type": "small_panes",
+     "type": "one_sash",
      "u": 0.75,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -183,6 +186,30 @@
    "date": "2011-09",
    "pano": "2IFZPygtYu4ASBz55QXs8Q",
    "dist": 10.1
+  },
+  {
+   "file": "1182_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "8N7ZZTb-W7NoIwAdhXrbZQ",
+   "dist": 22.1
+  },
+  {
+   "file": "1182_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "mRUawwgLINxX1cbEd9n8kQ",
+   "dist": 21.3
+  },
+  {
+   "file": "1182_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "XmrkKQkuIsyruBXws8R1Ww",
+   "dist": 41.3
+  },
+  {
+   "file": "1182_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "dWqMAuMUbZdYTo5sh3Sb7w",
+   "dist": 44.7
   }
  ],
  "notes": [
