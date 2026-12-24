@@ -19,7 +19,7 @@ let started = false;
 async function download(name) {
   got.set(name, 0);
   try {
-    const res = await fetch(asset(name));
+    const res = await fetch(asset(name), { priority: 'low' });      // after the code of the game
     if (!res.ok) throw new Error(`${name}: ${res.status}`);
     const reader = res.body.getReader();
     let out = new Uint8Array(__START_SIZE__[name] ?? 1 << 20), n = 0;
