@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2026-12-24
+
+- The characters get into a car and out of it, reload with both hands while they lie, hold the C4 in the hand and put it on the wall, and kneel or stand at a sill by its height. [Details](changelog/2026-12-24-car-prone-c4-sill.md)
+
 ## 2026-12-23
 
 - The characters swim, climb the ladders rung by rung, jump and land, go through a window on one hand, lie down and get up, step aside, turn with steps and carry the gun across the chest in a sprint. [Details](changelog/2026-12-23-character-animations.md)
