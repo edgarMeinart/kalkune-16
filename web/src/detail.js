@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { asset } from './assets.js';
 import { loadModel } from './gltf.js';
 import { LAMP_KINDS } from './lights.js';
+import { partOf } from './thingKinds.js';
 import { TileCollision } from './townCollide.js';
 
 // The detailed houses of the territory (AGENTS.md section 2s): houses modelled after Street View, with rooms, lamps,
@@ -86,8 +87,9 @@ float k16DtSdf(vec3 p) {
  * @param {object} o.lights          lights.js: patch, setExternal
  * @param {object} o.destruction     destruction.js: world.setDetail, debris
  * @param {object} o.physics, o.autumn, o.audio, o.fx, o.occlusion
+ * @param {object} o.things          things.js: leaf (the geometry of a leaf of a gate)
  */
-export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog, townHouses, fixtures, lights, destruction, physics, autumn, audio, fx, occlusion }) {
+export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog, townHouses, fixtures, lights, destruction, physics, autumn, audio, fx, occlusion, things }) {
   // ---------------------------------------------------------------- the numbers of the rooms and the panes
   const placeholder = new Map(townHouses.map((h) => [h.i, h]));
   const bases = new Map();         // house -> [first room, first pane]
@@ -149,7 +151,10 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
       if (m.name === 'k16_dt_decal') Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
       if (m.name === 'k16_dt_glass') Object.assign(m, { transparent: true, depthWrite: false, side: THREE.DoubleSide });
       if (m.name === 'k16_dt_st_film') Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, side: THREE.DoubleSide });
-      if (m.name === 'k16_dt_st_mesh') Object.assign(m, { alphaTest: 0.4, transparent: false, side: THREE.DoubleSide });
+      if (m.name === 'k16_dt_st_mesh') {
+        Object.assign(m, { alphaTest: 0.4, transparent: false, side: THREE.DoubleSide });
+        m.userData.seeThrough = true;      // a shot goes through the wire mesh of a gate (game.js)
+      }
       const mesh = new THREE.Mesh(new THREE.BufferGeometry(), m);
       g.add(mesh);
     }
@@ -490,8 +495,9 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
   }
   const now = () => autumn.state().abs;
 
+  /** Shows the houses and the things of a tile. Returns the instanced meshes of the street for things.js. */
   function addTile(key, D, tileGroup) {
-    if (!D) return;
+    if (!D) return null;
     const ids = [];
     for (const def of D.houses ?? []) {
       const base = bases.get(def.id);
@@ -516,9 +522,23 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
       for (const r of h.rooms) { writeRoom(r); relight(r, T); }
     }
     // the instanced props of the street
-    const meshes = [];
+    const put = (im) => {
+      im.castShadow = im.receiveShadow = true;
+      im.matrixAutoUpdate = false;
+      tileGroup.add(im);
+      meshes.push(im);
+      return im;
+    };
+    const meshes = [], ims = {};
     for (const [name, rows] of Object.entries(D.inst ?? {})) {
-      for (const src of props[name] ?? []) {
+      const part = partOf(name, D.brk), leaves = part?.kind === 'gate' || part?.kind === 'wicket' ? part.boxes.length : 0;
+      if (leaves) {       // each leaf of a gate turns: things.js puts it at its hinge
+        ims[name] = Array.from({ length: leaves }, (_, k) => (props[name] ?? []).map((src) => {
+          const im = new THREE.InstancedMesh(things.leaf(src, k, leaves), src.material, rows.length);
+          rows.forEach((row, i) => { if (row.length > 9) im.setColorAt(i, _tint.setRGB(row[9], row[10], row[11])); });
+          return put(im);
+        }));
+      } else for (const src of props[name] ?? []) {
         const im = new THREE.InstancedMesh(src.geometry, src.material, rows.length);
         // the optional rest of a row (detail_street.py `inst_frame`): more scale along the own axes, rise per metre, colour
         rows.forEach(([x, y, z, yaw, s = 1, sx = 1, sy = 1, sz = 1, rise = 0, r, g, b], i) => {
@@ -528,16 +548,14 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
           im.setMatrixAt(i, _m);
           if (r !== undefined) im.setColorAt(i, _tint.setRGB(r, g, b));
         });
-        im.castShadow = im.receiveShadow = true;
-        im.matrixAutoUpdate = false;
         im.computeBoundingSphere();
-        tileGroup.add(im);
-        meshes.push(im);
+        (ims[name] ??= []).push(put(im));
       }
       if (!props[name]) console.warn('detail: no prop', name);
     }
     tiles.set(key, { ids, meshes });
     dryTimer = 0;
+    return { inst: D.inst ?? {}, brk: D.brk, ims, srcs: props };
   }
   function makeRoom(h, m, i) {
     const def = LAMP_KINDS[m.k] ?? LAMP_KINDS.plafond;

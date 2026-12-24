@@ -13,7 +13,9 @@ const CELL = 4;
 const STEP = 1 / 60;
 const MAX_SUBSTEPS = 3;
 const CELL_TTL = 30;
+// 0x0080 = the static world without the boxes of the things of the streets (things.js): what falls there falls through them
 export const GROUP_STATIC = 0x0001ffff;
+const GROUP_WORLD = 0x0081ffff;
 export const GROUP_CAR = 0x0010;
 
 /** @param {import('three/addons/math/Octree.js').Octree} octree */
@@ -25,6 +27,7 @@ export async function createPhysics(octree) {
   const box = new THREE.Box3();
   let filter = null;            // (triangle, cell box, out) -> pushes the solid parts as [a, b, c] Vector3 triples
   let extra = null;             // (cell box, out) -> pushes more [a, b, c] triples (the soil)
+  let onCell = null;            // fn(ix, iz, on): a cell in this column was built or dropped (things.js)
   const sources = [];           // more (cell box, out) functions: the streamed tiles of the territory (town.js)
   let acc = 0, clock = 0, sweep = 0;
   const before = [];            // fn(STEP) before each world.step (the car controllers, vehicles.js)
@@ -58,7 +61,7 @@ export async function createPhysics(octree) {
     const desc = RAPIER.ColliderDesc.trimesh(v, idx)
       .setFriction(0.9)
       .setRestitution(0.05)
-      .setCollisionGroups(GROUP_STATIC);
+      .setCollisionGroups(GROUP_WORLD);
     return world.createCollider(desc);
   }
 
@@ -68,6 +71,7 @@ export async function createPhysics(octree) {
     const c = { collider: null, used: clock, bounds: new THREE.Box3() };
     c.collider = buildCell(ix, iy, iz, c.bounds);
     cells.set(key, c);
+    onCell?.(ix, iz, true);
     pending.delete(key);
     return c;
   }
@@ -97,6 +101,12 @@ export async function createPhysics(octree) {
     /** Adds a source of static faces: `fn(cell box, out)` pushes [a, b, c] Vector3 triples (the territory tiles). */
     addSource(fn) {
       sources.push(fn);
+    },
+    GROUP_STATIC,
+    /** `fn(ix, iz, on)` for each cell of 4 m that is there now and that comes (`on`) or goes: things.js puts its boxes only there. */
+    onCells(fn) {
+      onCell = fn;
+      for (const key of cells.keys()) { const [ix, , iz] = key.split(',').map(Number); fn(ix, iz, true); }
     },
     /**
      * Marks the cells whose triangles reach within `radius` of `center` (all cells without arguments) for a rebuild;
@@ -186,6 +196,8 @@ export async function createPhysics(octree) {
           if (clock - c.used < CELL_TTL) continue;
           if (c.collider) world.removeCollider(c.collider, false);
           cells.delete(key);
+          const [ix, , iz] = key.split(',').map(Number);
+          onCell?.(ix, iz, false);
         }
       }
       if (!world.bodies.len()) { acc = 0; alpha = 1; return; }

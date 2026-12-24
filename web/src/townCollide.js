@@ -2,13 +2,15 @@ import * as THREE from 'three';
 import { SITE } from './destruction.js';
 import { surfaceOf } from './fx.js';
 import { KEEP_BIT } from './detail.js';
+import { onlyGround } from './thingKinds.js';
 
 // The collision of the streamed tiles of the territory (town.js, townWorker.js). A tile keeps the typed arrays of
 // the worker (positions, indices, the triangles by 8 m column, the height field); `gather*` fill THREE.Triangle
 // objects from a shared pool (reused in each call, as the octree reuses its triangles) with the tags of the houses'
 // triangles (`k16h` = SITE, `surface`, `seeThrough`), and `k16town` = the id of the placeholder house (-1 for the
 // ground, the fence, the shore). A triangle of a detailed house (detail.js) has `k16dt` when the holes cut it, a pane of
-// it has its number in `k16pane` (else -1). destruction.js `world` joins these triangles to the octree's.
+// it has its number in `k16pane` (else -1). A triangle of a fence, a post, a sign has its thing in `k16thing` (things.js): a
+// thing that lies on the ground has no collision. destruction.js `world` joins these triangles to the octree's.
 
 const COLS = 32, HF_N = 129;
 const pool = [];
@@ -30,6 +32,7 @@ function take(mesh, t) {
   tri.seeThrough = mesh.seeThrough;
   tri.k16town = mesh.fid ? mesh.fid[idx[t]] : -1;
   tri.k16n = null;
+  tri.k16thing = mesh.thing ? mesh.things[mesh.thing[idx[t]]] : null;
   tri.k16pane = mesh.pane ? mesh.fid1[idx[t]] : -1;
   tri.k16dt = mesh.cut && mesh.fid1[idx[t]] < KEEP_BIT;
   return tri;
@@ -41,7 +44,8 @@ export class TileCollision {
     this.tile = tile;
     this.meshes = r.meshes.map((m) => ({
       pos: m.pos, idx: m.idx, fid: m.fid, fid1: m.fid1, surface: surfaceOf(m.material),
-      seeThrough: m.material === 'k16_town_shore' || m.material === 'k16_dt_glass',      // a bullet breaks the pane and flies on
+      seeThrough: m.material === 'k16_town_shore' || m.material === 'k16_dt_glass' || !!m.thru,      // a bullet breaks the pane and flies on
+      thing: m.thing ?? null, things: r.things,
       pane: m.material === 'k16_dt_glass', cut: !!m.fid1 && /^k16_dt_(ex|in)_/.test(m.material),
     }));
     this.cellStart = r.col.cellStart;
@@ -76,8 +80,10 @@ export class TileCollision {
     const { cellStart, cellTri } = this;
     for (let q = cellStart[c]; q < cellStart[c + 1]; q++) {
       const v = cellTri[q], mi = v >>> 24, t = v & 0xffffff;
+      const m = this.meshes[mi];
+      if (m.thing && (onlyGround() || m.things[m.thing[m.idx[t * 3]]].down)) continue;
       if (!this._mark(mi, t)) continue;
-      out.push(take(this.meshes[mi], t * 3));
+      out.push(take(m, t * 3));
     }
   }
 
@@ -123,7 +129,7 @@ export class TileCollision {
     const tmp = [];
     this.gatherBox(box.min.x, box.min.z, box.max.x, box.max.z, tmp);
     for (const t of tmp) {
-      if (t.seeThrough || !box.intersectsTriangle(t)) continue;
+      if (t.seeThrough || t.k16thing || !box.intersectsTriangle(t)) continue;      // the things have boxes of their own (things.js)
       if (t.k16dt && detail?.nearHole(t)) detail.solidParts(t, box, out);
       else out.push([t.a.clone(), t.b.clone(), t.c.clone()]);
     }

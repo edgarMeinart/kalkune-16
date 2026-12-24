@@ -131,7 +131,7 @@ These requirements come from the owner. Do not change them without an instructio
 48. The territory (owner instruction of 2026-12-21): the game world is the polygon 55.86731714,26.46506969 → 55.84280405,26.44062569 → 55.82321072,26.49389720 → 55.86545728,26.50715711 → 55.87877778,26.49613368 → 55.88243726,26.48404724 (closed). A concrete panel fence (the owner's photo: PO-2 panels with 4 rows of truncated pyramids on pillars) stands on the polygon. Outside the fence there is a simple forest.
 49. Inside the fence: the real relief (the laser scan), the roads, railways, level crossings, rivers and ponds of the map, and every building of the geo registers (the cadastre, OpenStreetMap) as a placeholder house with simple Poly Haven textures, windows that light at night and minimal rooms behind the glass. The sheet of the map (key M) names the house (its address) a player looks at. The placeholder houses are closed (no doors that open). The water cannot be entered (an invisible wall on the shore).
 50. The world streams in tiles round the player, in the background, with the smallest possible stall of a frame. The host `vult` serves the tiles. The game stays multiplayer. The camera sees 1200 m.
-51. The territory does not break: no holes in the placeholder houses, the fence or the rails.
+51. The territory does not break: no holes in the placeholder houses, the fence or the rails. (The fence = the concrete one on its border. The fences, posts and signs of the streets fall: requirement 85.)
 52. The park behind house 16 (owner, 2026-12-22, the point 55.8459075, 26.4837063): in front of house 16 (behind its rear facade) grows a willow almost as high as the house; the park behind it is like a forest, dense, with trees higher than the 5-storey house. Make it as near to reality as possible, by Street View. Billboard trees as in the yard; the paths by the satellite image; a forest with dirt paths (no benches, no lamps). Show the owner how it looks before a commit.
 
 53. Key M outside the houses shows the map of the whole territory inside the fence. Key 1: the relief (heights, contours, roads, buildings). Key 2: a heat map of the crowds of players, with nothing on it when there is no crowd. In a house, key M shows only the plan of this house.
@@ -167,6 +167,7 @@ These requirements come from the owner. Do not change them without an instructio
 82. The tyres leave marks (owner, 2026-12-24): when a car brakes, and in other cases.
 83. No square patch on the ground that looks like a puddle (owner, 2026-12-24).
 84. A player can look round a corner as in other shooters, with an animation (owner, 2026-12-24).
+85. The fences, lamp posts and signs can be knocked down, and the gates and wickets open (owner, 2026-12-24), the same for all players.
 
 ## 2a. Build decisions
 
@@ -726,6 +727,21 @@ The owner asked for the requirements 81–84. The numbers and the methods are ag
 8. Tyre marks (`web/src/tracks.js`, `markOf`): rubber when a car brakes harder than about 5 m/s², slides, uses the handbrake or spins its wheels at the start; a print of each wheel in soft ground; earth on the road for 28 m after soft ground; a flat tyre scratches. Less rubber on a wet road. 8192 quads for all cars, 180 s. Each page makes them from the drawn motion of the cars: no network data. A crater and a rebuild take them away.
 9. The patches of asphalt (`patch_a`, `patch_b` of `decal_atlas` in `blender/detail_street.py`) are lumps with a ragged edge. The geometry did not change: only `detail_parts.glb` is new.
 
+## 2v. The things of the streets
+
+The owner asked for requirement 85. The decisions in this section are agent decisions. The rules and limits of the server are in its README ("The things of the streets").
+
+1. What falls. Each row of the instances of a tile (`inst` of `town_extras` and `detail_extras`) whose part `partOf` (`web/src/thingKinds.js`) knows: the panels and posts of all fences of the streets and the yards, gates, wickets, the lamp posts and crossing signs of the base tiles, `road_sign`, `signal`, `km_post`, `old_pole`, `bin`, `bench`, `yt_bench`, `hydrant`, the pasture fences. Not: the concrete fence on the border of the territory, the site inside `SITE_RECT` (its lamps and fences are in `k16.glb`), the fences and wire poles of the lake (merged meshes).
+2. Number. A thing is the cell of 12.5 cm of its place (`thingId`; the middle of a panel or of an opening, else the foot). No list, no number in the files: the present tiles work without a build, and a new build keeps the numbers of what did not move. 19,845 things of the detail files have 19,845 different numbers. Two rows in one cell are one thing. The grid begins at the corner of the tiles: a change of `x0`, `z0` in `town_meta.json` needs a change of `thingKinds.js` and of `src/game/things.rs`.
+3. New parts of a generator: `detail_extras.brk = {part: {c: class, box: [x0, y0, z0, x1, y1, z1]}}` (the box in the frame of the part, the ground = y 0). A material with `lamp` in its name goes dark with its post. `detail_extras.spans = [[ax, az, bx, bz], …]` = the wires (material `k16_dt_st_wire` in a `deco__` mesh) between the posts at these places: a span goes when one of its posts falls. For the lamp posts of the base tiles the client finds the spans itself.
+4. Strength (`CLASSES`). A car needs the energy `e` (kJ) and loses it: a Moskvich (1100 kg) goes through wire, mesh, rails and pickets from 4 to 8 km/h, through sheet steel from 11 km/h, a steel post stops it below 38 km/h, a concrete one below 60 km/h; brick and concrete panels stop it always (they need 1500 kJ: a truck, or a blast). Only the speed towards the face counts: a car that slides along a fence does not fell it. `hp` = the bullet damage of all players together. Bullets fly through wire, mesh and rails and wear them too. `blast` = the part of the radius of the blast. The game has no melee weapon.
+5. Collision. The worker takes the walls that the generator made for these things out of `col__st_*` (`ownWalls`) and gives each thing its own box (`col__things_*`); a triangle knows its thing (`k16thing`), a thing that lies has none. The physics gets a box for a thing only while one of its 4 m cells is there (`physics.onCells`): about 20 boxes round a car, none without a body. A gate is a door of `main.js`, not a wall.
+6. The car (`beforeStep` in `things.js`). It tests the next place of the car before the physics touches the box: else the car stops first and the fence falls after it. A loss of more than 3 m/s is a crash for `vehicles.js` as always (dents).
+7. The fall. A body for at most 7 s, drawn by a mesh of its own; then the row of the instanced mesh gets the place where it lies: no more draw calls. The flight is each page's own. A page that comes later lays the thing flat to the side of the push (`flat`). At most 32 bodies at one time, the rest lies at once.
+8. Who tells the server: the page that simulates the car; the page that fired the rocket or planted the C4. The other pages near a blast wait about 1 s and tell only what still stands (the owner of a timed charge can be gone). The server refuses what is not near a car of the sender or a blast; the thing stands up again (`tstand`).
+9. Tiles at the city (`citySide.js`): the worker takes the posts and signs beyond the river out of the rows (`extras.inst`) before it makes the instances and the things: the row of a thing is the number of its instance.
+10. Gates. `E` opens both leaves, into the yard. A gate is closed and a wicket stands open until a player uses it (wider than its row says, 86° in place of 77°: the leaf would stand 0.2 m in the way): so the way from the road to each door is free (section 2s, item 12).
+
 ## 3. Directions
 
 The owner checks each layout by left and right. Always give left and right from the view of the player. Give the place where the player stands and the direction that the player looks.
@@ -885,6 +901,7 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`web/public/ui/`, `web/src/font/`|The pictures of the menus, the silhouettes of the guns, the font (section 2t).|
 |`web/src/wheel.js`|The weapon wheel on the middle mouse button (decision 81).|
 |`web/src/icons.js`|The weapon icons of the wheel, drawn from the game models into 2D canvases (decision 81).|
+|`web/src/things.js`, `web/src/thingKinds.js`|The fences, gates, posts and signs that fall and open (section 2v): the state, the fall, the gates; what breaks and how strong it is. Debug: `k16.things.state()`, `.near(x, z, r)`, `.get(id)`, `.doors`.|
 |`web/src/detail.js`|The detailed houses of the territory (section 2s): materials, rooms, lamps, doors, holes, interiors that stream.|
 |`blender/build_detail.py`, `detail_plans.py`, `detail_furn.py`, `detail_tex.py`|The houses of the detail layer: geometry, plans, furniture, materials.|
 |`blender/detail_arch.py`|The arched hangars of the detail layer.|

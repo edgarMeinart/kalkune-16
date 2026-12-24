@@ -826,6 +826,10 @@ export function createFx({ scene, octree, world, light, ambient }) {
         if (decalLive[i] && world.sdf(decalPos[i * 3], decalPos[i * 3 + 1], decalPos[i * 3 + 2]) < -0.02) killDecal(i);
       }
     },
+    /** Removes the marks of the bullets at the points for which `test(x, y, z)` is true (a fence that falls). */
+    wipe(test) {
+      for (let i = 0; i < decals.count && decalCount; i++) if (decalLive[i] && test(decalPos[i * 3], decalPos[i * 3 + 1], decalPos[i * 3 + 2])) killDecal(i);
+    },
     stats: () => ({ decals: decalCount + doorRing.length, particles: normal.n + additive.n }),
   };
 }

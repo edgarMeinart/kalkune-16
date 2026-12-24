@@ -449,6 +449,12 @@ The sheds and garages in the yards of these houses, and the houses that no photo
 the laser scan and stay closed. Kalkūni, Nīderkūni, Lower Kalkūni and Randene are done; of the fields, those of Kalkūni.
 `?nodetail` in the URL shows the simple houses. How to build a block: `AGENTS.md`, sections 2s and 5.2k.
 
+A car knocks down the fences, the lamp posts and the signs of the streets, if it is fast enough for them: a picket fence
+gives way at once, a concrete lamp post stops a car below 60 km/h, a concrete wall needs an explosion. Bullets wear a
+wooden or a steel fence until it falls. A lamp that falls goes dark and takes its wires with it. The gates and the
+wickets open with the key E. All players see the same, also those who come later, until the map is restored.
+`AGENTS.md`, section 2v, has the decisions.
+
 ## Rebuild the model
 
 1. `python3 tools/extract_plan.py` — reads the vector plans (sheets 02–08), the entrance facade (sheet 10) and the 6 texture pairs (sheet 12) from the PDF into `data/plan.json` and `data/tex/`. Needs poppler (`pdftocairo`, `pdftotext`, `pdfimages`).

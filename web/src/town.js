@@ -57,9 +57,10 @@ vec3 k16TownGlow(float h2) { return mix(vec3(1.0, 0.82, 0.54), vec3(0.87, 0.91, 
  * @param {object} o.grass             grass.js: addTile, removeTile
  * @param {object} o.reeds             reeds.js: addTile, removeTile
  * @param {object | null} o.detail     detail.js: the detailed houses
+ * @param {object} o.things            things.js: the fences, gates, posts and signs that fall
  * @param {() => THREE.Vector3} o.velocity   the velocity of the player (the look-ahead of the loading)
  */
-export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader, k16Root, lights, autumn, destruction, physics, trees, pond, occlusion, grass, reeds, detail, velocity, parts }) {
+export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader, k16Root, lights, autumn, destruction, physics, trees, pond, occlusion, grass, reeds, detail, things, velocity, parts }) {
   const M = townMeta;
   const T = M.tiles, SITE = M.site;
   const houseOf = new Map([...M.houses].reverse().map((h) => [h.i, h]));      // the id in the tiles -> the house
@@ -289,6 +290,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
   // ---------------------------------------------------------------- integration
   let stall = 0;
   const tileRadius = T.size * Math.SQRT1_2 + 1;
+  const spansOf = (rows) => rows.slice(1).map((b, i) => [rows[i][0], rows[i][2], b[0], b[2]]).filter(([ax, az, bx, bz]) => { const L = Math.hypot(bx - ax, bz - az); return L > 30 && L < 36; });      // detail_street.py `wires`
   function integrate(d) {
     const t0 = performance.now();
     const key = `${d.i},${d.j}`;
@@ -333,6 +335,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       tile.meshes.push(mesh);
       tile.triangles += m.idx.length / 3;
     }
+    const ims = {};
     for (const part of PARTS) {
       const arr = d.inst[part];
       if (!arr || !arr.length || !partGeo[part]) continue;
@@ -350,12 +353,13 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
         im.computeBoundingSphere();
         group.add(im);
         tile.inst.push(im);
+        (ims[part] ??= []).push(im);
         tile.triangles += n * (src.geometry.index ? src.geometry.index.count / 3 : src.geometry.attributes.position.count / 3);
       }
     }
     scene.add(group);
     tile.group = group;
-    detail?.addTile(key, d.detail, group);
+    const more = detail?.addTile(key, d.detail, group) ?? { inst: {}, ims: {}, srcs: {} };
     // the trees of the tile
     const rows = [];
     for (let k = 0; k < d.trees.length; k += 10) rows.push(Array.from(d.trees.subarray(k, k + 10)));
@@ -368,6 +372,8 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
     grass.addTile(key, tile.meshes);
     tile.tc = new TileCollision(d, { x0: r[0], z0: r[1], size: T.size });
     collision.add(key, tile.tc);
+    things.addTile(key, d.things, [{ inst: d.extras.inst, ims, srcs: partGeo }, more], tile.meshes.filter((m) => m.name.startsWith('deco__') && m.material.name === 'k16_dt_st_wire'),
+      [...spansOf(d.extras.inst?.pole ?? []), ...(d.detail?.spans ?? [])]);
     physics.refresh(_p.set((r[0] + r[2]) / 2, 0, (r[1] + r[3]) / 2), tileRadius + 100);
     showFar(key, false);
     tiles.set(key, tile);
@@ -377,6 +383,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
     stall = Math.max(stall, performance.now() - t0);
   }
   function unload(tile) {
+    things.removeTile(tile.key);
     detail?.removeTile(tile.key);
     scene.remove(tile.group);
     grass.removeTile(tile.key);
