@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { asset } from './assets.js';
+import { loadModel } from './gltf.js';
+import { sampleOf } from './shaderQueue.js';
 import { GUNS, GUN, HELD, C4, defaultMods, effective, isHeld } from './arsenal.js';
 import { createAttachments, findNode, setLegs } from './attachments.js';
 import { RAW, CAPS, capLevels, withIndex, setLevel, positionsOf, valuesOf, decodeLevels, lookLevelsAsync } from './lod.js';
@@ -135,14 +137,14 @@ function setHair(m, a2c) {
   m.needsUpdate = true;
 }
 
-/** Starts the downloads of the character and weapon files (main.js: at the start of the loading). `loader`: gltf.js. */
+/** Reads the character and weapon files (main.js: at the start of the loading). `loader`: gltf.js. */
 export function fetchActorFiles(loader) {
   return Promise.all([
-    ...['chars_m.glb', 'chars_f.glb', 'weapons.glb', 'arsenal.glb', 'attachments.glb'].map((n) => loader.loadAsync(asset(n))),
+    ...['chars_m.glb', 'chars_f.glb', 'weapons.glb', 'arsenal.glb', 'attachments.glb'].map((n) => loadModel(loader, n)),
     fetch(asset('chars_meta.json')).then((r) => r.json()),
     new THREE.ImageLoader().loadAsync(asset('fx/decals.png')),
     fetch(asset('weapon_anims.json')).then((r) => (r.ok ? r.json() : {})),
-    ...['anims_m.glb', 'anims_f.glb'].map((n) => loader.loadAsync(asset(n))),
+    ...['anims_m.glb', 'anims_f.glb'].map((n) => loadModel(loader, n)),
     fetch(asset('anims_meta.json')).then((r) => r.json()),
   ]);
 }
@@ -341,7 +343,7 @@ function actorMaterial(src, hide) {
 }
 
 // ---------------------------------------------------------------- loading
-export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, light, lods, onProgress, files }) {
+export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, light, lods, files }) {
   const [m, f, wf, af, tf, meta, decals, anims, moreM, moreF, more] = await files;
   // chars_m.glb and chars_f.glb contain the same vest, eye and shoe maps: one GPU texture for each content
   const texKey = (t) => {
@@ -416,7 +418,7 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
     root.traverse((o) => {
       if (!o.isMesh) return;
       // the baked colour map has all colours: vertex colours of a source model tint it again and need shader programs
-      // of their own (the warm-up shows each skin on one gun only)
+      // of their own
       for (const name of Object.keys(o.geometry.attributes)) if (name.startsWith('color')) o.geometry.deleteAttribute(name);
       o.material.vertexColors = false;
       o.castShadow = false;
@@ -1816,7 +1818,6 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
   // the levels of all looks and of the weapons and the vest (?rawmesh: the meshes of the files, no levels of the looks)
   if (!RAW) lodJobs.push(...looks.map((_, i) => lookLevels(i)));
   await Promise.all(lodJobs);
-  onProgress?.(1);
 
   return {
     looks,
@@ -1826,6 +1827,21 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
     createShadow: (look) => new Actor(look, true),
     createFirstPerson: (look) => new FirstPerson(look),
     fitted,
+    /** For the shader queue: each mesh of the two bodies. The materials stay, so the programs outlive the players. */
+    samples() {
+      const out = [];
+      for (const { scene: body } of Object.values(bodies)) {
+        body.traverse((o) => {
+          if (!o.isMesh) return;
+          const m = actorMaterial(o.material, 0);
+          light.patch(m);
+          const s = sampleOf(o, m);
+          s.castShadow = true;
+          out.push(s);
+        });
+      }
+      return out;
+    },
     vestItem: () => vest?.clone() ?? null,
     /** The model that a player with C4 has in the hand. */
     setCharge(model) { charge = model; },

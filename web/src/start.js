@@ -1,5 +1,5 @@
 import { createMenu } from './menu.js';
-import { asset } from './assets.js';
+import { asset, preload } from './assets.js';
 
 // The start page: the menus and the name of the player, without three.js, Rapier and the code of the game. main.js has
 // all of that. It loads with the first choice (or at once with ?debug) and takes the menu from here.
@@ -18,6 +18,14 @@ try {
   Object.assign(gfx, JSON.parse(localStorage.getItem(GFX_KEY) || '{}'));
 } catch {
   // a broken value: the defaults
+}
+// main.js sets this key while the world loads. It is still there when the tab stopped or the graphics card failed:
+// this visit then starts with light graphics; the stored options stay.
+export const LOADING_KEY = 'k16.loading';
+const unfinished = localStorage.getItem(LOADING_KEY) !== null;
+if (unfinished) {
+  localStorage.removeItem(LOADING_KEY);
+  Object.assign(gfx, { ao: false, shadows: false, grass: false, trees3d: false, dof: false, scale: 60 });
 }
 
 /** What the running game does when the player changes something in the menus; main.js sets them. */
@@ -39,6 +47,7 @@ async function enter(choose) {
     joinBox.hidden = nameInput.disabled = true;
     netStatus.textContent = '';
     status.textContent = 'Загрузка игры…';
+    preload();
     try {
       main = await import('./main.js');
     } catch (e) {
@@ -84,4 +93,12 @@ menu.applyOpts();
 if (!nameInput.value) nameInput.focus();
 else playBtn.focus();
 
+if (unfinished) netStatus.textContent = 'Прошлая загрузка не закончилась: включена лёгкая графика. Изменить можно в настройках.';
+
+// The large files and the libraries download while the player is in the menu. The code of the game and the world wait for
+// the choice.
+if (!navigator.connection?.saveData) {
+  preload();
+  for (const lib of [import('three'), import('@dimforge/rapier3d-compat')]) lib.catch(() => {});      // main.js reports a fault
+}
 if (new URLSearchParams(location.search).has('debug')) import('./main.js');      // scripted checks use window.k16 without the start panel

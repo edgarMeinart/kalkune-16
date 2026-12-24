@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { setupFurniture } from './furniture.js';
-import { createGltfLoader } from './gltf.js';
+import { createGltfLoader, loadModel } from './gltf.js';
 import { CubeOctree } from './octree.js';
 import { Capsule } from 'three/addons/math/Capsule.js';
 import { setupAutumn, WEATHERS } from './autumn.js';
@@ -17,7 +17,9 @@ import { createGlass } from './glass.js';
 import { createWindows } from './windows.js';
 import { loadActors, fetchActorFiles } from './actors.js';
 import { setupCurtains } from './curtains.js';
-import { asset } from './assets.js';
+import { arrived, asset, json, loaded } from './assets.js';
+import { pause } from './pause.js';
+import { createShaderQueue } from './shaderQueue.js';
 import { setupShadows } from './shadows.js';
 import { setupProps } from './props.js';
 import { createLods, capLevels, CAPS } from './lod.js';
@@ -40,7 +42,7 @@ import { setupVehicles } from './vehicles.js';
 import { createInventory } from './inventory.js';
 import { createHud } from './hud.js';
 import { opts } from './menu.js';
-import { menu, gfx, on } from './start.js';
+import { menu, gfx, on, LOADING_KEY } from './start.js';
 import { label, slot } from './binds.js';
 import { WEATHER_ICONS, fill, icon } from './glyphs.js';
 
@@ -89,6 +91,7 @@ renderer.shadowMap.type = THREE.PCFShadowMap;
 // moves. The bodies that move are drawn on a copy of it (shadows.js).
 renderer.shadowMap.autoUpdate = false;
 const shadows = setupShadows(renderer);
+renderer.debug.checkShaderErrors = DEBUG;      // the check waits for the driver at each program
 // A batch without an instance in the view (all outside it, or hidden by occlusion.js or lights.js) has nothing to draw:
 // three.js would still set its program and send all its uniforms, at the price of a full draw call.
 const drawBuffer = renderer.renderBufferDirect;
@@ -98,6 +101,26 @@ renderer.renderBufferDirect = (cam, sc, geometry, material, object, group) => {
 };
 renderer.domElement.className = 'gl';
 document.body.prepend(renderer.domElement);
+// The driver of the graphics card started again or stopped the page (often: too little memory, a program that takes too
+// long). The scene does not come back in place: the page must load again, then with light graphics (start.js).
+let lost = false;
+renderer.domElement.addEventListener('webglcontextlost', (e) => {
+  e.preventDefault();
+  lost = true;
+  localStorage.setItem(LOADING_KEY, '1');
+  if (document.pointerLockElement) document.exitPointerLock();
+  inventory?.close(false);
+  joinBox.hidden = true;
+  resumeBtn.hidden = false;
+  resumeBtn.textContent = 'Обновить';
+  status.textContent = '';
+  netStatus.textContent = 'Видеокарта перезапустилась. Обновите страницу.';
+  menu.paused = true;
+  menu.show('menu');
+  overlay.classList.remove('hidden');
+  resumeBtn.focus();
+});
+addEventListener('pagehide', () => { if (!lost) localStorage.removeItem(LOADING_KEY); });
 const gltfLoader = createGltfLoader(renderer);
 
 const scene = new THREE.Scene();
@@ -113,6 +136,8 @@ const FP_LAYER = 2;
 const fpCamera = new THREE.PerspectiveCamera(72, innerWidth / innerHeight, 0.01, 10);
 fpCamera.layers.set(FP_LAYER);
 camera.add(fpCamera);
+const LEAF_LAYER = 28;      // the meshes of the door nodes: rays see them, no camera draws them (batchDoors)
+const queue = createShaderQueue({ renderer, scene, camera, unseen: 1 << LEAF_LAYER });
 
 // sky, light, weather and colour grading: late October in Latgale
 const autumn = setupAutumn(renderer, scene, camera, fpCamera, FP_LAYER);
@@ -252,6 +277,7 @@ export function spectate() {
   });
 }
 function onMode(mode, text = '') {
+  if (lost) return;
   const start = mode === 'menu';
   joinBox.hidden = !start;
   nameInput.disabled = !start;
@@ -263,6 +289,7 @@ function onMode(mode, text = '') {
   if (start) { showMap(false); document.exitPointerLock(); }
 }
 resumeBtn.addEventListener('click', () => {
+  if (lost) { location.reload(); return; }
   if (enter) runEnter();
   else document.body.requestPointerLock();
 });
@@ -410,13 +437,38 @@ function progress(p, text) {
   if (text) status.textContent = text;
 }
 
+// The bar: the downloads (to DOWNLOADED), then the build of the world (`BUILD_STEPS` calls of `built`).
+const DOWNLOADED = 0.6, BUILT = 0.7, BUILD_STEPS = 13;
+let steps = 0;
+function showLoading() {
+  const part = loaded();
+  progress(DOWNLOADED * part + (BUILT - DOWNLOADED) * Math.min(1, steps / BUILD_STEPS), part < 1 ? `Загрузка модели… ${Math.floor(100 * part)}%` : 'Сборка мира…');
+}
+/** After a long part of `load`: the page answers and shows the progress. */
+function built() {
+  steps++;
+  showLoading();
+  return pause();
+}
 async function load() {
+  steps = 0;
+  showLoading();
+  const timer = setInterval(showLoading, 200);
+  try {
+    await buildWorld();
+  } finally {
+    clearInterval(timer);
+  }
+}
+
+async function buildWorld() {
   audio.load();           // the game does not wait for the sounds
+  await arrived();
   const actorFiles = fetchActorFiles(gltfLoader);      // the characters and weapons download in parallel
-  const townMetaReq = fetch(asset('town_meta.json')).then((r) => r.json());
+  const townMetaReq = json('town_meta.json');
   const catalogReq = NODETAIL ? { tiles: {} } : fetch(asset('detail.json')).then((r) => r.json());
-  const kvReq = fetch(asset('kvartal.json')).then((r) => r.json()), kvModel = gltfLoader.loadAsync(asset('kvartal.glb')), townParts = gltfLoader.loadAsync(asset('town_parts.glb'));
-  meta = await (await fetch(asset('k16_meta.json'))).json();
+  const kvReq = json('kvartal.json'), kvModel = loadModel(gltfLoader, 'kvartal.glb'), townParts = loadModel(gltfLoader, 'town_parts.glb');
+  meta = await json('k16_meta.json');
   // the quarter is the last house: its doors, panes, lamps and switches have the numbers after all others
   const kvGltf = await kvModel;
   mergeKvartal(meta, await kvReq, kvGltf.scene);
@@ -455,28 +507,25 @@ async function load() {
   audio.shelter(meta.k18, k20, meta.k14, k22);
   audio.roofs(kvartal.inside);
   lights ??= setupLights({ renderer, scene, camera, meta, fpLayer: FP_LAYER, autumn, shadows });
-  const loader = gltfLoader;
-  const c4 = loader.loadAsync(asset('c4.glb'));
-  const furniture = Promise.all([loader.loadAsync(asset('furniture.glb')), fetch(asset('furniture.json')).then(r => r.json())]);
-  const fixtures = loader.loadAsync(asset('lights.glb'));
-  const carModel = loader.loadAsync(asset('car.glb'));
+  const c4 = loadModel(gltfLoader, 'c4.glb');
+  const furniture = Promise.all([loadModel(gltfLoader, 'furniture.glb'), fetch(asset('furniture.json')).then(r => r.json())]);
+  const fixtures = loadModel(gltfLoader, 'lights.glb');
+  const carModel = loadModel(gltfLoader, 'car.glb');
   const carSpots = fetch(asset('cars.json')).then((r) => r.json());
-  const gltf = await loader.loadAsync(asset('k16.glb'), (e) => {
-    if (e.total) progress(0.9 * e.loaded / e.total, `Загрузка модели… ${(e.loaded / 1048576).toFixed(1)} МБ`);
-  });
+  const gltf = await loadModel(gltfLoader, 'k16.glb');
   const c4Scene = (await c4).scene;
   c4Models = { charge: c4Scene.getObjectByName('c4'), detonator: c4Scene.getObjectByName('detonator') };
   const c4Geos = [];
   c4Models.charge.traverse((o) => { if (o.isMesh) c4Geos.push(o.geometry); });
   const c4Lods = Promise.all(c4Geos.map((g) => capLevels(g, CAPS.hard)));
-  progress(0.92, 'Сборка коллизий…');
-  await new Promise((r) => setTimeout(r, 30));
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
   shareMaterials(kvGltf.scene, [gltf.scene, (await townParts).scene]);
   for (const node of [...kvGltf.scene.children]) gltf.scene.add(node);
   houses = createHouses(meta, gltf.scene);
+  await built();
   const [shapes, layout] = await furniture;
   setupFurniture(gltf.scene, houses, shapes.scene, layout.placements);
+  await built();
   gltf.scene.updateMatrixWorld(true);
   const cells = [];                        // the static cells, for batchCells
   const propNodes = [];                    // the Poly Haven models, for props.js
@@ -526,6 +575,7 @@ async function load() {
   }
   doors.sort((a, b) => a.house - b.house || a.node.userData.n - b.node.userData.n);      // n: the export order of Blender (build_k16.py main)
   gridDoors();
+  await built();
   townMeta = await townMetaReq;
   const catalog = await catalogReq, T = townMeta.tiles;
   gltf.scene.add(createSigns(gltf.scene.children.filter((o) => /^solid__K0_-?\d+_-?\d+$/.test(o.name)),
@@ -538,12 +588,13 @@ async function load() {
   // the light of the lamps: after the weather patch (it does not keep earlier patches)
   lights.patchTree(gltf.scene, true);
   lights.patchTree(c4Scene);
+  await built();
   scene.add(gltf.scene);
-  buildOctree(gltf.scene);
+  await buildOctree(gltf.scene);
+  await built();
   physics = await createPhysics(octree);
   destruction = setupDestruction({ renderer, scene, camera, root: gltf.scene, octree, meta, houses, audio, physics, light: lights, ambient: autumn.light });
   world = destruction.world;
-  destruction.terrain.loadTextures();      // the soil of the craters: fetched now, ready for the warm-up (warmUp)
   physics.setFilter(world.staticParts, world.soilParts);
   autumn.setGround(destruction.terrain.surfaceY);
   garages = createGarages({ meta, doors, lights, physics, group: GROUP_STATIC, camera, turn: turnDoor, audio, holes: destruction.house(6), ground: destruction.terrain.surfaceY,
@@ -557,7 +608,9 @@ async function load() {
   grass = createGrass({ renderer, scene, camera, root: gltf.scene, houses, meta, terrain: destruction.terrain, autumn, light: vertexLight });
   grass.enabled = gfx.grass;
   grass.ao = gfx.ao;
+  await built();
   batchCells(cells);
+  await built();
   // door leaves: cut by holes like decoration (every face). A door has the cell of its hinge in the frame of its house
   // (the node is a child of the group of the house).
   for (const door of doors) {
@@ -578,7 +631,9 @@ async function load() {
   props = await setupProps({ nodes: propNodes, houses, camera, renderer, cellBase: (h) => destruction.house(h).plan.cells, zoom });
   props.lod = gfx.lod;
   batches.push(...props.batches);
+  await built();
   trees = await setupTrees({ scene, meta, camera, renderer, terrain: destruction.terrain, gltfLoader, light: vertexLight, scope: autumn.scope });
+  await built();
   grass.addHouses(townMeta.houses);
   worldMap = createWorldMap({ meta, k20, wt, kvartal });
   fx = createFx({ scene, octree, world, light: lights, ambient: autumn.light });
@@ -586,8 +641,10 @@ async function load() {
   glass = createGlass({ scene, meta, root: gltf.scene, doors, physics, fx, destruction, world, light: lights, place: placeDoor });
   windows = createWindows({ glass, detail: () => detail, world, radius: RADIUS, height: CROUCH_H });
   batches.push(...glass.batches);
+  await built();
   curtains = setupCurtains({ renderer, meta, houses, destruction, world, lights, glass, audio });
   batches.push(...curtains.batches);
+  await built();
   occlusion = setupOcclusion({ renderer, camera, houses, destruction, lights, batches: batches.filter((b) => b.userData.cells) });
   // the territory round the site: after the collision, the lights, the trees and the pond (its materials take their patches)
   reeds = createReeds({ renderer, scene, camera, autumn, lights });
@@ -597,19 +654,18 @@ async function load() {
   }
   town = await setupTown({ scene, renderer, camera, townMeta, gltfLoader, k16Root: gltf.scene, lights, autumn, destruction, physics, trees, pond, occlusion, grass, reeds, detail, velocity: () => velocity, parts: townParts });
   ambience = createAmbience({ audio, camera, lights, doors, curtains, trees, townMeta, pond: meta.pond, root: gltf.scene });
-  progress(0.95, 'Загрузка персонажей…');
   lods = createLods({ camera, zoom });
   lods.enabled = gfx.lod;
   // the cars: offline each car is simulated here; `welcome.cars` of the server replaces them (game.js)
   vehicles = await setupVehicles({ scene, physics, world, fx, audio, lights, lods, autumn, town, pond, trees, occlusion, destruction, camera,
     gltf: await carModel, spots: (await carSpots).cars });
   vehicles.boxed = garages.hides;
-  actors = await loadActors({ scene, camera, physics, fx, fpLayer: FP_LAYER, scope: autumn.scope, light: lights, lods, onProgress: (p) => progress(0.95 + 0.05 * p), files: actorFiles });
+  await built();
+  actors = await loadActors({ scene, camera, physics, fx, fpLayer: FP_LAYER, scope: autumn.scope, light: lights, lods, files: actorFiles });
   actors.setHairCoverage(gfx.aa);
   renderer.shadowMap.needsUpdate = true;
   still(gltf.scene);
   await c4Lods;
-  progress(1, 'Готово.');
 }
 
 // The model, the groups of its houses and all batches below them have their place for good.
@@ -627,10 +683,12 @@ function paneIndex(o) {
 }
 
 // The collision octree, as Octree.fromGraphNode, with the surface class of each triangle (bullet effects, sounds of bullets and steps).
-function buildOctree(root) {
+async function buildOctree(root) {
   root.updateWorldMatrix(true, true);
-  root.traverse((obj) => {
-    if (!obj.isMesh || !octree.layers.test(obj.layers)) return;
+  const meshes = [];
+  root.traverse((obj) => { if (obj.isMesh && octree.layers.test(obj.layers)) meshes.push(obj); });
+  let since = performance.now();
+  for (const obj of meshes) {
     // the positions through the index: no non-indexed copy of all attributes
     const pos = obj.geometry.getAttribute('position'), index = obj.geometry.index;
     const verts = index ? new Array(pos.count) : null;      // the triangles of an indexed mesh share their corners
@@ -643,14 +701,18 @@ function buildOctree(root) {
     const k16h = obj.userData.k16h ?? SITE, see = !!obj.material.userData.seeThrough;
     const n = index ? index.count : pos.count;
     for (let i = 0; i < n; i += 3) {
+      if (i % 768 === 0 && performance.now() - since > 8) {
+        await pause();
+        since = performance.now();
+      }
       const tri = new THREE.Triangle(corner(i), corner(i + 1), corner(i + 2));
       tri.surface = surface;
       tri.k16h = k16h;
       if (see) tri.seeThrough = true;
       octree.addTriangle(tri);
     }
-  });
-  octree.build();
+  }
+  await octree.buildAsync();
 }
 
 // Frustum culling of the static building. The build exports it in cells of one section and one level
@@ -733,7 +795,6 @@ const isFar = (d, was, far = SMALL_FAR) => d > (was ? far * 0.87 : far);      //
 // `visible` of the mesh is `visible` of the door.) `placeDoor` puts the parts of a door in the
 // batches at the turn of its node. A batch is a child of the group of its house. The glass of a leaf is a part too:
 // glass.js sets `gone` of the part when it breaks.
-const LEAF_LAYER = 28;
 function batchDoors() {
   const groups = new Map();       // house, material and vertex data -> the parts
   const inv = new THREE.Matrix4();
@@ -2163,12 +2224,23 @@ function frame(now = performance.now()) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   updatePerf(now);
+  if (lost) return;
   // The loading panel is DOM. Drawing each partially assembled scene compiles
   // programs for temporary material and light combinations before warmUp().
-  if (loading && !game) {
+  // While the shader queue runs before the start, a frame would wait for its programs.
+  if ((loading && !game) || warming) {
     requestAnimationFrame(frame);
     return;
   }
+  advance(dt, now);
+  res.begin();
+  place(dt);
+  autumn.render();
+  res.end();
+  requestAnimationFrame(frame);
+}
+// All steps of a frame before the draw.
+function advance(dt, now) {
   if (meta && game) {
     const active = document.pointerLockElement === document.body || DEBUG;
     destruction.update(dt);
@@ -2266,16 +2338,14 @@ function frame(now = performance.now()) {
   if (s !== autumn.scale) autumn.setScale(s);
   autumn.setAim(game ? game.ads : 0, game ? game.scoped : false);
   scene.updateMatrixWorld();       // once: scope, world, arms and shadow passes use these matrices (scene.matrixWorldAutoUpdate = false)
-  res.begin();
-  if (vertexLight && game) {
-    vertexLight.update(dt);
-    grass.update(vehicles.cars);      // the camera of this frame is final; its map counts in the GPU time
-    trees.place();
-    pond.levels(camera, gfx.lod ? zoom() : Infinity, renderer);
-  }
-  autumn.render();
-  res.end();
-  requestAnimationFrame(frame);
+}
+// The plants and the water for the final camera of this frame; the map of the grass counts in the GPU time.
+function place(dt) {
+  if (!vertexLight || !game) return;
+  vertexLight.update(dt);
+  grass.update(vehicles.cars);
+  trees.place();
+  pond.levels(camera, gfx.lod ? zoom() : Infinity, renderer);
 }
 
 // The keys of the driver: throttle W, brake (and reverse) S, brake Space, steering A/D, handbrake left Shift, horn H.
@@ -2289,116 +2359,139 @@ function driveControls(on) {
 const _feet = new THREE.Vector3(), _view = { yaw: 0, pitch: 0, crouched: false, prone: false, mounted: false };
 const _motion = { speed: 0, onFloor: true, crouched: false, prone: false, mounted: false, breath: false, dx: 0, dy: 0 };
 let loading = null;
-// Loading: the effects of the destruction once, with the canvas hidden (game.warmStart). The frames compile their
-// shader programs and upload their textures; then the first rocket does not stop the game. The frames go on until no
-// program is new for WARM_QUIET frames, at least WARM_MIN s of frames (the balcony falls and breaks), at most WARM_MAX
-// s. A hidden tab draws no frames: the warm-up waits for the player to come back (the time away does not count). Only
-// the scripted checks of ?debug, also in a hidden tab, take a step after WARM_STEP s without a frame.
-// The GPU driver (Metal) finishes a program at its first draw, not at its link: a program that is only linked stops the
-// game at that draw. The first WARM_ALL frames draw all batches without culling, thus each building material of each
-// house in both variants (K16D_CUT): else the first hole of a house, which switches all its materials to the cut
-// variant, stops the game for seconds.
-const WARM_ALL = 4;
-const WARM_MIN = 2.5, WARM_QUIET = 20, WARM_MAX = 15, WARM_STEP = 0.2;
-// each gun and module is drawn once (game.warmDone), also past WARM_MAX on a slow machine, at most this long
-const WARM_GUNS = 45;
+// The start needs the programs of what the player sees at the spawn: `warmUp` compiles them in small portions
+// (shaderQueue.js), then a few frames draw the full turn and the carried weapons with the canvas hidden. The other
+// programs (holes, broken glass, all guns, the houses with the interiors) follow while the game runs (`prepareRest`). A
+// hidden tab draws no frames: the warm-up waits for the player to come back. Only the scripted checks of ?debug, also
+// in a hidden tab, take a step after WARM_STEP s without a frame.
+const WARM_TURN = 12;                      // frames of the full turn
+const WARM_MAX = 10, WARM_STEP = 0.2;      // s: all frames at most; one frame
+let warming = false;
 async function warmUp() {
-  progress(1, 'Подготовка эффектов…');
   const canvas = renderer.domElement;
   canvas.style.visibility = 'hidden';
   try {
     await warmEffects();
   } finally {
-    cullAgain();
-    lights.warm(null);
-    trees?.warmEnd();
-    town?.warmEnd();
-    detail?.warmEnd();
-    reeds?.warmEnd();
-    destruction.forceCut = null;
-    autumn.warmShadows(false);
-    audio.silent(false);
+    warming = false;
+    trees.warmEnd();
+    town.warmEnd();
+    reeds.warmEnd();
     placePlayer(meta.spawn.x, meta.spawn.y, meta.spawn.z, Math.PI);
     pitch = 0;
     canvas.style.visibility = '';
     progress(1, 'Готово.');
-    game.warmEnd();      // the houses as new, also after a fault in the warm-up
+    game.warmEnd();
     // off in the warm-up: a box whose program is not ready would answer "no sample"
     occlusion.enabled = !NOCULL;
   }
 }
-const culled = [];       // { o, each }: the objects that the first frames of the warm-up draw without culling (WARM_ALL)
-function cullAgain() {
-  for (const { o, each } of culled) {
-    o.frustumCulled = true;
-    if (each) o.perObjectFrustumCulled = true;
-  }
-  culled.length = 0;
-}
 async function warmEffects() {
-  const at = await game.warmStart(actors.looks.length);
-  placePlayer(at.x, at.feet, at.z, at.yaw);
+  const { x, y, z } = meta.spawn, at = { x, feet: y, z };
+  placePlayer(x, y, z, Math.PI);
+  game.warmStart(at);
   trees.warm(at);
   town.warmStart(at);
-  detail?.warmStart(at, false);
   reeds.warm(at);
-  pitch = at.pitch;
-  // the free real lamp lights draw their shadow maps at the warm-up site and at a lamp of each house
-  lights.warm([new THREE.Vector3(at.x, at.feet + 2.5, at.z + 4)]);
-  // First the programs of all objects at once, also of the hidden ones (far doors, the soil, a flash), in parallel
-  // where the driver can (KHR_parallel_shader_compile), with a render target as in the passes of the composer (no
-  // tone mapping, linear colour). The frames add the rest: the shadow programs and the pieces of the balcony that
-  // break on the ground.
-  const hidden = [];
-  scene.traverse((o) => {
-    if (o.visible) return;
-    hidden.push(o);
-    o.visible = true;
-  });
-  const target = new THREE.WebGLRenderTarget(1, 1);
-  renderer.setRenderTarget(target);
-  // both variants of the building shaders: without the hole cut (K16D_CUT) and with it (destruction.js)
-  destruction.forceCut = false;
-  const nocut = renderer.compileAsync(scene, camera);
-  destruction.forceCut = true;
-  detail?.setCutting(true);
-  const cut = renderer.compileAsync(scene, camera);
-  renderer.setRenderTarget(null);
-  for (const o of hidden) o.visible = false;
-  await Promise.all([nocut, cut]);
-  target.dispose();
-  autumn.warmShadows(true);      // all houses in the sun shadow map: their depth programs compile
-  destruction.warmLiners();
-  scene.traverse((o) => {
-    if (!o.isMesh || !o.frustumCulled) return;
-    const each = !!o.isBatchedMesh && o.perObjectFrustumCulled;
-    culled.push({ o, each });
-    o.frustumCulled = false;
-    if (each) o.perObjectFrustumCulled = false;
-  });
-  let warmN = 0;
-  let quiet = 0, programs = renderer.info.programs.length, age = 0, last = performance.now();
-  while ((age < WARM_GUNS && !game.warmDone) || (age < WARM_MAX && (age < WARM_MIN || quiet < WARM_QUIET))) {
-    if (warmN === WARM_ALL) cullAgain();
-    destruction.forceCut = (warmN++ & 1) === 0;
-    detail?.setCutting(destruction.forceCut);
+  game.warmFrame();
+  // the steps of a frame without its draw: the plants, the lamps and the levels of detail have their place
+  advance(1 / 60, performance.now());
+  place(1 / 60);
+  const list = [...queue.samples(scene, false), ...actors.samples()], casters = queue.shadows(list), n = list.length + casters.length;
+  const show = (done) => progress(BUILT + (1 - BUILT) * done / n, `Подготовка графики… ${Math.floor(100 * done / n)}%`);
+  show(0);
+  await queue.run(list, { size: 4, onProgress: (p) => show(p * list.length) });
+  await queue.run(casters, { size: 4, shadow: true, onProgress: (p) => show(list.length + p * casters.length) });
+  warming = false;
+  const from = performance.now();
+  for (let i = 0; (i < WARM_TURN || !game.warmDone) && performance.now() - from < 1000 * WARM_MAX; i++) {
+    yaw = Math.PI + i * 2 * Math.PI / WARM_TURN;
+    renderer.shadowMap.needsUpdate = true;
     game.warmFrame();
-    renderer.shadowMap.needsUpdate = true;        // the shadow programs of the new casters too
     await new Promise((done) => {
       requestAnimationFrame(done);
       if (DEBUG) setTimeout(done, WARM_STEP * 1000);
     });
-    const now = performance.now();
-    age += Math.min(0.25, (now - last) / 1000);
-    last = now;
-    const n = renderer.info.programs.length;
-    quiet = n === programs ? quiet + 1 : 0;
-    programs = n;
   }
 }
 
-const loadWorld = () => loading ??= load().then(async () => {
+// The programs that the start does not need, one at a time while the game runs. A house takes its holes only when its
+// programs are ready (destruction.js `markReady`).
+const REST = { size: 1, gap: 250 };        // ms of rest after each program: the frames of the game go on
+const SOON = { size: 1, gap: 0 };          // a hole waits
+let restDone = false;
+const withShadows = (list) => [...list, ...queue.shadows(list)];
+const compileRest = (s, options, wrap = null) => queue.run([s], { ...options, wrap, shadow: !!s.k16aim });
+async function prepareRest() {
+  await destruction.terrain.loadTextures();
+  // in this order: the houses and the streets of the first tiles, the broken glass and the hidden things
+  const parts = detail?.warmStart(), shards = new THREE.Group();
+  shards.add(...glass.shardSamples());
+  const jobs = [];
+  if (detail) jobs.push({ list: withShadows(queue.samples(parts, true)), options: SOON, end: () => { detail.drawable = true; } });
+  jobs.push({ list: withShadows([...queue.samples(shards, true), ...queue.samples(scene, true)]), options: REST, end: () => {} });
+
+  // the houses with the hole cut: one that a hole waits for goes before all other work, then the nearest
+  const all = [...queue.samples(scene, true, true), ...queue.samples(shards, true, true)];
+  const left = new Map();      // house -> its samples; the ones of the shadow passes at the end
+  for (const H of destruction.houses) {
+    const cut = new Set(H.cutMats), list = [...all.filter((s) => cut.has(s.material)), ...H.fallSamples()];
+    if (H.id === 0) list.push(destruction.terrain.surface);      // each crater waits for house 16
+    left.set(H, withShadows(list));
+    await pause();
+  }
+  const eye = new THREE.Vector3();
+  const distance = (H) => H.toLocal(eye.copy(camera.position)) && Math.hypot(Math.max(H.plan.bounds[0] - eye.x, 0, eye.x - H.plan.bounds[2]), Math.max(H.plan.bounds[1] - eye.z, 0, eye.z - H.plan.bounds[3]));
+  let H = null;
+  while ((left.size || jobs.length) && !lost) {
+    if (!H || !destruction.wanted(H)) H = [...left.keys()].find(destruction.wanted) ?? H;
+    const soon = !!H && destruction.wanted(H), [job] = jobs;
+    if (!soon && job) {
+      const s = job.list.shift();
+      if (s) await compileRest(s, job.options);
+      else {
+        job.end();
+        jobs.shift();
+      }
+      continue;
+    }
+    H ??= [...left.keys()].reduce((a, b) => (distance(b) < distance(a) ? b : a));
+    const s = left.get(H).shift();
+    if (s) await compileRest(s, soon ? SOON : REST, (compile) => H.withCut(s.material, compile));
+    if (left.get(H).length) continue;
+    left.delete(H);
+    const holes = destruction.markReady(H.id);
+    if (H.plan.key === 'G') {      // the gates that were in the holes
+      if (holes.some((h) => h.still)) garages.wreck();
+      for (const h of holes) if (!h.still) garages.wreck(h.p, h.r);
+    }
+    H = null;
+  }
+
+  if (detail) {
+    for (const s of queue.samples(parts, true, true)) await compileRest(s, REST, detail.withCut);
+    detail.cutReady = true;
+  }
+  for (const s of withShadows(queue.samples(await game.shaderSamples(), true))) await compileRest(s, REST);
+  restDone = true;
+}
+
+function loadWorld() {
+  if (loading) return;
+  localStorage.setItem(LOADING_KEY, '1');      // start.js: a loading that did not end
+  loading = load().then(startWorld).catch((e) => {
+    console.error(e);
+    if (lost) return;
+    localStorage.removeItem(LOADING_KEY);
+    status.textContent = `Ошибка загрузки: ${e.message}`;
+    loading = null;       // the start panel returns: the next choice loads again
+    enter = null;
+    joinBox.hidden = nameInput.disabled = false;
+  });
+}
+async function startWorld() {
   placePlayer(meta.spawn.x, meta.spawn.y, meta.spawn.z, Math.PI);
+  warming = true;
   game = setupGame({
     scene, camera, world, destruction, c4Models, doors, doorsOn, audio, onMode, onRebuild, meta, hud,
     place: (...at) => {
@@ -2480,6 +2573,9 @@ const loadWorld = () => loading ??= load().then(async () => {
   applyGraphics();
   // the game runs without the warm-up (with the stops of the first uses): a fault in it must not stop the loading
   await warmUp().catch((e) => console.error('warm-up', e));
+  if (lost) return;
+  localStorage.removeItem(LOADING_KEY);
+  prepareRest().catch((e) => console.error('shaders', e));
   if (DEBUG) {
     overlay.classList.add('hidden');
     // scripted play for automated checks: k16.place(x, feetY, z, yaw), k16.keys.KeyW = true, k16.state()
@@ -2523,6 +2619,8 @@ const loadWorld = () => loading ??= load().then(async () => {
       }),
       interact: () => { updateAim(); interact(); },
       map: showMap,
+      // the programs; `pending` = 0 when the work in the background is done; `ready` = the houses that take holes
+      shaders: () => ({ programs: renderer.info.programs.length, pending: queue.pending + (restDone ? 0 : 1), ready: destruction.houses.map((h) => h.ready) }),
       env: autumn,
       lights,
       audio,
@@ -2571,12 +2669,6 @@ const loadWorld = () => loading ??= load().then(async () => {
     resumeBtn.hidden = false;
     resumeBtn.focus();
   }
-}).catch((e) => {
-  status.textContent = `Ошибка загрузки: ${e.message}`;
-  console.error(e);
-  loading = null;       // the start panel returns: the next choice loads again
-  enter = null;
-  joinBox.hidden = nameInput.disabled = false;
-});
+}
 if (DEBUG) loadWorld();   // scripted checks use window.k16 without the start panel
 frame();
