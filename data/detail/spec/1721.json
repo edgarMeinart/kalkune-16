@@ -10,45 +10,50 @@
  "length": 9.97,
  "width": 5.84,
  "visible": true,
- "confidence": 0.6,
+ "confidence": 0.5,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d9d2c4",
-  "colour2": "#ebe9e2",
-  "wear": 1
+  "colour": "#d8d2c4",
+  "colour2": null,
+  "wear": 2
  },
  "plinth_h": 0.3,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#3a3f44",
-  "ridge": "along",
+  "colour": "#3a3d3a",
+  "ridge": "across",
   "chimneys": 0
  },
- "frame_colour": "#f2f2ee",
+ "frame_colour": "#e8e8e8",
  "nalichnik": false,
  "features": [
   {
-   "kind": "porch",
-   "side": "street",
-   "u": 0.55
-  },
-  {
    "kind": "downpipe",
    "side": "street",
-   "u": 0.92
+   "u": 0.85
+  },
+  {
+   "kind": "number_plate",
+   "side": "street",
+   "u": 0.97
+  },
+  {
+   "kind": "meter_box",
+   "side": "street",
+   "u": 0.9
   }
  ],
  "fence": null,
  "plants": [
   {
    "kind": "shrub",
-   "u": 0.25,
-   "dist": 4.0,
-   "h": 2.0
+   "u": 0.1,
+   "dist": 8,
+   "h": 2
   }
  ],
  "entrances": 1,
@@ -57,19 +62,11 @@
    "side": "street",
    "win": [
     {
-     "u": 0.14,
+     "u": 0.3,
      "floor": 0,
-     "w": 0.6,
-     "h": 0.9,
-     "sill": 0.9,
-     "type": "one_sash"
-    },
-    {
-     "u": 0.9,
-     "floor": 0,
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.8,
+     "w": 0.8,
+     "h": 1.0,
+     "sill": 1.0,
      "type": "one_sash"
     }
    ],
@@ -85,20 +82,12 @@
    "side": "left",
    "win": [
     {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.8,
+     "w": 0.8,
+     "h": 1.0,
+     "sill": 1.0,
      "type": "one_sash",
      "u": 0.5,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -109,20 +98,12 @@
    "side": "right",
    "win": [
     {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.8,
+     "w": 0.8,
+     "h": 1.0,
+     "sill": 1.0,
      "type": "one_sash",
      "u": 0.5,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -133,20 +114,28 @@
    "side": "back",
    "win": [
     {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.8,
+     "w": 0.8,
+     "h": 1.0,
+     "sill": 1.0,
      "type": "one_sash",
      "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.8,
+     "w": 0.8,
+     "h": 1.0,
+     "sill": 1.0,
      "type": "one_sash",
      "u": 0.75,
      "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": null,

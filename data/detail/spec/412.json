@@ -10,45 +10,33 @@
  "length": 8.63,
  "width": 11.47,
  "visible": true,
- "confidence": 0.45,
+ "confidence": 0.6,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#e6e0cc",
+  "colour": "#c9c5b9",
   "colour2": null,
-  "wear": 1
+  "wear": 2
  },
  "plinth_h": 0.3,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#2e3033",
+  "colour": "#3a3d40",
   "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#d8d4c8",
+ "frame_colour": "#e8e8e0",
  "nalichnik": false,
- "features": [
-  {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.5,
-   "w": 2.0
-  },
-  {
-   "kind": "gas_pipe",
-   "side": "street",
-   "u": 0.05
-  }
- ],
+ "features": [],
  "fence": null,
  "plants": [
   {
    "kind": "birch",
    "u": 1.1,
-   "dist": 6,
+   "dist": 8,
    "h": 7
   }
  ],
@@ -60,9 +48,9 @@
     {
      "u": 0.5,
      "floor": 1,
-     "w": 1.0,
-     "h": 1.2,
-     "sill": 0.8,
+     "w": 0.9,
+     "h": 1.1,
+     "sill": 0.5,
      "type": "one_sash"
     }
    ],
@@ -145,6 +133,12 @@
    "date": "2011-09",
    "pano": "RuJhV5rocnHXWeT8SxRJnw",
    "dist": 33.4
+  },
+  {
+   "file": "412_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "RuJhV5rocnHXWeT8SxRJnw",
+   "dist": 39
   }
  ],
  "notes": [
