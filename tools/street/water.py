@@ -17,7 +17,7 @@ returns of a channel are the level of its water, and the bed below them is not m
             town_meta.json}], wall: lines in the Daugava that stop a swimmer}
 Levels are game heights. `.street/water/h_<i>_<j>.npz` has the fine relief of the banks of a tile (0.5 m), for the builder.
 """
-import argparse, ast, collections, json, math, os, re, sys, urllib.request
+import argparse, ast, collections, glob, json, math, os, re, sys, urllib.request
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -230,6 +230,34 @@ def crossings(way, town):
     return sorted(out, key=lambda q: q[0])
 
 
+def measured(town, _areas={}):
+    """The measured areas of the roads (roads.py) that lie on the ground, as an index: a slab over a river has a `level`."""
+    from shapely.geometry import Polygon
+    from shapely.strtree import STRtree
+    if not _areas:
+        got = {}
+        for path in sorted(glob.glob(os.path.join(ROOT, 'data', 'detail', 'roads', '*_*.json'))):
+            for a in json.load(open(path, encoding='utf-8'))['areas']:
+                if not a.get('level') and a['surface'] not in ('grass', 'flowerbed') and len(a['ring']) > 2:
+                    got[str(a['ring'][0]) + str(a['id'])] = Polygon(a['ring'], [h for h in a.get('holes') or [] if len(h) > 2]).buffer(0)
+        _areas['tree'] = STRtree(list(got.values()))
+    return _areas['tree']
+
+
+def covered(way, town):
+    """[[a, b]] of the line under measured roads, with the ground that comes down beside them (detail_pave.py)."""
+    from shapely.ops import unary_union
+    tree, line = measured(town), way['line']
+    hit = [tree.geometries[k] for k in tree.query(line.buffer(3)) if tree.geometries[k].distance(line) < 1.0]
+    if not hit:
+        return []
+    # where it goes through one, not where it only runs along its edge
+    part = line.intersection(unary_union(hit))
+    out = sorted(sorted((line.project(_point(g.coords[0])), line.project(_point(g.coords[-1])))) for g in _lines(part) if g.length > 1.0)
+    out = [(max(0.0, a - 0.75), min(line.length, b + 0.75)) for a, b in out]
+    return [list(q) for q in out]
+
+
 def _lines(g):
     return [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'LineString']
 
@@ -337,6 +365,13 @@ def passages(way, town, patch, first, last):
         a, b = sorted(way['line'].project(_point(p)) for p in (line.coords[0], line.coords[-1]))
         if b - a > 0.5 and not any(f[0] < b and f[1] > a for f in found):
             found.append([a, b, None, False])
+    paved = covered(way, town)
+    for a, b in paved:                                              # the measured road says where its edges are
+        same = [f for f in found if f[0] < b and f[1] > a and not f[3]]
+        for f in same[:1]:
+            f[0], f[1] = min(a, f[0]) if a > f[0] - 6 else a, max(b, f[1]) if b < f[1] + 6 else b
+        if not same and not any(f[0] - 0.5 < a and f[1] + 0.5 > b for f in found):
+            found.append([a, b, None, False])
     found.sort(key=lambda f: f[0])
     for a, b, r, rail in found:
         cls = 'rail' if rail else r['cls'] if r else 'service'
@@ -346,7 +381,7 @@ def passages(way, town, patch, first, last):
         L = lev((a + b) / 2)
         room = top - L
         big = way['kind'] == 'river' or rail or way['name'] == 'Laucesa'
-        if cls in PATHS and room < 1.8 and not big and b - a < 6:
+        if cls in PATHS and room < 1.8 and not big and b - a < 6 and not any(p[0] < b and p[1] > a for p in paved):
             out.append(dict(s0=a, s1=b, road=r['id'], cls=cls, rail=False, shape='planks', w=round(min(r['width'], 1.4), 2), h=0.0, deck=round(max(top, L + 0.35), 2)))
             continue
         if big:
