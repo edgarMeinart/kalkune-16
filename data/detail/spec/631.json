@@ -1,0 +1,241 @@
+{
+ "id": 631,
+ "addr": "Lauces iela 28, Daugavpils",
+ "inferred": true,
+ "road": 39066604,
+ "street_normal": [
+  -0.9742,
+  -0.2257
+ ],
+ "length": 11.08,
+ "width": 9.51,
+ "visible": false,
+ "confidence": 0.2,
+ "kind": "house",
+ "storeys": 2,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#c9c5ba",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.4,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#83847f",
+  "ridge": "along",
+  "chimneys": 1
+ },
+ "frame_colour": "#6b4a35",
+ "nalichnik": false,
+ "features": [],
+ "fence": null,
+ "plants": [],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 1
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 1
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 1
+    }
+   ],
+   "door": {
+    "u": 0.4,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 1
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 1
+    },
+    {
+     "u": 0.5,
+     "floor": 2,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 1
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 1
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 1
+    },
+    {
+     "u": 0.5,
+     "floor": 2,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 1
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [],
+ "notes": [
+  "another house stands in front",
+  "storeys 3 -> 2: the scan gives 9.29 m",
+  "door on the street side: no photo shows one"
+ ]
+}

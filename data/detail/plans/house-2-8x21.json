@@ -1,0 +1,291 @@
+{
+ "type": "house-2-8x21",
+ "label": "private house, 2 storeys, about 8 x 21 m outside, walls: red brick",
+ "programme": {
+  "title": "Two-storey red-brick private house, about 8 × 21 m (Daugavpils, 2011)",
+  "found": false,
+  "sources": [],
+  "years": "2011",
+  "rooms": [],
+  "links": [],
+  "notes": "No sourced plan found. Footprint about 8 × 21 m, long and narrow, possibly a stair on the long side with a repeating cell layout; unverified inference, possibly a two-family or multi-unit or post-war brick house. Catalogue projects checked were modern and not used."
+ },
+ "layouts": [
+  {
+   "house": 4434,
+   "length": 20.88,
+   "width": 7.89,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.2,
+        "v1": 7.59,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.4,
+        "v0": 0.3,
+        "u1": 5.5,
+        "v1": 2.1,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Ванная",
+        "kind": "bath",
+        "u0": 3.4,
+        "v0": 2.22,
+        "u1": 5.5,
+        "v1": 3.85,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 5.62,
+        "v0": 0.3,
+        "u1": 11.5,
+        "v1": 3.85,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Комната",
+        "kind": "living",
+        "u0": 11.62,
+        "v0": 0.3,
+        "u1": 20.58,
+        "v1": 3.85,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.4,
+        "v0": 4.05,
+        "u1": 5.5,
+        "v1": 5.85,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Ванная",
+        "kind": "bath",
+        "u0": 3.4,
+        "v0": 5.97,
+        "u1": 5.5,
+        "v1": 7.59,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 5.62,
+        "v0": 4.05,
+        "u1": 10.5,
+        "v1": 7.59,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Комната",
+        "kind": "living",
+        "u0": 10.62,
+        "v0": 4.05,
+        "u1": 20.58,
+        "v1": 7.59,
+        "flat": 2,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        0,
+        5
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        5,
+        7
+       ],
+       [
+        7,
+        8
+       ]
+      ]
+     },
+     {
+      "level": 1,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.2,
+        "v1": 7.59,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.4,
+        "v0": 0.3,
+        "u1": 5.5,
+        "v1": 2.1,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Ванная",
+        "kind": "bath",
+        "u0": 3.4,
+        "v0": 2.22,
+        "u1": 5.5,
+        "v1": 3.85,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 5.62,
+        "v0": 0.3,
+        "u1": 11.5,
+        "v1": 3.85,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Комната",
+        "kind": "living",
+        "u0": 11.62,
+        "v0": 0.3,
+        "u1": 20.58,
+        "v1": 3.85,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.4,
+        "v0": 4.05,
+        "u1": 5.5,
+        "v1": 5.85,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Ванная",
+        "kind": "bath",
+        "u0": 3.4,
+        "v0": 5.97,
+        "u1": 5.5,
+        "v1": 7.59,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 5.62,
+        "v0": 4.05,
+        "u1": 10.5,
+        "v1": 7.59,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Комната",
+        "kind": "living",
+        "u0": 10.62,
+        "v0": 4.05,
+        "u1": 20.58,
+        "v1": 7.59,
+        "flat": 2,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        3,
+        4
+       ],
+       [
+        0,
+        5
+       ],
+       [
+        5,
+        6
+       ],
+       [
+        5,
+        7
+       ],
+       [
+        7,
+        8
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 1
+}

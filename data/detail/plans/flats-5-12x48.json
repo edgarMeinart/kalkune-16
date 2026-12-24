@@ -1,0 +1,112 @@
+{
+ "type": "flats-5-12x48",
+ "label": "block of flats, 5 storeys, about 11 x 48 m outside, walls: red brick",
+ "programme": {
+  "title": "103 series 5-storey brick block of flats",
+  "found": true,
+  "sources": [
+   "varianti.lv/lv/series/103_series",
+   "m.cityreal.lv/info/dzivoklu-projekti/103-serija/",
+   "em.gov.lv/lv/media/1039/download",
+   "tipdoc.ru/catalog/27351/1621387/"
+  ],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 8,
+    "level": 1,
+    "flat": 1
+   },
+   {
+    "name": "Комната",
+    "kind": "living",
+    "area": 18,
+    "level": 1,
+    "flat": 1
+   },
+   {
+    "name": "Санузел",
+    "kind": "bath",
+    "area": 4,
+    "level": 1,
+    "flat": 1
+   },
+   {
+    "name": "Прихожая",
+    "kind": "hall",
+    "area": 6,
+    "level": 1,
+    "flat": 1
+   },
+   {
+    "name": "Кухня",
+    "kind": "kitchen",
+    "area": 9,
+    "level": 1,
+    "flat": 2
+   },
+   {
+    "name": "Комната",
+    "kind": "living",
+    "area": 18,
+    "level": 1,
+    "flat": 2
+   },
+   {
+    "name": "Комната",
+    "kind": "living",
+    "area": 15,
+    "level": 1,
+    "flat": 2
+   },
+   {
+    "name": "Санузел",
+    "kind": "bath",
+    "area": 4,
+    "level": 1,
+    "flat": 2
+   },
+   {
+    "name": "Прихожая",
+    "kind": "hall",
+    "area": 7,
+    "level": 1,
+    "flat": 2
+   },
+   {
+    "name": "Кладовая",
+    "kind": "store",
+    "area": 2,
+    "level": 1,
+    "flat": 2
+   },
+   {
+    "name": "Лоджия",
+    "kind": "living",
+    "area": 4,
+    "level": 1,
+    "flat": 2
+   },
+   {
+    "name": "Лестничная клетка",
+    "kind": "stair",
+    "area": 12,
+    "level": 1,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Hall opens to every room in the flat",
+   "Kitchen opens off the hall (inferred)",
+   "Bathroom opens off the hall (inferred)",
+   "Pantry between the two rooms in the 2-room flat (one variant)",
+   "Loggia opens off a living room",
+   "Stair lobby serves all flats on each storey"
+  ],
+  "notes": "Brick bearing walls, 510 mm at gable ends; 5 storeys plus technical attic; same typical floor repeats on every storey; rooms isolated with windows facing different directions; hall has many cupboard niches; 1-room flat 34 m2 total, 2-room flat about 51 m2, 3-room flat 66 m2 (room areas not found); no source checked against the 11 x 48 m footprint, so areas are a starting guess; the 103 series is not confirmed as the Daugavpils type; 1-318 Lithuanian brick is an alternative."
+ },
+ "layouts": [],
+ "tries": 1
+}

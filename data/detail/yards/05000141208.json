@@ -1,0 +1,363 @@
+{
+ "plot": "05000141208",
+ "fences": [
+  {
+   "id": 1116,
+   "type": "chainlink",
+   "h": 1.3,
+   "colour": "#8a8f8c",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 1161,
+   "type": "chainlink",
+   "h": 1.3,
+   "colour": "#8a8f8c",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 1300,
+   "type": "picket",
+   "h": 1.3,
+   "colour": "#7a6a55",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 1301,
+   "type": "picket",
+   "h": 1.3,
+   "colour": "#7a6a55",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 1615,
+   "type": "chainlink",
+   "h": 1.4,
+   "colour": "#8a8f8c",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 1677,
+   "type": "chainlink",
+   "h": 1.3,
+   "colour": "#8a8f8c",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 1678,
+   "type": "picket",
+   "h": 1.3,
+   "colour": "#7a6a55",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 1705,
+   "type": "picket",
+   "h": 1.4,
+   "colour": "#7a6a55",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 1706,
+   "type": "wall",
+   "h": 2.5,
+   "colour": "#8c8c88",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  }
+ ],
+ "areas": [
+  {
+   "kind": "vegetables",
+   "ring": [
+    [
+     -237.77,
+     -712.28
+    ],
+    [
+     -238.13,
+     -713.22
+    ],
+    [
+     -237.99,
+     -713.52
+    ],
+    [
+     -233.03,
+     -715.42
+    ],
+    [
+     -232.28,
+     -717.76
+    ],
+    [
+     -236.16,
+     -720.94
+    ],
+    [
+     -245.78,
+     -717.9
+    ],
+    [
+     -244.85,
+     -711.99
+    ]
+   ]
+  }
+ ],
+ "lines": [],
+ "things": [
+  {
+   "kind": "compost",
+   "x": -227.85,
+   "z": -716.35,
+   "yaw": 0.431,
+   "l": 1.5,
+   "w": 1.2,
+   "colour": null,
+   "inferred": true
+  }
+ ],
+ "trees": [
+  {
+   "x": -262.2,
+   "z": -712.8,
+   "h": 3.4,
+   "r": 2.3,
+   "kind": "apple"
+  },
+  {
+   "x": -261.4,
+   "z": -711.8,
+   "h": 1.4,
+   "r": 0.5,
+   "kind": "shrub"
+  },
+  {
+   "x": -220.8,
+   "z": -733.8,
+   "h": 3.7,
+   "r": 2.0,
+   "kind": "broadleaf"
+  },
+  {
+   "x": -238.8,
+   "z": -726.2,
+   "h": 3.6,
+   "r": 1.4,
+   "kind": "apple"
+  },
+  {
+   "x": -239.8,
+   "z": -719.8,
+   "h": 3.3,
+   "r": 2.5,
+   "kind": "apple"
+  },
+  {
+   "x": -253.2,
+   "z": -713.8,
+   "h": 5.8,
+   "r": 2.2,
+   "kind": "apple"
+  },
+  {
+   "x": -224.4,
+   "z": -733.0,
+   "h": 1.6,
+   "r": 1.2,
+   "kind": "shrub"
+  },
+  {
+   "x": -222.6,
+   "z": -734.0,
+   "h": 1.5,
+   "r": 0.6,
+   "kind": "shrub"
+  },
+  {
+   "x": -226.1,
+   "z": -732.2,
+   "h": 1.0,
+   "r": 0.5,
+   "kind": "currant"
+  },
+  {
+   "x": -237.8,
+   "z": -727.8,
+   "h": 1.2,
+   "r": 0.7,
+   "kind": "currant"
+  },
+  {
+   "x": -218.6,
+   "z": -726.4,
+   "h": 1.0,
+   "r": 0.5,
+   "kind": "currant"
+  },
+  {
+   "x": -216.8,
+   "z": -722.3,
+   "h": 1.9,
+   "r": 1.1,
+   "kind": "shrub"
+  },
+  {
+   "x": -216.2,
+   "z": -720.1,
+   "h": 1.7,
+   "r": 1.1,
+   "kind": "shrub"
+  },
+  {
+   "x": -217.8,
+   "z": -724.2,
+   "h": 1.7,
+   "r": 0.6,
+   "kind": "shrub"
+  },
+  {
+   "x": -215.6,
+   "z": -718.2,
+   "h": 1.6,
+   "r": 0.9,
+   "kind": "currant"
+  },
+  {
+   "x": -216.8,
+   "z": -718.4,
+   "h": 1.4,
+   "r": 0.5,
+   "kind": "currant"
+  },
+  {
+   "x": -216.8,
+   "z": -717.1,
+   "h": 1.3,
+   "r": 0.6,
+   "kind": "currant"
+  },
+  {
+   "x": -235.6,
+   "z": -721.3,
+   "h": 1.4,
+   "r": 1.0,
+   "kind": "shrub"
+  },
+  {
+   "x": -234.3,
+   "z": -720.2,
+   "h": 0.9,
+   "r": 0.7,
+   "kind": "flowers"
+  },
+  {
+   "x": -224.9,
+   "z": -721.1,
+   "h": 2.1,
+   "r": 0.9,
+   "kind": "shrub"
+  },
+  {
+   "x": -224.0,
+   "z": -720.5,
+   "h": 0.9,
+   "r": 0.4,
+   "kind": "flowers"
+  },
+  {
+   "x": -241.8,
+   "z": -720.2,
+   "h": 0.9,
+   "r": 0.6,
+   "kind": "currant"
+  },
+  {
+   "x": -245.8,
+   "z": -715.0,
+   "h": 1.7,
+   "r": 0.6,
+   "kind": "currant"
+  },
+  {
+   "x": -239.3,
+   "z": -707.8,
+   "h": 1.6,
+   "r": 0.7,
+   "kind": "shrub"
+  },
+  {
+   "x": -256.0,
+   "z": -706.9,
+   "h": 2.0,
+   "r": 1.1,
+   "kind": "shrub"
+  },
+  {
+   "x": -254.0,
+   "z": -706.0,
+   "h": 2.0,
+   "r": 1.0,
+   "kind": "shrub"
+  },
+  {
+   "x": -255.2,
+   "z": -705.0,
+   "h": 1.9,
+   "r": 0.8,
+   "kind": "shrub"
+  },
+  {
+   "x": -247.3,
+   "z": -703.5,
+   "h": 1.7,
+   "r": 1.5,
+   "kind": "currant"
+  }
+ ],
+ "hedges": [],
+ "drop": [
+  [
+   -246.9,
+   -716.4
+  ]
+ ],
+ "photos": [
+  "3599_0_2011-09.webp",
+  "3171_w1_2011-09.webp",
+  "2609_w1_2011-09.webp",
+  "3171_w2_2011-09.webp",
+  "2609_0_2011-09.webp",
+  "3171_w3_2011-09.webp",
+  "r39066581_41f_2011-09.webp",
+  "r39066581_43b_2011-09.webp"
+ ],
+ "inferred": false
+}

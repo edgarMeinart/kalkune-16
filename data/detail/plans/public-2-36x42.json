@@ -1,0 +1,375 @@
+{
+ "type": "public-2-36x42",
+ "label": "public building, 2 storeys, about 37 x 43 m outside, walls: plastered",
+ "programme": {
+  "title": "2-storey public building, type project not identified",
+  "found": false,
+  "sources": [
+   "https://www.forma.spb.ru/Arch_project/project-history.shtml",
+   "https://marhi.ru/AMIT/2017/2kvart17/PDF/08_AMIT_39_KLOCHKO_KOROVINA_PDF.pdf",
+   "https://ussr.totalarch.com/general_history_architecture/1933_1941/social_buildings"
+  ],
+  "years": null,
+  "rooms": [],
+  "links": [],
+  "notes": "No matching plan found. Standard Soviet schools were 2-4 storeys, with teaching rooms at 60-65% of area and support rooms at 35-40%. 1935-38 schools had a two-entrance vestibule, junior classes on the ground floor and a 3-3.5 m recreation corridor. 1938-41 schools had a central vestibule, the hall on the ground or top floor, and no ground-floor classrooms. The building may be a school, kindergarten or administration building (about 1,590 m2); this is an unconfirmed inference. Treat any layout as an assumption."
+ },
+ "layouts": [
+  {
+   "house": 4414,
+   "length": 36.96,
+   "width": 43.39,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 15.0,
+        "v0": 0.3,
+        "u1": 18.3,
+        "v1": 6.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 15.0,
+        "v0": 6.12,
+        "u1": 18.3,
+        "v1": 43.09,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кабинет 1",
+        "kind": "office",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 14.88,
+        "v1": 10.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кабинет 2",
+        "kind": "office",
+        "u0": 0.3,
+        "v0": 10.62,
+        "u1": 14.88,
+        "v1": 20.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кабинет 3",
+        "kind": "office",
+        "u0": 0.3,
+        "v0": 20.62,
+        "u1": 14.88,
+        "v1": 30.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Мастерская",
+        "kind": "workshop",
+        "u0": 0.3,
+        "v0": 30.62,
+        "u1": 10.5,
+        "v1": 43.09,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 10.62,
+        "v0": 30.62,
+        "u1": 14.88,
+        "v1": 34.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 10.62,
+        "v0": 34.12,
+        "u1": 14.88,
+        "v1": 43.09,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кабинет 4",
+        "kind": "office",
+        "u0": 18.42,
+        "v0": 0.3,
+        "u1": 36.66,
+        "v1": 10.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кабинет 5",
+        "kind": "office",
+        "u0": 18.42,
+        "v0": 10.62,
+        "u1": 36.66,
+        "v1": 20.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кабинет 6",
+        "kind": "office",
+        "u0": 18.42,
+        "v0": 20.62,
+        "u1": 36.66,
+        "v1": 30.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кабинет 7",
+        "kind": "office",
+        "u0": 18.42,
+        "v0": 30.62,
+        "u1": 36.66,
+        "v1": 43.09,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        7
+       ],
+       [
+        1,
+        6
+       ],
+       [
+        7,
+        5
+       ],
+       [
+        1,
+        8
+       ],
+       [
+        1,
+        9
+       ],
+       [
+        1,
+        10
+       ],
+       [
+        1,
+        11
+       ]
+      ]
+     },
+     {
+      "level": 1,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 15.0,
+        "v0": 0.3,
+        "u1": 18.3,
+        "v1": 6.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "corridor",
+        "u0": 15.0,
+        "v0": 6.12,
+        "u1": 18.3,
+        "v1": 43.09,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кабинет 1",
+        "kind": "office",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 14.88,
+        "v1": 10.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кабинет 2",
+        "kind": "office",
+        "u0": 0.3,
+        "v0": 10.62,
+        "u1": 14.88,
+        "v1": 20.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кабинет 3",
+        "kind": "office",
+        "u0": 0.3,
+        "v0": 20.62,
+        "u1": 14.88,
+        "v1": 30.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Мастерская",
+        "kind": "workshop",
+        "u0": 0.3,
+        "v0": 30.62,
+        "u1": 10.5,
+        "v1": 43.09,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 10.62,
+        "v0": 30.62,
+        "u1": 14.88,
+        "v1": 34.0,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 10.62,
+        "v0": 34.12,
+        "u1": 14.88,
+        "v1": 43.09,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кабинет 4",
+        "kind": "office",
+        "u0": 18.42,
+        "v0": 0.3,
+        "u1": 36.66,
+        "v1": 10.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кабинет 5",
+        "kind": "office",
+        "u0": 18.42,
+        "v0": 10.62,
+        "u1": 36.66,
+        "v1": 20.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кабинет 6",
+        "kind": "office",
+        "u0": 18.42,
+        "v0": 20.62,
+        "u1": 36.66,
+        "v1": 30.5,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Кабинет 7",
+        "kind": "office",
+        "u0": 18.42,
+        "v0": 30.62,
+        "u1": 36.66,
+        "v1": 43.09,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        7
+       ],
+       [
+        1,
+        6
+       ],
+       [
+        7,
+        5
+       ],
+       [
+        1,
+        8
+       ],
+       [
+        1,
+        9
+       ],
+       [
+        1,
+        10
+       ],
+       [
+        1,
+        11
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 1
+}

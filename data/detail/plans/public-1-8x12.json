@@ -1,0 +1,143 @@
+{
+ "type": "public-1-8x12",
+ "label": "public building, 1 storeys, about 9 x 11 m outside, walls: white silicate brick",
+ "programme": {
+  "title": "Public building, 1 storey",
+  "found": false,
+  "sources": [],
+  "years": null,
+  "rooms": [
+   {
+    "name": "Вестибюль",
+    "kind": "hall",
+    "area": 6,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Основной зал",
+    "kind": "shop",
+    "area": 60,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Служебная комната",
+    "kind": "office",
+    "area": 12,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Служебная комната",
+    "kind": "office",
+    "area": 12,
+    "level": 0,
+    "flat": -1
+   },
+   {
+    "name": "Подсобное помещение",
+    "kind": "store",
+    "area": 9,
+    "level": 0,
+    "flat": -1
+   }
+  ],
+  "links": [
+   "Vestibule opens into main room",
+   "Main room opens into side room 1",
+   "Main room opens into side room 2",
+   "Main room opens into utility room"
+  ],
+  "notes": "Nothing verified for this footprint (about 9 x 11 m, white silicate brick). Room areas and links are typical assumptions from general knowledge, not from any source; the building's function is unknown. Typical pattern: central entrance vestibule leading to a main room, with small side rooms and a staff or utility room. Do not treat as a real plan."
+ },
+ "layouts": [
+  {
+   "house": 4394,
+   "length": 10.86,
+   "width": 8.9,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Вестибюль",
+        "kind": "hall",
+        "u0": 4.46,
+        "v0": 6.03,
+        "u1": 6.4,
+        "v1": 8.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Основной зал",
+        "kind": "shop",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 10.56,
+        "v1": 5.91,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Служебная комната",
+        "kind": "office",
+        "u0": 0.3,
+        "v0": 6.03,
+        "u1": 4.34,
+        "v1": 8.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Служебная комната",
+        "kind": "office",
+        "u0": 6.52,
+        "v0": 6.03,
+        "u1": 9.0,
+        "v1": 8.6,
+        "flat": 0,
+        "section": 0
+       },
+       {
+        "name": "Подсобное помещение",
+        "kind": "store",
+        "u0": 9.12,
+        "v0": 6.03,
+        "u1": 10.56,
+        "v1": 8.6,
+        "flat": 0,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 1
+}

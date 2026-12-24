@@ -1,7 +1,7 @@
 {
  "id": 1195,
  "addr": "Oškalna iela 5A, Daugavpils",
- "inferred": true,
+ "inferred": false,
  "road": 39066561,
  "street_normal": [
   -0.1734,
@@ -9,77 +9,96 @@
  ],
  "length": 8.83,
  "width": 7.56,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.5,
  "kind": "house",
  "storeys": 1,
- "attic": false,
+ "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#bdb8ab",
-  "colour2": null,
-  "wear": 1
+  "colour": "#d8d2c4",
+  "colour2": "#3b2a22",
+  "wear": 2
  },
- "plinth_h": 0.4,
+ "plinth_h": 0.5,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#83847f",
-  "ridge": "along",
-  "chimneys": 1
+  "colour": "#3f3f3d",
+  "ridge": "across",
+  "chimneys": 2
  },
- "frame_colour": "#e8e6df",
+ "frame_colour": "#e8e8e8",
  "nalichnik": false,
- "features": [],
- "fence": null,
- "plants": [],
+ "features": [
+  {
+   "kind": "woodpile",
+   "side": "street",
+   "u": 0.3
+  },
+  {
+   "kind": "dormer",
+   "side": "street",
+   "u": 0.4,
+   "w": 1.5
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.8,
+  "colour": "#5a4a3e",
+  "setback": 6,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "apple",
+   "u": 0.7,
+   "dist": 8,
+   "h": 5
+  },
+  {
+   "kind": "shrub",
+   "u": 0.5,
+   "dist": 6,
+   "h": 3
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash"
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.75,
-     "floor": 0
+     "u": 0.108,
+     "floor": 1,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash"
     }
    ],
-   "door": {
-    "u": 0.55,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.75,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
      "floor": 0
     }
    ],
@@ -89,17 +108,12 @@
   },
   {
    "side": "right",
-   "win": [
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.75,
-     "floor": 0
-    }
-   ],
-   "door": null,
+   "win": [],
+   "door": {
+    "u": 0.55,
+    "style": "board",
+    "canopy": true
+   },
    "balcony": [],
    "inferred": true
   },
@@ -107,20 +121,28 @@
    "side": "back",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash",
      "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash",
      "u": 0.75,
      "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -134,11 +156,18 @@
    "date": "2011-09",
    "pano": "gNIegjDY9S9tI0ewXcR6Nw",
    "dist": 29.3
+  },
+  {
+   "file": "1195_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "vrexu_68v21-Y-BWWFUqDA",
+   "dist": 39.4
   }
  ],
  "notes": [
-  "the photo seems to show another house: the scan refuses its height",
   "storeys 2 -> 1: the scan gives 6.53 m",
-  "door on the street side: no photo shows one"
+  "door on the right side: no photo shows one",
+  "street: window at u 0.40, floor 2 left out (no room)",
+  "right: window at u 0.50, floor 0 left out (no room)"
  ]
 }

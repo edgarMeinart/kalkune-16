@@ -13,6 +13,310 @@
   "links": [],
   "notes": "No verified plan found. Post-war Soviet brick types used small, compact flats, but these were multi-flat sectional houses, not single-family houses, so they do not settle this layout. Search Soviet type-project catalogues for private houses and Daugavpils building archives."
  },
- "layouts": [],
- "tries": 1
+ "layouts": [
+  {
+   "house": 3751,
+   "length": 15.9,
+   "width": 10.81,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.1,
+        "v1": 10.51,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.3,
+        "v0": 2.62,
+        "u1": 8.88,
+        "v1": 5.2,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 3.3,
+        "v0": 0.3,
+        "u1": 5.5,
+        "v1": 2.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 5.62,
+        "v0": 0.3,
+        "u1": 8.88,
+        "v1": 2.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 9.0,
+        "v0": 0.3,
+        "u1": 12.2,
+        "v1": 5.2,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Комната",
+        "kind": "living",
+        "u0": 12.32,
+        "v0": 0.3,
+        "u1": 15.6,
+        "v1": 5.2,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.3,
+        "v0": 5.4,
+        "u1": 6.38,
+        "v1": 8.08,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 3.3,
+        "v0": 8.2,
+        "u1": 6.38,
+        "v1": 10.51,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 6.5,
+        "v0": 5.4,
+        "u1": 9.5,
+        "v1": 10.51,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Комната",
+        "kind": "living",
+        "u0": 9.62,
+        "v0": 5.4,
+        "u1": 15.6,
+        "v1": 10.51,
+        "flat": 2,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        4,
+        5
+       ],
+       [
+        0,
+        6
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        6,
+        8
+       ],
+       [
+        8,
+        9
+       ]
+      ]
+     },
+     {
+      "level": 1,
+      "rooms": [
+       {
+        "name": "Лестничная клетка",
+        "kind": "stair",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 3.1,
+        "v1": 10.51,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.3,
+        "v0": 2.62,
+        "u1": 8.88,
+        "v1": 5.2,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 3.3,
+        "v0": 0.3,
+        "u1": 5.5,
+        "v1": 2.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кладовая",
+        "kind": "store",
+        "u0": 5.62,
+        "v0": 0.3,
+        "u1": 8.88,
+        "v1": 2.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 9.0,
+        "v0": 0.3,
+        "u1": 12.2,
+        "v1": 5.2,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Комната",
+        "kind": "living",
+        "u0": 12.32,
+        "v0": 0.3,
+        "u1": 15.6,
+        "v1": 5.2,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Прихожая",
+        "kind": "hall",
+        "u0": 3.3,
+        "v0": 5.4,
+        "u1": 6.38,
+        "v1": 8.08,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Санузел",
+        "kind": "bath",
+        "u0": 3.3,
+        "v0": 8.2,
+        "u1": 6.38,
+        "v1": 10.51,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 6.5,
+        "v0": 5.4,
+        "u1": 9.5,
+        "v1": 10.51,
+        "flat": 2,
+        "section": 0
+       },
+       {
+        "name": "Комната",
+        "kind": "living",
+        "u0": 9.62,
+        "v0": 5.4,
+        "u1": 15.6,
+        "v1": 10.51,
+        "flat": 2,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        4,
+        5
+       ],
+       [
+        0,
+        6
+       ],
+       [
+        6,
+        7
+       ],
+       [
+        6,
+        8
+       ],
+       [
+        8,
+        9
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 2
 }

@@ -1095,8 +1095,8 @@
     "wear": 2,
     "potholes": 1,
     "ruts": null,
-    "puddles": 2,
-    "shoulder": "dirt",
+    "puddles": 1,
+    "shoulder": "grass",
     "loose_stone": 0,
     "marking": "none"
    },
@@ -1128,7 +1128,7 @@
     "potholes": 1,
     "ruts": null,
     "puddles": 1,
-    "shoulder": "dirt",
+    "shoulder": "grass",
     "loose_stone": 0,
     "marking": "none"
    },
@@ -1167,7 +1167,7 @@
     "potholes": 1,
     "ruts": null,
     "puddles": 2,
-    "shoulder": "dirt",
+    "shoulder": "grass",
     "loose_stone": 0,
     "marking": "none"
    },
@@ -1176,8 +1176,8 @@
     {
      "kind": "bin",
      "side": "right",
-     "d": 7.5,
-     "s": 316.5
+     "d": 6,
+     "s": 317.5
     }
    ],
    "photos": [

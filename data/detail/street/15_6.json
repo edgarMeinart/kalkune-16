@@ -1063,7 +1063,7 @@
    "s1": 1150.0,
    "road": {
     "surface": "dirt",
-    "width": 5,
+    "width": 5.5,
     "wear": 2,
     "potholes": 1,
     "ruts": {
@@ -1077,14 +1077,7 @@
     "marking": "none"
    },
    "manholes": 0,
-   "features": [
-    {
-     "kind": "bench",
-     "side": "left",
-     "d": 5,
-     "s": 1142.5
-    }
-   ],
+   "features": [],
    "photos": [
     {
      "file": "r107216421_45f_2011-09.webp",

@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#b9b4a6",
+  "colour": "#9a9588",
   "colour2": null,
   "wear": 2
  },
@@ -51,19 +51,19 @@
    "side": "street",
    "win": [
     {
-     "u": 0.66,
+     "u": 0.62,
      "floor": 0,
-     "w": 1.8,
-     "h": 1.0,
+     "w": 2.0,
+     "h": 1.5,
      "sill": 2.0,
      "type": "small_panes"
     },
     {
-     "u": 0.76,
+     "u": 0.85,
      "floor": 0,
-     "w": 1.8,
-     "h": 1.0,
-     "sill": 2.0,
+     "w": 2.5,
+     "h": 2.5,
+     "sill": 1.0,
      "type": "small_panes"
     }
    ],
@@ -188,5 +188,6 @@
    "dist": 38.5
   }
  ],
- "notes": []
+ "notes": [],
+ "needs_review": true
 }

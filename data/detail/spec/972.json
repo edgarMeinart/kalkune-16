@@ -10,74 +10,99 @@
  "length": 9.43,
  "width": 9.4,
  "visible": true,
- "confidence": 0.6,
+ "confidence": 0.7,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8cdb8",
+  "colour": "#e6dcc8",
   "colour2": null,
   "wear": 1
  },
- "plinth_h": 0.5,
+ "plinth_h": 0.4,
  "roof": {
   "shape": "gable",
-  "mat": "metal",
-  "colour": "#8a2a30",
-  "ridge": "along",
-  "chimneys": 0
+  "mat": "tile",
+  "colour": "#7a2e2e",
+  "ridge": "across",
+  "chimneys": 1
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
  "features": [
   {
-   "kind": "number_plate",
+   "kind": "gas_pipe",
    "side": "street",
-   "u": 0.08
+   "u": 0.02
   },
   {
    "kind": "downpipe",
+   "side": "right",
+   "u": 0.95
+  },
+  {
+   "kind": "letterbox",
    "side": "street",
-   "u": 0.98
+   "u": 0.12
+  },
+  {
+   "kind": "bench",
+   "side": "street",
+   "u": 0.1
   }
  ],
  "fence": {
   "type": "sheet",
-  "h": 1.5,
-  "colour": "#1f5a3c",
+  "h": 1.6,
+  "colour": "#1e6b3a",
   "setback": 3,
-  "gate_u": 1.3
+  "gate_u": 0.1
  },
- "plants": [],
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": -0.2,
+   "dist": 6,
+   "h": 3
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "u": 0.27,
+     "u": 0.3,
      "floor": 0,
-     "w": 1.6,
+     "w": 1.2,
      "h": 1.4,
-     "sill": 0.9,
+     "sill": 0.8,
      "type": "plastic"
     },
     {
-     "u": 0.62,
+     "u": 0.6,
      "floor": 0,
-     "w": 1.3,
+     "w": 1.0,
      "h": 1.4,
-     "sill": 0.9,
+     "sill": 0.8,
      "type": "plastic"
     },
     {
-     "u": 0.87,
+     "u": 0.85,
      "floor": 0,
-     "w": 1.3,
+     "w": 1.0,
      "h": 1.4,
-     "sill": 0.9,
+     "sill": 0.8,
      "type": "plastic"
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.8,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -88,36 +113,28 @@
    "side": "left",
    "win": [
     {
-     "w": 1.3,
+     "w": 1.0,
      "h": 1.4,
-     "sill": 0.9,
+     "sill": 0.8,
      "type": "plastic",
      "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.3,
+     "w": 1.0,
      "h": 1.4,
-     "sill": 0.9,
+     "sill": 0.8,
      "type": "plastic",
      "u": 0.5,
      "floor": 0
     },
     {
-     "w": 1.3,
+     "w": 1.0,
      "h": 1.4,
-     "sill": 0.9,
+     "sill": 0.8,
      "type": "plastic",
      "u": 0.833,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -128,28 +145,20 @@
    "side": "right",
    "win": [
     {
-     "w": 1.3,
+     "w": 1.0,
      "h": 1.4,
-     "sill": 0.9,
+     "sill": 0.8,
      "type": "plastic",
      "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.3,
+     "w": 1.0,
      "h": 1.4,
-     "sill": 0.9,
+     "sill": 0.8,
      "type": "plastic",
      "u": 0.833,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": {
@@ -164,28 +173,36 @@
    "side": "back",
    "win": [
     {
-     "w": 1.3,
+     "w": 1.0,
      "h": 1.4,
-     "sill": 0.9,
+     "sill": 0.8,
      "type": "plastic",
      "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.3,
+     "w": 1.0,
      "h": 1.4,
-     "sill": 0.9,
+     "sill": 0.8,
      "type": "plastic",
      "u": 0.5,
      "floor": 0
     },
     {
-     "w": 1.3,
+     "w": 1.0,
      "h": 1.4,
-     "sill": 0.9,
+     "sill": 0.8,
      "type": "plastic",
      "u": 0.833,
      "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -199,6 +216,18 @@
    "date": "2011-09",
    "pano": "u3QbwJydECtIO9Y0KSQzgA",
    "dist": 12.4
+  },
+  {
+   "file": "972_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "u3QbwJydECtIO9Y0KSQzgA",
+   "dist": 16.4
+  },
+  {
+   "file": "972_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Ui6UKw6Td-O4GdDlhDgXCQ",
+   "dist": 19.2
   }
  ],
  "notes": [

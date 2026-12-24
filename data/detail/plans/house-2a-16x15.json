@@ -58,6 +58,222 @@
   ],
   "notes": "No sourced plan found; the programme is a general assumption. Typical layout: central stair hall or corridor, kitchen and living rooms on the ground floor, bedrooms above. Areas are placeholders, not archive facts."
  },
- "layouts": [],
- "tries": 1
+ "layouts": [
+  {
+   "house": 2420,
+   "length": 16.09,
+   "width": 15.66,
+   "layout": {
+    "floors": [
+     {
+      "level": 0,
+      "rooms": [
+       {
+        "name": "Лестница",
+        "kind": "stair",
+        "u0": 6.5,
+        "v0": 0.3,
+        "u1": 9.5,
+        "v1": 5.9,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "hall",
+        "u0": 6.5,
+        "v0": 6.1,
+        "u1": 9.5,
+        "v1": 11.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кухня",
+        "kind": "kitchen",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 6.3,
+        "v1": 7.8,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Гостиная",
+        "kind": "living",
+        "u0": 0.3,
+        "v0": 7.92,
+        "u1": 6.3,
+        "v1": 15.36,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Столовая",
+        "kind": "living",
+        "u0": 9.7,
+        "v0": 0.3,
+        "u1": 15.79,
+        "v1": 7.8,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Кабинет",
+        "kind": "office",
+        "u0": 9.7,
+        "v0": 7.92,
+        "u1": 15.79,
+        "v1": 15.36,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Ванная",
+        "kind": "bath",
+        "u0": 6.5,
+        "v0": 11.62,
+        "u1": 9.5,
+        "v1": 15.36,
+        "flat": 1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        -1,
+        0
+       ],
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        5
+       ],
+       [
+        1,
+        6
+       ]
+      ]
+     },
+     {
+      "level": 1,
+      "rooms": [
+       {
+        "name": "Лестница",
+        "kind": "stair",
+        "u0": 6.5,
+        "v0": 0.3,
+        "u1": 9.5,
+        "v1": 5.9,
+        "flat": -1,
+        "section": 0
+       },
+       {
+        "name": "Коридор",
+        "kind": "hall",
+        "u0": 6.5,
+        "v0": 6.1,
+        "u1": 9.5,
+        "v1": 11.5,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 0.3,
+        "u1": 6.3,
+        "v1": 7.8,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 0.3,
+        "v0": 7.92,
+        "u1": 6.3,
+        "v1": 15.36,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 9.7,
+        "v0": 0.3,
+        "u1": 15.79,
+        "v1": 7.8,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Спальня",
+        "kind": "bed",
+        "u0": 9.7,
+        "v0": 7.92,
+        "u1": 15.79,
+        "v1": 15.36,
+        "flat": 1,
+        "section": 0
+       },
+       {
+        "name": "Ванная",
+        "kind": "bath",
+        "u0": 6.5,
+        "v0": 11.62,
+        "u1": 9.5,
+        "v1": 15.36,
+        "flat": 1,
+        "section": 0
+       }
+      ],
+      "doors": [
+       [
+        0,
+        1
+       ],
+       [
+        1,
+        2
+       ],
+       [
+        1,
+        3
+       ],
+       [
+        1,
+        4
+       ],
+       [
+        1,
+        5
+       ],
+       [
+        1,
+        6
+       ]
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "tries": 2
 }

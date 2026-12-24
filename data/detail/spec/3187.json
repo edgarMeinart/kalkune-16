@@ -44,7 +44,11 @@
   {
    "side": "street",
    "win": [],
-   "door": null,
+   "door": {
+    "u": 0.2,
+    "style": "board",
+    "canopy": false
+   },
    "balcony": [],
    "inferred": false
   },
@@ -231,5 +235,6 @@
  ],
  "notes": [
   "door on the back side: no photo shows one"
- ]
+ ],
+ "needs_review": true
 }

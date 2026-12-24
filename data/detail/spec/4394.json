@@ -1,0 +1,200 @@
+{
+ "id": 4394,
+ "addr": "Ķieģeļu iela 23A, Daugavpils",
+ "inferred": false,
+ "road": 265666787,
+ "street_normal": [
+  -0.4062,
+  0.9138
+ ],
+ "length": 10.86,
+ "width": 8.9,
+ "visible": true,
+ "confidence": 0.55,
+ "kind": "public",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#e8e8e0",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "flat",
+  "mat": "felt",
+  "colour": "#6a6a66",
+  "ridge": null,
+  "chimneys": 0
+ },
+ "frame_colour": "#9a9a92",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "shutters",
+   "side": "street",
+   "u": 0.3,
+   "colour": "#5a4632"
+  },
+  {
+   "kind": "shutters",
+   "side": "street",
+   "u": 0.7,
+   "colour": "#5a4632"
+  }
+ ],
+ "fence": null,
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.4,
+   "dist": 3,
+   "h": 2.0
+  },
+  {
+   "kind": "birch",
+   "u": 1.1,
+   "dist": 10,
+   "h": 6.0
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.4,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.4,
+     "type": "small_panes"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.4,
+     "type": "small_panes",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.4,
+     "type": "small_panes",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.4,
+     "type": "small_panes",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.4,
+     "type": "small_panes",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.4,
+     "type": "small_panes",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 0.9,
+     "sill": 1.4,
+     "type": "small_panes",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.5,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "4394_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "3srcnuYGzApqvIiU79ANcQ",
+   "dist": 12.1
+  },
+  {
+   "file": "4394_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "3srcnuYGzApqvIiU79ANcQ",
+   "dist": 15.9
+  },
+  {
+   "file": "4394_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "w-r94zMKkQFFQK1kmiahbg",
+   "dist": 25.2
+  },
+  {
+   "file": "4394_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "EJMKV8HKt0kdLBR_dhh0Bg",
+   "dist": 28.3
+  },
+  {
+   "file": "4394_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "8wWMwpHHDwWz8pn0OaonRQ",
+   "dist": 42.1
+  }
+ ],
+ "notes": [
+  "door on the back side: no photo shows one"
+ ]
+}

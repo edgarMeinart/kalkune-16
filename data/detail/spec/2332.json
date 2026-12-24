@@ -1,7 +1,7 @@
 {
  "id": 2332,
  "addr": "Vārpu iela 9, Daugavpils",
- "inferred": true,
+ "inferred": false,
  "road": 39066557,
  "street_normal": [
   -0.9788,
@@ -9,41 +9,84 @@
  ],
  "length": 6.09,
  "width": 11.97,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.5,
  "kind": "house",
  "storeys": 1,
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#c9c5ba",
+  "colour": "#c8bfa8",
   "colour2": null,
-  "wear": 1
+  "wear": 2
  },
  "plinth_h": 0.4,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#83847f",
+  "colour": "#3d4a3f",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 0
  },
- "frame_colour": "#6b4a35",
+ "frame_colour": "#d8d8cc",
  "nalichnik": false,
- "features": [],
+ "features": [
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.95
+  }
+ ],
  "fence": null,
- "plants": [],
+ "plants": [
+  {
+   "kind": "apple",
+   "u": 0.2,
+   "dist": 6,
+   "h": 5
+  },
+  {
+   "kind": "shrub",
+   "u": 0.6,
+   "dist": 3,
+   "h": 2
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "w": 1.3,
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.2,
      "h": 1.4,
-     "sill": 0.85,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
      "type": "two_sash",
      "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
      "floor": 0
     }
    ],
@@ -56,62 +99,22 @@
    "inferred": true
   },
   {
-   "side": "left",
-   "win": [
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 0
-    }
-   ],
-   "door": null,
-   "balcony": [],
-   "inferred": true
-  },
-  {
    "side": "right",
    "win": [
     {
-     "w": 1.3,
+     "w": 1.2,
      "h": 1.4,
-     "sill": 0.85,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.167,
+     "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.3,
+     "w": 1.2,
      "h": 1.4,
-     "sill": 0.85,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
+     "u": 0.75,
      "floor": 0
     }
    ],
@@ -123,19 +126,11 @@
    "side": "back",
    "win": [
     {
-     "w": 1.3,
+     "w": 1.2,
      "h": 1.4,
-     "sill": 0.85,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.75,
+     "u": 0.5,
      "floor": 0
     }
    ],
@@ -144,11 +139,15 @@
    "inferred": true
   }
  ],
- "photos": [],
+ "photos": [
+  {
+   "file": "2332_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Ne857HEl3BaIAf-5suXiyw",
+   "dist": 44.4
+  }
+ ],
  "notes": [
-  "another house stands in front",
-  "storeys 2 -> 1: the scan gives 5.05 m",
-  "door on the street side: no photo shows one",
-  "street: window at u 0.75, floor 0 left out (no room)"
+  "door on the left side: no photo shows one"
  ]
 }

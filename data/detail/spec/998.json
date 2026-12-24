@@ -1,7 +1,7 @@
 {
  "id": 998,
  "addr": "Staru iela 34, Daugavpils",
- "inferred": false,
+ "inferred": true,
  "road": 39066570,
  "street_normal": [
   0.2578,
@@ -9,97 +9,50 @@
  ],
  "length": 10.81,
  "width": 9.35,
- "visible": true,
- "confidence": 0.45,
+ "visible": false,
+ "confidence": 0.2,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d9c9b4",
+  "colour": "#bdb8ab",
   "colour2": null,
-  "wear": 1
+  "wear": 2
  },
- "plinth_h": 0.5,
+ "plinth_h": 0.4,
  "roof": {
   "shape": "gable",
-  "mat": "metal",
-  "colour": "#8a2a25",
+  "mat": "slate",
+  "colour": "#83847f",
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#f2f2f2",
+ "frame_colour": "#e8e6df",
  "nalichnik": false,
- "features": [
-  {
-   "kind": "antenna",
-   "side": "street",
-   "u": 0.05
-  }
- ],
- "fence": {
-  "type": "picket",
-  "h": 1.3,
-  "colour": "#6b3a2a",
-  "setback": 4,
-  "gate_u": 0.3
- },
- "plants": [
-  {
-   "kind": "apple",
-   "u": 0.6,
-   "dist": 5,
-   "h": 6
-  },
-  {
-   "kind": "shrub",
-   "u": 0.4,
-   "dist": 3,
-   "h": 2.5
-  },
-  {
-   "kind": "flowers",
-   "u": 0.1,
-   "dist": 2,
-   "h": 0.8
-  }
- ],
+ "features": [],
+ "fence": null,
+ "plants": [],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "u": 0.2,
-     "floor": 0,
      "w": 1.3,
      "h": 1.4,
-     "sill": 0.9,
-     "type": "two_sash"
-    }
-   ],
-   "door": null,
-   "balcony": [],
-   "inferred": false
-  },
-  {
-   "side": "left",
-   "win": [
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.9,
+     "sill": 0.85,
      "type": "two_sash",
-     "u": 0.25,
+     "u": 0.167,
      "floor": 0
     },
     {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
     }
    ],
    "door": {
@@ -111,22 +64,62 @@
    "inferred": true
   },
   {
-   "side": "right",
+   "side": "left",
    "win": [
     {
      "w": 1.3,
      "h": 1.4,
-     "sill": 0.9,
+     "sill": 0.85,
      "type": "two_sash",
-     "u": 0.25,
+     "u": 0.167,
      "floor": 0
     },
     {
      "w": 1.3,
      "h": 1.4,
-     "sill": 0.9,
+     "sill": 0.85,
      "type": "two_sash",
-     "u": 0.75,
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.833,
      "floor": 0
     },
     {
@@ -148,17 +141,25 @@
     {
      "w": 1.3,
      "h": 1.4,
-     "sill": 0.9,
+     "sill": 0.85,
      "type": "two_sash",
-     "u": 0.25,
+     "u": 0.167,
      "floor": 0
     },
     {
      "w": 1.3,
      "h": 1.4,
-     "sill": 0.9,
+     "sill": 0.85,
      "type": "two_sash",
-     "u": 0.75,
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.833,
      "floor": 0
     }
    ],
@@ -173,9 +174,29 @@
    "date": "2011-09",
    "pano": "DpMEEyOOZBniQMPfiEk0Qw",
    "dist": 16.8
+  },
+  {
+   "file": "998_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "JHi_PKVUrhdIMOKV9kiCFQ",
+   "dist": 31.6
+  },
+  {
+   "file": "998_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "_QpxsbSRAQxrJlKjfnLJJw",
+   "dist": 27.2
+  },
+  {
+   "file": "998_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "JHi_PKVUrhdIMOKV9kiCFQ",
+   "dist": 31.6
   }
  ],
  "notes": [
-  "door on the left side: no photo shows one"
+  "the photos do not show the house",
+  "storeys 2 -> 1: the scan gives 6.98 m",
+  "door on the street side: no photo shows one"
  ]
 }

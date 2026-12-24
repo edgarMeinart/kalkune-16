@@ -1,7 +1,7 @@
 {
  "id": 734,
  "addr": "Gulbju iela 43, Daugavpils",
- "inferred": true,
+ "inferred": false,
  "road": 694354732,
  "street_normal": [
   0.4778,
@@ -9,68 +9,92 @@
  ],
  "length": 5.26,
  "width": 9.02,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.4,
  "kind": "house",
  "storeys": 1,
- "attic": true,
+ "attic": false,
  "wall": {
   "mat": "brick_red",
-  "colour": "#9a5442",
-  "colour2": null,
-  "wear": 2
+  "colour": "#d29a6a",
+  "colour2": "#a8442f",
+  "wear": 1
  },
  "plinth_h": 0.4,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#83847f",
+  "colour": "#4a4a46",
   "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#e8e6df",
+ "frame_colour": "#6b3a22",
  "nalichnik": false,
- "features": [],
- "fence": null,
- "plants": [],
+ "features": [
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.97
+  },
+  {
+   "kind": "woodpile",
+   "side": "left",
+   "u": 0.4
+  }
+ ],
+ "fence": {
+  "type": "brick_posts",
+  "h": 1.2,
+  "colour": "#b5553a",
+  "setback": 4,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.8,
+   "dist": 3,
+   "h": 1.5
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
+     "u": 0.62,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
      "sill": 0.8,
-     "type": "attic"
+     "type": "small_panes"
     }
    ],
    "door": {
-    "u": 0.74,
+    "u": 0.3,
     "style": "board",
-    "canopy": true
+    "canopy": false
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "small_panes",
      "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "small_panes",
      "u": 0.833,
      "floor": 0
     }
@@ -83,26 +107,26 @@
    "side": "right",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "small_panes",
      "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "small_panes",
      "u": 0.5,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "small_panes",
      "u": 0.833,
      "floor": 0
     }
@@ -115,20 +139,20 @@
    "side": "back",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.5,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "small_panes",
+     "u": 0.25,
      "floor": 0
     },
     {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
+     "w": 1.0,
+     "h": 1.3,
      "sill": 0.8,
-     "type": "attic"
+     "type": "small_panes",
+     "u": 0.75,
+     "floor": 0
     }
    ],
    "door": null,
@@ -142,11 +166,33 @@
    "date": "2011-09",
    "pano": "Z8RAsDKSb5t19v2_Qiedpg",
    "dist": 25.4
+  },
+  {
+   "file": "734_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "aWWcY6euNRgbjoVJ0ykdFg",
+   "dist": 13.7
+  },
+  {
+   "file": "734_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "vZiRnuy89LiPmMkUzQf2yQ",
+   "dist": 12.3
+  },
+  {
+   "file": "734_w3_2012-05.webp",
+   "date": "2012-05",
+   "pano": "CtFNgUyIU0BBNkJ5jBDlMA",
+   "dist": 36.4
+  },
+  {
+   "file": "734_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "d2H3ZVHBs50XbIleCJGyUQ",
+   "dist": 37.2
   }
  ],
  "notes": [
-  "the photos do not show the house",
-  "door on the street side: no photo shows one",
-  "street: window at u 0.50, floor 0 left out (no room)"
+  "street: window at u 0.80, floor 0 left out (no room)"
  ]
 }

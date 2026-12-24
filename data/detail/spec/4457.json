@@ -1,0 +1,159 @@
+{
+ "id": 4457,
+ "addr": "Ķieģeļu iela 15, Daugavpils",
+ "inferred": false,
+ "road": 716932463,
+ "street_normal": [
+  -0.412,
+  0.9112
+ ],
+ "length": 8.2,
+ "width": 5.03,
+ "visible": true,
+ "confidence": 0.45,
+ "kind": "house",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#8a8a86",
+  "colour2": "#5a3d2e",
+  "wear": 2
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#4a4a48",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#4a3328",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "shutters",
+   "side": "street",
+   "u": 0.5,
+   "colour": "#4a3328"
+  }
+ ],
+ "fence": {
+  "type": "concrete",
+  "h": 1.8,
+  "colour": "#9a9488",
+  "setback": 3,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "hedge",
+   "u": -0.1,
+   "dist": 3,
+   "h": 1.0
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [],
+   "door": {
+    "u": 0.1,
+    "style": "metal",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "4457_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Ljl-wUzJzy_Er97EJZDXeQ",
+   "dist": 16.5
+  },
+  {
+   "file": "4457_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Ljl-wUzJzy_Er97EJZDXeQ",
+   "dist": 19
+  },
+  {
+   "file": "4457_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "U5wF8PZEy7U4vrFXFMH6nA",
+   "dist": 28.7
+  },
+  {
+   "file": "4457_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "Ljl-wUzJzy_Er97EJZDXeQ",
+   "dist": 19
+  },
+  {
+   "file": "4457_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "U5wF8PZEy7U4vrFXFMH6nA",
+   "dist": 28.7
+  }
+ ],
+ "notes": []
+}

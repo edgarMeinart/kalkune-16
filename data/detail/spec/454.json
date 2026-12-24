@@ -1,0 +1,206 @@
+{
+ "id": 454,
+ "addr": "Oškalna iela 71, Daugavpils",
+ "inferred": false,
+ "road": 39066602,
+ "street_normal": [
+  -0.2264,
+  0.974
+ ],
+ "length": 8.45,
+ "width": 9.5,
+ "visible": true,
+ "confidence": 0.7,
+ "kind": "house",
+ "storeys": 1,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#d8d0c4",
+  "colour2": "#8a3a2a",
+  "wear": 1
+ },
+ "plinth_h": 0.3,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#5a5652",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#f0f0ee",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "gas_pipe",
+   "side": "left",
+   "u": 0.3
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.1
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.6,
+  "colour": "#7a3a2e",
+  "setback": 1.5,
+  "gate_u": 0.25
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.4,
+   "dist": 2.5,
+   "h": 1.2
+  },
+  {
+   "kind": "lilac",
+   "u": 0.9,
+   "dist": 4,
+   "h": 2.5
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.35,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.8,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.49,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 0.8,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.6,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "454_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "m7pxS2wqmHXG9nDAoVXnsQ",
+   "dist": 11.4
+  },
+  {
+   "file": "454_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "fXIFSrXty1FBBndTJnRZnw",
+   "dist": 16.7
+  },
+  {
+   "file": "454_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "m7pxS2wqmHXG9nDAoVXnsQ",
+   "dist": 14.9
+  },
+  {
+   "file": "454_w3_2014-08.webp",
+   "date": "2014-08",
+   "pano": "mcYjMaK_aUoTBxganXv2NA",
+   "dist": 24.6
+  }
+ ],
+ "notes": [
+  "door on the left side: no photo shows one"
+ ]
+}

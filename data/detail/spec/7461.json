@@ -1,7 +1,7 @@
 {
  "id": 7461,
  "addr": "Dostojevska iela 28, Daugavpils",
- "inferred": true,
+ "inferred": false,
  "road": 178446348,
  "street_normal": [
   0.9665,
@@ -9,69 +9,74 @@
  ],
  "length": 8.78,
  "width": 5.74,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.4,
  "kind": "house",
  "storeys": 1,
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#c9c5ba",
+  "colour": "#d8d2c0",
   "colour2": null,
-  "wear": 1
+  "wear": 2
  },
  "plinth_h": 0.4,
  "roof": {
-  "shape": "gable",
+  "shape": "shed",
   "mat": "slate",
-  "colour": "#83847f",
+  "colour": "#6a6a64",
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#6b4a35",
+ "frame_colour": "#2f5a3a",
  "nalichnik": false,
- "features": [],
- "fence": null,
- "plants": [],
+ "features": [
+  {
+   "kind": "antenna",
+   "side": "street",
+   "u": 0.2
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.6,
+  "colour": "#b8791f",
+  "setback": 4,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "apple",
+   "u": 0.4,
+   "dist": 8,
+   "h": 6
+  },
+  {
+   "kind": "shrub",
+   "u": 0.8,
+   "dist": 6,
+   "h": 1.5
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 1.0,
+     "type": "small_panes",
      "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 1.0,
+     "type": "small_panes",
      "u": 0.75,
-     "floor": 0
-    }
-   ],
-   "door": {
-    "u": 0.46,
-    "style": "board",
-    "canopy": true
-   },
-   "balcony": [],
-   "inferred": true
-  },
-  {
-   "side": "left",
-   "win": [
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.5,
      "floor": 0
     }
    ],
@@ -80,13 +85,33 @@
    "inferred": true
   },
   {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 1.0,
+     "type": "small_panes"
+    }
+   ],
+   "door": {
+    "u": 0.2,
+    "style": "board",
+    "canopy": false
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
    "side": "right",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 1.0,
+     "type": "small_panes",
      "u": 0.5,
      "floor": 0
     }
@@ -99,10 +124,10 @@
    "side": "back",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 1.0,
+     "type": "small_panes",
      "u": 0.25,
      "floor": 0
     }
@@ -118,10 +143,19 @@
    "date": "2011-09",
    "pano": "LTDOcX8idiL3ZIvbz9UI4g",
    "dist": 20.4
+  },
+  {
+   "file": "7461_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "o8F5MoCAjw2HD3GSrFSO2g",
+   "dist": 34.4
+  },
+  {
+   "file": "7461_w2_2023-05.webp",
+   "date": "2023-05",
+   "pano": "nQuSB450loNlfu4IQNhzWA",
+   "dist": 30.8
   }
  ],
- "notes": [
-  "the photos do not show the house",
-  "door on the street side: no photo shows one"
- ]
+ "notes": []
 }

@@ -1,7 +1,7 @@
 {
  "id": 1418,
  "addr": "Blaumaņa iela 18, Daugavpils",
- "inferred": true,
+ "inferred": false,
  "road": 1245517841,
  "street_normal": [
   0.2499,
@@ -9,29 +9,51 @@
  ],
  "length": 10.48,
  "width": 13.98,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.6,
  "kind": "house",
  "storeys": 1,
  "attic": false,
  "wall": {
-  "mat": "silicate",
-  "colour": "#c9c5ba",
+  "mat": "plaster",
+  "colour": "#d9b45a",
   "colour2": null,
-  "wear": 2
+  "wear": 0
  },
- "plinth_h": 0.4,
+ "plinth_h": 0.3,
  "roof": {
-  "shape": "gable",
-  "mat": "slate",
-  "colour": "#83847f",
-  "ridge": "across",
+  "shape": "hip",
+  "mat": "metal",
+  "colour": "#4a3028",
+  "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#e8e6df",
+ "frame_colour": "#f2f2f2",
  "nalichnik": false,
- "features": [],
- "fence": null,
+ "features": [
+  {
+   "kind": "porch",
+   "side": "right",
+   "u": 0.9
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.02
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.98
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.6,
+  "colour": "#9aa3ad",
+  "setback": 6,
+  "gate_u": 1.3
+ },
  "plants": [],
  "entrances": 1,
  "facades": [
@@ -39,63 +61,51 @@
    "side": "street",
    "win": [
     {
-     "w": 1.3,
+     "u": 0.2,
+     "floor": 0,
+     "w": 1.1,
      "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 0
+     "sill": 0.9,
+     "type": "plastic"
     },
     {
-     "w": 1.3,
+     "u": 0.8,
+     "floor": 0,
+     "w": 1.1,
      "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 0
+     "sill": 0.9,
+     "type": "plastic"
     }
    ],
-   "door": {
-    "u": 0.56,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",
    "win": [
     {
-     "w": 1.3,
+     "w": 1.2,
      "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.125,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.3,
+     "w": 1.2,
      "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.375,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.5,
      "floor": 0
     },
     {
-     "w": 1.3,
+     "w": 1.2,
      "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.625,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.875,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.833,
      "floor": 0
     }
    ],
@@ -107,51 +117,47 @@
    "side": "right",
    "win": [
     {
-     "w": 1.3,
+     "u": 0.2,
+     "floor": 0,
+     "w": 1.2,
      "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.375,
-     "floor": 0
+     "sill": 0.9,
+     "type": "plastic"
     },
     {
-     "w": 1.3,
+     "u": 0.55,
+     "floor": 0,
+     "w": 1.2,
      "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.625,
-     "floor": 0
+     "sill": 0.9,
+     "type": "plastic"
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.9,
+    "style": "panel",
+    "canopy": true
+   },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
    "win": [
     {
-     "w": 1.3,
+     "w": 1.2,
      "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.3,
+     "w": 1.2,
      "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.75,
      "floor": 0
     }
    ],
@@ -172,10 +178,30 @@
    "date": "2011-09",
    "pano": "spTaHWR5JVbnOP7iYclcWA",
    "dist": 25.7
+  },
+  {
+   "file": "1418_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "X7Z5W52VEyn0b3sc4xPRYA",
+   "dist": 20
+  },
+  {
+   "file": "1418_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "3D4j9kTP52_84lNogY2TgQ",
+   "dist": 18.5
+  },
+  {
+   "file": "1418_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "-ipIfPxrOCnXpyeFs0kzCA",
+   "dist": 24.9
   }
  ],
  "notes": [
-  "the photos do not show the house",
-  "door on the street side: no photo shows one"
+  "storeys 2 -> 1: the scan gives 2.2 m",
+  "street: window at u 0.50, floor 1 left out (no room)",
+  "right: window at u 0.20, floor 1 left out (no room)",
+  "right: window at u 0.55, floor 1 left out (no room)"
  ]
 }

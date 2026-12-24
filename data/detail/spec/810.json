@@ -15,8 +15,8 @@
  "storeys": 1,
  "attic": true,
  "wall": {
-  "mat": "boards_h",
-  "colour": "#a8894f",
+  "mat": "silicate",
+  "colour": "#bdb8ab",
   "colour2": null,
   "wear": 2
  },
@@ -152,9 +152,34 @@
    "inferred": true
   }
  ],
- "photos": [],
+ "photos": [
+  {
+   "file": "810_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "g_iEeg-2Mkook1tx57akjQ",
+   "dist": 32
+  },
+  {
+   "file": "810_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "76zjH5FhibDZeSKFZci66w",
+   "dist": 35.1
+  },
+  {
+   "file": "810_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "OQTDrx3CIG-1OdvrfBx0Ww",
+   "dist": 39.9
+  },
+  {
+   "file": "810_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "v8pM4fnjIFpPnO4oFJJieg",
+   "dist": 41.2
+  }
+ ],
  "notes": [
-  "another house stands in front",
+  "the photos do not show the house",
   "storeys 2 -> 1: the scan gives 5.08 m",
   "door on the street side: no photo shows one",
   "street: window at u 0.62, floor 0 left out (no room)"

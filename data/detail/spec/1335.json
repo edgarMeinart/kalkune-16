@@ -1,7 +1,7 @@
 {
  "id": 1335,
  "addr": "Gulbju iela 17, Daugavpils",
- "inferred": true,
+ "inferred": false,
  "road": 694354732,
  "street_normal": [
   -0.2518,
@@ -9,14 +9,14 @@
  ],
  "length": 11.1,
  "width": 10.52,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.6,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#c9c5ba",
+  "colour": "#d8d0bf",
   "colour2": null,
   "wear": 2
  },
@@ -24,79 +24,97 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#83847f",
-  "ridge": "along",
+  "colour": "#4a4f4a",
+  "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#e8e6df",
+ "frame_colour": "#e8e8e0",
  "nalichnik": false,
- "features": [],
- "fence": null,
- "plants": [],
+ "features": [
+  {
+   "kind": "porch",
+   "side": "right",
+   "u": 0.9
+  },
+  {
+   "kind": "downpipe",
+   "side": "right",
+   "u": 0.5
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.2,
+  "colour": "#d8d8d0",
+  "setback": 3,
+  "gate_u": 0.5
+ },
+ "plants": [
+  {
+   "kind": "pine",
+   "u": 0.3,
+   "dist": 6,
+   "h": 6
+  },
+  {
+   "kind": "birch",
+   "u": 0.9,
+   "dist": 8,
+   "h": 7
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 0
+     "u": 0.2,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
      "u": 0.5,
-     "floor": 0
+     "floor": 1,
+     "w": 0.6,
+     "h": 0.9,
+     "sill": 0.5,
+     "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.35,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
+     "w": 1.2,
+     "h": 1.3,
      "sill": 0.8,
-     "type": "attic"
+     "type": "one_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.75,
+     "floor": 0
     }
    ],
    "door": null,
@@ -107,27 +125,39 @@
    "side": "right",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
      "u": 0.5,
-     "floor": 0
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
+     "u": 0.85,
+     "floor": 1,
+     "w": 0.6,
+     "h": 0.9,
+     "sill": 0.5,
+     "type": "attic"
+    }
+   ],
+   "door": {
+    "u": 0.8,
+    "style": "metal",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash",
+     "u": 0.75,
      "floor": 0
     },
     {
@@ -137,22 +167,6 @@
      "h": 1.0,
      "sill": 0.8,
      "type": "attic"
-    }
-   ],
-   "door": null,
-   "balcony": [],
-   "inferred": true
-  },
-  {
-   "side": "back",
-   "win": [
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.5,
-     "floor": 0
     }
    ],
    "door": null,
@@ -166,11 +180,19 @@
    "date": "2011-09",
    "pano": "yyz22O0t71sa84-6g3-D8w",
    "dist": 15.3
+  },
+  {
+   "file": "1335_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "VTMrGn84WzayndhmnkJTOg",
+   "dist": 29.7
+  },
+  {
+   "file": "1335_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "uArG8RBhwNL1QytQm2TQ9A",
+   "dist": 22.2
   }
  ],
- "notes": [
-  "the photos do not show the house",
-  "storeys 2 -> 1: the scan gives 6.75 m",
-  "door on the street side: no photo shows one"
- ]
+ "notes": []
 }
