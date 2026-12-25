@@ -238,7 +238,8 @@ class Block:
             for v in a['more']:
                 if 1 <= v['photo'] <= len(shots) and shots[v['photo'] - 1][0]['date'] < LATE:
                     p = shots[v['photo'] - 1][0]
-                    extra.append((self.ray(p, v['u'], v['dist']), v, p))
+                    if not any(p is o and v['kind'] == w['kind'] and v['code'] == w['code'] and abs(v['u'] - w['u']) < 25 for _, w, o in extra):
+                        extra.append((self.ray(p, v['u'], v['dist']), v, p))        # not one post twice, near and far on one ray
             if kind == 'junction':
                 if shots[0][0]['date'] >= LATE:
                     a['marks'] = []

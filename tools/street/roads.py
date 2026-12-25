@@ -200,7 +200,8 @@ def loose_bays(m, src, photos):
             found[k] = None
             continue
         rest = [q for p in near for q in shapely.get_parts(minus(p, shapely.unary_union([g for g in found[max(0, k - 9):k + 9] if g is not None]))) if q.area < 6 and q.distance(found[k]) < 0.05]
-        found[k] = max(shapely.get_parts(shapely.unary_union([found[k], *(q.buffer(0.03) for q in rest)])), key=lambda q: q.area)
+        found[k] = max(shapely.get_parts(shapely.unary_union([found[k], *(q.buffer(0.03) for q in rest)])).tolist(), key=lambda q: q.area)
+        found[k] = max(shapely.get_parts(found[k].intersection(shapely.unary_union(near))).tolist(), key=lambda q: q.area)      # never beyond the road
     for g in (g for g in found if g is not None):
         near = tree.query(g, 'dwithin', distance=1.5)
         c = g.representative_point()
@@ -366,6 +367,11 @@ class Writer:
         self.close()
         self.fill()
         self.log = m.log
+
+    def solid(self):
+        """Where nobody may put a thing: the final carriageways and bays, and those of the neighbours of the tiles that are made."""
+        import shapely
+        return self.m.hard + [shapely.Polygon(e, hs) for _, k, e, hs in self.pieces if self.src[k].kind in ('carriage', 'junction', 'apron')]
 
     def fill(self, thin=0.03):
         """A gap of a few centimetres that areas enclose goes to the area with the longest line beside it."""
