@@ -30,15 +30,7 @@
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
- "features": [
-  {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.5,
-   "w": 1.0,
-   "colour": "#d8d0bd"
-  }
- ],
+ "features": [],
  "fence": {
   "type": "picket",
   "h": 1.8,

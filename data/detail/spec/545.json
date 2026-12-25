@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "plaster",
@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.3,
  "roof": {
-  "shape": "half_hip",
+  "shape": "gable",
   "mat": "tile",
   "colour": "#2e4a3a",
   "ridge": "across",
@@ -41,12 +41,6 @@
    "kind": "downpipe",
    "side": "street",
    "u": 0.02
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.5,
-   "colour": "#c8862a"
   }
  ],
  "fence": {

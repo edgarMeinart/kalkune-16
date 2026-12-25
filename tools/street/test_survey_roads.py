@@ -96,6 +96,11 @@ class Reading(unittest.TestCase):
         self.assertGreater(bench['z'], 1)
         self.assertAlmostEqual(math.hypot(bench['x'], bench['z']), 10, delta=0.1)
 
+    def test_one_post_on_one_ray_is_one_sign(self):
+        b = world()
+        more = [dict(photo=1, u=700 + k, dist=9 + 5 * k, kind='sign', code='206', second='none', text='', sure='yes') for k in (0, 1)]
+        self.assertEqual(len(b.merge(shots(b), {'r7_0': answer([], more)})[17, 9]['things']), 1)
+
     def test_an_answer_for_a_point_that_was_not_asked_is_left_out(self):
         b = world()
         rows = [segment(n) for n in (0, 3)]

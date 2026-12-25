@@ -194,5 +194,6 @@
   "door on the right side: no photo shows one",
   "right: window at u 0.50, floor 0 left out (no room)",
   "right: window at u 0.70, floor 0 left out (no room)"
- ]
+ ],
+ "needs_review": true
 }

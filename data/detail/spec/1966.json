@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#c9b39c",
+  "colour": "#d8c9b0",
   "colour2": "#c9b08a",
   "wear": 2
  },
@@ -166,5 +166,6 @@
    "dist": 35.4
   }
  ],
- "notes": []
+ "notes": [],
+ "needs_review": true
 }

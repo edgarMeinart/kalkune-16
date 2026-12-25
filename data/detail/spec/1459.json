@@ -26,7 +26,8 @@
   "mat": "slate",
   "colour": "#4a4540",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "peak": 0.3
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -101,7 +102,11 @@
      "type": "two_sash"
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.2,
+    "style": "board",
+    "canopy": true
+   },
    "balcony": [],
    "inferred": false
   },
@@ -216,5 +221,47 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "gable": null,
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.64,
+   "w": 8.9,
+   "d": 1.6,
+   "h": 2.5,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "out"
+   },
+   "wall": null,
+   "face": "out",
+   "win": [
+    {
+     "u": 0.25,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.75,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
+    }
+   ],
+   "door": {
+    "u": 0.5,
+    "style": "board",
+    "colour": "#5b4636"
+   }
+  }
+ ],
+ "bare": []
 }

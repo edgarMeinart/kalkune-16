@@ -32,7 +32,7 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "porch",
+   "kind": "veranda",
    "side": "street",
    "u": 0.85
   }
@@ -222,5 +222,6 @@
  "notes": [
   "storeys 2 -> 1: the scan gives 8.78 m",
   "right: window at u 0.50, floor 2 left out (no room)"
- ]
+ ],
+ "needs_review": true
 }

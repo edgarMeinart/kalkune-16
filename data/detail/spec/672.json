@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#6b7060",
+  "colour": "#4a4d44",
   "ridge": "across",
   "chimneys": 1
  },
@@ -74,7 +74,7 @@
    "side": "street",
    "win": [
     {
-     "u": 0.3,
+     "u": 0.45,
      "floor": 0,
      "w": 1.2,
      "h": 1.4,
@@ -82,7 +82,7 @@
      "type": "one_sash"
     },
     {
-     "u": 0.72,
+     "u": 0.8,
      "floor": 0,
      "w": 1.2,
      "h": 1.4,

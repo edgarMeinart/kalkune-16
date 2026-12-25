@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.7,
  "kind": "house",
- "storeys": 2,
+ "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "boards_h",
@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "metal",
-  "colour": "#6b3b2e",
+  "colour": "#5a2e26",
   "ridge": "along",
   "chimneys": 1
  },
@@ -35,17 +35,12 @@
    "kind": "number_plate",
    "side": "street",
    "u": 0.7
-  },
-  {
-   "kind": "meter_box",
-   "side": "street",
-   "u": 0.3
   }
  ],
  "fence": {
   "type": "brick_posts",
   "h": 1.9,
-  "colour": "#d8c9a8",
+  "colour": "#6b2e2e",
   "setback": 3,
   "gate_u": -0.2
  },
@@ -199,5 +194,6 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "needs_review": true
 }

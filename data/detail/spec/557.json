@@ -40,7 +40,8 @@
   {
    "kind": "lean_to",
    "side": "street",
-   "u": 0.5
+   "u": 0.5,
+   "w": 8
   },
   {
    "kind": "number_plate",
@@ -133,11 +134,7 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.39,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": true
   },

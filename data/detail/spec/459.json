@@ -135,6 +135,14 @@
      "type": "one_sash",
      "u": 0.875,
      "floor": 0
+    },
+    {
+     "u": 0.8,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -238,5 +246,6 @@
    "dist": 18.5
   }
  ],
- "notes": []
+ "notes": [],
+ "needs_review": true
 }

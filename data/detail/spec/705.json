@@ -84,6 +84,14 @@
      "h": 1.2,
      "sill": 0.9,
      "type": "two_sash"
+    },
+    {
+     "u": 0.45,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash"
     }
    ],
    "door": {

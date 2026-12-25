@@ -370,7 +370,7 @@ class Things:
         """What survey_roads.py read from the photos, at the places that the scan gave it; the scan does not put them again."""
         self.said = [tuple(q) for q in self.photos.drop]
         lamps = collections.Counter()
-        self.place = road_place.Place([b['pts'] for b in self.m.town['buildings']], road_place.fences(), self.m.hard, [l.pts for l in self.m.links if l.cls != 'path'])
+        self.place = road_place.Place([b['pts'] for b in self.m.town['buildings']], road_place.fences(), self.w.solid(), [l.pts for l in self.m.links if l.cls != 'path'])
         for t in self.photos.things:
             at = self.beside(t['x'], t['z'], gap=0.6)
             spot = at and self.place(t['kind'], *at, t['yaw'], t.get('code'), road=self.island(*at) is None)

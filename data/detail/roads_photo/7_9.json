@@ -183,9 +183,134 @@
      "dist": 2.2
     }
    ]
+  },
+  {
+   "id": 694308220,
+   "s0": 1375.0,
+   "s1": 1400.0,
+   "road": {
+    "surface": "asphalt",
+    "width": null,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "centre_dashed"
+   },
+   "centre": "dashed",
+   "edges": "both",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r694308220_55f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "iyWN1fMfUxvaTGwyT2_oAw",
+     "dist": 3.7
+    },
+    {
+     "file": "r694308220_55b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "iyWN1fMfUxvaTGwyT2_oAw",
+     "dist": 3.7
+    }
+   ]
+  },
+  {
+   "id": 694308220,
+   "s0": 1400.0,
+   "s1": 1425.0,
+   "road": {
+    "surface": "asphalt",
+    "width": null,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "centre_dashed"
+   },
+   "centre": "dashed",
+   "edges": "both",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r694308220_56f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "pR6nkKl0h3dLho4REUHsGw",
+     "dist": 3
+    },
+    {
+     "file": "r694308220_56b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "pR6nkKl0h3dLho4REUHsGw",
+     "dist": 3
+    }
+   ]
+  },
+  {
+   "id": 694308220,
+   "s0": 1425.0,
+   "s1": 1450.0,
+   "road": {
+    "surface": "asphalt",
+    "width": null,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "centre_dashed"
+   },
+   "centre": "dashed",
+   "edges": "both",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r694308220_57f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "BjFRjAb2YYN6Eh11DVC0HQ",
+     "dist": 2.2
+    },
+    {
+     "file": "r694308220_57b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "BjFRjAb2YYN6Eh11DVC0HQ",
+     "dist": 2.2
+    }
+   ]
   }
  ],
  "junctions": [],
- "things": [],
+ "things": [
+  {
+   "id": "sign:-2405_35",
+   "kind": "sign",
+   "x": -2405.4,
+   "z": 35.21,
+   "yaw": 185.1,
+   "h": 2.8,
+   "source": "photo",
+   "photos": [
+    "r694308220_56b_2011-09.webp"
+   ],
+   "code": "115",
+   "post": "steel",
+   "second": "803",
+   "text": "400 m"
+  }
+ ],
  "drop": []
 }

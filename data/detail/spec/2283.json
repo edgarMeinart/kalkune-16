@@ -198,7 +198,7 @@
    ],
    "door": {
     "u": 0.72,
-    "style": "panel",
+    "style": "glazed",
     "canopy": false
    },
    "balcony": [],

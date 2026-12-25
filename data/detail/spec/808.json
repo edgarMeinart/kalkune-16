@@ -17,7 +17,7 @@
  "wall": {
   "mat": "boards_h",
   "colour": "#e8e4d8",
-  "colour2": "#c0306a",
+  "colour2": "#e8e4d8",
   "wear": 1
  },
  "plinth_h": 0.5,
@@ -36,12 +36,6 @@
    "side": "street",
    "u": 0.3,
    "w": 1.5
-  },
-  {
-   "kind": "shutters",
-   "side": "left",
-   "u": 0.5,
-   "colour": "#7a5a3a"
   }
  ],
  "fence": {

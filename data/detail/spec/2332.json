@@ -13,7 +13,7 @@
  "confidence": 0.5,
  "kind": "house",
  "storeys": 1,
- "attic": false,
+ "attic": true,
  "wall": {
   "mat": "silicate",
   "colour": "#c8bfa8",

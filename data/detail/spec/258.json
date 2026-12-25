@@ -26,7 +26,8 @@
   "mat": "slate",
   "colour": "#5a5a5a",
   "ridge": "along",
-  "chimneys": 2
+  "chimneys": 2,
+  "fall": "right"
  },
  "frame_colour": "#2e7d4f",
  "nalichnik": false,
@@ -40,6 +41,20 @@
    "kind": "ladder",
    "side": "street",
    "u": 0.1
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.55,
+   "w": 2.6,
+   "colour": "#2a7a4c"
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.55,
+   "w": 2.6,
+   "colour": "#2a7a4c"
   }
  ],
  "fence": {
@@ -55,11 +70,7 @@
   {
    "side": "street",
    "win": [],
-   "door": {
-    "u": 0.6,
-    "style": "metal",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -131,9 +142,13 @@
      "floor": 0
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.3,
+    "style": "board",
+    "canopy": false
+   },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -160,5 +175,8 @@
    "dist": 22.4
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }
