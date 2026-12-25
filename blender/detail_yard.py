@@ -269,7 +269,7 @@ class Yards:
         steps = [r for r in {tuple(map(tuple, r)) for _, _, d in doors for r in d[2]}]          # round the steps of the neighbours too
         steps.sort()
         for bid, c, d in doors:
-            for pad in (22.0, 55.0):
+            for pad in (22.0, 55.0, 100.0):
                 way = self._walk(np.array(d[0]), steps, pad, A, B, need, make)
                 if way is not None:
                     break
@@ -348,6 +348,9 @@ class Yards:
         for t in [*(self.green or {}).get('trees', ()), *(self.green or {}).get('shrubs', ())]:
             if abs(t[0] - p[0]) < pad and abs(t[1] - p[1]) < pad:
                 cost[np.hypot(P[:, 0] - t[0], P[:, 1] - t[1]) < 0.7] += 4.0
+        for t in self.R.pave.things if self.R.pave else ():             # the measured poles and signs of the street
+            if t['kind'] in ('pole', 'lamp', 'sign', 'bin', 'signal') and abs(t['x'] - p[0]) < pad and abs(t['z'] - p[1]) < pad:
+                wall[np.hypot(P[:, 0] - t['x'], P[:, 1] - t['z']) < BODY + 0.25] = True
         streets = land()['borders']
         for a, b, k_ in self.runs:
             if (np.minimum(a, b) > p + pad + 1).any() or (np.maximum(a, b) < p - pad - 1).any():
@@ -360,6 +363,7 @@ class Yards:
             on = d < BODY + 0.05
             end = ((s < 0.8) | (s > ln - 0.8)) & (ln > 1.7)              # no room for a wicket there; a short piece between two houses goes as a whole
             wall[k[on & (end | (not make))]] = True
+            cost[k[np.minimum(np.hypot(*(P[k] - a).T), np.hypot(*(P[k] - b).T)) < BODY + 0.2]] += 40.0      # the slit between its post and the next fence only when there is nothing else
             cost[k[on]] += 14.0 if streets[k_]['kind'] == 'street' else 34.0
             cost[k[on & ((s < 1.7) | (s > ln - 1.7))]] += 12.0          # not in the corner: the next fence leaves no room there
         for q in self.panels:
@@ -437,6 +441,8 @@ class Yards:
                 on &= np.abs(w.U[k] @ u) < 0.87                     # one along the fence is no gap
             bad[m] |= on
         bad |= measured(P, 0.12)                                     # the measured roads with their sidewalks and paths
+        x0, z0, x1, z1 = self.town['site']                           # a fence ends at the site of the game: there is no ground in it
+        bad |= (P > (x0 - 0.15, z0 - 0.15)).all(1) & (P < (x1 + 0.15, z1 + 0.15)).all(1)
         for r in self.rails:
             bad |= seg_dist(P, r[:-1], r[1:]) < 2.6
         return bad
@@ -852,7 +858,7 @@ class Yards:
             for a, b, w in self.roads_in:
                 if (np.minimum(a, b) - w < hi).all() and (np.maximum(a, b) + w > lo).all() and seg_dist(P, a[None], b[None]).min() < w:
                     return False
-        if self.free and seg_dist(P, *map(np.array, zip(*self.free))).min() < BODY + 0.1:         # the way to a door
+        if self.free and seg_dist(P, *map(np.array, zip(*self.free))).min() < BODY + 0.3:         # the way to a door: a fence may stand close on its other side
             return False
         y = self.height(P)
         return not ds._on_road(self.R, P).any() and float(np.ptp(y)) < 0.45

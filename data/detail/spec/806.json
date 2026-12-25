@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "metal",
   "colour": "#2e2e2e",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 1
  },
  "frame_colour": "#f2f2f2",
@@ -122,7 +122,14 @@
     "style": "metal",
     "canopy": true
    },
-   "balcony": [],
+   "balcony": [
+    {
+     "u": 0.2,
+     "floor": 1,
+     "w": 3.2,
+     "rail": "sheet"
+    }
+   ],
    "inferred": false
   },
   {
@@ -267,5 +274,8 @@
    "dist": 40.3
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

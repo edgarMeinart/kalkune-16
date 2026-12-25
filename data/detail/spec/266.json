@@ -26,7 +26,8 @@
   "mat": "metal",
   "colour": "#2e6b35",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "peak": 0.45
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,
@@ -112,44 +113,60 @@
    "side": "left",
    "win": [
     {
+     "u": 0.3,
+     "floor": 0,
      "w": 1.2,
      "h": 1.3,
      "sill": 0.85,
-     "type": "one_sash",
-     "u": 0.167,
-     "floor": 0
+     "type": "two_sash"
     },
     {
+     "u": 0.7,
+     "floor": 0,
      "w": 1.2,
      "h": 1.3,
      "sill": 0.85,
-     "type": "one_sash",
-     "u": 0.833,
-     "floor": 0
+     "type": "two_sash"
+    },
+    {
+     "u": 0.35,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.1,
+     "sill": 0.8,
+     "type": "attic"
+    },
+    {
+     "u": 0.65,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.1,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
    "win": [
     {
+     "u": 0.2,
+     "floor": 0,
      "w": 1.2,
      "h": 1.3,
      "sill": 0.85,
-     "type": "one_sash",
-     "u": 0.167,
-     "floor": 0
+     "type": "two_sash"
     },
     {
-     "w": 1.2,
-     "h": 1.3,
-     "sill": 0.85,
-     "type": "one_sash",
-     "u": 0.833,
-     "floor": 0
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.1,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": {
@@ -158,47 +175,31 @@
     "canopy": true
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
    "win": [
     {
+     "u": 0.3,
+     "floor": 0,
      "w": 1.2,
      "h": 1.3,
      "sill": 0.85,
-     "type": "one_sash",
-     "u": 0.167,
-     "floor": 0
+     "type": "two_sash"
     },
     {
+     "u": 0.7,
+     "floor": 0,
      "w": 1.2,
      "h": 1.3,
      "sill": 0.85,
-     "type": "one_sash",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.2,
-     "h": 1.3,
-     "sill": 0.85,
-     "type": "one_sash",
-     "u": 0.833,
-     "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "type": "two_sash"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   }
  ],
  "photos": [
@@ -235,5 +236,8 @@
  ],
  "notes": [
   "door on the right side: no photo shows one"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

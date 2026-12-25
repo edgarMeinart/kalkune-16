@@ -470,8 +470,9 @@ class Forms:
         main = self.main_planes.get(bay['side']) if bay['n'] == self.storeys else None     # the slope of the house over this facade
         half = bay['w'] / 2
         if main:
-            t = min(self.pitch, (self.pitch * (self.W if sd.along_u else self.L) / 2 - 0.35) / half)
-            reach = t * half / self.pitch + 0.3
+            T = self.slope_of(sd.name)
+            t = min(T, (T * self.run_of(sd.name) - 0.35) / half)
+            reach = t * half / T + 0.3
         else:
             t, reach = min(0.45, 0.62 / half) if bay['n'] < self.storeys else 0.3, 0.06
         planes = []
@@ -541,7 +542,9 @@ class Forms:
         while n < 26:
             z = dep + tread * n * front
             e = [tread * n * s for s in sides]
-            gr = [self.ground_at(*sd.P(a, -q, 0)[:2]) for q in (z + 0.05, z + 0.25) for a in np.linspace(a0 - e[0], a1 + e[1], 5)]
+            at = [(a, q) for q in (z + 0.05, z + 0.25) for a in np.linspace(a0 - e[0], a1 + e[1], 5)] if front else \
+                [(a, q) for k, a in enumerate((a0 - e[0], a1 + e[1])) if sides[k] for a in (a + (2 * k - 1) * 0.05, a + (2 * k - 1) * 0.25) for q in np.linspace(0.2, dep, 4)]
+            gr = [self.ground_at(*sd.P(a, -q, 0)[:2]) for a, q in at]
             # the ground before the last step is not level: each point of it must be in reach (one edge alone is no flight)
             if top - (0.17 * (n + 1) if n else ONE_EDGE) <= max(gr) + 0.02 and (top - min(gr) <= RISE_MAX * (n + 1) + 0.005 if n else top - float(np.percentile(gr, 25)) <= ONE_EDGE + 0.02):
                 break
@@ -598,17 +601,16 @@ class Forms:
         for ft in self.spec['features']:
             w = ft.get('w') or 0
             sd = Side(ft['side'], self.rect)
-            if ft['kind'] == 'dormer' and w >= 2.0 and ft['side'] in self.main_planes and self.pitch >= 0.35:
+            if ft['kind'] == 'dormer' and w >= 2.0 and ft['side'] in self.main_planes and self.slope_of(ft['side']) >= 0.35:
                 w = min(w, sd.len - 1.0)
                 a = min(max(sd.at(ft['u']), sd.lo + w / 2 + 0.4), sd.hi - w / 2 - 0.4)
                 if not any(s == ft['side'] and a0 < a + w / 2 + 0.3 and a - w / 2 < a1 + 0.3 for s, a0, a1 in out + [(b['side'], b['a0'], b['a1']) for b in self.bays]):
                     out.append((ft['side'], a - w / 2, a + w / 2))
         return out
 
-    def _dormer(self, sd, u, w):
+    def _dormer(self, sd, u, w, gable=False):
         """A dormer in the slope over a facade: a wall with windows under a lean-to roof; nobody enters the attic."""
-        T = self.pitch
-        span = (self.W if sd.along_u else self.L) / 2
+        T, span = self.slope_of(sd.name), self.run_of(sd.name)
         if sd.name not in self.main_planes or T < 0.35:
             self.notes.append(f'dormer on {sd.name} dropped: no steep slope')
             return
@@ -633,6 +635,20 @@ class Forms:
             return
         g = self.geo['solid']
         mat = self.wall_mat if self.wood or big else A('ex_boards_v', self.spec['wall'].get('colour2') or '#8a7a60')
+        if big and gable:
+            made = self._gable_dormer(sd, a0, a1, mat)
+            if made:
+                lo, room = made
+                fc = next(f for f in self.spec['facades'] if f['side'] == sd.name)
+                end = a0 + 0.12
+                for c, q, h in sorted((sd.at(q['u']), q['w'], q['h']) for q in fc['win'] if (q['type'] == 'attic' or q['floor'] >= self.storeys) and a0 + 0.3 < sd.at(q['u']) < a1 - 0.3) or [(a, min(1.3, w - 0.8), 1.2)]:
+                    q = min(q, w - 0.6)
+                    c = min(max(c, a0 + q / 2 + 0.25), a1 - q / 2 - 0.25)
+                    y1 = min(lo + h, room(c - q / 2, c + q / 2))
+                    if c - q / 2 > end and y1 - lo > 0.4:
+                        self._flat_window(sd, c, q, lo, y1)
+                        end = c + q / 2 + 0.25
+                return
         s = 0.06                                            # the walls stand in the roof
         y0 = self.eave + 0.02 if big else ys - s            # the wall of the facade ends 2 cm over the eave
         sd.quad(g, a0, a1, d0, y0, top + 0.02, mat)
@@ -699,8 +715,8 @@ class Forms:
         main = self.main_planes.get(sd.name)
         a = min(max(sd.at(u), sd.lo + 0.7), sd.hi - 0.7)
         if main:
-            T, y = self.pitch, lambda q: self.eave + ROOF_T + self.pitch * q + 0.09
-            span = (self.W if sd.along_u else self.L) / 2
+            T, span = self.slope_of(sd.name), self.run_of(sd.name)
+            y = lambda q: self.eave + ROOF_T + T * q + 0.09
             ch = [(q[0] + q[1]) / 2 if sd.along_u else (q[2] + q[3]) / 2 for q in self.chim]
             if ch:                              # it leads to the chimney
                 a = min(ch, key=lambda c: abs(c - a)) + 0.62

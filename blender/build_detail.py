@@ -47,6 +47,7 @@ import detail_arch as arch  # noqa: E402
 import detail_forms as forms  # noqa: E402
 import detail_furn as furn  # noqa: E402
 import detail_plans as plans  # noqa: E402
+import detail_parts as parts
 import detail_sheds as sheds  # noqa: E402
 import detail_tex as tex  # noqa: E402
 
@@ -413,7 +414,15 @@ def footing(b, s):
     U = (-f[1], f[0])
     O = (cx - U[0] * L / 2 - f[0] * W / 2, cz - U[1] * L / 2 - f[1] * W / 2)
     ring = [((x - O[0]) * U[0] + (z - O[1]) * U[1], (x - O[0]) * f[0] + (z - O[1]) * f[1]) for x, z in b['pts']]
-    main, rest = split_outline(ring, L, W) if not s.get('layout') else ((0.0, 0.0, L, W), [])       # hero.py draws in the whole rectangle
+    cut = parts.body((0.0, 0.0, L, W), s)
+    if cut != (0.0, 0.0, L, W):             # the lower parts first: the outline of the rest gives the main body
+        q = [(x - cut[0], y - cut[1]) for x, y in ring]
+        for lim, *n in ((0.0, 1, 0), (cut[2] - cut[0], -1, 0), (0.0, 0, 1), (cut[3] - cut[1], 0, -1)):
+            q = clip_half(q, lim, *n)
+        main, rest = split_outline(q, cut[2] - cut[0], cut[3] - cut[1])
+        main, *rest = [(r[0] + cut[0], r[1] + cut[1], r[2] + cut[0], r[3] + cut[1]) for r in (main, *rest)]
+    else:
+        main, rest = split_outline(ring, L, W) if not s.get('layout') else ((0.0, 0.0, L, W), [])       # hero.py draws in the whole rectangle
     O = (O[0] + U[0] * main[0] + f[0] * main[1], O[1] + U[1] * main[0] + f[1] * main[1])
     return main[2] - main[0], main[3] - main[1], U, f, O, ring, main, rest
 
@@ -437,7 +446,7 @@ def rooms_of(bid):
 
 # ----------------------------------------------------------------------------- the house
 
-class House(forms.Forms, arch.Arch, sheds.Sheds):
+class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts):
     INNER = 0.15                # the floors start this far behind the face of the walls
 
     def __init__(self, b, ground):
@@ -454,9 +463,11 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         self.rooms, self.panes, self.doors, self.inst, self.notes = [], [], [], defaultdict(list), []
         self._heights(ground)
         self.fronts = []                # what stands before the facades at the doors, canopies and porches: (side, a0, a1, y0, y1)
+        self._lights = []
         self.bodies = []                # the closed volumes of the shells: (rectangle, half spaces of the roof)
         self.near = self._near_rings()
         self._find_bays([(q[0] - main[0], q[1] - main[1]) for q in ring])
+        self._find_parts()
         self.annex += self._lean_tos()
 
     # ---- the frame
@@ -511,6 +522,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             self.y0 = round(float(np.median(front)) if front else gmed, 3)
         self.storeys = max(1, s['storeys'])
         above = (b['h'] + gmed - self.y0) if b.get('h') else None       # the measured top above the floor
+        above = s['roof'].get('top') or above
         if self.arched:
             self._arch_heights(above)
             return
@@ -527,10 +539,24 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         self.sh = round(min(hi, max(lo, base)), 3)
         self.eave = self.storeys * self.sh
         self.ridge_along = (s['roof'].get('ridge') or ('along' if self.L >= self.W else 'across')) == 'along'
+        if s['roof']['shape'] == 'shed' and s['roof'].get('fall'):
+            self.ridge_along = s['roof']['fall'] in ('street', 'back')
         span = (self.W if self.ridge_along else self.L) / 2
         self.pitch = 0.62 if not above else min(1.05, max(0.3, (above - self.eave - ROOF_T) / span))
         if s['roof']['shape'] == 'shed':           # one slope over the whole depth: a deep house would get a wall of 4 m on its high side
             self.pitch = 0.22 if not above else min(0.22, max(0.06, (above - self.eave - ROOF_T) / (2 * span)))
+
+    def run_of(self, side):
+        """How far the ridge lies behind a facade (`roof.peak`: a ridge out of the middle)."""
+        whole = self.W if side in ('street', 'back') else self.L
+        p = self.spec['roof'].get('peak') if self.spec['roof']['shape'] in ('gable', 'half_hip') and (side in ('street', 'back')) == self.ridge_along else None
+        return whole / 2 if p is None else whole * (p if side in ('street', 'left') else 1 - p)
+
+    def slope_of(self, side):
+        """The slope of the roof over a facade: both sides of the ridge rise to one height."""
+        whole = self.W if side in ('street', 'back') else self.L
+        run = self.run_of(side)
+        return self.pitch if run == whole / 2 else self.pitch * whole / 2 / run
 
     def ground_at(self, u, v):
         """The ground height at (u, v), in the frame of the house."""
@@ -541,7 +567,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
     def _lean_tos(self):
         out = []
         for ft in self.spec['features']:
-            if ft['kind'] not in ('veranda', 'lean_to'):
+            if ft['kind'] not in ('veranda', 'lean_to') or ft['side'] in (self.spec.get('bare') or ()):
                 continue
             sd = Side(ft['side'], (0, 0, self.L, self.W))
             w, d = min(3.6 if ft['kind'] == 'veranda' else 3.0, sd.len - 0.6), 1.9
@@ -600,7 +626,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
     def _covered(self, sd, a0, a1, y=0.0, deep=0.6):
         """The part a0..a1 of a facade of the main house is behind an annex, a bay or (up to `deep` before it) another house. y: the height from which on it
         matters: an annex is one storey high (`_annexes`: its roof starts at 2.45 m and rises 0.2 for each metre)."""
-        low = [q for q in self.annex if y < 2.45 + ROOF_T + 0.2 * (q[2] - q[0] if not sd.along_u else q[3] - q[1]) + 0.15]
+        low = [q for i, q in enumerate(self.annex) if y < self._annex_top(i, q[2] - q[0] if not sd.along_u else q[3] - q[1]) + 0.15 and not (i in self.part_at and self.part_at[i]['open'])]
         for r in [*low, *(b['rect'] for b in self.bays)]:
             q = Side(sd.name, (0, 0, self.L, self.W)).b6(a0, a1, -0.6, 0, 0, 1)
             if q[0] < r[2] - 0.05 and r[0] < q[1] - 0.05 and q[2] < r[3] - 0.05 and r[1] < q[3] - 0.05:
@@ -629,8 +655,9 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
                     continue
                 doors.append((fc['side'], a, d['style'], d['canopy']))
         if not doors:
-            # the street facade first; the place that no annex covers
-            for name in ('street', 'left', 'right', 'back'):
+            # the street facade first, but not a facade where a photo shows that there is no door; the place that no annex covers
+            shut = {f['side'] for f in self.spec['facades'] if not f.get('inferred') and not f['door']} if 'parts' in self.spec else set()
+            for name in sorted(('street', 'left', 'right', 'back'), key=lambda n: n in shut):
                 sd = Side(name, rect)
                 for t in (0.5, 0.25, 0.75, 0.12, 0.88):
                     a = min(max(sd.at(t), sd.lo + 1.1), sd.hi - 1.1)
@@ -697,6 +724,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
                     best = (score, plan, wins, hin, bad)
             if not s.get('layout') and self.kind != 'industrial':
                 best = self._library_plan(best, plain, doors) or best
+                if best[1].floors and self._stray_doors(best[1]) and self.kind == 'house':
+                    best = self._other_door(best, plain, doors) or best
             _, self.plan, wins, hin, bad = best
             if bad and hin.layout:
                 self.notes.append(f'layout of the spec dropped, template instead: {"; ".join(bad[:3])}')
@@ -729,6 +758,30 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
                     out.append(f'the street door on {d.side} is behind an annex or a neighbour')
         return out
 
+    def _stray_doors(self, plan):
+        """Street doors that the plan made by itself in a facade where a photo shows none."""
+        seen = {f['side'] for f in self.spec['facades'] if not f.get('inferred')} if 'parts' in self.spec else ()
+        return [d for d in plan.floors[0].doors if d.kind == 'outer' and d.src < 0 and d.side in seen]
+
+    def _other_door(self, best, wins, doors):
+        """The template plan with its street door at another place, until it needs none in a facade that has none on the photo."""
+        seen = {f['side'] for f in self.spec['facades'] if not f.get('inferred')}
+        rows = [(doors[0][0], t) for t in (0.5, 0.3, 0.7, 0.15, 0.85)] if doors else []
+        rows += [(n, t) for n in ('back', 'right', 'left') if n not in seen for t in (0.5, 0.3, 0.7, 0.15, 0.85)]
+        for name, t in rows:
+            sd = Side(name, self.rect)
+            a = min(max(sd.at(t), sd.lo + 1.1), sd.hi - 1.1)
+            if sd.len < 2.4 or self._covered(sd, a - 0.8, a + 0.8, deep=DOOR_ROOM):
+                continue
+            to = [(name, a, *(doors[0][2:] if doors else ('board', True)))]
+            hin = plans.HouseIn(self.bid, self.L, self.W, self.t, self.kind, self.storeys, self.sh, [w for w, _ in wins], [(d[0], d[1]) for d in to], None)
+            plan = plans.make_plan(hin)
+            if plan.floors and not plans.validate(plan, hin) and not self._blind_doors(plan) and not self._stray_doors(plan):
+                self.notes.append(f'street door on {name}: no plan with the door of the photo')
+                doors[:] = to
+                return 0.0, plan, wins, hin, []
+        return None
+
     def _library_plan(self, best, wins, doors):
         """A real plan of the type of this house (tools/street/archive.py), stretched to its rooms, as it is or mirrored: the first
         that the validator accepts with the windows and doors of this house, or None."""
@@ -737,7 +790,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             for layout in stretched(v, self.L, self.W):
                 hin = plans.HouseIn(self.bid, self.L, self.W, self.t, self.kind, self.storeys, self.sh, [w for w, _ in wins], [(d[0], d[1]) for d in doors], layout)
                 plan = plans.make_plan(hin)
-                if plan.floors and not plans.validate(plan, hin) and not self._blind_doors(plan):
+                if plan.floors and not plans.validate(plan, hin) and not self._blind_doors(plan) and not self._stray_doors(plan):
                     print(f'house {self.bid}: plan of {lib["programme"]["title"]}')
                     return 0.0, plan, wins, hin, []
         return None
@@ -831,7 +884,12 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         base = eave + PARAPET if flat else min(self._under(planes, *sd.P(a, 0, 0)[:2]) for sd in sides.values() for a in (sd.lo, sd.hi))
         ycuts = sorted({foot, base} | {round(q[3], 4) for q in voids if q[3] < base} | {round(h[q], 4) for h in holes for q in ('y0', 'y1')})
         gable_mat = mat
-        if s['wall'].get('colour2') and not flat and self.kind == 'house':       # boards in the gable: a works has its brick up to the roof
+        low = s['wall'].get('low') if roof is None else None
+        if low:
+            ycuts = sorted({*ycuts, round(min(low['h'], base - 0.1), 4)})
+        if 'gable' in s:
+            gable_mat = parts.cover(s['gable']) if s['gable'] and roof is None else mat
+        elif s['wall'].get('colour2') and not flat and self.kind == 'house':       # boards in the gable: a works has its brick up to the roof
             gable_mat = A('ex_boards_v', s['wall']['colour2'])
         elif not flat and not self.wood and roof is None and h01(self.bid, 'gable') < 0.45:
             gable_mat = A('ex_boards_v', ('#7a6a50', '#6b5038', '#8a8272')[int(h01(self.bid, 'gc') * 3)])
@@ -847,7 +905,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
                 for y0, y1 in zip(ycuts, ycuts[1:]):
                     m = ((a0 + a1) / 2, (y0 + y1) / 2)
                     if not any(h['a0'] < m[0] < h['a1'] and h['y0'] < m[1] < h['y1'] for h in hs) and not any(q[0] < m[0] < q[1] and m[1] < q[2] for q in vs):
-                        sd.quad(g, a0, a1, 0, y0, y1, mat)
+                        sd.quad(g, a0, a1, 0, y0, y1, parts.cover(low) if low and m[1] < low['h'] else mat)
                 if not flat and not any(q[0] < (a0 + a1) / 2 < q[1] and q[2] > 50 for q in vs):
                     # the part under the roof: 2 cm into its thickness
                     p0, p1 = prof(a0) + 0.02, prof(a1) + 0.02
@@ -911,15 +969,15 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
     def _slopes(self, rect, eave):
         """The slope that rises from the top of each facade."""
         u0, v0, u1, v1 = rect
-        t = self.pitch
-        return {'street': (eave - t * v0, 0, t), 'back': (eave + t * v1, 0, -t), 'left': (eave - t * u0, t, 0), 'right': (eave + t * u1, -t, 0)}
+        a, b, c, d = (self.slope_of(n) for n in ('street', 'back', 'left', 'right'))
+        return {'street': (eave - a * v0, 0, a), 'back': (eave + b * v1, 0, -b), 'left': (eave - c * u0, c, 0), 'right': (eave + d * u1, -d, 0)}
 
     def _planes(self, rect, shape, eave):
         u0, v0, u1, v1 = rect
         t = self.pitch
         S = self._slopes(rect, eave)
         if shape == 'shed':
-            return [S['back']] if self.ridge_along else [S['left']]
+            return [S[self.spec['roof'].get('fall') or ('back' if self.ridge_along else 'left')]]
         long_, ends = (('street', 'back'), ('left', 'right')) if self.ridge_along else (('left', 'right'), ('street', 'back'))
         out = [S[n] for n in long_]
         if shape == 'hip':
@@ -955,6 +1013,9 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         u0, v0, u1, v1 = rect
         R = [(u0 - o['left'], v0 - o['street']), (u1 + o['right'], v0 - o['street']), (u1 + o['right'], v1 + o['back']), (u0 - o['left'], v1 + o['back'])]
         cuts = [(b['side'], b['a0'], b['a1']) for b in self.bays if b['n'] == self.storeys and b['side'] in self.main_planes] + self.dormers if roof is None else ()
+        if roof is not None and 'side' in roof:
+            self._part_roof(rect, planes, mat, roof)
+            return
         self._roof_pieces(R, planes, mat, cuts=cuts)
         self.planes = planes if roof is None else self.planes
         if roof is None:
@@ -967,7 +1028,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         if rs['shape'] in ('gable', 'half_hip', 'hip'):
             # the ridge cap: a small roof 25 mm over the large one
             a0, a1 = (u0, u1) if self.ridge_along else (v0, v1)
-            m = (v0 + v1) / 2 if self.ridge_along else (u0 + u1) / 2
+            m = v0 + self.run_of('street') if self.ridge_along else u0 + self.run_of('left')
             q = (lambda a, x: (a, x)) if self.ridge_along else (lambda a, x: (x, a))
             full = self._under(planes[:2], *q((a0 + a1) / 2, m))
             step, b0, b1 = 0.05, a0 - EAVE_OUT - 0.02, a1 + EAVE_OUT + 0.02
@@ -990,17 +1051,30 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         g = self.geo['solid']
         for i in range(n):
             t = (i + 0.5) / n if n > 1 else (0.38 if h01(self.bid, 'ch') < 0.5 else 0.62)
-            a = (u0 + (u1 - u0) * t, (v0 + v1) / 2 + 0.42) if self.ridge_along else ((u0 + u1) / 2 + 0.42, v0 + (v1 - v0) * t)
+            a = (u0 + (u1 - u0) * t, v0 + self.run_of('street') + 0.42) if self.ridge_along else (u0 + self.run_of('left') + 0.42, v0 + (v1 - v0) * t)
             if rs['shape'] == 'shed':
                 a = ((u0 + u1) / 2, (v0 + v1) / 2)
             hw, hd = 0.30, 0.22
             c = [(a[0] + x * hw, a[1] + y * hd) for x in (-1, 1) for y in (-1, 1)]
             yb = min(self._under(planes, *q) for q in c) + 0.03
-            yt = max(self._under(planes, u, v) for u in (u0, a[0], (u0 + u1) / 2, u1) for v in (v0, a[1], (v0 + v1) / 2, v1)) + ROOF_T + 0.55
+            yt = max(self._under(planes, u, v) for u in (u0, a[0], u0 + self.run_of('left'), u1) for v in (v0, a[1], v0 + self.run_of('street'), v1)) + ROOF_T + 0.55
             self._chimney(g, a, hw, hd, yb, yt)
 
     def _chimney(self, g, a, hw, hd, yb, yt):
+        how = self.spec['roof'].get('chimney')
         br, cap = 'dt_ex_brick_red', A('ex_concrete', '#8f8c85')
+        if how:
+            if how['kind'] != 'pipe':
+                br = A('ex_plaster' if how['kind'] == 'plaster' else 'ex_brick_red', how['colour'])
+            if how['kind'] != 'plaster' and how['kind'] != 'brick':
+                pipe = A('ex_metal', how['colour'] if how['kind'] == 'pipe' else '#74787a')
+                y0, y1 = (yb - 0.02, yt + 0.35) if how['kind'] == 'pipe' else (yt + 0.10, yt + 0.95)
+                k16.cylinder(self.geo['deco'], a[0], a[1], y0, y1, 0.075, pipe, 8)
+                k16.cylinder(self.geo['deco'], a[0], a[1], y1 + 0.06, y1 + 0.10, 0.13, pipe, 8)
+                k16.cylinder(self.geo['deco'], a[0], a[1], y1 - 0.005, y1 + 0.061, 0.02, pipe, 5)
+                if how['kind'] == 'pipe':
+                    self.chim.append((a[0] - 0.13, a[0] + 0.13, a[1] - 0.13, a[1] + 0.13))
+                    return
         b = [(a[0] - hw, a[0] + hw, a[1] - hd, a[1] + hd, yb, yt, br), (a[0] - hw - 0.04, a[0] + hw + 0.04, a[1] - hd - 0.04, a[1] + hd + 0.04, yt, yt + 0.07, br),
              (a[0] - hw - 0.01, a[0] + hw + 0.01, a[1] - hd - 0.01, a[1] + hd + 0.01, yt + 0.07, yt + 0.11, cap)]
         union(g, b, [(a[0] - hw - 0.04, a[0] + hw + 0.04, a[1] - hd - 0.04, a[1] + hd + 0.04, yb - 1, yb)])
@@ -1239,7 +1313,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         if self.spec['nalichnik']:
             self._casing(sd, a0, a1, y0, y1, bottom=False)
         dr = h['door']
-        colour = ('#6b4a30', '#4f5d4a', '#7a5434', '#5b3a28', '#54616a')[int(h01(self.bid, 'door') * 5)]
+        colour = next((f['door'].get('colour') for f in self.spec['facades'] if f['side'] == sd.name and f['door']), None) or \
+            ('#6b4a30', '#4f5d4a', '#7a5434', '#5b3a28', '#54616a')[int(h01(self.bid, 'door') * 5)]
         if dr is None:
             # a door that nobody opens: the leaf is part of the wall
             g = self.geo['solid']
@@ -1279,6 +1354,15 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             return (False, False), True                                 # narrow, but the check of the ways says whether it is enough
         return tuple(free), False
 
+    def _landing(self, sd, p0, p1, dep):
+        """How deep a landing may be: in the gap between two houses a person still passes it, also when the neighbour has one there."""
+        c = self.world((self.L / 2, self.W / 2, 0))
+        rings = [TOWN['buildings'][i]['pts'] for i in np.nonzero(np.hypot(*(CENTRES - (c[0], c[2])).T) < 40)[0].tolist() if i != self.bid]
+        for q in np.arange(0.9, 3.2, 0.1):
+            if any(inside(r, *self.world(sd.P(a, -float(q), 0))[::2]) for r in rings for a in np.linspace(p0, p1, 5)):
+                return min(dep, max(0.7, float(q) / 2 - 0.42))
+        return dep
+
     def _porch(self, sd, h):
         """The slab and the steps before a street door, the canopy over it."""
         a0, a1 = h['a0'], h['a1']
@@ -1291,11 +1375,15 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         m1 = min([(h_['a0'] + a1) / 2 - 0.02 for h_ in others if h_['a0'] >= a1 - 0.001], default=1e9)
         p0, p1 = max(p0, m0), min(p1, m1)
         mat = A('ex_concrete', '#a09d95') if not self.wood else A('ex_boards_h', '#7d7462')
+        dep = self._landing(sd, p0, p1, dep)
         if top - min(self.ground_at(*sd.P(a, -q, 0)[:2]) for a in (p0, ac, p1) for q in (0.3, dep)) > 0.04:
             sides, front = self._steps_to(sd, p0, p1, dep, top, others)
+            if not front:
+                dep = max(dep, 0.95)            # a person walks down between the wall and the rail
             self._flight(sd, p0, p1, dep, top, mat, sides, front)
             self.fronts.append((sd.name, self.flights[-1][3][0] - 0.05, self.flights[-1][3][1] + 0.05, -9.0, top + 0.05))
-        if not h['canopy']:
+        roofed = any(p['open'] and Side(p['side'], self.rect).name == sd.name and (r[0] < ac < r[2] if sd.along_u else r[1] < ac < r[3]) for r, p in ((self.annex[i], p) for i, p in self.part_at.items()))
+        if not h['canopy'] or roofed:
             return
         d = self.geo['deco']
         y = h['y1'] + 0.32
@@ -1365,9 +1453,12 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
     def _annexes(self):
         mr = self.rect
         for i, rect, c, depth in self._annex_rects():
+            if c and i in self.part_at and not self.arched:
+                self._part(i, rect, c, self.part_at[i])
+                continue
             q = dict(left=rect[0], street=rect[1], right=rect[2], back=rect[3])
             t = 0.2
-            limit = self.eave - 0.45 - EAVE_OUT * self.pitch if self.spec['roof']['shape'] != 'flat' else self.eave - 0.2
+            limit = self.eave - 0.45 - EAVE_OUT * (self.slope_of({'left': 'right', 'right': 'left', 'street': 'back', 'back': 'street'}[c]) if c else self.pitch) if self.spec['roof']['shape'] != 'flat' else self.eave - 0.2
             ye = min(2.45, limit - t * depth) - 0.07 * i
             vault = self.arched and c and c not in self.ends
             if vault:                                   # it has its own wall behind the face of the base; its roof runs into the sheet of the vault
@@ -1825,7 +1916,16 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             elif kind == 'steps':
                 self._street_steps(Side(side, rect), u, spots)
             elif kind == 'dormer':
-                self._dormer(Side(side, rect), u, ft.get('w'))
+                self._dormer(Side(side, rect), u, ft.get('w'), ft.get('roof') == 'gable')
+            elif kind == 'gate':
+                w = min(ft.get('w') or 2.4, 3.4)
+                sd, a = place(side, u, w + 0.2, -1.5, 2.1)
+                if a is None or not self._face_door(sd, a, w, self.eave - 0.25, 'gate', ft.get('colour') or '#5b4636'):
+                    self.notes.append(f'gate on {side} dropped: no free place')
+            elif kind == 'stair_door':
+                self._stair_door(Side(side, rect), u, ft.get('colour') or '#6b4a30', spots)
+            elif kind == 'skylight':
+                self._skylight(Side(side, rect), u)
             elif kind == 'ladder':
                 self._ladder(Side(side, rect), u)
             elif kind == 'letterbox':
@@ -1851,7 +1951,9 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
     def _balcony(self, sd, h, fl):
         g, d = self.geo['solid'], self.geo['deco']
         y = fl * self.sh - 0.03
-        a0, a1 = max(sd.lo + 0.05, h['a0'] - 0.55), min(sd.hi - 0.05, h['a1'] + 0.55)
+        say = next((q for f in self.spec['facades'] if f['side'] == sd.name for q in f['balcony'] if q['floor'] == fl and abs(sd.at(q['u']) - (h['a0'] + h['a1']) / 2) < 1.6), {})
+        more = max(0.55, (say.get('w', 0) - (h['a1'] - h['a0'])) / 2)
+        a0, a1 = max(sd.lo + 0.05, h['a0'] - more), min(sd.hi - 0.05, h['a1'] + more)
         dep = 1.0
         house = [sd.b6(sd.lo - 1, sd.hi + 1, 0, 1, y - 1, y + 2)]
         union(g, [(*sd.b6(a0, a1, -dep, 0, y - 0.14, y), A('ex_concrete', '#a5a29a'))], house)
@@ -1861,7 +1963,15 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             for q in (0.04, dep):
                 bx.append((*sd.b6(a, a + 0.04, -q, -q + 0.04, y, y + 1.05), metal))
         bx += [(*sd.b6(a0 + 0.04, a1 - 0.04, -dep, -dep + 0.04, y + 1.01, y + 1.05), metal)] + [(*sd.b6(a, a + 0.04, -dep + 0.04, -0.04, y + 1.01, y + 1.05), metal) for a in (a0, a1 - 0.04)]
-        bx += [(*sd.b6(a0 + 0.04, a1 - 0.04, -dep + 0.012, -dep + 0.028, y + 0.08, y + 0.95), sheet)] + [(*sd.b6(a + 0.012, a + 0.028, -dep + 0.04, -0.04, y + 0.08, y + 0.95), sheet) for a in (a0, a1 - 0.04)]
+        if say.get('rail') == 'bars':
+            k = max(4, round((a1 - a0) / 0.14))
+            bx += [(*sd.b6(x - 0.008, x + 0.008, -dep + 0.012, -dep + 0.028, y + 0.08, y + 1.01), metal) for x in np.linspace(a0 + 0.14, a1 - 0.14, k)]
+            bx += [(*sd.b6(a0 + 0.04, a1 - 0.04, -dep + 0.01, -dep + 0.03, y + 0.05, y + 0.08), metal)] + [(*sd.b6(a + 0.01, a + 0.03, -dep + 0.04, -0.04, y + 0.05, y + 0.08), metal) for a in (a0, a1 - 0.04)]
+            bx += [(*sd.b6(a + 0.012, a + 0.028, -q - 0.016, -q, y + 0.08, y + 1.01), metal) for a in (a0, a1 - 0.04) for q in np.linspace(0.16, dep - 0.16, 6)]
+        else:
+            if say.get('rail') == 'wood':
+                sheet = A('ex_boards_v', '#7d6a50')
+            bx += [(*sd.b6(a0 + 0.04, a1 - 0.04, -dep + 0.012, -dep + 0.028, y + 0.08, y + 0.95), sheet)] + [(*sd.b6(a + 0.012, a + 0.028, -dep + 0.04, -0.04, y + 0.08, y + 0.95), sheet) for a in (a0, a1 - 0.04)]
         union(d, bx, house + [sd.b6(a0, a1, -dep, 0, y - 0.14, y)])
         for p, q, s, t in ((a0, a1, dep, dep - 0.04), (a0, a0 + 0.04, dep - 0.04, 0), (a1 - 0.04, a1, dep - 0.04, 0)):
             c = sd.b6(p, q, -s, -t, y, y + 1.05)
@@ -1950,7 +2060,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             return
         d = self.geo['deco']
         m = A('ex_metal', '#9aa0a2')
-        c = (self.L * u, self.W / 2 + 0.25) if self.ridge_along else (self.L / 2 + 0.25, self.W * u)
+        c = (self.L * u, self.run_of('street') + 0.25) if self.ridge_along else (self.run_of('left') + 0.25, self.W * u)
         if any(q[0] - 0.3 < c[0] < q[1] + 0.3 and q[2] - 0.3 < c[1] < q[3] + 0.3 for q in self.chim):
             c = (c[0] - 1.2, c[1]) if self.ridge_along else (c[0], c[1] - 1.2)
         yb = self._under(self.planes, *c) + 0.05

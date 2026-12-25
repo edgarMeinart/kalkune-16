@@ -22,9 +22,9 @@
  },
  "plinth_h": 0.3,
  "roof": {
-  "shape": "shed",
+  "shape": "gable",
   "mat": "metal",
-  "colour": "#5a3d2e",
+  "colour": "#4a2f28",
   "ridge": "along",
   "chimneys": 0
  },
@@ -55,12 +55,12 @@
    "side": "street",
    "win": [
     {
-     "u": 0.2,
+     "u": 0.6,
      "floor": 0,
-     "w": 1.4,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "one_sash"
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
     }
    ],
    "door": null,
@@ -82,25 +82,29 @@
    "side": "right",
    "win": [
     {
-     "w": 1.4,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "one_sash",
-     "u": 0.25,
-     "floor": 0
+     "u": 0.35,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
     },
     {
-     "w": 1.4,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "one_sash",
-     "u": 0.75,
-     "floor": 0
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.1,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.7,
+    "style": "board",
+    "canopy": false
+   },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -133,5 +137,8 @@
    "dist": 39.6
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }
