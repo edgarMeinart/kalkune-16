@@ -818,6 +818,12 @@ class Yards:
             y = self.height(R)
             rise = 0.0 if kind in props.LEVEL else float(np.clip((y[1] + y[2] - y[0] - y[3]) / 2 / (2 * hx), -0.2, 0.2))
             y0 = float(y.mean())
+            # the ground beside a measured road is not that of the scan: half way between the corners, and nothing on a steep place
+            gap = y - rise * np.array([-hx, hx, hx, -hx])
+            if gap.max() - y0 > 0.22 or y0 - gap.min() > 0.22:
+                y0 = float(gap.max() + gap.min()) / 2
+            if gap.max() - y0 > 0.235:
+                continue
             if kind in props.PAINT:
                 tint = self.paint(kind, t.get('colour') or props.PAINT[kind][int(h01(c, k) * len(props.PAINT[kind]))])
             else:
