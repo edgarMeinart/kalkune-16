@@ -89,12 +89,17 @@ class Reading(unittest.TestCase):
 
     def test_a_thing_of_the_photo_alone_stands_on_its_ray_and_not_twice(self):
         b = world()
-        more = [dict(photo=1, u=500, dist=20, kind='sign', code='535', second='none', text='', sure='yes'), dict(photo=1, u=700, dist=10, kind='bench', code='none', second='none', text='', sure='yes')]
+        more = [dict(photo=1, u=500 - S.LEFT, dist=20, kind='sign', code='535', second='none', text='', sure='yes'), dict(photo=1, u=700, dist=10, kind='bench', code='none', second='none', text='', sure='yes')]
         d = b.merge(shots(b), {'r7_0': answer([thing(1, 'sign', '206')], more)})[17, 9]
         self.assertEqual(sorted(q['kind'] for q in d['things']), ['bench', 'sign'])        # the 535 is the measured plate again
         bench = next(q for q in d['things'] if q['kind'] == 'bench')
         self.assertGreater(bench['z'], 1)
         self.assertAlmostEqual(math.hypot(bench['x'], bench['z']), 10, delta=0.1)
+
+    def test_one_post_on_one_ray_is_one_sign(self):
+        b = world()
+        more = [dict(photo=1, u=700 + k, dist=9 + 5 * k, kind='sign', code='206', second='none', text='', sure='yes') for k in (0, 1)]
+        self.assertEqual(len(b.merge(shots(b), {'r7_0': answer([], more)})[17, 9]['things']), 1)
 
     def test_an_answer_for_a_point_that_was_not_asked_is_left_out(self):
         b = world()
@@ -260,6 +265,14 @@ class Standing(unittest.TestCase):
         self.assertIsNone(self.place('bin', 15, 9.0, 0.0))                                  # the middle of the house
         self.assertGreater(self.place('bin', 0, -7.1, 0.0)[1], -7.6)
         self.assertGreaterEqual(abs(self.place('bin', 0, -7.1, 0.0)[1] + 7), 0.39)          # not in the fence
+
+    def test_a_post_on_its_ray_comes_out_of_the_house(self):
+        self.assertIsNone(self.place('sign', 15, 8.0, 270.0, '206'))
+        x, z, yaw = self.place.along((-5, 1.0), 'sign', 15, 8.0, 270.0, '206')      # the camera looks past the corner
+        self.assertTrue(self.place.free(x, z))
+        self.assertLess(math.dist((x, z), (15, 8.0)), 0.3 * math.dist((-5, 1), (15, 8)) + 0.6)
+        self.assertAlmostEqual((z - 1) / (x + 5), 7 / 20, delta=0.06)
+        self.assertIsNone(self.place.along((15, 1.0), 'sign', 15, 11.0, 270.0, '206'))       # still in the house after 30 %
 
     def test_a_sign_never_looks_away_from_its_traffic(self):
         self.assertIsNone(self.place('sign', 0, 3.8, 90.0, '206'))

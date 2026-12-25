@@ -51,6 +51,11 @@ class Photos:
                 if s.get('photos'):
                     self.rows[s['id']][int(s['s0'] // SEG)] = s
         self.spots, self.things, self.drop = {}, [], []
+        frame = R.Frame()
+        self.eyes, index = {}, os.path.join(R.STREET, 'photos', 'index.json')      # photo -> where its camera stood
+        if os.path.exists(index):
+            with open(index, encoding='utf-8') as f:
+                self.eyes = {v['file']: frame.wgs_to_game(*v['pos']) for v in json.load(f)['views'].values() if v.get('visible')}
         for f in sorted(glob.glob(os.path.join(DETAIL, 'roads_photo', '*.json'))):
             doc = json.load(open(f, encoding='utf-8'))
             for s in doc['segments']:
@@ -200,7 +205,8 @@ def loose_bays(m, src, photos):
             found[k] = None
             continue
         rest = [q for p in near for q in shapely.get_parts(minus(p, shapely.unary_union([g for g in found[max(0, k - 9):k + 9] if g is not None]))) if q.area < 6 and q.distance(found[k]) < 0.05]
-        found[k] = max(shapely.get_parts(shapely.unary_union([found[k], *(q.buffer(0.03) for q in rest)])), key=lambda q: q.area)
+        found[k] = max(shapely.get_parts(shapely.unary_union([found[k], *(q.buffer(0.03) for q in rest)])).tolist(), key=lambda q: q.area)
+        found[k] = max(shapely.get_parts(found[k].intersection(shapely.unary_union(near))).tolist(), key=lambda q: q.area)      # never beyond the road
     for g in (g for g in found if g is not None):
         near = tree.query(g, 'dwithin', distance=1.5)
         c = g.representative_point()
@@ -366,6 +372,13 @@ class Writer:
         self.close()
         self.fill()
         self.log = m.log
+
+    def solid(self):
+        """Where nobody may put a thing: the final carriageways and bays (a grass triangle in a junction is a hole in them); when only some
+        tiles are made, the outlines beyond them too."""
+        import shapely
+        made = shapely.unary_union([shapely.box(*tile_box(t)) for t in self.tiles])
+        return [g for g in ([] if self.m.whole else (minus(h, made) for h in self.m.hard)) if not g.is_empty] + [shapely.Polygon(e, hs) for _, k, e, hs in self.pieces if self.src[k].kind in ('carriage', 'junction', 'apron')]
 
     def fill(self, thin=0.03):
         """A gap of a few centimetres that areas enclose goes to the area with the longest line beside it."""

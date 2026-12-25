@@ -40,12 +40,12 @@
 {"id":"bus_shelter:-1442_1261","kind":"bus_shelter","x":-1442.03,"z":1260.69,"yaw":311.6,"h":2.5,"source":"osm","l":4.0,"w":1.6,"name":"Randene"},
 {"id":"pole:-1331_1239","kind":"pole","x":-1330.58,"z":1239.06,"yaw":237.4,"h":7.8,"source":"photo","photos":["r207329983_55f_2011-09.webp","r207329983_55b_2011-09.webp","r207329983_59f_2011-09.webp","r207329983_59b_2011-09.webp"],"post":"wood","wires":[]},
 {"id":"pole:-1359_1272","kind":"pole","x":-1359.15,"z":1272.49,"yaw":231.8,"h":8.9,"source":"lidar","post":"concrete","wires":[]},
-{"id":"sign:-1286_1185","kind":"sign","x":-1285.97,"z":1184.82,"yaw":303.1,"h":2.8,"source":"photo","photos":["r207329983_59b_2011-09.webp"],"code":"121","post":"steel"},
+{"id":"sign:-1286_1185","kind":"sign","x":-1285.66,"z":1185.31,"yaw":300.7,"h":2.8,"source":"photo","photos":["r207329983_59b_2011-09.webp"],"code":"121","post":"steel"},
 {"id":"sign:-1327_1221","kind":"sign","x":-1326.76,"z":1221.28,"yaw":139.2,"h":2.9,"source":"photo","photos":["r207329983_55f_2011-09.webp","r207329983_55b_2011-09.webp","r207329983_59f_2011-09.webp","r207329983_59b_2011-09.webp"],"code":"206","post":"steel","second":"803"},
 {"id":"sign:-1444_1262","kind":"sign","x":-1443.67,"z":1262.15,"yaw":37.2,"h":2.8,"source":"osm","code":"541","post":"steel","text":"Randene"},
-{"id":"sign:-1473_1248","kind":"sign","x":-1473.49,"z":1247.85,"yaw":217.2,"h":2.8,"source":"photo","photos":["r1405199299_1b_2011-09.webp"],"code":"541","post":"steel","text":"Randene"},
+{"id":"sign:-1473_1249","kind":"sign","x":-1472.51,"z":1248.94,"yaw":217.2,"h":2.8,"source":"photo","photos":["r1405199299_1b_2011-09.webp"],"code":"541","post":"steel","text":"Randene"},
 {"id":"sign:-1501_1216","kind":"sign","x":-1501.17,"z":1215.55,"yaw":217.2,"h":2.8,"source":"osm","code":"541","post":"steel","text":"Randene"},
-{"id":"sign:-1530_1175","kind":"sign","x":-1530.3,"z":1175.48,"yaw":217.4,"h":2.8,"source":"photo","photos":["r1405199299_5b_2011-09.webp"],"code":"203","post":"steel"}
+{"id":"sign:-1531_1175","kind":"sign","x":-1530.54,"z":1175.47,"yaw":217.4,"h":2.8,"source":"photo","photos":["r1405199299_5b_2011-09.webp"],"code":"203","post":"steel"}
 ],
 "quality":[
 {"road":207329983,"s0":1475.0,"s1":1500.0,"measured":true,"photo":true,"photos":["r207329983_59f_2011-09.webp","r207329983_59b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":1,"verges":["grass","grass"]},

@@ -44,11 +44,11 @@
  "junctions": [],
  "things": [
   {
-   "id": "advert:-2042_471",
+   "id": "advert:-2041_471",
    "kind": "advert",
-   "x": -2041.71,
-   "z": 471.45,
-   "yaw": 359.0,
+   "x": -2041.03,
+   "z": 471.47,
+   "yaw": 357.4,
    "h": 3.0,
    "source": "photo",
    "photos": [

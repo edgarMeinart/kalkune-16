@@ -54,7 +54,7 @@
 
 ],
 "things":[
-{"id":"sign:1145_1187","kind":"sign","x":1144.54,"z":1186.81,"yaw":207.9,"h":2.8,"source":"photo","photos":["r1459123001_86b_2011-09.webp"],"code":"541","post":"steel"}
+{"id":"sign:1144_1187","kind":"sign","x":1144.23,"z":1186.74,"yaw":207.9,"h":2.8,"source":"photo","photos":["r1459123001_86b_2011-09.webp"],"code":"541","post":"steel"}
 ],
 "quality":[
 {"road":531503749,"s0":1325.0,"s1":1350.0,"measured":false,"photo":true,"why":"one edge by rule","photos":["r531503749_53f_2023-05.webp","r531503749_53b_2023-05.webp"],"surface":"asphalt","wear":1,"potholes":0,"puddles":0,"shoulder":"gravel","loose_stone":1,"verges":["gravel","gravel"]},
