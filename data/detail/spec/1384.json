@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.4,
  "roof": {
-  "shape": "half_hip",
+  "shape": "hip",
   "mat": "slate",
   "colour": "#4a4a44",
   "ridge": "along",
@@ -31,12 +31,6 @@
  "frame_colour": "#e8e8e4",
  "nalichnik": false,
  "features": [
-  {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.12,
-   "w": 2.0
-  },
   {
    "kind": "antenna",
    "side": "street",

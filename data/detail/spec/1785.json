@@ -16,13 +16,13 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#d9b98a",
+  "colour": "#d8b878",
   "colour2": "#b8472e",
   "wear": 1
  },
  "plinth_h": 0.9,
  "roof": {
-  "shape": "hip",
+  "shape": "gable",
   "mat": "slate",
   "colour": "#5f5f5a",
   "ridge": "along",

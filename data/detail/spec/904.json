@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.4,
  "roof": {
-  "shape": "gable",
+  "shape": "shed",
   "mat": "slate",
   "colour": "#4a4d4a",
   "ridge": "along",

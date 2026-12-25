@@ -23,8 +23,8 @@
  "plinth_h": 0.4,
  "roof": {
   "shape": "gable",
-  "mat": "tile",
-  "colour": "#6e2b26",
+  "mat": "metal",
+  "colour": "#5a2024",
   "ridge": "across",
   "chimneys": 0
  },

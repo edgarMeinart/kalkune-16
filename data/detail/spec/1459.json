@@ -101,7 +101,11 @@
      "type": "two_sash"
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.2,
+    "style": "board",
+    "canopy": true
+   },
    "balcony": [],
    "inferred": false
   },

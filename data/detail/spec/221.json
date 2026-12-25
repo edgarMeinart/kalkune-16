@@ -17,7 +17,7 @@
  "wall": {
   "mat": "silicate",
   "colour": "#d8cdb8",
-  "colour2": "#8fa3a0",
+  "colour2": "#d8cdb8",
   "wear": 2
  },
  "plinth_h": 0.4,
@@ -103,7 +103,7 @@
      "type": "attic"
     },
     {
-     "u": 0.35,
+     "u": 0.3,
      "floor": 1,
      "w": 0.7,
      "h": 1.3,

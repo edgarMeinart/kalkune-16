@@ -1,0 +1,119 @@
+{
+ "tile": [
+  13,
+  12
+ ],
+ "segments": [
+  {
+   "id": 207329983,
+   "s0": 1000.0,
+   "s1": 1025.0,
+   "road": {
+    "surface": "asphalt",
+    "width": null,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "centre": "none",
+   "edges": "none",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r207329983_40f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "QSUC5teHwWttcMLzBOJgTg",
+     "dist": 3.7
+    },
+    {
+     "file": "r207329983_40b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "QSUC5teHwWttcMLzBOJgTg",
+     "dist": 3.7
+    }
+   ]
+  },
+  {
+   "id": 207329983,
+   "s0": 1025.0,
+   "s1": 1050.0,
+   "road": {
+    "surface": "asphalt",
+    "width": null,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "centre": "none",
+   "edges": "none",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r207329983_41f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "hRHVzfXePVPoW7qGSxJZJg",
+     "dist": 1.5
+    },
+    {
+     "file": "r207329983_41b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "hRHVzfXePVPoW7qGSxJZJg",
+     "dist": 1.5
+    }
+   ]
+  },
+  {
+   "id": 207329983,
+   "s0": 1050.0,
+   "s1": 1075.0,
+   "road": {
+    "surface": "asphalt",
+    "width": null,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "centre": "none",
+   "edges": "none",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r207329983_42f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "ra6Kj6hVNaSQHo3IJAzTdg",
+     "dist": 3.5
+    },
+    {
+     "file": "r207329983_42b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "ra6Kj6hVNaSQHo3IJAzTdg",
+     "dist": 3.5
+    }
+   ]
+  }
+ ],
+ "junctions": [],
+ "things": [],
+ "drop": []
+}

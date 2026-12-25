@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "tile",
   "colour": "#3a3d40",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#4a3328",
@@ -132,11 +132,7 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.57,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": true
   },

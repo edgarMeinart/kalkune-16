@@ -152,7 +152,7 @@
    "door": {
     "u": 0.73,
     "style": "board",
-    "canopy": true
+    "canopy": false
    },
    "balcony": [],
    "inferred": true

@@ -137,20 +137,36 @@
    "side": "right",
    "win": [
     {
-     "w": 1.0,
-     "h": 1.4,
+     "u": 0.1,
+     "floor": 0,
+     "w": 0.7,
+     "h": 1.3,
      "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 0
+     "type": "two_sash"
     },
     {
-     "w": 1.0,
+     "u": 0.33,
+     "floor": 0,
+     "w": 0.9,
      "h": 1.4,
      "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 0
+     "type": "two_sash"
+    },
+    {
+     "u": 0.58,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.85,
+     "floor": 0,
+     "w": 0.6,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
     }
    ],
    "door": null,
@@ -222,5 +238,6 @@
    "dist": 11.9
   }
  ],
- "notes": []
+ "notes": [],
+ "needs_review": true
 }

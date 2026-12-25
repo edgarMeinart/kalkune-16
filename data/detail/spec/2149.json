@@ -29,7 +29,7 @@
   "chimneys": 1
  },
  "frame_colour": "#f4f4f2",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "veranda",

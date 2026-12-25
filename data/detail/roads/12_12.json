@@ -24,10 +24,10 @@
 
 ],
 "things":[
-{"id":"pole:-1142_1001","kind":"pole","x":-1142.01,"z":1000.86,"yaw":49.4,"h":7.1,"source":"lidar","post":"wood","wires":[]}
+{"id":"pole:-1142_1001","kind":"pole","x":-1142.01,"z":1000.86,"yaw":49.4,"h":7.1,"source":"photo","photos":["r1302507742_11b_2011-09.webp","r1302507742_11f_2011-09.webp","r207329983_50b_2011-09.webp","r207329983_50f_2011-09.webp"],"post":"wood","wires":[]}
 ],
 "quality":[
-{"road":207329983,"s0":1075.0,"s1":1100.0,"measured":true,"photo":false},
+{"road":207329983,"s0":1075.0,"s1":1100.0,"measured":true,"photo":true,"photos":["r207329983_43f_2011-09.webp","r207329983_43b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":0},
 {"road":207329983,"s0":1100.0,"s1":1125.0,"measured":true,"photo":true,"photos":["r207329983_44f_2011-09.webp","r207329983_44b_2011-09.webp"],"surface":"asphalt","wear":1,"potholes":0,"puddles":0,"shoulder":"grass","loose_stone":0},
 {"road":207329983,"s0":1125.0,"s1":1150.0,"measured":true,"photo":true,"photos":["r207329983_45f_2011-09.webp","r207329983_45b_2011-09.webp"],"surface":"asphalt","wear":1,"potholes":0,"puddles":0,"shoulder":"grass","loose_stone":0},
 {"road":207329983,"s0":1150.0,"s1":1175.0,"measured":true,"photo":true,"photos":["r207329983_46f_2011-09.webp","r207329983_46b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":0,"puddles":0,"shoulder":"grass","loose_stone":0},

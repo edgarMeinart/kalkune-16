@@ -13,10 +13,10 @@
  "confidence": 0.7,
  "kind": "house",
  "storeys": 1,
- "attic": false,
+ "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#b5674a",
+  "colour": "#c98f70",
   "colour2": null,
   "wear": 1
  },
@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#6b6e62",
+  "colour": "#5a5a50",
   "ridge": "across",
   "chimneys": 1
  },

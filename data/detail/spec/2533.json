@@ -24,8 +24,8 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#6b6a66",
-  "ridge": "along",
+  "colour": "#4a4a48",
+  "ridge": "across",
   "chimneys": 0
  },
  "frame_colour": "#9a6a3a",
@@ -202,5 +202,6 @@
    "dist": 42.7
   }
  ],
- "notes": []
+ "notes": [],
+ "needs_review": true
 }

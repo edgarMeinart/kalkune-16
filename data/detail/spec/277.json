@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#5a5450",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#f4f4f0",
@@ -93,11 +93,7 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.4,
-    "style": "panel",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

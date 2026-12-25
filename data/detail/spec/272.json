@@ -45,6 +45,11 @@
    "kind": "ladder",
    "side": "left",
    "u": 0.4
+  },
+  {
+   "kind": "ladder",
+   "side": "left",
+   "u": 0.6
   }
  ],
  "fence": {
@@ -110,7 +115,11 @@
      "type": "attic"
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.5,
+    "style": "board",
+    "canopy": false
+   },
    "balcony": [],
    "inferred": false
   },

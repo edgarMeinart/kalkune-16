@@ -17,7 +17,7 @@
  "wall": {
   "mat": "plaster",
   "colour": "#cfcfcb",
-  "colour2": "#a8523c",
+  "colour2": "#a85a45",
   "wear": 1
  },
  "plinth_h": 0.4,

@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.7,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "silicate",
@@ -160,14 +160,6 @@
   {
    "side": "right",
    "win": [
-    {
-     "u": 0.35,
-     "floor": 0,
-     "w": 1.2,
-     "h": 1.4,
-     "sill": 0.9,
-     "type": "two_sash"
-    },
     {
      "u": 0.3,
      "floor": 1,

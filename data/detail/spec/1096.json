@@ -250,5 +250,6 @@
  "notes": [
   "door on the left side: no photo shows one",
   "street: window at u 0.95, floor 0 left out (no room)"
- ]
+ ],
+ "needs_review": true
 }

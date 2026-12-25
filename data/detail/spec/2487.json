@@ -13,11 +13,11 @@
  "confidence": 0.45,
  "kind": "house",
  "storeys": 1,
- "attic": false,
+ "attic": true,
  "wall": {
   "mat": "silicate",
   "colour": "#c8c2b8",
-  "colour2": null,
+  "colour2": "#3f5a3a",
   "wear": 2
  },
  "plinth_h": 0.6,
@@ -69,6 +69,14 @@
      "u": 0.75,
      "floor": 0,
      "w": 1.4,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.55,
+     "floor": 0,
+     "w": 0.9,
      "h": 1.3,
      "sill": 0.85,
      "type": "two_sash"

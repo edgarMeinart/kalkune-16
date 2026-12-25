@@ -29,7 +29,7 @@
   "chimneys": 0
  },
  "frame_colour": "#d8d8d0",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "gas_pipe",
@@ -63,18 +63,18 @@
      "type": "one_sash"
     }
    ],
-   "door": {
-    "u": 0.5,
-    "style": "metal",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
   {
    "side": "left",
    "win": [],
-   "door": null,
+   "door": {
+    "u": 0.5,
+    "style": "metal",
+    "canopy": false
+   },
    "balcony": [],
    "inferred": true
   },

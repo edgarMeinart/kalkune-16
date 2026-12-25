@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "brick_red",
-  "colour": "#b5654a",
+  "colour": "#9a6552",
   "colour2": null,
   "wear": 3
  },
@@ -25,11 +25,11 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#6e6e68",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 1
  },
  "frame_colour": "#6b2e22",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "downpipe",
@@ -200,5 +200,6 @@
    "dist": 19.2
   }
  ],
- "notes": []
+ "notes": [],
+ "needs_review": true
 }

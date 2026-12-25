@@ -29,7 +29,7 @@
   "chimneys": 0
  },
  "frame_colour": "#e8e6e0",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "dormer",

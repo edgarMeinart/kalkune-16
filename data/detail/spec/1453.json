@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.5,
  "roof": {
-  "shape": "gable",
+  "shape": "shed",
   "mat": "slate",
   "colour": "#3a3a3e",
   "ridge": "along",
@@ -120,7 +120,7 @@
    "door": {
     "u": 0.88,
     "style": "board",
-    "canopy": false
+    "canopy": true
    },
    "balcony": [],
    "inferred": false

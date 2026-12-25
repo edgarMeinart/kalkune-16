@@ -44,7 +44,7 @@
  ],
  "fence": {
   "type": "sheet",
-  "h": 0.9,
+  "h": 0.6,
   "colour": "#2e5a3a",
   "setback": 3.5,
   "gate_u": 0.95
@@ -214,5 +214,6 @@
  ],
  "notes": [
   "door on the right side: no photo shows one"
- ]
+ ],
+ "needs_review": true
 }

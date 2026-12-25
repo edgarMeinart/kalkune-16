@@ -1,0 +1,116 @@
+{
+ "tile": [
+  12,
+  12
+ ],
+ "segments": [
+  {
+   "id": 207329983,
+   "s0": 1075.0,
+   "s1": 1100.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": null,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "centre": "none",
+   "edges": "none",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r207329983_43f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "NHtuBt6LNPxtSgcIuGCkGw",
+     "dist": 0.6
+    },
+    {
+     "file": "r207329983_43b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "NHtuBt6LNPxtSgcIuGCkGw",
+     "dist": 0.6
+    }
+   ]
+  },
+  {
+   "id": 1302507742,
+   "s0": 275.0,
+   "s1": 295.87,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": null,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "centre": "none",
+   "edges": "none",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r1302507742_11f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "LIbgcDXTtvRyXA0VzOrEbQ",
+     "dist": 3.8
+    },
+    {
+     "file": "r1302507742_11b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "LIbgcDXTtvRyXA0VzOrEbQ",
+     "dist": 3.8
+    }
+   ]
+  }
+ ],
+ "junctions": [
+  {
+   "id": "jct:-1141_1014",
+   "at": [
+    -1140.51,
+    1014.35
+   ],
+   "marks": [],
+   "photos": [
+    "r1302507742_11b_2011-09.webp",
+    "r1302507742_11f_2011-09.webp",
+    "r207329983_50b_2011-09.webp",
+    "r207329983_50f_2011-09.webp"
+   ]
+  }
+ ],
+ "things": [
+  {
+   "id": "pole:-1142_1001",
+   "kind": "pole",
+   "x": -1142.01,
+   "z": 1000.86,
+   "yaw": 49.4,
+   "h": 7.1,
+   "source": "photo",
+   "photos": [
+    "r1302507742_11b_2011-09.webp",
+    "r1302507742_11f_2011-09.webp",
+    "r207329983_50b_2011-09.webp",
+    "r207329983_50f_2011-09.webp"
+   ],
+   "post": "wood",
+   "wires": []
+  }
+ ],
+ "drop": []
+}

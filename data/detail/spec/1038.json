@@ -33,7 +33,7 @@
  "features": [],
  "fence": {
   "type": "picket",
-  "h": 1.1,
+  "h": 0.9,
   "colour": "#3d7f9a",
   "setback": 1.5,
   "gate_u": 0.9

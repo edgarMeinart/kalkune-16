@@ -25,10 +25,10 @@
   "shape": "gable",
   "mat": "metal",
   "colour": "#2e2e2e",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 0
  },
- "frame_colour": "#f2f2f2",
+ "frame_colour": "#b5502f",
  "nalichnik": true,
  "features": [
   {
@@ -119,12 +119,7 @@
     "style": "board",
     "canopy": true
    },
-   "balcony": [
-    {
-     "u": 0.4,
-     "floor": 1
-    }
-   ],
+   "balcony": [],
    "inferred": false
   },
   {

@@ -32,12 +32,6 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.5,
-   "w": 0.8
-  },
-  {
    "kind": "meter_box",
    "side": "street",
    "u": 0.72

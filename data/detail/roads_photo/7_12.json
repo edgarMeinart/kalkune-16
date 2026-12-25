@@ -1,0 +1,47 @@
+{
+ "tile": [
+  7,
+  12
+ ],
+ "segments": [
+  {
+   "id": 72605223,
+   "s0": 600.0,
+   "s1": 615.32,
+   "road": {
+    "surface": "gravel",
+    "width": null,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 2,
+    "marking": "none"
+   },
+   "centre": "none",
+   "edges": "none",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r72605223_24f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "O9BGeb8VrUNH7CTZDcuHfQ",
+     "dist": 22.8
+    },
+    {
+     "file": "r72605223_24b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "O9BGeb8VrUNH7CTZDcuHfQ",
+     "dist": 22.8
+    }
+   ]
+  }
+ ],
+ "junctions": [],
+ "things": [],
+ "drop": []
+}
