@@ -105,6 +105,19 @@ def closest(P, A, B, reach):
     return d, k, t
 
 
+def islands_of_earth(F):
+    """A paved island of the map in the middle of a bay of earth is not there in the photos: it becomes a part of the bay."""
+    bays = [np.asarray(r, np.float64) for a in F['areas'] if str(a['id']).startswith('bay') for r in [a['ring'], *(a.get('holes') or [])]]
+    if not bays:
+        return
+    A, B = np.concatenate(bays), np.concatenate([np.roll(r, -1, 0) for r in bays])
+    for a in F['areas']:
+        if a['kind'] == 'island' and a['surface'] not in GREEN and (seg_dist(np.asarray(a['ring'], np.float64), A, B, 1.0) < 0.3).all():
+            a.update(kind='carriage', surface='dirt')
+            r = np.asarray(a['ring'], np.float64)
+            F['edges'] = [e for e in F.get('edges') or [] if not (seg_dist(np.asarray(e['pts'], np.float64), r, np.roll(r, -1, 0), 1.0) < 0.35).all()]
+
+
 class Area:
     def __init__(self, a, own):
         self.id, self.kind, self.surface, self.own = a['id'], a['kind'], a['surface'], own
@@ -206,6 +219,7 @@ class Pave:
             if os.path.exists(p):
                 F = json.load(open(p, encoding='utf-8'))
                 self.have.add((di, dj))
+                islands_of_earth(F)
                 for a in F['areas']:
                     if a.get('level'):                              # a bridge: its slab is the road
                         continue
@@ -317,8 +331,19 @@ class Pave:
         w = next((w for w in self.R.ways if w.id == self.areas[n].road), None)
         if w is None:
             return False
-        s = float(w.project(m[:1], m[1:])[1][0])
-        return any(q.get('road') == w.id and q.get('s0') is not None and q['s0'] <= s <= q['s1'] and q.get('shoulder') in ('dirt', 'gravel', 'dirt_grass') for q in self.quality)
+        rows = [q for q in self.quality if q.get('road') == w.id and q.get('s0') is not None]
+        return self._verge(w, rows, m, 0.0) in ('dirt', 'gravel', 'dirt_grass')
+
+    @staticmethod
+    def _verge(w, rows, m, eps=1.0):
+        """What the photos say lies beside the road w at the point m: `verges` is [left, right] along the road, `shoulder` both sides."""
+        o, s = (float(v[0]) for v in w.project(m[:1], m[1:]))
+        for q in rows:
+            if q['s0'] - eps <= s <= q['s1'] + eps:
+                says = (q.get('verges') or (None, None))[o > 0] or q.get('shoulder')
+                if says:
+                    return says
+        return None
 
     def _on_rect(self, P, eps=0.006):
         x0, z0, x1, z1 = self.R.rect
@@ -403,10 +428,7 @@ class Pave:
             m = (self.A[n] + self.B[n]) / 2
             w = town.get(a.road)
             cls = w.cls if w else 'service'
-            says = None
-            if w is not None:
-                s = float(w.project(m[:1], m[1:])[1][0])
-                says = next((q.get('shoulder') for q in rows.get(a.road, []) if q['s0'] - 1 <= s <= q['s1'] + 1 and q.get('shoulder')), None)
+            says = self._verge(w, rows.get(a.road, []), m) if w is not None else None
             width = {'main': 0.75, 'street': 0.80}.get(cls, 0.62) * (0.8 if a.loose else 1.0) * (1.5 if a.id.startswith('jct') else 1.0)
             width *= {'dirt': 1.8, 'gravel': 2.0, 'dirt_grass': 1.6, 'grass': 1.0, 'curb': 0.3}.get(says, 1.0)
             if any(t['kind'] == 'sign' and str(t.get('code'))[:3] == '541' and math.dist((t['x'], t['z']), m) < 11 for t in self.things):
