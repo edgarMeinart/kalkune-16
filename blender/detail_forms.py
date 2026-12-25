@@ -542,7 +542,9 @@ class Forms:
         while n < 26:
             z = dep + tread * n * front
             e = [tread * n * s for s in sides]
-            gr = [self.ground_at(*sd.P(a, -q, 0)[:2]) for q in (z + 0.05, z + 0.25) for a in np.linspace(a0 - e[0], a1 + e[1], 5)]
+            at = [(a, q) for q in (z + 0.05, z + 0.25) for a in np.linspace(a0 - e[0], a1 + e[1], 5)] if front else \
+                [(a, q) for k, a in enumerate((a0 - e[0], a1 + e[1])) if sides[k] for a in (a + (2 * k - 1) * 0.05, a + (2 * k - 1) * 0.25) for q in np.linspace(0.2, dep, 4)]
+            gr = [self.ground_at(*sd.P(a, -q, 0)[:2]) for a, q in at]
             # the ground before the last step is not level: each point of it must be in reach (one edge alone is no flight)
             if top - (0.17 * (n + 1) if n else ONE_EDGE) <= max(gr) + 0.02 and (top - min(gr) <= RISE_MAX * (n + 1) + 0.005 if n else top - float(np.percentile(gr, 25)) <= ONE_EDGE + 0.02):
                 break
