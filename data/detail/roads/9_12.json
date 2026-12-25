@@ -29,7 +29,7 @@
 {"kind":"centre_dash","pts":[[-1818.59,788.17],[-1834.11,768.0]],"w":0.12,"wear":1,"source":"photo"}
 ],
 "things":[
-
+{"id":"sign:-1822_797","kind":"sign","x":-1822.5,"z":796.74,"yaw":297.6,"h":2.8,"source":"photo","photos":["r284030372_0f_2011-09.webp"],"code":"206","post":"steel"}
 ],
 "quality":[
 {"road":284030372,"s0":11.55,"s1":25.0,"measured":false,"photo":true,"why":"one edge by rule","photos":["r284030372_0f_2011-09.webp","r284030372_0b_2011-09.webp"],"surface":"gravel","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":1},

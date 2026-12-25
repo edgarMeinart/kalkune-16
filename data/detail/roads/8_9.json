@@ -24,7 +24,7 @@
 {"kind":"centre_dash","pts":[[-2275.06,190.51],[-2292.09,168.28],[-2304.0,152.55]],"w":0.12,"wear":1,"source":"photo"}
 ],
 "things":[
-{"id":"sign:-2228_244","kind":"sign","x":-2227.61,"z":243.87,"yaw":260.6,"h":2.8,"source":"photo","photos":["r694308220_45b_2011-09.webp"],"code":"907","post":"steel"},
+{"id":"sign:-2228_244","kind":"sign","x":-2227.53,"z":243.97,"yaw":259.1,"h":2.8,"source":"photo","photos":["r694308220_45b_2011-09.webp"],"code":"907","post":"steel"},
 {"id":"signal:-2283_171","kind":"signal","x":-2283.26,"z":171.05,"yaw":37.6,"h":3.9,"source":"photo","photos":["r694308220_48f_2011-09.webp","r694308220_48b_2011-09.webp","r694308220_49f_2011-09.webp","r694308220_49b_2011-09.webp"],"heads":1,"arm":0}
 ],
 "quality":[

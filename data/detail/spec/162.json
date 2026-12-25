@@ -25,8 +25,9 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#83847f",
-  "ridge": "along",
-  "chimneys": 1
+  "ridge": "across",
+  "chimneys": 1,
+  "peak": 0.33
  },
  "frame_colour": "#e8e6df",
  "nalichnik": false,
@@ -151,6 +152,10 @@
  "notes": [
   "the photos do not show the house",
   "storeys 2 -> 1: the scan gives 7.15 m",
-  "door on the street side: no photo shows one"
- ]
+  "door on the street side: no photo shows one",
+  "ridge along -> across: the scan"
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

@@ -26,7 +26,8 @@
   "mat": "slate",
   "colour": "#83847f",
   "ridge": "across",
-  "chimneys": 0
+  "chimneys": 0,
+  "peak": 0.4
  },
  "frame_colour": "#e8e6df",
  "nalichnik": false,
@@ -236,5 +237,8 @@
   "the photo seems to show another house: the scan refuses its height",
   "door on the street side: no photo shows one",
   "street: window at u 0.50, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

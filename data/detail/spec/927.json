@@ -157,5 +157,8 @@
   "storeys 2 -> 1: the scan gives 7.13 m",
   "door on the street side: no photo shows one",
   "street: window at u 0.38, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

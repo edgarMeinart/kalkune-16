@@ -175,7 +175,7 @@
 {"id":"pole:-2015_-1248","kind":"pole","x":-2014.76,"z":-1247.75,"yaw":356.3,"h":8.0,"source":"lidar","post":"concrete","wires":[]},
 {"id":"pole:-2033_-1172","kind":"pole","x":-2033.43,"z":-1172.17,"yaw":343.6,"h":7.9,"source":"lidar","post":"concrete","wires":[]},
 {"id":"sign:-1820_-1279","kind":"sign","x":-1819.75,"z":-1279.02,"yaw":75.9,"h":2.8,"source":"osm","code":"541","post":"steel","text":"Staru iela"},
-{"id":"sign:-1824_-1106","kind":"sign","x":-1823.63,"z":-1106.25,"yaw":155.8,"h":2.8,"source":"photo","photos":["r694354732_41b_2011-09.webp"],"code":"301","post":"steel"},
+{"id":"sign:-1824_-1106","kind":"sign","x":-1823.75,"z":-1106.23,"yaw":155.8,"h":2.8,"source":"photo","photos":["r694354732_41b_2011-09.webp"],"code":"301","post":"steel"},
 {"id":"sign:-1841_-1275","kind":"sign","x":-1841.38,"z":-1274.81,"yaw":255.9,"h":2.8,"source":"osm","code":"541","post":"steel","text":"Staru iela"}
 ],
 "quality":[

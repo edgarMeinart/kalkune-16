@@ -26,7 +26,8 @@
   "mat": "metal",
   "colour": "#4a4a4e",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "peak": 0.33
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -215,5 +216,8 @@
  "notes": [
   "storeys 2 -> 1: the scan gives 8.07 m",
   "door on the left side: no photo shows one"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

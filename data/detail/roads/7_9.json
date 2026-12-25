@@ -25,7 +25,7 @@
 ],
 "things":[
 {"id":"guardrail:-2404_8","kind":"guardrail","x":-2404.31,"z":8.31,"yaw":0,"h":0.8,"source":"lidar","pts":[[-2411.35,-0.7],[-2404.31,8.31],[-2397.47,17.47]],"colour":"#9aa0a2"},
-{"id":"sign:-2405_35","kind":"sign","x":-2405.4,"z":35.21,"yaw":217.4,"h":2.8,"source":"photo","photos":["r694308220_56b_2011-09.webp"],"code":"115","post":"steel","second":"803","text":"400 m"}
+{"id":"sign:-2406_35","kind":"sign","x":-2405.84,"z":35.24,"yaw":217.4,"h":2.8,"source":"photo","photos":["r694308220_56b_2011-09.webp"],"code":"115","post":"steel","second":"803","text":"400 m"}
 ],
 "quality":[
 {"road":694308220,"s0":1250.0,"s1":1275.0,"measured":true,"photo":true,"photos":["r694308220_50f_2011-09.webp","r694308220_50b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":0,"verges":["grass","grass"]},

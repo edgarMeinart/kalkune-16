@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#4a4a45",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#f2f2f0",
@@ -225,6 +225,10 @@
   "door on the right side: no photo shows one",
   "street: window at u 0.30, floor 1 left out (no room)",
   "street: window at u 0.80, floor 1 left out (no room)",
-  "right: window at u 0.75, floor 0 left out (no room)"
- ]
+  "right: window at u 0.75, floor 0 left out (no room)",
+  "ridge across -> along: the scan"
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

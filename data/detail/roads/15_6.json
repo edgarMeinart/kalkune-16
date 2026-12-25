@@ -163,6 +163,7 @@
 {"id":"sign:-280_-645","kind":"sign","x":-280.48,"z":-644.77,"yaw":21.7,"h":3.5,"source":"lidar","code":"535","post":"steel"},
 {"id":"sign:-292_-672","kind":"sign","x":-291.53,"z":-672.34,"yaw":22.0,"h":2.8,"source":"osm","code":"541","post":"steel","text":"Tirgoņu iela"},
 {"id":"sign:-308_-688","kind":"sign","x":-307.67,"z":-687.8,"yaw":202.0,"h":2.8,"source":"osm","code":"541","post":"steel","text":"Tirgoņu iela"},
+{"id":"sign:-312_-736","kind":"sign","x":-312.44,"z":-736.2,"yaw":112.9,"h":2.8,"source":"photo","photos":["r107216421_42f_2011-09.webp"],"code":"206","post":"steel"},
 {"id":"sign:-367_-711","kind":"sign","x":-366.71,"z":-710.9,"yaw":113.5,"h":2.8,"source":"osm","code":"541","post":"steel","text":"Tirgoņu iela"},
 {"id":"sign:-417_-679","kind":"sign","x":-417.41,"z":-678.75,"yaw":293.5,"h":2.8,"source":"osm","code":"541","post":"steel","text":"Tirgoņu iela"},
 {"id":"signal:-262_-572","kind":"signal","x":-262.02,"z":-572.38,"yaw":202.3,"h":3.5,"source":"photo","photos":["j-264_-589_a2_2011-09.webp","j-264_-589_m3_2011-09.webp","r1092407015_2b_2011-09.webp","r1092407015_2f_2011-09.webp"],"heads":1,"arm":0}

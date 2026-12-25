@@ -23,6 +23,7 @@ from geo import Frame  # noqa: E402
 OUT = os.path.join(ROOT, 'data', 'detail', 'roads_photo')
 PHOTOS = os.path.join(V.STREET, 'photos')
 SMALL, CUT, POINTS = 960, 224, 5            # px of a road photo and of a near cut; points in one request
+LEFT = 20                                   # thousandths of the width: Sonnet says each post that much too far left (28 posts of 30 looked at)
 LATE = '2014'                               # a photo of this year or later shows a newer road: it is used only where no older one exists, and it paints no line
 EYE = 2.5                                   # m: the height of the camera
 WIDE = {'main': 7.5, 'street': 5.5, 'service': 3.5, 'track': 2.8}      # m: a road without a measured width
@@ -239,7 +240,7 @@ class Block:
                 if 1 <= v['photo'] <= len(shots) and shots[v['photo'] - 1][0]['date'] < LATE:
                     p = shots[v['photo'] - 1][0]
                     if not any(p is o and v['kind'] == w['kind'] and v['code'] == w['code'] and abs(v['u'] - w['u']) < 25 for _, w, o in extra):
-                        extra.append((self.ray(p, v['u'], v['dist']), v, p))        # not one post twice, near and far on one ray
+                        extra.append((self.ray(p, v['u'] + LEFT, v['dist']), v, p))        # not one post twice, near and far on one ray
             if kind == 'junction':
                 if shots[0][0]['date'] >= LATE:
                     a['marks'] = []
