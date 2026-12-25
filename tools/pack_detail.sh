@@ -20,7 +20,13 @@ if [ "${1:-}" != "--index" ]; then
   if [ -f "$RAW/detail_parts.glb" ] && { [ "${1:-}" = --all ] || [ "$RAW/detail_parts.glb" -nt "$PUB/detail_parts.glb" ]; }; then
     "$GLTFPACK" -i "$RAW/detail_parts.glb" -o "$PUB/detail_parts.glb" "${KEEP[@]}" -tc -tp -tu normal,attrib
   fi
-  for f in "$RAW"/d_*.glb "$RAW"/n_*.glb "$RAW"/site.glb; do
+  # the roads of the site go with k16.glb in the page: the game starts with them
+  if [ -f "$RAW/site.glb" ] && { [ "${1:-}" = --all ] || [ "$RAW/site.glb" -nt "$PUB/site_roads.glb" ]; }; then
+    cp "$RAW/site.glb" "$TMP/raw.glb"
+    "$ROOT/tools/round_glb.py" "$TMP/raw.glb"
+    "$GLTFPACK" -i "$TMP/raw.glb" -o "$PUB/site_roads.glb" "${KEEP[@]}" >/dev/null
+  fi
+  for f in "$RAW"/d_*.glb "$RAW"/n_*.glb; do
     [ -f "$f" ] || continue
     [ "${1:-}" = --all ] || [ "$f" -nt "$PUB/detail/$(basename "$f")" ] || continue
     cp "$f" "$TMP/raw.glb"
@@ -70,7 +76,7 @@ rooms, panes = (sum(h[q] for h in houses.values()) for q in (0, 1))
 if rooms > 65000 or panes > 260000:
     sys.exit(f'pack_detail.sh: {rooms} rooms, {panes} panes: over the limits 65000 and 260000 of the client')
 with open(os.path.join(pub, 'detail.json.new'), 'w', encoding='utf-8') as f:
-    site = dict(site=1) if os.path.exists(os.path.join(pub, 'detail', 'site.glb')) else {}          # the roads of the site (build_site_roads.py)
+    site = dict(site=1) if os.path.exists(os.path.join(pub, 'site_roads.glb')) else {}          # the roads of the site (build_site_roads.py)
     json.dump(dict(tiles=tiles, chunks=chunks, houses=houses, **site), f, separators=(',', ':'))
 os.replace(os.path.join(pub, 'detail.json.new'), os.path.join(pub, 'detail.json'))         # a game that loads now reads a whole file
 print(f'pack_detail.sh: {len(tiles)} tiles, {len(houses)} houses, {len(chunks)} chunks, {rooms} rooms, {panes} panes, {tris} triangles, '

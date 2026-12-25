@@ -3,7 +3,7 @@ import { loadModel } from './gltf.js';
 import { tuneMaterial } from './detail.js';
 import { trisOf } from './cuts.js';
 
-// The measured public roads on the ground of the site (blender/build_site_roads.py, detail/site.glb). That ground is a part
+// The measured public roads on the ground of the site (blender/build_site_roads.py, site_roads.glb). That ground is a part
 // of k16.glb: the triangles that the new surface replaces go out of its index, and the new meshes, with the same vertices
 // at the border, become nodes of the ground: they collide, take craters, grass and rain as the rest of it.
 
@@ -48,11 +48,11 @@ function meshOf(root, name, material) {
  * @returns {Promise<object | null>} the extras of the file: `clear` = [[x0, z0, x1, z1], ...] where no tree stands
  */
 export async function laySiteRoads({ root, gltfLoader, parts, aniso }) {
-  const gltf = await loadModel(gltfLoader, 'detail/site.glb'), D = JSON.parse(gltf.scene.getObjectByName('detail_extras').userData.json);
+  const gltf = await loadModel(gltfLoader, 'site_roads.glb'), D = JSON.parse(gltf.scene.getObjectByName('detail_extras').userData.json);
   // all or nothing: the file fits only the k16.glb that it was made for
   const cuts = Object.entries(D.gcut).map(([key, cut]) => [meshOf(root, ...key.split('|')), cut]);
   if (D.ccut) cuts.push([meshOf(root, 'solid__K0_curbs'), D.ccut]);
-  if (cuts.some(([mesh, cut]) => mesh?.geometry.index.count !== cut.n)) { console.warn('siteRoads: detail/site.glb is not of this k16.glb'); return null; }
+  if (cuts.some(([mesh, cut]) => mesh?.geometry.index.count !== cut.n)) { console.warn('siteRoads: site_roads.glb is not of this k16.glb'); return null; }
   for (const [mesh, cut] of cuts) {
     const gone = trisOf(cut), idx = mesh.geometry.index.array;
     mesh.geometry.setIndex(new THREE.BufferAttribute(idx.filter((_, k) => !gone.has(Math.floor(k / 3))), 1));

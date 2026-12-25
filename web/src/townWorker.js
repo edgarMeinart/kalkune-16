@@ -532,7 +532,7 @@ function keepParts(m, fence) {
   return out.length === m.length ? m : new Float32Array(out);
 }
 
-/** What stands at the measured roads of the site (detail/site.glb): its wires, its things and their walls. Its surfaces: siteRoads.js. */
+/** What stands at the measured roads of the site (site_roads.glb): its wires, its things and their walls. Its surfaces: siteRoads.js. */
 async function loadSite(msg) {
   const { meshes: all, detail } = await readTile(await fetchBuffer(msg.url));
   const lists = [[undefined, undefined], [detail.inst, detail.brk]], things = thingsOf(lists), own = ownWalls(lists);

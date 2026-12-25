@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { asset } from './assets.js';
 import { Backoff, HOST, tileFile } from './tiles.js';
 import { loadModel } from './gltf.js';
 import { TileCollision, TownCollision } from './townCollide.js';
@@ -432,7 +433,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       physics.refresh(_p.set((SITE[0] + SITE[2]) / 2, 0, (SITE[1] + SITE[3]) / 2), tile.size);
       renderer.shadowMap.needsUpdate = true;
     });
-    workers[0].postMessage({ op: 'site', id, url: new URL(asset('detail/site.glb'), location.href).href, tile });
+    workers[0].postMessage({ op: 'site', id, url: new URL(asset('site_roads.glb'), location.href).href, tile });
   }
   function unload(tile) {
     things.removeTile(tile.key);
