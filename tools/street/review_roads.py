@@ -78,7 +78,7 @@ def targets(b, cam):
             u, d = b.photos.where(p, *c)
             if d < 9 or d < 38 and 0 < u < 1000:
                 n += 1
-                row = next((q for q in b.docs[t]['quality'] if q.get('road') == r['id'] and abs(q['s0'] // route.STEP - k) < 1), {})
+                row = next((q for q in b.docs[t]['quality'] if 's0' in q and q.get('road') == r['id'] and abs(q['s0'] // route.STEP - k) < 1), {})      # a junction has `id`, `at`
                 have = ', '.join(f'{f} {row[f]}' for f in ('surface', 'wear', 'potholes', 'shoulder') if f in row)
                 out[f's{n}'] = ('segment', f'road {r["name"] or r["id"]}, {"under the camera" if d < 9 else f"{d:.0f} m away at {u:.0f}"}{": " + have if have else ""}', (t, r, k))
     return out
