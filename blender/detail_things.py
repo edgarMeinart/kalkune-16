@@ -93,9 +93,9 @@ def lamp(post, arms, head):
             for y in (0.7, 1.6):
                 g.box(-0.13, y, -0.315, 0.13, y + 0.04, 0.128, METAL, DARK)
             for y, x in ((H + 0.05, 0.16), (H - 0.25, 0.16)):
-                g.box(-x, y - 0.02, -0.02, x, y + 0.02, 0.02, METAL, DARK)
+                g.box(-0.02, y - 0.02, -x, 0.02, y + 0.02, x, METAL, DARK)
                 for q in (-x + 0.02, x - 0.02):
-                    g.tube(q, 0, y + 0.02, y + 0.13, 0.035, 0.022, METAL, WHITE, n=6)
+                    g.tube(0, q, y + 0.02, y + 0.13, 0.035, 0.022, METAL, WHITE, n=6)
             r, start, mat, tint = 0.024, H - 1.0, METAL, DARK
         for k in ((1,) if arms == 1 else (1, -1)):
             if post == 'wood':
@@ -127,7 +127,7 @@ def pole(kind):
 
 
 POLE_WIRES = [(-0.64, 8.95), (0.64, 8.95), (-0.39, 8.35), (0.39, 8.35)]          # (x, y) of the insulators
-LAMP_WIRES = {'concrete': [(0.0, 8.45), (0.0, 8.15)], 'steel': [], 'wood': [(-0.14, 8.18), (0.14, 8.18)]}
+LAMP_WIRES = {'concrete': [(0.0, 8.45), (0.0, 8.15)], 'steel': [], 'wood': [(0.0, 8.18, 0.14), (0.0, 7.88, -0.14)]}      # (x, y, z): its bars lie across the road, one wire on each
 
 
 def _outline(shape):
@@ -407,7 +407,7 @@ def post_of(t):
         return 'concrete' if t.get('post') == 'concrete' else 'wood', 1.0, POLE_WIRES
     post = t.get('post') if t.get('post') in HEIGHT else 'concrete'
     h = float(np.clip(t.get('h') or HEIGHT[post], 4.0, 12.0)) / HEIGHT[post]
-    return post, h, [(a, b * h) for a, b in LAMP_WIRES[post]]
+    return post, h, [(a[0], a[1] * h, *a[2:]) for a in LAMP_WIRES[post]]
 
 
 def cell_of(x, z):
@@ -646,7 +646,7 @@ def _beside(P, x, z):
 def _wires(deco, a, wa, b, wb):
     def points(row, w):
         c, n = math.cos(row[3]), math.sin(row[3])
-        return [np.array((row[0] + c * x, row[1] + y, row[2] - n * x)) for x, y in w]
+        return [np.array((row[0] + c * x + n * z, row[1] + y, row[2] - n * x + c * z)) for x, y, z in ((*q, 0.0)[:3] for q in w)]
     A, B = points(a, wa), points(b, wb)
     n = min(len(A), len(B))
     if not n:
