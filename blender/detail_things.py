@@ -463,6 +463,17 @@ def wire_net():
         if any(x * p + z * q > -0.6 for p, q in ends[u]) or any(-x * p - z * q > -0.6 for p, q in ends[v]):
             continue
         add(u, v)
+    # the arm of a pole stands across its line: where the file has it along the line, one wire of the pole would run in the other
+    for k, dirs in ends.items():
+        if can[k]['kind'] != 'pole' or not dirs:
+            continue
+        twice = sum(complex(z, x) ** 2 for x, z in dirs)              # both directions of a line are the same one
+        if abs(twice) < 1e-6:
+            continue
+        along, was = math.degrees(np.angle(twice)) / 2, can[k].get('yaw') or 0.0
+        along += 180.0 * round((was - along) / 180.0)
+        if abs(was - along) > 30.0:
+            posts[k] = dict(can[k], yaw=along)
     _NET.update(posts=posts, lines=lines)
     return posts, lines
 
@@ -524,7 +535,7 @@ def place(R, F, keep, inst, deco, col, extras):
             if row:
                 at[t['id']] = (row, wires)
         elif kind == 'pole':
-            row = put(f"pole_{'concrete' if t.get('post') == 'concrete' else 'wood'}", x, z, yaw, r=0.35)
+            row = put(f"pole_{'concrete' if t.get('post') == 'concrete' else 'wood'}", x, z, math.radians(posts[t['id']].get('yaw') or 0.0), r=0.35)
             if row:
                 at[t['id']] = (row, POLE_WIRES)
         elif kind == 'sign':
