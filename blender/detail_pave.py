@@ -1178,6 +1178,7 @@ class Pave:
         for v in np.nonzero(fixed)[0]:
             y[v] = G.V[back[int(base[v])], 1]
         mat, own, kind = self._classes(M, rings)
+        self._to_the_wall(X, F, mat, own, kind)
         piece = np.full(len(F), -1)
         for q, (ring, _, _) in enumerate(self.pieces):
             f = np.nonzero((M > ring.min(0)).all(1) & (M < ring.max(0)).all(1) & (mat == TAR))[0]
@@ -1312,6 +1313,26 @@ class Pave:
                         out.append(np.array([v, n]) if q == 0 else np.array([n, v]))
                 L = np.array(out)
         return L
+
+    def _to_the_wall(self, X, F, mat, own, kind):
+        """Paving that ends a hand from a wall goes on to the wall: no teeth of grass between them."""
+        free = np.nonzero((own < 0) & (mat == GRASS))[0]
+        hard = np.nonzero(np.isin(mat, [MAT[q] for q in HARD]) & (kind != 'rim'))[0]
+        if not len(free) or not len(hard):
+            return
+        by = np.full(len(X), -1)
+        by[F[hard].ravel()] = np.repeat(hard, 3)
+        free = free[(by[F[free]] >= 0).any(1)]
+        v = np.unique(F[free])
+        near_ = np.zeros(len(X), bool)
+        for H, (A, B) in self.R.keep.houses if len(v) else ():
+            m = v[(X[v] > H.min(0) - 0.5).all(1) & (X[v] < H.max(0) + 0.5).all(1)]
+            if len(m):
+                near_[m[seg_dist(X[m], A, B, 1.0) < 0.42]] = True
+        free = free[near_[F[free]].all(1)]
+        free = free[[not any((c > H.min(0)).all() and (c < H.max(0)).all() and in_poly(H.tolist(), c[:1], c[1:])[0] and seg_dist(c[None], A, B, 1.0)[0] > 0.3 for H, (A, B) in self.R.keep.houses) for c in X[F[free]].mean(1)]]
+        like = by[F[free]].max(1)
+        mat[free], own[free], kind[free] = mat[like], own[like], kind[like]
 
     # ---- materials
 
@@ -1454,6 +1475,7 @@ class Pave:
         group = {'curb': 1, 'face': 2, 'pit': 3, 'rim': 3, 'pool': 4}
         rest = np.zeros(len(G.V), bool)                              # the vertices that the ground of the base still uses
         rest[G.T[~R.cut]] = True
+        shores = [np.concatenate(q) for q in zip(*((p, np.roll(p, -1, 0)) for p in self.pools))]
         stays = np.zeros(len(G.V), bool)                             # those of the old asphalt of the site: the new one gets its tone there
         if hasattr(self, 'old'):
             stays[G.T[~R.cut & np.array(['asphalt' in m for m in G.mat])]] = True
@@ -1522,6 +1544,8 @@ class Pave:
                         c = np.array({**ds.TONE, **ds.LOOSE, TAR.replace(RD, ''): TONE['asphalt_patched']}.get(name.replace(RD, ''), mean_of(name))) * v[:, None]
                     if g == 3:
                         c = c * (0.62 if name == RD + 'gravel' else 0.70)
+                    if a >= 0 and self.areas[a].loose and len(shores):    # wet earth round a puddle
+                        c = c * (1 - 0.5 * (1 - smooth(closest(Y[:, [0, 2]], *shores, 0.5)[0] / 0.45)))[:, None]
                     if name == RD + 'puddle':
                         c = np.tile(ds.TONE['puddle'], (len(Y), 1))
                     if name == RD + 'mud':
