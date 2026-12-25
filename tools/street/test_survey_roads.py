@@ -29,8 +29,13 @@ def answer(things=(), more=(), segments=()):
     return dict(things=list(things), more=list(more), segments=list(segments), marks=[])
 
 
-def thing(n, kind, code=None):
-    return {'n': n, 'is': kind, 'code': code, 'second': None, 'text': None, 'post': None, 'arms': None, 'head': None}
+def thing(n, kind, code=None, **more):
+    return {'n': n, 'is': kind, 'code': code or 'none', 'second': 'none', 'text': '', 'post': 'unknown', 'arms': 0, 'head': 'unknown', 'sure': 'yes', **more}
+
+
+def segment(n=0, **more):
+    return {**dict(n=n, surface='unknown', sure='yes', wear=-1, potholes=-1, puddles=-1, loose_stone=-1, rut_cm=-1, shoulder='unknown', centre='unknown', edges='unknown',
+                   rail='unknown'), **more}
 
 
 class Reading(unittest.TestCase):
@@ -58,11 +63,30 @@ class Reading(unittest.TestCase):
     def test_a_plate_that_nobody_can_read_gets_no_number(self):
         b = world()
         d = b.merge(shots(b), {'r7_0': answer([thing(1, 'sign', '000')])})[17, 9]
-        self.assertEqual((d['things'], d['drop']), ([], [[20.0, 0.0]]))
+        self.assertEqual((d['things'], d['drop']), ([], []))            # and the number that the map has stays
+
+    def test_a_doubtful_word_against_the_scan_changes_nothing(self):
+        b = world()
+        for v in (thing(1, 'tree', sure='likely'), thing(1, 'signal', sure='likely'), thing(1, 'sign', '207', sure='likely')):
+            d = b.merge(shots(b), {'r7_0': answer([v])})[17, 9]
+            self.assertEqual((d['things'], d['drop']), ([], []), v['is'])
+
+    def test_a_later_photo_paints_no_line_and_names_nothing(self):
+        b = world()
+        b.photos.all['r7_0f']['date'] = '2021-07'
+        d = b.merge(shots(b), {'r7_0': answer([thing(1, 'sign', '207')], [dict(photo=1, u=700, dist=10, kind='sign', code='535', second='none', text='', sure='yes')],
+                                              [segment(surface='asphalt', centre='dashed', edges='both')])})[17, 9]
+        [s] = d['segments']
+        self.assertEqual((d['things'], d['drop'], s['road']['surface'], s['centre'], s['edges'], s['road']['marking']), ([], [], 'asphalt', None, None, None))
+
+    def test_setts_at_one_point_only_are_the_island(self):
+        b = world()
+        d = b.merge(shots(b), {'r7_0': answer(segments=[segment(surface='sett')])})[17, 9]
+        self.assertIsNone(d['segments'][0]['road']['surface'])
 
     def test_a_thing_of_the_photo_alone_stands_on_its_ray_and_not_twice(self):
         b = world()
-        more = [dict(photo=1, u=500, dist=20, kind='sign', code='535', second=None, text=None), dict(photo=1, u=700, dist=10, kind='bench', code=None, second=None, text=None)]
+        more = [dict(photo=1, u=500, dist=20, kind='sign', code='535', second='none', text='', sure='yes'), dict(photo=1, u=700, dist=10, kind='bench', code='none', second='none', text='', sure='yes')]
         d = b.merge(shots(b), {'r7_0': answer([thing(1, 'sign', '206')], more)})[17, 9]
         self.assertEqual(sorted(q['kind'] for q in d['things']), ['bench', 'sign'])        # the 535 is the measured plate again
         bench = next(q for q in d['things'] if q['kind'] == 'bench')
@@ -71,9 +95,24 @@ class Reading(unittest.TestCase):
 
     def test_an_answer_for_a_point_that_was_not_asked_is_left_out(self):
         b = world()
-        road = {k: None for k in schema.ROAD}
-        rows = [dict(n=n, road=road, curb=None, rail=None, left=None, right=None) for n in (0, 3)]
+        rows = [segment(n) for n in (0, 3)]
         self.assertEqual([s['s0'] for s in b.merge(shots(b), {'r7_0': answer(segments=rows)})[17, 9]['segments']], [0.0])
+
+    def test_unknown_is_null_and_a_guess_changes_nothing(self):
+        b = world()
+        d = b.merge(shots(b), {'r7_0': answer([thing(1, 'tree', sure='guess')], segments=[segment(surface='gravel', sure='guess', centre='dashed', edges='both')])})[17, 9]
+        self.assertEqual((d['drop'], d['things']), ([], []))
+        [s] = d['segments']
+        self.assertEqual((s['road']['surface'], s['road']['wear'], s['centre'], s['edges'], s['road']['marking']), (None, None, 'dashed', 'both', 'centre_dashed'))
+        self.assertEqual(schema.errors(d, schema.ROADS_PHOTO), [])
+
+    def test_the_api_takes_each_schema(self):
+        rows = {n: v for n, v in vars(schema).items() if n.endswith('_ANSWER')} | {'survey_roads': S.ANSWER, 'review_roads': W.ANSWER}
+        self.assertGreater(len(rows), 8)
+        for name, s in rows.items():
+            unions, options = schema.load(schema.for_api(s))
+            self.assertLessEqual(unions, schema.UNIONS, name)
+            self.assertLessEqual(options, schema.OPTIONS, name)
 
     def test_the_schema_goes_to_the_api_without_ranges(self):
         text = str(schema.for_api(S.ANSWER))

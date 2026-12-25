@@ -22,6 +22,9 @@ CANDIDATES = os.path.join(R.OUT, 'candidates.json')
 KEEP = 0.35                                 # m: nothing stands nearer to the carriageway
 
 
+FILL = 30.0                 # m: how far the word of a photo about the painted lines reaches beyond its 25 m
+
+
 def tile_of(p):
     return int((p[0] - R.X0) // R.SIDE), int((p[1] - R.Z0) // R.SIDE)
 
@@ -108,7 +111,7 @@ class Things:
             isles = self.itree.query(shapely.points(X.ravel(), Z.ravel()), 'intersects')[0]
             it.ravel()[isles], light.ravel()[isles] = np.nan, np.nan
             self.zebra(l, m, k, it, light, mid, half, ftree)
-            if l.oneway or l.level:
+            if l.level:
                 continue
             self.centre(l, m, k, mid, half)
         for x, z, r in self.m.rounds:
@@ -193,49 +196,91 @@ class Things:
                 self.mark('zebra', 1, 'lidar', ring=ring)
             self.zebras.append((c, l, d, nn, lo, hi))
 
+    def painted(self, l, m, k):
+        """What the photos say about the lines at the stations k of a link: (centre, left edge, right edge), left and right as in the profile.
+        '' = no photo tells. A gap of at most FILL metres between two photos takes the word of the nearer one."""
+        at, _ = self.w.road_run(l, 0, None)
+        _, s0, s1, turned = self.m.of[l.n]
+        s = at + (s1 - m.t[k] if turned else m.t[k] - s0)
+        rows = [r for r in self.photos.rows.get(l.road['id'], {}).values() if r.get('centre') or r.get('edges') or r['road'].get('marking')]
+        fill = [FILL, FILL]
+        if l.cls == 'main':                                 # a main road that has the same lines at most of its photos has them between the photos too
+            for n, key in enumerate(('centre', 'edges')):
+                n_ = collections.Counter(r[key] for r in rows if r.get(key))
+                if sum(n_.values()) > 2 and max(n_.values()) >= 0.7 * sum(n_.values()):
+                    fill[n] = 1e9
+        out = np.full((3, len(k)), '', dtype='U6')
+        far = np.full((2, len(k)), np.inf)
+        for r in rows:
+            d = np.maximum(np.maximum(r['s0'] - s, s - r['s1']), 0)
+            mark = r['road'].get('marking')
+            line = r.get('centre') or {'centre_dashed': 'dashed', 'centre_solid': 'solid', 'none': 'none', 'zebra': None}.get(mark)
+            edge = r.get('edges') or ('both' if mark == 'edge_lines' else None)
+            if line:
+                q = (d < far[0]) & (d <= fill[0])
+                out[0, q], far[0, q] = line, d[q]
+            if edge:
+                q = (d < far[1]) & (d <= fill[1])
+                left, right = edge in ('left', 'both'), edge in ('right', 'both')
+                out[1, q], out[2, q], far[1, q] = 'yes' if (right if turned else left) else 'no', 'yes' if (left if turned else right) else 'no', d[q]
+        return out
+
+    def goes_on(self, l, end):
+        """Does the road pass its node at this end, with nothing but smaller side roads there?"""
+        rank = ('main', 'street', 'service', 'track')
+        arms = [(o, e) for o, e in self.m.nodes[l.a if end == 0 else l.b] if (o.n, e) != (l.n, end)]
+        mine = self.m.of[l.n][0]
+        on = [o for o, _ in arms if o.n in self.m.of and self.m.of[o.n][0] is mine and not o.ring]
+        other = [o for o, _ in arms if not (o.n in self.m.of and self.m.of[o.n][0] is mine)]
+        return len(on) == 1 and all(o.cls in rank and rank.index(o.cls) > rank.index(l.cls) or o.cls == 'street' == l.cls and not o.road['name'] for o in other)
+
     def centre(self, l, m, k, mid, half):
-        """The line in the middle, when the photo shows a bright ridge there."""
+        """The lines along the road. The photos of 2011 say which there are, the picture from above (where it shows a bright ridge) where the middle one runs."""
         width = float(np.median(half) * 2)
-        if width < 5.6:
-            return
+        said, left, right = self.painted(l, m, k)
         u = np.arange(-1.6, 1.61, 0.2)
         a, b = self.m.ends[l.n, 0].cut, self.m.ends[l.n, 1].cut
         s = m.t[k] - m.t[k[0]]
         ln = s[-1]
         a, b = (b, a) if self.m.of[l.n][3] else (a, b)
         on = (s > a) & (s < ln - b)
-        if on.sum() < 12:
+        if on.sum() < 6:
+            return
+        go = [self.goes_on(l, e) for e in ((1, 0) if self.m.of[l.n][3] else (0, 1))]
+        run = (s > (-1 if go[0] else a)) & (s < (ln + 1 if go[1] else ln - b))     # the middle line passes the mouth of a side road
+        stop = np.zeros(len(k), bool)
+        near = np.zeros(len(k), bool)
+        for z, zl, *_ in self.zebras:
+            if zl is l:
+                gap = np.hypot(*(m.c[k] + m.norm[k] * mid[:, None] - z).T)
+                stop |= gap < 2.6
+                near |= gap < 18
+        for sg, side in ((1, left), (-1, right)):
+            e = m.c[k] + m.norm[k] * (mid + sg * (half - 0.35))[:, None]
+            for p, q in runs(on & ~stop & (side == 'yes')):
+                if q - p > 3:
+                    self.line('edge', 1, 'photo', e[p:q], 0.12)
+        if l.oneway or width < (5.0 if np.isin(said, ('dashed', 'solid')).any() else 5.6):
             return
         off = mid[:, None] + u
         X, Z = m.c[k, :1] + m.norm[k, :1] * off, m.c[k, 1:] + m.norm[k, 1:] * off
-        v = self.r.sample('rgb', X, Z).astype(np.float32).mean(-1)
-        v = M.smooth(v, 5)
+        v = M.smooth(np.nan_to_num(self.m.looks.at(X, Z)['light']).astype(np.float32), 5)
         ridge = v - (np.roll(v, 3, 1) + np.roll(v, -3, 1)) / 2
         best = np.argmax(np.median(ridge[on][:, 3:-3], 0)) + 3
         lift = float(np.median(ridge[on][:, best]))
-        photo = [r['road'].get('marking') for r in self.photos.of(l.road['id'], *self.w.road_run(l, 0, None))]
-        said = [p for p in photo if p]
-        if said and all(p == 'none' for p in said) or lift < 2.2 and not any(p.startswith('centre') for p in said):
+        seen = lift >= 2.2 and on.sum() >= 12
+        if not seen and not np.isin(said, ('dashed', 'solid')).any():
             return
-        c = m.c[k] + m.norm[k] * (mid + u[best])[:, None]
-        solid = np.zeros(len(k), bool)
-        solid |= (s < a + 18) | (s > ln - b - 18) if ln > 60 and l.cls == 'main' else False
-        for z, zl, *_ in self.zebras:
-            if zl is l:
-                solid |= np.hypot(*(c - z).T) < 18
-        stop = np.zeros(len(k), bool)
-        for z, zl, *_ in self.zebras:
-            if zl is l:
-                stop |= np.hypot(*(c - z).T) < 2.6
-        for kind, sel in (('centre_solid', on & solid & ~stop), ('centre_dash', on & ~solid)):
+        c = m.c[k] + m.norm[k] * (mid + (u[best] if seen else 0))[:, None]
+        solid = near.copy()
+        if ln > 60 and l.cls == 'main':
+            solid |= (s < a + 18) & (not go[0]) | (s > ln - b - 18) & (not go[1])
+        solid = (solid & (said != 'dashed')) | (said == 'solid') | (near & (said == 'dashed'))
+        draw = run & ((said == 'dashed') | (said == 'solid') | ((said == '') & seen))
+        for kind, sel in (('centre_solid', draw & solid & ~stop), ('centre_dash', draw & ~solid & ~stop)):
             for p, q in runs(sel):
                 if q - p > 3:
-                    self.line(kind, 2 if lift < 6 else 1, 'photo' if said else 'ortho', c[p:q], 0.12)
-        if width > 7.2 and l.cls == 'main' and 'edge_lines' in said:
-            for sg in (1, -1):
-                e = m.c[k] + m.norm[k] * (mid + sg * (half - 0.35))[:, None]
-                for p, q in runs(on):
-                    self.line('edge', 2, 'photo', e[p:q], 0.12)
+                    self.line(kind, 2 if seen and lift < 6 else 1, 'photo' if (said[p:q] != '').any() else 'ortho', c[p:q], 0.12)
 
     # ---------------------------------------------------------------- things
     def put(self, kind, x, z, yaw, h, source, **more):
@@ -587,6 +632,8 @@ class Things:
             at, w = self.beside(x, z, gap=0.9), self.way(x, z)
             if at is None or w is None:
                 continue
+            if any(q['kind'] == 'sign' and q.get('code') == '541' and q['source'] == 'photo' and math.dist((q['x'], q['z']), at) < 25 for t in list(self.things) for q in self.things[t]):
+                continue                                    # a photo showed where the plate of this stop stands
             _, d, left = w
             face = d if left > 0 else -d
             if tag.get('shelter') == 'yes':
