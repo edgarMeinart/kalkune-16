@@ -25,7 +25,7 @@
   "shape": "hip",
   "mat": "slate",
   "colour": "#4a4a44",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 1
  },
  "frame_colour": "#e8e8e4",
@@ -105,14 +105,6 @@
      "type": "one_sash",
      "u": 0.5,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -129,14 +121,6 @@
      "type": "one_sash",
      "u": 0.5,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": {
@@ -165,6 +149,14 @@
      "type": "one_sash",
      "u": 0.75,
      "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -205,6 +197,10 @@
   }
  ],
  "notes": [
-  "door on the right side: no photo shows one"
- ]
+  "door on the right side: no photo shows one",
+  "ridge along -> across: the scan"
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

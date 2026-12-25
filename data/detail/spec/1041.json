@@ -238,5 +238,8 @@
   "street: window at u 0.18, floor 1 left out (no room)",
   "street: window at u 0.42, floor 1 left out (no room)",
   "street: window at u 0.62, floor 1 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

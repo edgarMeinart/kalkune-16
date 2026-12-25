@@ -1373,5 +1373,8 @@
   "no photo",
   "storeys 5 -> 3: the scan gives 13.6 m",
   "door on the street side: no photo shows one"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

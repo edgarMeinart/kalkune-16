@@ -25,7 +25,7 @@
   "shape": "hip",
   "mat": "tile",
   "colour": "#3a3a3a",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 1
  },
  "frame_colour": "#5a3424",
@@ -279,6 +279,10 @@
   }
  ],
  "notes": [
-  "street: window at u 0.55, floor 0 left out (no room)"
- ]
+  "street: window at u 0.55, floor 0 left out (no room)",
+  "ridge along -> across: the scan"
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

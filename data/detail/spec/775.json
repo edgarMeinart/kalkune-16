@@ -26,7 +26,8 @@
   "mat": "slate",
   "colour": "#555a5c",
   "ridge": "across",
-  "chimneys": 2
+  "chimneys": 2,
+  "peak": 0.38
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -229,5 +230,8 @@
    "dist": 41.1
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

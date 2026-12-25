@@ -284,5 +284,8 @@
   }
  ],
  "notes": [],
- "needs_review": true
+ "needs_review": true,
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

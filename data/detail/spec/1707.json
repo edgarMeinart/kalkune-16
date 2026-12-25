@@ -381,5 +381,8 @@
  ],
  "notes": [
   "street: window at u 0.07, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

@@ -195,5 +195,8 @@
   "right: window at u 0.50, floor 0 left out (no room)",
   "right: window at u 0.70, floor 0 left out (no room)"
  ],
- "needs_review": true
+ "needs_review": true,
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

@@ -26,7 +26,8 @@
   "mat": "metal",
   "colour": "#4a4a50",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "peak": 0.35
  },
  "frame_colour": "#f0f0f0",
  "nalichnik": false,
@@ -230,5 +231,8 @@
  ],
  "notes": [
   "street: window at u 0.60, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

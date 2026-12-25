@@ -223,5 +223,8 @@
   "storeys 2 -> 1: the scan gives 7.68 m",
   "street: window at u 0.30, floor 2 left out (no room)",
   "street: window at u 0.62, floor 2 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }
