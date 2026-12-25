@@ -131,19 +131,18 @@ def main():
             continue
         r = schema.clamp(r, schema.REVIEW_ANSWER)
         was = state.get(str(bid), {'round': 0})
-        refused, left = [], []
+        refused, left, changed = [], [], False
         for d in r['defects']:
             if d['weight'] == 'minor':
                 continue
             spec2, bad = patch(spec, d['fixes'])
             refused += bad
-            if d['fixes'] and len(bad) < len(d['fixes']):
-                spec = spec2
-                left.append(d)
-            elif d['weight'] == 'blocker':
-                left.append(d)                  # a person must see what the spec cannot say
+            d['cured'] = bool(d['fixes']) and len(bad) < len(d['fixes'])
+            if d['cured']:
+                spec, changed = spec2, True
+            left.append(d)                      # also what the spec cannot say: the house is not like the photo
         good = not left
-        now = {'round': was['round'] + 1, 'score': r['score'], 'defects': r['defects'], 'good': good}
+        now = {'round': was['round'] + 1, 'score': r['score'], 'defects': r['defects'], 'good': good, 'changed': changed}
         state[str(bid)] = now
         if good:
             spec.pop('needs_review', None)
