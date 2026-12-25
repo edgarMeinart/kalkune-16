@@ -15,7 +15,7 @@
 {"id":"sign:-499_2502","kind":"sign","x":-498.51,"z":2502.4,"yaw":37.4,"h":2.8,"source":"osm","code":"541","post":"steel"}
 ],
 "quality":[
-{"road":1455302524,"s0":1250.0,"s1":1275.0,"measured":true,"photo":false},
-{"road":1455302524,"s0":1275.0,"s1":1300.0,"measured":true,"photo":false},
-{"road":1455302524,"s0":1300.0,"s1":1325.0,"measured":true,"photo":false}
+{"road":1455302524,"s0":1250.0,"s1":1275.0,"measured":true,"photo":false,"verges":["grass","grass"],"shoulder":"grass"},
+{"road":1455302524,"s0":1275.0,"s1":1300.0,"measured":true,"photo":false,"verges":["grass","grass"],"shoulder":"grass"},
+{"road":1455302524,"s0":1300.0,"s1":1325.0,"measured":true,"photo":false,"verges":["grass","grass"],"shoulder":"grass"}
 ]}

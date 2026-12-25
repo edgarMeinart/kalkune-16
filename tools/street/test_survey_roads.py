@@ -7,6 +7,8 @@ from unittest import mock
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE))]
 import review_roads as W, road_place, road_views as V, roads, schema, survey_roads as S  # noqa: E402
+import numpy as np  # noqa: E402
+import road_rasters as R, road_verge, shapely  # noqa: E402
 from geo import Frame  # noqa: E402
 
 SIGN = dict(kind='sign', x=20.0, z=0.0, h=2.8, yaw=270.0, source='lidar', id='sign:20_0', code='206')
@@ -263,6 +265,30 @@ class Standing(unittest.TestCase):
         self.assertIsNone(self.place('sign', 0, 3.8, 90.0, '206'))
         self.assertEqual(self.place('sign', 0, 3.8, 300.0, '206')[2], 270.0)                # a photo from the side: the plate turns to its arm
         self.assertEqual(self.place('sign', 0, 3.8, 90.0, '535')[2], 90.0)                  # both sides read a crossing
+
+
+class Verge(unittest.TestCase):
+    def test_the_ground_wins_over_an_unsure_grass_and_no_side_speaks_for_the_other(self):
+        self.assertEqual([road_verge.verge(v, 'grass', 'dirt') for v in (0.02, 0.25)], ['dirt', 'grass'])
+        self.assertEqual([road_verge.verge(v, 'gravel', 'dirt') for v in (0.02, 0.25, 0.45)], ['gravel', 'gravel', 'grass'])
+
+    def test_nothing_seen_keeps_the_word_and_a_curb_stays(self):
+        self.assertEqual((road_verge.verge(None, 'grass', 'dirt'), road_verge.verge(None, None, 'dirt'), road_verge.verge(0.01, 'curb', 'dirt')), ('grass', None, 'curb'))
+
+    def bays(self, echo, lane=()):
+        """A paved square of 40 x 20 m in the middle of a tile, with a corner of 8 x 6 m that has another echo."""
+        x0, z0 = R.X0 + 100, R.Z0 + 100
+        at = lambda X, Z: dict(it=np.where((X < x0 + 8) & (Z < z0 + 6), echo, 70.0))
+        m = types.SimpleNamespace(looks=types.SimpleNamespace(at=at))
+        return x0, z0, road_verge.bays(m, [shapely.box(x0, z0, x0 + 40, z0 + 20)], [shapely.box(x0, z0 + a, x0 + 40, z0 + b) for a, b in lane], [(0, 0)])
+
+    def test_a_corner_of_earth_is_a_bay(self):
+        x0, z0, [g] = self.bays(180.0)
+        self.assertAlmostEqual(g.intersection(shapely.box(x0, z0, x0 + 40, z0 + 20)).area, 48, delta=12)
+
+    def test_old_pale_asphalt_and_the_lanes_are_no_bay(self):
+        self.assertEqual(self.bays(125.0)[2], [])
+        self.assertEqual(self.bays(180.0, lane=[(0, 20)])[2], [])
 
 
 class Surface(unittest.TestCase):

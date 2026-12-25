@@ -13,7 +13,7 @@
 
 ],
 "quality":[
-{"road":825339939,"s0":1775.0,"s1":1800.0,"measured":true,"photo":false},
-{"road":825339939,"s0":1800.0,"s1":1825.0,"measured":true,"photo":false},
-{"road":825339939,"s0":1825.0,"s1":1850.0,"measured":true,"photo":false}
+{"road":825339939,"s0":1775.0,"s1":1800.0,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":825339939,"s0":1800.0,"s1":1825.0,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":825339939,"s0":1825.0,"s1":1850.0,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"}
 ]}

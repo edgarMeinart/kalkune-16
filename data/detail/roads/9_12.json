@@ -45,8 +45,8 @@
 {"road":284030372,"s0":250.0,"s1":275.0,"measured":false,"photo":false,"why":"one edge by rule"},
 {"road":284030372,"s0":275.0,"s1":300.0,"measured":false,"photo":false,"why":"one edge by rule"},
 {"road":284030372,"s0":300.0,"s1":325.0,"measured":false,"photo":false,"why":"both edges by rule"},
-{"road":694308220,"s0":400.0,"s1":425.0,"measured":true,"photo":false},
-{"road":694308220,"s0":425.0,"s1":438.64,"measured":true,"photo":false},
-{"road":694308220,"s0":455.52,"s1":475.0,"measured":false,"photo":false,"why":"one edge by rule"},
+{"road":694308220,"s0":400.0,"s1":425.0,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":694308220,"s0":425.0,"s1":438.64,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":694308220,"s0":455.52,"s1":475.0,"measured":false,"photo":false,"why":"one edge by rule","verges":["gravel","gravel"],"shoulder":"gravel"},
 {"id":"jct:-1817_788","at":[-1817.47,787.9],"measured":true,"photo":true,"road":694308220,"wear":2}
 ]}

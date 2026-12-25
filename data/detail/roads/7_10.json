@@ -28,7 +28,7 @@
 
 ],
 "quality":[
-{"road":369032313,"s0":250.0,"s1":274.34,"measured":true,"photo":false},
+{"road":369032313,"s0":250.0,"s1":274.34,"measured":true,"photo":false,"verges":["grass","grass"],"shoulder":"grass"},
 {"road":716932502,"s0":525.0,"s1":550.0,"measured":true,"photo":false},
 {"road":716932502,"s0":550.0,"s1":559.12,"measured":true,"photo":false},
 {"road":1285653060,"s0":0.0,"s1":25.0,"measured":false,"photo":true,"why":"one edge by rule","photos":["r1285653060_0f_2011-09.webp","r1285653060_0b_2011-09.webp"],"surface":"dirt","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":1},

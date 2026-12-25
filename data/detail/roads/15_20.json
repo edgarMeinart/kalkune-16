@@ -13,5 +13,5 @@
 
 ],
 "quality":[
-{"road":1455302524,"s0":1650.0,"s1":1675.0,"measured":false,"photo":false,"why":"one edge by rule"}
+{"road":1455302524,"s0":1650.0,"s1":1675.0,"measured":false,"photo":false,"why":"one edge by rule","verges":["gravel","gravel"],"shoulder":"gravel"}
 ]}

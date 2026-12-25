@@ -49,7 +49,7 @@
 {"road":88740186,"s0":1778.75,"s1":1800.0,"measured":false,"photo":false,"why":"one edge by rule"},
 {"road":88740186,"s0":1800.0,"s1":1825.0,"measured":true,"photo":false},
 {"road":88740186,"s0":1825.0,"s1":1850.0,"measured":true,"photo":false},
-{"road":168019413,"s0":50.0,"s1":75.0,"measured":true,"photo":false},
+{"road":168019413,"s0":50.0,"s1":75.0,"measured":true,"photo":false,"verges":["grass","grass"],"shoulder":"grass"},
 {"road":531473824,"s0":375.0,"s1":400.0,"measured":true,"photo":false},
 {"road":531473824,"s0":400.0,"s1":425.0,"measured":false,"photo":false,"why":"one edge by rule"},
 {"road":531473824,"s0":425.0,"s1":429.72,"measured":false,"photo":false,"why":"one edge by rule"},

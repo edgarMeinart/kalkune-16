@@ -58,16 +58,16 @@
 {"id":"lamp:-2297_-1893","kind":"lamp","x":-2296.66,"z":-1893.37,"yaw":183.7,"h":10.2,"source":"lidar","post":"steel","arms":1,"reach":1.1,"head":"sodium","lit":true}
 ],
 "quality":[
-{"road":694354735,"s0":75.0,"s1":100.0,"measured":true,"photo":false},
-{"road":694354735,"s0":100.0,"s1":125.0,"measured":true,"photo":false},
-{"road":694354735,"s0":125.0,"s1":150.0,"measured":true,"photo":false},
-{"road":694354735,"s0":150.0,"s1":175.0,"measured":true,"photo":false},
-{"road":694354735,"s0":175.0,"s1":200.0,"measured":true,"photo":false},
-{"road":694354735,"s0":200.0,"s1":225.0,"measured":true,"photo":false},
-{"road":694354735,"s0":225.0,"s1":250.0,"measured":true,"photo":false},
-{"road":694354735,"s0":250.0,"s1":275.0,"measured":true,"photo":false},
-{"road":694354735,"s0":275.0,"s1":300.0,"measured":true,"photo":false},
-{"road":694354735,"s0":300.0,"s1":325.0,"measured":true,"photo":false},
-{"road":694354735,"s0":325.0,"s1":350.0,"measured":true,"photo":false},
+{"road":694354735,"s0":75.0,"s1":100.0,"measured":true,"photo":false,"verges":["gravel","grass"],"shoulder":"grass"},
+{"road":694354735,"s0":100.0,"s1":125.0,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":694354735,"s0":125.0,"s1":150.0,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":694354735,"s0":150.0,"s1":175.0,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":694354735,"s0":175.0,"s1":200.0,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":694354735,"s0":200.0,"s1":225.0,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":694354735,"s0":225.0,"s1":250.0,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":694354735,"s0":250.0,"s1":275.0,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":694354735,"s0":275.0,"s1":300.0,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":694354735,"s0":300.0,"s1":325.0,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":694354735,"s0":325.0,"s1":350.0,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"},
 {"id":"jct:-2049_-2042","at":[-2049.38,-2042.38],"measured":false,"photo":false,"road":23747957,"wear":2,"why":"the ground beside looks like the road"}
 ]}

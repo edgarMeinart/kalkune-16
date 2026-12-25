@@ -43,11 +43,11 @@
 {"road":531473827,"s0":975.0,"s1":1000.0,"measured":true,"photo":false},
 {"road":531473827,"s0":1000.0,"s1":1025.0,"measured":true,"photo":false},
 {"road":1082912010,"s0":1175.0,"s1":1200.0,"measured":true,"photo":false},
-{"road":1082912010,"s0":1200.0,"s1":1225.0,"measured":false,"photo":false,"why":"both edges by rule"},
-{"road":1082912010,"s0":1225.0,"s1":1250.0,"measured":false,"photo":false,"why":"one edge by rule"},
+{"road":1082912010,"s0":1200.0,"s1":1225.0,"measured":false,"photo":false,"why":"both edges by rule","verges":["grass","grass"],"shoulder":"grass"},
+{"road":1082912010,"s0":1225.0,"s1":1250.0,"measured":false,"photo":false,"why":"one edge by rule","verges":["grass","grass"],"shoulder":"grass"},
 {"road":1082912010,"s0":1250.0,"s1":1275.0,"measured":false,"photo":false,"why":"one edge by rule"},
-{"road":1082912010,"s0":1275.0,"s1":1300.0,"measured":true,"photo":false},
-{"road":1082912010,"s0":1300.0,"s1":1325.0,"measured":true,"photo":false},
-{"road":1082912010,"s0":1325.0,"s1":1349.65,"measured":true,"photo":false},
+{"road":1082912010,"s0":1275.0,"s1":1300.0,"measured":true,"photo":false,"verges":["grass","grass"],"shoulder":"grass"},
+{"road":1082912010,"s0":1300.0,"s1":1325.0,"measured":true,"photo":false,"verges":["grass","grass"],"shoulder":"grass"},
+{"road":1082912010,"s0":1325.0,"s1":1349.65,"measured":true,"photo":false,"verges":["grass","grass"],"shoulder":"grass"},
 {"id":"jct:347_2244","at":[347.4,2244.34],"measured":true,"photo":false,"road":168019416,"wear":2}
 ]}

@@ -26,6 +26,6 @@
 {"road":122135971,"s0":175.0,"s1":200.0,"measured":true,"photo":false},
 {"road":122135971,"s0":200.0,"s1":225.0,"measured":true,"photo":false},
 {"road":122135971,"s0":225.0,"s1":250.0,"measured":true,"photo":false},
-{"road":122135973,"s0":0.0,"s1":25.0,"measured":true,"photo":false},
+{"road":122135973,"s0":0.0,"s1":25.0,"measured":true,"photo":false,"verges":["grass","grass"],"shoulder":"grass"},
 {"road":122135973,"s0":25.0,"s1":27.23,"measured":true,"photo":false}
 ]}
