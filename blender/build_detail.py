@@ -1279,6 +1279,15 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             return (False, False), True                                 # narrow, but the check of the ways says whether it is enough
         return tuple(free), False
 
+    def _landing(self, sd, p0, p1, dep):
+        """How deep a landing may be: in the gap between two houses a person still passes it, also when the neighbour has one there."""
+        c = self.world((self.L / 2, self.W / 2, 0))
+        rings = [TOWN['buildings'][i]['pts'] for i in np.nonzero(np.hypot(*(CENTRES - (c[0], c[2])).T) < 40)[0].tolist() if i != self.bid]
+        for q in np.arange(0.9, 3.2, 0.1):
+            if any(inside(r, *self.world(sd.P(a, -float(q), 0))[::2]) for r in rings for a in np.linspace(p0, p1, 5)):
+                return min(dep, max(0.7, float(q) / 2 - 0.42))
+        return dep
+
     def _porch(self, sd, h):
         """The slab and the steps before a street door, the canopy over it."""
         a0, a1 = h['a0'], h['a1']
@@ -1291,8 +1300,11 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         m1 = min([(h_['a0'] + a1) / 2 - 0.02 for h_ in others if h_['a0'] >= a1 - 0.001], default=1e9)
         p0, p1 = max(p0, m0), min(p1, m1)
         mat = A('ex_concrete', '#a09d95') if not self.wood else A('ex_boards_h', '#7d7462')
+        dep = self._landing(sd, p0, p1, dep)
         if top - min(self.ground_at(*sd.P(a, -q, 0)[:2]) for a in (p0, ac, p1) for q in (0.3, dep)) > 0.04:
             sides, front = self._steps_to(sd, p0, p1, dep, top, others)
+            if not front:
+                dep = max(dep, 0.95)            # a person walks down between the wall and the rail
             self._flight(sd, p0, p1, dep, top, mat, sides, front)
             self.fronts.append((sd.name, self.flights[-1][3][0] - 0.05, self.flights[-1][3][1] + 0.05, -9.0, top + 0.05))
         if not h['canopy']:
