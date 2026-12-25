@@ -156,6 +156,7 @@ class Field:
         self.edges = [self.ragged(h) for h in self.holes]
         self.E = np.array(self.edge)
         self.ditches = [Way(dict(id=f'{R.tile}:{k}:d{n}', cls='track', surface='dirt', curb=False, lit=False, width=2.2, sidewalk=None, pts=rounded(p))) for n, p in enumerate(f.get('ditches') or []) if length(p) > 4]
+        self.ditches = [w for w in self.ditches if not R.waters.along(w.P)]      # the scan has it already, with its real bed
         self.scenes, self.marks, self.patches, self.pools = [], [], [], []
         self.taken = []                     # the numbers of the props of the survey that a scene used
         self._plan(neighbours)

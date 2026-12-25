@@ -338,6 +338,7 @@ bullet_water_8.ogg      CC0 1.0       craigsmith, "S31-17 Bullets hitting water.
 blast_water_1.ogg       CC0 1.0       Sheyvan, "Water Explosion", https://freesound.org/s/519008/
 blast_water_2.ogg       CC0 1.0       ZeSoundResearchInc., "DepthBomb_06.aif", https://freesound.org/s/147879/
 shore_loop.ogg          CC BY 4.0     Benboncan, "Lake Waves 2.wav", https://freesound.org/s/67884/
+stream_loop.ogg         CC0 1.0       gis_sweden, "Small Brook Loopable (field recording walk with daughter - rec 4).wav", https://freesound.org/s/425141/
 car_splash_1.ogg        CC0 1.0       qubodup, "Big Water Splash", https://freesound.org/s/442773/
 car_splash_2.ogg        CC0 1.0       bruno.auzet, "5 meters dive.wav", https://freesound.org/s/529794/
 car_splash_3.ogg        CC BY 4.0     darcydunes, "Big Splash.wav", https://freesound.org/s/273834/

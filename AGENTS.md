@@ -529,7 +529,7 @@ The owner asked for the requirements 48–51 and answered the questions of the p
 10. HUD. Outside the site rectangle `town.loc` gives `<b>place</b> · street · у дома <address> · у забора · у воды / Даугава` from the nearest address (150 m, the street 120 m) or the nearest settlement centroid (600 m), else `Kalkūnes pagasts`; a point outside the built tiles is `Лес · за оградой`. `town.aim` names the house the player looks at (80 m): the line gets `· перед вами <address>` (a house without an address: its type). The minimap outside the houses draws the houses of the site and the roads, rails, water, house rings and the fence from `town_meta.json`. The big map (M): section 2l.
 11. The sun shadow: section 2c, item 8. The baked weather noise (`uK16Wx`) repeats outside its box (408 × 272 m). The camera far plane is 1200 m.
 12. Network protocol 5: the state frame (18 B) and the snapshot entry (20 B) carry the positions as int32 cm (`net.js`, `game.js`, `src/proto.rs` of the server). `data/points.json` did not change.
-13. Hosting. The server serves `/town/<version>/t_<i>_<j>.glb` from `K16_TOWN_DIR` (`/town` in the container, the volume `/opt/k16/town:/town:ro`) with `Cache-Control: immutable` (on 2xx only: a 404 must not stay in a browser) and `Access-Control-Allow-Origin: *` (`tower-http` `ServeDir`; `pack_town.sh` writes a `.gz` beside each tile, served to a browser that accepts gzip). A tile that failed to load is asked again after 15 s (`RETRY_MS`). `deploy/remote-town.sh` of the server (installed by the owner in `/opt/k16/`) unpacks a version that `tools/publish_town.sh` of the client sends by ssh and keeps the 3 newest. The dev server serves `/town/` from `data/town/dist/` (`web/vite.config.js`); `?town=<url>` sets another base. Order of a release: tiles, server, client.
+13. Hosting. The server serves `/town/<version>/t_<i>_<j>.glb` from `K16_TOWN_DIR` (`/town` in the container, the volume `/opt/k16/town:/town:ro`) with `Cache-Control: immutable` (on 2xx only: a 404 must not stay in a browser) and `Access-Control-Allow-Origin: *` (`tower-http` `ServeDir`; `pack_town.sh` writes a `.gz` beside each tile, served to a browser that accepts gzip). A tile that failed to load is asked again after longer and longer waits (`Backoff`, section 2x). The address of the host is `host` in `web/tiles.json`. `deploy/remote-town.sh` of the server (installed by the owner in `/opt/k16/`) unpacks a version that `tools/publish_town.sh` of the client sends by ssh and keeps the 3 newest (directories of 10 hex digits: `files/` beside them is the store of section 2x). The dev server serves `/town/` from `data/town/dist/` (`web/vite.config.js`); `?town=<url>` sets another base. Order of a release: tiles, server, client.
 14. Not in the plan: the spectator flight is limited to the territory (`FLY_MIN`, `FLY_MAX` in `main.js`).
 15. Road profiles (owner request of 2026-12-22: uneven roads, bad junctions, steps across a road, a constant sideways tilt, a footpath tilted 30°; the numbers are agent decisions). `blender/roads.py` is the height model of all roads and railways of the town and of the site (`build_site.py` loads it as `ROADS_MOD`; `build_town.py` uses `S.ROADS_MOD`). The terrain is the laser scan; the roads were only a material on it, and the OSM axis is 1–3 m from the real road: one edge stood in the ditch, paths on a slope followed the hillside, the road dived into the river under a bridge.
    - Profile. Each way (`Way`: points, width, class, surface, sidewalk sides, curb) gets a sample every 2 m along its axis: the 65th percentile of the terrain at 9 offsets across ±(w/2 + 1) m (a ditch on one side holds less than 40 % of the samples). A hollow deeper than `dip` under the chord of its neighbours (a river bed, a culvert) is filled with the chord; a run that reaches an end of the way (a bridge that is a way of its own) keeps the end sample. Then a Gaussian smoothing with `sigma`. A way whose axis runs inside the carriageway or the sidewalk zone of a higher way (a footway in the sidewalk zone of a street, a track on a railway embankment, a stub at a mouth) takes the profile of that way there (`_snap`, the jump spread over `SNAP_TAPER` 8 m), in a second round with the final profile of the higher way.
@@ -682,8 +682,8 @@ The owner asked for requirement 68. The decisions in this section are agent deci
 
 The owner asked for the requirements 69 to 73 and answered the questions of the plan (2026-12-22): Street View is only a reference, no picture of Google goes into git or into a texture; merge and deployment go without a question when the checks pass; the API budget is $330. The other decisions are agent decisions. Change a decision when an owner instruction or a better source requires it.
 
-1. Layers. The tiles of `build_town.py` do not change. A detail layer lies on them in `web/public/detail/` (in git, GitHub Pages): `d_<i>_<j>.glb` = the facades, the windows and the street of a tile; `n_<house>_<chunk>.glb` = an interior (a private house has one chunk, a block of flats one for each section and storey); `web/public/detail_parts.glb` = the materials with their textures, the door leaves, the props. `web/public/detail.json` (written by `tools/pack_detail.sh`) tells the placeholder houses to drop, the trees to clear, and the number of rooms and panes of each house.
-2. Client. `townWorker.js` merges the detail file into the tile: it drops the triangles of the placeholder houses (`_FEATURE_ID_0`), puts the new road in place of the ground triangles `gcut` (only when the ground is the one it was made for) and gives each room and pane its number. Without the file the placeholder houses show. `detail.js` loads an interior within 45 m of its box (2 at a time) and drops it beyond 65 m. An outer door opens only when its interior is there (`Загрузка…`).
+1. Layers. The tiles of `build_town.py` do not change. A detail layer lies on them in `web/public/detail/` (not in git; the host serves them, section 2x): `d_<i>_<j>.glb` = the facades, the windows and the street of a tile; `n_<house>_<chunk>.glb` = an interior (a private house has one chunk, a block of flats one for each section and storey); `web/public/detail_parts.glb` = the materials with their textures, the door leaves, the props. `web/public/detail.json` (written by `tools/pack_detail.sh`) tells the placeholder houses to drop, the trees to clear, and the number of rooms and panes of each house.
+2. Client. `townWorker.js` merges the detail file into the tile: it drops the triangles of the placeholder houses (`_FEATURE_ID_0`), puts the new road in place of the ground triangles `gcut` (only when the ground is the one it was made for) and gives each room and pane its number. Without the file the placeholder houses show, and the tile asks again (section 2x). `detail.js` loads an interior within 45 m of its box (2 at a time) and drops it beyond 65 m. An outer door opens only when its interior is there (`Загрузка…`).
 3. Numbers. The id of a house is its `id` in `data/town/town.json`: it stays when the tiles are built again (the place in the list `houses` of `town_meta.json` does not; `i` there is the id). A house that is not there any more (a model took its place, `REMOVED` in `kv_site.py`) stays out. A part of a detailed house has the number id × 1024 + part (rooms, panes, doors: at most 1023 each). The server keeps the state without a list of the houses (`src/game/town.rs`, protocol 11): a new block needs no release of the server.
 4. Light. A room has one lamp, in 2 texels of `k16DtRooms`; the materials `in_` take the light of the room of their surface (`_feature_id_1`). The nearest lamps are real lights with shadows (`lights.setExternal`). A window whose interior is not loaded glows from the same texels. The schedule is in `detail.js` (`night`).
 5. Holes. The 32 holes nearest to the camera cut the materials `ex_` and `in_` in the shader (`K16DT_CUT`, only while a hole is near); the collision has the same spheres. `keep` in the feature id marks what no hole cuts (stairs, the plinth below the floor). A floor is cut only 0.35 m inside the sphere. The server keeps 1024 holes; a new one mends the oldest one.
@@ -691,6 +691,11 @@ The owner asked for the requirements 69 to 73 and answered the questions of the 
    A block of flats with its narrow end to the street has its stair halls on a long side (`long_front`). Of two houses of the cadastre whose rooms would lie in each other the smaller one stays closed (`_rooms_taken`).
    Outbuildings (`blender/detail_sheds.py`): the sheds, the garages and the houses of no block within 30 m of a detailed house, and what touches them, get a detailed shape too (`outbuildings` in `build_detail.py`). They have no spec: the hash of the id and the map choose the wall, the roof and the doors. Nobody enters them, they have no room and no pane, and their aim is 100 to 300 triangles. A building that is a part of a larger one (the cadastre has some twice) is `hidden`: only its placeholder goes. The site, the lake and the sands stay as they are (`HAND_MADE`).
 7. Roads. `blender/detail_street.py`: the road between its borders is a new mesh with a relief of at most 12 cm (ruts, potholes); its border has the vertices of the base ground, so there is no gap. A dirt road always has ruts, a gravel road the tracks of the wheels. `solid__rd_*` collides: the cars feel it. A curb that a foot way along the road took out of the base tile is filled (`curbs` of `town_ground.mjs`). Fence posts and other instances with faces in one plane are moved apart, weeds in them go (`settle`).
+   The road map (`data/detail/roads/<i>_<j>.json`, `tools/street/roads.py`) comes from measurement: the strength of the laser echo separates asphalt, gravel and paint, the height shows curbs and islands, the near infrared shows grass. OpenStreetMap gives only what goes where. The photos say what a thing is (`survey_roads.py`), never where it stands. The areas of a level are one map: no overlap, no crack, the same points at both sides of a tile border (`test_roads.py`). `quality` says for each 25 m whether the edges are measured. Checked against 29 places read by hand: measured edges are off by 0.22 m in the median, 90 % by less than 0.6 m. A sidewalk is never supposed. `data/detail/roads_hand.json` has what a person adds.
+   The model of a road map is `blender/detail_pave.py`: carriageway, junction, island, sidewalk, path and the 1.5 m of ground beside them are ONE mesh, a height for each point, so nothing lies on anything else and there is no gap. A curb is a front face of 2 cm in plan and a top of 0.15 m in that mesh; it is at most 0.135 m high (a person climbs 0.14 m), at an island 0.24 m. The rim has the vertices of the base; two tiles that both have a road file make the same heights on their common border. So all tiles with a road file go out together: a new tile beside an old one shows an open curb and a line of colour. A surface with a soft border wanders, asphalt breaks at the edge, wheels leave tracks, pieces are laid again. Marks, cracks and covers are decals cut to the triangles of the ground.
+   `data/detail/road_axes.json` lists the roads that the map has at a wrong place or that 2011 did not have: the base tiles still have them, the builder turns them into grass. The base grass is bare for 3 m beside its road, so those triangles go with the road; `bare_strips` and `curbs_left` in the check of the street count what is left. `tools/town_meta_2011.py` puts the true lines into `roads` of `town_meta.json` (the map under key M) and marks the houses with `gone` in `town.json`: they keep their row and id, the maps, the HUD and the grass leave them out.
+   What stands there is in `blender/detail_things.py`: lamps, poles, signs (`tools/make_signs.py` draws them), signals, railings, one instanced part of `detail_parts.glb` for each kind. The signs that the road files need are found by a scan: `--parts` first after a change of the files. `wire_net` makes the lines of wires over all tiles at once. `icut` and `ccut` in the extras take the posts, the signs and the curbs of the base tile away; `web/src/townOff.json` (`tools/base_things.py`) lists the posts of all tiles that stood on a carriageway. `web/src/roadLamps.js` gives the 8 nearest lamps a light on the ground.
+   The site (16 to 18, 8 to 9) is a part of k16.glb. `blender/build_site_roads.py` makes its public roads (`SITE_ROADS` in `detail_pave.py`; the drives of the houses, the garages and the park keep their ground made by hand) into `web/public/detail/site.glb`. `web/src/siteRoads.js` cuts the old triangles out of the index at the start of the game; when k16.glb is not the one that the file was made for, it does nothing and says so.
 8. Fields. `blender/detail_field.py`: outline, direction of the rows, tracks and ditches from the orthophoto of 2010–2011 (LĢIA, open data), a focal scene and small groups by a hash and the `story` of the survey.
 9. Pipeline. `tools/street/` (its README has the steps): blocks of at most 25 houses, capture, survey, plans, review. Each request goes through `api.py` with a ledger: $12 for a block, $330 in total. `inferred: true` in a spec = no photo shows the house.
 10. Checks. `tools/check_detail.py` (geometry, before the export; `--only houses` or `--only street` runs one half) and `tools/street/play.mjs` (in the game: doubled faces for each pixel of a view, with a planted face as the control). Both must be empty.
@@ -741,6 +746,36 @@ The owner asked for requirement 85. The decisions in this section are agent deci
 8. Who tells the server: the page that simulates the car; the page that fired the rocket or planted the C4. The other pages near a blast wait about 1 s and tell only what still stands (the owner of a timed charge can be gone). The server refuses what is not near a car of the sender or a blast; the thing stands up again (`tstand`).
 9. Tiles at the city (`citySide.js`): the worker takes the posts and signs beyond the river out of the rows (`extras.inst`) before it makes the instances and the things: the row of a thing is the number of its instance.
 10. Gates. `E` opens both leaves, into the yard. A gate is closed and a wicket stands open until a player uses it (wider than its row says, 86° in place of 77°: the leaf would stand 0.2 m in the way): so the way from the road to each door is free (section 2s, item 12).
+
+## 2w. The waters
+
+The owner asked for special care with the rivers and streams (2026-12-24). The other decisions are agent decisions. Change a decision when an owner instruction or a better source requires it.
+
+1. Survey. `tools/street/water.py` measures each water in the laser scan and writes `data/detail/water.json`. OpenStreetMap says which waters there are, how they join and which way they flow. The course is the deepest line within 3 to 5.5 m of the line of the map (a cheapest path); the level is the lowest return of the channel, and it never rises with the flow; the width is where the bank is 0.10 m above the level. The scan does not see the bed: its depth is a rule by the kind (`KIND`). A game height is the height of the scan minus 114.494 m (`DATUM`). Median shift against OpenStreetMap: 0.5 m, 95 % 2.6 m, largest 5.3 m.
+2. Layer. The base tiles do not change. `blender/detail_water.py` makes `web/public/water/w_<i>_<j>.glb`: the ground triangles near a water go (`cut`), one new mesh takes their place. Its height is a function of the place alone (`Waters.ground`), so two tiles meet at their border; its rim has the vertices of the base ground. The water sheet is made of the ground triangles below the level, lifted to it: at the shore both share their vertices, so nothing flickers and nothing is open. `web/public/water.json` lists the tiles and the waters of `town_meta.json` that they replace.
+3. Owner of a triangle. `claims` names the ground that belongs to a water. In `Roads._owners` (`detail_street.py`) an area of a measured road wins against the water; beside it the water keeps its grass, but not within 0.5 m of an area and 1.5 m of a curb or a sidewalk, where the pave comes down to the ground. A water wins against a field and a yard. `detail_water.py` reads the packed detail file and stays out of what that has. So the order is: `water.py`, all detail files, `pack_detail.sh`, all waters, `pack_water.sh`. `pack_water.sh` stops when a triangle has two owners.
+4. Crossings. Where a road crosses a course there is a passage (`culverts`): a pipe with a head wall at each end, a vault under a railway and under the roads over the Šuņica, planks where only a path of the map without a measured area crosses a ditch. The measured roads (`data/detail/roads`) say where the edges of a road are: run `water.py` again after `roads.py`. The passage is open from end to end; the ground over it is that of the road. The bridges over the Laucesa are the slabs of the base tiles; they get walls down into the bed.
+5. Client. `townWorker.js` (`mergeWater`) puts the layer into the tile before the height field is made, so the ground of the game is the real bed. `town.waterDepth` takes the level from the water triangles: wading, swimming and the cars need nothing else. The invisible wall stands only in the Daugava, 5 m from its shore. `town.stream(x, z, r)` gives the nearest running water: the name on the map and the murmur (`stream_loop` in `ambience.js`).
+6. Look (`flow` in `pond.js`, material `k16_flow_water`). The vertex colour is (depth / 4 m, 0.5 + the velocity / 2 m/s along x and z). The picture runs with the water: ripples, drifting leaves, threads of foam on quick shallows. The water is brown and clear at the edge. The bed is mud, gravel in quick shallows.
+7. Plants: reed and cattail in slow water, sedge at the edge (`reeds.js`), 4 × 16 bits for each plant in the extras. Stones, fallen branches near trees.
+8. The server needs no data of the beds: it knows the ground of the site only, and the site has none of these waters.
+9. The page with `?nowater` shows the flat waters of the base tiles (to compare).
+10. The water mill ("Laucesas dzirnavas") stood across the stream at the road, game (790, −772), 55.84145, 26.50022. Sources: the maps 1:25 000 of 1914, 1928 and the Soviet time, the Soviet map 1:10 000, item C024 of the heritage list of the district (the house of its manager, "Dzirnavas 2", stands). Its pond is the round hollow at game x 955..1110, z −805..−655, level 94.5 m above the sea. The water still falls 1.7 m there. The dossier with all polygons is in `<workspace>/.street/water/mill/`. It is not modelled: the owner decides the period.
+11. The Daugava keeps the level of the base tiles (−26.94 m; the scan says −26.70): the far layer and the city on the other bank (section 2u) have it too.
+
+## 2x. The streamed files on the host
+
+GitHub Pages allows 1 GB for a site. The owner asked to move the tiles to the host (2026-12-24). The other decisions are agent decisions.
+
+1. What. `web/public/detail/*.glb` and `web/public/water/*.glb` are build products: not in git, not in the build of the page. `detail.json` and `water.json` stay in git and in the site; the host has a copy of each version.
+2. Index. `web/tiles.json` (in git, one line for each file) has the first 16 digits of the SHA-256 and the size of each file, and `host`: the one address for the base tiles (`<host>/<version>/`) and for these files (`<host>/files/<name>.<hash>.glb`). The index is a part of the script (`web/src/tiles.js`), so a page that was opened before a release goes on with its own files. The catalog of the site must have the hash of the index, else the page takes its own version from the host.
+3. Store. A file never changes; a release adds only new names. `deploy/remote-files.sh` of the server repository checks the hash of each file before its name appears, keeps the list of each release and refuses an upload that would leave less than 2 GB free. The server sends them as it sends the base tiles: 1 year `immutable`, CORS, gzip.
+4. Tool. `tools/tiles.py`: `index` after a build (the pack scripts call it), `pull` for a new worktree (from the store of the machine, `~/.cache/k16-tiles`, else from the host), `pull --sync` after a switch or a merge, `push`, `verify`, `clean`, `resolve` for a merge conflict in the index. Edit `files` in `web/tiles.json` by no other way.
+5. Release. `tools/tiles.py push` BEFORE the merge of the pull request: it uploads, reads each new file back over https and compares its hash, and asks for the size of each other file. Without it a page of the new release shows the simple houses. The harness does it in its release step.
+6. Rollback: `git revert` of the merge. The files of the older index are still there: a file goes only when it is in none of the last 3 releases, in no release of the last 14 days and not in the live index. `tools/tiles.py clean` lists such files, `--delete` removes them; it stops when a file of the live index is missing on the host.
+7. The host does not answer. A tile that fails is asked again after 5 s, 10 s, 20 s … 2 min; a load that gets nothing for 15 s is a fault. Without its detail file a tile stands with the simple houses, without its base tile the far layer shows. The first answer ends all waits (`Backoff.retryNow`), and a tile with simple houses is replaced in one frame. `k16.town.state()`: `failed`, `simple`.
+8. Dev server. It serves the files of `web/public/`; a file that is not there comes from the host (a redirect to the version of the index). `?tiles=<address>` takes all of them from another store.
+9. A test store: `K16_ROOT=/opt/k16/<name>-test K16_TILES=<address>/files tools/tiles.py push`. The firewall of the host refuses the 6th new ssh connection in 30 s: the tool uses one.
 
 ## 3. Directions
 
@@ -863,6 +898,7 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`blender/build_town.py`|The tiles, the far layer and the parts of the territory. Writes `data/glb/town/` and `web/public/town_meta.json`. `-- --check` prints the table of the road model and exits.|
 |`blender/roads.py`|The roads and railways on the relief (2j, decision 15): `Way`, `RoadModel` (profiles, nodes, ramps, fillets, decks, `height`, `check`, `report`), `PROFILE`. Pure Python + numpy; `build_site.py` loads it (`ROADS_MOD`).|
 |`tools/pack_town.sh`|Packs the territory: `web/public/town_parts.glb`, `town_far.glb`, `data/town/dist/<version>/t_*.glb`; the version into `town_meta.json`.|
+|`tools/tiles.py`, `web/tiles.json`, `web/src/tiles.js`|The streamed files on the host: the tool, the index with the address of the host, the client side (section 2x). Tests: `tools/test_tiles.py`, `web/test/tiles.test.mjs`.|
 |`tools/publish_town.sh`|Sends `data/town/dist/<version>` to the host `vult` (`/opt/k16/remote-town.sh` of the server repository).|
 |`web/public/town_meta.json`|The territory for the client: tiles, houses (address, ring, type, heights), addresses, places, roads, rails, water, the fence, the version of the tiles.|
 |`web/public/town_far.glb`, `town_parts.glb`|The far layer and the parts (fence panel, pillar, sleeper, pole, sign, barrier, the warm-up quads) with the materials of the territory.|
@@ -906,9 +942,14 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`blender/build_detail.py`, `detail_plans.py`, `detail_furn.py`, `detail_tex.py`|The houses of the detail layer: geometry, plans, furniture, materials.|
 |`blender/detail_arch.py`|The arched hangars of the detail layer.|
 |`blender/detail_sheds.py`|The outbuildings of the yards: sheds and garages by rule, closed.|
+|`blender/detail_pave.py`, `detail_things.py`, `build_site_roads.py`, `tools/make_signs.py`|The measured roads: the surface, what stands there, the roads of the site, the pictures of the signs (section 2s, item 7).|
+|`web/src/siteRoads.js`, `web/src/roadLamps.js`, `web/src/cuts.js`|The roads of the site in the ground of k16.glb; the light of the road lamps; the lists of cut triangles.|
+|`tools/round_glb.py`|Rounds normals and texture coordinates before gltfpack: smaller detail files, exact positions.|
 |`blender/detail_street.py`, `detail_field.py`, `detail_field_props.py`, `detail_props/`|The roads, fences, plants, railway and fields of the detail layer, and their props.|
 |`tools/agent_queue.py`, `tools/test_agent_queue.py`|The queue of the agents for the QA Chrome and the heavy builds (section 5.9), and its tests.|
 |`blender/detail_yard.py`, `detail_yard_props.py`|The yards of the plots: fences on the borders of the cadastre, measured trees, beds, paths, things, the way from the road to each door.|
+|`blender/detail_water.py`, `tools/pack_water.sh`|The waters: beds, banks, running water, culverts, plants (section 2w), and their packing into `web/public/water/`.|
+|`tools/street/water.py`, `data/detail/water.json`|The courses, levels and widths of the waters, measured in the laser scan (section 2w).|
 |`tools/street/`, `data/detail/`|The survey pipeline and its data (blocks, specs, streets).|
 |`tools/build_block.sh`, `tools/check_detail.py`, `tools/pack_detail.sh`, `tools/town_ground.mjs`|Check, build and pack a block; the ground of a published tile.|
 |`web/src/physics.js`|The Rapier world: static colliders from the octree, fixed time step.|
@@ -1104,6 +1145,7 @@ Walk test, in the page with `?debug`: from the track (game x 1230, z −383) wal
 ### 5.2k Build a block of the detailed streets
 
 ```sh
+tools/tiles.py pull                                   # in a new worktree: the published tiles (section 2x)
 tools/street/route.py, capture.js, survey.py          # the data: tools/street/README.md
 blender -b --factory-startup -P blender/build_detail.py -- --parts     # after a change of the materials or parts
 tools/build_block.sh z1-h01                           # check (stops at a fault), build, pack: about 1.5 min
@@ -1111,12 +1153,33 @@ tools/build_block.sh z1-h01                           # check (stops at a fault)
 
 Look at it in the page with `?debug` (`?nodetail` shows the placeholder houses). `k16.detail.state()`: houses, loaded chunks, lit rooms, holes. Then `check()` of `tools/street/play.mjs`: `doubled` must be `[]` and `missed` `[]`. A headless Chromium needs the GPU (`--use-angle=gl`) and a timer in place of `requestAnimationFrame` (it gives 2 frames a second there).
 
+The roads of all tiles, after a change of `data/detail/roads/` or of `detail_pave.py`, `detail_things.py`:
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P blender/build_detail.py -- --parts
+bun tools/town_ground.mjs site                                                                   # only after a change of k16.glb
+blender -b --factory-startup --python-exit-code 1 -P blender/build_site_roads.py -- --check      # then without --check
+ls data/detail/roads | sed 's/.json//;s/_/,/' | xargs -P3 -I{} blender -b --factory-startup --python-exit-code 1 -P blender/build_detail.py -- --tiles {}
+tools/pack_detail.sh
+```
+
 ### 5.2l Rebuild the city on the other bank
 
 ```sh
 uv run tools/build_city.py          # 20 s; needs data/lidar, data/ortho (section 2u); --refresh asks Overpass again
 tools/pack_glb.sh city.glb
 ```
+
+### 5.2m Rebuild the waters
+
+```sh
+uv run --no-project --with numpy --with scipy --with shapely python tools/street/water.py     # data/detail/water.json, 30 s; --scan reads the sheets again
+bun tools/town_ground.mjs --water 11,5 11,6                                                    # the base tiles and their neighbours
+blender -b --factory-startup --python-exit-code 1 -P blender/detail_water.py -- --tiles "11,5;11,6"      # or --all; stops with 1 at a fault
+tools/pack_water.sh
+```
+
+The build checks each tile: the new ground covers the ground it replaces, its rim is that of the base, no water ends in the air, the grounds of two tiles meet (no step longer than 2 cm). After a new detail file of a tile (section 5.2k) build its water too.
 
 ### 5.3 Read the plan data without a build
 
@@ -1137,7 +1200,7 @@ d = g['level_data']('F2', 'B')     # walls, openings, labels of section B, floor
 ### 5.4 Check the web code
 
 ```sh
-cd web && node --test test/*.mjs && bunx vite build
+cd web && bun test test/ && bunx vite build      # python3 tools/test_tiles.py after a change of the streamed files
 ```
 
 ### 5.5 Worktree, pull request, deployment
@@ -1148,7 +1211,7 @@ Owner instruction of 2026-12-22. It applies to the client and to the server repo
 2. When the checks pass, add the changelog entry (section 5.6), commit, merge `origin/main` into the branch, run the checks again, push the branch and open a pull request. Then merge the pull request (a merge commit) and deploy.
 3. Never use a force push. Never push to `main` directly.
 4. Before the merge, make sure that the branch does not undo other changes: `git merge-base --is-ancestor origin/main HEAD`, and `git show --remerge-diff <merge commit>` for each merge commit of the branch. Merge with `gh pr merge <n> --merge --match-head-commit <sha>`.
-5. A push to `main` deploys (client: `pages.yml`; server: `deploy.yml`). Order: tiles, server, client. A deployment is a full replacement of what is online. Before it, the commit that is online must be an ancestor of the new `main`. After it, the commit that is online must be the new `main` or a descendant of it.
+5. A push to `main` deploys (client: `pages.yml`; server: `deploy.yml`). Order: tiles (`tools/tiles.py push` when `web/tiles.json` changed, `tools/publish_town.sh` for a new version of the base tiles), server, client. A deployment is a full replacement of what is online. Before it, the commit that is online must be an ancestor of the new `main`. After it, the commit that is online must be the new `main` or a descendant of it.
 6. If a merge or a deployment overwrote other changes, resolve it without a question: a new branch from `origin/main`, both changes kept, generated files built again from their sources, the checks, a new pull request, a new deployment. Do the check of step 5 again.
 7. After the merge and the check of the deployment, remove the worktrees: remove the symlinks that you made, then `git worktree remove <path>` without `--force`. If git refuses, look at the files that are left; do not force it.
 
@@ -1172,10 +1235,11 @@ Owner instruction of 2026-12-22. It applies to each screenshot in git (`producti
 2. Compress it: `magick shot.png -resize '1920x1920>' -quality 85 shot.webp`. If the file is larger than 300 KB, use a lower quality.
 3. Look at the compressed file before the commit: the detail that it proves must be visible. Commit only the compressed file.
 
-### 5.8 Models out of git (URGENT, planned, not done)
+### 5.8 Models out of git (the tiles: done; the models: planned)
 
 Owner instruction of 2026-12-22, issue [#44](https://github.com/edgarMeinart/kalkune-16/issues/44). Until the issue is closed, the models stay in git and the build works as before.
 
+- Done (2026-12-24): the streamed tiles of `detail/` and `water/` (section 2x). Never commit one of them again; their 423 MB of old versions stay in the history.
 - Why: the repository has about 1 GB, the limit that GitHub recommends for the source repository of a Pages site. The old versions of files are 558 MB of the 1021 MB in the history of `main`; `k16.glb` alone has 30 versions, 235 MB. GitHub refuses a file larger than 100 MB, and `web/public/k16.glb` has 72.5 MB.
 - Plan: the files `web/public/*.glb` go to GitHub Releases. Git keeps a list with the name, the SHA-256 and the address of each model. A script downloads the models and checks them, on a developer machine and in `pages.yml` before the build. A published file is never replaced: a new version gets a new name with its hash. The addresses of the models on the site do not change.
 - Until then: commit a GLB only when the model of the game changes, once for each pull request with the final build, not each trial build. Before the commit, check that no file is larger than 100 MB.
@@ -1333,7 +1397,8 @@ The debug API is `window.k16`:
 |`k16.shaders()`|`programs`, `pending` (0 = the work in the background is done, all houses take holes at once), `ready` (each house). Wait for `pending` 0 before a test of holes or frame times.|
 |`k16.shadows.state()`|Also `blitPx` (the pixels copied from the caches) and `movers`.|
 |`k16.lights.state().halos`|The number of lamp halos.|
-|`k16.town.state()`|The territory: `loaded`, `loading`, `wanted`, `pending`, `failed`, `tiles`, `triangles`, `instances` (parts), `trees`, `stall` (the longest integration in ms since the last call), `far` (`instances`, `hidden`), `hour`, `night`, `base`.|
+|`k16.town.state()`|The territory: `loaded`, `loading`, `wanted`, `pending`, `failed`, `simple` (tiles without their detailed houses or waters: they ask again), `tiles`, `triangles`, `instances` (parts), `trees`, `stall` (the longest integration in ms since the last call), `far` (`instances`, `hidden`), `hour`, `night`, `base`.|
+|`k16.town.waterDepth(x, z, feet)`, `k16.town.stream(x, z, r)`|The water of the territory over the height `feet`; the nearest running water within `r` m: `d`, `kind`, `name`, `v` (m/s).|
 |`k16.town.ready(x, z)`|The tile under the point is loaded (or the point is on the site, or outside the built tiles).|
 |`k16.town.loc(x, z)`, `k16.town.aim(ray)`, `k16.town.address(bid)`|The HUD text of a point, the address of the house on a ray (80 m), the address of house `bid` of `town_meta.houses`.|
 |`k16.townMeta`|`web/public/town_meta.json`.|

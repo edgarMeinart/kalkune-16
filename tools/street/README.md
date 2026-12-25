@@ -20,12 +20,19 @@ U="uv run --no-project --with anthropic --with pillow --with jsonschema --with s
 | 5b. Greenery | `$U/greenery.py [--tiles i,j]` (needs `--with scipy`) | `data/detail/greenery/<i>_<j>.json`: trees, bushes, hedges of the laser scan. Once. |
 | 5c. Yards | `$U/yards.py z5-h07 [--missing] [--show DIR]` | `data/detail/yards/<plot>.json` |
 | 5d. Type plans | `$U/archive.py z5-h07`, `--types` | `data/detail/plans/<type>.json`: real floor plans by house type, found by a web search; `build_detail.py` stretches one to each house and keeps the template when none fits |
+| 5e. Waters | `$U/water.py` (needs `--with scipy`) | `data/detail/water.json`: course, width, level, culverts of each river, stream, ditch and pond from the laser scan. Once. |
+| R1. Road map | `$U/roads.py [--tiles i,j]` (needs `--with scipy`) | `data/detail/roads/<i>_<j>.json` (schema `ROADS`): areas without overlaps, edges, marks, things, quality. The layers of the scan and of the pictures are made once in `.street/roads/` (3 GB). |
+| R1b. Roads at a wrong place | `$U/road_suspects.py` (needs `--with scipy`) | a list of roads that no picture and no scan shows where the map has them. Look at each, then write the true line, `[]` (no road, also: no road in 2011) or a width in `data/detail/road_axes.json`; `past` there names the places where the edges are read in the photo of 2010-2011, because the road was rebuilt later; then R1 again. `town.json` stays as it is. Houses, railways and ditches cut the areas by themselves; `free_under` and `no_building` in `data/detail/roads_hand.json` name the buildings that do not. |
+| R2. Road blocks and views | `$U/road_views.py --blocks`, `--count`, `--views z1-r01` | `data/detail/road_blocks.json`; `.street/plan/z1-r01.json` for `capture.js` |
+| R3. Road reading | `$U/survey_roads.py z1-r01 [--scope gaps] [--missing]`, `--estimate`, `--dump DIR`, `--mock FILE` | `data/detail/roads_photo/<i>_<j>.json`; then R1 again |
+| R4. Road review | `$U/review_roads.py z1-r01 --cameras`, `look` of `play.mjs`, `$U/review_roads.py z1-r01 --shots DIR` | corrected `roads_photo`; then R1 again |
+| R5. Accuracy | `$U/road_accuracy.py [--sheets DIR]` | the table of `data/detail/road_checks.json` (read by hand) against the map |
 | 6. Plans | `$U/hero.py z1-h01` | `layout` in the spec of flats, public houses and works |
 | 7. Objects | `$U/prop.py bus_stop z1-h01 "…"` | `blender/detail_props/<name>.py` |
 | 7a. Repair | `$U/mechanic.py BLOCK --tile i,j --faults FILE --usd 4` | a change of the generator that takes the faults of the checks away, or nothing |
 | 8. Review | `$U/review.py z1-h01 --cameras`, `build_detail.py … --render DIR`, `$U/review.py z1-h01 --renders DIR` | corrected specs, `needs_review` |
 
-Checks: `$U/schema.py` (all JSON files), `$U/prop.py --check FILE`, `uv run --no-project --with anthropic python -m unittest discover -s tools/street`.
+Checks: `$U/schema.py` (all JSON files), `$U/test_roads.py [i,j ...]` (the road files are one map), `$U/prop.py --check FILE`, `uv run --no-project --with anthropic --with pillow --with jsonschema --with shapely --with numpy python -m unittest discover -s tools/street`.
 
 The views of step 2 go round each house: at most 5 points on the roads near it, 32 degrees apart, with a free line of sight. The project `../street-harness` runs all the steps (AGENTS.md 2s).
 

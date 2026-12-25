@@ -263,7 +263,7 @@ The charge is the CC0 model "C4 Explosive" (3dmodelscc0, "Free CC0 Guns & Explos
 From the bank of the Daugava the player sees Daugavpils: 6000 houses with their real outline, height and roof, the
 heating plant with its chimney, the TV tower, the churches of Baznīcu kalns, Vienības tilts and the railway bridge. At
 night the windows, the street lamps and the red lights shine and the river reflects them. Nobody can go there. Data:
-OpenStreetMap (ODbL), laser scan and orthophoto of LĢIA (CC BY 4.0). `AGENTS.md`, section 2u, has the decisions.
+OpenStreetMap (ODbL), laser scan and orthophoto of LĢIA (CC BY 4.0). `AGENTS.md`, section 2v, has the decisions.
 
 ## The second house: Kalkūnes iela 18
 
@@ -436,6 +436,9 @@ Rebuild (section 5.2g of `AGENTS.md`): `tools/extract_town.py` (the map data, `d
 buildings), `tools/classify_town.py` (the types; `--batches` and `--merge` round the subagents),
 `blender/build_town.py -- --tiles 0-7` (4 ranges in parallel) and `-- --far --parts`, `tools/pack_town.sh`,
 then `tools/publish_town.sh` (the owner: ssh to the host).
+
+The tiles of the detailed streets and of the waters are not in git. `tools/tiles.py pull` gets them into `web/public/`,
+`tools/tiles.py push` sends new ones to the host before a release; `web/tiles.json` names them (`AGENTS.md`, section 2x).
 
 ## The detailed streets
 

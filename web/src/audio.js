@@ -17,7 +17,7 @@ import ARSENAL from './arsenal.json';
 // Surface class of each building material that does not sound like a wall.
 const SURFACES = {
   wood: ['door_planks', 'bench_wood', 'parquet', 'boards', 'door_white', 'door_apartment', 'handrail', 'frame', 'sash', 'k18_door', 'k14_door', 'furn_veneer', 'furn_laminate', 'door_leather', 'pond_bark', 'pond_cut', 'dt_ex_boards_h', 'dt_ex_boards_v', 'dt_ex_boards_peel', 'dt_ex_boards_green', 'dt_ex_log', 'dt_ex_trim', 'dt_in_floor_planks', 'dt_in_wood', 'dt_in_wood_dark', 'dt_st_wood'],
-  metal: ['galvanized', 'grate', 'drip', 'metal_dark', 'flashing', 'vent', 'sign', 'k18_gutter', 'wt_tank', 'wt_tank_low', 'wt_rust', 'wt_booth', 'wt_roof', 'wt_door', 'wt_mesh', 'wt_red', 'wt_white', 'wt_rru', 'wt_dish', 'wt_louvre', 'wt_rack', 'wt_beacon', 'furn_enamel', 'furn_metal', 'door_brass', 'dt_ex_metal', 'dt_ex_roof_metal', 'dt_in_metal', 'dt_in_enamel', 'dt_st_metal', 'dt_st_mesh', 'dt_st_wire', 'dt_st_rust'],
+  metal: ['galvanized', 'grate', 'drip', 'metal_dark', 'flashing', 'vent', 'sign', 'k18_gutter', 'wt_tank', 'wt_tank_low', 'wt_rust', 'wt_booth', 'wt_roof', 'wt_door', 'wt_mesh', 'wt_red', 'wt_white', 'wt_rru', 'wt_dish', 'wt_louvre', 'wt_rack', 'wt_beacon', 'furn_enamel', 'furn_metal', 'door_brass', 'dt_ex_metal', 'dt_ex_roof_metal', 'dt_in_metal', 'dt_in_enamel', 'dt_st_metal', 'dt_st_sign', 'dt_st_lamp', 'dt_st_mesh', 'dt_st_wire', 'dt_st_rust'],
   soft: ['linoleum', 'mat', 'furn_fabric', 'furn_bedding', 'furn_carpet', 'dt_in_floor_lino', 'dt_in_floor_lino_brown', 'dt_in_fabric', 'dt_in_carpet', 'dt_in_carpet_wall', 'dt_st_hay', 'dt_st_film'],
   glass: ['glass', 'stair_glass', 'basement_glass', 'furn_dark'],
   grass: ['grass', 'dirt', 'soil', 'leaf', 'petal', 'pond_mud', 'pond_willow', 'park_floor', 'dt_rd_dirt', 'dt_rd_mud', 'dt_rd_puddle', 'dt_rd_stubble', 'dt_rd_ploughed'],
@@ -98,7 +98,7 @@ const MIX = {
   // the water: the player, bullets and blasts in it, the car, the shore
   water_in: [0.8, 3, 60], swim: [0.45, 2, 35], step_wade: [0.45, 1.5, 28], under_loop: [0.35, 0, 0],
   bubbles: [0.45, 1, 15], gasp: [0.6, 1.5, 20], choke: [0.8, 1.5, 15],
-  bullet_water: [0.7, 4, 90], blast_water: [1, 20, 1500], shore_loop: [0.9, 5, 90],
+  bullet_water: [0.7, 4, 90], blast_water: [1, 20, 1500], shore_loop: [0.9, 5, 90], stream_loop: [0.4, 3, 40],
   car_splash: [1, 7, 250], car_wade_loop: [0.35, 4, 90], car_fill_loop: [1, 2.5, 40], car_sink_loop: [0.8, 4, 60], air_up_loop: [0.5, 3, 50],
   rain_loop: [0.25, 0, 0], ui_hit: [0.5, 0, 0], ui_kill: [0.5, 0, 0], ui_click: [0.4, 0, 0],
   // the ambience (ambience.js): nature, traffic far away, the flats

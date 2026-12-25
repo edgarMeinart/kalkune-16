@@ -543,7 +543,7 @@ class Forms:
             e = [tread * n * s for s in sides]
             gr = [self.ground_at(*sd.P(a, -q, 0)[:2]) for q in (z + 0.05, z + 0.25) for a in np.linspace(a0 - e[0], a1 + e[1], 5)]
             # the ground before the last step is not level: each point of it must be in reach (one edge alone is no flight)
-            if top - (0.17 * (n + 1) if n else ONE_EDGE) <= max(gr) + 0.02 and (n == 0 or top - min(gr) <= RISE_MAX * (n + 1) + 0.005):
+            if top - (0.17 * (n + 1) if n else ONE_EDGE) <= max(gr) + 0.02 and (top - min(gr) <= RISE_MAX * (n + 1) + 0.005 if n else top - float(np.percentile(gr, 25)) <= ONE_EDGE + 0.02):
                 break
             n += 1
         drop = top - min(gr) if n else top - float(np.median(gr))

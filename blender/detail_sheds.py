@@ -62,11 +62,21 @@ def spec_of(b, near):
                 street_normal=list(n), length=L, width=W)
 
 
+def _dist(p, a, b):
+    d = (b[0] - a[0], b[1] - a[1])
+    t = min(1.0, max(0.0, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1]) / max(1e-9, d[0] ** 2 + d[1] ** 2)))
+    return math.dist(p, (a[0] + t * d[0], a[1] + t * d[1]))
+
+
 class Sheds:
     def _shed_heights(self, above):
         """The eave and the slope from the measured height (`above` the ground at the front), else a usual one."""
         s, bid = self.spec, self.bid
         self.ridge_along = s['roof']['ridge'] == 'along'
+        if s.get('open'):
+            self.ridge_along, self.pitch = True, s['open'][2]
+            self.sh = self.eave = round((above or 4.5) - ROOF_T - self.pitch * self.W, 3)
+            return
         most = 2.4 + 0.45 * min(self.L, self.W)         # the scan of a small shed often has the crown of a tree over it
         top = min(above, most, 7.0) if above and above > 1.9 else 2.75 + 0.6 * h01(bid, 'top')
         low = 1.95 if self.b['type'] == 'shed' else 2.1
@@ -99,6 +109,8 @@ class Sheds:
             self.geo['solid'].poly([(0.3, 0.3, y), (0.6, 0.3, y), (0.6, 0.6, y), (0.3, 0.6, y)], 'dt_ex_concrete', (0, 0, 1))
             self.annex = []
             return self
+        if s.get('open'):
+            return self._open_roof()
         planes = self._planes(self.rect, s['roof']['shape'], self.eave)
         self._shed_body(self.rect, planes, dict.fromkeys(SIDES, OUT), ())
         for i, rect, c, depth in self._annex_rects():
@@ -112,6 +124,32 @@ class Sheds:
             wide = c and (rect[k] < self.rect[k] - 0.01 or rect[k + 2] > self.rect[k + 2] + 0.01)
             self._shed_body(rect, [plane], {n: (0.02 if wide else -0.01) if n == c else 0.16 + 0.011 * i for n in SIDES}, (c,) if c and not wide else ())
         self._shed_front(planes)
+        return self._cleaned()
+
+    def _open_roof(self):
+        """A roof on steel posts along its two long sides. No post in a lane that runs under it."""
+        self.annex = []
+        g, steel = self.geo['solid'], A('ex_metal', '#6d7376')
+        kind, colour, _ = self.spec['open']
+        u0, v0, u1, v1 = self.rect
+        planes = self._planes(self.rect, 'shed', self.eave)
+        self._roof_pieces([(u0, v0), (u1, v0), (u1, v1), (u0, v1)], planes, A('ex_roof_' + kind, colour))
+        at = lambda x, z: tuple((x - self.O[0]) * q[0] + (z - self.O[1]) * q[1] for q in (self.U, self.Vd))
+        lanes = [[at(*p) for p in r] for r in self.spec['lanes']]
+        n = max(1, math.ceil((self.L - 0.6) / 5.0))
+        for v in (v0 + 0.3, v1 - 0.3):
+            spots = []
+            for i in range(n + 1):
+                u = u0 + 0.3 + (self.L - 0.6) * i / n
+                free = lambda x: min((_dist((x, v), a, b) for r in lanes for a, b in zip(r, r[1:])), default=9.0)
+                x = max((min(max(u + 0.2 * k, u0 + 0.3), u1 - 0.3) for k in range(-8, 9)), key=lambda x: min(free(x), 2.4) - 0.05 * abs(x - u))
+                if all(abs(x - q) > 1.0 for _, q in spots):
+                    spots.append((free(x), x))
+            keep = [x for f, x in spots if f > 1.4]
+            y = self._under(planes, (u0 + u1) / 2, v) - 0.02
+            for x in keep if len(keep) > 1 else [x for _, x in spots]:
+                k16.box(g, x - 0.08, x + 0.08, v - 0.08, v + 0.08, self.ground_at(x, v) - 0.4, y - 0.18, steel, skip=('-z', '+z'))
+            k16.box(g, u0 + 0.05, u1 - 0.05, v - 0.06, v + 0.06, y - 0.18, y, steel)
         return self._cleaned()
 
     def _shed_body(self, rect, planes, out, skip):

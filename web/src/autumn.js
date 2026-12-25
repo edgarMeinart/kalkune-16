@@ -349,18 +349,23 @@ const WEATHER = {
   k16_dt_st_film: { wet: 0.8, paint: 1 },
   k16_dt_st_mesh: { wet: 0.8, paint: 1 },
   k16_dt_st_rust: { wet: 0.8, paint: 1 },
-  k16_dt_rd_asphalt: { macro: 0.2, wet: 1, puddles: 1, leaves: 0.3, paint: 1 },
-  k16_dt_rd_asphalt_old: { macro: 0.2, wet: 1, puddles: 1, leaves: 0.3, paint: 1 },
-  k16_dt_rd_concrete_slab: { macro: 0.2, wet: 1, puddles: 1, leaves: 0.3, paint: 1 },
-  k16_dt_rd_sett: { macro: 0.2, wet: 1, puddles: 1, leaves: 0.3, paint: 1 },
-  k16_dt_rd_gravel: { macro: 0.2, wet: 1, puddles: 1, leaves: 0.4, paint: 1 },
-  k16_dt_rd_dirt: { macro: 0.2, wet: 1, puddles: 1, leaves: 0.4, paint: 1 },
-  k16_dt_rd_mud: { macro: 0.2, wet: 1, puddles: 1, leaves: 0.4, paint: 1 },
+  k16_dt_rd_asphalt: { macro: 0.2, wet: 1, puddles: 1, small: 1, leaves: 0.3, paint: 1 },
+  k16_dt_rd_asphalt_old: { macro: 0.2, wet: 1, puddles: 1, small: 1, leaves: 0.3, paint: 1 },
+  k16_dt_rd_concrete_slab: { macro: 0.2, wet: 1, puddles: 1, small: 1, leaves: 0.3, paint: 1 },
+  k16_dt_rd_sett: { macro: 0.2, wet: 1, puddles: 0.35, small: 1, leaves: 0.3, paint: 1 },
+  k16_dt_rd_gravel: { macro: 0.2, wet: 1, puddles: 1, small: 1, leaves: 0.4, paint: 1 },
+  k16_dt_rd_dirt: { macro: 0.2, wet: 0.5, puddles: 0.8, small: 1, leaves: 0.4, paint: 1 },
+  k16_dt_rd_mud: { macro: 0.2, wet: 1, puddles: 1, small: 1, leaves: 0.4, paint: 1 },
   k16_dt_rd_stubble: { macro: 0.2, wet: 0.8, leaves: 0.1, paint: 1 },
   k16_dt_rd_ploughed: { macro: 0.2, wet: 0.8, leaves: 0.1, paint: 1 },
   k16_dt_rd_winter: { macro: 0.2, wet: 0.8, leaves: 0.1, paint: 1 },
   k16_dt_st_shrub: { wet: 0.6, paint: 1 },
   k16_dt_ex_props: { wet: 0.7, paint: 1 },
+  k16_dt_rd_tar: { macro: 0.24, wet: 0.8, puddles: 0.9, small: 1, leaves: 0.25, paint: 1 },
+  k16_dt_rd_paver: { macro: 0.16, wet: 1, puddles: 0.35, small: 1, leaves: 0.4, paint: 1 },
+  k16_dt_rd_curb: { macro: 0.12, wet: 1, leaves: 0.2, paint: 1 },
+  k16_dt_st_sign: { wet: 0.5, paint: 1 },
+  k16_dt_st_lamp: { wet: 0.5, paint: 1 },
   k16_dt_rd_puddle: { wet: 1, puddles: 1, paint: 1 },
   k16_dt_decal: { wet: 0.8, paint: 1 },
 };
@@ -394,7 +399,7 @@ uniform float uK16Rain;
 uniform float uK16WetAll;
 uniform float uK16Wet;
 uniform float uK16Puddles;
-uniform float uK16Leaves;
+uniform float uK16Leaves, uK16Small;
 uniform float uK16Grass;
 uniform float uK16Macro;
 varying vec3 vK16Pos;
@@ -526,6 +531,7 @@ function patchSurface(material, cfg, time, rain, wetAll) {
       uK16WetAll: wetAll,
       uK16Wet: { value: cfg.wet ?? 0 },
       uK16Puddles: { value: cfg.puddles ?? 0 },
+      uK16Small: { value: cfg.small ?? 0 },
       uK16Leaves: { value: cfg.leaves ?? 0 },
       uK16Grass: { value: cfg.grass ?? 0 },
       uK16Macro: { value: cfg.macro ?? 0 },
@@ -588,7 +594,8 @@ function patchSurface(material, cfg, time, rain, wetAll) {
         diffuseColor.rgb *= 1.0 - 0.36 * k16Wetness;
         roughnessFactor = mix(roughnessFactor, roughnessFactor * 0.42, k16Wetness);
         if (uK16Puddles > 0.0 && k16Up > 0.95) {
-          float pn = k16W.b + 0.22 * k16noise(k16P.xz * 1.9);
+          // a road ("small"): puddles of 1 to 2 m where it is low, else the patches of 20 m of the lawns and yards
+          float pn = uK16Small > 0.5 ? 0.62 * k16noise(k16P.xz * 0.33) + 0.38 * k16noise(k16P.xz * 1.1 + 7.0) - 0.04 : k16W.b + 0.22 * k16noise(k16P.xz * 1.9);
           k16Puddle = smoothstep(0.64, 0.69, pn) * uK16Puddles * (1.0 - k16LeafMask * 0.7) * smoothstep(0.3, 0.8, uK16WetAll);
           roughnessFactor = mix(roughnessFactor, 0.025, k16Puddle);
         }

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""The JSON schemas of the survey: `data/detail/spec/<bid>.json`, `data/detail/street/<i>_<j>.json`, `data/detail/blocks.json`.
+"""The JSON schemas of the survey: `data/detail/spec/<bid>.json`, `data/detail/street/<i>_<j>.json`, `data/detail/blocks.json`,
+`data/detail/road_blocks.json`, `data/detail/roads/<i>_<j>.json`, `data/detail/roads_photo/<i>_<j>.json`.
 
 `*_ANSWER` are the parts that a model fills. `for_api` strips them to the keywords that structured outputs accept
 (the ranges move into the descriptions). The files add the measured parts and are checked with the full ranges.
@@ -177,10 +178,54 @@ YARD_ANSWER = obj({
     'more_plants': many(obj({'at': PX, 'h': num(0.3, 25), 'r': num(0.2, 7, 'radius of the crown, m'), 'kind': one(TREE_KINDS + BUSH_KINDS)}), 60, 'plants without a circle'),
     'hedges': many(obj({'pts': many(PX, 6), 'h': num(0.4, 4), 'w': num(0.3, 3), 'kind': one(['hedge', 'lilac', 'thuja'])}), 12)})
 
+# ---- the roads of a tile (roads.py): one map without overlaps
+ROAD_SURFACES = SURFACES + ['paver', 'paver_red', 'grass', 'flowerbed']
+ROAD_AREAS = ['carriage', 'sidewalk', 'path', 'parking', 'island', 'driveway']
+ROAD_EDGES = ['curb', 'curb_low', 'flush', 'ragged', 'slab']
+ROAD_MARKS = ['centre_dash', 'centre_solid', 'edge', 'lane', 'zebra', 'stop_line', 'give_way', 'arrow', 'bus', 'parking']
+ROAD_THINGS = ['lamp', 'pole', 'sign', 'signal', 'barrier', 'guardrail', 'railing', 'bollard', 'bus_shelter', 'bin', 'bench', 'manhole', 'drain', 'hydrant', 'cabinet', 'advert']
+ROAD_SOURCES = ['lidar', 'cadastre', 'ortho', 'osm', 'photo', 'rule']
+FROM = one(ROAD_SOURCES, 'the best evidence for it')
+FILES = many(TEXT, 8, 'names of the photos that were used')
+XZ = {'type': 'array', 'items': {'type': 'number'}, 'minItems': 2, 'maxItems': 2}
+AXIS = many(XZ, 2000, 'the driving axis, m', least=2)
+ROAD_AREA = obj({
+    'id': TEXT, 'road': maybe({'type': 'integer', 'description': 'id of the road in town.json'}), 'kind': one(ROAD_AREAS), 'surface': one(ROAD_SURFACES),
+    'ring': many(XZ, 6000, 'outline, the last point is not the first one', least=3), 'holes': many(many(XZ, 3000, least=3), 60), 'wear': whole(0, 3),
+    'source': FROM, 'colour': HEX, 'h': num(0, 0.4, 'only an island: how far it stands above the road, m'), 'level': whole(-1, 2, 'a bridge 1, a tunnel -1; areas of one level never overlap'),
+    'axis': AXIS, 'axes': many(AXIS, 40, 'only a junction: the axes of its arms'), 'width': num(0.3, 40, 'm'), 'photos': FILES},
+    optional=('colour', 'h', 'level', 'axis', 'axes', 'width', 'photos'))
+ROAD_EDGE = obj({'a': TEXT, 'b': maybe(TEXT), 'kind': one(ROAD_EDGES), 'h': num(0, 0.4, 'height of the side b above the side a, m'), 'pts': many(XZ, 6000, least=2)})
+ROAD_MARK = obj({'kind': one(ROAD_MARKS), 'pts': many(XZ, 2000, least=2), 'ring': many(XZ, 60, 'zebra: 4 points, the first side along the driving direction', least=3),
+                 'w': num(0.05, 1.5, 'width of a line, m'), 'wear': whole(0, 3), 'source': FROM, 'arrow': one(['straight', 'left', 'right', 'straight_left', 'straight_right'])}, optional=('pts', 'ring', 'w', 'arrow'))
+YAW = num(0, 360, 'where the face or the arm points to: 0 = +z, 90 = +x')
+ROAD_THING = obj({
+    'id': TEXT, 'kind': one(ROAD_THINGS), 'x': {'type': 'number'}, 'z': {'type': 'number'}, 'yaw': YAW, 'h': num(0, 40, 'm'), 'source': FROM, 'photos': FILES,
+    'post': one(['concrete', 'steel', 'wood', 'lamp', 'signal']), 'arms': whole(0, 4), 'reach': num(0, 4, 'length of the arm, m'), 'head': one(['led', 'sodium', 'none']), 'lit': YES,
+    'wires': many(TEXT, 12, 'ids of the poles that a wire goes to'), 'code': {'type': 'string', 'pattern': '^[0-9]{3}[a-z]?$', 'description': 'number of the sign in the Latvian road traffic rules'},
+    'dir': one(['l', 'r'], 'only a plate with an arrow or stripes (906): the way that it points to'),
+    'text': TEXT, 'second': {'type': 'string', 'description': 'a second plate below'}, 'heads': whole(1, 4), 'arm': num(0, 8, 'm'), 'pts': many(XZ, 2000, 'a guardrail or a railing', least=2),
+    'colour': HEX, 'name': TEXT, 'l': num(0.2, 12, 'm'), 'w': num(0.1, 6, 'm')},
+    optional=('photos', 'post', 'arms', 'reach', 'head', 'lit', 'wires', 'code', 'dir', 'text', 'second', 'heads', 'arm', 'pts', 'colour', 'name', 'l', 'w'))
+ROAD_QUALITY = obj({
+    'id': TEXT, 'at': XZ, 'road': {'type': 'integer'}, 's0': num(0, 99999, 'arc length along the road, m'), 's1': num(0, 99999), 'measured': YES, 'photo': YES, 'why': TEXT, 'photos': FILES,
+    'surface': one(SURFACES), **{k: ROAD[k]['anyOf'][0] for k in ('wear', 'potholes', 'ruts', 'puddles', 'shoulder', 'loose_stone')}},
+    optional=('id', 'at', 'road', 's0', 's1', 'why', 'photos', 'surface', 'wear', 'potholes', 'ruts', 'puddles', 'shoulder', 'loose_stone'))
+SIDEWALK = maybe(one(['none', 'asphalt', 'paver', 'gravel', 'dirt']))
+ROADS_PHOTO = obj({
+    'tile': many(whole(0, 99), 2, least=2),
+    'segments': many(obj({'id': {'type': 'integer', 'description': 'id of the road in town.json'}, 's0': num(0, 99999), 's1': num(0, 99999), 'road': obj(ROAD),
+                          'curb': maybe(one(['high', 'low', 'none'])), 'rail': maybe(one(['none', 'left', 'right', 'both'])), 'left': SIDEWALK, 'right': SIDEWALK, 'photos': many(PHOTO, 4)}), 900),
+    'junctions': many(obj({'id': TEXT, 'at': XZ, 'marks': many(TEXT, 7), 'photos': FILES}), 200),
+    'things': many(ROAD_THING, 900), 'drop': many(XZ, 900, 'places of the scan where the photo shows a tree or nothing')})
+ROADS = obj({'tile': many(whole(0, 99), 2, least=2), 'areas': many(ROAD_AREA, 900), 'edges': many(ROAD_EDGE, 6000), 'marks': many(ROAD_MARK, 900),
+             'things': many(ROAD_THING, 1500), 'quality': many(ROAD_QUALITY, 900)})
+
 AREA = obj({'tile': many(whole(0, 99), 2, least=2), 'area': num(1, 70000), 'ring': RING, 'holes': many(RING, 40)})
-BLOCK = obj({'id': {'type': 'string', 'pattern': '^z[1-6]-[hf][0-9]{2,3}$'}, 'zone': whole(1, 6), 'kind': one(['houses', 'fields']),
+BLOCK = obj({'id': {'type': 'string', 'pattern': '^z[1-6]-[hfr][0-9]{2,3}$'}, 'zone': whole(1, 6), 'kind': one(['houses', 'fields', 'roads']),
              'tiles': many(many(whole(0, 99), 2, least=2), 40, least=1), 'houses': many(whole(0, 99999), 25),
              'fields': many(AREA, 60), 'status': one(['todo', 'done']), 'pr': maybe({'type': 'integer'}), 'cost': num(0, 12)})
+ROAD_BLOCKS = obj({'blocks': many(BLOCK, 400)})
 BLOCKS = obj({'zones': many(obj({'n': whole(1, 6), 'name': TEXT, 'houses': whole(0, 9999), 'flats': whole(0, 999),
                                  'blocks': whole(0, 999), 'fields': whole(0, 9999), 'field_ha': num(0, 2000)}), 6, least=6),
               'blocks': many(BLOCK, 900), 'rest': {'type': 'object', 'description': 'dwellings in no zone of the owner or with no road near: reason -> ids',
@@ -238,12 +283,14 @@ def errors(value, s):
 def schema_of(path):
     if os.path.basename(path) == 'blocks.json':
         return BLOCKS
-    return {'spec': SPEC, 'street': STREET, 'yards': YARD}[os.path.basename(os.path.dirname(os.path.abspath(path)))]
+    if os.path.basename(path) == 'road_blocks.json':
+        return ROAD_BLOCKS
+    return {'spec': SPEC, 'street': STREET, 'yards': YARD, 'roads': ROADS, 'roads_photo': ROADS_PHOTO}[os.path.basename(os.path.dirname(os.path.abspath(path)))]
 
 
 def main():
-    files = sys.argv[1:] or sorted(glob.glob(os.path.join(DETAIL, 'blocks.json')) + glob.glob(os.path.join(DETAIL, 'spec', '*.json'))
-                                   + glob.glob(os.path.join(DETAIL, 'street', '*.json')) + glob.glob(os.path.join(DETAIL, 'yards', '*.json')))
+    files = sys.argv[1:] or sorted(glob.glob(os.path.join(DETAIL, '*blocks.json')) + glob.glob(os.path.join(DETAIL, 'spec', '*.json'))
+                                   + glob.glob(os.path.join(DETAIL, 'street', '*.json')) + glob.glob(os.path.join(DETAIL, 'yards', '*.json')) + glob.glob(os.path.join(DETAIL, 'roads*', '*.json')))
     bad = 0
     for f in files:
         for e in errors(json.load(open(f, encoding='utf-8')), schema_of(f)):

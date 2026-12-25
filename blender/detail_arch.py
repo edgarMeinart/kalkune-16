@@ -308,7 +308,6 @@ class Arch:
             hs = [h for h in holes if h['side'] == name]
             self._arch_end(g, sd, te, SKIN, 0.0, (BASE_T, S - BASE_T), hs, conc if not masonry else A('in_whitewash', '#c4c0b4'),
                            A('in_whitewash', '#c4c0b4') if masonry else A('in_enamel', '#879092'), False)
-        self._arch_ribs(d, zones, zone, steel)
         y_lamp = round(min(5.0, self.sh - 0.9), 3)
         sg = Side(gate['side'], self.rect)
         for i, q in enumerate(self.rooms[:len(zones) - 1]):
@@ -325,14 +324,19 @@ class Arch:
             q['sw'] = (sg.P(a, te, 1.25), tuple(-v for v in sg.n), i)
         for i in range(len(zones) - 1):
             self._arch_furnish(i, near, gate, len(zones) - 1)
+        self._arch_ribs(d, zones, zone, steel)              # last: no rib in the plane of a thing that stands there
 
     def _arch_ribs(self, d, zones, zone, mat):
         """Steel arches each 3 m on the ledge of the base, purlins along the hall."""
         S, te = self.S, self.t
         o, c = self._arch_curve(SKIN), self._arch_curve(SKIN + RIB)
         n = max(2, round((self.X - 2 * te) / 3.0))
+        k = 0 if self.axis_u else 1
+        planes = {round(d.V[f[0]][k], 4) for f in d.F if max(d.V[i][k] for i in f) - min(d.V[i][k] for i in f) < 1e-4}
         for j in range(1, n):
             x = te + (self.X - 2 * te) * j / n
+            while any(abs(x + e - q) < 0.0035 for e in (-0.05, 0.05) for q in planes):
+                x += 0.004
             d.part = zone(x)
             for (p, q), (r, s) in zip(zip(o, o[1:]), zip(c, c[1:])):
                 for xs, sg in ((x - 0.05, -1), (x + 0.05, 1)):

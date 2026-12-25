@@ -68,6 +68,11 @@ MATS = {
     'rd_concrete_slab': ((2.0, 2.0), 0.92, 0, 512, 256),
     'rd_sett': ((1.5, 1.5), 0.85, 0, 512, 256),
     'rd_puddle': ((4.0, 4.0), 0.05, 0, 256, 0),
+    'rd_tar': ((2.0, 2.0), 0.93, 0, 1024, 512),
+    'rd_paver': ((1.6, 1.6), 0.85, 0, 1024, 512),
+    'rd_curb': ((1.0, 1.0), 0.9, 0, 512, 256),
+    'st_sign': (None, 0.45, 0, 2048, 0),
+    'st_lamp': ((1.0, 1.0), 0.4, 0, 256, 0),
     'rd_stubble': ((2.0, 2.0), 1.0, 0, 512, 256),
     'rd_ploughed': ((2.0, 2.0), 1.0, 0, 512, 256),
     'rd_winter': ((2.0, 2.0), 1.0, 0, 512, 256),
@@ -215,6 +220,66 @@ def _brick(seed, tone, mortar, courses=12, across=4, dark=0.0, S=1024):
     return c, k.height_to_normal(edge * 0.8 + 0.25 * g, 2.2)
 
 
+def _tar(S=1024):
+    """Worn asphalt, 2 m: stones of 4 to 12 mm in a dark binder. Nothing in it is larger than a hand, so it does not show
+    where it repeats; cracks, patches and the tracks of the wheels are vertex colours and decals."""
+    rng = k.rng_for('dt_tar')
+    best, shade = np.zeros((S, S)), np.zeros((S, S))
+    ii, jj = np.mgrid[0:S, 0:S]
+    for cell, fill, lo, hi in ((7, 0.55, 0.28, 0.46), (4, 0.75, 0.30, 0.50), (3, 0.60, 0.30, 0.50)):       # pixels of 2 mm
+        n = S // cell if S % cell == 0 else S // cell + 1
+        cs = S / n
+        gi, gj = np.floor(ii / cs).astype(int), np.floor(jj / cs).astype(int)
+        cx, cy, rad = rng.random((n, n)), rng.random((n, n)), rng.uniform(lo, hi, (n, n))
+        on, tone = rng.random((n, n)) < fill, rng.random((n, n))
+        for di in (-1, 0, 1):
+            for dj in (-1, 0, 1):
+                a, b = gi + di, gj + dj
+                m, q = a % n, b % n
+                d = np.hypot(ii / cs - a - 0.2 - 0.6 * cy[m, q], (jj / cs - b - 0.2 - 0.6 * cx[m, q]) * (0.75 + 0.5 * tone[m, q]))
+                h = np.where(on[m, q], np.clip((rad[m, q] - d) / 0.16, 0, 1), 0)
+                new = h > best
+                best, shade = np.where(new, h, best), np.where(new, tone[m, q], shade)
+    f, g = k.fbm(S, S, 24, 4, seed='dt_tar:0'), k.fbm(S, S, 128, 3, seed='dt_tar:1')
+    binder = 0.30 + 0.06 * f + 0.07 * g
+    stone = 0.37 + 0.20 * shade ** 1.8 + 0.05 * g
+    c = binder * (1 - best) + stone * best
+    warm = 0.03 * (shade - 0.5) * best
+    c = np.stack([c * (1.02 + warm), c, c * (0.97 - warm)], 2)
+    return np.clip(c, 0, 1), k.height_to_normal(best ** 0.7 * 0.8 + 0.2 * g, 1.2)
+
+
+def _pavers(S=1024):
+    """Concrete pavers of 0.20 x 0.10 m in herringbone, 1.6 m: each stone has its own tone, the joints hold sand."""
+    n = 16                                                     # units of 0.10 m
+    X, Y = np.meshgrid((np.arange(S) + 0.5) / S * n, (np.arange(S) + 0.5) / S * n)
+    i, j = np.floor(X).astype(int), np.floor(Y).astype(int)
+    q = (i - j) % 4                                            # 0, 1: the two halves of a lying stone; 2, 3: of a standing one
+    lying = q < 2
+    ox, oy = np.where(lying, i - q, i), np.where(lying, j, j - (3 - q))
+    fx, fy = X - ox, Y - oy
+    w, h = np.where(lying, 2.0, 1.0), np.where(lying, 1.0, 2.0)
+    d = np.minimum(np.minimum(fx, w - fx), np.minimum(fy, h - fy)) * 0.1          # metres to the edge of the stone
+    rng = k.rng_for('dt_paver')
+    tone = rng.random((n, n))[oy % n, ox % n]
+    f, g = k.fbm(S, S, 10, 4, seed='dt_paver:0'), k.fbm(S, S, 80, 3, seed='dt_paver:1')
+    e = np.clip((d - 0.0025) / 0.003, 0, 1)
+    c = (0.62 + 0.20 * tone + 0.10 * f + 0.10 * g) * e + (0.30 + 0.12 * g) * (1 - e)
+    height = np.clip(d / 0.009, 0, 1) ** 0.5 * 0.8 + 0.12 * g + 0.10 * tone
+    return np.repeat(np.clip(c, 0, 1)[..., None], 3, 2), k.height_to_normal(height, 3.0)
+
+
+def _curb_stone(S=1024):
+    """Curb stones of 1 m, u along them: cast concrete with pores, a dark joint, chipped corners."""
+    U, V = np.meshgrid((np.arange(S) + 0.5) / S, (np.arange(S) + 0.5) / S)
+    f, g, p = k.fbm(S, S, 5, 5, seed='dt_curb:0'), k.fbm(S, S, 60, 3, seed='dt_curb:1'), k.fbm(S, S, 30, 2, seed='dt_curb:2')
+    joint = np.minimum(U, 1 - U)
+    e = np.clip((joint - 0.004 - 0.010 * np.clip(f - 0.5, 0, 1)) / 0.004, 0, 1)
+    c = (0.70 + 0.16 * (f - 0.5) + 0.14 * (g - 0.5) - 0.18 * (p > 0.72)) * (0.45 + 0.55 * e)
+    c = c[..., None] * np.array([1.0, 0.985, 0.95])
+    return np.clip(c, 0, 1), k.height_to_normal(0.8 * e + 0.15 * g - 0.2 * (p > 0.72), 2.0)
+
+
 def _wallpapers(T):
     S = 1024
     u = (np.arange(S) + 0.5) / S
@@ -350,6 +415,14 @@ def _textures(T):
     ph('rd_mud', 'gravel_road', 'neutral', contrast=1.3, top=0.5)
     ph('rd_concrete_slab', 'concrete_floor_worn_001', 'neutral')
     ph('rd_sett', 'cobblestone_square', 'neutral')
+    c, n = _tar()
+    _put(T, 'rd_tar', c, n)
+    c, n = _pavers()
+    _put(T, 'rd_paver', c, n, 'neutral')
+    c, n = _curb_stone()
+    _put(T, 'rd_curb', c, n)
+    _put(T, 'st_sign', k.load_pixels(os.path.join(OUT, 'signs.png'))[1][..., :3].copy(), mode='raw')
+    _put(T, 'st_lamp', np.repeat((0.80 + 0.06 * k.fbm(S, S, 5, 4, seed='dt_lamp:0'))[..., None], 3, 2), mode='raw')
     _put(T, 'rd_puddle', np.repeat((0.16 + 0.05 * k.fbm(S, S, 3, 4, seed='dt_puddle:0'))[..., None], 3, 2) * np.array([1.0, 0.98, 0.92]), mode='raw')
     ph('st_wood', 'brown_planks_03', 'neutral')
     ph('st_metal', 'green_metal_rust', 'neutral', contrast=0.7)

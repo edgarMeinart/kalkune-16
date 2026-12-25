@@ -18,6 +18,7 @@ import { createWindows } from './windows.js';
 import { loadActors, fetchActorFiles } from './actors.js';
 import { setupCurtains } from './curtains.js';
 import { arrived, asset, json, loaded } from './assets.js';
+import { readCatalog } from './tiles.js';
 import { pause } from './pause.js';
 import { createShaderQueue } from './shaderQueue.js';
 import { setupShadows } from './shadows.js';
@@ -35,6 +36,8 @@ import { setupPond } from './pond.js';
 import { setupTown } from './town.js';
 import { setupDetail } from './detail.js';
 import { createThings } from './things.js';
+import { createRoadLamps } from './roadLamps.js';
+import { laySiteRoads } from './siteRoads.js';
 import { createWorldMap, MAP_W, MAP_H } from './worldMap.js';
 import { createGarages } from './garages.js';
 import { createSigns } from './signs.js';
@@ -66,6 +69,7 @@ const LEVEL_NAMES = { B1: 'Подвал', F1: '1-й этаж', F2: '2-й эта�
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const NOCULL = new URLSearchParams(location.search).has('nocull');      // no occlusion culling (to compare)
+const NOWATER = new URLSearchParams(location.search).has('nowater');    // the flat waters of the base tiles (to compare)
 const NODETAIL = new URLSearchParams(location.search).has('nodetail');  // the placeholder houses everywhere (to compare)
 const $ = (id) => document.getElementById(id);
 const overlay = $('overlay');
@@ -394,6 +398,7 @@ let kvartal = null;         // the quarter at Jubilejas iela: its buildings, roo
 let garages = null;         // the garages: gates, light of the day, colliders, HUD (garages.js)
 let inventory = null;       // the weapons and their modules (inventory.js, key I)
 let ambience = null;        // trees, birds, wind, traffic far away, the sounds of the flats (ambience.js)
+let roadLamps = null;       // the light of the lamps at the measured roads (roadLamps.js)
 let things = null;          // the fences, gates, posts and signs of the territory (things.js)
 let detail = null;          // the detailed houses of the territory (detail.js); null = there are none
 let townMeta = null;        // web/public/town_meta.json
@@ -468,7 +473,8 @@ async function buildWorld() {
   await arrived();
   const actorFiles = fetchActorFiles(gltfLoader);      // the characters and weapons download in parallel
   const townMetaReq = json('town_meta.json');
-  const catalogReq = NODETAIL ? { tiles: {} } : fetch(asset('detail.json')).then((r) => r.json());
+  const watersReq = NOWATER ? { tiles: [], bodies: [] } : readCatalog('water.json', { tiles: [], bodies: [] });
+  const catalogReq = NODETAIL ? { tiles: {} } : readCatalog('detail.json', { tiles: {} });
   const kvReq = json('kvartal.json'), kvModel = loadModel(gltfLoader, 'kvartal.glb'), townParts = loadModel(gltfLoader, 'town_parts.glb');
   meta = await json('k16_meta.json');
   // the quarter is the last house: its doors, panes, lamps and switches have the numbers after all others
@@ -528,6 +534,10 @@ async function buildWorld() {
   const [shapes, layout] = await furniture;
   setupFurniture(gltf.scene, houses, shapes.scene, layout.placements);
   await built();
+  const catalog = await catalogReq;
+  const partsFile = Object.keys(catalog.tiles).length ? loadModel(gltfLoader, 'detail_parts.glb') : null;
+  const siteRoads = catalog.site ? await laySiteRoads({ root: gltf.scene, gltfLoader, parts: partsFile, aniso: Math.min(8, maxAniso) }) : null;
+  if (siteRoads) meta.trees.list = meta.trees.list.filter(([, x, , z]) => !siteRoads.clear?.some((r) => x > r[0] && x < r[2] && z > r[1] && z < r[3]));
   gltf.scene.updateMatrixWorld(true);
   const cells = [];                        // the static cells, for batchCells
   const propNodes = [];                    // the Poly Haven models, for props.js
@@ -565,7 +575,7 @@ async function buildWorld() {
       }
       if (mat.transparent) { mat.depthWrite = false; o.renderOrder = 2; }
       const pane = base === 'pane' || paneIndex(o) >= 0;
-      o.castShadow = !pane && !helper && !veil;
+      o.castShadow = !pane && !helper && !veil && !o.userData.flat;
       o.receiveShadow = true;
     });
     if (helper) node.visible = false;
@@ -579,7 +589,7 @@ async function buildWorld() {
   gridDoors();
   await built();
   townMeta = await townMetaReq;
-  const catalog = await catalogReq, T = townMeta.tiles;
+  const T = townMeta.tiles;
   gltf.scene.add(createSigns(gltf.scene.children.filter((o) => /^solid__K0_-?\d+_-?\d+$/.test(o.name)),
     (x, z) => `${Math.floor((x - T.x0) / T.size)},${Math.floor((z - T.z0) / T.size)}` in catalog.tiles));
   autumn.patch(gltf.scene);
@@ -636,7 +646,7 @@ async function buildWorld() {
   await built();
   trees = await setupTrees({ scene, meta, camera, renderer, terrain: destruction.terrain, gltfLoader, light: vertexLight, scope: autumn.scope });
   await built();
-  grass.addHouses(townMeta.houses);
+  grass.addHouses(townMeta.houses.filter((h) => !h.gone));
   worldMap = createWorldMap({ meta, k20, wt, kvartal });
   fx = createFx({ scene, octree, world, light: lights, ambient: autumn.light });
   lights.attach({ world, destruction, audio, fx });
@@ -652,11 +662,13 @@ async function buildWorld() {
   reeds = createReeds({ renderer, scene, camera, autumn, lights });
   reeds.enabled = gfx.grass;
   things = createThings({ scene, renderer, physics, world, audio, fx, camera, grass });
+  roadLamps = createRoadLamps({ camera, lights, autumn, things });
   if (Object.keys(catalog.tiles).length) {
-    detail = await setupDetail({ scene, renderer, camera, gltfLoader, catalog, townHouses: townMeta.houses, fixtures: (await fixtures).scene, lights, destruction, physics, autumn, audio, fx, occlusion, things });
+    detail = await setupDetail({ scene, renderer, camera, partsFile, catalog, townHouses: townMeta.houses, fixtures: (await fixtures).scene, lights, destruction, physics, autumn, audio, fx, occlusion, things });
   }
-  town = await setupTown({ scene, renderer, camera, townMeta, gltfLoader, k16Root: gltf.scene, lights, autumn, destruction, physics, trees, pond, occlusion, grass, reeds, detail, things, velocity: () => velocity, parts: townParts });
-  ambience = createAmbience({ audio, camera, lights, doors, curtains, trees, townMeta, pond: meta.pond, root: gltf.scene });
+  town = await setupTown({ scene, renderer, camera, townMeta, gltfLoader, k16Root: gltf.scene, lights, autumn, destruction, physics, trees, pond, occlusion, grass, reeds, detail, things, waters: await watersReq, roadLamps, velocity: () => velocity, parts: townParts });
+  if (siteRoads) town.addSite();
+  ambience = createAmbience({ audio, camera, lights, doors, curtains, trees, townMeta, stream: town.stream, pond: meta.pond, root: gltf.scene });
   lods = createLods({ camera, zoom });
   lods.enabled = gfx.lod;
   // the cars: offline each car is simulated here; `welcome.cars` of the server replaces them (game.js)
@@ -978,7 +990,7 @@ function setHeight(h) {
 // Key Z: down on the floor (not on a ladder, in a car, in deep water).
 function lieDown() {
   if (prone || seat || !onFloor || onLadder || !game || game.mode === 'spec' || !canAct()) return;
-  if (pond.depth(player.start.x, player.start.z, player.start.y - RADIUS) >= PRONE_WATER) return;
+  if (waterOver(player.start.x, player.start.z, player.start.y - RADIUS) >= PRONE_WATER) return;
   prone = true;
   crouched = false;
   setHeight(PRONE_H);
@@ -2128,6 +2140,7 @@ function drawTown(ctx, cx, cz, scale, w, h) {
   }
   ctx.fillStyle = '#9a9a9a';
   for (const hs of M.houses) {
+    if (hs.gone) continue;      // later than 2011 (tools/town_meta_2011.py)
     if (Math.abs(hs.c[0] - cx) > R + hs.r || Math.abs(hs.c[1] - cz) > R + hs.r) continue;
     path(hs.p, true);
     ctx.fill();
@@ -2324,6 +2337,7 @@ function advance(dt, now) {
     town.update(dt);
     detail?.update(dt);
     things.update(dt);
+    roadLamps.update(dt);
     reeds.update(dt);
     pond.update(dt);
     if (seat && !active) driveControls(false);

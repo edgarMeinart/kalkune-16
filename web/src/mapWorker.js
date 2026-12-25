@@ -60,7 +60,7 @@ async function init(msg) {
     roads: Object.keys(ROADS).map((cls) => ({ cls, list: meta.roads.filter((r) => r.cls === cls).map((r) => ({ p: r.pts, w: r.w, b: box(r.pts) })) })),
     rails: meta.rails.map((r) => ({ p: r.pts, b: box(r.pts) })),
     water: [...meta.water.flatMap((wt) => wt.rings.map((p) => ringPath(p, 0.1))), ringPath(pond.flat(), 1)],
-    houses: meta.houses.map((hs) => ({ p: hs.p, b: box(hs.p) })),
+    houses: meta.houses.filter((h) => !h.gone).map((hs) => ({ p: hs.p, b: box(hs.p) })),
   };
   relief = reliefImage();
 }

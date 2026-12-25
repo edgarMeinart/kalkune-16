@@ -56,6 +56,7 @@ const ATTIC = 13.9;                                   // above this height no la
 const POOL = 3;                                       // real lights with shadows
 const REAL_REACH = 14, KEEP = 1.5, FADE_S = 0.3;
 const CAST_NEAR = 4;                                  // a body nearer than this to a lamp casts a shadow also from another room (a doorway)
+const ROAD_LAMPS = 8;                                 // places in the list of the yard lamps for the nearest lamps of the roads (roadLamps.js)
 const FAR = 60, MID = 22;                             // fixtures: only the lit glass farther than MID; a house farther than FAR has no other work
 const BOUNCE = 0.35;                                  // part of the light that the room reflects
 // The body of a house hides the yard lamps and the flashes in the open air from the yard behind it. The body is
@@ -1123,7 +1124,7 @@ void main() {
   // the lamps of the yard in the shaders: each has its place in the lists for good (`outIndex`)
   const outLamps = lamps.filter((l) => l.out);
   // Flat arrays: three.js sends the uniforms at each change of the material, and copies a list of vectors first.
-  const outs = Math.max(1, outLamps.length), outPos = new Float32Array(outs * 4), outCol = new Float32Array(outs * 3);
+  const outs = outLamps.length + ROAD_LAMPS, outPos = new Float32Array(outs * 4), outCol = new Float32Array(outs * 3);
   outLamps.forEach((l, k) => {
     l.outIndex = k;
     outPos.set([l.pos.x, l.pos.y, l.pos.z, 0], k * 4);
@@ -1140,10 +1141,27 @@ void main() {
     if (l.outIndex >= 0) {
       outCol.set([l.color.r * direct, l.color.g * direct, l.color.b * direct], l.outIndex * 3);
       outPos[l.outIndex * 4 + 3] = direct > 0 ? l.def.range : 0;
-      let n = 0;
-      for (let k = 0; k < outs; k++) if (outPos[k * 4 + 3] > 0) n = k + 1;
-      outCount.value = n;
+      countOut();
     }
+  }
+  function countOut() {
+    let n = 0;
+    for (let k = 0; k < outs; k++) if (outPos[k * 4 + 3] > 0) n = k + 1;
+    outCount.value = n;
+  }
+  let roadLamps = [];
+  /** The nearest lit lamps of the roads: [{ pos, color, def, k, level }], at most ROAD_LAMPS. */
+  function setRoadLamps(list) {
+    roadLamps = list;
+    for (let j = 0; j < ROAD_LAMPS; j++) {
+      const l = list[j], k = outLamps.length + j, p = l ? l.def.power * l.level : 0;
+      if (l) {
+        outPos.set([l.pos.x, l.pos.y, l.pos.z], k * 4);
+        outCol.set([l.color.r * p, l.color.g * p, l.color.b * p], k * 3);
+      }
+      outPos[k * 4 + 3] = p > 0 ? l.def.range : 0;
+    }
+    countOut();
   }
   const fxPos = new Float32Array(FX_MAX * 4), fxCol = new Float32Array(FX_MAX * 4), fxZone = new Float32Array(FX_MAX * 4);
   const fxCount = { value: 0 };
@@ -2170,8 +2188,8 @@ void main() {
     if (k < 0.02) { haloMesh.count = 0; return; }
     const cam = camera.position;
     _hl.length = 0;
-    for (const l of lamps) {
-      if (!l.lit || l.broken || l.gone || !(l.level > 0)) continue;
+    for (const list of [lamps, roadLamps]) for (const l of list) {
+      if (list === lamps && !l.lit || l.broken || l.gone || !(l.level > 0)) continue;
       const d2 = l.pos.distanceToSquared(cam);
       if (d2 < HALO_FAR * HALO_FAR) _hl.push([d2, l]);
     }
@@ -2192,6 +2210,7 @@ void main() {
     patch, patchTree, unpatched, addFixtures,
     /** The light in the open air for a shader of its own (grass.js): `glsl` has `vec3 k16YardLight(vec3 gamePoint)`. */
     yard: { uniforms, glsl: YARD_GLSL },
+    ROAD_LAMPS, setRoadLamps,
     /** `fn(out)` pushes lamps that this file does not know (detail.js) into the choice of the real lights. */
     setExternal(fn) { external = fn; },
     /** `world` and `destruction` of destruction.js, audio.js, fx.js. */

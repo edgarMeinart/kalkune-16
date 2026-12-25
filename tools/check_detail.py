@@ -248,7 +248,7 @@ def gaps(h):
     """Rays from the middle of each room: they must meet the chunk or a pane or a door, and never the back of the outer
     shell first. The outer shell alone (with panes and leaves) must hold all rays from the middle of each storey."""
     out = []
-    if h.spec.get('hidden'):            # a part of another house: it has no walls
+    if h.spec.get('hidden') or h.spec.get('open'):          # a part of another house, a roof on posts: no walls
         return out
     leaves = leaves_of(h, h)
     # what a touching house took from the shell, its own walls must close
@@ -436,7 +436,7 @@ def outside(i, j, ground, houses):
     out = []
     from geo import inside
     rings = [(h.bid, r) for h in houses for r in h.outline()]
-    drop, glass = {h.bid for h in houses}, bd.greenhouses()
+    drop, glass = {h.bid for h in houses}, bd.greenhouses() | bd.GONE
     for b in bd.TOWN['buildings']:
         if b['id'] not in drop and b['id'] not in glass and b.get('rect') and bd.tile_of(b) in {(i + a, j + c) for a in (-1, 0, 1) for c in (-1, 0, 1)}:
             rings.append((b['id'], b['pts']))
@@ -597,7 +597,7 @@ def locked(i, j, ground, houses, meshes, ex, yards):
             m = [(a[k] + b[k]) / 2 for k in (0, 1)]
             if sum(q[0] - 0.12 < m[0] < q[1] + 0.12 and q[2] - 0.12 < m[1] < q[3] + 0.12 for q in h.porch) < 2:
                 rails.append((h.world((*a, 0))[::2], h.world((*b, 0))[::2]))
-    own = {h.bid for h in houses} | bd.greenhouses()
+    own = {h.bid for h in houses} | bd.greenhouses() | bd.GONE
     rings = [r for h in houses for r in h.outline()] + [b['pts'] for b in bd.TOWN['buildings'] if b['id'] not in own and b.get('rect') and max(abs(i - bd.tile_of(b)[0]), abs(j - bd.tile_of(b)[1])) < 2]
     gone = ex.get('clear') or []
     base = [(t[1], t[3]) for t in ground.data.get('trees') or [] if not any(c[0] < t[1] < c[2] and c[1] < t[3] < c[3] for c in gone)]
@@ -619,7 +619,15 @@ def street(i, j, ground, houses):
     ex = bd.street_of(i, j, ground, houses, lambda name, mat, v, f, uv, c, keep=1, normals=None: meshes.append((name, mat, v, f, uv, c, normals)), rep)
     if not meshes:
         return []
-    out = [f'tile {i} {j}: {e}' for e in detail_street.check((i, j), ground.data, bd.keep_clear(i, j, houses), meshes, ex, rep) + edges(rep['R'], rep['F']) + curbs(rep['R'], meshes, ground.data.get('curbs') or [])]
+    out = [f'tile {i} {j}: {e}' for e in detail_street.check((i, j), ground.data, bd.keep_clear(i, j, houses), meshes, ex, rep) + edges(rep['R'], rep['F']) + (curbs(rep['R'], meshes, ground.data.get('curbs') or []) if not rep['R'].pave else [])]
+    # a NaN in the extras: the browser does not read the file, the whole tile stays without its detail
+    for what, rows in [('trees', ex.get('trees') or []), ('clear', ex.get('clear') or []), *(ex.get('inst') or {}).items()]:
+        n = sum(any(isinstance(v, float) and not math.isfinite(v) for v in r) for r in rows)
+        if n:
+            out.append(f'tile {i} {j}: {n} rows of {what} without a height (NaN): no ground there')
+    for name, _, v, *_ in meshes:
+        if not np.isfinite(np.asarray(v, np.float64)).all():
+            out.append(f'tile {i} {j}: NaN in the mesh {name}')
     out += [f'house {b}: no way from the road to the door at [{x}, {z}]' for b, x, z in locked(i, j, ground, houses, meshes, ex, rep['yards'])]
     x0, z0, _, _ = ground.rect
     near = [r for h in houses for r in h.outline()]

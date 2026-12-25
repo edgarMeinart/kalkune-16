@@ -420,7 +420,7 @@ export function createGrass({ renderer, scene, camera, root, houses, meta, terra
       const own = [];
       for (const o of meshes) {
         const water = o.name.startsWith('water__') || /^solid__.*_lake$/.test(o.name);      // and the jetties, the boats
-        if (!water && !/_ground$|^solid__rd_/.test(o.name)) continue;
+        if (!water && !/_ground$|^solid__(rd|wt)_/.test(o.name)) continue;
         own.push(addProxy(o.geometry, water ? waterMat : groundMat(densityOf(o.material.name)), null, o.geometry.boundingBox));
       }
       tiles.set(key, own);
