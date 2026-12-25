@@ -50,6 +50,9 @@ SITE_JUNCTIONS = [(-39, -192), (-61, -172), (-81, -168), (-132, -174), (85, -204
 SITE_PARTS = {'r716932386_': (-60, -240, 0, -118), 'r716932374_': (149, -60, 180, -8)}      # of these roads only the parts in the box
 
 
+OLD_ASPHALT = np.array((0.48, 0.39, 0.44))     # the asphalt of k16.glb beside the measured one, as the game shows both
+
+
 def on_public(a):
     """The area `a` (Area) of the tiles under the site belongs to a public road."""
     x, z = (a.lo + a.hi) / 2
@@ -1263,6 +1266,13 @@ class Pave:
                     js = np.abs((s + ds.SLAB / 2) % ds.SLAB - ds.SLAB / 2)
                     m_ = in_ & ((js < 0.02) | (np.abs(o) < 0.02))
                     mat[f[m_]], kind[f[m_]] = RD + 'mud', 'joint'
+        if hasattr(self, 'old'):                                    # a road of the site that stays: a cut triangle at its end keeps its surface
+            f = np.nonzero((n >= 0) & self.old[np.maximum(n, 0)])[0]
+            t = self.R.G.locate(M[f, 0], M[f, 1])[0]
+            base = np.array([self.R.G.mat[q] if q >= 0 else GRASS for q in t.tolist()], object)
+            mat[f] = [TAR if 'asphalt' in m else MAT['dirt'] if 'dirt' in m or 'gravel' in m else GRASS for m in base]
+            kind[f] = np.where(mat[f] == GRASS, 'verge', 'road')
+            n[f] = -1
         for q, b in enumerate(self.R.beds.beds if self.R.beds else ()):
             f = np.nonzero((n < 0) & (M > b.lo).all(1) & (M < b.hi).all(1))[0]
             f = f[b.raw(M[f, 0], M[f, 1]) > 0] if len(f) else f
@@ -1356,6 +1366,9 @@ class Pave:
         group = {'curb': 1, 'face': 2, 'pit': 3, 'rim': 3, 'pool': 4}
         rest = np.zeros(len(G.V), bool)                              # the vertices that the ground of the base still uses
         rest[G.T[~R.cut]] = True
+        stays = np.zeros(len(G.V), bool)                             # those of the old asphalt of the site: the new one gets its tone there
+        if hasattr(self, 'old'):
+            stays[G.T[~R.cut & np.array(['asphalt' in m for m in G.mat])]] = True
         for r in regions:
             V, F, mat, kind, area = r['V'], r['F'], r['mat'], r['kind'], r['area']
             fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
@@ -1370,9 +1383,13 @@ class Pave:
             N[4] = (0, 1, 0)
             X = V[:, [0, 2]]
             hard = np.unique(F[mat != GRASS])
+            seam = np.nonzero(has & stays[np.maximum(r['base'], 0)])[0]
             edge = np.minimum(1.0, 1.5 * seg_dist(X, self.A, self.B, 1.5))
             t, b = G.locate(X[:, 0], X[:, 1])
             was = np.where(t >= 0, (G.C[G.T[np.maximum(t, 0)]] * b).sum(1), 1.0)
+            if hasattr(self, 'old') and self.old.any():              # beside a road of the site that stays the grass stays too
+                own = self.old[self.of]
+                edge = np.where((t >= 0) & (seg_dist(X, self.A[own], self.B[own], 3.0) < seg_dist(X, self.A[~own], self.B[~own], 3.0)), was, edge)
             edge = np.where(has & rest[np.maximum(r['base'], 0)], was, edge)
             # a shoulder is no surface of its own: the grass thins out towards the road (red), and what is under it is sand
             # (green above red; autumn.js draws it for each pixel, grass.js sets the blades by the red)
@@ -1414,7 +1431,7 @@ class Pave:
                         c = self.tint(self.areas[a], Y[:, [0, 2]]) * (self.pieces[piece][1] if piece >= 0 else 1.0)
                     else:                                            # a path or a drive of a yard
                         v = 0.86 + 0.18 * noise(Y[:, 0] * 0.35, Y[:, 2] * 0.35, 21) + 0.12 * noise(Y[:, 0] * 2.3, Y[:, 2] * 2.3, 22)
-                        c = np.array({**ds.TONE, **ds.LOOSE}.get(name.replace(RD, ''), mean_of(name))) * v[:, None]
+                        c = np.array({**ds.TONE, **ds.LOOSE, TAR.replace(RD, ''): TONE['asphalt_patched']}.get(name.replace(RD, ''), mean_of(name))) * v[:, None]
                     if g == 3:
                         c = c * (0.62 if name == RD + 'gravel' else 0.70)
                     if name == RD + 'puddle':
@@ -1422,6 +1439,8 @@ class Pave:
                     if name == RD + 'mud':
                         c = c * 0.45
                     c = c / mean_of(name)
+                    if name == TAR and len(seam):
+                        c = c * (OLD_ASPHALT + (1 - OLD_ASPHALT) * smooth(R._to(V, used, seam) / 2.5)[:, None])
                 q['F'].append(back + q['n'])
                 q['n'] += len(used)
                 q['V'].append(Y)
