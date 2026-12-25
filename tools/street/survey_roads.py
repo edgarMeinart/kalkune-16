@@ -25,6 +25,7 @@ PHOTOS = os.path.join(V.STREET, 'photos')
 SMALL, CUT, POINTS = 960, 224, 5            # px of a road photo and of a near cut; points in one request
 LATE = '2014'                               # a photo of this year or later shows a newer road: it is used only where no older one exists, and it paints no line
 EYE = 2.5                                   # m: the height of the camera
+WIDE = {'main': 7.5, 'street': 5.5, 'service': 3.5, 'track': 2.8}      # m: a road without a measured width
 KINDS = ['sign', 'lamp', 'pole', 'signal', 'advert', 'cabinet', 'bus_shelter', 'post', 'tree', 'nothing', 'unseen']
 # the numbers of the Latvian road traffic rules (Cabinet regulation 279)
 CODES = {

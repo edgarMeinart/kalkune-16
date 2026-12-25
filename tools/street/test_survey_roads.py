@@ -1,7 +1,8 @@
 """The reading of the roads: the photo says what, the scan says where. No request leaves.
     uv run --no-project --with anthropic --with pillow --with jsonschema --with shapely --with numpy python -m unittest discover -s tools/street
 """
-import math, os, sys, types, unittest
+import contextlib, io, json, math, os, sys, tempfile, types, unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE))]
@@ -130,13 +131,115 @@ class Reading(unittest.TestCase):
 
     def test_a_correction_of_a_surface_makes_the_segment(self):
         docs, road = {(17, 9): dict(tile=[17, 9], segments=[], junctions=[], things=[], drop=[])}, dict(id=7, pts=[[0, 0], [60, 0]])
-        t = ('segment', '', ((17, 9), road, 2))
+        t = ('segment', '', ((17, 9), road, 2, None))
         self.assertIsNone(W.apply(docs, t, 'surface', 'gravel'))
         self.assertIsNone(W.apply(docs, t, 'wear', '3'))
         self.assertIsNotNone(W.apply(docs, t, 'surface', 'marble'))
         [s] = docs[17, 9]['segments']
         self.assertEqual((s['s0'], s['s1'], s['road']['surface'], s['road']['wear']), (50.0, 60.0, 'gravel', 3))
 
+
+def defect(what='marking', weight='visible', fixes=(), adds=()):
+    return dict(what=what, weight=weight, where='x', photo='y', render='z', fixes=list(fixes), adds=list(adds))
+
+
+class Review(unittest.TestCase):
+    """The comparison of photo and game: never good with an open defect."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.dir.cleanup)
+        d = self.dir.name
+        for m, k, v in ((W, 'STATE', os.path.join(d, 'state.json')), (W, 'RENDERS', d), (S, 'OUT', os.path.join(d, 'out'))):
+            p = mock.patch.object(m, k, v)
+            p.start()
+            self.addCleanup(p.stop)
+        open(os.path.join(d, 'r7_0f.webp'), 'wb').close()
+
+    def block(self, date='2011-09', look=1, tiles=None):
+        b = world()
+        p = b.photos.all['r7_0f']
+        p.update(date=date, heading=b.photos.bearing(look, 0))
+        r = b.town.roads[7]
+        b.town.near_road = types.SimpleNamespace(near=lambda *a: [r])
+        if tiles:                                               # the road ahead of the camera is in the next block
+            b.town.tile = tiles
+        return b
+
+    def run_(self, b, defects=(), score=5, name='r7_0f'):
+        file = os.path.join(self.dir.name, 'mock.json')
+        with open(file, 'w') as f:
+            json.dump({name: dict(score=score, defects=list(defects))}, f)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            W.review(b, self.dir.name, file)
+        return {k: json.loads(v) for k, _, v in (q.partition(' ') for q in out.getvalue().splitlines()) if k in ('CHANGED', 'UNSEEN', 'COVER', 'JSON')}
+
+    ITEM = 'z1-r01:r7'
+
+    def test_the_false_pass_of_z1_r10(self):
+        """Three visible defects, one correction with a target that does not exist: open, not good."""
+        rows = [defect(fixes=[dict(target='s99', field='marking', value='centre_dashed', sure='yes')]), defect('paved_area'), defect('sign'), defect('railing', 'minor')]
+        r = self.run_(self.block(), rows)['JSON'][self.ITEM]
+        self.assertEqual((r['good'], r['changed'], [d['what'] for d in r['open']]), (False, False, ['marking', 'paved_area', 'sign']))
+
+    def test_a_view_out_of_the_block_costs_nothing_and_is_unseen(self):
+        r = self.run_(self.block(tiles=lambda x, z: (17, 9) if x < 25 else (18, 9), look=-1))
+        self.assertEqual((r['JSON'], list(r['UNSEEN']), r['COVER']['seen']), ({}, [self.ITEM], 0))
+        self.assertGreater(r['COVER']['unseen'], 0)
+
+    def test_a_photo_that_is_newer_than_the_game_is_not_compared(self):
+        r = self.run_(self.block(date='2026-08'), [defect('sign')])
+        self.assertEqual(r['JSON'], {})
+        self.assertIn('2026', r['UNSEEN'][self.ITEM])
+
+    def test_only_an_answer_without_a_visible_defect_is_good(self):
+        r = self.run_(self.block(), [defect('shoulder', 'minor')], 8)
+        self.assertEqual((r['JSON'][self.ITEM]['good'], r['JSON'][self.ITEM]['open'], r['CHANGED']), (True, [], []))
+        self.assertEqual(r['COVER']['places'], r['COVER']['seen'] + r['COVER']['unseen'])
+
+    def test_a_correction_asks_again_and_an_open_defect_does_not(self):
+        b = self.block()
+        r = self.run_(b, [defect(fixes=[dict(target='s1', field='marking', value='centre_dashed', sure='yes')])])
+        self.assertEqual((r['JSON'][self.ITEM]['good'], r['JSON'][self.ITEM]['changed'], r['CHANGED']), (False, True, ['17,9']))
+        [s] = json.load(open(os.path.join(S.OUT, '17_9.json')))['segments']
+        self.assertEqual((s['centre'], s['road']['marking']), ('dashed', 'centre_dashed'))
+        r = self.run_(b, [defect('sign')])['JSON'][self.ITEM]       # the second round
+        self.assertEqual((r['round'], r['changed'], len(r['open'])), (2, False, 1))
+        r = self.run_(b, [], 10)['JSON'][self.ITEM]                 # not asked again: the verdict stays
+        self.assertEqual((r['round'], r['good'], len(r['open'])), (2, False, 1))
+
+    def test_a_doubtful_correction_is_refused_and_a_thing_of_a_photo_is_not_dropped(self):
+        r = self.run_(self.block(), [defect(fixes=[dict(target='s1', field='surface', value='gravel', sure='likely')])])['JSON'][self.ITEM]
+        self.assertEqual((r['changed'], len(r['open'])), (False, 1))
+        self.assertIsNotNone(W.apply({}, ('thing', '', ((17, 9), dict(SIGN, source='photo'))), 'drop', 'true'))
+
+    def test_another_kind_of_surface_needs_less_certainty_than_patches(self):
+        for have, value, out in (('asphalt', 'gravel', True), ('asphalt', 'asphalt_patched', False), ('gravel', 'dirt', False)):
+            why = W.doubt(('segment', '', ((17, 9), {}, 0, have)), dict(field='surface', value=value, sure='likely'))
+            self.assertEqual(why is None, out, (have, value))
+
+    def test_an_old_verdict_that_was_good_with_defects_is_asked_again(self):
+        json.dump({self.ITEM: dict(round=2, score=5, good=True, defects=[defect('sign')])}, open(W.STATE, 'w'))
+        r = self.run_(self.block(), [], 9)['JSON'][self.ITEM]
+        self.assertEqual((r['round'], r['good']), (1, True))
+
+    def test_a_thing_is_added_on_its_side_of_the_road(self):
+        stop = lambda **k: {**dict(kind='sign', code='541', side='right', ahead=30, sure='yes'), **k}
+        for look, side, z in ((1, 'right', 1), (1, 'left', -1)):
+            docs = {}
+            self.assertIsNone(W.add(self.block(look=look), docs, dict(name='r7_0f'), stop(side=side)))
+            [t] = docs[17, 9]['things']
+            self.assertEqual((t['code'], t['x'], math.copysign(1, t['z']), t['yaw']), ('541', 30.0, z, 270.0))        # its face looks back at the camera
+            self.assertGreater(abs(t['z']), 2.75)
+            self.assertEqual(schema.errors(docs[17, 9], schema.ROADS_PHOTO), [])
+            self.assertIn('already', W.add(self.block(look=look), docs, dict(name='r7_0f'), stop(side=side, ahead=32)))
+        for bad in (stop(sure='likely'), stop(code='000'), stop(ahead=60, side='right', kind='bench', sure='guess')):
+            self.assertIsNotNone(W.add(self.block(), {}, dict(name='r7_0f'), bad))
+
+    def test_a_refused_thing_leaves_its_defect_open(self):
+        r = self.run_(self.block(), [defect('sign', adds=[dict(kind='sign', code='541', side='right', ahead=30, sure='likely')])])['JSON'][self.ITEM]
+        self.assertEqual((r['changed'], len(r['open'])), (False, 1))
 
 if __name__ == '__main__':
     unittest.main()
