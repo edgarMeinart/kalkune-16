@@ -348,6 +348,11 @@ class Yards:
         for t in [*(self.green or {}).get('trees', ()), *(self.green or {}).get('shrubs', ())]:
             if abs(t[0] - p[0]) < pad and abs(t[1] - p[1]) < pad:
                 cost[np.hypot(P[:, 0] - t[0], P[:, 1] - t[1]) < 0.7] += 4.0
+        for g in (*((self.green or {}).get('hedges') or ()), *(q for y in self.yards.values() for q in y.get('hedges') or ())):
+            L = np.array(g['line'], np.float64)
+            k = near_(L.min(0), L.max(0), g['w'] / 2 + 0.6)
+            if len(k):                                                  # nobody gets through; dear and no wall: a yard can be hedged all round
+                cost[k[seg_dist(P[k], L[:-1], L[1:]) < g['w'] / 2 + BODY + 0.15]] += 40.0
         for t in self.R.pave.things if self.R.pave else ():             # the measured poles and signs of the street
             if t['kind'] in ('pole', 'lamp', 'sign', 'bin', 'signal') and abs(t['x'] - p[0]) < pad and abs(t['z'] - p[1]) < pad:
                 wall[np.hypot(P[:, 0] - t['x'], P[:, 1] - t['z']) < BODY + 0.25] = True

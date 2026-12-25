@@ -129,8 +129,12 @@
    "door": null,
    "balcony": [
     {
-     "u": 0.5,
-     "floor": 1
+     "u": 0.42,
+     "floor": 1,
+     "w": 2.6,
+     "rail": "bars",
+     "inside": true,
+     "arches": 0
     }
    ],
    "inferred": false

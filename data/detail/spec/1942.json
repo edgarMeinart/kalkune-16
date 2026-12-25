@@ -172,8 +172,12 @@
    },
    "balcony": [
     {
-     "u": 0.3,
-     "floor": 1
+     "u": 0.8,
+     "floor": 1,
+     "w": 3.6,
+     "rail": "sheet",
+     "inside": true,
+     "arches": 0
     }
    ],
    "inferred": false

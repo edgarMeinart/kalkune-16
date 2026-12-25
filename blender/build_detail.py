@@ -47,6 +47,7 @@ import detail_arch as arch  # noqa: E402
 import detail_forms as forms  # noqa: E402
 import detail_furn as furn  # noqa: E402
 import detail_plans as plans  # noqa: E402
+import detail_loggia as loggia  # noqa: E402
 import detail_parts as parts
 import detail_sheds as sheds  # noqa: E402
 import detail_tex as tex  # noqa: E402
@@ -446,7 +447,7 @@ def rooms_of(bid):
 
 # ----------------------------------------------------------------------------- the house
 
-class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts):
+class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
     INNER = 0.15                # the floors start this far behind the face of the walls
 
     def __init__(self, b, ground):
@@ -666,7 +667,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts):
         for fc in self.spec['facades']:
             sd = Side(fc['side'], rect)
             rows = defaultdict(list)
-            for w in fc['win']:
+            for w in self._loggia_doors(sd, fc):
                 if w['type'] == 'attic' or w['floor'] >= self.storeys:
                     attic.append((fc['side'], sd.at(w['u']), w))
                     continue
@@ -737,6 +738,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts):
                 self.notes += bad
                 self.plan, self.enter = None, False
         self.types = [t for _, t in wins]
+        self._loggias()
         self._interior_rooms()
         self.holes = holes = self._holes(wins, doors)
         self._shell(self.rect, holes, attic)
@@ -1104,6 +1106,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts):
     def _depths(self, h):
         """(front of the frame, back of the frame) in the wall."""
         if h['kind'] == 'win':
+            if h['type'] == 'loggia':
+                return self.t, self.t
             return (0.010, 0.060) if self.wood else (0.095, 0.145)
         d = h['door']
         inward = d is not None and d.swing * (Side(h['side'], self.rect).inw) > 0
@@ -1157,6 +1161,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts):
     def _window(self, sd, h):
         d = self.geo['deco']
         a0, a1, y0, y1, ty, room = h['a0'], h['a1'], h['y0'], h['y1'], h['type'], h['room']
+        if ty == 'loggia':
+            return self._loggia(sd, h)
         f0, f1 = self._depths(h)
         w, ht = a1 - a0, y1 - y0
         plastic = ty == 'plastic' or (self.style == 'mixed' and ty in ('two_sash', 'three_sash'))
@@ -1515,7 +1521,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts):
             return A('in_tile', pick('b', ('#d5e0e2', '#dfe6d8', '#e8dcc8'))), white, 1.8, 'dt_in_floor_tile', white
         if r.kind in ('hall', 'corridor') and (self.kind == 'house' or self.kind == 'flats' and r.flat >= 0):
             return A('in_wall_' + pick('h', ('stripe', 'herring')), pick('ht', ('#cbb98f', '#c9bfa0', '#bfae88'))), None, 0, pick('hf', ('dt_in_floor_lino_brown', 'dt_in_floor_lino')), white
-        if r.kind in ('store', 'workshop'):
+        if r.kind in ('store', 'workshop', 'loggia'):
             return A('in_whitewash', '#c9c5b8'), None, 0, A('in_concrete', '#8f8b84'), white
         low = A('in_paint', ('#6f8f8a', '#7d93a0', '#8f9c72', '#8a7a5c')[int(h01(self.bid, 'stair') * 4)])
         return low, white, 1.5, A('in_concrete', '#96928a') if r.kind == 'stair' or self.kind == 'flats' else 'dt_in_floor_lino_brown', white
@@ -1596,7 +1602,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts):
                     if not any(q[0] < m[0] < q[1] and q[2] < m[1] < q[3] for q in hs):
                         sd.quad(g, a0, a1, 0, y + y0, y + y1, up if up and m[1] > yc else low, out=False)
             # skirting board, 55 mm; the boards along v stop at the boards along u
-            if r.kind not in ('bath', 'stair', 'store', 'workshop', 'shop'):
+            if r.kind not in ('bath', 'stair', 'store', 'workshop', 'shop', 'loggia'):
                 free = [(sd.lo, sd.hi)]
                 for q in hs:
                     if q[2] < 0.1:
@@ -1608,7 +1614,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts):
                         sd.box(d, a0, a1, 0, 0.015, y, y + 0.055, A('in_wood_dark', '#5e3820'), skip=('out', '-z'))
             sides[n] = (sd, hs)
         for w in fl.windows:            # the board inside each window
-            if w.room == i and w.sill > 0.3:
+            if w.room == i and w.sill > 0.3 and r.kind != 'loggia':
                 self._sill_board(Side(w.side, self.rect), d, w.a0, w.a1, y + w.sill)
         room = self.rooms[rid]
         win = sum((w.a1 - w.a0) * w.h for w in fl.windows if w.room == i)
@@ -1617,6 +1623,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts):
         kinds = {'living': 'chandelier', 'bed': 'abazhur' if h01(self.bid, rid) < 0.5 else 'chandelier', 'kitchen': 'plafond' if h01(self.bid, rid) < 0.6 else 'abazhur', 'office': 'fluor_flat', 'shop': 'fluor_flat',
                  'store': 'bulb_ceiling', 'workshop': 'fluor_flat'}
         room.update(lamp=(u, v, y + hc), k=kinds.get(r.kind, 'plafond' if r.kind == 'corridor' else 'bulb_ceiling'), sky=round(min(0.6, max(0.08, 1.6 * win / area)), 3), sides=sides, y=y, h=hc)
+        if any(d.kind == 'inner' and 'loggia' in (fl.rooms[d.room_a].kind, fl.rooms[d.room_b].kind) for d in self._room_doors(fl, i)):
+            room['sky'] = max(room['sky'], 0.22)                # the day comes through the glazed door of the loggia
         room['sw'] = self._switch(fl, i, r, sides)
         return room
 
@@ -1638,6 +1646,10 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts):
     def _switch(self, fl, i, r, sides):
         """(point, normal): 1.25 m high at the handle side of the door; the switch of a bathroom is outside."""
         ds = sorted(self._room_doors(fl, i), key=lambda d: (d.kind == 'inner', d.kind == 'flat') if r.kind != 'bath' else (d.kind != 'inner',))
+        y = fl.level * self.sh + 1.25
+
+        def free(p, nn):            # not on the switch of another room (a bathroom has its own beside that of the hall)
+            return not any(q.get('sw') and math.dist(p, q['sw'][0]) < 0.13 and nn == q['sw'][1] for q in self.rooms)
         for d in ds:
             j = i
             if r.kind == 'bath':
@@ -1651,16 +1663,18 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts):
                     continue
                 a = d.u if sd.along_u else d.v
                 hs = self._side_holes(fl, q, sd)
-                for at in (a + d.hinge * (d.w + 0.17), a + d.hinge * (d.w + 0.12), a - d.hinge * 0.17, a + d.hinge * (d.w + 0.35), a - d.hinge * 0.35):
-                    if sd.lo + 0.07 < at < sd.hi - 0.07 and not any(h[0] - 0.10 < at < h[1] + 0.10 and h[2] < 1.4 for h in hs):
-                        return (sd.P(at, 0, fl.level * self.sh + 1.25), tuple(-v for v in sd.n), j)
+                nn = tuple(-v for v in sd.n)
+                for at in (a + d.hinge * (d.w + 0.17), a + d.hinge * (d.w + 0.12), a + d.hinge * (d.w + 0.31), a - d.hinge * 0.17, a - d.hinge * 0.31, a + d.hinge * (d.w + 0.35), a - d.hinge * 0.35):
+                    if sd.lo + 0.07 < at < sd.hi - 0.07 and not any(h[0] - 0.10 < at < h[1] + 0.10 and h[2] < 1.4 for h in hs) and free(sd.P(at, 0, y), nn):
+                        return (sd.P(at, 0, y), nn, j)
         q = r
         for n in SIDES:             # no wall beside the door: the free wall nearest to it
             sd = Side(n, (q.u0, q.v0, q.u1, q.v1))
             hs = self._side_holes(fl, q, sd)
             for at in np.arange(sd.lo + 0.2, sd.hi - 0.15, 0.1):
-                if not any(h[0] - 0.12 < at < h[1] + 0.12 for h in hs):
-                    return (sd.P(float(at), 0, fl.level * self.sh + 1.25), tuple(-v for v in sd.n), i)
+                nn = tuple(-v for v in sd.n)
+                if not any(h[0] - 0.12 < at < h[1] + 0.12 for h in hs) and free(sd.P(float(at), 0, y), nn):
+                    return (sd.P(float(at), 0, y), nn, i)
         return None
 
     def _wall_holes(self, fl, y, info):
@@ -1719,7 +1733,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts):
                 if door.kind == 'flat':
                     style, tint = 'padded', ('#5b3328', '#3f3330', '#6a4a30')[int(h01(self.bid, fl.level, round(a, 1)) * 3)]
                 else:
-                    style = 'inner_glazed' if ('kitchen' in kinds or 'living' in kinds) and h01(self.bid, fl.level, round(a, 1), 'g') < 0.7 else 'inner'
+                    style = 'inner_glazed' if 'loggia' in kinds or ('kitchen' in kinds or 'living' in kinds) and h01(self.bid, fl.level, round(a, 1), 'g') < 0.7 else 'inner'
                     tint = '#e2ddcf' if h01(self.bid, 'dt') < 0.7 else '#7a4e2c'
                 ra = [self.rid[(fl.level, q)] if q >= 0 else -1 for q in (door.room_a, door.room_b)]
                 self._leaf(along_u, hinge, end, line, y + 0.02, h - b - 0.026, t, door.swing, style, tint, 'wood', door.chunk, ra, False)
@@ -1855,7 +1869,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts):
         for g in (G['deco'], G['col']):
             g.part, g.keep = self.rid[(fl.level, i)], 0
             g.map = furn.palette(self.bid, r.flat, self.style)
-        room['pieces'] = furn.furnish(LOCAL, R, r.kind, self.style, G['deco'], G['col'])
+        room['pieces'] = furn.furnish(LOCAL, R, r.kind, self.style, G['deco'], G['col']) if r.kind != 'loggia' else []
         room['furn'] = R
         for g in (G['deco'], G['col']):
             g.map = {}
@@ -1952,6 +1966,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts):
         g, d = self.geo['solid'], self.geo['deco']
         y = fl * self.sh - 0.03
         say = next((q for f in self.spec['facades'] if f['side'] == sd.name for q in f['balcony'] if q['floor'] == fl and abs(sd.at(q['u']) - (h['a0'] + h['a1']) / 2) < 1.6), {})
+        if say.get('inside') and (any(q is say for q in self.recessed) or self._arcade(sd, h, fl, say)):
+            return
         more = max(0.55, (say.get('w', 0) - (h['a1'] - h['a0'])) / 2)
         a0, a1 = max(sd.lo + 0.05, h['a0'] - more), min(sd.hi - 0.05, h['a1'] + more)
         dep = 1.0

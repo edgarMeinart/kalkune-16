@@ -72,7 +72,9 @@ PAINT = {**HEX, 'description': 'its paint, sRGB "#rrggbb"'}
 DOOR = obj({'u': UNIT, 'style': one(DOORS), 'canopy': YES, 'colour': PAINT}, optional=('colour',))
 COVER = obj({'mat': one(WALLS), 'colour': HEX})
 FACADE = {'side': one(SIDES), 'win': many(WINDOW, 400), 'door': maybe(DOOR),
-          'balcony': many(obj({'u': UNIT, 'floor': whole(0, 9), 'w': num(1, 9, 'width, m'), 'rail': one(RAILS, 'sheet = closed, bars = open ironwork')}, optional=('w', 'rail')), 200)}
+          'balcony': many(obj({'u': UNIT, 'floor': whole(0, 9), 'w': num(1, 9, 'width, m'), 'rail': one(RAILS, 'sheet = closed, bars = open ironwork'),
+                                       'inside': {**YES, 'description': 'true: a loggia, an open room behind the wall line; nothing stands out from the wall'},
+                                       'arches': whole(0, 6, 'only a loggia: arches over its opening, 0 = straight')}, optional=('w', 'rail', 'inside', 'arches')), 200)}
 FENCE = obj({'type': one(FENCES), 'h': num(0.5, 2.6, 'height, m'), 'colour': HEX,
              'setback': num(0, 25, 'distance from the edge of the carriageway, m'),
              'gate_u': num(-1, 2, 'centre of the gate along the street facade; outside 0..1 = beside the house')})
