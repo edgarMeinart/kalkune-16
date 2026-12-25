@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d0c0",
+  "colour": "#b8aa94",
   "colour2": null,
   "wear": 1
  },
@@ -29,7 +29,7 @@
   "chimneys": 1
  },
  "frame_colour": "#f2f2f0",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "porch",

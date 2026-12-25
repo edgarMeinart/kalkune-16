@@ -12,11 +12,11 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d0bc",
+  "colour": "#c9bba3",
   "colour2": null,
   "wear": 1
  },
@@ -49,7 +49,7 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.6,
+  "h": 1.2,
   "colour": "#1f1f1f",
   "setback": 4,
   "gate_u": 0.9
@@ -154,7 +154,7 @@
    ],
    "door": {
     "u": 0.6,
-    "style": "board",
+    "style": "panel",
     "canopy": true
    },
    "balcony": [],

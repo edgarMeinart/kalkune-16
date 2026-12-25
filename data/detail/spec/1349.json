@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d9d6cc",
+  "colour": "#b9b1a4",
   "colour2": null,
   "wear": 1
  },
@@ -30,13 +30,7 @@
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,
- "features": [
-  {
-   "kind": "steps",
-   "side": "street",
-   "u": 0.5
-  }
- ],
+ "features": [],
  "fence": {
   "type": "picket",
   "h": 1.6,

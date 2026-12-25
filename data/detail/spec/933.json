@@ -29,7 +29,7 @@
   "chimneys": 0
  },
  "frame_colour": "#f2f2f2",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "number_plate",

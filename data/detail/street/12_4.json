@@ -10,8 +10,8 @@
    "s1": 25.0,
    "road": {
     "surface": "gravel",
-    "width": 5,
-    "wear": 2,
+    "width": 4.5,
+    "wear": 1,
     "potholes": 0,
     "ruts": null,
     "puddles": 0,

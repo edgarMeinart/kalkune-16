@@ -16,8 +16,8 @@
  "attic": false,
  "wall": {
   "mat": "brick_red",
-  "colour": "#d29a6a",
-  "colour2": "#a8442f",
+  "colour": "#d9ac7c",
+  "colour2": "#b8603e",
   "wear": 1
  },
  "plinth_h": 0.4,
@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#4a4a46",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#6b3a22",

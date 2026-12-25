@@ -1,0 +1,225 @@
+{
+ "plot": "05000141304",
+ "fences": [
+  {
+   "id": 505,
+   "type": "chainlink",
+   "h": 1.2,
+   "colour": "#7a7f80",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 1351,
+   "type": "wire",
+   "h": 1.1,
+   "colour": "#6a6a66",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 1482,
+   "type": "wire",
+   "h": 1.1,
+   "colour": "#6a6a66",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 1512,
+   "type": "picket",
+   "h": 1.5,
+   "colour": "#2e8a5a",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 1513,
+   "type": "chainlink",
+   "h": 1.2,
+   "colour": "#7a7f80",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  }
+ ],
+ "areas": [
+  {
+   "kind": "vegetables",
+   "ring": [
+    [
+     -298.43,
+     -807.43
+    ],
+    [
+     -301.73,
+     -805.97
+    ],
+    [
+     -299.86,
+     -797.28
+    ],
+    [
+     -286.56,
+     -799.74
+    ],
+    [
+     -290.01,
+     -812.53
+    ],
+    [
+     -299.59,
+     -810.47
+    ]
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "kind": "path_dirt",
+   "pts": [
+    [
+     -311.76,
+     -826.1
+    ],
+    [
+     -307.02,
+     -822.09
+    ],
+    [
+     -300.71,
+     -820.93
+    ]
+   ],
+   "w": 1.2
+  }
+ ],
+ "things": [
+  {
+   "kind": "woodpile",
+   "x": -298.76,
+   "z": -816.55,
+   "yaw": 1.938,
+   "l": 3,
+   "w": 1.2,
+   "colour": null,
+   "inferred": false
+  },
+  {
+   "kind": "greenhouse",
+   "x": -289.15,
+   "z": -804.74,
+   "yaw": 2.16,
+   "l": 4,
+   "w": 2.5,
+   "colour": "#d8dcd8",
+   "inferred": true
+  }
+ ],
+ "trees": [
+  {
+   "x": -299.2,
+   "z": -828.8,
+   "h": 5.5,
+   "r": 1.7,
+   "kind": "linden"
+  },
+  {
+   "x": -293.8,
+   "z": -821.8,
+   "h": 3.5,
+   "r": 2.1,
+   "kind": "apple"
+  },
+  {
+   "x": -304.8,
+   "z": -818.2,
+   "h": 4.1,
+   "r": 0.8,
+   "kind": "apple"
+  },
+  {
+   "x": -294.8,
+   "z": -816.8,
+   "h": 3.8,
+   "r": 1.8,
+   "kind": "apple"
+  },
+  {
+   "x": -289.2,
+   "z": -814.8,
+   "h": 3.0,
+   "r": 1.2,
+   "kind": "apple"
+  },
+  {
+   "x": -298.8,
+   "z": -810.2,
+   "h": 4.7,
+   "r": 2.8,
+   "kind": "apple"
+  },
+  {
+   "x": -304.2,
+   "z": -809.2,
+   "h": 3.5,
+   "r": 0.7,
+   "kind": "apple"
+  },
+  {
+   "x": -289.2,
+   "z": -796.8,
+   "h": 3.4,
+   "r": 1.7,
+   "kind": "apple"
+  },
+  {
+   "x": -282.8,
+   "z": -793.2,
+   "h": 3.1,
+   "r": 1.1,
+   "kind": "apple"
+  },
+  {
+   "x": -297.6,
+   "z": -807.9,
+   "h": 1.6,
+   "r": 0.9,
+   "kind": "currant"
+  },
+  {
+   "x": -282.7,
+   "z": -794.7,
+   "h": 1.2,
+   "r": 0.7,
+   "kind": "currant"
+  }
+ ],
+ "hedges": [],
+ "drop": [
+  [
+   -289.5,
+   -788.9
+  ]
+ ],
+ "photos": [
+  "3662_w1_2011-09.webp",
+  "3254_w2_2011-09.webp",
+  "2744_w1_2011-09.webp",
+  "2794_w1_2011-09.webp",
+  "3662_w2_2011-09.webp",
+  "3254_w3_2011-09.webp",
+  "r1082911998_3b_2011-09.webp",
+  "r1082911998_1f_2011-09.webp"
+ ],
+ "inferred": false
+}

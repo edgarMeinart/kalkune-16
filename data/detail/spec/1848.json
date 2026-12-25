@@ -16,9 +16,9 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d4c8",
+  "colour": "#b8b0a0",
   "colour2": null,
-  "wear": 2
+  "wear": 3
  },
  "plinth_h": 0.4,
  "roof": {
@@ -74,7 +74,7 @@
    "side": "street",
    "win": [
     {
-     "u": 0.85,
+     "u": 0.6,
      "floor": 0,
      "w": 0.9,
      "h": 1.3,

@@ -109,11 +109,7 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.7,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": true
   },

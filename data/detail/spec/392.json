@@ -16,15 +16,15 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d0c0",
+  "colour": "#b5ab98",
   "colour2": null,
-  "wear": 2
+  "wear": 3
  },
  "plinth_h": 0.3,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#4a4f45",
+  "colour": "#2f3330",
   "ridge": "along",
   "chimneys": 0
  },
@@ -104,11 +104,7 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.38,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": true
   },

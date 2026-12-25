@@ -29,7 +29,7 @@
   "chimneys": 1
  },
  "frame_colour": "#8b2a22",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "downpipe",
@@ -98,7 +98,7 @@
      "w": 0.6,
      "h": 1.2,
      "sill": 0.9,
-     "type": "one_sash"
+     "type": "attic"
     }
    ],
    "door": null,

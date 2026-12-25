@@ -1,0 +1,144 @@
+{
+ "plot": "05000140709",
+ "fences": [
+  {
+   "id": 793,
+   "type": "chainlink",
+   "h": 1.2,
+   "colour": "#8a8a80",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 1057,
+   "type": "picket",
+   "h": 1.3,
+   "colour": "#7a7068",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 1606,
+   "type": "picket",
+   "h": 1.8,
+   "colour": "#7a3a30",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 1607,
+   "type": "picket",
+   "h": 1.4,
+   "colour": "#7a6a5a",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  }
+ ],
+ "areas": [
+  {
+   "kind": "vegetables",
+   "ring": [
+    [
+     -971.35,
+     -704.08
+    ],
+    [
+     -971.42,
+     -709.1
+    ],
+    [
+     -972.72,
+     -711.87
+    ],
+    [
+     -977.19,
+     -709.95
+    ],
+    [
+     -980.03,
+     -716.13
+    ],
+    [
+     -981.55,
+     -715.16
+    ],
+    [
+     -978.14,
+     -704.28
+    ]
+   ]
+  }
+ ],
+ "lines": [],
+ "things": [
+  {
+   "kind": "barrel",
+   "x": -970.37,
+   "z": -697.9,
+   "yaw": -1.138,
+   "l": 0.6,
+   "w": 0.6,
+   "colour": null,
+   "inferred": true
+  }
+ ],
+ "trees": [
+  {
+   "x": -979.2,
+   "z": -700.2,
+   "h": 2.8,
+   "r": 0.7,
+   "kind": "shrub"
+  },
+  {
+   "x": -967.8,
+   "z": -693.2,
+   "h": 4.3,
+   "r": 2.8,
+   "kind": "apple"
+  },
+  {
+   "x": -964.8,
+   "z": -690.2,
+   "h": 5.3,
+   "r": 2.9,
+   "kind": "apple"
+  },
+  {
+   "x": -961.2,
+   "z": -685.8,
+   "h": 6.5,
+   "r": 2.7,
+   "kind": "broadleaf"
+  },
+  {
+   "x": -966.3,
+   "z": -698.3,
+   "h": 1.6,
+   "r": 0.7,
+   "kind": "currant"
+  }
+ ],
+ "hedges": [],
+ "drop": [],
+ "photos": [
+  "2915_w2_2011-09.webp",
+  "2979_w1_2011-09.webp",
+  "2659_w1_2011-09.webp",
+  "3276_w1_2011-09.webp",
+  "2915_w3_2011-09.webp",
+  "2979_w2_2011-09.webp",
+  "r107216411_6b_2011-09.webp",
+  "r107216411_5b_2011-09.webp",
+  "r107216411_3f_2011-09.webp"
+ ],
+ "inferred": false
+}

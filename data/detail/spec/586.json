@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d9d0c4",
+  "colour": "#d8c4b4",
   "colour2": null,
   "wear": 1
  },
@@ -26,10 +26,10 @@
   "mat": "slate",
   "colour": "#4a4a46",
   "ridge": "along",
-  "chimneys": 0
+  "chimneys": 1
  },
  "frame_colour": "#f2f2f0",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "meter_box",

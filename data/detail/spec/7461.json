@@ -24,7 +24,7 @@
  "roof": {
   "shape": "shed",
   "mat": "slate",
-  "colour": "#6a6a64",
+  "colour": "#5a5a55",
   "ridge": "along",
   "chimneys": 1
  },
@@ -116,7 +116,11 @@
      "floor": 0
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.75,
+    "style": "board",
+    "canopy": false
+   },
    "balcony": [],
    "inferred": true
   },

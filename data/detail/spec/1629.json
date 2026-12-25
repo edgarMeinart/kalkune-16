@@ -17,12 +17,12 @@
  "wall": {
   "mat": "silicate",
   "colour": "#d9d3c1",
-  "colour2": "#9a4a33",
+  "colour2": "#a03c2c",
   "wear": 1
  },
  "plinth_h": 0.4,
  "roof": {
-  "shape": "gable",
+  "shape": "shed",
   "mat": "slate",
   "colour": "#3b3d40",
   "ridge": "across",

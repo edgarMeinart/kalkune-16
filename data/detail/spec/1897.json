@@ -25,18 +25,12 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#3a3a3a",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 1
  },
  "frame_colour": "#ffffff",
  "nalichnik": false,
  "features": [
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.5,
-   "colour": "#1f4d3a"
-  },
   {
    "kind": "downpipe",
    "side": "street",

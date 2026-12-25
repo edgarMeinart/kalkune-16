@@ -15,8 +15,8 @@
  "storeys": 1,
  "attic": false,
  "wall": {
-  "mat": "silicate",
-  "colour": "#d9c9a1",
+  "mat": "plaster",
+  "colour": "#b8a583",
   "colour2": null,
   "wear": 2
  },
@@ -116,11 +116,7 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.59,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": true
   },

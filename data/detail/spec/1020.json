@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.3,
  "roof": {
-  "shape": "gable",
+  "shape": "shed",
   "mat": "metal",
   "colour": "#5a3d2e",
   "ridge": "along",
@@ -73,16 +73,7 @@
   },
   {
    "side": "left",
-   "win": [
-    {
-     "w": 1.4,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "one_sash",
-     "u": 0.25,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
    "inferred": true

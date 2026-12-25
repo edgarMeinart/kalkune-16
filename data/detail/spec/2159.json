@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d0bc",
+  "colour": "#cdbb9c",
   "colour2": null,
   "wear": 2
  },
@@ -28,7 +28,7 @@
   "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#2e5e3c",
+ "frame_colour": "#f0f0f0",
  "nalichnik": false,
  "features": [
   {
@@ -76,7 +76,7 @@
      "type": "plastic"
     },
     {
-     "u": 0.3,
+     "u": 0.4,
      "floor": 1,
      "w": 0.6,
      "h": 1.1,
@@ -84,7 +84,7 @@
      "type": "one_sash"
     },
     {
-     "u": 0.6,
+     "u": 0.58,
      "floor": 1,
      "w": 0.6,
      "h": 1.1,

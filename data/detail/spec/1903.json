@@ -13,10 +13,10 @@
  "confidence": 0.7,
  "kind": "house",
  "storeys": 2,
- "attic": true,
+ "attic": false,
  "wall": {
   "mat": "brick_red",
-  "colour": "#b5583a",
+  "colour": "#c98a62",
   "colour2": null,
   "wear": 1
  },
@@ -33,11 +33,6 @@
  "features": [
   {
    "kind": "porch",
-   "side": "street",
-   "u": 0.5
-  },
-  {
-   "kind": "shutters",
    "side": "street",
    "u": 0.5
   }

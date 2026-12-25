@@ -1,0 +1,257 @@
+{
+ "plot": "44600030543",
+ "fences": [
+  {
+   "id": 2673,
+   "type": "wire",
+   "h": 1.1,
+   "colour": "#8a8272",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 2674,
+   "type": "wire",
+   "h": 1.1,
+   "colour": "#8a8272",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 2675,
+   "type": "wire",
+   "h": 1.1,
+   "colour": "#8a8272",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 2676,
+   "type": "wire",
+   "h": 1.2,
+   "colour": "#8a8272",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 2677,
+   "type": "none",
+   "h": 0,
+   "colour": "#8a8272",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 2678,
+   "type": "none",
+   "h": 0,
+   "colour": "#8a8272",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 2679,
+   "type": "none",
+   "h": 0,
+   "colour": "#8a8272",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  }
+ ],
+ "areas": [
+  {
+   "kind": "tall_grass",
+   "ring": [
+    [
+     -2161.33,
+     687.59
+    ],
+    [
+     -2166.41,
+     686.82
+    ],
+    [
+     -2166.45,
+     688.4
+    ],
+    [
+     -2166.67,
+     688.65
+    ],
+    [
+     -2171.84,
+     688.47
+    ],
+    [
+     -2171.93,
+     685.9
+    ],
+    [
+     -2173.87,
+     685.38
+    ],
+    [
+     -2173.75,
+     681.25
+    ],
+    [
+     -2173.97,
+     680.46
+    ],
+    [
+     -2177.47,
+     678.95
+    ],
+    [
+     -2182.71,
+     684.34
+    ],
+    [
+     -2187.91,
+     682.83
+    ],
+    [
+     -2194.17,
+     687.85
+    ],
+    [
+     -2195.63,
+     705.23
+    ],
+    [
+     -2163.44,
+     705.34
+    ]
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "kind": "path_dirt",
+   "pts": [
+    [
+     -2153.23,
+     685.42
+    ],
+    [
+     -2155.7,
+     684.23
+    ]
+   ],
+   "w": 0.6
+  }
+ ],
+ "things": [
+  {
+   "kind": "compost",
+   "x": -2165.61,
+   "z": 700.15,
+   "yaw": 1.453,
+   "l": 1.5,
+   "w": 1.2,
+   "colour": null,
+   "inferred": true
+  },
+  {
+   "kind": "barrel",
+   "x": -2162.7,
+   "z": 665.37,
+   "yaw": 0.804,
+   "l": 0.6,
+   "w": 0.6,
+   "colour": "#4a5a6a",
+   "inferred": true
+  }
+ ],
+ "trees": [
+  {
+   "x": -2188.8,
+   "z": 679.8,
+   "h": 15.6,
+   "r": 4.6,
+   "kind": "willow"
+  },
+  {
+   "x": -2165.8,
+   "z": 686.2,
+   "h": 3.5,
+   "r": 0.9,
+   "kind": "shrub"
+  },
+  {
+   "x": -2190.8,
+   "z": 695.8,
+   "h": 11.6,
+   "r": 3.6,
+   "kind": "broadleaf"
+  },
+  {
+   "x": -2167.8,
+   "z": 669.3,
+   "h": 1.1,
+   "r": 0.7,
+   "kind": "shrub"
+  },
+  {
+   "x": -2164.6,
+   "z": 670.4,
+   "h": 2.4,
+   "r": 0.9,
+   "kind": "shrub"
+  },
+  {
+   "x": -2181.4,
+   "z": 683.6,
+   "h": 0.9,
+   "r": 0.5,
+   "kind": "shrub"
+  },
+  {
+   "x": -2165.2,
+   "z": 688.3,
+   "h": 2.9,
+   "r": 0.7,
+   "kind": "shrub"
+  },
+  {
+   "x": -2159.61,
+   "z": 676.09,
+   "h": 4,
+   "r": 2.5,
+   "kind": "broadleaf"
+  },
+  {
+   "x": -2157.07,
+   "z": 665.54,
+   "h": 2.5,
+   "r": 1.5,
+   "kind": "shrub"
+  }
+ ],
+ "hedges": [],
+ "drop": [],
+ "photos": [
+  "7035_w2_2011-09.webp",
+  "7035_w3_2023-05.webp",
+  "7035_w4_2011-09.webp",
+  "7035_0_2011-09.webp",
+  "7035_1_2011-09.webp",
+  "r72605223_11f_2011-09.webp",
+  "r72605223_10f_2011-09.webp"
+ ],
+ "inferred": false
+}

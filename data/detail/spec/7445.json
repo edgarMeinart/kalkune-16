@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.55,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": false,
  "wall": {
   "mat": "silicate",
@@ -24,11 +24,11 @@
  "roof": {
   "shape": "gable",
   "mat": "tile",
-  "colour": "#3a3d40",
+  "colour": "#3b3b3b",
   "ridge": "across",
   "chimneys": 0
  },
- "frame_colour": "#5a3a2a",
+ "frame_colour": "#3a2418",
  "nalichnik": false,
  "features": [],
  "fence": {

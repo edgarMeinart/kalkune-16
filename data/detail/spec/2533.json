@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d9cdb0",
+  "colour": "#b8aa90",
   "colour2": null,
   "wear": 1
  },
@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#6b6a66",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 0
  },
  "frame_colour": "#9a6a3a",

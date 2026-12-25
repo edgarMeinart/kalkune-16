@@ -29,7 +29,7 @@
   "chimneys": 1
  },
  "frame_colour": "#f2f2f0",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "antenna",
@@ -58,7 +58,7 @@
     {
      "u": 0.2,
      "floor": 0,
-     "w": 0.8,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.8,
      "type": "two_sash"
@@ -66,7 +66,7 @@
     {
      "u": 0.5,
      "floor": 0,
-     "w": 0.9,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.8,
      "type": "two_sash"
@@ -74,7 +74,7 @@
     {
      "u": 0.8,
      "floor": 0,
-     "w": 0.8,
+     "w": 1.1,
      "h": 1.3,
      "sill": 0.8,
      "type": "two_sash"

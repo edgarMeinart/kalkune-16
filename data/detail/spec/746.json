@@ -40,12 +40,6 @@
    "kind": "veranda",
    "side": "street",
    "u": 0.6
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.2,
-   "colour": "#3d5a4a"
   }
  ],
  "fence": {

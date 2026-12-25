@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#e8e2d0",
+  "colour": "#e6dcc4",
   "colour2": null,
   "wear": 1
  },
@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "tile",
-  "colour": "#4a4038",
+  "colour": "#4a3a32",
   "ridge": "along",
   "chimneys": 1
  },
@@ -40,6 +40,11 @@
    "kind": "downpipe",
    "side": "street",
    "u": 0.97
+  },
+  {
+   "kind": "dormer",
+   "side": "street",
+   "u": 0.5
   }
  ],
  "fence": {
@@ -93,11 +98,7 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.65,
-    "style": "glazed",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -107,8 +108,8 @@
     {
      "u": 0.5,
      "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
+     "w": 1.6,
+     "h": 1.6,
      "sill": 0.8,
      "type": "attic"
     }

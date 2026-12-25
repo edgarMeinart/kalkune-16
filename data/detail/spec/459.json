@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#c9c2b0",
+  "colour": "#b0a58f",
   "colour2": "#7a3b2e",
   "wear": 1
  },
@@ -46,7 +46,7 @@
   "type": "picket",
   "h": 1.6,
   "colour": "#2e7d5b",
-  "setback": 3,
+  "setback": 1,
   "gate_u": 0.6
  },
  "plants": [

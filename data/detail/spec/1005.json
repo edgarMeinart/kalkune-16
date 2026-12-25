@@ -163,11 +163,16 @@
     }
    ],
    "door": {
-    "u": 0.55,
-    "style": "board",
+    "u": 0.25,
+    "style": "panel",
     "canopy": true
    },
-   "balcony": [],
+   "balcony": [
+    {
+     "u": 0.25,
+     "floor": 1
+    }
+   ],
    "inferred": false
   },
   {

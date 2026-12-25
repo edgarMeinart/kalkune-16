@@ -29,7 +29,7 @@
   "chimneys": 0
  },
  "frame_colour": "#f2f2f2",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "number_plate",
@@ -144,11 +144,7 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.57,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": true
   },
