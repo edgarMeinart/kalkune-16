@@ -19,9 +19,24 @@ RADIUS = {'main': 10.0, 'street': 7.0, 'service': 4.5, 'track': 4.5, 'path': 1.5
 
 
 def load():
+    """town.json with the roads where the photos show them (data/detail/road_axes.json), and the tags of OpenStreetMap."""
     town = json.load(open(os.path.join(ROOT, 'data', 'town', 'town.json'), encoding='utf-8'))
     raw = json.load(open(os.path.join(ROOT, 'data', 'town', 'osm.json'), encoding='utf-8'))['elements']
-    return town, {e['id']: e.get('tags', {}) for e in raw if e['type'] == 'way'}
+    tags = {e['id']: e.get('tags', {}) for e in raw if e['type'] == 'way'}
+    path, town['past'] = os.path.join(ROOT, 'data', 'detail', 'road_axes.json'), []
+    if os.path.exists(path):
+        with open(path, encoding='utf-8') as f:
+            true = json.load(f)
+        town['roads'] = [dict(r, pts=pts) for r in town['roads'] for pts in true['roads'].get(str(r['id']), [r['pts']])]
+        for k, w in true['width'].items():
+            tags[int(k)] = dict(tags.get(int(k), {}), width=str(w))
+        for k, kind in true['surface'].items():
+            tags[int(k)] = {**tags.get(int(k), {}), 'surface:2011': kind}
+        from shapely import box
+        from shapely.geometry import LineString
+        town['past'] = [box(*b) for b in true['past']['boxes']] + [LineString(r['pts']).buffer(true['past']['roads'][str(r['id'])], cap_style='flat')
+                                                                   for r in town['roads'] if str(r['id']) in true['past']['roads']]
+    return town, tags
 
 
 # ---------------------------------------------------------------- junctions
@@ -219,7 +234,7 @@ class Map:
     def __init__(self, tiles=None, fresh=False, log=print):
         self.town, self.osm = load()
         self.r = R.Rasters()
-        self.looks = M.Looks(self.r, M.solid_layer(self.town, self.r))
+        self.looks = M.Looks(self.r, M.solid_layer(self.town, self.r), self.town['past'])
         self.links, self.nodes, self.feet = M.network(self.town, self.osm)
         self.log = log
         from shapely import STRtree
@@ -244,7 +259,7 @@ class Map:
     def measure(self):
         self.junctions, self.ends = clusters(self.links, self.nodes)
         with open(M.__file__, 'rb') as f:                 # another way to measure: all new
-            stamp = zlib.crc32(f.read())
+            stamp = zlib.crc32(f.read() + repr([g.wkt for g in self.town['past']]).encode())
         known = {} if self.fresh or not os.path.exists(self.cache) else pickle.load(open(self.cache, 'rb'))
         if known.get('stamp') != stamp:
             known = {'stamp': stamp}
@@ -252,7 +267,7 @@ class Map:
         self.of, t0, n = {}, time.time(), 0                 # link number -> (Measured, first station, last station, turned)
         for chain in chains:
             for part in self.parts(chain):
-                k = tuple((l.road['id'], l.a, l.b, t) for l, t in part)
+                k = tuple((l.road['id'], l.a, l.b, t, zlib.crc32(repr((l.pts, l.width())).encode())) for l, t in part)
                 m = known.get(k)
                 if m is None:
                     m = known[k] = self.strand(part)
@@ -349,7 +364,55 @@ class Map:
             g = self.junction(j, body)
             if g is not None and g.area > 1:
                 self.knots.append((g, j))
+        self.bodies = [(self.clear(g, LineString(l.pts)), l, a, b) if not l.level else (g, l, a, b) for g, l, a, b in self.bodies]
+        self.knots = [(g if any(a.link.level for a in j['arms']) else self.clear(g), j) for g, j in self.knots]
+        self.bodies, self.knots = [q for q in self.bodies if q[0] is not None], [q for q in self.knots if q[0] is not None]
+        self.tree = STRtree([g for g, *_ in self.bodies])
         self.log(f'{len(self.bodies)} carriages, {len(self.knots)} junctions')
+
+    def solid(self):
+        """What no carriage goes through: the houses with 0.3 m around them, the ballast of a railway and the ditches (where no road crosses them)."""
+        import shapely
+        from shapely import STRtree
+        from shapely.geometry import LineString, Polygon
+        with open(os.path.join(ROOT, 'data', 'detail', 'roads_hand.json'), encoding='utf-8') as f:
+            hand = json.load(f)
+        free = {*hand['free_under'], *hand['no_building']}
+        out = [Polygon(b['pts']).buffer(0).buffer(0.3, join_style='mitre') for b in self.town['buildings'] if b['id'] not in free and len(b['pts']) > 2]
+        path = os.path.join(ROOT, 'data', 'detail', 'water.json')
+        if os.path.exists(path):
+            with open(path, encoding='utf-8') as f:
+                water = json.load(f)['courses']
+            roads = STRtree([LineString(l.pts) for l in self.links])
+            for c in water:
+                if c['kind'] not in ('ditch', 'drain', 'stream'):
+                    continue
+                g = LineString([q[:2] for q in c['pts']])
+                over = [p.buffer(12) for k in roads.query(g, predicate='intersects') for p in shapely.get_parts(roads.geometries[k].intersection(g))]
+                over += [shapely.LineString([c['pts'][i][:2] for i in range(len(c['pts'])) if u['s0'] - 4 <= 2 * i <= u['s1'] + 4] or [c['pts'][0][:2]] * 2).buffer(6) for u in c.get('culverts', [])]
+                wide = float(np.median([max(q[3:5]) for q in c['pts']])) + 0.5
+                out += [p for p in shapely.get_parts(minus(g.buffer(wide, cap_style='flat'), shapely.unary_union(over))) if p.geom_type == 'Polygon' and p.area > 1]
+        return STRtree(out + M.ballast(self.town))
+
+    def clear(self, g, axis=None, every=False):
+        """The part of a carriage that no house takes: without the slivers beside the house, and without what is cut off."""
+        import shapely
+        if not hasattr(self, 'walls'):
+            self.walls = self.solid()
+        near = [self.walls.geometries[k] for k in self.walls.query(g, predicate='intersects')]
+        if not near:
+            return g
+        wall = shapely.unary_union(near)
+        left = minus(g, wall)
+        thin = minus(left, left.buffer(-0.45, join_style='mitre').buffer(0.46, join_style='mitre')).intersection(wall.buffer(2.5))
+        parts = [p for p in shapely.get_parts(minus(left, thin)) if p.geom_type == 'Polygon' and p.area > 1]
+        if not parts:
+            return None
+        if every:
+            return shapely.unary_union(parts)
+        on = [p for p in parts if axis is not None and axis.intersection(p).length > 1.5]
+        parts = on or [max(parts, key=lambda p: p.area)]
+        return parts[0] if len(parts) == 1 else shapely.MultiPolygon(parts)
 
     def junction(self, j, body):
         """The outline of a junction from the evidence, between the ends of its arms."""

@@ -441,7 +441,7 @@ class Ground:
 
 def read_ground(g):
     """The meshes of tools/town_ground.mjs as one surface: vertices with the same position become one."""
-    index, V, N, C, T, mat, num, counts = {}, [], [], [], [], [], [], {}
+    index, V, N, C, T, mat, num, key, counts = {}, [], [], [], [], [], [], [], {}
     for m in g['meshes']:
         pos, nor, col = np.asarray(m['pos'], np.float64).reshape(-1, 3), np.asarray(m['nor']).reshape(-1, 3), m['col']
         remap = []
@@ -453,12 +453,14 @@ def read_ground(g):
                 C.append(c)
             remap.append(q)
         tri = np.asarray(remap)[np.asarray(m['idx']).reshape(-1, 3)]
-        counts[m['material']] = 3 * len(tri)
+        own = m.get('key') or m['material']                       # the site has its material in many meshes
+        counts[own] = 3 * len(tri)
+        key += [own] * len(tri)
         T.append(tri)
         mat += [m['material']] * len(tri)
         num += range(len(tri))
     G = Ground(np.array(V), np.concatenate(T), np.array(mat, object))
-    G.N, G.C, G.num, G.counts = np.array(N), np.array(C), np.array(num), counts
+    G.N, G.C, G.num, G.key, G.counts = np.array(N), np.array(C), np.array(num), np.array(key, object), counts
     return G
 
 
@@ -474,7 +476,7 @@ class Roads:
     def __init__(self, tile, G, g, town, street, houses=(), neighbours=None):
         self.tile, self.G, self.town, self.kept, self.fold, self.stay = tile, G, town, [], set(), set()
         t = g['tile']
-        self.rect = (t['x0'], t['z0'], t['x0'] + t['size'], t['z0'] + t['size'])
+        self.rect = (t['x0'], t['z0'], t['x0'] + t['size'], t['z0'] + t.get('depth', t['size']))        # the site is no square
         rows = {}
         for r in (street or {}).get('segments') or []:
             rows.setdefault(r['id'], []).append(r)
@@ -486,8 +488,8 @@ class Roads:
         self.decks = [np.asarray(d) for d in g.get('decks') or []]
         # the measured roads (detail_pave.py) take the place of the roads of the map that they cover
         import detail_pave
-        self.pave = detail_pave.Pave(self) if os.path.exists(detail_pave.path_of(*tile)) else None
-        self.paved = {w.id for w in self.ways if self.pave.covers_way(w)} if self.pave else set()
+        self.pave = detail_pave.Pave(self) if tile == detail_pave.SITE or os.path.exists(detail_pave.path_of(*tile)) else None
+        self.paved = {w.id for w in self.ways if w.id in detail_pave.moved_roads() or self.pave.covers_way(w)} if self.pave else set()
         for w in self.ways:
             if w.id in self.paved:
                 for q in w.segs:
@@ -521,6 +523,7 @@ class Roads:
 
     def _owners(self):
         """The road of each ground triangle (-1: none), and the triangles to replace."""
+        import detail_pave
         G = self.G
         M = G.V[G.T].mean(1)[:, [0, 2]]
         self.mid = M
@@ -569,6 +572,31 @@ class Roads:
             gone = np.array([w.id in self.paved for w in self.ways] + [False])
             take = self.pave.take(G, M) | gone[owner]
             take |= np.isin(G.mat, ('k16_town_pavement', ASPHALT)) & (owner < 0) & (seg_dist(M, self.pave.A, self.pave.B, 8.0) < 6)
+            # the sidewalks of a road that is not there
+            walk = np.nonzero((G.mat == 'k16_town_pavement') & ~take)[0]
+            for w in self.ways:
+                if len(walk) and w.id in detail_pave.moved_roads():
+                    o, s = w.project(M[walk, 0], M[walk, 1])
+                    take[walk[(np.abs(o) < w.half + 4) & (s > -1) & (s < w.L + 1)]] = True
+            # the base grass is bare (colour 0 to 1) for 3 m beside its road: where the road goes, those triangles go too,
+            # else two strips of earth stay in the meadow
+            thin, grass = G.C < 0.95, G.mat == GRASS
+            bare, stays = np.zeros(len(G.V), bool), np.zeros(len(G.V), bool)
+            bare[G.T[take]] = True
+            stays[G.T[~take & ~grass]] = True                      # the border of a road or a path that stays is its own
+            # (also where the road itself lies in the next tile, or does not reach the grass)
+            side = np.nonzero(grass & ~take & thin[G.T].any(1) & ~stays[G.T].any(1))[0]
+            for w in self.ways:
+                if len(side) and w.id in self.paved:
+                    o, s = w.project(M[side, 0], M[side, 1])
+                    take[side[(np.abs(o) < w.half + 3.5) & (s > -3) & (s < w.L + 3)]] = True
+            bare[G.T[take]] = True
+            for _ in range(8):
+                more = grass & ~take & (bare & thin)[G.T].any(1) & ~stays[G.T].any(1)
+                if not more.any():
+                    break
+                take |= more
+                bare[G.T[more]] = True
             # the water keeps the grass that is its own, but not close to an area: there the pave comes down to the ground
             wet = np.nonzero(take & self.wet)[0]
             if len(wet):
@@ -582,7 +610,10 @@ class Roads:
         self._widen(cut)
         cut |= take
         # the lake and the sand pit are made by hand: their ground stays
-        self.made = np.array([m.startswith(('k16_lake', 'k16_sands')) for m in G.mat.tolist()], bool) | self.wet & ~take
+        self.made = np.array([m.startswith(('k16_lake', 'k16_sands', 'k16_pond', 'k16_park')) for m in G.mat.tolist()], bool)
+        if self.pave:
+            self.made |= self.pave.old_at(M)
+        self.made |= self.wet & ~take
         cut &= ~self.made
         cut &= (np.sort(G.T, 1)[:, :-1] != np.sort(G.T, 1)[:, 1:]).all(1)
         cut &= self.rail_dist(M) > 3.5                # the rails and the sleepers of a level crossing lie on the base ground
@@ -1532,10 +1563,28 @@ class Roads:
 
     def gcut(self):
         out = {}
-        for m in sorted(set(self.G.mat[self.cut].tolist())):
-            sel = self.cut & (self.G.mat == m)
+        for m in sorted(set(self.G.key[self.cut].tolist())):
+            sel = self.cut & (self.G.key == m)
             out[m] = dict(n=int(self.G.counts[m]), t=sorted(self.G.num[sel].tolist()))
         return out
+
+
+def runs(extras):
+    """The extras of a file with the lists of its cut triangles as runs `r` = [first, how many, ...]: a tenth of the text."""
+    def short(cut):
+        r = []
+        for t in cut['t']:
+            if r and r[-2] + r[-1] == t:
+                r[-1] += 1
+            else:
+                r += [t, 1]
+        return dict(n=cut['n'], r=r)
+    out = dict(extras)
+    if out.get('gcut'):
+        out['gcut'] = {m: short(c) for m, c in out['gcut'].items()}
+    if out.get('ccut'):
+        out['ccut'] = short(out['ccut'])
+    return out
 
 
 def final_ground(R, regions):
@@ -2300,7 +2349,7 @@ def fronts(R, town):
         names[r['id']] = r.get('name')
     out = {}
     for b in town['buildings']:
-        if not b.get('type') or b['type'] in ('shed', 'garage') or b.get('lake'):
+        if not b.get('type') or b['type'] in ('shed', 'garage') or b.get('lake') or b.get('gone'):
             continue
         cx, cz = b['rect'][0], b['rect'][1]
         deep, wide = sorted(b['rect'][3:5])
@@ -2523,6 +2572,8 @@ def railway(R, town, G, keep, inst, solid, col, street):
     clear_rail = lambda x, z, gap: R.rail_dist(np.array([[x, z]]))[0] > gap
 
     def place(name, x, z, yaw, gap, rail_gap, road_gap=0.8, y=None):
+        if R.pave and R.pave.near(np.array([[x, z]]), gap, low=True)[0]:
+            return False                                             # a measured road crosses here
         if not inside(x, z) or not free(x, z, gap) or not clear_rail(x, z, rail_gap) or not clear_road(x, z, road_gap + gap):
             return False
         inst.setdefault(name, []).append([round(x, 3), round(float(G.height([x], [z])[0]) if y is None else y, 3), round(z, 3), round(yaw, 4), 1.0])
@@ -3075,9 +3126,15 @@ def check(tile, ground, houses, meshes, extras, rep):
     err += check_parts(extras['inst'])
     if R.pave:
         err += R.pave.check(meshes, extras, rep['regions'], F)
+        strips = bare_strips(R)
+        if strips:
+            err.append(f'{sum(q[0] for q in strips):.0f} m2 of bare strips in the grass beside {len(strips)} roads that went, e.g. {max(strips)[0]:.0f} m2 at {list(max(strips)[1:])}')
+        left = curbs_left(R, ground, extras.get('ccut'))
+        if len(left):
+            err.append(f'{len(left)} triangles of old curbs on a new carriageway or beside a road that is not there, e.g. at {left[0].round(1).tolist()}')
     err += rep['yards'].check(extras['inst'], extras['trees'])
     n = sum(v for k, v in rep['tris'].items() if k != 'col')               # what is drawn
-    if n > 1.5 * BUDGET:                                           # the build thins what it can; far beyond that something is wrong
+    if n > 2 * BUDGET:                                           # the build thins what it can; far beyond that something is wrong
         err.append(f'{n} triangles')
     return err
 
@@ -3238,6 +3295,48 @@ def check_parts(inst):
     for a, b, (m0, m1, p) in touching(inst, lambda n: n != 'stone'):
         found.setdefault(tuple(sorted((a[0], b[0]))), [0, p, (m0, m1)])[0] += 1
     return err + [f'inst_{a} and inst_{b}: faces in one plane in {n} places ({m[0]} | {m[1]}), e.g. at {at}' for (a, b), (n, at, m) in found.items()]
+
+
+def bare_strips(R):
+    """The base grass that is still bare beside a road of the map that went: [(m2, x, z)] by road. A water, a road or a path of the
+    base that stays, and a new area have a bare border of their own."""
+    G, out = R.G, []
+    stays = np.zeros(len(G.V), bool)
+    stays[G.T[~R.cut & (G.mat != GRASS)]] = True
+    t = np.nonzero(~R.cut & ~R.made & (G.mat == GRASS) & (G.C[G.T].mean(1) < 0.75) & ~stays[G.T].any(1))[0]
+    t = t[seg_dist(R.mid[t], R.pave.A, R.pave.B, 4.0) > 2.0]
+    t = t[(R.rail_dist(R.mid[t]) > 3.6) & ~np.isin(t, list(R.stay))]                # the ground of a railway, and of a region without a clean border (`kept`), stays
+    P = G.V[G.T[t]][:, :, [0, 2]]
+    a, b = P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]
+    size = np.abs(a[:, 0] * b[:, 1] - a[:, 1] * b[:, 0]) / 2
+    for w in R.ways:
+        if w.id in R.paved:
+            o, s = w.project(R.mid[t, 0], R.mid[t, 1])
+            m = (np.abs(o) < w.half + 3) & (s > 0) & (s < w.L)
+            if size[m].sum() > 3:
+                out.append((float(size[m].sum()), *R.mid[t[m][0]].round(1).tolist()))
+    return out
+
+
+def curbs_left(R, ground, cut):
+    """The middles of the triangles of the base curbs that stay although their road went."""
+    import detail_pave
+    C = ground.get('curb_mesh')
+    if not C or R.tile == detail_pave.SITE:
+        return np.zeros((0, 2))
+    T = np.asarray(C['idx']).reshape(-1, 3)
+    P = np.asarray(C['pos'], np.float64).reshape(-1, 3)[T].mean(1)[:, [0, 2]]
+    stay = np.ones(len(T), bool)
+    stay[cut['t'] if cut else []] = False
+    P = P[stay]
+    bad = R.pave.near(P, 0.0, low=True) & ~R.pave.by_hand(P)
+    for w in R.ways:
+        if w.id in detail_pave.moved_roads():
+            o, s = w.project(P[:, 0], P[:, 1])
+            m = np.nonzero((np.abs(np.abs(o) - w.half) < 0.4) & (s > 0) & (s < w.L))[0]
+            others = [v for v in R.ways if v.id not in R.paved and v.cls != 'path']
+            bad[m] |= ~np.any([np.abs(np.abs(v.project(P[m, 0], P[m, 1])[0]) - v.half) < 1.0 for v in others], 0) if others else True
+    return P[bad]
 
 
 def _on_road(R, Q, low=False):

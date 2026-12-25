@@ -402,6 +402,38 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
     occlusion.hold();
     stall = Math.max(stall, performance.now() - t0);
   }
+  /** The things at the measured roads of the site (siteRoads.js): they stay, the site is no tile that goes away. */
+  function addSite() {
+    const id = ++nextId, x0 = SITE[0], z0 = SITE[1], tile = { x0, z0, size: Math.max(SITE[2] - x0, SITE[3] - z0) };
+    asked.set(id, (d) => {
+      if (d.op === 'error') { console.warn(`town: the roads of the site: ${d.error}`); return; }
+      const group = new THREE.Group(), wires = [];
+      group.name = 'site_roads';
+      group.userData.k16static = true;
+      for (const m of d.meshes) {
+        if (m.name.startsWith('col__')) continue;
+        const g = new THREE.BufferGeometry(), mat = detail.materials[m.material];
+        g.setAttribute('position', new THREE.BufferAttribute(m.pos, 3));
+        g.setAttribute('normal', new THREE.BufferAttribute(m.nor, 3));
+        g.setAttribute('uv', new THREE.BufferAttribute(m.uv, 2));
+        g.setAttribute('color', new THREE.BufferAttribute(m.col, 3));
+        g.setIndex(new THREE.BufferAttribute(m.idx, 1));
+        const mesh = new THREE.Mesh(g, mat);
+        mesh.name = m.name;
+        mesh.castShadow = mesh.receiveShadow = true;
+        wires.push(mesh);
+        group.add(mesh);
+      }
+      scene.add(group);
+      const more = detail.addTile('site', d.detail, group);
+      collision.add('site', new TileCollision(d, tile));
+      things.addTile('site', d.things, [{ inst: undefined, ims: {}, srcs: {} }, more], wires, d.detail.spans ?? []);
+      roadLamps.addTile('site', d.detail.inst);
+      physics.refresh(_p.set((SITE[0] + SITE[2]) / 2, 0, (SITE[1] + SITE[3]) / 2), tile.size);
+      renderer.shadowMap.needsUpdate = true;
+    });
+    workers[0].postMessage({ op: 'site', id, url: new URL(asset('detail/site.glb'), location.href).href, tile });
+  }
   function unload(tile) {
     things.removeTile(tile.key);
     roadLamps.removeTile(tile.key);
@@ -430,6 +462,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
   const nearBox = (b, x, z, r) => x >= b.x0 - r && x <= b.x1 + r && z >= b.z0 - r && z <= b.z1 + r;
 
   return {
+    addSite,
     update(dt) {
       const frameStart = performance.now();
       planTimer -= dt;
@@ -570,6 +603,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
   function nearHouse(x, z, r) {
     let best = null, bd = r;
     for (const h of M.houses) {
+      if (h.gone) continue;      // later than 2011 (tools/town_meta_2011.py)
       const d = Math.hypot(h.c[0] - x, h.c[1] - z) - h.r;
       if (d > bd) continue;
       const dd = ringDist(h.p, x, z);

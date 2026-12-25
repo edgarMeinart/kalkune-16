@@ -244,6 +244,17 @@ def measured(town, _areas={}):
     return _areas['tree']
 
 
+def shore(ring, town):
+    """The ring of a pond without what the map draws into a road: the bank needs room beside it (`_owners` in detail_street.py)."""
+    from shapely.ops import unary_union
+    tree = measured(town)
+    road = unary_union([g for g in tree.geometries[tree.query(ring.buffer(2))] if 2 * g.area / g.length > 2.0])       # no paths
+    if ring.intersection(road.buffer(0.5)).area < 2:
+        return ring
+    left = ring.difference(road.buffer(2.8)).buffer(-0.5).buffer(0.5).simplify(0.1)
+    return max(getattr(left, 'geoms', [left]), key=lambda g: g.area)
+
+
 def covered(way, town):
     """[[a, b]] of the line under measured roads, with the ground that comes down beside them (detail_pave.py)."""
     from shapely.ops import unary_union
@@ -435,6 +446,8 @@ def build(town, osm, scan, built):
         ring = Polygon(max(w['rings'], key=lambda r: Polygon(r).area)).buffer(0)
         if w['id'] == LAKE or not ring.intersects(built) or ring.intersects(box(*SITE)):
             continue
+        if w['id'] != RIVER:
+            ring = shore(ring, town)
         near = ring.intersection(built.buffer(60))
         X, Z = (np.random.default_rng(1).uniform(near.bounds[k], near.bounds[k + 2], 40000) for k in (0, 1))
         inn = contains_xy(near.buffer(0.5), X, Z)
@@ -650,7 +663,8 @@ def main():
     ap.add_argument('--check', action='store_true')
     a = ap.parse_args()
     if not a.check:
-        town = json.load(open(os.path.join(ROOT, 'data', 'town', 'town.json'), encoding='utf-8'))
+        import road_map
+        town, _ = road_map.load()                                    # the roads where the photos show them, not where the map has them
         osm = json.load(open(os.path.join(ROOT, 'data', 'town', 'osm.json'), encoding='utf-8'))
         if a.scan and os.path.exists(os.path.join(GRID, 'cnt.npy')):
             os.remove(os.path.join(GRID, 'cnt.npy'))

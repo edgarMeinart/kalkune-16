@@ -248,7 +248,7 @@ def gaps(h):
     """Rays from the middle of each room: they must meet the chunk or a pane or a door, and never the back of the outer
     shell first. The outer shell alone (with panes and leaves) must hold all rays from the middle of each storey."""
     out = []
-    if h.spec.get('hidden'):            # a part of another house: it has no walls
+    if h.spec.get('hidden') or h.spec.get('open'):          # a part of another house, a roof on posts: no walls
         return out
     leaves = leaves_of(h, h)
     # what a touching house took from the shell, its own walls must close
@@ -436,7 +436,7 @@ def outside(i, j, ground, houses):
     out = []
     from geo import inside
     rings = [(h.bid, r) for h in houses for r in h.outline()]
-    drop, glass = {h.bid for h in houses}, bd.greenhouses()
+    drop, glass = {h.bid for h in houses}, bd.greenhouses() | bd.GONE
     for b in bd.TOWN['buildings']:
         if b['id'] not in drop and b['id'] not in glass and b.get('rect') and bd.tile_of(b) in {(i + a, j + c) for a in (-1, 0, 1) for c in (-1, 0, 1)}:
             rings.append((b['id'], b['pts']))
@@ -597,7 +597,7 @@ def locked(i, j, ground, houses, meshes, ex, yards):
             m = [(a[k] + b[k]) / 2 for k in (0, 1)]
             if sum(q[0] - 0.12 < m[0] < q[1] + 0.12 and q[2] - 0.12 < m[1] < q[3] + 0.12 for q in h.porch) < 2:
                 rails.append((h.world((*a, 0))[::2], h.world((*b, 0))[::2]))
-    own = {h.bid for h in houses} | bd.greenhouses()
+    own = {h.bid for h in houses} | bd.greenhouses() | bd.GONE
     rings = [r for h in houses for r in h.outline()] + [b['pts'] for b in bd.TOWN['buildings'] if b['id'] not in own and b.get('rect') and max(abs(i - bd.tile_of(b)[0]), abs(j - bd.tile_of(b)[1])) < 2]
     gone = ex.get('clear') or []
     base = [(t[1], t[3]) for t in ground.data.get('trees') or [] if not any(c[0] < t[1] < c[2] and c[1] < t[3] < c[3] for c in gone)]

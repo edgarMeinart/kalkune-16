@@ -12,6 +12,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [HERE, os.path.join(ROOT, 'tools')]
+import road_rasters as R  # noqa: E402
 
 STEP, CELL = 1.0, 0.25              # m: along the road, across it
 WINDOW = 1.5                        # m: what must be no road outside the edge
@@ -213,8 +214,16 @@ def viterbi(cost, jump, most):
 class Looks:
     """What the rasters say at points: strength of the echo, green, height, what stands above."""
 
-    def __init__(self, rasters, solid=None):
-        self.r, self.solid = rasters, solid
+    def __init__(self, rasters, solid=None, past=None):
+        """past: polygons where a road was rebuilt after 2011: there the picture of 2010-2011 alone speaks."""
+        self.r, self.solid, self.past = rasters, solid, None
+        if past:
+            from PIL import Image, ImageDraw
+            im = Image.new('L', (R.COLS * R.SIDE, R.ROWS * R.SIDE))
+            d = ImageDraw.Draw(im)
+            for g in past:
+                d.polygon([(x - R.X0, z - R.Z0) for x, z in g.exterior.coords], fill=1)
+            self.past, self.old = np.array(im) > 0, R.Old(rasters)
 
     def at(self, X, Z):
         r = self.r
@@ -228,7 +237,19 @@ class Looks:
         veg = np.where((over > 2.2) | (rgb.sum(-1) < 90), np.nan, veg)          # a crown or a deep shadow hides the ground
         it = np.where((over > 1.0) & (over < 2.4), np.nan, it)                   # a car
         wall = np.zeros(X.shape, bool) if self.solid is None else self.solid(X, Z)
-        return dict(veg=veg, it=it, high=r.sample('high', X, Z), over=over, wall=wall, light=rgb.mean(-1))
+        out = dict(veg=veg, it=it, high=r.sample('high', X, Z), over=over, wall=wall, light=rgb.mean(-1))
+        if self.past is not None:
+            m = self.past[(np.asarray(Z) - R.Z0).astype(int).clip(0, R.ROWS * R.SIDE - 1), (np.asarray(X) - R.X0).astype(int).clip(0, R.COLS * R.SIDE - 1)]
+            if m.any():                                     # green; sandy (gravel) or grey (asphalt); a crown or a shadow is dark
+                c = self.old.sample(np.asarray(X)[m], np.asarray(Z)[m]).astype(np.float32)
+                s = c.sum(-1)
+                dark = s < 185
+                out['veg'] = np.where(m, 0, out['veg'])
+                out['it'], out['high'], out['over'], out['light'] = np.array(out['it']), np.array(out['high']), np.array(out['over']), np.array(out['light'])
+                out['veg'][m] = np.where(dark, np.nan, (2 * c[:, 1] - c[:, 0] - c[:, 2]) / np.maximum(s, 1) * 2.6 - 0.03)
+                out['it'][m] = np.where(dark, np.nan, 95 + (c[:, 0] - c[:, 2] - 20) * 1.5 + (s / 3 - 165) * 0.3)
+                out['high'][m], out['over'][m], out['light'][m] = 0, 0, s / 3
+        return out
 
 
 VEG, ECHO, DARK = 0.09, 26.0, 40.0   # one unit of difference; asphalt is much darker than all beside it
@@ -340,6 +361,9 @@ def measure(chain, looks, blind, half=None):
         pos = refine(L, D, at[np.arange(n), j], sg)
         sure = np.clip((con - 0.15) / 0.35, 0, 1) * look    # where nothing is seen the edge runs straight between the places that are
         calm = smooth(pos, 9.0, sure + 0.02)
+        if cls == 'track':                                  # nothing is seen for a long way: a track in the grass has the width of a cart
+            known = np.clip(smooth(sure, 9.0) / 0.15, 0, 1)
+            calm = known * calm + (1 - known) * (off + sg * want / 2)
         edge[side] = fair(smooth(sure * pos + (1 - sure) * calm, 1.0), sure, 0.13)
         seen[side] = np.where(look > 0, con, np.nan)
         step[side] = np.where(look > 0, smooth(rise[np.arange(n), j], 3), np.nan)
@@ -384,16 +408,29 @@ def refine(L, D, pos, sg, far=0.7):
     return out
 
 
+def ballast(town, wide=2.4):
+    """The strips of the railways where no road crosses them."""
+    import shapely
+    from shapely.geometry import LineString
+    roads, out = shapely.STRtree([LineString(r['pts']) for r in town['roads'] if len(r['pts']) > 1]), []
+    for g in (LineString(r['pts']) for r in town['rails'] if len(r['pts']) > 1):
+        over = [p.buffer(14) for k in roads.query(g, predicate='intersects') for p in shapely.get_parts(roads.geometries[k].intersection(g))]
+        over += [p.buffer(14) for p in (g.interpolate(0), g.interpolate(g.length)) if roads.query(p.buffer(1.5), predicate='intersects').size]
+        out += shapely.get_parts(shapely.difference(g.buffer(wide, cap_style='flat'), shapely.unary_union(over))).tolist()
+    return [p for p in out if p.geom_type == 'Polygon' and p.area > 1]
+
+
 def solid_layer(town, rasters):
-    """A test for points: does a building stand there."""
+    """A test for points: does a building stand there, or a railway lie."""
     from PIL import Image, ImageDraw
-    import road_rasters as R
-    cache = os.path.join(R.OUT, 'solid.npy')
+    cache = os.path.join(R.OUT, 'solid_rails.npy')
     if not os.path.exists(cache):
         im = Image.new('L', (R.COLS * R.SIDE * 2, R.ROWS * R.SIDE * 2))
         d = ImageDraw.Draw(im)
         for b in town['buildings']:
             d.polygon([((x - R.X0) * 2, (z - R.Z0) * 2) for x, z in b['pts']], fill=1)
+        for g in ballast(town, 2.8):
+            d.polygon([((x - R.X0) * 2, (z - R.Z0) * 2) for x, z in g.exterior.coords], fill=1)
         np.save(cache, np.array(im))
     a = np.load(cache, mmap_mode='r')
     return lambda X, Z: a[np.clip(((Z - R.Z0) * 2).astype(int), 0, a.shape[0] - 1), np.clip(((X - R.X0) * 2).astype(int), 0, a.shape[1] - 1)] > 0

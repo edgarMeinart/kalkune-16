@@ -75,12 +75,29 @@ float k16DtSdf(vec3 p) {
 }
 `;
 
+/** What detail_parts.glb cannot say of its material `m`. */
+export function tuneMaterial(m, aniso) {
+  const tint = m.userData.k16_tint;
+  if (tint) m.color.setRGB(tint[0], tint[1], tint[2], THREE.LinearSRGBColorSpace);
+  for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = aniso;
+  m.vertexColors = true;
+  if (m.name === 'k16_dt_decal') Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  if (m.name === 'k16_dt_rd_dirt') m.normalScale.set(0.45, 0.45);      // trodden earth: the wet light made waves of the gravel in the picture
+  if (m.name === 'k16_dt_glass') Object.assign(m, { transparent: true, depthWrite: false, side: THREE.DoubleSide });
+  if (m.name === 'k16_dt_st_film') Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, side: THREE.DoubleSide });
+  if (m.name === 'k16_dt_st_mesh') {
+    Object.assign(m, { alphaTest: 0.4, transparent: false, side: THREE.DoubleSide });
+    m.userData.seeThrough = true;      // a shot goes through the wire mesh of a gate (game.js)
+  }
+  return m;
+}
+
 /**
  * @param {object} o
  * @param {THREE.Scene} o.scene
  * @param {THREE.WebGLRenderer} o.renderer
  * @param {THREE.PerspectiveCamera} o.camera
- * @param {GLTFLoader} o.gltfLoader
+ * @param {Promise<object>} o.partsFile   detail_parts.glb
  * @param {object} o.catalog         web/public/detail.json
  * @param {object[]} o.townHouses    `houses` of town_meta.json
  * @param {THREE.Object3D} o.fixtures   the scene of lights.glb
@@ -89,7 +106,7 @@ float k16DtSdf(vec3 p) {
  * @param {object} o.physics, o.autumn, o.audio, o.fx, o.occlusion
  * @param {object} o.things          things.js: leaf (the geometry of a leaf of a gate)
  */
-export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog, townHouses, fixtures, lights, destruction, physics, autumn, audio, fx, occlusion, things }) {
+export async function setupDetail({ scene, renderer, camera, partsFile, catalog, townHouses, fixtures, lights, destruction, physics, autumn, audio, fx, occlusion, things }) {
   // ---------------------------------------------------------------- the numbers of the rooms and the panes
   const placeholder = new Map(townHouses.map((h) => [h.i, h]));
   const bases = new Map();         // house -> [first room, first pane]
@@ -126,7 +143,7 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
   const keyOf = (house, part) => (house << PART_BITS) + part;
 
   // ---------------------------------------------------------------- the materials (detail_parts.glb)
-  const parts = await loadModel(gltfLoader, 'detail_parts.glb');
+  const parts = await partsFile;
   const mats = {}, leaves = {}, props = {}, quads = [];
   parts.scene.updateMatrixWorld(true);
   parts.scene.traverse((o) => {
@@ -144,18 +161,7 @@ export async function setupDetail({ scene, renderer, camera, gltfLoader, catalog
   {
     const g = new THREE.Group(), aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     for (const m of Object.values(mats)) {
-      const tint = m.userData.k16_tint;
-      if (tint) m.color.setRGB(tint[0], tint[1], tint[2], THREE.LinearSRGBColorSpace);
-      for (const t of [m.map, m.normalMap, m.roughnessMap]) if (t) t.anisotropy = aniso;
-      m.vertexColors = true;
-      if (m.name === 'k16_dt_decal') Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-      if (m.name === 'k16_dt_rd_dirt') m.normalScale.set(0.45, 0.45);      // trodden earth: the wet light made waves of the gravel in the picture
-      if (m.name === 'k16_dt_glass') Object.assign(m, { transparent: true, depthWrite: false, side: THREE.DoubleSide });
-      if (m.name === 'k16_dt_st_film') Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, side: THREE.DoubleSide });
-      if (m.name === 'k16_dt_st_mesh') {
-        Object.assign(m, { alphaTest: 0.4, transparent: false, side: THREE.DoubleSide });
-        m.userData.seeThrough = true;      // a shot goes through the wire mesh of a gate (game.js)
-      }
+      tuneMaterial(m, aniso);
       const mesh = new THREE.Mesh(new THREE.BufferGeometry(), m);
       g.add(mesh);
     }

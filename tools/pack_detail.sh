@@ -14,14 +14,18 @@ have=$("$GLTFPACK" -h 2>&1 | head -n 1 || true)
 [ "$have" = "$PACK_VERSION" ] || { echo "pack_detail.sh: need '$PACK_VERSION', found '$have' ($GLTFPACK)" >&2; exit 1; }
 KEEP=(-kn -km -ke -kv -noq -cc -ce ext)
 mkdir -p "$PUB/detail"
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
 if [ "${1:-}" != "--index" ]; then
   if [ -f "$RAW/detail_parts.glb" ] && { [ "${1:-}" = --all ] || [ "$RAW/detail_parts.glb" -nt "$PUB/detail_parts.glb" ]; }; then
     "$GLTFPACK" -i "$RAW/detail_parts.glb" -o "$PUB/detail_parts.glb" "${KEEP[@]}" -tc -tp -tu normal,attrib
   fi
-  for f in "$RAW"/d_*.glb "$RAW"/n_*.glb; do
+  for f in "$RAW"/d_*.glb "$RAW"/n_*.glb "$RAW"/site.glb; do
     [ -f "$f" ] || continue
     [ "${1:-}" = --all ] || [ "$f" -nt "$PUB/detail/$(basename "$f")" ] || continue
-    "$GLTFPACK" -i "$f" -o "$PUB/detail/$(basename "$f")" "${KEEP[@]}" >/dev/null
+    cp "$f" "$TMP/raw.glb"
+    "$ROOT/tools/round_glb.py" "$TMP/raw.glb"
+    "$GLTFPACK" -i "$TMP/raw.glb" -o "$PUB/detail/$(basename "$f")" "${KEEP[@]}" >/dev/null
   done
 fi
 "$ROOT/tools/tiles.py" pull >&2        # the index needs every file; after the packing: a file from the store looks new
@@ -66,7 +70,8 @@ rooms, panes = (sum(h[q] for h in houses.values()) for q in (0, 1))
 if rooms > 65000 or panes > 260000:
     sys.exit(f'pack_detail.sh: {rooms} rooms, {panes} panes: over the limits 65000 and 260000 of the client')
 with open(os.path.join(pub, 'detail.json.new'), 'w', encoding='utf-8') as f:
-    json.dump(dict(tiles=tiles, chunks=chunks, houses=houses), f, separators=(',', ':'))
+    site = dict(site=1) if os.path.exists(os.path.join(pub, 'detail', 'site.glb')) else {}          # the roads of the site (build_site_roads.py)
+    json.dump(dict(tiles=tiles, chunks=chunks, houses=houses, **site), f, separators=(',', ':'))
 os.replace(os.path.join(pub, 'detail.json.new'), os.path.join(pub, 'detail.json'))         # a game that loads now reads a whole file
 print(f'pack_detail.sh: {len(tiles)} tiles, {len(houses)} houses, {len(chunks)} chunks, {rooms} rooms, {panes} panes, {tris} triangles, '
       f'{size // 1024} KiB in detail/, {os.path.getsize(os.path.join(pub, "detail_parts.glb")) // 1024 if os.path.exists(os.path.join(pub, "detail_parts.glb")) else 0} KiB parts')

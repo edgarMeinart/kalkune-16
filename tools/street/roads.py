@@ -71,6 +71,8 @@ class Photos:
 
 def surface_of(link, veg, it, photo):
     """(surface, source): the photo, else the scan (asphalt is dark), else the map."""
+    if link.tags.get('surface:2011'):
+        return link.tags['surface:2011'], 'ortho'
     if photo and not (photo in ('gravel', 'dirt', 'dirt_grass') and it < 80 and link.cls == 'main'):
         return photo, 'photo'
     tag = OSM_SURFACE.get(link.tags.get('surface'))
@@ -285,7 +287,28 @@ class Writer:
                     p = shapely.Polygon(q)
                     self.pieces.append((t, k, q, [h for h in hs if p.covers(shapely.Polygon(h).representative_point())]))
         self.close()
+        self.fill()
         self.log = m.log
+
+    def fill(self, thin=0.03):
+        """A gap of a few centimetres that areas enclose goes to the area with the longest line beside it."""
+        import shapely
+        groups = collections.defaultdict(list)
+        for n, (t, k, _, _) in enumerate(self.pieces):
+            groups[t, self.src[k].level].append(n)
+        for rows in groups.values():
+            shapes = [shapely.Polygon(self.pieces[n][2], self.pieces[n][3]) for n in rows]
+            for h in [h for p in shapely.get_parts(shapely.coverage_union_all(shapes)) for h in p.interiors]:
+                gap = shapely.Polygon(h)
+                if gap.area / gap.length >= thin:
+                    continue
+                best = max(range(len(rows)), key=lambda q: shapes[q].boundary.intersection(h).length)
+                one = shapely.make_valid(shapely.union(shapes[best], gap))
+                if one.geom_type != 'Polygon':
+                    continue
+                shapes[best], line = one, lambda c: [(round(x, 2) + 0.0, round(z, 2) + 0.0) for x, z in list(c.coords)[:-1]]
+                t, k, _, _ = self.pieces[rows[best]]
+                self.pieces[rows[best]] = (t, k, line(one.exterior), [line(q) for q in one.interiors])
 
     def close(self, thin=0.05):
         """A crack of a few square centimetres: where one area has a point on the common line that the other has not, it gets it."""
@@ -299,7 +322,7 @@ class Writer:
                 if (b, a) not in edges:
                     free[a].append((b, r))
             for (a, b), r in list(edges.items()):
-                if (b, a) in edges or math.dist(a, b) > 1.5:
+                if (b, a) in edges or math.dist(a, b) > 12:
                     continue
                 chain, p = [], b                            # the other side goes from b to a by some more points
                 while p != a and len(chain) < 5:
@@ -702,6 +725,22 @@ def main():
     m.everything()
     photos = Photos()
     src = grounds(m, sources(m, photos), m.tiles, photos)
+    for q in src:                                          # foot ways and parking places keep off the houses as the carriages do
+        if q.kind in ('path', 'sidewalk', 'parking', 'apron') and not q.level:
+            q.geom = m.clear(q.geom, every=True)
+    # a foot way or a slipway ends at the water: the map draws some on into it
+    import shapely
+    wet = shapely.STRtree([shapely.Polygon(max(w['rings'], key=len)).buffer(0) for w in m.town['water']])
+    for q in src:
+        if q.kind in ('path', 'carriage') and not q.level and q.geom is not None:
+            pond = shapely.unary_union([wet.geometries[k] for k in wet.query(q.geom)])
+            if q.geom.intersection(pond).area > 3:
+                left = q.geom.difference(pond.buffer(0.3))
+                q.geom = max(shapely.get_parts(left), key=lambda g: g.area, default=None)
+    with open(os.path.join(DETAIL, 'roads_hand.json'), encoding='utf-8') as f:
+        works = json.load(f)['no_ground']                   # bare earth of the road works of 2016-2018, a pond: no sidewalk, no parking place
+    works = shapely.MultiPoint(works).buffer(2)
+    src = [q for q in src if q.geom is not None and not (q.data['id'][:3] in ('sw:', 'pk:') and q.geom.intersects(works))]
     say(f'{len(src)} outlines')
     faces = partition(m, src, m.tiles)
     say(f'{len(faces)} areas')

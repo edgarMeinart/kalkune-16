@@ -52,7 +52,8 @@ for path in sorted(glob.glob(os.path.join(pub, 'water', 'w_*.glb'))):
     other = os.path.join(pub, 'detail', f'd_{key.replace(",", "_")}.glb')
     if os.path.exists(other):
         a, b = extras(path, 'water_extras').get('cut', {}), extras(other, 'detail_extras').get('gcut', {})
-        n = sum(len({t for q in range(0, len(c['r']), 2) for t in range(c['r'][q], c['r'][q] + c['r'][q + 1])} & set(b[m]['t'])) for m, c in a.items() if m in b)
+        tris_of = lambda c: {t for q in range(0, len(c.get('r', ())), 2) for t in range(c['r'][q], c['r'][q] + c['r'][q + 1])} | set(c.get('t', ()))
+        n = sum(len(tris_of(c) & tris_of(b[m])) for m, c in a.items() if m in b)
         if n:
             twice.append(f'{key} ({n})')
 with open(os.path.join(pub, 'water.json.new'), 'w', encoding='utf-8') as f:

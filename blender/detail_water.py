@@ -31,6 +31,7 @@ if HERE not in sys.path:
     sys.path[:0] = [HERE, os.path.join(ROOT, 'tools')]
 DATA = os.path.join(ROOT, 'data', 'detail', 'water.json')
 GRASS, DIRT = 'k16_town_grass', ('k16_town_dirt', 'k16_lake_gravel')        # near the lake its gravel (LAKE.BOX of build_town.py)
+ROADS = DIRT + ('k16_town_asphalt', 'k16_town_pavement')
 MUD, GRAVEL = 'k16_dt_rd_mud', 'k16_dt_rd_gravel'
 WOOD, CONCRETE, BRICK = 'k16_dt_st_wood', 'k16_dt_st_concrete', 'k16_dt_st_brick'
 WATER = 'k16_flow_water'
@@ -232,6 +233,19 @@ class Waters:
         self.still = [b for b in Waters.bodies if hit(b.box) and (len(b.edge((rect[0] - pad, rect[1] - pad, rect[2] + pad, rect[3] + pad))[0]) or _inside(b.rings, np.array([[(rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2]]))[0])]
         self.fine = {}
 
+    def over(self, P, reach):
+        """The points over a pipe or a vault: beside its line up to `reach`."""
+        out = np.zeros(len(P), bool)
+        for c in self.lines:
+            for q in c.culverts:
+                R = np.array([c.point(s) for s in np.linspace(q['s0'], q['s1'], max(2, int(q['s1'] - q['s0']) + 1))])
+                m = np.nonzero((P > R.min(0) - reach).all(1) & (P < R.max(0) + reach).all(1))[0]
+                if len(m):
+                    f, d = np.asarray(R[-1] - R[0]), P[m] - R[0]
+                    along = d @ f / max(float(np.hypot(*f)), 1e-9)
+                    out[m] |= (_segments(P[m], R[:-1], R[1:])[0] < reach) & (along > -1) & (along < np.hypot(*f) + 1)
+        return out
+
     def near(self, P):
         """What a point has to do with the water nearest to it: sd (m to its edge, negative in it), level, depth of its bed,
         half its width, flow, kind, wet; `reach` = where the base ground begins."""
@@ -366,6 +380,14 @@ def _samples(G, sel):
     return np.concatenate(P), np.concatenate(K)
 
 
+def moved_in(rect):
+    """The roads of the base tile that go, because the photos show them at another place or nowhere (detail_pave.py)."""
+    import detail_pave
+    t = _tiles()
+    i, j = int((rect[0] + rect[2]) / 2 - t['x0']) // t['size'], int((rect[1] + rect[3]) / 2 - t['z0']) // t['size']
+    return detail_pave.moved_roads() if os.path.exists(detail_pave.path_of(i, j)) else set()
+
+
 def claims(G, rect, W=None, planks=True):
     """The base triangles that a water takes: a mask."""
     import detail_street as ds
@@ -375,6 +397,15 @@ def claims(G, rect, W=None, planks=True):
         return out
     town = ds.Town.get()
     M = G.V[G.T].mean(1)[:, [0, 2]]
+    moved = moved_in(rect)                           # its ground is free like grass
+    free = G.mat == GRASS
+    paved = np.nonzero(np.isin(G.mat, ROADS))[0]
+    for keep in (False, True):
+        for r in ds.near(town['roads'], rect, 10):
+            if (r['id'] not in moved) == keep and len(paved):
+                R = np.asarray(r['pts'], float)
+                on = _segments(M[paved], R[:-1], R[1:])[0] < r['width'] / 2 * 1.04 + (0.03 if keep else 0.3)
+                free[paved[on]] = not keep
     # the strips of the old stream lines are drawn as dirt in the base tile; a road over them is dirt too
     strip = np.zeros(len(G.T), bool)
     dirt = np.nonzero(np.isin(G.mat, DIRT))[0]
@@ -382,10 +413,11 @@ def claims(G, rect, W=None, planks=True):
         for r in ds.near(town['streams'], rect, 10):
             R = np.asarray(r['pts'], float)
             strip[dirt] |= _segments(M[dirt], R[:-1], R[1:])[0] < r['width'] / 2 + 0.9             # with the corners of its bends
-        for r in ds.near(town['roads'], rect, 10) + [r for r in ds.near(town['rails'], rect, 10) if r['kind'] != 'rail']:
+        for r in [r for r in ds.near(town['roads'], rect, 10) if r['id'] not in moved] + [r for r in ds.near(town['rails'], rect, 10) if r['kind'] != 'rail']:
             R = np.asarray(r['pts'], float)
             strip[dirt] &= _segments(M[dirt], R[:-1], R[1:])[0] > r['width'] / 2 * 1.04 + 0.03
-    sel = np.nonzero((G.mat == GRASS) | strip)[0]
+    free |= strip
+    sel = np.nonzero(free)[0]
     A = G.V[G.T[sel]][:, :, [0, 2]]
     size = np.max(np.hypot(*(A - M[sel, None]).transpose(2, 0, 1)), 1)
     hit = np.zeros(len(sel), bool)
@@ -401,8 +433,12 @@ def claims(G, rect, W=None, planks=True):
             m[q:q + 60000] = w['sd'] < w['b1']
         out[sel[np.unique(K[m])]] = True
     out |= strip
+    # over a pipe: the bare grass beside the strip of the old stream line
+    if G.C.ndim == 1:
+        sel = np.nonzero(free & ~out & (G.C[G.T].min(1) < 0.75))[0]
+        out[sel[W.over(M[sel], 4.0)]] = True
     # the bank round the mouth of a vault: steep triangles whose middle is behind the wall reach into the opening
-    grass = np.nonzero((G.mat == GRASS) | strip)[0]
+    grass = np.nonzero(free)[0]
     T = G.V[G.T[grass]][:, :, [0, 2]]
     for c in W.lines:
         for q in c.culverts:
@@ -431,11 +467,17 @@ def claims(G, rect, W=None, planks=True):
             for e in zip(f, f[1:] + f[:1]):
                 half[e] = t
         long = np.max([np.hypot(X[:, a, 0] - X[:, b, 0], X[:, a, 2] - X[:, b, 2]) for a, b in ((0, 1), (1, 2), (2, 0))], 0)
-        for t in np.nonzero(~out & (cr < 0.3 * long) & ((G.mat == GRASS) | (cr < 2e-3)))[0]:
+        for t in np.nonzero(~out & (cr < 0.3 * long) & (free | (cr < 2e-3)))[0]:
             f = G.T[t].tolist()
             if sum((b, a) in half for a, b in zip(f, f[1:] + f[:1])) >= 2:
                 out[t] = True
     return out
+
+
+def _cut_tris(c):
+    """The numbers of the triangles of a cut: `r` = [first, how many, ...], in older files `t` = all of them."""
+    r = c.get('r', ())
+    return {t for a, n in zip(r[::2], r[1::2]) for t in range(a, a + n)} | set(c.get('t', ()))
 
 
 def published(i, j):
@@ -464,7 +506,7 @@ def region(i, j):
     lost = 0
     for m, c in taken.items():
         if G.counts.get(m) == c['n']:
-            hit = cut & (G.mat == m) & np.isin(G.num, c['t'])
+            hit = cut & (G.mat == m) & np.isin(G.num, sorted(_cut_tris(c)))
             lost += int(hit.sum())
             cut &= ~hit
     return [G, g, W, cut, lost]
@@ -850,6 +892,15 @@ class Tile:
         t, b = self.G.locate(x, z)
         # grass: the distance to the border of its surface (autumn.js); the old line of the stream in it has healed
         old = (self.G.C[self.G.T[np.maximum(t, 0)]] * b).sum(1) if self.G.C.ndim == 1 else np.ones(len(V))
+        # where a road goes that is not there, the bare grass beside it (up to 3 m) goes too
+        # and that of the old stream line over a pipe
+        moved, bare = moved_in(self.rect), self.W.over(V[:, [0, 2]], 4.0)
+        for keep in (False, True):
+            for r in ds.near(ds.Town.get()['roads'], self.rect, 10):
+                if (r['id'] not in moved) == keep:
+                    R = np.asarray(r['pts'], float)
+                    bare[_segments(V[:, [0, 2]], R[:-1], R[1:])[0] < r['width'] / 2 + 3.3] = not keep
+        old = np.where(bare, 1.0, old)
         rim = np.minimum(_segments(V[:, [0, 2]], self.edge[:, 0], self.edge[:, 1])[0], 9.0)
         heal = smooth((rim - 0.1) / 1.2)
         grass = np.minimum(np.where((self.back >= 0) & ~self.on, old, np.maximum(old, heal)), 1.5 * to + 0.0)

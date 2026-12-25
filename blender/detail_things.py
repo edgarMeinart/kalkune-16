@@ -6,6 +6,7 @@ detail_parts.glb); the front of a part looks along +z, its foot is at y = 0. The
 `extras.brk` gives the client the collider and the class of each part that can fall (web/src, AGENTS.md section 2s): the
 client makes the collider and the number of the thing from its place.
 """
+import glob
 import json
 import math
 import os
@@ -398,6 +399,88 @@ BREAK = [('lamp_concrete', 'lamp_concrete', (-0.13, 0, -0.13, 0.13, 8.6, 0.13)),
 SOLID = {'beam': [(0, 0, -0.16, BEAM_L, 0.76, 0.06)], 'advert': [(-1.5, 0, -0.05, 1.5, 2.9, 0.10)], 'shelter': [(-1.78, 0, -0.74, 1.78, 2.1, -0.66), (-1.79, 0, -0.7, -1.71, 2.1, 0.3), (1.71, 0, -0.7, 1.79, 2.1, 0.3), (-1.3, 0, -0.55, 1.3, 0.47, -0.2)]}
 
 
+# ----------------------------------------------------------------------------- the lines of wires
+
+def post_of(t):
+    """(kind of the post, scale of its height, [(across, height)] of its insulators) of a lamp or a pole of the files."""
+    if t['kind'] == 'pole':
+        return 'concrete' if t.get('post') == 'concrete' else 'wood', 1.0, POLE_WIRES
+    post = t.get('post') if t.get('post') in HEIGHT else 'concrete'
+    h = float(np.clip(t.get('h') or HEIGHT[post], 4.0, 12.0)) / HEIGHT[post]
+    return post, h, [(a, b * h) for a, b in LAMP_WIRES[post]]
+
+
+def cell_of(x, z):
+    """The tile that a thing belongs to; the site takes its own."""
+    from detail_pave import SITE
+    t = ds.Town.get()['tiles']
+    a, b, c, d = json.load(open(os.path.join(ds.ROOT, 'web', 'public', 'town_meta.json'), encoding='utf-8'))['site'] if not hasattr(cell_of, 'site') else cell_of.site
+    cell_of.site = (a, b, c, d)
+    return SITE if a <= x < c and b <= z < d else (int((x - t['x0']) // t['size']), int((z - t['z0']) // t['size']))
+
+
+_NET = {}
+GARAGE_POLES = [(-32.6, -148.2), (-29.8, -187.0), (-22.6, -168.6)]       # POLES of build_garages.py: they stand already
+
+
+def wire_net():
+    """All posts of all files that stand ({id: thing}) and the lines between them, one graph for the whole territory, so that
+    the tiles on both sides of a border agree: {(id, id)}. The files name the wires that a photo shows; else a wire goes on to
+    the next post, at most two for each post and nearly straight."""
+    if _NET:
+        return _NET['posts'], _NET['lines']
+    from detail_pave import DIR
+    posts = {}
+    for p in sorted(glob.glob(os.path.join(DIR, '*.json'))):
+        for t in json.load(open(p, encoding='utf-8')).get('things') or []:
+            if t['kind'] in ('lamp', 'pole') and not any(math.hypot(t['x'] - x, t['z'] - z) < 4.0 for x, z in [*GARAGE_POLES, *((q['x'], q['z']) for q in posts.values())]):
+                posts[t['id']] = t
+    can = {k: t for k, t in posts.items() if post_of(t)[2]}
+    lines, ends = set(), {k: [] for k in can}
+
+    def add(a, b):
+        A, B = can[a], can[b]
+        L = math.hypot(B['x'] - A['x'], B['z'] - A['z'])
+        for p, q, s in ((a, b, 1), (b, a, -1)):
+            ends[p].append((s * (B['x'] - A['x']) / L, s * (B['z'] - A['z']) / L))
+        lines.add((min(a, b), max(a, b)))
+    # the files can name the next post and the one behind it: the longer wire would lie in the shorter ones
+    named = {(min(k, o), max(k, o)) for k, t in can.items() for o in t.get('wires') or [] if o in can and o != k}
+    far = lambda q: math.hypot(can[q[0]]['x'] - can[q[1]]['x'], can[q[0]]['z'] - can[q[1]]['z'])
+    for a, b in sorted(named, key=lambda q: (far(q), q)):
+        x, z = (can[b]['x'] - can[a]['x']) / far((a, b)), (can[b]['z'] - can[a]['z']) / far((a, b))
+        if not any(x * p + z * q > 0.9 for p, q in ends[a]) and not any(-x * p - z * q > 0.9 for p, q in ends[b]):
+            add(a, b)
+    ids = sorted(can)
+    P = np.array([[can[k]['x'], can[k]['z']] for k in ids]).reshape(-1, 2)
+    D = np.hypot(P[:, None, 0] - P[None, :, 0], P[:, None, 1] - P[None, :, 1]) if len(P) else np.zeros((0, 0))
+    a, b = np.nonzero((D > 10) & (D < 69))
+    for d, i, j in sorted((float(D[i, j]), int(i), int(j)) for i, j in zip(a, b) if i < j):
+        u, v = ids[i], ids[j]
+        if (min(u, v), max(u, v)) in lines or len(ends[u]) > 1 or len(ends[v]) > 1:
+            continue
+        x, z = (P[j] - P[i]) / d
+        if any(x * p + z * q > -0.6 for p, q in ends[u]) or any(-x * p - z * q > -0.6 for p, q in ends[v]):
+            continue
+        add(u, v)
+    _NET.update(posts=posts, lines=lines)
+    return posts, lines
+
+
+def base_height(cell, x, z):
+    """The height of the ground in another tile (without its new surface: a wire does not show the 0.1 m)."""
+    from detail_pave import SITE
+    q = 'heights', cell
+    if q not in _NET:
+        path = os.path.join(ds.STREET, 'tiles', 'g_site.json' if cell == SITE else f'g_{cell[0]}_{cell[1]}.json')
+        _NET[q] = ds.read_ground(json.load(open(path, encoding='utf-8'))) if os.path.exists(path) else None
+    G = _NET[q]
+    if G is None:
+        return None
+    t, w = G.locate(np.array([x]), np.array([z]))
+    return float((w[0] * G.V[G.T[t[0]], 1]).sum()) if t[0] >= 0 else None
+
+
 # ----------------------------------------------------------------------------- where they stand
 
 def place(R, F, keep, inst, deco, col, extras):
@@ -405,6 +488,7 @@ def place(R, F, keep, inst, deco, col, extras):
     P = R.pave
     x0, z0, x1, z1 = R.rect
     at, spans, missing = {}, [], []
+    posts, lines = wire_net()
     known = parts()
 
     def put(name, x, z, yaw, y=None, scale=(1.0, 1.0, 1.0), rise=0.0, r=0.2):
@@ -426,14 +510,19 @@ def place(R, F, keep, inst, deco, col, extras):
     for t in P.things:
         kind, yaw = t['kind'], math.radians(t.get('yaw') or 0.0)
         x, z = t.get('x'), t.get('z')
+        if kind in ('lamp', 'pole', 'sign', 'signal') and P.near(np.array([[x, z]]), 0.0, low=True)[0]:
+            x, z = _beside(P, x, z)
+            if x is None:
+                continue
+        if kind in ('lamp', 'pole') and t['id'] not in posts:
+            continue                                                 # one post, seen twice
         if kind == 'lamp':
-            post = t.get('post') if t.get('post') in HEIGHT else 'concrete'
+            post, h, wires = post_of(t)
             head = {'led': 'led', 'none': 'none'}.get(t.get('head'), 'sodium')
             arms = 1 if head == 'none' else 2 if (t.get('arms') or 1) > 1 else 1
-            h = float(np.clip(t.get('h') or HEIGHT[post], 4.0, 12.0)) / HEIGHT[post]
             row = put(f'lamp_{post}_{arms}_{head}', x, z, yaw, scale=(1.0, h, 1.0), r=0.35)
             if row:
-                at[t['id']] = (row, [(a, b * h) for a, b in LAMP_WIRES[post]])
+                at[t['id']] = (row, wires)
         elif kind == 'pole':
             row = put(f"pole_{'concrete' if t.get('post') == 'concrete' else 'wood'}", x, z, yaw, r=0.35)
             if row:
@@ -448,7 +537,7 @@ def place(R, F, keep, inst, deco, col, extras):
             heads = str(t.get('heads') or 'car')
             put('tl_both' if 'walk' in heads and 'car' in heads or heads.isdigit() and int(heads) > 1 else 'tl_walk' if 'walk' in heads or 'ped' in heads else 'tl_car', x, z, yaw)
         elif kind in ('guardrail', 'railing'):
-            _run(F, t, 'beam' if kind == 'guardrail' else 'railing', put)
+            _run(P, F, t, 'beam' if kind == 'guardrail' else 'railing', put)
         elif kind == 'bus_shelter':
             put('shelter', x, z, yaw, r=1.8)
         elif kind in ('bin', 'bench'):
@@ -474,13 +563,21 @@ def place(R, F, keep, inst, deco, col, extras):
                 inst.setdefault('bedding', []).append([round(float(p[0]), 3), round(y - 0.01, 3), round(float(p[1]), 3), round(6.283 * h01(*p.round(2)), 3), round(0.85 + 0.3 * h01(*p.round(2), 's'), 3), 1.0, 1.0, 1.0, 0.0,
                                                        *(round(float(v / 0.95), 3) for v in np.array(ink) / (0.31, 0.25, 0.15))])
     # the wires: from the insulators of one pole to those of the next
-    done = set()
-    for t in P.things:
-        for other in t.get('wires') or []:
-            if t['id'] not in at or other not in at or frozenset((t['id'], other)) in done:
+    for u, v in sorted(lines):
+        if u not in at and v not in at:
+            continue
+        rows = []
+        for k in (u, v):
+            if k in at:
+                rows.append(at[k])
                 continue
-            done.add(frozenset((t['id'], other)))
-            (a, wa), (b, wb) = at[t['id']], at[other]
+            # the other end stands in the next tile: the wire belongs to the tile of its first end
+            t = posts[k]
+            y = base_height(cell_of(t['x'], t['z']), t['x'], t['z']) if k == v else None
+            if y is not None:
+                rows.append(([t['x'], y, t['z'], math.radians(t.get('yaw') or 0.0)], post_of(t)[2]))
+        if len(rows) == 2:
+            (a, wa), (b, wb) = rows
             _wires(deco, a, wa, b, wb)
             spans.append([a[0], a[2], b[0], b[2]])
     extras['spans'] = spans
@@ -501,8 +598,8 @@ def place(R, F, keep, inst, deco, col, extras):
     return missing
 
 
-def _run(F, t, part, put):
-    """The panels along a line: whole ones, a little longer or shorter so that they end where the line ends."""
+def _run(pave, F, t, part, put):
+    """The panels along a line: whole ones, a little longer or shorter so that they end where the line ends. None on a carriageway."""
     L = RAIL_L if part == 'railing' else BEAM_L
     P = np.asarray(t['pts'], np.float64)
     for a, b in zip(P, P[1:]):
@@ -514,10 +611,25 @@ def _run(F, t, part, put):
         for q in range(n):
             p, e = a + (b - a) * q / n, a + (b - a) * (q + 1) / n
             y = F.height([p[0], e[0]], [p[1], e[1]])
-            if np.isnan(y).any():
+            if np.isnan(y).any() or pave.near(np.linspace(p, e, 5), 0.0, low=True).any():
                 continue
             s = ln / n / L
             put(part, float(p[0]), float(p[1]), yaw, y=float(y[0]), scale=(s, 1.0, 1.0), rise=float(y[1] - y[0]) / (ln / n) if abs(y[1] - y[0]) > 0.01 else 0.0, r=0.1)
+
+
+def _beside(P, x, z):
+    """The place beside the carriageway, 0.5 m from its border, of a post that the measurement put on it; (None, None): none near."""
+    from detail_pave import closest
+    p = np.array([[x, z]])
+    low = np.array([a.low for a in P.areas])
+    d, k, t = closest(p, P.A[low[P.of]], P.B[low[P.of]], 1.5)
+    if k[0] >= 0:
+        a, b = P.A[low[P.of]][k[0]], P.B[low[P.of]][k[0]]
+        c, n = a + (b - a) * t[0], np.array([-(b - a)[1], (b - a)[0]]) / max(np.hypot(*(b - a)), 1e-9)
+        for q in (c + 0.5 * n, c - 0.5 * n):
+            if not P.near(q[None], 0.3, low=True)[0]:
+                return round(float(q[0]), 3), round(float(q[1]), 3)
+    return None, None
 
 
 def _wires(deco, a, wa, b, wb):

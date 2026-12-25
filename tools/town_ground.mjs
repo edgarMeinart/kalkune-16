@@ -19,6 +19,11 @@
 //   water   [{material, n}]                          n = the length of the index
 //   shore   {n, at: [[x, z], ...]}                   the middle of each triangle of the invisible wall on the shore
 //   decks   [[[x, y, z] x 3]]                        the slabs of the bridges
+//
+//   bun tools/town_ground.mjs site
+//
+// The ground of the site (the houses 14 to 22), which is a part of web/public/k16.glb: g_site.json with the same keys. A mesh
+// has a `key` too, "<node>|<material of k16.glb>": blender/build_site_roads.py gives the triangles to cut by it.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -184,7 +189,39 @@ function waters(glb) {
   return out;
 }
 
+/** The ground nodes of the site, with the names that the ground has in the tiles. */
+function site() {
+  const glb = parse(new Uint8Array(readFileSync(join(ROOT, 'web', 'public', 'k16.glb')))), { json } = glb;
+  const same = { k16_grass: 'k16_town_grass', k16_asphalt: 'k16_town_asphalt', k16_dirt: 'k16_town_dirt' };
+  const meshes = [], [x0, z0, x1, z1] = META.site;
+  let curbs = null;
+  for (const node of json.nodes) {
+    if (node.mesh === undefined || !/^solid__K0_(-?\d+_-?\d+|curbs)$/.test(node.name)) continue;
+    if (!plain(node)) throw new Error(`${node.name}: the node has a transform`);
+    for (const p of json.meshes[node.mesh].primitives) {
+      const pos = Array.from(accessor(glb, p.attributes.POSITION)), idx = Array.from(accessor(glb, p.indices)), name = json.materials[p.material].name;
+      if (node.name === 'solid__K0_curbs') { curbs = { pos, idx }; continue; }
+      const c = accessor(glb, p.attributes.COLOR_0, true), n = SIZE[json.accessors[p.attributes.COLOR_0].type];
+      meshes.push({
+        material: same[name] ?? name, key: `${node.name}|${name}`, pos, idx,
+        nor: Array.from(accessor(glb, p.attributes.NORMAL), (v) => Math.round(v * 1e4) / 1e4), col: Array.from({ length: pos.length / 3 }, (_, k) => Math.round(c[k * n] * 1e4) / 1e4),
+      });
+    }
+  }
+  if (!meshes.length || !curbs) throw new Error('k16.glb: no ground of the site');
+  const meta = JSON.parse(readFileSync(join(ROOT, 'web', 'public', 'k16_meta.json'), 'utf8'));
+  writeFileSync(join(OUT, 'g_site.json'), JSON.stringify({
+    version: 'site', tile: { x0, z0, size: x1 - x0, depth: z1 - z0 }, meshes, houses: {}, trees: meta.trees.list, inst: {}, rails: [], decks: [], curbs: [], curb_mesh: curbs,
+  }));
+  console.log(`site: ${meshes.length} meshes, ${meshes.reduce((n, m) => n + m.idx.length / 3, 0)} triangles, ${curbs.idx.length / 3} of its curbs`);
+}
+
 const args = process.argv.slice(2);
+if (args[0] === 'site') {
+  mkdirSync(OUT, { recursive: true });
+  site();
+  process.exit(0);
+}
 const force = args.includes('--force'), withWater = args.includes('--water');
 const tiles = args.filter((a) => !a.startsWith('--')).flatMap((a) => a.split(';')).filter(Boolean).map((a) => a.split(',').map(Number));
 if (!tiles.length || tiles.some((t) => t.length !== 2 || t.some(Number.isNaN))) {

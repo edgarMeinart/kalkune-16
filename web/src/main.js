@@ -37,6 +37,7 @@ import { setupTown } from './town.js';
 import { setupDetail } from './detail.js';
 import { createThings } from './things.js';
 import { createRoadLamps } from './roadLamps.js';
+import { laySiteRoads } from './siteRoads.js';
 import { createWorldMap, MAP_W, MAP_H } from './worldMap.js';
 import { createGarages } from './garages.js';
 import { createSigns } from './signs.js';
@@ -533,6 +534,10 @@ async function buildWorld() {
   const [shapes, layout] = await furniture;
   setupFurniture(gltf.scene, houses, shapes.scene, layout.placements);
   await built();
+  const catalog = await catalogReq;
+  const partsFile = Object.keys(catalog.tiles).length ? loadModel(gltfLoader, 'detail_parts.glb') : null;
+  const siteRoads = catalog.site ? await laySiteRoads({ root: gltf.scene, gltfLoader, parts: partsFile, aniso: Math.min(8, maxAniso) }) : null;
+  if (siteRoads) meta.trees.list = meta.trees.list.filter(([, x, , z]) => !siteRoads.clear?.some((r) => x > r[0] && x < r[2] && z > r[1] && z < r[3]));
   gltf.scene.updateMatrixWorld(true);
   const cells = [];                        // the static cells, for batchCells
   const propNodes = [];                    // the Poly Haven models, for props.js
@@ -570,7 +575,7 @@ async function buildWorld() {
       }
       if (mat.transparent) { mat.depthWrite = false; o.renderOrder = 2; }
       const pane = base === 'pane' || paneIndex(o) >= 0;
-      o.castShadow = !pane && !helper && !veil;
+      o.castShadow = !pane && !helper && !veil && !o.userData.flat;
       o.receiveShadow = true;
     });
     if (helper) node.visible = false;
@@ -584,7 +589,7 @@ async function buildWorld() {
   gridDoors();
   await built();
   townMeta = await townMetaReq;
-  const catalog = await catalogReq, T = townMeta.tiles;
+  const T = townMeta.tiles;
   gltf.scene.add(createSigns(gltf.scene.children.filter((o) => /^solid__K0_-?\d+_-?\d+$/.test(o.name)),
     (x, z) => `${Math.floor((x - T.x0) / T.size)},${Math.floor((z - T.z0) / T.size)}` in catalog.tiles));
   autumn.patch(gltf.scene);
@@ -641,7 +646,7 @@ async function buildWorld() {
   await built();
   trees = await setupTrees({ scene, meta, camera, renderer, terrain: destruction.terrain, gltfLoader, light: vertexLight, scope: autumn.scope });
   await built();
-  grass.addHouses(townMeta.houses);
+  grass.addHouses(townMeta.houses.filter((h) => !h.gone));
   worldMap = createWorldMap({ meta, k20, wt, kvartal });
   fx = createFx({ scene, octree, world, light: lights, ambient: autumn.light });
   lights.attach({ world, destruction, audio, fx });
@@ -659,9 +664,10 @@ async function buildWorld() {
   things = createThings({ scene, renderer, physics, world, audio, fx, camera, grass });
   roadLamps = createRoadLamps({ camera, lights, autumn, things });
   if (Object.keys(catalog.tiles).length) {
-    detail = await setupDetail({ scene, renderer, camera, gltfLoader, catalog, townHouses: townMeta.houses, fixtures: (await fixtures).scene, lights, destruction, physics, autumn, audio, fx, occlusion, things });
+    detail = await setupDetail({ scene, renderer, camera, partsFile, catalog, townHouses: townMeta.houses, fixtures: (await fixtures).scene, lights, destruction, physics, autumn, audio, fx, occlusion, things });
   }
   town = await setupTown({ scene, renderer, camera, townMeta, gltfLoader, k16Root: gltf.scene, lights, autumn, destruction, physics, trees, pond, occlusion, grass, reeds, detail, things, waters: await watersReq, roadLamps, velocity: () => velocity, parts: townParts });
+  if (siteRoads) town.addSite();
   ambience = createAmbience({ audio, camera, lights, doors, curtains, trees, townMeta, stream: town.stream, pond: meta.pond, root: gltf.scene });
   lods = createLods({ camera, zoom });
   lods.enabled = gfx.lod;
@@ -2134,6 +2140,7 @@ function drawTown(ctx, cx, cz, scale, w, h) {
   }
   ctx.fillStyle = '#9a9a9a';
   for (const hs of M.houses) {
+    if (hs.gone) continue;      // later than 2011 (tools/town_meta_2011.py)
     if (Math.abs(hs.c[0] - cx) > R + hs.r || Math.abs(hs.c[1] - cz) > R + hs.r) continue;
     path(hs.p, true);
     ctx.fill();

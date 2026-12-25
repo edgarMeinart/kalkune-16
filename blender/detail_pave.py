@@ -39,6 +39,39 @@ TONE = {'asphalt': (0.158, 0.143, 0.114), 'asphalt_patched': (0.205, 0.185, 0.14
 DUST, SILT, MOSS = np.array((0.235, 0.205, 0.165)), np.array((0.100, 0.085, 0.066)), np.array((0.095, 0.100, 0.052))
 
 
+# The site (the houses 14 to 22) is a part of web/public/k16.glb and no tile: blender/build_site_roads.py builds its public
+# roads. The areas of the six tiles under it that are not in this list lie on ground that was made by hand (the drives, the
+# garages, the park): that ground stays.
+SITE_RECT = (-240.0, -240.0, 304.0, 240.0)
+SITE, SITE_TILES = (100, 100), [(i, j) for i in (16, 17, 18) for j in (8, 9)]
+SITE_ROADS = ('r1298791183_', 'r616594068_', 'r265666782_', 'r1347100580_', 'r1299078858_', 'r716932419_', 'r716932429_', 'r982882652_', 'r1062855753_', 'isl:32_', 'sw:', 'p14253573',
+              'p847858212_', 'p9828826')
+SITE_JUNCTIONS = [(-39, -192), (-61, -172), (-81, -168), (-132, -174), (85, -204), (11, -239), (53, -181), (94, -140), (61, -232), (173, -45), (265, 63)]
+SITE_PARTS = {'r716932386_': (-60, -240, 0, -118), 'r716932374_': (149, -60, 180, -8)}      # of these roads only the parts in the box
+
+
+def on_public(a):
+    """The area `a` (Area) of the tiles under the site belongs to a public road."""
+    x, z = (a.lo + a.hi) / 2
+    if a.id.startswith('jct:'):
+        return any(math.hypot(x - u, z - v) < 12 for u, v in SITE_JUNCTIONS)
+    for k, (x0, z0, x1, z1) in SITE_PARTS.items():
+        if a.id.startswith(k):
+            return x0 < x < x1 and z0 < z < z1
+    return a.id.startswith(SITE_ROADS)
+
+
+_moved = set()
+
+
+def moved_roads():
+    """The roads of town.json that the photos show at another place, or nowhere (data/detail/road_axes.json): the base tiles have them at the wrong one."""
+    path = os.path.join(ds.ROOT, 'data', 'detail', 'road_axes.json')
+    if not _moved and os.path.exists(path):
+        _moved.update(int(k) for k in json.load(open(path, encoding='utf-8'))['roads'])
+    return _moved
+
+
 def path_of(i, j):
     return os.path.join(DIR, f'{i}_{j}.json')
 
@@ -166,23 +199,28 @@ class Pave:
         i, j = R.tile
         self.areas, edges, self.marks, self.things, self.quality, self.have = [], [], [], [], [], set()
         x0, z0, x1, z1 = R.rect
-        for di in (0, -1, 1):
-            for dj in (0, -1, 1):
-                p = path_of(i + di, j + dj)
-                if not os.path.exists(p):
-                    continue
+        site = R.tile == SITE
+        cells = [(0, 0, a, b) for a, b in SITE_TILES] if site else [(di, dj, i + di, j + dj) for di in (0, -1, 1) for dj in (0, -1, 1)]
+        for di, dj, ti, tj in cells:
+            p = path_of(ti, tj)
+            if os.path.exists(p):
                 F = json.load(open(p, encoding='utf-8'))
                 self.have.add((di, dj))
                 for a in F['areas']:
                     if a.get('level'):                              # a bridge: its slab is the road
                         continue
                     q = Area(a, (di, dj) == (0, 0))
-                    if q.own or (q.hi > (x0 - REACH, z0 - REACH)).all() and (q.lo < (x1 + REACH, z1 + REACH)).all():
+                    q.old = site and not on_public(q)
+                    if q.own and not site or (q.hi > (x0 - REACH, z0 - REACH)).all() and (q.lo < (x1 + REACH, z1 + REACH)).all():
                         self.areas.append(q)
                 edges += [e for e in F.get('edges') or [] if (di, dj) == (0, 0) or any(x0 - REACH < x < x1 + REACH and z0 - REACH < z < z1 + REACH for x, z in e['pts'])]
                 self.quality += F.get('quality') or []
                 if (di, dj) == (0, 0):
-                    self.marks, self.things = F.get('marks') or [], F.get('things') or []
+                    self.marks += F.get('marks') or []
+                    self.things += F.get('things') or []
+        if site:                                                    # a mark or a thing on the ground that stays goes
+            self.old = np.array([a.old for a in self.areas])
+            self.marks = [m for m in self.marks if not self.old_at(np.asarray(m.get('ring') or m['pts'], np.float64)).any()]
         self.A = np.concatenate([a.segs()[0] for a in self.areas])
         self.B = np.concatenate([a.segs()[1] for a in self.areas])
         self.of = np.concatenate([np.full(sum(len(r) for r in a.rings), n) for n, a in enumerate(self.areas)])
@@ -406,7 +444,7 @@ class Pave:
         x0, z0, x1, z1 = self.R.rect
         s = np.linspace(0, w.L, max(3, int(w.L / 3)))
         P = np.array([w.at(q)[:2] for q in s])
-        P = P[(P[:, 0] > x0) & (P[:, 0] < x1) & (P[:, 1] > z0) & (P[:, 1] < z1)]
+        P = P[(P[:, 0] > x0 - 6) & (P[:, 0] < x1 + 6) & (P[:, 1] > z0 - 6) & (P[:, 1] < z1 + 6)]      # its border can lie here, the road beside the tile
         return bool(len(P)) and (seg_dist(P, self.A, self.B, 4.0) < 1.5).__or__(self.area_of(P) >= 0).mean() > 0.6
 
     def paved(self, P, gap):
@@ -416,9 +454,14 @@ class Pave:
         hard = ~green[self.of]
         return (n >= 0) & ~green[np.maximum(n, 0)] | (seg_dist(P, self.A[hard], self.B[hard], gap + 0.1) < gap)
 
-    def near(self, P, gap):
-        """On an area or nearer to it than gap."""
-        return (self.area_of(P) >= 0) | (seg_dist(P, self.A, self.B, max(gap, 0.0) + 0.1) < gap)
+    def near(self, P, gap, low=False):
+        """On an area or nearer to it than gap (low: only the carriageways)."""
+        n = self.area_of(P)
+        if not low:
+            return (n >= 0) | (seg_dist(P, self.A, self.B, max(gap, 0.0) + 0.1) < gap)
+        is_low = np.array([a.low for a in self.areas])
+        m = is_low[self.of]
+        return (n >= 0) & is_low[np.maximum(n, 0)] | (seg_dist(P, self.A[m], self.B[m], max(gap, 0.0) + 0.1) < gap)
 
     # ---- the base triangles that go
 
@@ -446,9 +489,22 @@ class Pave:
                     m[t[t >= 0]] = True
         return m
 
+    def old_at(self, P):
+        """The points on an area whose ground was made by hand and stays (only on the site)."""
+        n = self.area_of(P)
+        return (n >= 0) & self.old[np.maximum(n, 0)] if hasattr(self, 'old') else np.zeros(len(P), bool)
+
+    def by_hand(self, P):
+        """On an area of the tiles under the site whose ground stays."""
+        n, (x0, z0, x1, z1) = self.area_of(P), SITE_RECT
+        old = np.array([not on_public(a) and x0 < (a.lo[0] + a.hi[0]) / 2 < x1 and z0 < (a.lo[1] + a.hi[1]) / 2 < z1 for a in self.areas])
+        return (n >= 0) & old[np.maximum(n, 0)] | (seg_dist(P, self.A[old[self.of]], self.B[old[self.of]], 2.5) < 2.0 if old.any() else False)
+
     def old_curbs(self, ground):
         """The triangles of the curbs of the base tile that stand on the new ground: {n: number of indices, t: [...]}."""
-        C = ground.get('curb_mesh')
+        if 'curb_mesh' not in ground:
+            raise SystemExit(f'tile {self.R.tile}: its ground file is too old: bun tools/town_ground.mjs --force')
+        C = ground['curb_mesh']
         if not C:
             return None
         G = self.R.G
@@ -457,6 +513,26 @@ class Pave:
         M = V[T].mean(1)
         t, _ = G.locate(M[:, 0], M[:, 2])
         gone = (t >= 0) & (self.R.tag[np.maximum(t, 0)] == ds.PAVED) & self.R.cut[np.maximum(t, 0)]
+        # the curb of an old road that was wider stands in the grass beside the new one
+        # (the tiles under the site have the curbs of the roads there too)
+        x0, z0, x1, z1 = SITE_RECT
+        old = np.array([not on_public(a) and x0 < (a.lo[0] + a.hi[0]) / 2 < x1 and z0 < (a.lo[1] + a.hi[1]) / 2 < z1 for a in self.areas])
+        P, mine = M[:, [0, 2]], ~old[self.of]
+        off = np.array([w.id in moved_roads() for w in self.R.ways] + [False])
+        near_ = np.nonzero(~gone & ((seg_dist(P, self.A[mine], self.B[mine], 6.0) < 5.0) | off.any()))[0]
+        if old.any():
+            near_ = near_[seg_dist(P[near_], self.A[~mine], self.B[~mine], 3.0) > 2.0]
+        best, whose = np.full(len(near_), 4.0), np.full(len(near_), -1)
+        for k, w in enumerate(self.R.ways):
+            if len(near_) and w.cls != 'path':
+                d = np.abs(np.abs(w.project(P[near_, 0], P[near_, 1])[0]) - w.half)
+                m = d < best
+                best[m], whose[m] = d[m], k
+        paved = np.array([w.id in self.R.paved for w in self.R.ways] + [False])
+        gap = seg_dist(P[near_], self.A[mine], self.B[mine], 6.0)
+        n = self.area_of(P[near_])
+        on = (n >= 0) & ~old[np.maximum(n, 0)] | (gap < 1.0)
+        gone[near_[paved[whose] & (gap < 5.0) | off[whose] | on]] = True
         return dict(n=int(len(T) * 3), t=np.nonzero(gone)[0].tolist())
 
     # ---- heights
@@ -1092,7 +1168,7 @@ class Pave:
         """The linear colour of the area `a` at its points."""
         x, z = X[:, 0], X[:, 1]
         surface = a.surface
-        c = np.array(TONE[surface])
+        c = np.array(TONE.get(surface, TONE['dirt']))                 # the bare rim of a lawn
         if surface == 'asphalt':
             c = c * (1.0 + 0.16 * min(a.wear, 3))
         if a.kind == 'sidewalk' and surface.startswith('asphalt'):
@@ -1154,6 +1230,8 @@ class Pave:
         i, j = R.tile
         out = defaultdict(lambda: dict(V=[], F=[], uv=[], col=[], N=[], n=0))
         group = {'curb': 1, 'face': 2, 'pit': 3, 'rim': 3, 'pool': 4}
+        rest = np.zeros(len(G.V), bool)                              # the vertices that the ground of the base still uses
+        rest[G.T[~R.cut]] = True
         for r in regions:
             V, F, mat, kind, area = r['V'], r['F'], r['mat'], r['kind'], r['area']
             fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
@@ -1171,7 +1249,7 @@ class Pave:
             edge = np.minimum(1.0, 1.5 * seg_dist(X, self.A, self.B, 1.5))
             t, b = G.locate(X[:, 0], X[:, 1])
             was = np.where(t >= 0, (G.C[G.T[np.maximum(t, 0)]] * b).sum(1), 1.0)
-            edge = np.where(has, was, edge)
+            edge = np.where(has & rest[np.maximum(r['base'], 0)], was, edge)
             on = self.area_of(X)
             mown = (closest(X, self.CA, self.CB, 6.0)[0] < 4.5) & ~has | np.isin(on, self.isles)
             key = np.array([f'{m}|{g}|{a if a >= 0 and m != GRASS else -1}|{p}' for m, g, a, p in zip(mat.tolist(), grp.tolist(), area.tolist(), r['piece'].tolist())], object)

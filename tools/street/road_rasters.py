@@ -216,6 +216,42 @@ class Rasters:
         return p[(p['x'] >= x0) & (p['x'] < x1) & (p['z'] >= z0) & (p['z'] < z1)]
 
 
+class Old:
+    """The orthophoto of 2010-2011 (0.5 m) in the game frame, for all built tiles."""
+
+    def __init__(self, r):
+        n, path = SIDE * 2, os.path.join(OUT, 'old.bin')
+        fresh = not os.path.exists(path)
+        self.map = np.memmap(path, np.uint8, 'w+' if fresh else 'r', shape=(ROWS * n, COLS * n, 3))
+        if not fresh:
+            return
+        name, sheet = None, None
+        cells = []
+        for i, j in r.built:
+            x, z = np.meshgrid(X0 + i * SIDE + (np.arange(n) + 0.5) / 2, Z0 + j * SIDE + (np.arange(n) + 0.5) / 2)
+            E, N = r.frame.to_lks(x, z)
+            cells += [((int(e), int(q)), i, j) for e, q in {(e // 2500, q // 2500) for e, q in zip(E[::15, ::15].ravel(), N[::15, ::15].ravel())} | {(E[a, b] // 2500, N[a, b] // 2500) for a in (0, -1) for b in (0, -1)}]
+        from PIL import Image
+        Image.MAX_IMAGE_PIXELS = None
+        for (e, q), i, j in sorted(set(cells)):
+            if name != sheet(e * 2500, q * 2500):
+                name = sheet(e * 2500, q * 2500)
+                path = os.path.join(ORTHO, name + '.tif')
+                if not os.path.exists(path):
+                    fetch(f'{S3}ortofoto_rgb_v4/2443/{name}.tif', path)
+                sheet = np.asarray(Image.open(path).convert('RGB'))
+            x, z = np.meshgrid(X0 + i * SIDE + (np.arange(n) + 0.5) / 2, Z0 + j * SIDE + (np.arange(n) + 0.5) / 2)
+            E, N = r.frame.to_lks(x, z)
+            m = (E // 2500 == e) & (N // 2500 == q)
+            row, col = ((q * 2500 + 2500 - N[m]) / 0.5).astype(int), ((E[m] - e * 2500) / 0.5).astype(int)
+            self.map[j * n:(j + 1) * n, i * n:(i + 1) * n][m] = sheet[row.clip(0, 4999), col.clip(0, 4999)]
+        self.map.flush()
+
+    def sample(self, X, Z):
+        a = self.map
+        return a[((np.asarray(Z) - Z0) * 2).astype(int).clip(0, a.shape[0] - 1), ((np.asarray(X) - X0) * 2).astype(int).clip(0, a.shape[1] - 1)]
+
+
 def order(tiles):
     """The tiles in rows of the scan files: a file is read once."""
     f = Frame()

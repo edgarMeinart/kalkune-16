@@ -57,7 +57,9 @@ h01 = furn.h01
 
 TOWN = json.load(open(os.path.join(ROOT, 'data', 'town', 'town.json'), encoding='utf-8'))
 TX0, TZ0, TILE = TOWN['tiles']['x0'], TOWN['tiles']['z0'], TOWN['tiles']['size']
-CENTRES = np.array([b['rect'][:2] if b.get('rect') else (1e9, 1e9) for b in TOWN['buildings']])
+# in the map, but not there in 2011 (`gone` of town.json says why): only the box in the base tile must go, nothing keeps away from it
+GONE = frozenset(b['id'] for b in TOWN['buildings'] if b.get('gone'))
+CENTRES = np.array([b['rect'][:2] if b.get('rect') and b['id'] not in GONE else (1e9, 1e9) for b in TOWN['buildings']])
 STREET = os.path.join(os.path.dirname(ROOT), '.street')
 SPEC_DIRS = [os.path.join(ROOT, 'data', 'detail', 'spec')]
 PUB = os.path.join(ROOT, 'web', 'public', 'detail')
@@ -243,7 +245,7 @@ def waiting():
 
 
 def spec_path(bid):
-    if bid in waiting():
+    if bid in waiting() or bid in GONE:
         return None
     return next((p for p in (os.path.join(d, f'{bid}.json') for d in SPEC_DIRS) if os.path.exists(p)), None)
 
@@ -254,28 +256,38 @@ def load_spec(b):
         return json.load(open(p, encoding='utf-8'))
     if b['id'] not in outbuildings():
         return rule_spec(b)
+    if b['id'] in GONE:
+        return {**sheds.spec_of(b, []), 'hidden': True}
+    if b['id'] in ROOFS:
+        x, z = b['rect'][:2]
+        lanes = [r['pts'] for r in TOWN['roads'] if r['cls'] != 'path' and any(seg_dist(x, z, *p, *q)[0] < 20 for p, q in zip(r['pts'], r['pts'][1:]))]
+        return {**sheds.spec_of(b, []), 'open': ROOFS[b['id']], 'lanes': lanes}
     if b['type'] in KIND:                   # a house that is in no block: shut
         return {**rule_spec(b), 'visible': False}
     c = np.array(b['rect'][:2])
     around = np.nonzero(np.hypot(*(CENTRES - c).T) < 60)[0].tolist()
-    if any(k in outbuildings() or spec_path(k) for k in around if k != b['id'] and holds(TOWN['buildings'][k], b)):
+    if any(k in outbuildings() or spec_path(k) for k in around if k != b['id'] and holds(TOWN['buildings'][k], b, 0.5)):          # a shed that stands mostly in a house stood in its rooms
         return {**sheds.spec_of(b, []), 'hidden': True}
     near = [TOWN['buildings'][i] for i in np.nonzero(np.hypot(*(CENTRES - c).T) < 40)[0].tolist() if i != b['id']]
     return sheds.spec_of(b, [(q['pts'], q['type'] in KIND) for q in near])
 
 
+DOOR_ROOM = 1.2             # m: the least free depth before a street door, a person gets out between two walls
 HAND_MADE = ((1090, -470, 1290, -250), (1650, -20, 2300, 455))        # the sands and the lake with its dachas (tools/street/route.py)
+# `building=roof` of the map: a roof on posts, free under it. (roof, its colour, slope)
+ROOFS = {2451: ('metal', '#8b989e', 0.03), 4496: ('slate', '#7d6660', 0.14)}
 YARD = 30.0                 # m: how far from a detailed house its outbuildings are
 TOUCH = 0.6
 
 
-def holds(a, b):
-    """The building b is a part of the larger building a (the cadastre has some houses twice): the model of a is all of it."""
+def holds(a, b, part=0.85):
+    """The building b is a part of the larger building a (the cadastre has some houses twice): the model of a is all of it.
+    `part`: how much of b must lie in a."""
     if (a['area'], -a['id']) <= (b['area'], -b['id']) or not a.get('rect'):
         return False
     x0, z0, x1, z1 = bbox(b['pts'])
     at = [(x, z) for x in np.linspace(x0, x1, 9) for z in np.linspace(z0, z1, 9) if inside(b['pts'], x, z)]
-    return sum(inside(a['pts'], *p) or outline_dist([p], a['pts']) < 0.15 for p in at) > 0.85 * len(at)
+    return sum(inside(a['pts'], *p) or outline_dist([p], a['pts']) < 0.15 for p in at) > part * len(at)
 
 
 def outline_dist(p, q):
@@ -305,7 +317,9 @@ def outbuildings():
             continue
         free.add(i)
     R = np.array([math.hypot(*b['rect'][3:]) / 2 for b in B])
-    out, todo = set(), [(i, YARD) for i in sorted(done)]
+    out = free & set(ROOFS)
+    todo = [(i, YARD) for i in sorted(done)] + [(i, TOUCH) for i in sorted(out)]
+    out |= {i for i in GONE & boxes if inside(fence, *B[i]['rect'][:2])}
     while todo:
         i, far = todo.pop()
         for k in np.nonzero(np.hypot(*(CENTRES - CENTRES[i]).T) < R + R[i] + far)[0].tolist():
@@ -610,7 +624,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
                 places = [sd.at(d['u'])]
             for a in places:
                 a = min(max(a, sd.lo + 1.1), sd.hi - 1.1)
-                if self._covered(sd, a - 0.8, a + 0.8, deep=0.9):
+                if self._covered(sd, a - 0.8, a + 0.8, deep=DOOR_ROOM):
                     self.notes.append(f'door on {fc["side"]} is behind an annex or a neighbour')
                     continue
                 doors.append((fc['side'], a, d['style'], d['canopy']))
@@ -620,7 +634,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
                 sd = Side(name, rect)
                 for t in (0.5, 0.25, 0.75, 0.12, 0.88):
                     a = min(max(sd.at(t), sd.lo + 1.1), sd.hi - 1.1)
-                    if not doors and sd.len > 2.4 and not self._covered(sd, a - 0.8, a + 0.8, deep=0.9):
+                    if not doors and sd.len > 2.4 and not self._covered(sd, a - 0.8, a + 0.8, deep=DOOR_ROOM):
                         doors.append((name, a, 'board', True))
         for fc in self.spec['facades']:
             sd = Side(fc['side'], rect)
@@ -711,7 +725,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
             if d.kind == 'outer':
                 sd = Side(d.side, self.rect)
                 a0, a1 = sorted(((d.u if sd.along_u else d.v) + e for e in (0.0, d.hinge * d.w)))
-                if self._covered(sd, a0 - 0.1, a1 + 0.1, deep=0.9):
+                if self._covered(sd, a0 - 0.1, a1 + 0.1, deep=DOOR_ROOM):
                     out.append(f'the street door on {d.side} is behind an annex or a neighbour')
         return out
 
@@ -1926,6 +1940,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
         b = sd.P(a, 0.03, yt - 0.03)
         k16.beam(d, sd.P(a, -PLINTH_OUT - 0.028, yt - 0.03), b, 0.036, 0.036, m)
         for y in (yg + 0.6, yt - 0.5):
+            while min(abs(y - PLINTH_TOP), abs(y + 0.02 - PLINTH_TOP)) < 0.006:          # no bracket in the plane of the plinth top
+                y += 0.012
             sd.box(d, a - 0.012, a + 0.012, -PLINTH_OUT - 0.02, 0, y, y + 0.02, m, skip=('in',))
         spots[sd.name].append((a - 0.08, a + 0.08, -2, 50))
 
@@ -2010,6 +2026,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds):
 
     def outline(self):
         """The rings (game x, z) of the house and its annexes."""
+        if self.bid in GONE:
+            return []
         return [[self.world((u, v, 0))[::2] for u, v in ((q[0], q[1]), (q[2], q[1]), (q[2], q[3]), (q[0], q[3]))] for q in [self.rect, *self.annex, *(b['rect'] for b in self.bays)]]
 
 
@@ -2296,7 +2314,7 @@ def neighbours(houses, i, j):
             q = (i + di, j + dj)
             if q == (i, j):
                 continue
-            boxes = [(h, bbox([p for r in h.outline() for p in r])) for h in houses]
+            boxes = [(h, bbox([p for r in h.outline() for p in r])) for h in houses if h.bid not in GONE]
             ids = []
             for bid in houses_of(*q):
                 a = bbox(TOWN['buildings'][bid]['pts'])
@@ -2329,7 +2347,7 @@ def build_houses(i, j, extra=()):
 
 def keep_clear(i, j, houses):
     """The outlines (game x, z) that the street must not touch: the detailed houses with their porches, the other houses."""
-    own, glass = {h.bid for h in houses}, greenhouses()
+    own, glass = {h.bid for h in houses}, greenhouses() | GONE
     x0, z0 = TX0 + TILE * i, TZ0 + TILE * j
     out = [r for h in houses for r in h.outline()]
     for h in houses:
@@ -2384,6 +2402,9 @@ def build_tile(i, j, extra, coll, mats, out_dir):
             ex['inst'][n] += rows
     ex.update({q: sx[q] for q in ('icut', 'ccut', 'brk', 'spans') if sx.get(q)})             # the measured roads (detail_pave.py, detail_things.py)
     e = bpy.data.objects.new('detail_extras', None)
+    if ex['gcut']:
+        import detail_street
+        ex = detail_street.runs(ex)
     e['json'] = json.dumps(ex, ensure_ascii=False, separators=(',', ':'), allow_nan=False)          # the browser reads no NaN: the whole tile would stay without its detail
     coll.objects.link(e)
     objs = [o for o in objs + sobj if o] + [e]

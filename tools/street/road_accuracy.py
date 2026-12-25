@@ -4,8 +4,8 @@
     ... python tools/street/road_accuracy.py --sheets DIR     pictures of the places with a ruler, without the measured edges
     ... python tools/street/road_accuracy.py                  the table: data/detail/road_checks.json against the map
 
-A place is a cut across a road: `left` and `right` are the edges in metres from the axis of the map, read in the picture before
-the measured value was seen. The places are a random draw over the classes of roads (seed 7), without those under trees.
+A place is a cut across a road: from the point `at` along `across`, `left` and `right` are the edges in metres, read in the picture
+before the measured value was seen. The places were a random draw over the classes of roads (seed 7), without those under trees.
 """
 import json, os, pickle, sys
 
@@ -49,8 +49,8 @@ def places():
 
 
 def main():
-    m, rows = places()
     if '--sheets' in sys.argv:
+        m, rows = places()
         from PIL import Image, ImageDraw
         folder, P = sys.argv[sys.argv.index('--sheets') + 1], 40
         os.makedirs(folder, exist_ok=True)
@@ -69,14 +69,24 @@ def main():
                 d.text((ox + 4, oy + 2), f'#{a + q} {l.cls}', fill=(255, 0, 0), font_size=20)
             im.save(os.path.join(folder, f'check_{a // 6}.png'))
         return
-    read = {int(k): v for k, v in json.load(open(FILE, encoding='utf-8')).items()}
-    err, seen = [], []
+    m = Map(None, False, lambda s: None)
+    m.measure()
+    err = []
     print('| # | road | class | left: by hand / map | right: by hand / map | contrast |\n|---|---|---|---|---|---|')
-    for n, (l, x, i) in enumerate(rows):
-        if n not in read:
+    for n, h in json.load(open(FILE, encoding='utf-8')).items():
+        at, across = np.array(h['at']), np.array(h['across'])
+        near = []
+        for l in m.links:
+            if l.road['id'] == h['road'] and l.n in m.of:
+                x, s0, s1, _ = m.of[l.n]
+                k = np.flatnonzero((x.t >= s0) & (x.t <= s1))
+                near += [(abs((x.c[i] - at) @ [across[1], -across[0]]) + 0.1 * np.hypot(*(x.c[i] - at)), i, l, x) for i in k]
+        if not near:
             continue
-        h, v = read[n], (float(x.l[i]), float(x.r[i]))
-        con = [float(np.nan_to_num(x.con[s][i])) for s in 'lr']
+        _, i, l, x = min(near, key=lambda q: q[:2])
+        side, base = np.sign(x.norm[i] @ across), (x.c[i] - at) @ across
+        v = sorted((base + side * float(x.l[i]), base + side * float(x.r[i])), reverse=True)
+        con = [float(np.nan_to_num(x.con[s][i])) for s in ('lr' if side > 0 else 'rl')]
         for a, b, c in ((h['left'], v[0], con[0]), (h['right'], v[1], con[1])):
             if a is not None:
                 err.append((b - a if a == h['left'] else a - b, c))

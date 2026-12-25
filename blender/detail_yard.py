@@ -114,7 +114,7 @@ front_doors = None            # build_detail.py puts its function here: house ->
                              # house one can enter: where one stands before the steps, the points from there to the door, the outlines of all its steps
 OPENING = {'brick_posts': 1.55, 'wall': 1.5, 'concrete': 1.35}         # m from post to post of a wicket, else 1.25: a body is 0.7 m wide, and nobody aims well
 BODY = 0.35
-STEP, FLIGHT = 0.14, 0.20    # m: the player of the game stops at a higher edge (measured); he gets over the front of a flight of steps
+STEP, FLIGHT = 0.14, 0.22    # m: the player of the game stops at a higher edge (measured); he gets over the front of a flight of steps
 EASE = 0.10                  # m of room on each side of a body, else the player gets stuck at a post
 
 
@@ -209,7 +209,7 @@ class Yards:
         box = (*P.min(0), *P.max(0))
         self.ways = [Way(r) for r in near(self.town['roads'], box, 14)]
         self.rails = [np.asarray(r['pts'], np.float64) for r in near(self.town['rails'], box, 14)]
-        self.walls = [(np.asarray(b['pts'], np.float64), ring_segs(b['pts'])) for b in near([b for b in self.town['buildings'] if len(b['pts']) > 2], box, 3)]
+        self.walls = [(np.asarray(b['pts'], np.float64), ring_segs(b['pts'])) for b in near([b for b in self.town['buildings'] if len(b['pts']) > 2 and not b.get('gone')], box, 3)]
         self.hedges = []
         # the corners of all borders there: those nearer than 0.5 m are one corner (the first in the order of x, z)
         lo, hi = P.min(0) - 2, P.max(0) + 2
@@ -266,9 +266,11 @@ class Yards:
             for d in front_doors(bid):
                 if seg_dist(np.array([d[0]]), A, B)[0] < 45:
                     doors.append((bid, c, d))
+        steps = [r for r in {tuple(map(tuple, r)) for _, _, d in doors for r in d[2]}]          # round the steps of the neighbours too
+        steps.sort()
         for bid, c, d in doors:
             for pad in (22.0, 55.0):
-                way = self._walk(np.array(d[0]), d[2], pad, A, B, need, make)
+                way = self._walk(np.array(d[0]), steps, pad, A, B, need, make)
                 if way is not None:
                     break
             if way is None:
@@ -311,6 +313,8 @@ class Yards:
                 cost[k] += 1.5 * (d < 0.75)
         for q in porches:
             H = np.array(q)
+            if (H.min(0) > p + pad + 1).any() or (H.max(0) < p - pad - 1).any():
+                continue
             k = near_(H.min(0), H.max(0), 0.6)
             wall[k] |= in_poly(H.tolist(), P[k, 0], P[k, 1]) | (seg_dist(P[k], *ring_segs(H)) < 0.25)
         for r in self.rails:
@@ -354,9 +358,10 @@ class Yards:
             ln = float(np.hypot(*(b - a)))
             s, d = (P[k] - a) @ (b - a) / ln, seg_dist(P[k], a[None], b[None])
             on = d < BODY + 0.05
-            end = (s < 0.8) | (s > ln - 0.8)                             # no room for a wicket there
+            end = ((s < 0.8) | (s > ln - 0.8)) & (ln > 1.7)              # no room for a wicket there; a short piece between two houses goes as a whole
             wall[k[on & (end | (not make))]] = True
             cost[k[on]] += 14.0 if streets[k_]['kind'] == 'street' else 34.0
+            cost[k[on & ((s < 1.7) | (s > ln - 1.7))]] += 12.0          # not in the corner: the next fence leaves no room there
         for q in self.panels:
             if q['what'] == 'gate':
                 k = near_(np.minimum(q['a'], q['b']), np.maximum(q['a'], q['b']), 0.5)
@@ -1146,11 +1151,12 @@ class Yards:
             if len(P):
                 t, _ = self.G.locate(P[:, 0], P[:, 1])
                 on = np.zeros(len(P), bool)
-                for b in self.beds:
-                    on |= b.raw(P[:, 0], P[:, 1], cut=False) > 0
-                on &= (t >= 0) & np.char.startswith(self.G.mat[np.maximum(t, 0)].astype(str), ds.RD)
+                for b in self.beds:                                      # a road through a building is not of the yard
+                    on |= (b.raw(P[:, 0], P[:, 1], cut=False) > 0) & (t >= 0) & (self.G.mat[np.maximum(t, 0)] == b.mat)
+                for w in self.R.ways:
+                    on &= np.abs(w.project(P[:, 0], P[:, 1])[0]) > w.half + 1.0
                 on &= ~measured(P, 0.6)                                # a measured road under a roof on posts
-                if on.any():
+                if on.sum() > 3:                                         # a point or two: a sliver at a corner, under the floor
                     err.append(f'yards: {0.09 * on.sum():.1f} m2 of a path or a bed in a building at {P[on][0].round(1).tolist()}')
         for n, (kind, R, y, y0, rise, hx) in enumerate(self.stand):
             at = R.mean(0).round(1).tolist()

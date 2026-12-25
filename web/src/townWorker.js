@@ -6,6 +6,7 @@
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { ownWalls, thingMeshes, thingsOf } from './thingKinds.js';
 import OFF from './townOff.json';            // posts of the tiles that stand on a carriageway (tools/base_things.py)
+import { trisOf } from './cuts.js';
 import { cityOwns, fenceInRiver, hidesCity, nearCity, onBridge, withoutCity } from './citySide.js';
 
 const GLB_MAGIC = 0x46546c67, CHUNK_JSON = 0x4e4f534a, CHUNK_BIN = 0x004e4942;
@@ -431,8 +432,7 @@ function cutGround(meshes, cuts, size) {
   for (const m of meshes) {
     const c = GROUND.test(m.name) ? cuts[m.material] : null;
     if (!c) continue;
-    const tris = new Set(c.t), at = size.get(m);
-    for (let k = 0; c.r && k < c.r.length; k += 2) for (let q = 0; q < c.r[k + 1]; q++) tris.add(c.r[k] + q);
+    const tris = trisOf(c), at = size.get(m);
     // the numbers are those of the whole mesh: `at` = the first index of each triangle that is left -> its number
     let n = 0;
     const { idx } = m, kept = [];
@@ -498,7 +498,7 @@ function mergeDetail(meshes, extras, file, size, msg) {
   // the curbs of the base on the measured roads: the new surface has its own
   const curbs = D.ccut && meshes.find((m) => m.name === `solid__W_${msg.i}_${msg.j}_curbs`);
   if (same && curbs && curbs.idx.length === D.ccut.n) {
-    const tris = new Set(D.ccut.t);
+    const tris = trisOf(D.ccut);
     dropTriangles(curbs, (t) => tris.has(t / 3));
   }
   numberParts(file.meshes, msg.detail.bases);
@@ -532,6 +532,17 @@ function keepParts(m, fence) {
   return out.length === m.length ? m : new Float32Array(out);
 }
 
+/** What stands at the measured roads of the site (detail/site.glb): its wires, its things and their walls. Its surfaces: siteRoads.js. */
+async function loadSite(msg) {
+  const { meshes: all, detail } = await readTile(await fetchBuffer(msg.url));
+  const lists = [[undefined, undefined], [detail.inst, detail.brk]], things = thingsOf(lists), own = ownWalls(lists);
+  const meshes = all.filter((m) => m.material === 'k16_dt_st_wire' || m.name.startsWith('col__st_'));
+  for (const m of meshes) if (m.name.startsWith('col__')) dropTriangles(m, (t) => own(m.pos, m.idx[t], m.idx[t + 1], m.idx[t + 2]));
+  meshes.push(...thingMeshes(things));
+  const col = collision(meshes, msg.tile);
+  return { out: { op: 'site', id: msg.id, meshes, col, detail, things }, transfer: [...new Set(buffersOf(meshes, col))] };
+}
+
 async function load(msg) {
   const { id, url, tile } = msg;
   // without its detail file a tile shows the placeholder houses, without its waters the flat ones; town.js asks again (`missing`)
@@ -553,6 +564,9 @@ async function load(msg) {
   const { mats, boxes } = instances(extras, hf, tile);
   const detail = more && mergeDetail(meshes, extras, more, size, msg);      // after the height field: the new roads have holes in the base ground
   if (boxes.length) meshes.push(fenceMesh(boxes));
+  if (detail?.inst && nearCity([tile.x0, tile.z0])) {
+    for (const [k, rows] of Object.entries(detail.inst)) detail.inst[k] = rows.filter(([x, , z]) => !cityOwns(x, z));      // the city has its own lamps and signs
+  }
   // what falls (things.js): the walls of the generator for it go, each thing gets its own
   const lists = [[extras.inst, null], [detail?.inst, detail?.brk]];
   const things = thingsOf(lists), own = ownWalls(lists);
@@ -565,6 +579,8 @@ async function load(msg) {
     for (const m of meshes) if (!m.name.startsWith('col__')) m.show = withoutCity(m.pos, m.idx);
     for (const [k, m] of Object.entries(mats)) mats[k] = keepParts(m, k.startsWith('fence_'));
     if (extras.trees) extras.trees = extras.trees.filter((r) => !cityOwns(r[1], r[3]) && !hidesCity(r[1], r[3]));
+    const R = extras.reeds;                       // five numbers for each plant (`plants`)
+    if (R) extras.reeds = R.filter((_, k) => !cityOwns(R[k - k % 5], R[k - k % 5 + 2]));
   }
   // [kind, x, y, z, yaw, scale, lean x, lean z, width, height]: the last four only for the measured trees of the yards
   const trees = new Float32Array((extras.trees ?? []).flatMap((r) => (r.length > 6 ? r : [...r, 0, 0, 1, 1])));
@@ -575,9 +591,9 @@ async function load(msg) {
 
 self.onmessage = async ({ data }) => {
   if (data.op === 'cancel') { cancelled.add(data.id); return; }
-  if (data.op !== 'load' && data.op !== 'chunk') return;
+  if (!['load', 'chunk', 'site'].includes(data.op)) return;
   try {
-    const r = await (data.op === 'chunk' ? loadChunk : load)(data);
+    const r = await { load, chunk: loadChunk, site: loadSite }[data.op](data);
     if (cancelled.has(data.id)) { cancelled.delete(data.id); return; }
     if (r) self.postMessage(r.out, r.transfer);
   } catch (e) {

@@ -33,7 +33,7 @@ from geo import GridIndex, bbox, ccw, centroid, grow, inside, min_rect, ring_dis
 TOWN_DIR = os.path.join(ROOT, 'data', 'town')
 TOWN = json.load(open(os.path.join(TOWN_DIR, 'town.json'), encoding='utf-8'))
 import kv_site as KV                       # the quarter at Jubilejas iela: models in place of 3 placeholder houses
-TOWN['buildings'] = [b for b in TOWN['buildings'] if b['id'] not in KV.REMOVED]
+TOWN['buildings'] = [b for b in TOWN['buildings'] if b['id'] not in KV.REMOVED and not b.get('gone')]
 GJ = json.load(open(os.path.join(TOWN_DIR, 'ground.json'), encoding='utf-8'))
 TREES_JSON = json.load(open(os.path.join(ROOT, 'web', 'public', 'trees', 'trees.json'), encoding='utf-8'))
 TREE_KINDS = list(TREES_JSON['kinds'])
