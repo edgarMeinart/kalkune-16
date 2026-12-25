@@ -43,6 +43,8 @@ PRIORITY = {'main': 4, 'street': 3, 'service': 2, 'track': 1, 'path': 0}
 # the linear colours of the new surfaces in damp October light; the vertex colour = colour / mean of the picture
 TONE = {'asphalt': (0.085, 0.080, 0.075), 'asphalt_old': (0.125, 0.120, 0.112), 'gravel': (0.215, 0.195, 0.165), 'dirt': (0.150, 0.112, 0.076), 'mud': (0.085, 0.063, 0.044),
         'concrete_slab': (0.330, 0.315, 0.290), 'sett': (0.170, 0.160, 0.150), 'puddle': (0.030, 0.030, 0.028)}
+# the loose roads as the photos of 2011 show them: dry sand, warm and lighter than the grass (the sky of the game makes them bluer)
+LOOSE = {'gravel': (0.415, 0.287, 0.172), 'dirt': (0.355, 0.213, 0.112)}
 EDGE = (0.128, 0.115, 0.062)    # grass that ends in soil: what autumn.js makes of the grass at the border of two materials
 SOFT = (RD_DIRT, RD_MUD, RD_GRAVEL) = tuple('k16_dt_rd_' + n for n in ('dirt', 'mud', 'gravel'))
 PAVED = -3                      # the tag of the ground that detail_pave.py makes
@@ -974,11 +976,21 @@ class Roads:
         self.soft = {}
         if self.pave:
             self.pave.prepare(scale)
-        for _ in range(8):
+        tries = 0
+        for _ in range(16):
             try:
                 return [self.pave.region(k, ts, scale) if self.tag[ts[0]] == PAVED else self._region(k, ts, scale) for k, ts in enumerate(self.regions)]
             except BadBorder as e:
-                # the base mesh is folded there: its triangles stay
+                # the base mesh is folded there: the measured ground takes what touches the fold too, so that its border lies
+                # beside it. Where that does not help, the triangles stay
+                at = np.isin(self.G.T, e.vertices).any(1)
+                more = at & ~self.cut & ~self.made & (self.rail_dist(self.mid) > 3.5) & (np.sort(self.G.T, 1)[:, :-1] != np.sort(self.G.T, 1)[:, 1:]).all(1)
+                if self.pave and tries < 6 and (self.tag[at] == PAVED).any() and more.any():
+                    tries += 1
+                    self.cut |= more
+                    self.tag[more], self.owner[more] = PAVED, -1
+                    self._components()
+                    continue
                 self.kept.append(e.points)
                 self.fold |= set(np.nonzero(np.isin(self.G.T, e.vertices).any(1))[0].tolist())
                 self.stay |= set(np.nonzero(np.isin(self.G.T, e.vertices).any(1))[0].tolist())
@@ -1473,7 +1485,7 @@ class Roads:
                     c = np.repeat(edge[m][f][..., None], 3, 2)
                 else:
                     k = {'rim': 0.55, 'pit': 0.62}.get(m, 1.0)
-                    own_ = np.array(TONE.get(name.replace(RD, ''), mean_of(name)))
+                    own_ = np.array({**TONE, **LOOSE}.get(name.replace(RD, ''), mean_of(name)))
                     mix, bg = r['mix'], np.array(EDGE)
                     if r['field']:
                         bare, rim, crop = mix
