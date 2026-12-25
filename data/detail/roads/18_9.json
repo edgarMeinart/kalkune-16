@@ -80,7 +80,7 @@
 ],
 "things":[
 {"id":"pole:511_185","kind":"pole","x":511.08,"z":184.75,"yaw":69.5,"h":8.2,"source":"lidar","post":"wood","wires":[]},
-{"id":"sign:315_137","kind":"sign","x":315.39,"z":137.09,"yaw":295.9,"h":2.8,"source":"photo","photos":["r716932429_24f_2011-09.webp"],"code":"206","post":"steel"}
+{"id":"sign:316_138","kind":"sign","x":315.79,"z":137.96,"yaw":293.5,"h":2.8,"source":"photo","photos":["r716932429_24f_2011-09.webp"],"code":"206","post":"steel"}
 ],
 "quality":[
 {"road":716932429,"s0":550.0,"s1":575.0,"measured":true,"photo":true,"photos":["r716932429_22f_2011-09.webp","r716932429_22b_2011-09.webp"],"surface":"asphalt","wear":1,"potholes":0,"puddles":0,"shoulder":"grass","loose_stone":0,"verges":["grass","grass"]},

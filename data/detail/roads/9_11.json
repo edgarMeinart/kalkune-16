@@ -20,7 +20,7 @@
 {"kind":"centre_dash","pts":[[-1925.91,647.41],[-1972.47,587.33],[-1993.97,559.71]],"w":0.12,"wear":1,"source":"photo"}
 ],
 "things":[
-{"id":"bus_shelter:-1894_671","kind":"bus_shelter","x":-1894.22,"z":671.07,"yaw":5.2,"h":2.5,"source":"photo","photos":["r694308220_22f_2011-09.webp"]},
+{"id":"bus_shelter:-1894_671","kind":"bus_shelter","x":-1893.53,"z":671.02,"yaw":3.4,"h":2.5,"source":"photo","photos":["r694308220_22f_2011-09.webp"]},
 {"id":"guardrail:-1877_721","kind":"guardrail","x":-1877.07,"z":721.45,"yaw":0,"h":0.8,"source":"lidar","pts":[[-1867.02,735.07],[-1871.38,729.05],[-1887.22,707.91]],"colour":"#9aa0a2"},
 {"id":"guardrail:-1905_683","kind":"guardrail","x":-1905.04,"z":683.07,"yaw":0,"h":0.8,"source":"lidar","pts":[[-1897.86,691.96],[-1907.55,679.97],[-1912.34,674.28]],"colour":"#9aa0a2"},
 {"id":"guardrail:-1929_653","kind":"guardrail","x":-1929.29,"z":652.52,"yaw":0,"h":0.8,"source":"lidar","pts":[[-1924.43,659.42],[-1927.67,655.07],[-1931.99,648.3],[-1933.98,645.5]],"colour":"#9aa0a2"},

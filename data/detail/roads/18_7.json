@@ -119,6 +119,7 @@
 {"id":"pole:450_-480","kind":"pole","x":450.22,"z":-479.79,"yaw":346.3,"h":8.0,"source":"lidar","post":"concrete","wires":[]},
 {"id":"pole:467_-493","kind":"pole","x":466.82,"z":-493.43,"yaw":168.4,"h":8.2,"source":"lidar","post":"concrete","wires":[]},
 {"id":"sign:266_-510","kind":"sign","x":265.59,"z":-509.55,"yaw":260.9,"h":2.8,"source":"osm","code":"541","post":"steel","text":"Jubilejas iela"},
+{"id":"sign:407_-480","kind":"sign","x":407.09,"z":-479.77,"yaw":248.8,"h":2.8,"source":"photo","photos":["r168019420_7b_2011-09.webp"],"code":"201","post":"steel"},
 {"id":"sign:474_-500","kind":"sign","x":474.36,"z":-500.14,"yaw":77.1,"h":2.8,"source":"osm","code":"541","post":"steel","text":"Kalkūne"}
 ],
 "quality":[

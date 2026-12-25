@@ -68,8 +68,8 @@
 
 ],
 "things":[
-{"id":"cabinet:-368_29","kind":"cabinet","x":-367.87,"z":28.63,"yaw":64.5,"h":1.4,"source":"photo","photos":["r168019418_6b_2011-09.webp"]},
-{"id":"cabinet:-415_89","kind":"cabinet","x":-415.35,"z":88.67,"yaw":4.0,"h":1.4,"source":"photo","photos":["j-413_97_a2_2011-09.webp"]},
+{"id":"cabinet:-368_29","kind":"cabinet","x":-367.77,"z":28.52,"yaw":63.2,"h":1.4,"source":"photo","photos":["r168019418_6b_2011-09.webp"]},
+{"id":"cabinet:-415_89","kind":"cabinet","x":-414.92,"z":88.65,"yaw":1.9,"h":1.4,"source":"photo","photos":["j-413_97_a2_2011-09.webp"]},
 {"id":"pole:-265_57","kind":"pole","x":-264.85,"z":56.55,"yaw":182.1,"h":11.6,"source":"lidar","post":"concrete","wires":[]},
 {"id":"pole:-284_233","kind":"pole","x":-283.89,"z":233.38,"yaw":284.9,"h":8.2,"source":"photo","photos":["j-292_222_a2_2011-09.webp","r207329982_7b_2011-09.webp"],"post":"concrete","wires":[]},
 {"id":"pole:-295_233","kind":"pole","x":-294.93,"z":232.86,"yaw":108.8,"h":6.0,"source":"lidar","post":"concrete","wires":[]},

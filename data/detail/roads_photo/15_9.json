@@ -278,11 +278,11 @@
  ],
  "things": [
   {
-   "id": "cabinet:-367_30",
+   "id": "cabinet:-367_29",
    "kind": "cabinet",
-   "x": -366.9,
-   "z": 29.56,
-   "yaw": 64.5,
+   "x": -366.82,
+   "z": 29.4,
+   "yaw": 63.2,
    "h": 1.4,
    "source": "photo",
    "photos": [
@@ -292,9 +292,9 @@
   {
    "id": "cabinet:-415_89",
    "kind": "cabinet",
-   "x": -415.35,
-   "z": 88.67,
-   "yaw": 4.0,
+   "x": -414.92,
+   "z": 88.65,
+   "yaw": 1.9,
    "h": 1.4,
    "source": "photo",
    "photos": [
