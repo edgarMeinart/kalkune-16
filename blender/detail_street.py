@@ -2815,7 +2815,7 @@ def build_street(tile, street, ground, houses, add, report=None):
     tris = dict(road=R.emit(regions, add) if regions else 0)
     if R.fields:
         tris['replaced'] = -int((R.tag[R.cut] >= 0).sum())
-    F = final_ground(R, regions) if not quick else G
+    F = R.final = final_ground(R, regions) if not quick else G
     D = SimpleNamespace(F=[]) if quick else road_decals(R, F, max(4000, DETAIL - sum(tris.values()) - 6000))
     if R.pave and not quick:
         more = R.pave.decals(F, 26000)

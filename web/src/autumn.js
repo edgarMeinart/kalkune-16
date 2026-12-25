@@ -565,11 +565,24 @@ function patchSurface(material, cfg, time, rain, wetAll) {
         float g = k16W.r;
         diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.74, 0.72, 0.46), vec3(0.20, 0.16, 0.055), smoothstep(0.32, 0.78, g) * 0.8);
       }
+      float k16Sand = 0.0;
       #ifdef USE_COLOR
       {
         float k16Edge = 1.0 - smoothstep(0.0, 0.3, vColor.r);                      // 1 at the border, 0 from 0.6 m
         float k16Rag = 0.7 * k16noise(k16P.xz * 4.7) + 0.3 * k16noise(k16P.xz * 13.0);
-        if (uK16Grass > 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.11, 0.08), 0.8 * smoothstep(0.35, 0.65, 0.9 * k16Edge + 0.6 * (k16Rag - 0.5)));
+        // a shoulder of a road (detail_pave.py): green above red = sand under grass that thins out; tufts and bare tongues
+        float k16S = uK16Grass > 0.5 ? clamp((vColor.g - vColor.r) / max(1.0 - vColor.r, 0.02), 0.0, 1.0) : 0.0;
+        if (k16S > 0.01) {
+          vec2 q = mod(k16P.xz, 89.0);      // the noise has too few bits for fine grain far from the origin
+          float tuft = 0.40 * k16noise(k16P.xz * 1.3) + 0.35 * k16noise(k16P.xz * 4.1 + 3.0) + 0.25 * k16noise(q * 11.0);
+          k16Sand = smoothstep(0.40, 0.62, 1.0 - vColor.r + 1.15 * (tuft - 0.5)) * smoothstep(0.0, 0.35, k16S);
+          float grit = k16noise(q * 31.0), wear = k16noise(k16P.xz * 0.7 + 11.0);
+          vec3 soil = mix(vec3(0.225, 0.150, 0.092), vec3(0.352, 0.250, 0.158), smoothstep(0.64, 0.86, k16S)) * (0.72 + 0.36 * wear + 0.24 * k16noise(q * 7.0));
+          soil = mix(soil, vec3(0.43, 0.36, 0.28), mix(0.35, 0.75, smoothstep(0.64, 0.86, k16S)) * smoothstep(0.70, 0.86, grit));      // small stones
+          soil = mix(soil, vec3(0.10, 0.085, 0.065), 0.55 * smoothstep(0.74, 0.90, k16noise(q * 17.0 + 5.0)));
+          diffuseColor.rgb = mix(diffuseColor.rgb, soil, k16Sand);
+        }
+        if (uK16Grass > 0.5) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.13, 0.11, 0.08), (1.0 - smoothstep(0.0, 0.2, k16S)) * 0.8 * smoothstep(0.35, 0.65, 0.9 * k16Edge + 0.6 * (k16Rag - 0.5)));
         else diffuseColor.rgb *= 1.0 - 0.35 * smoothstep(0.5, 0.8, 0.8 * k16Edge + 0.5 * (k16Rag - 0.5));
       }
       #endif
@@ -593,6 +606,11 @@ function patchSurface(material, cfg, time, rain, wetAll) {
         k16Wetness = uK16Wet * uK16WetAll * clamp(0.42 + 0.58 * k16Up + 0.55 * streak + 0.6 * damp, 0.0, 1.0);
         diffuseColor.rgb *= 1.0 - 0.36 * k16Wetness;
         roughnessFactor = mix(roughnessFactor, roughnessFactor * 0.42, k16Wetness);
+        if (k16Sand > 0.4 && k16Up > 0.95) {      // the wheels left hollows in the sand
+          float pn = 0.55 * k16noise(k16P.xz * 0.45) + 0.45 * k16noise(k16P.xz * 1.6 + 7.0);
+          k16Puddle = smoothstep(0.66, 0.71, pn) * 0.7 * k16Sand * smoothstep(0.3, 0.8, uK16WetAll);
+          roughnessFactor = mix(roughnessFactor, 0.025, k16Puddle);
+        }
         if (uK16Puddles > 0.0 && k16Up > 0.95) {
           // a road ("small"): puddles of 1 to 2 m where it is low, else the patches of 20 m of the lawns and yards
           float pn = uK16Small > 0.5 ? 0.62 * k16noise(k16P.xz * 0.33) + 0.38 * k16noise(k16P.xz * 1.1 + 7.0) - 0.04 : k16W.b + 0.22 * k16noise(k16P.xz * 1.9);
