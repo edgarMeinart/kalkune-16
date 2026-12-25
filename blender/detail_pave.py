@@ -34,8 +34,8 @@ TAR = RD + 'tar'
 MAT = {'asphalt': TAR, 'asphalt_patched': TAR, 'concrete_slab': RD + 'concrete_slab', 'paver': RD + 'paver', 'gravel': RD + 'gravel',
        'paver_red': RD + 'paver', 'flowerbed': RD + 'mud', 'dirt': RD + 'dirt', 'dirt_grass': RD + 'dirt', 'sett': RD + 'sett', 'grass': GRASS}
 # linear colours of the dry surfaces; autumn.js makes them darker in the wet
-TONE = {'asphalt': (0.158, 0.143, 0.114), 'asphalt_patched': (0.205, 0.185, 0.147), 'concrete_slab': (0.330, 0.315, 0.290), 'paver': (0.260, 0.250, 0.235), 'paver_red': (0.225, 0.088, 0.062), 'flowerbed': (0.060, 0.046, 0.032), 'gravel': (0.250, 0.228, 0.195),
-        'dirt': (0.165, 0.126, 0.088), 'dirt_grass': (0.150, 0.118, 0.082), 'sett': (0.215, 0.200, 0.182), 'curb': (0.400, 0.385, 0.355)}
+TONE = {'asphalt': (0.158, 0.143, 0.114), 'asphalt_patched': (0.205, 0.185, 0.147), 'concrete_slab': (0.330, 0.315, 0.290), 'paver': (0.260, 0.250, 0.235), 'paver_red': (0.225, 0.088, 0.062), 'flowerbed': (0.060, 0.046, 0.032), 'gravel': ds.LOOSE['gravel'],
+        'dirt': ds.LOOSE['dirt'], 'dirt_grass': (0.300, 0.190, 0.105), 'sett': (0.215, 0.200, 0.182), 'curb': (0.400, 0.385, 0.355)}
 DUST, SILT, MOSS = np.array((0.235, 0.205, 0.165)), np.array((0.100, 0.085, 0.066)), np.array((0.095, 0.100, 0.052))
 
 
@@ -1280,7 +1280,7 @@ class Pave:
                         c = self.tint(self.areas[a], Y[:, [0, 2]]) * (self.pieces[piece][1] if piece >= 0 else 1.0)
                     else:                                            # a path or a drive of a yard
                         v = 0.86 + 0.18 * noise(Y[:, 0] * 0.35, Y[:, 2] * 0.35, 21) + 0.12 * noise(Y[:, 0] * 2.3, Y[:, 2] * 2.3, 22)
-                        c = np.array(ds.TONE.get(name.replace(RD, ''), mean_of(name))) * v[:, None]
+                        c = np.array({**ds.TONE, **ds.LOOSE}.get(name.replace(RD, ''), mean_of(name))) * v[:, None]
                     if g == 3:
                         c = c * (0.62 if name == RD + 'gravel' else 0.70)
                     if name == RD + 'puddle':

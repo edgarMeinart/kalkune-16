@@ -353,8 +353,8 @@ const WEATHER = {
   k16_dt_rd_asphalt_old: { macro: 0.2, wet: 1, puddles: 1, small: 1, leaves: 0.3, paint: 1 },
   k16_dt_rd_concrete_slab: { macro: 0.2, wet: 1, puddles: 1, small: 1, leaves: 0.3, paint: 1 },
   k16_dt_rd_sett: { macro: 0.2, wet: 1, puddles: 0.35, small: 1, leaves: 0.3, paint: 1 },
-  k16_dt_rd_gravel: { macro: 0.2, wet: 1, puddles: 1, small: 1, leaves: 0.4, paint: 1 },
-  k16_dt_rd_dirt: { macro: 0.2, wet: 0.5, puddles: 0.8, small: 1, leaves: 0.4, paint: 1 },
+  k16_dt_rd_gravel: { macro: 0.2, wet: 0.7, puddles: 0.55, small: 1, leaves: 0.4, paint: 1 },
+  k16_dt_rd_dirt: { macro: 0.2, wet: 0.55, puddles: 0.65, small: 1, leaves: 0.4, paint: 1 },
   k16_dt_rd_mud: { macro: 0.2, wet: 1, puddles: 1, small: 1, leaves: 0.4, paint: 1 },
   k16_dt_rd_stubble: { macro: 0.2, wet: 0.8, leaves: 0.1, paint: 1 },
   k16_dt_rd_ploughed: { macro: 0.2, wet: 0.8, leaves: 0.1, paint: 1 },
@@ -596,6 +596,7 @@ function patchSurface(material, cfg, time, rain, wetAll) {
         if (uK16Puddles > 0.0 && k16Up > 0.95) {
           // a road ("small"): puddles of 1 to 2 m where it is low, else the patches of 20 m of the lawns and yards
           float pn = uK16Small > 0.5 ? 0.62 * k16noise(k16P.xz * 0.33) + 0.38 * k16noise(k16P.xz * 1.1 + 7.0) - 0.04 : k16W.b + 0.22 * k16noise(k16P.xz * 1.9);
+          if (uK16Small > 0.5) pn -= 0.12 * (1.0 - uK16Puddles);      // sand drinks: fewer and smaller ones
           k16Puddle = smoothstep(0.64, 0.69, pn) * uK16Puddles * (1.0 - k16LeafMask * 0.7) * smoothstep(0.3, 0.8, uK16WetAll);
           roughnessFactor = mix(roughnessFactor, 0.025, k16Puddle);
         }
