@@ -26,7 +26,8 @@
   "mat": "tile",
   "colour": "#4a3a32",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "peak": 0.4
  },
  "frame_colour": "#6b3a2a",
  "nalichnik": false,
@@ -207,5 +208,8 @@
    "dist": 29.7
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

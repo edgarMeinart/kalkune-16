@@ -174,5 +174,8 @@
   "the photos do not show the house",
   "door on the street side: no photo shows one",
   "street: window at u 0.62, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

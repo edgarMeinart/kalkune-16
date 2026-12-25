@@ -26,7 +26,8 @@
   "mat": "metal",
   "colour": "#8a2a22",
   "ridge": "along",
-  "chimneys": 0
+  "chimneys": 0,
+  "peak": 0.43
  },
  "frame_colour": "#f2f2ee",
  "nalichnik": false,
@@ -191,5 +192,8 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

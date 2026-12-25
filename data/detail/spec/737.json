@@ -164,5 +164,8 @@
   "door on the right side: no photo shows one",
   "street: window at u 0.62, floor 1 left out (no room)",
   "right: window at u 0.75, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

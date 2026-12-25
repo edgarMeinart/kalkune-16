@@ -237,5 +237,8 @@
   "another house stands in front",
   "storeys 3 -> 2: the scan gives 9.29 m",
   "door on the street side: no photo shows one"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

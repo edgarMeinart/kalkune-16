@@ -215,5 +215,8 @@
  "notes": [
   "door on the right side: no photo shows one"
  ],
- "needs_review": true
+ "needs_review": true,
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

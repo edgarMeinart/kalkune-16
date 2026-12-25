@@ -25,8 +25,9 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#4a4f4f",
-  "ridge": "across",
-  "chimneys": 1
+  "ridge": "along",
+  "chimneys": 1,
+  "peak": 0.35
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,
@@ -195,6 +196,10 @@
   }
  ],
  "notes": [
-  "door on the left side: no photo shows one"
- ]
+  "door on the left side: no photo shows one",
+  "ridge across -> along: the scan"
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

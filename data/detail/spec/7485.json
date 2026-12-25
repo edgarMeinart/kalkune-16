@@ -171,5 +171,8 @@
  "notes": [
   "storeys 2 -> 1: the scan gives 6.96 m",
   "street: window at u 0.30, floor 1 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

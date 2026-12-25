@@ -26,7 +26,8 @@
   "mat": "slate",
   "colour": "#83847f",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 1,
+  "peak": 0.35
  },
  "frame_colour": "#e8e6df",
  "nalichnik": false,
@@ -155,5 +156,8 @@
   "the photos do not show the house",
   "door on the street side: no photo shows one",
   "street: window at u 0.50, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

@@ -484,5 +484,8 @@
   "the photo seems to show another house: the scan refuses its height",
   "storeys 2 -> 1: the scan gives 6.66 m",
   "door on the street side: no photo shows one"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }
