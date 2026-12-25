@@ -2,7 +2,7 @@
 """What the photos say about the roads: `data/detail/roads_photo/<i>_<j>.json` for the tiles of a road block. roads.py reads it.
 
     uv run --no-project --with anthropic --with pillow --with jsonschema --with shapely --with numpy python tools/street/survey_roads.py z1-r01
-        --scope gaps    only the junctions, the plates without a number and the segments that survey.py never described
+        --scope gaps    only the junctions, the plates without a number and the segments that survey.py never described, and all main roads (their lines)
         --estimate      no request: the tokens and the price of the block (without a block: of all blocks)
         --mock FILE     answers from {key: answer} instead of the API (the tests, a reading by eye)
         --dump DIR      writes what each request would send, without sending it
@@ -22,7 +22,8 @@ from geo import Frame  # noqa: E402
 
 OUT = os.path.join(ROOT, 'data', 'detail', 'roads_photo')
 PHOTOS = os.path.join(V.STREET, 'photos')
-SMALL, CUT, POINTS = 640, 224, 5            # px of a road photo and of a near cut; points in one request
+SMALL, CUT, POINTS = 960, 224, 5            # px of a road photo and of a near cut; points in one request
+LATE = '2014'                               # a photo of this year or later shows a newer road: it is used only where no older one exists, and it paints no line
 EYE = 2.5                                   # m: the height of the camera
 KINDS = ['sign', 'lamp', 'pole', 'signal', 'advert', 'cabinet', 'bus_shelter', 'post', 'tree', 'nothing', 'unseen']
 # the numbers of the Latvian road traffic rules (Cabinet regulation 279)
@@ -32,7 +33,7 @@ CODES = {
     '203': 'crossing with a side road', '204': 'side road from the right', '205': 'side road from the left', '206': 'give way (white triangle, red border, point down)', '207': 'STOP',
     '301': 'no entry (red disc, white bar)', '302': 'closed to all vehicles (white disc, red ring)', '306': 'closed to lorries', '311': 'height limit', '312': 'weight limit', '315': 'no right turn', '316': 'no left turn',
     '323': 'speed limit (the number in `text`)', '326': 'no stopping (blue, red cross)', '327': 'no parking (blue, one red bar)', '401': 'straight on only', '402': 'right only', '403': 'left only',
-    '409': 'roundabout (blue disc, arrows in a ring)', '410': 'pass on the right side (blue disc, slanted arrow)', '411': 'pass on the left side', '412': 'pass on either side', '413': 'cycle track', '415': 'foot way',
+    '409': 'roundabout (blue disc, arrows in a ring)', '410': 'pass on the right side (blue disc, ONE slanted arrow)', '411': 'pass on the left side (one slanted arrow)', '412': 'pass on either side (blue disc, TWO slanted arrows, one to each side: on the nose of an island)', '413': 'cycle track', '415': 'foot way',
     '501': 'one-way street', '513': 'directions of the lanes', '519': 'begin of a settlement', '520': 'end of a settlement', '521': 'name of a town (in `text`)', '533': 'living zone', '535': 'pedestrian crossing (blue square, walker)',
     '537': 'parking', '541': 'bus stop', '603': 'filling station', '701': 'direction board', '706': 'direction arrow (names in `text`)', '803': 'a small white plate with a text or an arrow',
     '906': 'red and white chevrons (a bend, the island of a roundabout, the nose of a splitter island)', '907': 'red and white slanted stripes on an obstacle', '000': 'a plate, but the photo does not show which (also: its back)'}
@@ -45,31 +46,59 @@ You get
 - maybe a sheet with near cuts of some of the things, each with its #n.
 
 `things`: one row for each #n of the list.
-- `is`: sign = a traffic sign on a post; lamp = a street lamp; pole = a pole for wires without a lamp; signal = traffic lights; post = a low or thin post; tree, nothing = the scan was wrong here; unseen = no photo shows the place (hidden, too far, too dark). Prefer unseen to a guess.
-- `code` (only a sign): the number of the Latvian sign from the list in the schema. `second`: the plate below it. 000 when you see a plate and cannot read it, or only its back. `text`: a number or a place name on it.
-- `post`: its material. `arms` and `head` only for a lamp. A pole of wires with a lamp on it is a lamp with post concrete or wood.
-`more`: signs, signals, bus shelters, benches, bins, hydrants, cabinets, adverts that you see clearly and that have no #n: the photo, `u` of its foot, and its distance (a car is 1.8 m wide, a sign post stands 0.5-2 m beside the road). Each thing once, from the photo where it is nearest; `second` is the plate below a sign on the same post.
+- `is`: sign = a traffic sign on a post; lamp = a street lamp; pole = a pole for wires without a lamp; signal = traffic lights; post = a low or thin post; tree, nothing = the scan was wrong here; unseen = no photo shows the place (hidden, too far, too dark). Prefer unseen to a guess. The scan is of 2017: a lamp or a sign can be newer than the photos; when a photo of 2011-2013 clearly shows its place free, say nothing. `u` can be wrong by 40, d by 1 m.
+- `code` (only a sign, else none): the number of the Latvian sign from the list in the schema. `second`: the plate below it, or none. 000 when you see a plate and cannot read it, or only its back. `text`: a number or a place name on it, else "".
+- `post`: its material, or unknown. `arms` (0 when it is no lamp) and `head` only for a lamp: sodium = the old round or long glass bowl, led = a flat plate. A pole of wires with a lamp on it is a lamp with post concrete or wood.
+- `sure`: yes = you see it clearly; likely; guess. A guess is not used.
+`more`: signs, signals, bus shelters, benches, bins, hydrants, cabinets, adverts that you see clearly and that have no #n: the photo, `u` of its foot, and its distance (a car is 1.8 m wide, a sign post stands 0.5-2 m beside the road). Each thing once, from the photo where it is nearest; `second` is the plate below a sign on the same post (one row for a post, never two).
 `segments`: one row for each point `n` of the road, about 12 m before and behind it.
-- `surface`: asphalt (even), asphalt_patched (patches or many cracks), concrete_slab, gravel (crushed stone), dirt, dirt_grass (grass in the middle), sett. `width` in metres, `wear`, `potholes`, `puddles`, `loose_stone` 0 none .. 3 bad, `ruts` null when there are none. `shoulder`: what lies at the edge. `marking`: painted lines.
-- `curb`: high = a step of 8-15 cm, low = nearly flush, none. `left`, `right` (seen forward): what a walker has there: none, asphalt, paver, gravel, dirt.
-- A value that you cannot see is null.
+- `surface`: asphalt (even), asphalt_patched (patches or many cracks), concrete_slab, gravel (crushed stone, pale, no edge), dirt, dirt_grass (grass in the middle), sett, unknown. `sure` is about the surface.  `wear`, `potholes`, `puddles`, `loose_stone`: 0 none .. 3 bad, -1 unknown. `rut_cm`: the depth of the wheel ruts, 0 = none, -1 = unknown. `shoulder`: what lies at the edge.
+- `centre`: the painted line in the middle: dashed (also a worn one, also when only some dashes are left), solid, none, unknown. `edges`: painted white lines along the edges of the road, seen forward: left, right, both, none, unknown. Look for both along the whole road in the photo: near the camera, and far away where the line is thin. A row of patches or a seam of the asphalt is no line.
 - `rail`: the side with a low railing between the road and the walkers, or with a steel crash barrier.
 `marks`: only at a junction: what is painted there; `railing` when low railings stand along its curbs.
 Never write names of people, faces or car plates."""
 
-SIDE = ['none', 'asphalt', 'paver', 'gravel', 'dirt']
 MARKS = ['zebra', 'stop_line', 'give_way', 'arrows', 'centre_solid', 'centre_dash', 'edge_lines', 'railing']
-CODE = schema.one([*CODES], '; '.join(f'{k} {v}' for k, v in CODES.items()))
+CODE = schema.one([*CODES, 'none'], '; '.join(f'{k} {v}' for k, v in CODES.items()))
+SURE = schema.one(['yes', 'likely', 'guess'])
+grade = lambda text='': schema.whole(-1, 3, text)
+# no value of two types: the API takes 16 of them in one schema. "none", "unknown", "", 0 and -1 say that there is nothing; `plain` makes null of them
 ANSWER = schema.obj({
-    'things': schema.many(schema.obj({'n': schema.whole(0, 999), 'is': schema.one(KINDS), 'code': schema.maybe(CODE), 'second': schema.maybe(CODE), 'text': schema.maybe(schema.TEXT),
-                                      'post': schema.maybe(schema.one(['concrete', 'steel', 'wood', 'lamp', 'signal'])), 'arms': schema.maybe(schema.whole(0, 4)),
-                                      'head': schema.maybe(schema.one(['led', 'sodium', 'none']))}), 60),
+    'things': schema.many(schema.obj({'n': schema.whole(0, 999), 'is': schema.one(KINDS), 'code': CODE, 'second': CODE, 'text': schema.TEXT,
+                                      'post': schema.one(['concrete', 'steel', 'wood', 'lamp', 'signal', 'unknown']), 'arms': schema.whole(0, 4),
+                                      'head': schema.one(['led', 'sodium', 'none', 'unknown']), 'sure': SURE}), 60),
     'more': schema.many(schema.obj({'photo': schema.whole(1, 40), 'u': schema.whole(0, 1000), 'dist': schema.num(2, 60, 'm'), 'kind': schema.one(['sign', 'signal', 'bus_shelter', 'bench', 'bin', 'hydrant', 'cabinet', 'advert', 'barrier']),
-                                    'code': schema.maybe(CODE), 'second': schema.maybe(CODE), 'text': schema.maybe(schema.TEXT)}), 16),
-    'segments': schema.many(schema.obj({'n': schema.whole(0, 999), 'road': schema.obj(schema.ROAD), 'curb': schema.maybe(schema.one(['high', 'low', 'none'])),
-                                        'rail': schema.maybe(schema.one(['none', 'left', 'right', 'both'])),
-                                        'left': schema.maybe(schema.one(SIDE)), 'right': schema.maybe(schema.one(SIDE))}), 12),
+                                    'code': CODE, 'second': CODE, 'text': schema.TEXT, 'sure': SURE}), 16),
+    'segments': schema.many(schema.obj({'n': schema.whole(0, 999), 'surface': schema.one(schema.SURFACES + ['unknown']), 'sure': SURE,
+                                        'wear': grade(), 'potholes': grade(), 'puddles': grade(), 'loose_stone': grade(), 'rut_cm': schema.whole(-1, 12),
+                                        'shoulder': schema.one(schema.SHOULDERS + ['unknown']), 'centre': schema.one(['none', 'dashed', 'solid', 'unknown']),
+                                        'edges': schema.one(['none', 'left', 'right', 'both', 'unknown']),
+                                        'rail': schema.one(['none', 'left', 'right', 'both', 'unknown'])}), 12),
     'marks': schema.many(schema.one(MARKS), 7)})
+
+
+def plain(a):
+    """The answer in the form of the files: null where the photo says nothing, and no guess."""
+    known = lambda v: None if v in ('unknown', '', -1) else v
+    plate = lambda q: dict(code=None if q['code'] == 'none' else q['code'], second=None if q['second'] in ('none', '000') else q['second'], text=known(q['text'].strip()))
+    things = [dict(n=q['n'], **{'is': q['is'] if q['sure'] != 'guess' else 'unseen'}, **plate(q), post=known(q['post']), arms=q['arms'] or None, head=known(q['head']), sure=q['sure']) for q in a['things']]
+    more = [dict(photo=q['photo'], u=q['u'], dist=q['dist'], kind=q['kind'], **plate(q)) for q in a['more'] if q['sure'] == 'yes']
+    segments = []
+    for q in a['segments']:
+        surface, cm = known(q['surface']) if q['sure'] != 'guess' else None, q['rut_cm']
+        paved = surface in ('asphalt', 'asphalt_patched', 'concrete_slab')
+        line = known(q['centre'])
+        road = dict(surface=surface, width=None, wear=known(q['wear']), potholes=known(q['potholes']),
+                    ruts=dict(depth=cm / 100, gauge=1.5, grass_mid=surface == 'dirt_grass') if cm > 0 and not paved else None, puddles=known(q['puddles']),
+                    shoulder=known(q['shoulder']), loose_stone=known(q['loose_stone']),
+                    marking='centre_' + line if line in ('dashed', 'solid') else 'edge_lines' if q['edges'] in ('left', 'right', 'both') else line)
+        segments.append(dict(n=q['n'], road=road, centre=line, edges=known(q['edges']), curb=None, rail=known(q['rail']), left=None, right=None))
+    return dict(things=things, more=more, segments=segments, marks=a['marks'])
+
+
+def of_its_time(rows, photo=lambda v: v):
+    """The photos of 2011 to 2013 when there are some, else all."""
+    return [v for v in rows if photo(v)['date'] < LATE] or rows
 
 
 def text(s):
@@ -138,7 +167,7 @@ class Block:
                 name = 'j' + jid[4:] + '_'
                 own = [p for n, p in self.photos.all.items() if n.startswith(name)]
                 middle = [p for p in self.photos.grid.near(at[0] - 15, at[1] - 15, at[0] + 15, at[1] + 15) if math.dist((p['x'], p['z']), at) < 15 and p['name'][0] in 'rj']
-                for p in own + sorted(middle, key=lambda p: p['name']) + [p for _, _, p in self.photos.looks_at(*at, near=5, far=38, edge=200)]:
+                for p in of_its_time(own + sorted(middle, key=lambda p: p['name']) + [p for _, _, p in self.photos.looks_at(*at, near=5, far=38, edge=200)]):
                     b = p['heading']
                     if len(got) < 6 and p not in got and all(abs((b - o + 180) % 360 - 180) > 35 for o in turned):
                         got.append(p)
@@ -146,13 +175,14 @@ class Block:
                 if got:
                     out[f'j{jid[4:]}'.replace('-', 'm')] = ('junction', dict(id=jid, at=at, tile=t, arms=len(arms)), [(p, 'at the junction') for p in got])
         # what an earlier look described needs no second one, unless the whole is wanted
-        known = {} if self.scope == 'full' else {(s['id'], int(s['s0'] // route.STEP)) for t in self.tiles for s in (V.load(os.path.join(ROOT, 'data', 'detail', 'street', f'{t[0]}_{t[1]}.json')) or {'segments': []})['segments'] if s.get('photos')}
+        known = {} if self.scope == 'full' else {(s['id'], int(s['s0'] // route.STEP)) for t in self.tiles for s in (V.load(os.path.join(ROOT, 'data', 'detail', 'street', f'{t[0]}_{t[1]}.json')) or {'segments': []})['segments'] if s.get('photos')
+                                                          and self.town.roads.get(s['id'], {}).get('cls') != 'main'}        # it had one word for all lines: a main road needs its centre and its edges
         by = collections.defaultdict(list)
         for t in self.tiles:
             for r, k in segs.get(t, []):
                 got = [(self.photos.all[n], way) for n, way in ((f'r{r["id"]}_{k}f', 'forward'), (f'r{r["id"]}_{k}b', 'backward')) if n in self.photos.all]
                 if got and (r['id'], k) not in known:
-                    by[r['id']].append((k, got, t))
+                    by[r['id']].append((k, of_its_time(got, lambda v: v[0]), t))
         for rid, rows in by.items():
             rows.sort(key=lambda v: v[0])
             for a in range(0, len(rows), POINTS):
@@ -197,16 +227,20 @@ class Block:
             if not isinstance(a, dict):
                 print(f'{key}: {a}')
                 continue
-            a = schema.clamp(a, ANSWER)
+            a = plain(schema.clamp(a, ANSWER))
             files = [p['file'] for p, _ in shots]
             for v in a['things']:
                 if 1 <= v['n'] <= len(self.things) and v['is'] != 'unseen':
-                    votes[v['n']].append((v, files))
+                    q = self.things[v['n'] - 1]             # what only a later photo shows says nothing about 2011
+                    if any(p['date'] < LATE and self.shows(p, q) for p, _ in shots):
+                        votes[v['n']].append((v, files))
             for v in a['more']:
-                if 1 <= v['photo'] <= len(shots):
+                if 1 <= v['photo'] <= len(shots) and shots[v['photo'] - 1][0]['date'] < LATE:
                     p = shots[v['photo'] - 1][0]
                     extra.append((self.ray(p, v['u'], v['dist']), v, p))
             if kind == 'junction':
+                if shots[0][0]['date'] >= LATE:
+                    a['marks'] = []
                 docs[facts['tile']]['junctions'].append(dict(id=facts['id'], at=facts['at'], marks=sorted(set(a['marks'])), photos=files[:8]))
                 continue
             r, points = facts['road'], dict(facts['points'])
@@ -214,21 +248,37 @@ class Block:
             for s in a['segments']:
                 if s['n'] in points:
                     k = s['n']
-                    docs[points[k]]['segments'].append(dict(id=r['id'], s0=round(k * route.STEP, 2), s1=round(min(ln, (k + 1) * route.STEP), 2), road=s['road'], curb=s['curb'], rail=s['rail'], left=s['left'], right=s['right'],
+                    if not any(p['date'] < LATE for p, way in shots if way.startswith(f'point n = {k},')):
+                        s['centre'] = s['edges'] = s['road']['marking'] = None
+                    docs[points[k]]['segments'].append(dict(id=r['id'], s0=round(k * route.STEP, 2), s1=round(min(ln, (k + 1) * route.STEP), 2), road=s['road'], centre=s['centre'], edges=s['edges'], curb=s['curb'], rail=s['rail'], left=s['left'], right=s['right'],
                                                             photos=[{q: p[q] for q in ('file', 'date', 'pano', 'dist')} for p, way in shots if way.startswith(f'point n = {k},')][:4]))
         for n, rows in sorted(votes.items()):
             q = self.things[n - 1]
-            say = collections.Counter(v['is'] for v, _ in rows)
-            best = max(sorted(say), key=lambda k: say[k])
+            say = collections.Counter({q['kind']: 1})       # the scan has a voice too: a doubtful word against it changes nothing
+            for v, _ in rows:
+                say[v['is']] += 2 if v['sure'] == 'yes' else 1
+            best = max(sorted(say), key=lambda k: (say[k], k == q['kind']))
             if best in ('tree', 'nothing', 'post'):
                 docs[q['tile']]['drop'].append([q['x'], q['z']])
                 continue
-            v, files = max(((v, f) for v, f in rows if v['is'] == best), key=lambda w: (w[0]['code'] not in (None, '000'), len(str(w[0]['code'] or ''))))
+            rows = [(v, f) for v, f in rows if v['is'] == best]
+            if best == 'sign':                              # a number counts when it was seen clearly, or twice
+                codes = collections.Counter()
+                for v, _ in rows:
+                    codes[v['code']] += 2 if v['sure'] == 'yes' else 1
+                rows = [(v, f) for v, f in rows if v['code'] not in (None, '000') and codes[v['code']] > 1]
+            if not rows:
+                continue
+            v, files = max(rows, key=lambda w: (w[0]['sure'] == 'yes', sum(w[0][k] is not None for k in ('code', 'second', 'post', 'head'))))
             row = self.row(best, q['x'], q['z'], q['yaw'], q['h'], v, files)
-            docs[q['tile']]['things' if row else 'drop'].append(row or [q['x'], q['z']])
+            if row:
+                docs[q['tile']]['things'].append(row)
         taken = [(t['x'], t['z']) for d in docs.values() for t in d['things']]
         for (x, z), v, p in extra:                          # only a photo shows it: a scan spot near the ray gives the place when there is one
             t = self.town.tile(x, z)
+            twin = next((o for o in docs.get(t, dict(things=[]))['things'] if o['kind'] == v['kind'] == 'sign' and math.dist((x, z), (o['x'], o['z'])) < 1), None)
+            if twin and v['code'] not in (None, '000', twin['code']) and 'second' not in twin:
+                twin['second'] = v['code']                  # two rows for the two plates of one post
             if t not in docs or any(math.dist((x, z), o) < 3.5 for o in taken):
                 continue
             taken.append((x, z))
@@ -237,7 +287,16 @@ class Block:
             row = self.row(v['kind'], x, z, yaw, h, v, [p['file']])
             if row:
                 docs[t]['things'].append(row)
+        # setts or slabs at one point of a road only: that photo looked at the island or at the yard beside it
+        laid = collections.Counter((s['id'], s['road']['surface']) for d in docs.values() for s in d['segments'])
+        for s in (s for d in docs.values() for s in d['segments']):
+            if s['road']['surface'] in ('sett', 'concrete_slab') and laid[s['id'], s['road']['surface']] < 2:
+                s['road']['surface'] = None
         return docs
+
+    def shows(self, p, q):
+        u, d = self.photos.where(p, q['x'], q['z'])
+        return 3 < d < 28 and 20 < u < 980
 
     def ray(self, p, u, d):
         half = math.radians(V.width_of(p['fov']) / 2)
@@ -359,7 +418,7 @@ def dump(folder, params):
     print(f'{len(params)} requests -> {folder}')
 
 
-def estimate(town, todo, photos, docs, spare, scope, answer=700):
+def estimate(town, todo, photos, docs, spare, scope, answer=400):
     """The price of the stored photos and of those to come, from the real content of some requests."""
     head = len(SYSTEM) / 3.3 + len(json.dumps(schema.for_api(ANSWER))) / 3.3
     n, sizes, coming = collections.Counter(), collections.defaultdict(list), collections.Counter()

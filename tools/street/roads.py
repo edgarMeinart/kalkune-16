@@ -739,7 +739,7 @@ def main():
                 q.geom = max(shapely.get_parts(left), key=lambda g: g.area, default=None)
     with open(os.path.join(DETAIL, 'roads_hand.json'), encoding='utf-8') as f:
         works = json.load(f)['no_ground']                   # bare earth of the road works of 2016-2018, a pond: no sidewalk, no parking place
-    works = shapely.MultiPoint(works).buffer(2)
+    works = shapely.union_all([shapely.MultiPoint(works).buffer(2), *m.town['works']])
     src = [q for q in src if q.geom is not None and not (q.data['id'][:3] in ('sw:', 'pk:') and q.geom.intersects(works))]
     say(f'{len(src)} outlines')
     faces = partition(m, src, m.tiles)

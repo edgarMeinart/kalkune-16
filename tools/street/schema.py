@@ -215,7 +215,9 @@ SIDEWALK = maybe(one(['none', 'asphalt', 'paver', 'gravel', 'dirt']))
 ROADS_PHOTO = obj({
     'tile': many(whole(0, 99), 2, least=2),
     'segments': many(obj({'id': {'type': 'integer', 'description': 'id of the road in town.json'}, 's0': num(0, 99999), 's1': num(0, 99999), 'road': obj(ROAD),
-                          'curb': maybe(one(['high', 'low', 'none'])), 'rail': maybe(one(['none', 'left', 'right', 'both'])), 'left': SIDEWALK, 'right': SIDEWALK, 'photos': many(PHOTO, 4)}), 900),
+                          'centre': maybe(one(['none', 'dashed', 'solid'], 'the painted line in the middle')), 'edges': maybe(one(['none', 'left', 'right', 'both'], 'the painted lines at the edges')),
+                          'curb': maybe(one(['high', 'low', 'none'])), 'rail': maybe(one(['none', 'left', 'right', 'both'])), 'left': SIDEWALK, 'right': SIDEWALK, 'photos': many(PHOTO, 4)},
+                         optional=('centre', 'edges')), 900),
     'junctions': many(obj({'id': TEXT, 'at': XZ, 'marks': many(TEXT, 7), 'photos': FILES}), 200),
     'things': many(ROAD_THING, 900), 'drop': many(XZ, 900, 'places of the scan where the photo shows a tree or nothing')})
 ROADS = obj({'tile': many(whole(0, 99), 2, least=2), 'areas': many(ROAD_AREA, 900), 'edges': many(ROAD_EDGE, 6000), 'marks': many(ROAD_MARK, 900),
@@ -252,6 +254,21 @@ def for_api(s):
     if not isinstance(s, dict):
         return s
     return {k: ({n: for_api(p) for n, p in v.items()} if k == 'properties' else for_api(v)) for k, v in s.items() if k not in DROP}
+
+
+UNIONS, OPTIONS = 16, 24                    # what the API takes in one schema: values of more than one type, properties that may be missing
+
+
+def load(s):
+    """(values of more than one type, properties that may be missing) of a schema."""
+    if isinstance(s, list):
+        rows = [load(v) for v in s]
+    elif isinstance(s, dict):
+        rows = [load(v) for v in s.values()]
+        rows.append((int('anyOf' in s or isinstance(s.get('type'), list)), len(s['properties']) - len(s.get('required', [])) if isinstance(s.get('properties'), dict) else 0))
+    else:
+        return 0, 0
+    return sum(a for a, _ in rows), sum(b for _, b in rows)
 
 
 def clamp(value, s):
