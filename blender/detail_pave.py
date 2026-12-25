@@ -44,7 +44,7 @@ DUST, SILT, MOSS = np.array((0.300, 0.240, 0.172)), np.array((0.100, 0.085, 0.06
 # garages, the park): that ground stays.
 SITE_RECT = (-240.0, -240.0, 304.0, 240.0)
 SITE, SITE_TILES = (100, 100), [(i, j) for i in (16, 17, 18) for j in (8, 9)]
-SITE_ROADS = ('r1298791183_', 'r616594068_', 'r265666782_', 'r1347100580_', 'r1299078858_', 'r716932419_', 'r716932429_', 'r982882652_', 'r1062855753_', 'isl:32_', 'sw:', 'p14253573',
+SITE_ROADS = ('r1298791183_', 'r616594068_', 'r265666782_', 'r1347100580_', 'r1299078858_', 'r716932419_', 'r716932429_', 'r982882652_', 'r1062855753_', 'isl:32_', 'bay:', 'sw:', 'p14253573',
               'p847858212_', 'p9828826')
 SITE_JUNCTIONS = [(-39, -192), (-61, -172), (-81, -168), (-132, -174), (85, -204), (11, -239), (53, -181), (94, -140), (61, -232), (173, -45), (265, 63)]
 SITE_PARTS = {'r716932386_': (-60, -240, 0, -118), 'r716932374_': (149, -60, 180, -8)}      # of these roads only the parts in the box
@@ -107,14 +107,14 @@ def closest(P, A, B, reach):
 
 def islands_of_earth(F):
     """A paved island of the map in the middle of a bay of earth is not there in the photos: it becomes a part of the bay."""
-    bays = [np.asarray(r, np.float64) for a in F['areas'] if str(a['id']).startswith('bay') for r in [a['ring'], *(a.get('holes') or [])]]
+    bays = [(np.asarray(r, np.float64), a['surface']) for a in F['areas'] if str(a['id']).startswith('bay') for r in [a['ring'], *(a.get('holes') or [])]]
     if not bays:
         return
-    A, B = np.concatenate(bays), np.concatenate([np.roll(r, -1, 0) for r in bays])
+    A, B = np.concatenate([r for r, _ in bays]), np.concatenate([np.roll(r, -1, 0) for r, _ in bays])
     for a in F['areas']:
         if a['kind'] == 'island' and a['surface'] not in GREEN and (seg_dist(np.asarray(a['ring'], np.float64), A, B, 1.0) < 0.3).all():
-            a.update(kind='carriage', surface='dirt')
             r = np.asarray(a['ring'], np.float64)
+            a.update(kind='carriage', surface=min(bays, key=lambda b: seg_dist(r, b[0], np.roll(b[0], -1, 0), 9.0).mean())[1])
             F['edges'] = [e for e in F.get('edges') or [] if not (seg_dist(np.asarray(e['pts'], np.float64), r, np.roll(r, -1, 0), 1.0) < 0.35).all()]
 
 

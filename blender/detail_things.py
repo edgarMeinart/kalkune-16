@@ -555,6 +555,8 @@ def place(R, F, keep, inst, deco, col, extras):
         elif kind == 'bus_shelter':
             put('shelter', x, z, yaw, r=1.8)
         elif kind in ('bin', 'bench'):
+            if keep.house(np.array([[x, z]]), 0.45).any():           # in a wall or on the steps of a door
+                continue
             inst.setdefault(kind, []).append([round(x, 3), round(float(F.height([x], [z])[0]), 3), round(z, 3), round(yaw, 4), 1.0])
             keep.points.append((x, z, 0.4))
         elif kind in ('bollard', 'cabinet', 'hydrant', 'advert'):
