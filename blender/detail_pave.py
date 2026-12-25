@@ -1577,14 +1577,17 @@ class Pave:
             if t['kind'] != 'sign' or not str(t.get('code'))[:1] in '1235' or str(t.get('code'))[:3] in ('535', '536'):
                 continue
             x, z, yaw = t['x'], t['z'], math.radians(t.get('yaw') or 0)
-            best = min(((abs(float(w.project(np.array([x]), np.array([z]))[0][0])), k) for k, w in enumerate(self.ways) if w.cls != 'path'), default=None)
-            if best is None or best[0] > 14:
+            near = [(*(float(v[0]) for v in w.project(np.array([x]), np.array([z]))), w) for w in self.ways if w.cls != 'path']
+            best = min((abs(o) for o, _, _ in near), default=99)
+            if best > 14:
                 continue
-            o, s = (float(v[0]) for v in self.ways[best[1]].project(np.array([x]), np.array([z])))
-            _, _, ux, uz = self.ways[best[1]].at(s)
-            go = (1 if o * right > 0 else -1)                       # the travellers who have the sign at their right hand go along go * u
-            f = (math.sin(yaw) * ux + math.cos(yaw) * uz) * go
-            if f > 0.35:
+            f = []
+            for o, s, w in near:
+                if abs(o) < best + 1:                               # on the corner of a junction the sign can belong to either arm
+                    _, _, ux, uz = w.at(s)
+                    go = (1 if o * right > 0 else -1)               # the travellers who have the sign at their right hand go along go * u
+                    f.append((math.sin(yaw) * ux + math.cos(yaw) * uz) * go)
+            if min(f) > 0.35:
                 err.append(f"sign {t['code']} at {at((x, z))} looks away from the traffic")
         # the step into a drive or a path
         step = [(h, a, b) for h, a, b in zip(self.CH, self.CA, self.CB) if h > 0.14]
