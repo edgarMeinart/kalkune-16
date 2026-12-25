@@ -144,10 +144,10 @@
 {"id":"bin:-1803_-1265","kind":"bin","x":-1803.31,"z":-1265.43,"yaw":165.9,"h":0.9,"source":"photo","photos":["r39066570_14f_2011-09.webp","r39066570_14b_2011-09.webp"]},
 {"id":"bin:-1849_-1123","kind":"bin","x":-1849.2,"z":-1123.46,"yaw":347.1,"h":0.9,"source":"photo","photos":["r1245517841_11f_2011-09.webp","r1245517841_11b_2011-09.webp"]},
 {"id":"bin:-1859_-1276","kind":"bin","x":-1859.33,"z":-1276.37,"yaw":165.9,"h":0.9,"source":"photo","photos":["r39066570_12f_2011-09.webp","r39066570_12b_2011-09.webp"]},
-{"id":"bin:-1901_-1127","kind":"bin","x":-1901.38,"z":-1127.07,"yaw":164.8,"h":0.9,"source":"photo","photos":["r1245517841_9f_2011-09.webp","r1245517841_9b_2011-09.webp"]},
+{"id":"bin:-1901_-1127","kind":"bin","x":-1901.38,"z":-1126.82,"yaw":164.8,"h":0.9,"source":"photo","photos":["r1245517841_9f_2011-09.webp","r1245517841_9b_2011-09.webp"]},
 {"id":"bin:-1947_-1149","kind":"bin","x":-1947.19,"z":-1149.26,"yaw":344.8,"h":0.9,"source":"photo","photos":["r1245517841_7f_2011-09.webp","r1245517841_7b_2011-09.webp"]},
 {"id":"bin:-1956_-1196","kind":"bin","x":-1956.49,"z":-1196.37,"yaw":255.7,"h":0.9,"source":"photo","photos":["r39066567_1f_2011-09.webp","r39066567_1b_2011-09.webp"]},
-{"id":"bin:-2020_-1250","kind":"bin","x":-2019.75,"z":-1249.58,"yaw":344.9,"h":0.9,"source":"photo","photos":["r39066569_3f_2011-09.webp","r39066569_3b_2011-09.webp"]},
+{"id":"bin:-2020_-1249","kind":"bin","x":-2019.75,"z":-1249.08,"yaw":344.9,"h":0.9,"source":"photo","photos":["r39066569_3f_2011-09.webp","r39066569_3b_2011-09.webp"]},
 {"id":"bin:-2023_-1240","kind":"bin","x":-2023.17,"z":-1240.29,"yaw":164.9,"h":0.9,"source":"photo","photos":["r39066569_3f_2011-09.webp","r39066569_3b_2011-09.webp"]},
 {"id":"lamp:-2003_-1026","kind":"lamp","x":-2002.85,"z":-1026.27,"yaw":166.9,"h":10.4,"source":"lidar","post":"concrete","arms":1,"reach":0.9,"head":"sodium","lit":true},
 {"id":"lamp:-2041_-1037","kind":"lamp","x":-2041.26,"z":-1036.94,"yaw":164.9,"h":10.3,"source":"lidar","post":"concrete","arms":1,"reach":0.6,"head":"sodium","lit":true},
@@ -158,7 +158,7 @@
 {"id":"pole:-2015_-1248","kind":"pole","x":-2014.76,"z":-1247.75,"yaw":356.3,"h":8.0,"source":"lidar","post":"concrete","wires":[]},
 {"id":"pole:-2033_-1172","kind":"pole","x":-2033.43,"z":-1172.17,"yaw":343.6,"h":7.9,"source":"lidar","post":"concrete","wires":[]},
 {"id":"sign:-1820_-1279","kind":"sign","x":-1819.75,"z":-1279.02,"yaw":75.9,"h":2.8,"source":"osm","code":"541","post":"steel","text":"Staru iela"},
-{"id":"sign:-1824_-1107","kind":"sign","x":-1823.63,"z":-1106.75,"yaw":119.0,"h":2.8,"source":"photo","photos":["r694354732_41b_2011-09.webp"],"code":"301","post":"steel"},
+{"id":"sign:-1824_-1106","kind":"sign","x":-1823.63,"z":-1106.25,"yaw":155.8,"h":2.8,"source":"photo","photos":["r694354732_41b_2011-09.webp"],"code":"301","post":"steel"},
 {"id":"sign:-1841_-1275","kind":"sign","x":-1841.38,"z":-1274.81,"yaw":255.9,"h":2.8,"source":"osm","code":"541","post":"steel","text":"Staru iela"}
 ],
 "quality":[

@@ -6,7 +6,7 @@ from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE))]
-import review_roads as W, road_views as V, roads, schema, survey_roads as S  # noqa: E402
+import review_roads as W, road_place, road_views as V, roads, schema, survey_roads as S  # noqa: E402
 from geo import Frame  # noqa: E402
 
 SIGN = dict(kind='sign', x=20.0, z=0.0, h=2.8, yaw=270.0, source='lidar', id='sign:20_0', code='206')
@@ -230,7 +230,7 @@ class Review(unittest.TestCase):
             docs = {}
             self.assertIsNone(W.add(self.block(look=look), docs, dict(name='r7_0f'), stop(side=side)))
             [t] = docs[17, 9]['things']
-            self.assertEqual((t['code'], t['x'], math.copysign(1, t['z']), t['yaw']), ('541', 30.0, z, 270.0))        # its face looks back at the camera
+            self.assertEqual((t['code'], t['x'], math.copysign(1, t['z']), t['yaw']), ('541', 30.0, z, 270.0 if z > 0 else 90.0))         # at the right it looks at the camera, at the left at who comes
             self.assertGreater(abs(t['z']), 2.75)
             self.assertEqual(schema.errors(docs[17, 9], schema.ROADS_PHOTO), [])
             self.assertIn('already', W.add(self.block(look=look), docs, dict(name='r7_0f'), stop(side=side, ahead=32)))
@@ -240,6 +240,30 @@ class Review(unittest.TestCase):
     def test_a_refused_thing_leaves_its_defect_open(self):
         r = self.run_(self.block(), [defect('sign', adds=[dict(kind='sign', code='541', side='right', ahead=30, sure='likely')])])['JSON'][self.ITEM]
         self.assertEqual((r['changed'], len(r['open'])), (False, 1))
+
+class Standing(unittest.TestCase):
+    """A road along x, 6 m wide, a house 4.5 m beside it, a fence at 7 m on the other side."""
+
+    def setUp(self):
+        self.place = road_place.Place([[[10, 4.5], [20, 4.5], [20, 12], [10, 12]]], [[[-50, -7], [50, -7]]], [[[-50, -3], [50, -3], [50, 3], [-50, 3]]], [[[-50, 0], [50, 0]]])
+
+    def test_a_free_place_is_kept(self):
+        self.assertEqual(self.place('sign', 0, 3.8, 270.0, '206'), (0, 3.8, 270.0))         # z > 0 is the right hand of who goes along +x
+
+    def test_a_ray_that_ends_in_a_house_or_on_the_road_moves_to_the_verge(self):
+        for z in (5.5, 2.6):
+            x, z, yaw = self.place('sign', 15, z, 270.0, '206')
+            self.assertGreaterEqual(z, 3.39)
+            self.assertLessEqual(z, 4.11)
+        self.assertIsNone(self.place('bin', 15, 9.0, 0.0))                                  # the middle of the house
+        self.assertGreater(self.place('bin', 0, -7.1, 0.0)[1], -7.6)
+        self.assertGreaterEqual(abs(self.place('bin', 0, -7.1, 0.0)[1] + 7), 0.39)          # not in the fence
+
+    def test_a_sign_never_looks_away_from_its_traffic(self):
+        self.assertIsNone(self.place('sign', 0, 3.8, 90.0, '206'))
+        self.assertEqual(self.place('sign', 0, 3.8, 300.0, '206')[2], 270.0)                # a photo from the side: the plate turns to its arm
+        self.assertEqual(self.place('sign', 0, 3.8, 90.0, '535')[2], 90.0)                  # both sides read a crossing
+
 
 class Surface(unittest.TestCase):
     """Which word about a surface wins."""

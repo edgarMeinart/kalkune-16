@@ -87,6 +87,7 @@
 {"kind":"zebra","ring":[[-1022.72,-974.05],[-1019.25,-976.04],[-1017.97,-973.81],[-1021.44,-971.82]],"wear":1,"source":"lidar"}
 ],
 "things":[
+{"id":"bin:-860_-819","kind":"bin","x":-860.37,"z":-819.48,"yaw":205.0,"h":0.9,"source":"photo","photos":["r107216417_10f_2011-09.webp","r107216417_10b_2011-09.webp"]},
 {"id":"manhole:-861_-809","kind":"manhole","x":-861.0,"z":-809.23,"yaw":0,"h":0.0,"source":"photo","photos":["r39066597_7f_2023-05.webp","r39066597_7b_2023-05.webp"]},
 {"id":"pole:-986_-815","kind":"pole","x":-985.93,"z":-814.74,"yaw":277.5,"h":7.3,"source":"lidar","post":"concrete","wires":[]},
 {"id":"pole:-988_-820","kind":"pole","x":-987.88,"z":-819.78,"yaw":280.5,"h":8.0,"source":"lidar","post":"concrete","wires":[]}

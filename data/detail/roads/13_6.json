@@ -99,7 +99,10 @@
 
 ],
 "things":[
-{"id":"bin:-772_-745","kind":"bin","x":-771.94,"z":-744.91,"yaw":24.4,"h":0.9,"source":"photo","photos":["r107216413_14f_2011-09.webp","r107216413_14b_2011-09.webp"]},
+{"id":"bin:-772_-745","kind":"bin","x":-771.94,"z":-744.66,"yaw":24.4,"h":0.9,"source":"photo","photos":["r107216413_14f_2011-09.webp","r107216413_14b_2011-09.webp"]},
+{"id":"bin:-804_-671","kind":"bin","x":-803.78,"z":-670.89,"yaw":114.5,"h":0.9,"source":"photo","photos":["r39066597_1f_2011-09.webp","r39066597_1b_2011-09.webp"]},
+{"id":"bin:-811_-687","kind":"bin","x":-810.77,"z":-687.13,"yaw":114.5,"h":0.9,"source":"photo","photos":["r39066597_2f_2011-09.webp","r39066597_2b_2011-09.webp"]},
+{"id":"bin:-976_-663","kind":"bin","x":-975.78,"z":-662.81,"yaw":204.9,"h":0.9,"source":"photo","photos":["r107216411_4f_2011-09.webp","r107216411_4b_2011-09.webp"]},
 {"id":"pole:-775_-523","kind":"pole","x":-775.19,"z":-522.69,"yaw":190.0,"h":7.7,"source":"lidar","post":"concrete","wires":["pole:-789_-554"]},
 {"id":"pole:-780_-535","kind":"pole","x":-780.41,"z":-534.63,"yaw":92.7,"h":6.7,"source":"lidar","post":"wood","wires":[]},
 {"id":"pole:-789_-554","kind":"pole","x":-788.84,"z":-554.39,"yaw":118.1,"h":8.0,"source":"lidar","post":"wood","wires":["pole:-775_-523"]},

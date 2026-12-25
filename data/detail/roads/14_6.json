@@ -120,7 +120,7 @@
 
 ],
 "things":[
-{"id":"bin:-547_-685","kind":"bin","x":-546.77,"z":-684.55,"yaw":293.6,"h":0.9,"source":"photo","photos":["r107216420_5f_2011-09.webp","r107216420_5b_2011-09.webp"]},
+{"id":"bin:-547_-684","kind":"bin","x":-546.65,"z":-684.34,"yaw":293.6,"h":0.9,"source":"photo","photos":["r107216420_5f_2011-09.webp","r107216420_5b_2011-09.webp"]},
 {"id":"bin:-625_-705","kind":"bin","x":-625.4,"z":-704.55,"yaw":25.3,"h":0.9,"source":"photo","photos":["r39066580_11f_2011-09.webp","r39066580_11b_2011-09.webp"]},
 {"id":"bus_shelter:-729_-556","kind":"bus_shelter","x":-729.29,"z":-555.82,"yaw":27.8,"h":2.5,"source":"osm","l":4.0,"w":1.6,"name":"Kājnieku iela"},
 {"id":"manhole:-615_-702","kind":"manhole","x":-614.74,"z":-701.84,"yaw":0,"h":0.0,"source":"photo","photos":["r39066580_11f_2011-09.webp","r39066580_11b_2011-09.webp"]},

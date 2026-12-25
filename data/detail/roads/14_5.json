@@ -47,6 +47,7 @@
 
 ],
 "things":[
+{"id":"bin:-556_-827","kind":"bin","x":-556.34,"z":-827.33,"yaw":203.0,"h":0.9,"source":"photo","photos":["r107216413_5f_2011-09.webp","r107216413_5b_2011-09.webp"]},
 {"id":"bin:-581_-820","kind":"bin","x":-580.89,"z":-819.62,"yaw":203.0,"h":0.9,"source":"photo","photos":["r107216413_6f_2011-09.webp","r107216413_6b_2011-09.webp"]},
 {"id":"manhole:-596_-817","kind":"manhole","x":-595.6,"z":-816.63,"yaw":0,"h":0.0,"source":"photo","photos":["r107216413_7f_2011-09.webp","r107216413_7b_2011-09.webp"]},
 {"id":"pole:-518_-847","kind":"pole","x":-518.15,"z":-846.82,"yaw":215.7,"h":7.9,"source":"lidar","post":"concrete","wires":[]},

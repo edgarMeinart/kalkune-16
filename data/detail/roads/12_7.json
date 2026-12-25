@@ -91,7 +91,7 @@
 
 ],
 "things":[
-{"id":"bin:-1156_-470","kind":"bin","x":-1156.03,"z":-469.76,"yaw":23.8,"h":0.9,"source":"photo","photos":["r39066580_34f_2011-09.webp","r39066580_34b_2011-09.webp"]},
+{"id":"bin:-1156_-470","kind":"bin","x":-1156.03,"z":-469.51,"yaw":23.8,"h":0.9,"source":"photo","photos":["r39066580_34f_2011-09.webp","r39066580_34b_2011-09.webp"]},
 {"id":"bin:-1181_-367","kind":"bin","x":-1181.11,"z":-367.36,"yaw":20.8,"h":0.9,"source":"photo","photos":["r107216421_5f_2011-09.webp","r107216421_5b_2011-09.webp"]},
 {"id":"bus_shelter:-1132_-398","kind":"bus_shelter","x":-1132.05,"z":-397.95,"yaw":72.1,"h":2.5,"source":"osm","l":4.0,"w":1.6,"name":"Nīderkūni"},
 {"id":"manhole:-1243_-317","kind":"manhole","x":-1243.39,"z":-316.96,"yaw":0,"h":0.0,"source":"photo","photos":["r107216421_2f_2011-09.webp","r107216421_2b_2011-09.webp"]},
