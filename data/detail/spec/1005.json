@@ -74,35 +74,35 @@
    "side": "street",
    "win": [
     {
-     "u": 0.3,
+     "u": 0.5,
      "floor": 0,
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.9,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
      "type": "two_sash"
     },
     {
-     "u": 0.75,
+     "u": 0.8,
      "floor": 0,
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.9,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
      "type": "two_sash"
     },
     {
-     "u": 0.3,
+     "u": 0.5,
      "floor": 1,
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.9,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
      "type": "two_sash"
     },
     {
-     "u": 0.75,
+     "u": 0.8,
      "floor": 1,
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.9,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
      "type": "two_sash"
     }
    ],
@@ -164,8 +164,8 @@
    ],
    "door": {
     "u": 0.25,
-    "style": "panel",
-    "canopy": true
+    "style": "board",
+    "canopy": false
    },
    "balcony": [
     {
@@ -243,5 +243,8 @@
  "notes": [
   "door on the right side: no photo shows one",
   "right: window at u 0.50, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

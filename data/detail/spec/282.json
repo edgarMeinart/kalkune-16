@@ -26,7 +26,8 @@
   "mat": "slate",
   "colour": "#3a3a3a",
   "ridge": "across",
-  "chimneys": 2
+  "chimneys": 2,
+  "peak": 0.76
  },
  "frame_colour": "#e8e8e0",
  "nalichnik": false,
@@ -45,6 +46,20 @@
    "kind": "gas_pipe",
    "side": "right",
    "u": 0.2
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.42,
+   "w": 2.6,
+   "colour": "#33261f"
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.42,
+   "w": 2.6,
+   "colour": "#33261f"
   }
  ],
  "fence": {
@@ -80,40 +95,47 @@
    "side": "street",
    "win": [
     {
-     "u": 0.3,
-     "floor": 0,
-     "w": 2.2,
+     "u": 0.25,
+     "floor": 1,
+     "w": 2.4,
      "h": 1.3,
      "sill": 0.85,
-     "type": "three_sash"
+     "type": "two_sash"
     },
     {
-     "u": 0.85,
-     "floor": 0,
-     "w": 1.2,
-     "h": 1.3,
-     "sill": 0.85,
-     "type": "one_sash"
-    },
-    {
-     "u": 0.4,
+     "u": 0.6,
      "floor": 1,
      "w": 1.2,
      "h": 1.3,
      "sill": 0.85,
-     "type": "one_sash"
+     "type": "two_sash"
     },
     {
-     "u": 0.75,
+     "u": 0.86,
      "floor": 1,
+     "w": 1.6,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.88,
+     "floor": 0,
      "w": 1.2,
      "h": 1.3,
      "sill": 0.85,
-     "type": "one_sash"
+     "type": "two_sash"
     }
    ],
    "door": null,
-   "balcony": [],
+   "balcony": [
+    {
+     "u": 0.6,
+     "floor": 1,
+     "w": 2.6,
+     "rail": "wood"
+    }
+   ],
    "inferred": false
   },
   {
@@ -145,12 +167,12 @@
     }
    ],
    "door": {
-    "u": 0.75,
+    "u": 0.7,
     "style": "board",
-    "canopy": true
+    "canopy": false
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -276,5 +298,11 @@
  "notes": [
   "door on the left side: no photo shows one",
   "left: window at u 0.75, floor 0 left out (no room)"
- ]
+ ],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#5e3a2e"
+ },
+ "parts": [],
+ "bare": []
 }

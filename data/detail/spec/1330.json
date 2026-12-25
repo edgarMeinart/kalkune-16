@@ -26,7 +26,8 @@
   "mat": "slate",
   "colour": "#4a4a44",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "peak": 0.33
  },
  "frame_colour": "#e8e8e4",
  "nalichnik": false,
@@ -104,27 +105,23 @@
    "side": "left",
    "win": [
     {
-     "u": 0.3,
+     "u": 0.75,
      "floor": 0,
-     "w": 0.9,
+     "w": 1.2,
      "h": 1.3,
-     "sill": 0.9,
+     "sill": 0.85,
      "type": "two_sash"
     },
     {
-     "u": 0.5,
+     "u": 0.6,
      "floor": 1,
-     "w": 0.8,
+     "w": 0.9,
      "h": 1.1,
-     "sill": 0.2,
+     "sill": 0.8,
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.8,
-    "style": "board",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -132,41 +129,17 @@
    "side": "right",
    "win": [
     {
-     "w": 0.9,
+     "u": 0.4,
+     "floor": 0,
+     "w": 1.2,
      "h": 1.3,
-     "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.125,
-     "floor": 0
-    },
-    {
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.625,
-     "floor": 0
-    },
-    {
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.875,
-     "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "sill": 0.85,
+     "type": "two_sash"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -188,9 +161,13 @@
      "floor": 0
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.5,
+    "style": "board",
+    "canopy": false
+   },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   }
  ],
  "photos": [
@@ -225,5 +202,36 @@
    "dist": 27.4
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#34342f"
+ },
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.14,
+   "w": 3.0,
+   "d": 2.3,
+   "h": 2.3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "out"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#cfcabd"
+   },
+   "face": "out",
+   "win": [],
+   "door": {
+    "u": 0.6,
+    "style": "board",
+    "colour": "#3a332c"
+   }
+  }
+ ],
+ "bare": []
 }

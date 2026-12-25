@@ -18,7 +18,12 @@
   "mat": "silicate",
   "colour": "#d9b98a",
   "colour2": "#b8472e",
-  "wear": 1
+  "wear": 1,
+  "low": {
+   "h": 2.4,
+   "mat": "brick_red",
+   "colour": "#a5452e"
+  }
  },
  "plinth_h": 0.9,
  "roof": {
@@ -84,13 +89,61 @@
  "facades": [
   {
    "side": "street",
-   "win": [],
+   "win": [
+    {
+     "u": 0.36,
+     "floor": 1,
+     "w": 1.1,
+     "h": 1.6,
+     "sill": 0.85,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.52,
+     "floor": 1,
+     "w": 1.1,
+     "h": 1.6,
+     "sill": 0.85,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.68,
+     "floor": 1,
+     "w": 1.1,
+     "h": 1.6,
+     "sill": 0.85,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.84,
+     "floor": 1,
+     "w": 1.1,
+     "h": 1.6,
+     "sill": 0.85,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
+    }
+   ],
    "door": {
-    "u": 0.5,
-    "style": "board",
+    "u": 0.6,
+    "style": "panel",
     "canopy": false
    },
-   "balcony": [],
+   "balcony": [
+    {
+     "u": 0.6,
+     "floor": 1,
+     "w": 7.0,
+     "rail": "bars"
+    }
+   ],
    "inferred": false
   },
   {
@@ -231,5 +284,8 @@
   "street: window at u 0.40, floor 1 left out (no room)",
   "street: window at u 0.60, floor 1 left out (no room)",
   "street: window at u 0.80, floor 1 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

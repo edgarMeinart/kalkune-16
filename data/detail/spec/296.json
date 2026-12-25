@@ -26,16 +26,12 @@
   "mat": "slate",
   "colour": "#4a4a48",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 1,
+  "peak": 0.49
  },
  "frame_colour": "#7a3b2e",
  "nalichnik": false,
  "features": [
-  {
-   "kind": "porch",
-   "side": "street",
-   "u": 0.5
-  },
   {
    "kind": "downpipe",
    "side": "street",
@@ -69,35 +65,23 @@
    "side": "street",
    "win": [
     {
-     "u": 0.25,
+     "u": 0.62,
      "floor": 0,
      "w": 1.2,
-     "h": 1.4,
-     "sill": 0.8,
-     "type": "one_sash"
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
     },
     {
-     "u": 0.7,
-     "floor": 0,
-     "w": 1.2,
-     "h": 1.4,
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.7,
+     "h": 0.8,
      "sill": 0.8,
-     "type": "one_sash"
-    },
-    {
-     "u": 0.9,
-     "floor": 0,
-     "w": 0.6,
-     "h": 1.0,
-     "sill": 0.9,
-     "type": "one_sash"
+     "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.8,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -121,25 +105,17 @@
    "side": "right",
    "win": [
     {
+     "u": 0.2,
+     "floor": 0,
      "w": 1.2,
-     "h": 1.4,
-     "sill": 0.8,
-     "type": "one_sash",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 1.2,
-     "h": 1.4,
-     "sill": 0.8,
-     "type": "one_sash",
-     "u": 0.75,
-     "floor": 0
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -169,9 +145,13 @@
      "type": "attic"
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.5,
+    "style": "board",
+    "canopy": false
+   },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   }
  ],
  "photos": [
@@ -194,5 +174,42 @@
    "dist": 21.2
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#a8742c"
+ },
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.71,
+   "w": 4.6,
+   "d": 3.9,
+   "h": 2.4,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "gable",
+    "ridge": "out"
+   },
+   "wall": null,
+   "face": "street",
+   "win": [
+    {
+     "u": 0.65,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
+    }
+   ],
+   "door": {
+    "u": 0.2,
+    "style": "board",
+    "colour": "#6b4030"
+   }
+  }
+ ],
+ "bare": []
 }

@@ -26,7 +26,8 @@
   "mat": "slate",
   "colour": "#4a4743",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 1,
+  "peak": 0.7
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,
@@ -99,32 +100,32 @@
      "u": 0.17,
      "floor": 0,
      "w": 1.2,
-     "h": 1.4,
-     "sill": 0.9,
+     "h": 1.3,
+     "sill": 0.85,
      "type": "two_sash"
     },
     {
      "u": 0.5,
      "floor": 0,
      "w": 1.2,
-     "h": 1.4,
-     "sill": 0.9,
+     "h": 1.3,
+     "sill": 0.85,
      "type": "two_sash"
     },
     {
      "u": 0.82,
      "floor": 0,
      "w": 1.2,
-     "h": 1.4,
-     "sill": 0.9,
+     "h": 1.3,
+     "sill": 0.85,
      "type": "two_sash"
     },
     {
-     "u": 0.54,
+     "u": 0.7,
      "floor": 1,
-     "w": 0.8,
-     "h": 0.9,
-     "sill": 0.3,
+     "w": 0.9,
+     "h": 1.1,
+     "sill": 0.8,
      "type": "attic"
     }
    ],
@@ -249,5 +250,8 @@
    "dist": 20.4
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }
