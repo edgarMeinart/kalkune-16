@@ -6,7 +6,7 @@ from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE))]
-import review_roads as W, road_views as V, schema, survey_roads as S  # noqa: E402
+import review_roads as W, road_views as V, roads, schema, survey_roads as S  # noqa: E402
 from geo import Frame  # noqa: E402
 
 SIGN = dict(kind='sign', x=20.0, z=0.0, h=2.8, yaw=270.0, source='lidar', id='sign:20_0', code='206')
@@ -240,6 +240,39 @@ class Review(unittest.TestCase):
     def test_a_refused_thing_leaves_its_defect_open(self):
         r = self.run_(self.block(), [defect('sign', adds=[dict(kind='sign', code='541', side='right', ahead=30, sure='likely')])])['JSON'][self.ITEM]
         self.assertEqual((r['changed'], len(r['open'])), (False, 1))
+
+class Surface(unittest.TestCase):
+    """Which word about a surface wins."""
+
+    def photos(self, *rows):
+        p = roads.Photos.__new__(roads.Photos)
+        p.rows = {7: {k: dict(s0=k * 25.0, s1=k * 25.0 + 25, road=dict(surface=v), photos=[f'r7_{k}f_{day}.webp']) for k, v, day in rows}}
+        return p
+
+    def link(self, cls='street', **tags):
+        return types.SimpleNamespace(tags=tags, cls=cls)
+
+    def test_a_photo_of_2011_beats_the_map_and_a_newer_photo(self):
+        p = self.photos((0, 'dirt', '2011-09'), (1, 'asphalt', '2023-05'), (2, 'gravel', '2011-09'))
+        self.assertEqual(roads.surface_of(self.link(surface='asphalt'), 0.0, 120, p.surface(7, 0, 25)), ('dirt', 'photo'))
+        self.assertIn(roads.surface_of(self.link(surface='asphalt'), 0.0, 120, p.surface(7, 25, 50))[0], roads.LOOSE)
+
+    def test_a_road_that_was_paved_after_the_scan_is_not_paved(self):
+        p = self.photos((4, 'asphalt', '2026-08'))
+        self.assertEqual(roads.surface_of(self.link(), 0.0, 130, p.surface(7, 100, 125))[0], 'gravel')
+        self.assertEqual(roads.surface_of(self.link(), 0.0, 60, p.surface(7, 100, 125)), ('asphalt', 'photo'))
+
+    def test_a_reading_holds_for_the_road_beside_it(self):
+        p = self.photos((0, 'dirt', '2011-09'), (12, 'dirt', '2011-09'), (30, 'asphalt', '2011-09'))
+        self.assertEqual(p.surface(7, 150, 175), ('dirt', 'road'))          # between two that agree
+        self.assertEqual(p.surface(7, 800, 825), ('asphalt', 'road'))       # past the last one
+        self.assertIsNone(p.surface(7, 1000, 1025))                         # too far
+        self.assertIsNone(p.surface(7, 450, 475))                           # it changes somewhere here
+
+    def test_a_main_road_that_the_map_calls_unpaved_is_no_asphalt(self):
+        self.assertEqual(roads.surface_of(self.link('main', surface='unpaved'), 0.0, 120, None)[0], 'gravel')
+        self.assertEqual(roads.surface_of(self.link('main'), 0.0, 120, None)[0], 'asphalt_patched')
+
 
 if __name__ == '__main__':
     unittest.main()
