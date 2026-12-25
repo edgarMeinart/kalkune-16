@@ -16,7 +16,7 @@ import argparse, collections, glob, json, math, os, sys, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [HERE, os.path.join(ROOT, 'tools')]
-import api, route, schema  # noqa: E402
+import api, route, scan_roof, schema  # noqa: E402
 from classify_town import h01  # noqa: E402
 from geo import Frame, GridIndex, bbox, segs_cross  # noqa: E402
 
@@ -28,6 +28,7 @@ SHEET = 2500                                # metres of a sheet
 SHEETS = {(650000, 192500): '41_1', (652500, 192500): '41_2', (650000, 195000): '41_3', (652500, 195000): '41_4',
           (655000, 192500): '42_1', (657500, 192500): '42_2', (655000, 195000): '42_3', (657500, 195000): '42_4',
           (652500, 190000): '31_4', (655000, 190000): '32_3', (657500, 190000): '32_4'}      # west edge, north edge
+SCAN = scan_roof.Scan()
 STOREY = {'house': 2.7, 'flats': 2.8, 'public': 3.3, 'industrial': 4.0}
 WALL_OF = {'wall_wood': 'boards_h', 'wall_brick': 'brick_red', 'wall_plaster': 'plaster', 'wall_silicate': 'silicate', 'wall_panel': 'panel'}
 WALL_COLOURS = {'boards_h': ['#8a6b45', '#5f7a52', '#a8894f', '#7a4a35'], 'boards_v': ['#8a6b45', '#6b5a48'], 'log': ['#7b5f43'],
@@ -35,6 +36,11 @@ WALL_COLOURS = {'boards_h': ['#8a6b45', '#5f7a52', '#a8894f', '#7a4a35'], 'board
                 'panel': ['#b5b1a6', '#a9a69d'], 'sheet': ['#8f989b']}
 ROOF_COLOURS = {'slate': '#83847f', 'tile': '#8a4a36', 'metal': '#6d4a3d', 'felt': '#4a4a48'}
 
+WORDS = """- `gable`: only when the wall under the roof at the ends has another material or colour than the wall below (boards on a brick house); null = it goes on like the wall. `wall.low`: only when the lower storey has another material or colour than the upper one. `colour2`: a second colour of the corners, else null. Light siding or panels are `boards_h`, `sheet` is bare corrugated steel.
+- `parts`: what is built against the main house or is lower than it, each with its side, place, width, depth, height, roof and openings: an annex, a glazed or a boarded veranda, a wing with a cross gable, a garage, a terrace on posts (`open`). `inside` is true when it is a part of the measured rectangle: the main house is then shorter. Do not repeat it in `features`. `bare`: the sides where you see clearly that nothing is built against the house.
+- `roof.fall` only for a shed roof. `roof.peak` and `roof.top` only when the photo contradicts the scan. `roof.chimney`: its kind and colour, when you see it.
+- `door`: null when the side has none, also for the street side: the door is then on another side. `stair_door` = a door of the upper floor with an outside stair of steel (`side`, `u`). `gate` = the leaves of a garage in the main wall. `skylight` = a window in the slope. `dormer` with `roof`: `gable` or `shed`. `balcony` with its width and `rail`: sheet, bars or wood.
+"""
 HOUSE_SYSTEM = """You describe real houses in Kalkūni and Grīva (Daugavpils, Latvia) for a 3D reconstruction of the year 2011.
 You get street photos of ONE house and its measured facts. The house is in the middle of the photo, at the given distance; other buildings are not your subject.
 
@@ -47,9 +53,9 @@ Rules
 - `storeys` counts full storeys only; `attic` is true when the roof has rooms or a gable window. Compare with the scanned height (ground to the top of the roof).
 - `roof.shape`: gable = the ends of the house are vertical walls up to the ridge; hip = the roof slopes down at the ends too; half_hip = only the top of the ends slopes. Judge the main roof, not the small roof of a bay or a porch. arch = a half barrel of corrugated steel down to the ground (a hangar, a depot): then `storeys` is 1, `attic` false, `kind` industrial, and `wall` is its flat end (`sheet` = corrugated steel).
 - The size must fit: when the building in the middle of the photo is clearly larger or higher than the facts, it is another house: `visible` is false.
-- Colours: the paint in neutral daylight, not the shaded pixel. `colour2` is a second wall colour or material colour (gable, corners), else null.
+- Colours: the paint in neutral daylight, not the shaded pixel.
 - `wall.mat`: brick_red only for red or brown clay brick. White, cream or grey brick is `silicate` (very common here).
-- `nalichnik`: carved or painted wooden trims round the windows.
+""" + WORDS + """- `nalichnik`: carved or painted wooden trims round the windows.
 - `fence` is the fence between the house and the street; `setback` is its distance from the edge of the carriageway.
 - `plants`: up to 8 that matter in front of the house. `features`: only those you see; `shutters` with their own `colour`.
 - Do not write names, faces, or car plates. The words painted on the road and the panels over the photo belong to the map program."""
@@ -102,6 +108,7 @@ class House:
         self.n, self.L, self.W, self.front = route.street_side(self.b, self.road)
         self.addr = ', '.join(town.addr[self.b['addr']]['std'].split(', ')[:2]) if self.b['addr'] is not None else None
         self.kind = route.ENTER[self.b['type']]
+        self.roof = SCAN.of(self.n, self.front, self.L, self.W)
 
     def seen_from(self, frame, pos):
         """Where a camera stands: degrees from the normal of the street facade, positive = to the right of a viewer in the street."""
@@ -128,7 +135,7 @@ def house_request(h, shots, frame):
     b = h.b
     facts = [f'Street facade {h.L:.1f} m long, depth {h.W:.1f} m.',
              f'Height by the laser scan, ground to the top of the roof: {b["h"]:.1f} m.' if b['h'] else 'No height by the laser scan.',
-             f'The roof by the scan: {"pitched" if b["ridge"] else "flat or unclear"}. Use by the cadastre rule: {b["type"]}.']
+             scan_roof.facts(h.roof), f'Use by the cadastre rule: {b["type"]}.']
     content = [text('Facts\n' + '\n'.join(facts))]
     for s in shots:
         wide = 2 * math.degrees(math.atan(math.tan(math.radians(s['fov'] / 2)) * 1365 / 768))
@@ -203,8 +210,32 @@ def tidy(facade, length, spec, notes):
     facade['balcony'] = [q for q in facade['balcony'] if q['floor'] < spec['storeys']]
 
 
-def length_of(h, side):
-    return h.L if side in ('street', 'back') else h.W
+def length_of(h, side, spec):
+    """The length of a facade of the main body: without the lower parts that stand within the measured rectangle."""
+    ends = ('left', 'right') if side in ('street', 'back') else ('street', 'back')
+    whole = h.L if side in ('street', 'back') else h.W
+    return max(2.5, whole - sum(p['d'] for p in spec['parts'] if p['inside'] and p['side'] in ends))
+
+
+def scan_ridge(h, spec, notes):
+    """The scan sees the ridge from above: its direction and its place win over a guess from the street, but not over an
+    attic window that a photo shows in the wall under the ridge of the spec."""
+    r, roof = h.roof, spec['roof']
+    if roof['shape'] not in ('gable', 'half_hip', 'hip') or not scan_roof.clear(r):
+        return
+    if r['ridge'] != roof['ridge']:
+        ends = ('left', 'right') if roof['ridge'] == 'along' else ('street', 'back')
+        if roof['shape'] != 'hip' and any(w['floor'] >= spec['storeys'] for f in spec['facades'] if f['side'] in ends and not f.get('inferred') for w in f['win']):
+            return
+        notes.append(f'ridge {roof["ridge"]} -> {r["ridge"]}: the scan')
+        roof['ridge'] = r['ridge']
+        ends = ('left', 'right') if r['ridge'] == 'along' else ('street', 'back')
+        attic = [w for f in spec['facades'] if f.get('inferred') for w in f['win'] if w['floor'] >= spec['storeys']]
+        for f in spec['facades']:                       # the attic windows that the code had made go to the new ends
+            if f.get('inferred'):
+                f['win'] = [w for w in f['win'] if w['floor'] < spec['storeys']] + ([dict(attic[0])] if attic and f['side'] in ends else [])
+    if roof['shape'] != 'hip' and 'peak' not in roof and abs(r['peak'] - 0.5) > 0.05 and not any(p['inside'] for p in spec['parts']):
+        roof['peak'] = r['peak']
 
 
 def rows(side, length, pitch, like, spec, bid):
@@ -232,7 +263,7 @@ def fill(h, spec, notes):
     main = max(have.values(), key=lambda f: len(f['win']), default=None)
     like, pitch = [{'w': 1.3, 'h': 1.4, 'sill': 0.85, 'type': 'two_sash'}], 3.2
     if main and main['win']:
-        length = length_of(h, main['side'])
+        length = length_of(h, main['side'], spec)
         for f in range(spec['storeys']):
             row = [w for w in main['win'] if w['floor'] == f and w['type'] not in ('attic', 'balcony_door')]
             if row:
@@ -241,17 +272,19 @@ def fill(h, spec, notes):
                 like = [size] if f == 0 else [*like, size]
         most = max(collections.Counter(w['floor'] for w in main['win']).values())
         pitch = min(5.0, max(2.2, length / most))
-    spec['facades'] = [have.get(s) or rows(s, length_of(h, s), pitch, like, spec, h.bid) for s in schema.SIDES]
+    spec['facades'] = [have.get(s) or rows(s, length_of(h, s, spec), pitch, like, spec, h.bid) for s in schema.SIDES]
     doors = [f for f in spec['facades'] if f['door']]
     if not doors:
         seen_front = not spec['facades'][0]['inferred']
         k = 3 if seen_front else 0                  # the front is seen and has no door: it is at the back
         if spec['kind'] == 'house' and seen_front:
             k = 1 if h01(h.bid, 'door') < 0.5 else 2
+        if not spec['facades'][k]['inferred']:      # a photo shows this side too
+            k = next((q for q in (3 - k, 3) if q and spec['facades'][q]['inferred']), k)
         spec['facades'][k]['door'] = {'u': 0.5 if spec['kind'] != 'house' else round(0.25 + 0.5 * h01(h.bid, 'door u'), 2), 'style': 'board', 'canopy': True}
         notes.append(f'door on the {spec["facades"][k]["side"]} side: no photo shows one')
     for f in spec['facades']:
-        tidy(f, length_of(h, f['side']), spec, notes)
+        tidy(f, length_of(h, f['side'], spec), spec, notes)
 
 
 def kind_by_size(h):
@@ -291,11 +324,32 @@ def finish(h, spec, shots, inferred, notes):
         spec['roof']['ridge'] = 'along' if h.L >= h.W else 'across'
     elif spec['roof']['ridge'] is None:
         spec['roof']['ridge'] = 'along' if h.L >= h.W else 'across'
+    for k, v in (('gable', None), ('parts', []), ('bare', [])):
+        spec.setdefault(k, v)
+    scan_ridge(h, spec, notes)
     fit_height(h, spec, notes)
     fill(h, spec, notes)
     head = {'id': h.bid, 'addr': h.addr, 'inferred': inferred, 'road': h.road['id'], 'street_normal': [round(v, 4) for v in h.n],
             'length': round(h.L, 2), 'width': round(h.W, 2)}
     return {**head, **spec, 'photos': [{k: s[k] for k in ('file', 'date', 'pano', 'dist')} for s in shots], 'notes': notes[:20]}
+
+
+def defaults(town, block):
+    """The parts, the gable and the ridge of the scan for specs of an earlier form. A house that is live keeps its look:
+    only for a block that is not built yet."""
+    if block.get('status') == 'done':
+        raise SystemExit(f'{block["id"]} is live')
+    n = 0
+    for i in block['houses']:
+        path = os.path.join(DETAIL, 'spec', f'{i}.json')
+        if not os.path.exists(path) or 'parts' in (spec := read(path)):
+            continue
+        spec.update(gable=spec.get('gable'), parts=[], bare=[])
+        scan_ridge(House(town, i), spec, spec['notes'])
+        spec['notes'] = spec['notes'][:20]
+        write(path, spec, schema.SPEC)
+        n += 1
+    print(f'{n} specs of {block["id"]} have the new fields')
 
 
 def known_specs():
@@ -573,12 +627,15 @@ def main():
     ap.add_argument('--field', type=int)
     ap.add_argument('--no-street', action='store_true')
     ap.add_argument('--rules', action='store_true')
+    ap.add_argument('--defaults', action='store_true', help='no request: the fields that the specs of an earlier form do not have')
     ap.add_argument('--fresh', action='store_true', help='only the houses made by rule that have a photo now which their spec has not seen')
     a = ap.parse_args()
     town, frame = route.Town(), Frame()
     block = next(b for b in read(route.BLOCKS)['blocks'] if b['id'] == a.block)
     index = os.path.join(PHOTOS, 'index.json')
     views = read(index)['views'] if os.path.exists(index) else {}
+    if a.defaults:
+        return defaults(town, block)
     if a.fresh:
         ids = fresh(town, frame, block, views)
         print(f'FRESH {len(ids)}')

@@ -15,6 +15,7 @@ U="uv run --no-project --with anthropic --with pillow --with jsonschema --with s
 | 2. Views | `$U/route.py --views z1-h01` | `.street/plan/z1-h01.json` |
 | 3. Photos | `capture.js` in omp's eval (see the head of the file) | `.street/photos/`, `index.json` |
 | 4. Survey | `$U/survey.py z1-h01` | `data/detail/spec/<bid>.json`, `data/detail/street/<i>_<j>.json` |
+| 4a. Old specs | `$U/survey.py z1-h01 --defaults` | no request: a spec of an earlier form gets `parts`, `bare`, `gable` and the ridge of the laser scan. Only for blocks that are not live: without these fields a house keeps its look |
 | 5. Fields | `$U/survey.py z1-f01 [--field N]` | `fields` of `data/detail/street/<i>_<j>.json` |
 | 5a. Plots | `$U/plots.py` (needs `--with pyshp`) | `data/detail/plots.json`: plots and shared borders of the open cadastre. Once for the territory. |
 | 5b. Greenery | `$U/greenery.py [--tiles i,j]` (needs `--with scipy`) | `data/detail/greenery/<i>_<j>.json`: trees, bushes, hedges of the laser scan. Once. |
