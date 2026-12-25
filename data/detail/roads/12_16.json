@@ -13,6 +13,6 @@
 
 ],
 "quality":[
-{"road":1455302524,"s0":350.0,"s1":375.0,"measured":false,"photo":false,"why":"one edge by rule"},
-{"road":1455302524,"s0":375.0,"s1":400.0,"measured":true,"photo":false}
+{"road":1455302524,"s0":350.0,"s1":375.0,"measured":false,"photo":false,"why":"one edge by rule","verges":["gravel","grass"],"shoulder":"grass"},
+{"road":1455302524,"s0":375.0,"s1":400.0,"measured":true,"photo":false,"verges":["grass","grass"],"shoulder":"grass"}
 ]}

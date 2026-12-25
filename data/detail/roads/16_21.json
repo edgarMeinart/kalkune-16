@@ -14,9 +14,9 @@
 
 ],
 "quality":[
-{"road":1455302524,"s0":1975.0,"s1":2000.0,"measured":false,"photo":false,"why":"one edge by rule"},
-{"road":1455302524,"s0":2000.0,"s1":2025.0,"measured":false,"photo":false,"why":"one edge by rule"},
-{"road":1455302524,"s0":2025.0,"s1":2050.0,"measured":false,"photo":false,"why":"both edges by rule"},
-{"road":1455302524,"s0":2050.0,"s1":2075.0,"measured":false,"photo":false,"why":"one edge by rule"},
-{"road":1455302524,"s0":2075.0,"s1":2100.0,"measured":false,"photo":false,"why":"one edge by rule"}
+{"road":1455302524,"s0":1975.0,"s1":2000.0,"measured":false,"photo":false,"why":"one edge by rule","verges":["gravel","grass"],"shoulder":"grass"},
+{"road":1455302524,"s0":2000.0,"s1":2025.0,"measured":false,"photo":false,"why":"one edge by rule","verges":["gravel","grass"],"shoulder":"grass"},
+{"road":1455302524,"s0":2025.0,"s1":2050.0,"measured":false,"photo":false,"why":"both edges by rule","verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":1455302524,"s0":2050.0,"s1":2075.0,"measured":false,"photo":false,"why":"one edge by rule","verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":1455302524,"s0":2075.0,"s1":2100.0,"measured":false,"photo":false,"why":"one edge by rule","verges":["gravel","grass"],"shoulder":"grass"}
 ]}

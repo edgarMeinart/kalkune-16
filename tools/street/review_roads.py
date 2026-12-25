@@ -19,7 +19,7 @@ import argparse, collections, json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [HERE, os.path.join(ROOT, 'tools')]
-import api, road_views as V, route, schema, survey_roads as S  # noqa: E402
+import api, road_place, road_views as V, route, schema, survey_roads as S  # noqa: E402
 from geo import Frame  # noqa: E402
 
 RENDERS = os.path.join(V.STREET, 'renders')
@@ -182,8 +182,15 @@ def add(b, docs, cam, a):
     d = doc_of(docs, t)
     if any(o['kind'] == a['kind'] and math.dist((o['x'], o['z']), (x, z)) < 4 for o in b.docs[t]['things'] + d['things']):
         return 'there is one already'
-    # a face or an arm: a sign looks at the traffic that comes along its side, all other things look at the road
-    yaw = math.degrees(math.atan2(-dx * way, -dz * way) if a['kind'] == 'sign' else math.atan2(dz * side, -dx * side)) % 360
+    # a face or an arm: a sign looks at the traffic that has it at its right hand, all other things look at the road
+    yaw = math.degrees(math.atan2(-dx * side, -dz * side) if a['kind'] == 'sign' else math.atan2(dz * side, -dx * side)) % 360
+    if not hasattr(b, 'place'):
+        near = [v for u in b.docs for v in b.docs[u]['areas'] if v['kind'] in ('carriage', 'driveway')]
+        b.place = road_place.Place([h['pts'] for h in b.town.t.get('buildings', [])], road_place.fences(), [v['ring'] for v in near], [q['pts'] for q in b.town.t['roads'] if q['cls'] != 'path'])
+    spot = b.place(a['kind'], x, z, yaw, a['code'])
+    if spot is None:
+        return 'no free place there: a house, a fence or the road, or it would look away from the traffic'
+    x, z, yaw = spot
     h = {'sign': 2.8, 'signal': 3.4, 'lamp': 8.0, 'bus_shelter': 2.5, 'bench': 0.8, 'bin': 0.9, 'hydrant': 0.8, 'cabinet': 1.4, 'advert': 3.0}[a['kind']]
     row = S.Block.row(a['kind'], x, z, yaw, h, dict(code=a['code']), [p['file']])
     if bad := schema.errors(row, schema.ROAD_THING):

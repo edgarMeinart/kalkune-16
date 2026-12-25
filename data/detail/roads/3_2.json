@@ -26,5 +26,5 @@
 {"id":"lamp:-3573_-1790","kind":"lamp","x":-3573.23,"z":-1789.53,"yaw":40.8,"h":9.9,"source":"lidar","post":"steel","arms":1,"reach":0.6,"head":"sodium","lit":true}
 ],
 "quality":[
-{"road":784085032,"s0":0.0,"s1":25.0,"measured":true,"photo":false}
+{"road":784085032,"s0":0.0,"s1":25.0,"measured":true,"photo":false,"verges":["grass","grass"],"shoulder":"grass"}
 ]}

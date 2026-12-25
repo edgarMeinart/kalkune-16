@@ -13,6 +13,7 @@ import numpy as np
 
 warnings.filterwarnings("ignore", message="Mean of empty|All-NaN")
 
+import road_place
 import road_measure as M
 import road_rasters as R
 from road_map import length, runs
@@ -369,12 +370,16 @@ class Things:
         """What survey_roads.py read from the photos, at the places that the scan gave it; the scan does not put them again."""
         self.said = [tuple(q) for q in self.photos.drop]
         lamps = collections.Counter()
+        self.place = road_place.Place([b['pts'] for b in self.m.town['buildings']], road_place.fences(), self.m.hard, [l.pts for l in self.m.links if l.cls != 'path'])
         for t in self.photos.things:
             at = self.beside(t['x'], t['z'], gap=0.6)
-            if at is None:
+            spot = at and self.place(t['kind'], *at, t['yaw'], t.get('code'), road=self.island(*at) is None)
+            if not spot:
+                print(f'  no free place for {t["id"]}')
                 continue
+            at, yaw = spot[:2], spot[2]
             row = {k: v for k, v in t.items() if k not in ('id', 'kind', 'x', 'z', 'yaw', 'h', 'source')}
-            if self.put(t['kind'], *at, t['yaw'], t['h'], t['source'], **row):
+            if self.put(t['kind'], *at, yaw, t['h'], t['source'], **row):
                 self.said.append((t['x'], t['z']))
             if t['kind'] == 'lamp':
                 w = self.way(*at)
@@ -658,8 +663,9 @@ class Things:
                     p, d = route.at(pts, f['s'])
                     n = (d[1], -d[0]) if f['side'] == 'left' else (-d[1], d[0])
                     at = self.beside(p[0] + n[0] * f['d'], p[1] + n[1] * f['d'], gap=1.0)
-                    if at and tile_of(at) in self.want and not self.house(np.array([at[0]]), np.array([at[1]]))[0]:
-                        self.put(f['kind'], *at, yaw_of(-n[0], -n[1]), small[f['kind']], 'photo', photos=files)
+                    spot = at and self.place(f['kind'], *at, 0, road=self.island(*at) is None)
+                    if spot and tile_of(spot) in self.want:
+                        self.put(f['kind'], *spot[:2], yaw_of(-n[0], -n[1]), small[f['kind']], 'photo', photos=files)
                 for k in range(min(2, s.get('manholes') or 0)):
                     a = s['s0'] + (s['s1'] - s['s0']) * chance('manhole', rid, s['s0'], k)
                     p, d = route.at(pts, a)

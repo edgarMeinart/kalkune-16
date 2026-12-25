@@ -6,7 +6,9 @@ from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE))]
-import review_roads as W, road_views as V, schema, survey_roads as S  # noqa: E402
+import review_roads as W, road_place, road_views as V, roads, schema, survey_roads as S  # noqa: E402
+import numpy as np  # noqa: E402
+import road_rasters as R, road_verge, shapely  # noqa: E402
 from geo import Frame  # noqa: E402
 
 SIGN = dict(kind='sign', x=20.0, z=0.0, h=2.8, yaw=270.0, source='lidar', id='sign:20_0', code='206')
@@ -230,7 +232,7 @@ class Review(unittest.TestCase):
             docs = {}
             self.assertIsNone(W.add(self.block(look=look), docs, dict(name='r7_0f'), stop(side=side)))
             [t] = docs[17, 9]['things']
-            self.assertEqual((t['code'], t['x'], math.copysign(1, t['z']), t['yaw']), ('541', 30.0, z, 270.0))        # its face looks back at the camera
+            self.assertEqual((t['code'], t['x'], math.copysign(1, t['z']), t['yaw']), ('541', 30.0, z, 270.0 if z > 0 else 90.0))         # at the right it looks at the camera, at the left at who comes
             self.assertGreater(abs(t['z']), 2.75)
             self.assertEqual(schema.errors(docs[17, 9], schema.ROADS_PHOTO), [])
             self.assertIn('already', W.add(self.block(look=look), docs, dict(name='r7_0f'), stop(side=side, ahead=32)))
@@ -240,6 +242,87 @@ class Review(unittest.TestCase):
     def test_a_refused_thing_leaves_its_defect_open(self):
         r = self.run_(self.block(), [defect('sign', adds=[dict(kind='sign', code='541', side='right', ahead=30, sure='likely')])])['JSON'][self.ITEM]
         self.assertEqual((r['changed'], len(r['open'])), (False, 1))
+
+class Standing(unittest.TestCase):
+    """A road along x, 6 m wide, a house 4.5 m beside it, a fence at 7 m on the other side."""
+
+    def setUp(self):
+        self.place = road_place.Place([[[10, 4.5], [20, 4.5], [20, 12], [10, 12]]], [[[-50, -7], [50, -7]]], [[[-50, -3], [50, -3], [50, 3], [-50, 3]]], [[[-50, 0], [50, 0]]])
+
+    def test_a_free_place_is_kept(self):
+        self.assertEqual(self.place('sign', 0, 3.8, 270.0, '206'), (0, 3.8, 270.0))         # z > 0 is the right hand of who goes along +x
+
+    def test_a_ray_that_ends_in_a_house_or_on_the_road_moves_to_the_verge(self):
+        for z in (5.5, 2.6):
+            x, z, yaw = self.place('sign', 15, z, 270.0, '206')
+            self.assertGreaterEqual(z, 3.39)
+            self.assertLessEqual(z, 4.11)
+        self.assertIsNone(self.place('bin', 15, 9.0, 0.0))                                  # the middle of the house
+        self.assertGreater(self.place('bin', 0, -7.1, 0.0)[1], -7.6)
+        self.assertGreaterEqual(abs(self.place('bin', 0, -7.1, 0.0)[1] + 7), 0.39)          # not in the fence
+
+    def test_a_sign_never_looks_away_from_its_traffic(self):
+        self.assertIsNone(self.place('sign', 0, 3.8, 90.0, '206'))
+        self.assertEqual(self.place('sign', 0, 3.8, 300.0, '206')[2], 270.0)                # a photo from the side: the plate turns to its arm
+        self.assertEqual(self.place('sign', 0, 3.8, 90.0, '535')[2], 90.0)                  # both sides read a crossing
+
+
+class Verge(unittest.TestCase):
+    def test_the_ground_wins_over_an_unsure_grass_and_no_side_speaks_for_the_other(self):
+        self.assertEqual([road_verge.verge(v, 'grass', 'dirt') for v in (0.02, 0.25)], ['dirt', 'grass'])
+        self.assertEqual([road_verge.verge(v, 'gravel', 'dirt') for v in (0.02, 0.25, 0.45)], ['gravel', 'gravel', 'grass'])
+
+    def test_nothing_seen_keeps_the_word_and_a_curb_stays(self):
+        self.assertEqual((road_verge.verge(None, 'grass', 'dirt'), road_verge.verge(None, None, 'dirt'), road_verge.verge(0.01, 'curb', 'dirt')), ('grass', None, 'curb'))
+
+    def bays(self, echo, lane=()):
+        """A paved square of 40 x 20 m in the middle of a tile, with a corner of 8 x 6 m that has another echo."""
+        x0, z0 = R.X0 + 100, R.Z0 + 100
+        at = lambda X, Z: dict(it=np.where((X < x0 + 8) & (Z < z0 + 6), echo, 70.0))
+        m = types.SimpleNamespace(looks=types.SimpleNamespace(at=at))
+        return x0, z0, road_verge.bays(m, [shapely.box(x0, z0, x0 + 40, z0 + 20)], [shapely.box(x0, z0 + a, x0 + 40, z0 + b) for a, b in lane], [(0, 0)])
+
+    def test_a_corner_of_earth_is_a_bay(self):
+        x0, z0, [g] = self.bays(180.0)
+        self.assertAlmostEqual(g.intersection(shapely.box(x0, z0, x0 + 40, z0 + 20)).area, 48, delta=12)
+
+    def test_old_pale_asphalt_and_the_lanes_are_no_bay(self):
+        self.assertEqual(self.bays(125.0)[2], [])
+        self.assertEqual(self.bays(180.0, lane=[(0, 20)])[2], [])
+
+
+class Surface(unittest.TestCase):
+    """Which word about a surface wins."""
+
+    def photos(self, *rows):
+        p = roads.Photos.__new__(roads.Photos)
+        p.rows = {7: {k: dict(s0=k * 25.0, s1=k * 25.0 + 25, road=dict(surface=v), photos=[f'r7_{k}f_{day}.webp']) for k, v, day in rows}}
+        return p
+
+    def link(self, cls='street', **tags):
+        return types.SimpleNamespace(tags=tags, cls=cls)
+
+    def test_a_photo_of_2011_beats_the_map_and_a_newer_photo(self):
+        p = self.photos((0, 'dirt', '2011-09'), (1, 'asphalt', '2023-05'), (2, 'gravel', '2011-09'))
+        self.assertEqual(roads.surface_of(self.link(surface='asphalt'), 0.0, 120, p.surface(7, 0, 25)), ('dirt', 'photo'))
+        self.assertIn(roads.surface_of(self.link(surface='asphalt'), 0.0, 120, p.surface(7, 25, 50))[0], roads.LOOSE)
+
+    def test_a_road_that_was_paved_after_the_scan_is_not_paved(self):
+        p = self.photos((4, 'asphalt', '2026-08'))
+        self.assertEqual(roads.surface_of(self.link(), 0.0, 130, p.surface(7, 100, 125))[0], 'gravel')
+        self.assertEqual(roads.surface_of(self.link(), 0.0, 60, p.surface(7, 100, 125)), ('asphalt', 'photo'))
+
+    def test_a_reading_holds_for_the_road_beside_it(self):
+        p = self.photos((0, 'dirt', '2011-09'), (12, 'dirt', '2011-09'), (30, 'asphalt', '2011-09'))
+        self.assertEqual(p.surface(7, 150, 175), ('dirt', 'road'))          # between two that agree
+        self.assertEqual(p.surface(7, 800, 825), ('asphalt', 'road'))       # past the last one
+        self.assertIsNone(p.surface(7, 1000, 1025))                         # too far
+        self.assertIsNone(p.surface(7, 450, 475))                           # it changes somewhere here
+
+    def test_a_main_road_that_the_map_calls_unpaved_is_no_asphalt(self):
+        self.assertEqual(roads.surface_of(self.link('main', surface='unpaved'), 0.0, 120, None)[0], 'gravel')
+        self.assertEqual(roads.surface_of(self.link('main'), 0.0, 120, None)[0], 'asphalt_patched')
+
 
 if __name__ == '__main__':
     unittest.main()

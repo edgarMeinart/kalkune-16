@@ -19,8 +19,8 @@
 {"id":"sign:1071_1012","kind":"sign","x":1071.0,"z":1012.22,"yaw":28.9,"h":2.8,"source":"osm","code":"541","post":"steel","text":"Galdnieki"}
 ],
 "quality":[
-{"road":1459123001,"s0":2325.0,"s1":2350.0,"measured":true,"photo":false},
-{"road":1459123001,"s0":2350.0,"s1":2375.0,"measured":true,"photo":false},
-{"road":1459123001,"s0":2375.0,"s1":2400.0,"measured":true,"photo":false},
-{"road":1459123001,"s0":2400.0,"s1":2425.0,"measured":true,"photo":false}
+{"road":1459123001,"s0":2325.0,"s1":2350.0,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":1459123001,"s0":2350.0,"s1":2375.0,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":1459123001,"s0":2375.0,"s1":2400.0,"measured":true,"photo":false,"verges":["gravel","gravel"],"shoulder":"gravel"},
+{"road":1459123001,"s0":2400.0,"s1":2425.0,"measured":true,"photo":false,"verges":["grass","gravel"],"shoulder":"grass"}
 ]}
