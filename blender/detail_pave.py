@@ -308,6 +308,7 @@ class Pave:
         s0, s1 = self.area_of(mid + 0.03 * n), self.area_of(mid - 0.03 * n)
         self.beside = np.where(s0 == self.of, s1, s0)
         with_curb = seg_dist(mid, self.CA, self.CB, 1.0) < 0.03
+        self.with_curb = with_curb
         mine = low[self.of]
         theirs = (self.beside >= 0) & low[np.maximum(self.beside, 0)]
         self.flush = mine & ~theirs & ~with_curb & ~self._on_closed(mid)
@@ -321,7 +322,7 @@ class Pave:
         kind = np.array([a.kind for a in self.areas], object)
         paved_walk = np.isin(kind[self.of], ('sidewalk', 'island')) & ~soft[self.of] | (self.beside >= 0) & np.isin(kind[o], ('sidewalk', 'island')) & ~soft[o]
         tarred = np.array([a.surface.startswith('asphalt') for a in self.areas])
-        amp = np.where(soft[self.of] & out_, 1.0, np.where((soft[self.of] ^ soft[o]) & ~out_, 0.7, np.where(tarred[self.of] & out_, 0.8, 0.0)))
+        amp = np.where(soft[self.of] & out_, 1.0, np.where((soft[self.of] ^ soft[o]) & ~out_, np.where(tarred[self.of] | tarred[o], 1.9, 0.9), np.where(tarred[self.of] & out_, 0.8, 0.0)))
         amp = np.where(with_curb | same | paved_walk | self._on_rect(mid) | grassy[self.of], 0.0, amp)
         first = np.where(self.beside >= 0, self.of < self.beside, True)   # each common border once
         self.wander_rows = np.nonzero((amp > 0) & first)[0]
@@ -415,6 +416,7 @@ class Pave:
         self.ways = list(made.values())
         self._pieces()
         self._shoulders(rows, town)
+        self._dusty()
 
     def _shoulders(self, rows, town):
         """The strip of bare earth or gravel between a road without a curb and the grass: cars drive on it when they pass and
@@ -477,6 +479,74 @@ class Pave:
         a, b = self.A[self.sh[k[near_]]], self.B[self.sh[k[near_]]]
         out[near_] = self.strip(k[near_], t[near_], a + (b - a) * t[near_][:, None])
         return np.where(k >= 0, d, 9.0), out, np.where(k >= 0, self.soil[np.maximum(k, 0)], 0.0)
+
+    def _dusty(self):
+        """The border segments of paved ground beside earth or gravel, or beside a shoulder: from there dust and small stones
+        lie on it. `du`: the segments, `duw`: how wide at the most, `duk`: 0 brown earth of a shoulder, 0.5 earth, 1 gravel."""
+        paved = np.array([a.surface in HARD and not a.old for a in self.areas])
+        loose = np.array([a.loose for a in self.areas])
+        gravel = np.array([a.surface == 'gravel' for a in self.areas])
+        o = np.maximum(self.beside, 0)
+        beside = np.nonzero(paved[self.of] & (self.beside >= 0) & loose[o] & ~self.with_curb)[0]
+        rows = [(n, 1.15, 1.0 if gravel[self.beside[n]] else 0.5) for n in beside.tolist()]
+        rows += [(n, 0.55, 1.0 if k > 0.8 else 0.0) for n, k in zip(self.sh.tolist(), self.soil.tolist() if len(self.sh) else []) if paved[self.of[n]]]
+        self.du = np.array([r[0] for r in rows], int)
+        self.duw, self.duk = np.array([r[1] for r in rows]), np.array([r[2] for r in rows])
+
+    @staticmethod
+    def _spread(P, wide):
+        """How far the dust goes at the places P of the border, m."""
+        x, z = P[:, 0], P[:, 1]
+        return wide * np.clip(0.25 + 1.0 * noise(x * 0.35, z * 0.35, 181) + 0.5 * (noise(x * 1.3, z * 1.3, 182) - 0.5), 0.25, 1.0)
+
+    def dust(self, X):
+        """(how much dust lies at the points X of paved ground, 0..1; its kind)."""
+        if not len(self.du):
+            return np.zeros(len(X)), np.zeros(len(X))
+        d, k, t = closest(X, self.A[self.du], self.B[self.du], 1.6)
+        q = np.maximum(k, 0)
+        C = self.A[self.du[q]] + (self.B[self.du[q]] - self.A[self.du[q]]) * t[:, None]
+        n = self.area_of(X)
+        over = (n < 0) | ~np.array([a.surface in HARD for a in self.areas])[np.maximum(n, 0)]      # the broken edge beyond the line of the map
+        much = np.where(over & (d < 0.6), 1.0, np.clip(1 - d / np.maximum(self._spread(C, self.duw[q]), 0.05), 0, 1))
+        return np.where(k >= 0, much, 0.0), np.where(k >= 0, self.duk[q], 0.0)
+
+    def hollow(self, X, n):
+        """The dip of a bay of earth: cars turn there."""
+        out = np.zeros(len(X))
+        for a_n in self.bays:
+            v = np.nonzero(n == a_n)[0]
+            if len(v):
+                d = seg_dist(X[v], *self.areas[a_n].segs(), 6.0)
+                x, z = X[v, 0], X[v, 1]
+                out[v] = -(0.045 * smooth(d / 1.8) * (0.4 + 1.2 * noise(x * 0.4, z * 0.4, 191)) + 0.02 * smooth(d / 0.6) * noise(x * 1.4, z * 1.4, 192))
+        return out
+
+    @property
+    def bays(self):
+        return [n for n, a in enumerate(self.areas) if a.id.startswith('bay:') and a.loose and not a.ways]
+
+    def bay_pools(self):
+        """The outlines of the puddles in the bays: in the hollows, away from the border."""
+        out = []
+        for a_n in self.bays:
+            a = self.areas[a_n]
+            P = self._net(a.lo, a.hi, 0.7, a.inside)
+            if not len(P):
+                continue
+            d = seg_dist(P, *a.segs(), 6.0)
+            low = self.hollow(P, np.full(len(P), a_n))
+            mine = []
+            for q in np.argsort(low).tolist():
+                if len(mine) >= (1 if len(P) < 60 else 2 if len(P) < 200 else 3):
+                    break
+                r = min(0.55 + 0.75 * h01(a.seed, q, 'pool'), (d[q] - 0.35) / 1.25)
+                if r < 0.4 or any(math.dist(P[q], c) < r + e + 1.2 for c, e in mine):
+                    continue
+                mine.append((P[q], r))
+                t = 6.283 * h01(a.seed, q, 'yaw')
+                out.append(np.array(ds.pool_ring(P[q][0], P[q][1], math.cos(t), math.sin(t), r, r * (0.45 + 0.35 * h01(a.seed, q, 'b')), (a.seed + q) & 0xffff)))
+        return out
 
     def _pieces(self):
         """Where the asphalt was laid again: pieces of a lane, of the whole width, of a junction, lighter or darker than the
@@ -701,6 +771,7 @@ class Pave:
                 on = smooth((w.half + 0.3 - np.abs(o)) / 0.5) * smooth(np.minimum(s, w.L - s) / 1.5 + 0.02)
                 road[v] += R.relief(w, s, o) * on * left * edge
                 left *= 1 - on
+        road += self.hollow(X, n)
         up = np.minimum(self.raise_of(X, dc), RAMP * df)
         # a lawn in the middle of a junction is a low mound
         for a_n in self.isles:
@@ -752,6 +823,22 @@ class Pave:
             S = offset(Q, 1.0, closed) - Q
             S /= np.maximum(np.hypot(*S.T), 1e-9)[:, None]
             out.append((Q + S * self._drift(K, Q)[:, None], 0.03))
+        # and across the dust on the paved side
+        for P, H in chain([(self.A[n:n + 1].tolist() + self.B[n:n + 1].tolist(), q) for q, n in enumerate(self.du.tolist())]):
+            Q, K = [], []
+            for a, b, q in zip(P, P[1:], H):
+                c = max(1, int(math.ceil(math.hypot(*(b - a)) / (0.7 * scale))))
+                Q.append(a + (b - a) * (np.arange(c) / c)[:, None])
+                K += [int(q)] * c
+            Q = np.concatenate(Q)
+            if len(Q) < 2:
+                continue
+            S = offset(Q, 1.0, False) - Q
+            S /= np.maximum(np.hypot(*S.T), 1e-9)[:, None]
+            if self.area_of((Q[len(Q) // 2] + 0.05 * S[len(Q) // 2])[None])[0] != self.of[self.du[K[len(Q) // 2]]]:
+                S = -S
+            w = self._spread(Q, self.duw[K])
+            out += [(Q + S * w[:, None], 0.15)] + ([(Q + S * (0.5 * w)[:, None], 0.15)] if self.duw[K].max() > 0.8 else [])
         # vertices across the shoulders: the grass comes back over their width
         for P, H in chain([(self.A[n:n + 1].tolist() + self.B[n:n + 1].tolist(), q) for q, n in enumerate(self.sh.tolist())]):
             Q, K, T = [], [], []
@@ -817,6 +904,7 @@ class Pave:
                 if hole[4]:
                     pits.append((hole, np.array(R.hole_ring(w, hole, 1.0)), np.array(R.hole_ring(w, hole, 0.74))))
             pools += [np.array(p) for p in w.pools]
+        pools += self.bay_pools()
         # the paths and drives of the yards that come up to a road: their part on the ground beside it
         for b in R.beds.beds if R.beds else ():
             ring = np.asarray(b.ring, np.float64)
@@ -1090,6 +1178,7 @@ class Pave:
         for v in np.nonzero(fixed)[0]:
             y[v] = G.V[back[int(base[v])], 1]
         mat, own, kind = self._classes(M, rings)
+        self._to_the_wall(X, F, mat, own, kind)
         piece = np.full(len(F), -1)
         for q, (ring, _, _) in enumerate(self.pieces):
             f = np.nonzero((M > ring.min(0)).all(1) & (M < ring.max(0)).all(1) & (mat == TAR))[0]
@@ -1224,6 +1313,26 @@ class Pave:
                         out.append(np.array([v, n]) if q == 0 else np.array([n, v]))
                 L = np.array(out)
         return L
+
+    def _to_the_wall(self, X, F, mat, own, kind):
+        """Paving that ends a hand from a wall goes on to the wall: no teeth of grass between them."""
+        free = np.nonzero((own < 0) & (mat == GRASS))[0]
+        hard = np.nonzero(np.isin(mat, [MAT[q] for q in HARD]) & (kind != 'rim'))[0]
+        if not len(free) or not len(hard):
+            return
+        by = np.full(len(X), -1)
+        by[F[hard].ravel()] = np.repeat(hard, 3)
+        free = free[(by[F[free]] >= 0).any(1)]
+        v = np.unique(F[free])
+        near_ = np.zeros(len(X), bool)
+        for H, (A, B) in self.R.keep.houses if len(v) else ():
+            m = v[(X[v] > H.min(0) - 0.5).all(1) & (X[v] < H.max(0) + 0.5).all(1)]
+            if len(m):
+                near_[m[seg_dist(X[m], A, B, 1.0) < 0.42]] = True
+        free = free[near_[F[free]].all(1)]
+        free = free[[not any((c > H.min(0)).all() and (c < H.max(0)).all() and in_poly(H.tolist(), c[:1], c[1:])[0] and seg_dist(c[None], A, B, 1.0)[0] > 0.3 for H, (A, B) in self.R.keep.houses) for c in X[F[free]].mean(1)]]
+        like = by[F[free]].max(1)
+        mat[free], own[free], kind[free] = mat[like], own[like], kind[like]
 
     # ---- materials
 
@@ -1366,6 +1475,7 @@ class Pave:
         group = {'curb': 1, 'face': 2, 'pit': 3, 'rim': 3, 'pool': 4}
         rest = np.zeros(len(G.V), bool)                              # the vertices that the ground of the base still uses
         rest[G.T[~R.cut]] = True
+        shores = [np.concatenate(q) for q in zip(*((p, np.roll(p, -1, 0)) for p in self.pools))]
         stays = np.zeros(len(G.V), bool)                             # those of the old asphalt of the site: the new one gets its tone there
         if hasattr(self, 'old'):
             stays[G.T[~R.cut & np.array(['asphalt' in m for m in G.mat])]] = True
@@ -1434,11 +1544,19 @@ class Pave:
                         c = np.array({**ds.TONE, **ds.LOOSE, TAR.replace(RD, ''): TONE['asphalt_patched']}.get(name.replace(RD, ''), mean_of(name))) * v[:, None]
                     if g == 3:
                         c = c * (0.62 if name == RD + 'gravel' else 0.70)
+                    if a >= 0 and self.areas[a].loose and len(shores):    # wet earth round a puddle
+                        c = c * (1 - 0.5 * (1 - smooth(closest(Y[:, [0, 2]], *shores, 0.5)[0] / 0.45)))[:, None]
                     if name == RD + 'puddle':
                         c = np.tile(ds.TONE['puddle'], (len(Y), 1))
                     if name == RD + 'mud':
                         c = c * 0.45
                     c = c / mean_of(name)
+                    if a >= 0 and self.areas[a].surface in HARD and g not in (3, 4):
+                        # dust: green above red = how much, blue above red = its part of gravel (autumn.js draws it for each pixel)
+                        much, sort = self.dust(Y[:, [0, 2]])
+                        on_ = np.nonzero(much > 0.004)[0]
+                        r = np.minimum(c[on_, 0], 0.85)
+                        c[on_] = np.stack([r, r + (1 - r) * much[on_], np.where(sort[on_] > 0, r + (1 - r) * much[on_] * sort[on_], np.minimum(c[on_, 2], r))], 1)
                     if name == TAR and len(seam):
                         c = c * (OLD_ASPHALT + (1 - OLD_ASPHALT) * smooth(R._to(V, used, seam) / 2.5)[:, None])
                 q['F'].append(back + q['n'])
@@ -1559,19 +1677,8 @@ class Pave:
                 s, k = e + gap, k + 1
                 if not gap:
                     break
-        # stones and mud over the edges of the asphalt, leaves in the gutters
+        # leaves in the gutters
         soft = lambda m: m == GRASS
-        for P, H in chain([(self.A[n:n + 1].tolist() + self.B[n:n + 1].tolist(), n) for n in np.nonzero(self.flush)[0].tolist() if self.areas[self.of[n]].own]):
-            a = self.areas[self.of[int(H[0])]]
-            if a.loose or np.hypot(*np.diff(P, axis=0).T).sum() < 3 or not a.surface.startswith('asphalt'):
-                continue
-            w = way(P.tolist())
-            left = self._left(np.array([int(H[0])]))[0]                          # the asphalt is on the left
-            sg = 1 if left else -1
-            for s in np.arange(0, w.L - 1, 6.0):
-                e = min(w.L, s + 6.0)
-                if here(w.at((s + e) / 2)):
-                    D.strip(w, s, e, -0.10 * sg, 0.60 * sg, 'gravel', tar, (0.96, 0.80, 0.62), 6.0)
         for P, H in self.curbs:
             w = way(P.tolist())
             for s in np.arange(1.0, w.L - 1, 2.6):

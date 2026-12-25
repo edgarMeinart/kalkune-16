@@ -351,8 +351,8 @@ const WEATHER = {
   k16_dt_st_rust: { wet: 0.8, paint: 1 },
   k16_dt_rd_asphalt: { macro: 0.2, wet: 1, puddles: 1, small: 1, leaves: 0.3, paint: 1 },
   k16_dt_rd_asphalt_old: { macro: 0.2, wet: 1, puddles: 1, small: 1, leaves: 0.3, paint: 1 },
-  k16_dt_rd_concrete_slab: { macro: 0.2, wet: 1, puddles: 1, small: 1, leaves: 0.3, paint: 1 },
-  k16_dt_rd_sett: { macro: 0.2, wet: 1, puddles: 0.35, small: 1, leaves: 0.3, paint: 1 },
+  k16_dt_rd_concrete_slab: { macro: 0.2, wet: 1, puddles: 1, small: 1, leaves: 0.3, paint: 1, dust: 1 },
+  k16_dt_rd_sett: { macro: 0.2, wet: 1, puddles: 0.35, small: 1, leaves: 0.3, paint: 1, dust: 1 },
   k16_dt_rd_gravel: { macro: 0.2, wet: 0.7, puddles: 0.55, small: 1, leaves: 0.4, paint: 1 },
   k16_dt_rd_dirt: { macro: 0.2, wet: 0.55, puddles: 0.65, small: 1, leaves: 0.4, paint: 1 },
   k16_dt_rd_mud: { macro: 0.2, wet: 1, puddles: 1, small: 1, leaves: 0.4, paint: 1 },
@@ -361,8 +361,8 @@ const WEATHER = {
   k16_dt_rd_winter: { macro: 0.2, wet: 0.8, leaves: 0.1, paint: 1 },
   k16_dt_st_shrub: { wet: 0.6, paint: 1 },
   k16_dt_ex_props: { wet: 0.7, paint: 1 },
-  k16_dt_rd_tar: { macro: 0.24, wet: 0.8, puddles: 0.9, small: 1, leaves: 0.25, paint: 1 },
-  k16_dt_rd_paver: { macro: 0.16, wet: 1, puddles: 0.35, small: 1, leaves: 0.4, paint: 1 },
+  k16_dt_rd_tar: { macro: 0.24, wet: 0.8, puddles: 0.9, small: 1, leaves: 0.25, paint: 1, dust: 1 },
+  k16_dt_rd_paver: { macro: 0.16, wet: 1, puddles: 0.35, small: 1, leaves: 0.4, paint: 1, dust: 1 },
   k16_dt_rd_curb: { macro: 0.12, wet: 1, leaves: 0.2, paint: 1 },
   k16_dt_st_sign: { wet: 0.5, paint: 1 },
   k16_dt_st_lamp: { wet: 0.5, paint: 1 },
@@ -441,17 +441,22 @@ vec4 k16Ssr(vec3 p, vec3 r) {
   return vec4(0.0);
 }
 #endif
-// one leaf per cell: an ellipse with a random angle, a random autumn colour
+// k16hash of whole numbers repeats in rows: the leaves lay on a grid
+float k16hash2(vec2 p) { vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+// one leaf per cell: an ellipse with a random angle, a random autumn colour. Each row of cells has its own shift, and the
+// cells lie across the axes of the world; the wind leaves them in drifts
 float k16Leaf(vec2 p, float scale, float density, inout vec3 col) {
-  vec2 q = p * scale;
+  vec2 q = mat2(0.848, 0.530, -0.530, 0.848) * mod(p, 1024.0) * scale;
+  q.x += 7.0 * k16hash2(vec2(floor(q.y), 5.0));
+  density *= 0.35 + 1.3 * k16noise(p * 0.9 + 31.0);
   vec2 c = floor(q);
   vec2 f = fract(q);
-  vec2 ctr = vec2(k16hash(c + 3.1), k16hash(c + 7.7)) * 0.6 + 0.2;
-  float a = k16hash(c + 11.3) * 6.2832;
+  vec2 ctr = vec2(k16hash2(c + 3.1), k16hash2(c + 7.7)) * 0.6 + 0.2;
+  float a = k16hash2(c + 11.3) * 6.2832;
   vec2 d = mat2(cos(a), -sin(a), sin(a), cos(a)) * (f - ctr);
   d.y *= 1.9;
-  float m = step(1.0 - density, k16hash(c)) * (1.0 - smoothstep(0.16, 0.21, length(d)));
-  float t = k16hash(c + 1.3);
+  float m = step(1.0 - density, k16hash2(c)) * (1.0 - smoothstep(0.16, 0.21, length(d)));
+  float t = k16hash2(c + 1.3);
   vec3 lc = t < 0.35 ? vec3(0.42, 0.11, 0.02) : t < 0.7 ? vec3(0.60, 0.34, 0.03) : t < 0.88 ? vec3(0.17, 0.07, 0.02) : vec3(0.52, 0.42, 0.06);
   col = mix(col, lc, m);
   return m;
@@ -513,11 +518,31 @@ const DRIVE_WEAR = /* glsl */ `
   }
 `;
 
+const DUST = /* glsl */ `
+      {
+        float much = max(vColor.g - vColor.r, 0.0) / max(1.0 - vColor.r, 0.05);
+        if (much > 0.01) {
+          vec2 q = mod(k16P.xz, 89.0);
+          float sort = clamp((vColor.b - vColor.r) / max(vColor.g - vColor.r, 0.002), 0.0, 1.0);
+          float grit = k16noise(q * 31.0), lay = 0.42 * k16noise(k16P.xz * 1.7) + 0.33 * k16noise(k16P.xz * 5.3 + 3.0) + 0.25 * k16noise(q * 13.0);
+          vec3 soil = sort < 0.5 ? mix(vec3(0.225, 0.150, 0.092), vec3(0.300, 0.192, 0.108), sort * 2.0) : mix(vec3(0.300, 0.192, 0.108), vec3(0.360, 0.256, 0.160), sort * 2.0 - 1.0);
+          soil *= 0.74 + 0.30 * k16noise(q * 7.0) + 0.24 * k16noise(k16P.xz * 0.7 + 11.0);
+          float film = 0.55 * smoothstep(0.10, 0.75, much + 0.5 * (lay - 0.5));                // dust in the pores of the asphalt
+          float bed = smoothstep(0.58, 0.80, much + 1.1 * (lay - 0.5));                         // earth that covers it
+          float bits = smoothstep(0.80, 0.90, grit) * smoothstep(0.08, 0.45, much + 0.7 * (lay - 0.5));      // small stones
+          k16Sand = max(film, bed);
+          diffuseColor.rgb = mix(diffuseColor.rgb, soil, k16Sand);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.43, 0.36, 0.28), 0.6 * bits);
+          roughnessFactor = mix(roughnessFactor, 1.0, k16Sand);
+        }
+      }`;
+
 function patchSurface(material, cfg, time, rain, wetAll) {
   material.envMapIntensity = 1.0;
   // a photo normal map with the roughness in its blue channel (build_k16.py NR_KEYS): z comes from x and y
   if (material.userData.k16_nr) material.defines = { ...material.defines, USE_PACKED_NORMALMAP: '', K16_NR: '' };
   const edge = !!material.vertexColors && !cfg.paint;      // `paint`: the vertex colour is the paint (build_lake.py); the ground: distance to the border of grass and asphalt (build_site.py)
+  const dust = !!material.vertexColors && !!cfg.dust;      // paved ground of the roads: green above red = dust from the earth beside it (detail_pave.py `dust`)
   const drive = edge && material.name === 'k16_asphalt' ? driveMap() : null;
   material.onBeforeCompile = (shader) => {
     if (drive) {
@@ -544,7 +569,7 @@ function patchSurface(material, cfg, time, rain, wetAll) {
       '#include <project_vertex>\nvK16Pos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvK16Nrm = normalize(mat3(modelMatrix) * objectNormal);',
     );
     shader.fragmentShader = SURFACE_GLSL + shader.fragmentShader
-      .replace('#include <color_fragment>', edge ? '' : '#include <color_fragment>')
+      .replace('#include <color_fragment>', edge ? '' : dust ? 'diffuseColor.rgb *= vec3(vColor.r, min(vColor.gb, vColor.rr));' : '#include <color_fragment>')
       .replace('#include <roughnessmap_fragment>', /* glsl */ `#include <roughnessmap_fragment>
       #ifdef K16_NR
       roughnessFactor = clamp(roughnessFactor * 2.0 * texture2D(normalMap, vNormalMapUv).b, 0.03, 1.0);
@@ -566,6 +591,7 @@ function patchSurface(material, cfg, time, rain, wetAll) {
         diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.74, 0.72, 0.46), vec3(0.20, 0.16, 0.055), smoothstep(0.32, 0.78, g) * 0.8);
       }
       float k16Sand = 0.0;
+      ${dust ? DUST : ''}
       #ifdef USE_COLOR
       {
         float k16Edge = 1.0 - smoothstep(0.0, 0.3, vColor.r);                      // 1 at the border, 0 from 0.6 m
@@ -647,7 +673,7 @@ function patchSurface(material, cfg, time, rain, wetAll) {
       }
       #endif`);
   };
-  material.customProgramCacheKey = () => 'k16-autumn' + (drive ? '-drive' : edge ? '-edge' : '');
+  material.customProgramCacheKey = () => 'k16-autumn' + (drive ? '-drive' : edge ? '-edge' : dust ? '-dust' : '');
   material.needsUpdate = true;
 }
 

@@ -299,6 +299,20 @@ class Verge(unittest.TestCase):
         x0, z0, [g] = self.bays(180.0)
         self.assertAlmostEqual(g.intersection(shapely.box(x0, z0, x0 + 40, z0 + 20)).area, 48, delta=12)
 
+    def test_a_bay_is_round_and_runs_out_into_the_ground_beside(self):
+        road, side = shapely.box(0, 0, 40, 12), shapely.box(16, 12, 24, 30)
+        jagged = shapely.Polygon([(13, 12), (14, 8), (16, 9.5), (18, 5), (20, 8), (23, 6), (24, 9), (27, 12)])
+        g = road_verge.soft(jagged, road, side)
+        self.assertGreater(road_verge.corner(g, side), 100)
+        self.assertGreater(g.exterior.intersection(side.buffer(0.1)).length, 7)
+        self.assertLess(g.symmetric_difference(jagged).area, 0.3 * jagged.area)
+        self.assertEqual([p for p in shapely.get_parts(road.difference(g)) if p.area < road_verge.SPLINTER], [])
+
+    def test_no_bay_in_the_middle_of_the_asphalt_and_none_that_is_small(self):
+        road, none = shapely.box(0, 0, 40, 30), shapely.Polygon()
+        self.assertIsNone(road_verge.soft(shapely.box(15, 10, 22, 17), road, none))
+        self.assertIsNone(road_verge.soft(shapely.box(15, 0, 18, 3), road, none))
+
     def test_old_pale_asphalt_and_the_lanes_are_no_bay(self):
         self.assertEqual(self.bays(125.0)[2], [])
         self.assertEqual(self.bays(180.0, lane=[(0, 20)])[2], [])
