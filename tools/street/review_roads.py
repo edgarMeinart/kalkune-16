@@ -24,7 +24,7 @@ from geo import Frame  # noqa: E402
 
 RENDERS = os.path.join(V.STREET, 'renders')
 STATE = os.path.join(RENDERS, 'road_checks.json')
-ROUNDS, MOST = int(os.environ.get('K16_ROUNDS', 2)), 8         # views of one block
+ROUNDS, MOST = int(os.environ.get('K16_ROUNDS', 2)), 32        # views of one block
 WHAT = ['surface', 'wear', 'marking', 'curb', 'sidewalk', 'shoulder', 'junction_shape', 'island', 'lamp', 'pole', 'sign', 'signal', 'railing', 'missing_thing', 'extra_thing', 'paved_area', 'model_error']
 ADDS = ['sign', 'signal', 'lamp', 'bus_shelter', 'bench', 'bin', 'hydrant', 'cabinet', 'advert']
 FIELDS = ['surface', 'wear', 'potholes', 'shoulder', 'loose_stone', 'marking', 'code', 'second', 'post', 'head', 'arms', 'drop']
