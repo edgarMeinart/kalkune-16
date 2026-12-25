@@ -423,7 +423,7 @@ class Pave:
         keep, wide, soil = [], [], []
         for n in cand.tolist():
             a = self.areas[self.of[n]]
-            if a.surface in GREEN or np.hypot(*(self.B[n] - self.A[n])) < 1e-3:
+            if a.surface in GREEN or a.old or np.hypot(*(self.B[n] - self.A[n])) < 1e-3:      # old: the site keeps that road as it is
                 continue
             m = (self.A[n] + self.B[n]) / 2
             w = town.get(a.road)
