@@ -6,7 +6,7 @@
  * @param {number[]} rect   [x0, z0, x1, z1] of the site
  * @returns {{ unit: 'm', x0: number, z0: number, cell: number, nx: number, nz: number, h: Float32Array }}   where there is no ground (a house) the height goes on from its edge
  */
-export function siteGrid(meshes, [x0, z0, x1, z1], cell = 1) {
+export function siteGrid(meshes, [x0, z0, x1, z1], cell = 0.5) {
   const nx = Math.round((x1 - x0) / cell) + 1, nz = Math.round((z1 - z0) / cell) + 1, h = new Float32Array(nx * nz).fill(NaN);
   for (const { pos, idx } of meshes) {
     for (let t = 0; t < idx.length; t += 3) {
