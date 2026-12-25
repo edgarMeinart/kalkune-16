@@ -196,19 +196,18 @@ def loose_bays(m, src, photos):
         top = min((list(M.RULE).index(l.cls) for l in ends), default=None)
         if not any(l.level or l.ring for l in ends) and (any(True in kinds[l.n] for l in ends if list(M.RULE).index(l.cls) == top) or sum(True in kinds[l.n] for l in ends) > 1):
             paved.append(g)
-    tree, whole, out = shapely.STRtree([g for g, _ in arms]), shapely.STRtree(paved), []
-    past = shapely.unary_union(m.town['past']) if m.town['past'] else shapely.Point()
-    found = V.bays(m, paved, lanes, m.tiles)
-    for k in range(len(found)):                             # what a bay leaves of the asphalt at the rim goes to it too
-        near = [paved[n] for n in whole.query(found[k])]
-        if found[k].intersects(past) or sum(found[k].intersection(p).area for p in near) < 5:
-            found[k] = None
+    with open(os.path.join(DETAIL, 'roads_hand.json'), encoding='utf-8') as f:
+        seen = shapely.MultiPoint(json.load(f)['bays'])     # pavers and pale concrete have the echo of sand: a person looked at each on the pictures
+    earth, hard, out = shapely.STRtree([g for g, _ in arms]), shapely.STRtree(m.hard), []
+    for g in V.bays(m, paved, lanes, m.tiles):
+        if not g.intersects(seen):
             continue
-        rest = [q for p in near for q in shapely.get_parts(minus(p, shapely.unary_union([g for g in found[max(0, k - 9):k + 9] if g is not None]))) if q.area < 6 and q.distance(found[k]) < 0.05]
-        found[k] = max(shapely.get_parts(shapely.unary_union([found[k], *(q.buffer(0.03) for q in rest)])).tolist(), key=lambda q: q.area)
-        found[k] = max(shapely.get_parts(found[k].intersection(shapely.unary_union(near))).tolist(), key=lambda q: q.area)      # never beyond the road
-    for g in (g for g in found if g is not None):
-        near = tree.query(g, 'dwithin', distance=1.5)
+        box = g.buffer(14)
+        soil = shapely.unary_union([arms[k][0] for k in earth.query(box, 'intersects')])
+        g = V.soft(g, shapely.unary_union([m.hard[k] for k in hard.query(box, 'intersects')]).difference(soil.buffer(0.02)).buffer(0), soil)
+        if g is None:
+            continue
+        near = earth.query(g, 'dwithin', distance=1.5)
         c = g.representative_point()
         out.append(Source('apron', g, 0, id=f'bay:{c.x:.0f}_{c.y:.0f}', surface=arms[near[0]][1] if len(near) else 'dirt'))
     return out

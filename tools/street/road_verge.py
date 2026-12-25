@@ -107,3 +107,45 @@ def bays(m, paved, keep, tiles):
             shape = shapely.make_valid(shape) if not isinstance(shape, (list, tuple)) else shapely.unary_union(shape)
             out += [p for p in shapely.get_parts(shape) if p.geom_type == 'Polygon' and p.area >= LEAST * 0.6]
     return out
+
+
+ROUND, TIP = 1.0, 0.45                          # m: the radius of the line between asphalt and earth, and of the ends of a bay
+SMALLEST, SPLINTER, TOUCH = 12.0, 6.0, 0.25     # m2 of a bay, m2 of asphalt cut off, share of the outline that lies against the ground beside
+
+
+def soft(seed, asphalt, earth):
+    """The bay with a round outline, or None when it is too small or lies in the middle of the asphalt. asphalt: all of it around, earth:
+    the unpaved roads there. The smooth line is that between the asphalt and all that is none, so a bay runs out into the ground beside."""
+    import shapely
+    biggest = lambda g: max((p for p in shapely.get_parts(g).tolist() if p.geom_type == 'Polygon'), key=lambda p: p.area, default=None)
+    turn = lambda g, r: g.buffer(r, quad_segs=6)
+    beside = seed.buffer(8).difference(asphalt)
+    for _ in range(2):
+        g = shapely.unary_union([seed, beside]).buffer(0.01)
+        g = turn(turn(turn(g, ROUND), -2 * ROUND), ROUND)
+        g = biggest(g.intersection(asphalt).intersection(seed.buffer(1.2)))
+        if g is None:
+            return None
+        near = earth.intersection(g.buffer(6))
+        g = biggest(turn(turn(shapely.unary_union([g, near]).buffer(0.01), -TIP), TIP).intersection(asphalt).intersection(g.buffer(0.02)))
+        if g is None or g.area < SMALLEST:
+            return None
+        cut = [p for p in shapely.get_parts(asphalt.difference(g)).tolist() if p.area < SPLINTER and p.distance(g) < 0.1]
+        if not cut:
+            break
+        seed = shapely.unary_union([g, *(p.buffer(0.05) for p in cut)])
+    g = biggest(g.simplify(0.04))
+    rim = g.exterior.intersection(beside.buffer(0.15)).length
+    return g if len(cut) == 0 and rim >= max(4.0, TOUCH * g.exterior.length) else None
+
+
+def corner(g, earth, step=0.6):
+    """The sharpest corner of a bay, degrees, where it is seen: not on the line to an earth road."""
+    n = max(12, int(g.exterior.length / 0.2))
+    p = np.array([g.exterior.interpolate(k / n, normalized=True).coords[0] for k in range(n)])
+    k = max(1, int(round(step / (g.exterior.length / n))))
+    a, b = np.roll(p, k, 0) - p, np.roll(p, -k, 0) - p
+    c = np.degrees(np.arccos(np.clip((a * b).sum(1) / np.maximum(np.hypot(*a.T) * np.hypot(*b.T), 1e-9), -1, 1)))
+    import shapely
+    hid = shapely.dwithin(shapely.points(p), earth, 0.5) if not earth.is_empty else np.zeros(n, bool)
+    return float(c[~hid].min()) if (~hid).any() else 180.0
