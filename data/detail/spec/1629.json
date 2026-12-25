@@ -40,6 +40,13 @@
    "kind": "downpipe",
    "side": "street",
    "u": 0.02
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.25,
+   "w": 2.8,
+   "colour": "#2f5a4a"
   }
  ],
  "fence": null,
@@ -110,8 +117,12 @@
    },
    "balcony": [
     {
-     "u": 0.5,
-     "floor": 1
+     "u": 0.27,
+     "floor": 1,
+     "w": 5.0,
+     "rail": "sheet",
+     "inside": true,
+     "arches": 0
     }
    ],
    "inferred": false

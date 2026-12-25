@@ -35,6 +35,13 @@
    "kind": "porch",
    "side": "street",
    "u": 0.25
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.3,
+   "w": 2.8,
+   "colour": "#3b3a38"
   }
  ],
  "fence": {
@@ -103,14 +110,19 @@
     }
    ],
    "door": {
-    "u": 0.4,
-    "style": "glazed",
-    "canopy": true
+    "u": 0.52,
+    "style": "board",
+    "canopy": false,
+    "colour": "#5a3a2c"
    },
    "balcony": [
     {
-     "u": 0.3,
-     "floor": 1
+     "u": 0.28,
+     "floor": 1,
+     "w": 5.0,
+     "rail": "sheet",
+     "inside": true,
+     "arches": 0
     }
    ],
    "inferred": false
