@@ -232,8 +232,9 @@ ROAD_THING = obj({
     optional=('photos', 'post', 'arms', 'reach', 'head', 'lit', 'wires', 'code', 'dir', 'text', 'second', 'heads', 'arm', 'pts', 'colour', 'name', 'l', 'w'))
 ROAD_QUALITY = obj({
     'id': TEXT, 'at': XZ, 'road': {'type': 'integer'}, 's0': num(0, 99999, 'arc length along the road, m'), 's1': num(0, 99999), 'measured': YES, 'photo': YES, 'why': TEXT, 'photos': FILES,
-    'surface': one(SURFACES), **{k: ROAD[k]['anyOf'][0] for k in ('wear', 'potholes', 'ruts', 'puddles', 'shoulder', 'loose_stone')}},
-    optional=('id', 'at', 'road', 's0', 's1', 'why', 'photos', 'surface', 'wear', 'potholes', 'ruts', 'puddles', 'shoulder', 'loose_stone'))
+    'surface': one(SURFACES), **{k: ROAD[k]['anyOf'][0] for k in ('wear', 'potholes', 'ruts', 'puddles', 'shoulder', 'loose_stone')},
+    'verges': many(one(SHOULDERS), 2, 'beside the asphalt, left and right of the direction of the road; `shoulder` is their common word, else grass', least=2)},
+    optional=('verges', 'id', 'at', 'road', 's0', 's1', 'why', 'photos', 'surface', 'wear', 'potholes', 'ruts', 'puddles', 'shoulder', 'loose_stone'))
 SIDEWALK = maybe(one(['none', 'asphalt', 'paver', 'gravel', 'dirt']))
 ROADS_PHOTO = obj({
     'tile': many(whole(0, 99), 2, least=2),

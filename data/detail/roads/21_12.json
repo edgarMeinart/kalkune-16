@@ -19,8 +19,8 @@
 {"id":"sign:1071_1012","kind":"sign","x":1071.0,"z":1012.22,"yaw":28.9,"h":2.8,"source":"osm","code":"541","post":"steel","text":"Galdnieki"}
 ],
 "quality":[
-{"road":1459123001,"s0":2325.0,"s1":2350.0,"measured":true,"photo":true,"photos":["r1459123001_93f_2011-09.webp","r1459123001_93b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":1},
-{"road":1459123001,"s0":2350.0,"s1":2375.0,"measured":true,"photo":true,"photos":["r1459123001_94f_2011-09.webp","r1459123001_94b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":1},
-{"road":1459123001,"s0":2375.0,"s1":2400.0,"measured":true,"photo":true,"photos":["r1459123001_95f_2011-09.webp","r1459123001_95b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":0},
-{"road":1459123001,"s0":2400.0,"s1":2425.0,"measured":true,"photo":true,"photos":["r1459123001_96f_2011-09.webp","r1459123001_96b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":0}
+{"road":1459123001,"s0":2325.0,"s1":2350.0,"measured":true,"photo":true,"photos":["r1459123001_93f_2011-09.webp","r1459123001_93b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"gravel","loose_stone":1,"verges":["gravel","gravel"]},
+{"road":1459123001,"s0":2350.0,"s1":2375.0,"measured":true,"photo":true,"photos":["r1459123001_94f_2011-09.webp","r1459123001_94b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"gravel","loose_stone":1,"verges":["gravel","gravel"]},
+{"road":1459123001,"s0":2375.0,"s1":2400.0,"measured":true,"photo":true,"photos":["r1459123001_95f_2011-09.webp","r1459123001_95b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"gravel","loose_stone":0,"verges":["gravel","gravel"]},
+{"road":1459123001,"s0":2400.0,"s1":2425.0,"measured":true,"photo":true,"photos":["r1459123001_96f_2011-09.webp","r1459123001_96b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":0,"verges":["grass","gravel"]}
 ]}

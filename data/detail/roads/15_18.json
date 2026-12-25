@@ -17,7 +17,7 @@
 {"id":"sign:-499_2502","kind":"sign","x":-498.51,"z":2502.4,"yaw":37.4,"h":2.8,"source":"osm","code":"541","post":"steel"}
 ],
 "quality":[
-{"road":1455302524,"s0":1250.0,"s1":1275.0,"measured":true,"photo":true,"photos":["r1455302524_50f_2011-09.webp","r1455302524_50b_2011-09.webp"],"surface":"asphalt","wear":1,"potholes":0,"puddles":0,"shoulder":"gravel","loose_stone":0},
-{"road":1455302524,"s0":1275.0,"s1":1300.0,"measured":true,"photo":true,"photos":["r1455302524_51f_2011-09.webp","r1455302524_51b_2011-09.webp"],"surface":"asphalt","wear":1,"potholes":0,"puddles":0,"shoulder":"gravel","loose_stone":0},
-{"road":1455302524,"s0":1300.0,"s1":1325.0,"measured":true,"photo":true,"photos":["r1455302524_52f_2011-09.webp","r1455302524_52b_2011-09.webp"],"surface":"asphalt","wear":1,"potholes":0,"puddles":0,"shoulder":"gravel","loose_stone":0}
+{"road":1455302524,"s0":1250.0,"s1":1275.0,"measured":true,"photo":true,"photos":["r1455302524_50f_2011-09.webp","r1455302524_50b_2011-09.webp"],"surface":"asphalt","wear":1,"potholes":0,"puddles":0,"shoulder":"gravel","loose_stone":0,"verges":["gravel","gravel"]},
+{"road":1455302524,"s0":1275.0,"s1":1300.0,"measured":true,"photo":true,"photos":["r1455302524_51f_2011-09.webp","r1455302524_51b_2011-09.webp"],"surface":"asphalt","wear":1,"potholes":0,"puddles":0,"shoulder":"gravel","loose_stone":0,"verges":["gravel","gravel"]},
+{"road":1455302524,"s0":1300.0,"s1":1325.0,"measured":true,"photo":true,"photos":["r1455302524_52f_2011-09.webp","r1455302524_52b_2011-09.webp"],"surface":"asphalt","wear":1,"potholes":0,"puddles":0,"shoulder":"gravel","loose_stone":0,"verges":["gravel","gravel"]}
 ]}

@@ -21,6 +21,7 @@ sys.path[:0] = [HERE, os.path.join(ROOT, 'tools')]
 import road_measure as M  # noqa: E402
 import road_rasters as R  # noqa: E402
 import road_things as T  # noqa: E402
+import road_verge as V  # noqa: E402
 import schema  # noqa: E402
 from road_map import CELL, Map, length, minus, spread, thin  # noqa: E402
 
@@ -65,24 +66,59 @@ class Photos:
         return [r for k, r in sorted(self.rows.get(road, {}).items()) if r['s1'] > s0 + 1 and r['s0'] < s1 - 1]
 
     def surface(self, road, s0, s1):
-        n = collections.Counter(r['road']['surface'] for r in self.of(road, s0, s1) if r['road']['surface'])
-        return max(sorted(n), key=lambda k: n[k]) if n else None
+        """(surface, how) of a part of a road, or None. how: `seen` on a photo of its time, `late` on a newer one only, `road` = no photo
+        of this part, but the nearest ones before and after it on the same road say so."""
+        rows = [r for r in self.of(road, s0, s1) if r['road']['surface']]
+        for how in ('seen', 'late'):
+            n = collections.Counter(r['road']['surface'] for r in rows if late(r) == (how == 'late'))
+            if n:
+                if how == 'late' and (near := self.beside(road, s0, s1)):
+                    return near
+                return max(sorted(n), key=lambda k: n[k]), how
+        return self.beside(road, s0, s1)
+
+    def beside(self, road, s0, s1):
+        rows = [r for _, r in sorted(self.rows.get(road, {}).items()) if r['road']['surface'] and not late(r)]
+        ends = [(s0 - r['s1'], r) for r in rows if r['s1'] <= s0 + 1][-1:] + [(r['s0'] - s1, r) for r in rows if r['s0'] >= s1 - 1][:1]
+        ends = sorted((q for q in ends if q[0] < BETWEEN), key=lambda q: q[0])
+        if not ends or ends[0][0] > (ALONG if len(ends) < 2 else BETWEEN):
+            return None
+        if len({r['road']['surface'] in LOOSE for _, r in ends}) > 1 and ends[0][0] > SEG:
+            return None                                         # the road changes somewhere between them: the scan knows where
+        return ends[0][1]['road']['surface'], 'road'
+
+
+# m: so far a reading holds for its road, past the last photo and between two that agree. Tried on the photos of 2011 themselves, paved or
+# not is right in 93 % at 100 m past one, in 97 % at 200 m between two.
+ALONG, BETWEEN = 100.0, 200.0
+LOOSE = ('gravel', 'dirt', 'dirt_grass')
+
+
+def late(row):
+    """True for a segment that only photos of 2014 or later show: a photo has its date in a field or at the end of the file name."""
+    days = [p['date'][:4] if isinstance(p, dict) else p.rsplit('_', 1)[-1][:4] for p in row['photos']]
+    return bool(days) and min(days) >= '2014'
 
 
 def surface_of(link, veg, it, photo):
-    """(surface, source): the photo, else the scan (asphalt is dark), else the map."""
+    """(surface, source): the photo, else the scan (asphalt is dark), else the map. `photo` is what Photos.surface says."""
     if link.tags.get('surface:2011'):
         return link.tags['surface:2011'], 'ortho'
-    if photo and not (photo in ('gravel', 'dirt', 'dirt_grass') and it < 80 and link.cls == 'main'):
-        return photo, 'photo'
+    kind, how = photo or (None, None)
+    if how == 'late' and kind not in LOOSE and it >= 98:
+        kind = None                                             # paved after the scan of 2017
+    if how == 'road' and kind == 'asphalt_patched' and it < 98 and veg < 0.12:
+        kind = None                                             # how even it is, the scan sees better than a photo farther on
+    if kind and not (kind in LOOSE and it < 80 and link.cls == 'main'):
+        return kind, 'photo'
     tag = OSM_SURFACE.get(link.tags.get('surface'))
     if tag in ('sett', 'paver', 'concrete_slab'):
         return tag, 'osm'
     if it < 98 and veg < 0.12:
         return 'asphalt', 'lidar'
-    if tag == 'asphalt' or link.cls == 'main':
+    if tag == 'asphalt' or link.cls == 'main' and not tag:
         return 'asphalt_patched', 'osm'
-    if veg > 0.10:
+    if veg > 0.10 and link.cls != 'main':
         return 'dirt_grass', 'ortho'
     return ('dirt' if link.cls == 'track' or tag == 'dirt' else 'gravel'), 'ortho'
 
@@ -128,6 +164,47 @@ def sources(m, photos):
     for g, l in m.ways:
         k = m.place[l.n]
         out.append(Source('path', g, l.level, id=f'p{l.road["id"]}_{k}', link=l))
+    return out
+
+
+def loose_bays(m, src, photos):
+    """The bays of earth at junctions and before yards that the outlines of the asphalt took in, as sources that win over them."""
+    import shapely
+    from shapely.geometry import LineString
+    paved, lanes, arms, kinds = [], [], [], collections.defaultdict(set)
+    solid = lambda s: s not in LOOSE and s != 'sett'
+    for g, l, s0, s1 in m.bodies:
+        if l.level:
+            continue
+        kind = surface_of(l, *Writer.look_of(m, l, s0, s1), photos.surface(l.road['id'], *Writer.road_run(l, s0, s1)))[0]
+        kinds[l.n].add(solid(kind))
+        if solid(kind):
+            L, Q = m.run(l)                                 # the whole link: the lanes go on into its junctions
+            wide = float(np.median(np.hypot(*(L - Q).T)))
+            lanes.append(LineString((L + Q) / 2).buffer(max(wide * 0.40, 3.3 if l.cls == 'main' else 1.8), cap_style='flat'))
+            if l.cls != 'main':                             # a highway got new lanes after 2011: its own outline stays
+                paved.append(g)
+        else:
+            arms.append((g, kind))
+    for g, j in m.knots:                                    # not the junctions of earth roads, not the roundabouts
+        ends = [a.link for a in j['arms']]
+        top = min((list(M.RULE).index(l.cls) for l in ends), default=None)
+        if not any(l.level or l.ring for l in ends) and (any(True in kinds[l.n] for l in ends if list(M.RULE).index(l.cls) == top) or sum(True in kinds[l.n] for l in ends) > 1):
+            paved.append(g)
+    tree, whole, out = shapely.STRtree([g for g, _ in arms]), shapely.STRtree(paved), []
+    past = shapely.unary_union(m.town['past']) if m.town['past'] else shapely.Point()
+    found = V.bays(m, paved, lanes, m.tiles)
+    for k in range(len(found)):                             # what a bay leaves of the asphalt at the rim goes to it too
+        near = [paved[n] for n in whole.query(found[k])]
+        if found[k].intersects(past) or sum(found[k].intersection(p).area for p in near) < 5:
+            found[k] = None
+            continue
+        rest = [q for p in near for q in shapely.get_parts(minus(p, shapely.unary_union([g for g in found[max(0, k - 9):k + 9] if g is not None]))) if q.area < 6 and q.distance(found[k]) < 0.05]
+        found[k] = max(shapely.get_parts(shapely.unary_union([found[k], *(q.buffer(0.03) for q in rest)])), key=lambda q: q.area)
+    for g in (g for g in found if g is not None):
+        near = tree.query(g, 'dwithin', distance=1.5)
+        c = g.representative_point()
+        out.append(Source('apron', g, 0, id=f'bay:{c.x:.0f}_{c.y:.0f}', surface=arms[near[0]][1] if len(near) else 'dirt'))
     return out
 
 
@@ -346,13 +423,18 @@ class Writer:
         if s.kind == 'bed':
             return dict(id=d['id'], road=None, kind='island', surface='flowerbed', wear=0, h=0.2, source='photo')
         if s.kind == 'apron':
-            return dict(id=d['id'], road=None, kind='carriage', surface=d['surface'], wear=0, source='ortho')
+            return dict(id=d['id'], road=None, kind='carriage', surface=d['surface'], wear=0, source='lidar' if d['id'].startswith('bay:') else 'ortho')
         if s.kind in ('sidewalk', 'parking'):
             return dict(id=d['id'], road=None, kind=s.kind, surface=d['surface'], wear=1, source='ortho')
         if s.kind == 'junction':
             arms = d['junction']['arms']
             best = min(arms, key=lambda a: (list(M.RULE).index(a.link.cls), a.link.n)) if arms else None
             top = [self.arm(q) for q in arms if q.link.cls == best.link.cls] if best else [('asphalt', 'rule')]
+            top = [q for q in top if q[1] in ('photo', 'lidar')] or top     # what is seen of an arm is more than what the map says of another
+            if all(q[0] in LOOSE for q in top):                 # a paved street goes through where an earth road of a higher class ends
+                every = [self.arm(q) for q in arms]
+                paved = [q for q in every if q[0] not in LOOSE and q[1] in ('photo', 'lidar')]
+                top = paved if len(paved) > 1 and len(paved) >= len(every) - len(paved) else top
             n = collections.Counter(q[0] for q in top)
             a = max(top, key=lambda q: (n[q[0]], q[0].startswith('asphalt'), q[1] == 'photo', q[0]))
             axes = []
@@ -388,7 +470,8 @@ class Writer:
         s = s if a.end == 0 else ln - s
         return surface_of(l, *self.look(l, max(0, s - 4), min(ln, s + 4)), self.photos.surface(l.road['id'], *self.road_run(l, max(0, s - 20), min(ln, s + 20))))
 
-    def road_run(self, l, s0, s1):
+    @staticmethod
+    def road_run(l, s0, s1):
         """The arc lengths of a part of a link along its whole road (as in town.json and in the survey)."""
         pts = [M.key(p) for p in l.road['pts']]
         at, s = None, 0.0
@@ -581,8 +664,18 @@ class Writer:
                     row['photo'] = True
                     row['photos'] = [p['file'] for p in r.get('photos', [])][:4]
                     row.update({f: r['road'][f] for f in ('surface', 'wear', 'potholes', 'ruts', 'puddles', 'shoulder', 'loose_stone') if r['road'].get(f) is not None})
+                if self.surf_of(l, s0, s1) not in LOOSE:    # beside the asphalt: one word for each side, better than the one of the photo
+                    said, kind = row.get('shoulder'), V.bare_kind(self.photos, l)
+                    two = [V.verge(g, said, kind) for g in V.green(self.m, l, v0, v1)]
+                    if all(two):
+                        row['verges'] = two
+                        if said != 'curb':
+                            row['shoulder'] = two[0] if two[0] == two[1] else 'grass'
                 out[t].append(row)
         return out
+
+    def surf_of(self, l, s0, s1):
+        return surface_of(l, *self.look(l, s0, s1), self.photos.surface(l.road['id'], *self.road_run(l, s0, s1)))[0]
 
 
 def turn(ring):
@@ -653,7 +746,7 @@ def grounds(m, src, tiles, photos):
     r, out = m.r, []
     roads = STRtree(m.hard)
     looks = [surface_of(l, *Writer.look_of(m, l, a, b), photos.surface(l.road['id'], 0, 1e9))[0] for _, l, a, b in m.bodies]
-    paved = {k for k, s in enumerate(looks) if s not in ('gravel', 'dirt', 'dirt_grass')} | set(range(len(m.bodies), len(m.hard)))
+    paved = {k for k, s in enumerate(looks) if s not in LOOSE} | set(range(len(m.bodies), len(m.hard)))
     for t, parts in zip(tiles, spread(m.paved, [(t,) for t in tiles])):
         box = shapely.box(*tile_box(t))
         parts += [q for g in m.strips for q in shapely.get_parts(g.intersection(box)) if q.geom_type == 'Polygon' and q.area > 1]
@@ -725,6 +818,7 @@ def main():
     m.everything()
     photos = Photos()
     src = grounds(m, sources(m, photos), m.tiles, photos)
+    src += loose_bays(m, src, photos)
     for q in src:                                          # foot ways and parking places keep off the houses as the carriages do
         if q.kind in ('path', 'sidewalk', 'parking', 'apron') and not q.level:
             q.geom = m.clear(q.geom, every=True)

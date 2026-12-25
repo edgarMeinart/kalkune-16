@@ -12,6 +12,6 @@
 
 ],
 "quality":[
-{"road":716932496,"s0":200.0,"s1":225.0,"measured":true,"photo":false},
-{"road":716932496,"s0":225.0,"s1":249.92,"measured":true,"photo":false}
+{"road":716932496,"s0":200.0,"s1":225.0,"measured":true,"photo":false,"verges":["grass","grass"],"shoulder":"grass"},
+{"road":716932496,"s0":225.0,"s1":249.92,"measured":true,"photo":false,"verges":["grass","grass"],"shoulder":"grass"}
 ]}

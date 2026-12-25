@@ -15,6 +15,6 @@
 
 ],
 "quality":[
-{"road":1455302524,"s0":350.0,"s1":375.0,"measured":false,"photo":true,"why":"one edge by rule","photos":["r1455302524_14f_2011-09.webp","r1455302524_14b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":0},
-{"road":1455302524,"s0":375.0,"s1":400.0,"measured":true,"photo":true,"photos":["r1455302524_15f_2011-09.webp","r1455302524_15b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":0}
+{"road":1455302524,"s0":350.0,"s1":375.0,"measured":false,"photo":true,"why":"one edge by rule","photos":["r1455302524_14f_2011-09.webp","r1455302524_14b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":0,"verges":["gravel","grass"]},
+{"road":1455302524,"s0":375.0,"s1":400.0,"measured":true,"photo":true,"photos":["r1455302524_15f_2011-09.webp","r1455302524_15b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":0,"verges":["grass","grass"]}
 ]}

@@ -25,11 +25,11 @@
 {"id":"pole:664_222","kind":"pole","x":663.54,"z":221.95,"yaw":40.0,"h":8.0,"source":"lidar","post":"concrete","wires":[]}
 ],
 "quality":[
-{"road":716932471,"s0":150.0,"s1":175.0,"measured":false,"photo":false,"why":"one edge by rule"},
-{"road":716932471,"s0":175.0,"s1":200.0,"measured":false,"photo":false,"why":"one edge by rule"},
-{"road":716932471,"s0":200.0,"s1":225.0,"measured":false,"photo":false,"why":"one edge by rule"},
-{"road":716932471,"s0":225.0,"s1":250.0,"measured":false,"photo":false,"why":"both edges by rule"},
-{"road":716932471,"s0":250.0,"s1":260.58,"measured":false,"photo":false,"why":"both edges by rule"},
+{"road":716932471,"s0":150.0,"s1":175.0,"measured":false,"photo":false,"why":"one edge by rule","verges":["grass","dirt"],"shoulder":"grass"},
+{"road":716932471,"s0":175.0,"s1":200.0,"measured":false,"photo":false,"why":"one edge by rule","verges":["grass","dirt"],"shoulder":"grass"},
+{"road":716932471,"s0":200.0,"s1":225.0,"measured":false,"photo":false,"why":"one edge by rule","verges":["grass","dirt"],"shoulder":"grass"},
+{"road":716932471,"s0":225.0,"s1":250.0,"measured":false,"photo":false,"why":"both edges by rule","verges":["dirt","dirt"],"shoulder":"dirt"},
+{"road":716932471,"s0":250.0,"s1":260.58,"measured":false,"photo":false,"why":"both edges by rule","verges":["dirt","dirt"],"shoulder":"dirt"},
 {"road":1062855863,"s0":75.0,"s1":100.0,"measured":false,"photo":false,"why":"both edges by rule"},
 {"road":1062855863,"s0":100.0,"s1":121.99,"measured":false,"photo":false,"why":"both edges by rule"},
 {"road":1062855864,"s0":100.0,"s1":125.0,"measured":true,"photo":false},

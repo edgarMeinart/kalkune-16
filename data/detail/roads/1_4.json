@@ -37,10 +37,10 @@
 {"id":"railing:-4072_-1267","kind":"railing","x":-4071.75,"z":-1267.24,"yaw":0,"h":1.0,"source":"lidar","pts":[[-4074.0,-1264.66],[-4069.5,-1269.81]],"colour":"#e6e6e0"}
 ],
 "quality":[
-{"road":339006552,"s0":575.0,"s1":600.0,"measured":false,"photo":false,"why":"one edge by rule"},
-{"road":339006552,"s0":600.0,"s1":605.05,"measured":false,"photo":false,"why":"one edge by rule"},
-{"road":339006552,"s0":617.68,"s1":625.0,"measured":true,"photo":false},
+{"road":339006552,"s0":575.0,"s1":600.0,"measured":false,"photo":false,"why":"one edge by rule","verges":["grass","gravel"],"shoulder":"grass"},
+{"road":339006552,"s0":600.0,"s1":605.05,"measured":false,"photo":false,"why":"one edge by rule","verges":["grass","gravel"],"shoulder":"grass"},
+{"road":339006552,"s0":617.68,"s1":625.0,"measured":true,"photo":false,"verges":["gravel","grass"],"shoulder":"grass"},
 {"road":621315478,"s0":4.73,"s1":6.73,"measured":false,"photo":false,"why":"both edges by rule"},
-{"road":1151271845,"s0":0.0,"s1":6.19,"measured":true,"photo":false},
+{"road":1151271845,"s0":0.0,"s1":6.19,"measured":true,"photo":false,"verges":["grass","grass"],"shoulder":"grass"},
 {"id":"jct:-4080_-1250","at":[-4079.88,-1250.4],"measured":true,"photo":false,"road":339006552,"wear":1}
 ]}
