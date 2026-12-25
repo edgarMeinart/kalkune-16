@@ -1,6 +1,6 @@
 # The tiles come from the host
 
-Date: 2026-12-24. Pull request: PR_LINK. Asked by the owner: GitHub Pages allows 1 GB for a site, and the new roads and the waters bring 290 tiles.
+Date: 2026-12-24. Pull request: https://github.com/edgarMeinart/kalkune-16/pull/80. Asked by the owner: GitHub Pages allows 1 GB for a site, and the new roads and the waters bring 290 tiles.
 
 ## What changes
 
