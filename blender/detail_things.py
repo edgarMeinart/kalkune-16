@@ -496,6 +496,7 @@ def base_height(cell, x, z):
 
 def place(R, F, keep, inst, deco, col, extras):
     """Puts the things of the file on the final ground F: rows of `inst`, the wires into `deco`."""
+    from detail_pave import SITE
     P = R.pave
     x0, z0, x1, z1 = R.rect
     at, spans, missing = {}, [], []
@@ -521,6 +522,8 @@ def place(R, F, keep, inst, deco, col, extras):
     for t in P.things:
         kind, yaw = t['kind'], math.radians(t.get('yaw') or 0.0)
         x, z = t.get('x'), t.get('z')
+        if x is not None and R.tile != SITE and cell_of(x, z) == SITE:
+            continue                                                 # on the ground of the site: site_roads.glb has it
         if kind in ('lamp', 'pole', 'sign', 'signal') and P.near(np.array([[x, z]]), 0.0, low=True)[0]:
             x, z = _beside(P, x, z)
             if x is None:
