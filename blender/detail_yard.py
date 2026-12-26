@@ -130,6 +130,10 @@ def land():
         for p in sorted(glob.glob(os.path.join(os.environ.get('K16_YARDS') or os.path.join(DETAIL, 'yards'), '*.json'))):          # K16_YARDS: test data
             y = json.load(open(p, encoding='utf-8'))
             _LAND['yards'][y['plot']] = y
+        hand = os.path.join(DETAIL, 'fences_hand.json')                 # fences on land that is no plot: read by a person in the photos
+        rows = json.load(open(hand, encoding='utf-8')) if os.path.exists(hand) else []
+        _LAND['borders'].update({f['id']: dict(id=f['id'], line=f['line'], a=None, b=None, kind='street') for f in rows})
+        _LAND['hand'] = [dict(gate=None, wicket=None, gap=None, inferred=False, **{k: f[k] for k in ('id', 'type', 'h', 'colour')}) for f in rows]
         _LAND['glass'] = _greenhouses(_LAND['yards'])
     return _LAND
 
@@ -138,7 +142,7 @@ def fence_lines():
     """(A, B): the segments of all borders with a fence."""
     L = land()
     if 'lines' not in L:
-        on = {f['id'] for y in L['yards'].values() for f in y.get('fences') or [] if f['type'] != 'none' and f['id'] in L['borders']}
+        on = {f['id'] for q in (*(y.get('fences') or [] for y in L['yards'].values()), L['hand']) for f in q if f['type'] != 'none' and f['id'] in L['borders']}
         S = np.array([s for k in sorted(on) for s in zip(L['borders'][k]['line'], L['borders'][k]['line'][1:])], np.float64).reshape(-1, 2, 2)
         L['lines'] = S[:, 0], S[:, 1]
     return L['lines']
@@ -205,6 +209,10 @@ class Yards:
                     key = (bool(f.get('inferred')), c)               # what a photo shows wins, then the lower code
                     if f['id'] not in rows or key < rows[f['id']][0]:
                         rows[f['id']] = (key, f)
+        x0, z0, x1, z1 = self.rect
+        for f in L['hand']:
+            if any(x0 - 60 < x < x1 + 60 and z0 - 60 < z < z1 + 60 for x, z in L['borders'][f['id']]['line']):
+                rows[f['id']] = ((False, ''), f)
         rows = {k: f for k, (_, f) in sorted(rows.items()) if f['type'] != 'none'}
         if not rows:
             return

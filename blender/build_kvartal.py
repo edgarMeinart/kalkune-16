@@ -997,29 +997,32 @@ def sheds():
     def row(name, cx, cz, g, x0, x1, y0, y1, prof, side, n, title):
         """`prof`: (y, z) points of the roof; `side`: the y side with the doors. S9 is after the photos of 2011: rose silicate
         brick, the end to the street white, red gates among others, the roof on the walls with boards round its edge."""
-        s9 = name == 'S9'; brick, up = ('brick_rose', .03) if s9 else ('brick_white', -.08)
+        s9 = name == 'S9'; brick = 'brick_rose' if s9 else 'brick_white'
         b = new(name, cx, cz, 50 if name == 'S9' else 140, g, title)
         zt = lambda y: next(a[1] + (c[1] - a[1]) * (y - a[0]) / (c[0] - a[0]) for a, c in zip(prof, prof[1:]) if a[0] <= y <= c[0] + 1e-6)
         w = (x1 - x0) / n; ds = [(x0 + w * (i + .5) - .45, x0 + w * (i + .5) + .45, 0, 2.0) for i in range(n)]
         for y, s in ((y0 + .13, -1), (y1 - .13, 1)):
-            h = zt(y0 if s < 0 else y1) + up; hs = ds if s == side else []
+            h = min(zt(y0 if s < 0 else y1), zt(y0 + .26 if s < 0 else y1 - .26)) + .03; hs = ds if s == side else []
             b.wall('x', y, .26, x0, x1, -.4, h, *((brick, 'whitewash') if s < 0 else ('whitewash', brick)), hs, edge=brick)
             for d in hs: b.apron('x', d[0], d[1], y0 if s < 0 else y1, s, .03)
             for i, d in enumerate(hs): b.door('x', y, d[0], d[1], .03, 2.0, 'lo', s, (S9_DOORS[i] if s9 else kinds[(i * 2 + len(name)) % 5]), 'shed', open=60 if i == 1 else 0)
         for x, s in ((x0, -1), (x1, 1)):
-            for d, q in ((0, s), (s * -.26, -s)): b.poly([(x + d, y0, -.4), (x + d, y1, -.4)] + [(x + d, y, z + up) for y, z in reversed(prof)], ('brick_white' if not s9 or -b.f.P(x, 0, 0)[1] > cz else brick) if q == s else 'whitewash', (q, 0, 0))
+            for d, q in ((0, s), (s * -.26, -s)): b.poly([(x + d, y0, -.4), (x + d, y1, -.4)] + [(x + d, y, z + .03) for y, z in reversed(prof)], ('brick_white' if not s9 or -b.f.P(x, 0, 0)[1] > cz else brick) if q == s else 'whitewash', (q, 0, 0))
         for i in range(1, n):
             x = x0 + w * i; b.poly([(x, y0 + .26, 0), (x, y1 - .26, 0)] + [(x, min(max(y, y0 + .26), y1 - .26), z - .1) for y, z in reversed(prof)], 'whitewash', (1, 0, 0)); b.poly([(x - .1, y0 + .26, 0), (x - .1, y1 - .26, 0)] + [(x - .1, min(max(y, y0 + .26), y1 - .26), z - .1) for y, z in reversed(prof)], 'whitewash', (-1, 0, 0))
         b.poly([(x0, y0, .03), (x1, y0, .03), (x1, y1, .03), (x0, y1, .03)], 'conc_floor', (0, 0, 1))
         P = [(y0 - .3, prof[0][1] - .3 * (prof[1][1] - prof[0][1]) / (prof[1][0] - prof[0][0]))] + prof[1:-1] + [(y1 + .3, prof[-1][1] + .3 * (prof[-1][1] - prof[-2][1]) / (prof[-1][0] - prof[-2][0]))]
         for a, c in zip(P, P[1:]):
+            # the walls end inside the sheet; its edges are closed
+            for x, s in ((x0 - .25, -1), (x1 + .25, 1)): b.poly([(x, a[0], a[1]), (x, c[0], c[1]), (x, c[0], c[1] + .06), (x, a[0], a[1] + .06)], 'slate', (s, 0, 0))
             for dz, sg, m in ((.06, 1, 'slate'), (0, -1, 'wood_grey')): b.poly([(x0 - .25, a[0], a[1] + dz), (x1 + .25, a[0], a[1] + dz), (x1 + .25, c[0], c[1] + dz), (x0 - .25, c[0], c[1] + dz)], m, (0, 0, sg))
+        for q, s in ((P[0], -1), (P[-1], 1)): b.poly([(x0 - .25, q[0], q[1]), (x1 + .25, q[0], q[1]), (x1 + .25, q[0], q[1] + .06), (x0 - .25, q[0], q[1] + .06)], 'slate', (0, s, 0))
         if s9:
             with b.deco():
                 for y, z, s in ((P[0][0], P[0][1], -1), (P[-1][0], P[-1][1], 1)): b.box(x0 - .27, x1 + .27, min(y, y + s * .03), max(y, y + s * .03), z - .13, z + .07, 'metal_grey')
                 for x, s in ((x0 - .25, -1), (x1 + .25, 1)):
                     for a, c in zip(P, P[1:]):
-                        for e, q in ((x + s * .03, s), (x, -s)): b.poly([(e, a[0], a[1] - .13), (e, c[0], c[1] - .13), (e, c[0], c[1] + .07), (e, a[0], a[1] + .07)], 'wood_grey', (q, 0, 0))
+                        for e, q, z1 in ((x + s * .03, s, .07), (x, -s, 0)): b.poly([(e, a[0], a[1] - .13), (e, c[0], c[1] - .13), (e, c[0], c[1] + z1), (e, a[0], a[1] + z1)], 'wood_grey', (q, 0, 0))
                         for z, q in ((.07, 1), (-.13, -1)): b.poly([(x, a[0], a[1] + z), (x + s * .03, a[0], a[1] + z), (x + s * .03, c[0], c[1] + z), (x, c[0], c[1] + z)], 'wood_grey', (0, 0, q))
                 for i, d in enumerate(ds):                             # the bricks round the red gates have their paint
                     if S9_DOORS[i] == 'door_red':
@@ -1028,7 +1031,7 @@ def sheds():
                             for lo, hi in ((d[0] - t, d[0]), (d[1], d[1] + t)): b.box(lo, hi, y1, y1 + .012, k * .1475, (k + 1) * .1475, 'brick_redpaint')
         b.lamp((x0 + x1) / 2 - w * .45, (y0 + y1) / 2, 2.4, 'Сарай', 'bulb', 40)
         b.rects, b.zones = [(x0, y0, x1, y1, 2.4)], [(x0, y0, x1, y1, [], .1)]
-        for i in range(n): b.rooms.append(dict(name=f'Сарай {i + 1}', flat='', rect=[x0 + w * i, y0, x0 + w * (i + 1), y1], z=[0, 2.4], area=round(w * (y1 - y0), 1)))
+        for i in range(n): b.rooms.append(dict(name=f'Сарай {i + 1}', flat='', rect=[x0 + w * i, y0, x0 + w * (i + 1), y1], z=[0, 2.1 if s9 else 2.4], area=round(w * (y1 - y0), 1)))      # S9: the light of the rooms ends under the low eave, else its roof is dark there
         return b
     row('S9', 77.88, -223.39, 109.9, -9.75, 9.75, -4.0, 4.0, [(-4.0, 2.75), (-2.6, 3.5), (4.0, 2.55)], 1, 8, 'Сараи за домом 9 (1991)')
     row('S11', 111.37, -185.31, 110.7, -9.7, 9.7, -3.0, 3.0, [(-3.0, 3.7), (3.0, 2.5)], 1, 7, 'Сарай дома 11 (1991)')

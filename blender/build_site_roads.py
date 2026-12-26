@@ -33,7 +33,7 @@ def build(add, rep):
     houses = [b['pts'] for b in ds.near(town['buildings'], box, 5)]
     # no yards, streams, rails and private fences: the site has its own
     ds.Town.data = {**town, 'buildings': [], 'streams': [], 'rails': []}
-    detail_yard._LAND.update(plots={}, borders={}, yards={}, glass=set())
+    detail_yard._LAND.update(plots={}, borders={}, yards={}, hand=[], glass=set())
     ex = ds.build_street(SITE, None, ground, houses, add, rep)
     return ground, houses, ex
 
