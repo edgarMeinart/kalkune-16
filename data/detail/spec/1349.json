@@ -26,12 +26,8 @@
   "mat": "slate",
   "colour": "#6e2e2a",
   "ridge": "across",
-<<<<<<< HEAD
-  "chimneys": 1
-=======
   "chimneys": 1,
   "peak": 0.6
->>>>>>> street/paving5
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,
@@ -163,10 +159,5 @@
   "colour": "#dcdeda"
  },
  "parts": [],
-<<<<<<< HEAD
- "bare": [],
- "needs_review": true
-=======
  "bare": []
->>>>>>> street/paving5
 }
