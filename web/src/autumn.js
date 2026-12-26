@@ -546,7 +546,7 @@ const OLD_TAR = /* glsl */ `
         vec2 p = mod(k16P.xz, 1024.0);
         float px = max(length(fwidth(k16P.xz)) * 0.5, 0.0005);      // m of ground in half a pixel
         if (wear > 0.03) {
-          float whole = 1.0, wob = k16noise(p * 3.1), fine = k16noise(p * 9.0), crumb = k16noise(p * 27.0);
+          float whole = 1.0, wob = k16noise(p * 3.1), fine = k16noise(mod(p, 89.0) * 9.0), crumb = k16noise(mod(p, 89.0) * 27.0);      // mod: far from the origin the fine grain lay in stripes
           float many = smoothstep(0.45, 0.95, wear);
           // two sizes of patches, the small ones over the large ones; some holes are only filled with gravel
           for (int l = 0; l < 2 && many > 0.0; l++) {
