@@ -19,17 +19,17 @@ export function createSiegeHud({ beat }) {
   count.append(what, digits, ways);
   bar.append(fill);
   root.append(count, wave, bar, info, bosses);
-  let st = { st: 'idle' }, left = 0, timer = 0, sig = '', last = -1, raid = null, points = [];
+  let st = { st: 'idle' }, left = 0, timer = 0, sig = '', last = -1, raids = [], points = [], here = true;
   const rows = new Map();      // boss id -> { row, life, name }
 
   const waits = () => st.st === 'prep' || st.st === 'rest';
   const runs = () => waits() || st.st === 'wave';
   function line() {
-    const down = waits() ? left : raid ? raid.left : null, s = down === null ? null : Math.max(0, Math.ceil(down));
-    const now = `${st.st}|${st.wave}|${st.left}|${st.lives}|${s}|${!!raid}`;
+    const down = waits() ? left : raids.length ? raids[0].left : null, s = down === null ? null : Math.max(0, Math.ceil(down));
+    const now = `${st.st}|${st.wave}|${st.left}|${st.lives}|${s}|${raids.length}`;
     if (now === sig) return;
     sig = now;
-    root.hidden = !runs() && !raid;
+    root.hidden = (!runs() || !here) && !raids.length;
     count.hidden = s === null;
     if (s !== null) {
       what.textContent = waits() ? (st.st === 'prep' ? t('siege.horde') : t('siege.next', { n: st.wave + 1 })) : t('siege.raid');
@@ -68,19 +68,22 @@ export function createSiegeHud({ beat }) {
       }
       line();
     },
-    /** A raid of the director: { p, left (s) }, or null. */
+    /** A raid: { id, p, left (s) }; `left` 0 = it is here. Two at once come from two sides. */
     raid(r) {
-      raid = r && { ...r };
+      raids = raids.filter((x) => x.id !== r.id);
+      if (r.left > 0) raids.push({ ...r });
       sig = '';
       line();
     },
-    /** `feet`, `yaw` = the own player: the arrows show where the horde comes from. */
-    tick(dt, get, feet, yaw) {
+    /** `near` = the horde is at this player, not at others; `feet`, `yaw` = the own player: the arrows show where the horde comes from. */
+    tick(dt, get, feet, yaw, near = true) {
+      if (near !== here) { here = near; sig = ''; line(); }
       if (waits()) left -= dt;
-      if (raid && (raid.left -= dt) < -2) raid = null;
-      if (root.hidden && !raid) return;
+      for (const r of raids) r.left -= dt;
+      if (raids.some((r) => r.left < -2)) raids = raids.filter((r) => r.left >= -2);
+      if (root.hidden && !raids.length) return;
       line();
-      const list = waits() ? points : raid ? [raid.p] : [];
+      const list = waits() ? points : raids.map((r) => r.p);
       while (ways.childElementCount < list.length) ways.append(el('i'));
       while (ways.childElementCount > list.length) ways.lastChild.remove();
       list.forEach((p, i) => {

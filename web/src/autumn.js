@@ -39,6 +39,21 @@ export const shadowFade = (d) => `smoothstep(${FADE_GLSL}, ${d})`;
 			if ( k16Gone < 1.0 ) directLight.color *= mix( ${get}, 1.0, k16Gone );
 		}`);
 }
+/** GLSL: how much of the bank of fog `L` (middle, radius; so many times lower than wide) with the density `k` in its
+ * middle lies between the camera and `p`: 0..1. The density falls to 0 at the rim. */
+const BANK_GLSL = `uniform vec4 k16FogL; uniform vec4 k16FogLc;
+float k16Bank(vec3 p) {
+  if (k16FogLc.w <= 0.0) return 0.0;
+  vec3 s = vec3(1.0, 1.7, 1.0), a = (cameraPosition - k16FogL.xyz) * s, d = (p - k16FogL.xyz) * s - a;
+  float len = length(d), rr = k16FogL.w * k16FogL.w;
+  d /= max(len, 1e-3);
+  float m = -dot(a, d), b2 = dot(a, a) - m * m;
+  if (b2 >= rr) return 0.0;
+  float h = sqrt(rr - b2), t0 = clamp(-m, -h, h), t1 = clamp(len - m, -h, h);
+  float sum = (1.0 - b2 / rr) * (t1 - t0) - (t1 * t1 * t1 - t0 * t0 * t0) / (3.0 * rr);
+  return 1.0 - exp(-k16FogLc.w * sum);
+}`;
+export const BANK = BANK_GLSL;
 THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\nvarying float vFogDepth;\nvarying vec3 vFogWorld;\n#endif';
 THREE.ShaderChunk.fog_vertex = '#ifdef USE_FOG\nvFogDepth = - mvPosition.z;\nvFogWorld = ((mvPosition - viewMatrix[3]) * viewMatrix).xyz;\n#endif';
 THREE.ShaderChunk.fog_pars_fragment = `#ifdef USE_FOG
@@ -50,6 +65,7 @@ uniform float fogNear; uniform float fogFar;
 #endif
 uniform vec4 k16FogH;
 uniform vec3 k16FogSun; uniform vec3 k16FogSunCol;
+${BANK_GLSL}
 #endif`;
 THREE.ShaderChunk.fog_fragment = `#ifdef USE_FOG
 #ifdef FOG_EXP2
@@ -65,9 +81,12 @@ float fogFactor = smoothstep(fogNear, fogFar, vFogDepth);
 vec3 k16fc = fogColor;
 if (k16FogH.z > 0.0) k16fc += k16FogSunCol * k16FogH.z * pow(max(dot(normalize(vFogWorld - cameraPosition), k16FogSun), 0.0), 8.0);
 gl_FragColor.rgb = mix(gl_FragColor.rgb, k16fc, fogFactor);
+gl_FragColor.rgb = mix(gl_FragColor.rgb, k16FogLc.rgb, k16Bank(vFogWorld));
 #endif`;
 /** The uniforms of the height fog: lights.js, fx.js and destruction.js spread them into their materials. */
-export const FOG = { k16FogH: { value: new THREE.Vector4() }, k16FogSun: { value: new THREE.Vector3() }, k16FogSunCol: { value: new THREE.Color() } };
+export const FOG = { k16FogH: { value: new THREE.Vector4() }, k16FogSun: { value: new THREE.Vector3() }, k16FogSunCol: { value: new THREE.Color() },
+  // the bank of an ambush (ambush.js): middle and radius; colour and density
+  k16FogL: { value: new THREE.Vector4() }, k16FogLc: { value: new THREE.Vector4() } };
 
 // Screen-space reflections in puddles (option `ssr`): the colour and the half-size depth of the last frame.
 const ssrU = { uK16PrevCol: { value: null }, uK16PrevDepth: { value: null }, uK16PrevVP: { value: new THREE.Matrix4() }, uK16PrevNF: { value: new THREE.Vector3() } };
@@ -686,7 +705,7 @@ function makeSky(time, shared, city = null) {
     side: THREE.BackSide,
     depthWrite: false,
     fog: false,
-    uniforms: { uTime: time, ...shared, ...city },
+    uniforms: { uTime: time, ...shared, ...city, k16FogL: FOG.k16FogL, k16FogLc: city ? FOG.k16FogLc : { value: new THREE.Vector4() } },
     defines: city ? { K16_CITY: '' } : {},
     vertexShader: /* glsl */ `
       varying vec3 vDir;
@@ -702,6 +721,7 @@ function makeSky(time, shared, city = null) {
       uniform sampler2D tCity; uniform float uCityOn; uniform vec2 uCityPx;
       #endif
       varying vec3 vDir;
+      ${BANK_GLSL}
       ${NOISE_GLSL}
       void main() {
         vec3 d = normalize(vDir);
@@ -734,6 +754,7 @@ function makeSky(time, shared, city = null) {
         #ifdef K16_CITY
         if (uCityOn > 0.5) { vec4 c = texture2D(tCity, gl_FragCoord.xy * uCityPx); col = col * (1.0 - c.a) + c.rgb; }
         #endif
+        col = mix(col, k16FogLc.rgb, k16Bank(cameraPosition + d * 400.0));
         gl_FragColor = vec4(col, 1.0);
       }`,
   });

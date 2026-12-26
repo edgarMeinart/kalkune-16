@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { FOG, shadowFade } from './autumn.js';
+import { BANK, FOG, shadowFade } from './autumn.js';
 
 // The light of a vertex shader without the lights of three.js: the grass (grass.js) and the trees (trees.js). The sun
 // with its shadow map, the light of the sky, the lamps and flashes of the yard, the height fog, the wind and the clock.
@@ -36,6 +36,7 @@ uniform vec3 fogColor;
 uniform float fogDensity;
 uniform vec4 k16FogH;
 uniform vec3 k16FogSun, k16FogSunCol;
+${BANK}
 ${lights.yard.glsl}
 // 1 = the sun shines on the game point p, 0 = it is in the shadow; 1 outside the map
 float k16SunShadow(vec3 p) {

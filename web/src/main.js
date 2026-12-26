@@ -2397,7 +2397,7 @@ function planSize(h) {
 const mapShops = () => SHOPS;
 /** The vehicles for the maps: no wreck, and none with another player in it (a map never shows a single player). */
 const mapMarks = () => vehicles.cars.filter((C) => C.st !== 2 && !C.seats.some((id) => id && id !== vehicles.me))
-  .map((C) => ({ kind: C.kind ? 'btr' : 'car', x: C.pos.x, z: C.pos.z, yaw: 2 * Math.atan2(C.quat.y, C.quat.w) }));
+  .map((C) => ({ kind: C.kind ? 'btr' : 'car', x: C.pos.x, z: C.pos.z, yaw: 2 * Math.atan2(C.quat.y, C.quat.w) })).concat(game?.signals() ?? []);
 const crowd = [];      // the living players for the world map (game.crowd)
 const MINI = 432, MINI_PLAN = 240;      // px of the minimap: the ground outside, the plan of a house
 const MINI_M = 60, MINI_CAR_M = 130;    // m from the middle of the minimap to its rim: on foot, in a car
@@ -2670,7 +2670,7 @@ function place(dt) {
 function driveControls(on) {
   if (seat.s !== 0) return;
   const k = (code) => (on && keys[code] ? 1 : 0);
-  vehicles.setControls(seat.c, { throttle: k('KeyW'), brake: k('KeyS'), foot: k('Space'), steer: k('KeyA') - k('KeyD'), handbrake: k('ShiftLeft') });
+  vehicles.setControls(seat.c, { throttle: game.ambush.chokes ? 0 : k('KeyW'), brake: k('KeyS'), foot: k('Space'), steer: k('KeyA') - k('KeyD'), handbrake: k('ShiftLeft') });
   vehicles.setHorn(seat.c, !!k('KeyH'));
 }
 

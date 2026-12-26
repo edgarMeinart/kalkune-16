@@ -210,7 +210,7 @@ module models are made by `blender/build_attachments.py`; `web/src/attachments.j
 The weapons are Sketchfab models (CC BY, `web/public/LICENSE_weapons.txt`) of the Makarov PM, the AK-74M, the SVD (with
 the PSO-1 scope) and the RPG-7 (PG-7V grenade), at real size, with one baked texture set each and a moving magazine and
 bolt (`blender/weapons/`, `blender/build_props.py`); the armor is an olive plate carrier. The players are MPFB2 humans
-(MakeHuman, CC0) in 8 looks, animated by retargeted mocap (Quaternius Universal Animation Library, CC0): idle, walk, jog,
+(MakeHuman, CC0) in 12 looks (4 of them old people, `blender/build_elders.py`), animated by retargeted mocap (Quaternius Universal Animation Library, CC0): idle, walk, jog,
 sprint, crouch, jump, an aim pose per weapon, the upper body follows the look pitch (`blender/build_chars.py`,
 `web/src/actors.js`). Swimming, ladders, the jump through a window, lying down and getting up, steps aside, turns, the gun
 carried in a sprint a hand that opens a door, the way into a car seat and a reload on the floor come from `tools/build_anims.mjs`. The first-person clips of the Sketchfab weapon packs (idle, shot, reload, reload of an empty

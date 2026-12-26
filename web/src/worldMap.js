@@ -53,6 +53,9 @@ const KINDS = {
   shop: ['shop', '#fff6dc', '#2b6b45', 'map.dealer'],
   btr: ['btr', '#fff6dc', '#9a3322', 'map.btr'],
   car: ['car', CREAM, '#33403a', 'map.car'],
+  sos: ['radio', '#fff6dc', '#d02a18', 'map.sos'],
+  goal: ['check', '#1a2119', '#e8b84a', 'map.goal'],
+  fog: ['skull', '#e6ecec', '#4a5357', 'map.fog'],
 };
 
 /**
@@ -451,7 +454,7 @@ export function createWorldMap({ meta, k20, wt, kvartal, shops = [] }) {
   const list = [];         // the icons of the last picture: { kind, x, z, name }
   function blips(marks) {
     list.length = 0;
-    for (const m of marks) if (m.kind !== 'shop') list.push({ kind: m.kind, x: m.x, z: m.z, name: t(KINDS[m.kind][3]) });
+    for (const m of marks) if (m.kind !== 'shop') list.push({ kind: m.kind, x: m.x, z: m.z, name: m.name ?? t(KINDS[m.kind][3]) });
     for (const p of [...shops, ...marks.filter((m) => m.kind === 'shop')]) list.push({ kind: 'shop', x: p.x, z: p.z, name: p.name ? named(p.name) : t(KINDS.shop[3]) });
     return list;
   }
@@ -625,11 +628,11 @@ export function createWorldMap({ meta, k20, wt, kvartal, shops = [] }) {
       const at = (p) => { const dx = (p.x - player.x) * s, dz = (p.z - player.z) * s, d = Math.hypot(dx, dz), f = d > edge ? edge / d : 1; return [R + dx * f, R + dz * f, d > edge, Math.atan2(dz, dx)]; };
       const all = blips(marks);
       // the nearest shop and the nearest BTR stay on the rim, the others only inside
-      for (const kind of ['car', 'btr', 'shop']) {
+      for (const kind of ['car', 'btr', 'shop', 'fog', 'goal', 'sos']) {
         const near = all.filter((b) => b.kind === kind).map((b) => ({ b, d: Math.hypot(b.x - player.x, b.z - player.z) })).sort((p, q) => q.d - p.d);
         near.forEach(({ b, d }, i) => {
           const [x, y, out] = at(b);
-          if (out && (kind === 'car' || i < near.length - 1 || d > 600)) return;
+          if (out && kind !== 'sos' && kind !== 'goal' && (kind === 'car' || kind === 'fog' || i < near.length - 1 || d > 600)) return;
           blip(ctx, kind, x, y, (out ? 7.5 : kind === 'car' ? 8 : 10) * u);
         });
       }
