@@ -17,7 +17,11 @@
 ],
 "things":[
 {"id":"barrier:-1004_-1498","kind":"barrier","x":-1004.01,"z":-1498.16,"yaw":41.0,"h":1.0,"source":"photo","photos":["r122135972_27f_2011-09.webp"]},
-{"id":"barrier:-1013_-1487","kind":"barrier","x":-1013.37,"z":-1487.37,"yaw":74.7,"h":1.0,"source":"photo","photos":["r122135972_27f_2011-09.webp"]}
+{"id":"barrier:-1013_-1487","kind":"barrier","x":-1013.37,"z":-1487.37,"yaw":74.7,"h":1.0,"source":"photo","photos":["r122135972_27f_2011-09.webp"]},
+{"id":"railing:-1011_-1504","kind":"railing","x":-1010.89,"z":-1503.74,"yaw":0,"h":0.9,"source":"photo","pts":[[-1001.3,-1495.71],[-1012.04,-1504.66],[-1017.66,-1508.88],[-1020.8,-1511.38]],"colour":"#e6e6e0","photos":["r122135972_28f_2011-09.webp","r122135972_28b_2011-09.webp"]},
+{"id":"railing:-1016_-1498","kind":"railing","x":-1015.9,"z":-1497.79,"yaw":0,"h":0.9,"source":"photo","pts":[[-1006.4,-1489.67],[-1013.19,-1495.55],[-1016.26,-1498.08],[-1021.83,-1502.32],[-1025.91,-1505.25]],"colour":"#e6e6e0","photos":["r122135972_28f_2011-09.webp","r122135972_28b_2011-09.webp"]},
+{"id":"railing:-992_-1488","kind":"railing","x":-991.67,"z":-1487.73,"yaw":0,"h":0.9,"source":"photo","pts":[[-982.16,-1479.61],[-988.26,-1484.75],[-994.3,-1490.01],[-1001.3,-1495.71]],"colour":"#e6e6e0","photos":["r122135972_27f_2011-09.webp","r122135972_27b_2011-09.webp"]},
+{"id":"railing:-997_-1481","kind":"railing","x":-996.98,"z":-1481.45,"yaw":0,"h":0.9,"source":"photo","pts":[[-987.33,-1473.5],[-993.41,-1478.65],[-998.12,-1482.39],[-1002.6,-1486.4],[-1006.4,-1489.67]],"colour":"#e6e6e0","photos":["r122135972_27f_2011-09.webp","r122135972_27b_2011-09.webp"]}
 ],
 "quality":[
 {"road":122135972,"s0":400.0,"s1":425.0,"measured":true,"photo":true,"photos":["r122135972_16f_2011-09.webp","r122135972_16b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":0,"verges":["grass","grass"]},
@@ -31,8 +35,8 @@
 {"road":122135972,"s0":600.0,"s1":625.0,"measured":true,"photo":true,"photos":["r122135972_24f_2011-09.webp","r122135972_24b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":0,"verges":["grass","grass"]},
 {"road":122135972,"s0":625.0,"s1":650.0,"measured":true,"photo":true,"photos":["r122135972_25f_2011-09.webp","r122135972_25b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":0,"verges":["dirt","grass"]},
 {"road":122135972,"s0":650.0,"s1":675.0,"measured":true,"photo":true,"photos":["r122135972_26f_2011-09.webp","r122135972_26b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":0,"verges":["grass","grass"]},
-{"road":122135972,"s0":675.0,"s1":700.0,"measured":true,"photo":true,"photos":["r122135972_27f_2011-09.webp","r122135972_27b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"dirt","loose_stone":0,"verges":["dirt","dirt"]},
-{"road":122135972,"s0":700.0,"s1":725.0,"measured":true,"photo":true,"photos":["r122135972_28f_2011-09.webp","r122135972_28b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"dirt","loose_stone":0,"verges":["dirt","dirt"]},
+{"road":122135972,"s0":675.0,"s1":700.0,"measured":true,"photo":true,"photos":["r122135972_27f_2011-09.webp","r122135972_27b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":0,"verges":["grass","grass"]},
+{"road":122135972,"s0":700.0,"s1":725.0,"measured":true,"photo":true,"photos":["r122135972_28f_2011-09.webp","r122135972_28b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":0,"verges":["grass","grass"]},
 {"road":1232801574,"s0":275.0,"s1":300.0,"measured":false,"photo":false,"why":"both edges by rule"},
 {"road":1232801574,"s0":300.0,"s1":325.0,"measured":false,"photo":false,"why":"both edges by rule"},
 {"road":1232801574,"s0":325.0,"s1":350.0,"measured":false,"photo":false,"why":"both edges by rule"}
