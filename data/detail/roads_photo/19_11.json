@@ -169,7 +169,7 @@
    "s0": 0.0,
    "s1": 25.0,
    "road": {
-    "surface": "asphalt_patched",
+    "surface": "asphalt",
     "width": null,
     "wear": 2,
     "potholes": 1,

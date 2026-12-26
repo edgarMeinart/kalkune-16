@@ -1,0 +1,152 @@
+{
+ "tile": [
+  11,
+  5
+ ],
+ "segments": [
+  {
+   "id": 122135969,
+   "s0": 0.0,
+   "s1": 25.0,
+   "road": {
+    "surface": "dirt",
+    "width": null,
+    "wear": 3,
+    "potholes": 1,
+    "ruts": {
+     "depth": 0.06,
+     "gauge": 1.5,
+     "grass_mid": false
+    },
+    "puddles": 2,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "centre": "none",
+   "edges": "none",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r122135969_0f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "6sdvbfsZUI1jDDpSC9Hq8g",
+     "dist": 7.3
+    },
+    {
+     "file": "r122135969_0b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "6sdvbfsZUI1jDDpSC9Hq8g",
+     "dist": 7.3
+    }
+   ]
+  },
+  {
+   "id": 122135969,
+   "s0": 25.0,
+   "s1": 50.0,
+   "road": {
+    "surface": "gravel",
+    "width": null,
+    "wear": 2,
+    "potholes": 0,
+    "ruts": {
+     "depth": 0.02,
+     "gauge": 1.5,
+     "grass_mid": false
+    },
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 2,
+    "marking": null
+   },
+   "centre": null,
+   "edges": null,
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r122135969_1f_2023-05.webp",
+     "date": "2023-05",
+     "pano": "qxacJmXquUwVB4cqX47d7Q",
+     "dist": 2.4
+    },
+    {
+     "file": "r122135969_1b_2023-05.webp",
+     "date": "2023-05",
+     "pano": "qxacJmXquUwVB4cqX47d7Q",
+     "dist": 2.4
+    }
+   ]
+  }
+ ],
+ "junctions": [
+  {
+   "id": "jct:-1305_-975",
+   "at": [
+    -1304.63,
+    -975.08
+   ],
+   "marks": [],
+   "photos": [
+    "r122135969_0f_2011-09.webp"
+   ]
+  },
+  {
+   "id": "jct:-1484_-1023",
+   "at": [
+    -1483.87,
+    -1023.37
+   ],
+   "marks": [],
+   "photos": [
+    "j-1484_-1023_a3_2011-09.webp",
+    "j-1484_-1023_m2_2011-09.webp",
+    "j-1484_-1023_m3_2011-09.webp",
+    "r39066574_26b_2011-09.webp"
+   ]
+  }
+ ],
+ "things": [
+  {
+   "id": "pole:-1450_-1021",
+   "kind": "pole",
+   "x": -1449.69,
+   "z": -1021.11,
+   "yaw": 348.9,
+   "h": 7.3,
+   "source": "photo",
+   "photos": [
+    "j-1484_-1023_a3_2011-09.webp",
+    "j-1484_-1023_m2_2011-09.webp",
+    "j-1484_-1023_m3_2011-09.webp",
+    "r39066574_26b_2011-09.webp"
+   ],
+   "post": "wood",
+   "wires": []
+  },
+  {
+   "id": "pole:-1458_-1023",
+   "kind": "pole",
+   "x": -1458.05,
+   "z": -1023.32,
+   "yaw": 350.5,
+   "h": 7.6,
+   "source": "photo",
+   "photos": [
+    "j-1484_-1023_a3_2011-09.webp",
+    "j-1484_-1023_m2_2011-09.webp",
+    "j-1484_-1023_m3_2011-09.webp",
+    "r39066574_26b_2011-09.webp"
+   ],
+   "post": "wood",
+   "wires": []
+  }
+ ],
+ "drop": []
+}
