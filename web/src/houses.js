@@ -35,9 +35,8 @@ export function partCounts(meta) {
 /**
  * @param {object} meta             k16_meta.json
  * @param {THREE.Object3D} root     the loaded model (gltf.scene)
- * @returns {object[]} `{ id, key, name, title, acc, fem, plan, group, x, y, z, yaw, cos, sin, local, world, inside, owns,
- *   material, panes, ownsPane }`: `title` = the name in the HUD ("Дом 16"), `acc` = the same as an object ("дом 16"), `fem` =
- *   a feminine noun (the form of the verbs)
+ * @returns {object[]} `{ id, key, name, plan, group, x, y, z, yaw, cos, sin, local, world, inside, owns, material, panes,
+ *   ownsPane }`
  */
 export function createHouses(meta, root) {
   // the first pane of each house, and the end of the last range
@@ -68,14 +67,13 @@ export function createHouses(meta, root) {
     { key: '14', name: meta.k14.name, plan: '14', frame: same, nodes: /^((solid|deco|glass)__J[1-3]_|col__K14$|door_J[1-3]_)/,
       inside: (x, z, pad = 0) => inRects(meta.k14.boxes, x, z, pad) },
     { key: 'WT', name: meta.wt.name, plan: 'WT', frame: wt, nodes: /^((solid|deco|glass)__T[12]_|door_T[12]_)/,
-      title: 'Водонапорная башня', acc: 'водонапорную башню', fem: true,
       inside: (x, z, pad = 0) => inRects(meta.wt.boxes, ...wt.local(x, z), pad) },
     { key: '22', name: meta.k22.name, plan: '22', frame: same, nodes: /^((solid|deco|glass)__N[1-5]_|door_N[1-5]_)/,
       inside: (x, z, pad = 0) => inRects(meta.k22.boxes, x, z, pad) },
-    { key: 'G', name: meta.gar.name, plan: 'G', frame: same, nodes: /^((solid|deco)__Q\d_|col__Q\d_|door_Q\d_)/, title: 'Гаражи', acc: 'гаражи',
+    { key: 'G', name: meta.gar.name, plan: 'G', frame: same, nodes: /^((solid|deco)__Q\d_|col__Q\d_|door_Q\d_)/,
       inside: () => false },
     // the quarter at Jubilejas iela and the yards (kvartal.js): always the last one
-    { key: 'KV', name: meta.kv.name, plan: 'KV', frame: same, nodes: /^((solid|deco)__V\d\d_|col__V$|door_V\d\d_)/, title: 'Квартал', acc: 'квартал',
+    { key: 'KV', name: meta.kv.name, plan: 'KV', frame: same, nodes: /^((solid|deco)__V\d\d_|col__V$|door_V\d\d_)/,
       inside: () => false },
   ];
   return defs.map((d, id) => {
@@ -93,7 +91,7 @@ export function createHouses(meta, root) {
     const panes = [paneStart[id], paneStart[id + 1]];
     const ownsPane = (i) => i >= firstExtra ? extras[i - firstExtra]?.h === id : i >= panes[0] && i < panes[1];
     return {
-      id, key: d.key, name: d.name, title: d.title ?? `Дом ${d.key}`, acc: d.acc ?? `дом ${d.key}`, fem: !!d.fem, plan: d.plan, group,
+      id, key: d.key, name: d.name, plan: d.plan, group,
       x: f.x, y: f.y, z: f.z, yaw: f.yaw, cos: f.cos, sin: f.sin, local: f.local, world: f.world,
       /** A game point inside the outer walls of the house (`pad` m wider). */
       inside: d.inside ?? f.inside,

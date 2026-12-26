@@ -13,9 +13,12 @@ import { setupAudio } from './audio.js';
 import { createAmbience } from './ambience.js';
 import { createPhysics, GROUP_STATIC } from './physics.js';
 import { createFx, surfaceOf } from './fx.js';
+import { groundOf, SITE_RECT } from './ground.js';
 import { createGlass } from './glass.js';
 import { createWindows } from './windows.js';
 import { loadActors, fetchActorFiles } from './actors.js';
+import { onLang, say, t } from './i18n.js';
+import { nameKey, named } from './names.js';
 import { setupCurtains } from './curtains.js';
 import { arrived, asset, json, loaded } from './assets.js';
 import { readCatalog } from './tiles.js';
@@ -26,6 +29,7 @@ import { setupProps } from './props.js';
 import { createLods, capLevels, CAPS } from './lod.js';
 import { createResolution } from './resolution.js';
 import { setupTrees } from './trees.js';
+import { createTreeFall } from './treeFall.js';
 import { createGrass } from './grass.js';
 import { createReeds } from './reeds.js';
 import { createFalls } from './falls.js';
@@ -40,15 +44,17 @@ import { createThings } from './things.js';
 import { createRoadLamps } from './roadLamps.js';
 import { laySiteRoads } from './siteRoads.js';
 import { siteGrid } from './siteGrid.js';
-import { createWorldMap, MAP_W, MAP_H } from './worldMap.js';
+import { createWorldMap } from './worldMap.js';
 import { createGarages } from './garages.js';
 import { createSigns } from './signs.js';
 import { createKvartal, mergeKvartal, shareMaterials } from './kvartal.js';
 import { setupVehicles } from './vehicles.js';
 import { createInventory } from './inventory.js';
+import { SHOPS, createShops } from './shops.js';
+import { createShopView } from './shopView.js';
 import { createHud } from './hud.js';
 import { opts } from './menu.js';
-import { menu, gfx, on, LOADING_KEY } from './start.js';
+import { menu, gfx, lock, on, LOADING_KEY } from './start.js';
 import { label, slot } from './binds.js';
 import { WEATHER_ICONS, fill, icon } from './glyphs.js';
 
@@ -67,7 +73,8 @@ const EYE_SPEED = 5;                  // m/s: the eye goes to the height of a ne
 const PRONE_PITCH = [-0.35, 0.6];     // the view of a player who lies (rad)
 const PRONE_WATER = 0.25;             // no lying down in deeper water
 const COLLIDE_LAYER = 1;
-const LEVEL_NAMES = { B1: 'Подвал', F1: '1-й этаж', F2: '2-й этаж', F3: '3-й этаж', F4: '4-й этаж', F5: '5-й этаж', AT: 'Технический чердак', entry: 'Входная площадка', RF: 'Крыша' };
+/** The name of a level: `F2` = the 2nd floor, `B1`, `AT`, `entry`, `RF`, `pass`. */
+const levelName = (l) => (/^F\d$/.test(l) ? t('level.n', { n: l[1] }) : t(`level.${l}`));
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const NOCULL = new URLSearchParams(location.search).has('nocull');      // no occlusion culling (to compare)
@@ -76,8 +83,6 @@ const NODETAIL = new URLSearchParams(location.search).has('nodetail');  // the p
 const $ = (id) => document.getElementById(id);
 const overlay = $('overlay');
 const resumeBtn = $('resume');
-const nameInput = $('name');
-const joinBox = $('join');
 const netStatus = $('netstatus');
 const status = $('status');
 const bar = $('bar');
@@ -117,11 +122,11 @@ renderer.domElement.addEventListener('webglcontextlost', (e) => {
   localStorage.setItem(LOADING_KEY, '1');
   if (document.pointerLockElement) document.exitPointerLock();
   inventory?.close(false);
-  joinBox.hidden = true;
+  lock(true);
   resumeBtn.hidden = false;
-  resumeBtn.textContent = 'Обновить';
-  status.textContent = '';
-  netStatus.textContent = 'Видеокарта перезапустилась. Обновите страницу.';
+  say(resumeBtn, 'menu.reload');
+  say(status, '');
+  say(netStatus, 'load.gpuLost');
   menu.paused = true;
   menu.show('menu');
   overlay.classList.remove('hidden');
@@ -169,10 +174,15 @@ let game = null;        // multiplayer layer, set after the model is loaded
 function showMap(on) {
   mapOpen = on;
   sheetEl.hidden = !on;
-  if (meta && game) updateMaps();
+  if (worldShown) occlusion.hold();      // the 3D picture stood still under the map
+  worldShown = false;
+  if (!meta || !game) return;
+  updateMaps();
+  if (worldShown) { game.fire(false); game.aim(false); game.wheelClose(); }
 }
-// key M shows the world map, not the plan of a house: 1 and 2 select its layer, the mouse wheel its zoom
-const worldMapOn = () => mapOpen && !!worldMap && !!game && !houseAt(player.start.x, player.start.z, player.start.y - RADIUS);
+// key M shows the world map, not the plan of a house (updateMaps): it takes the mouse, the keys 1 and 2 select its layer
+let worldShown = false;
+const worldMapOn = () => worldShown && !!game;
 addEventListener('keydown', (e) => {
   if (!overlay.classList.contains('hidden')) return;      // the menus: start.js
   const code = slot(e.code);
@@ -180,14 +190,14 @@ addEventListener('keydown', (e) => {
   // a key that `releaseKeys` or a stance change let go starts again only with a new press
   if (!e.repeat || keys[code] !== false) keys[code] = true;
   if (code === 'KeyI' && !e.repeat) { inventory?.toggle(); return; }
-  if (inventory?.isOpen) return;
+  if (inventory?.isOpen || shopView?.isOpen) return;
   if (opts.crouchToggle && !e.repeat && !seat && !prone) {
     if (code === 'KeyC' || code === 'ControlLeft' || code === 'ControlRight') crouchOn = !crouchOn;
     else if (code === 'Space' || code === 'ShiftLeft' || code === 'ShiftRight') crouchOn = false;      // a jump or a run stands him up
   }
   if (code === 'KeyE') {
     if (seat) game?.leaveSeat();
-    else if (canAct() && !game?.defuse()) {
+    else if (canAct() && !(!e.repeat && game?.quests.press()) && !game?.quests.talking && !game?.defuse() && !openShop()) {
       // a car in front or beside: the seat wheel (before doors, switches and curtains)
       const c = vehicles && game ? carInReach() : -1;
       if (c >= 0) game.openSeats(c);
@@ -204,23 +214,30 @@ addEventListener('keydown', (e) => {
   } else if (code === 'KeyZ' && !e.repeat) lieDown();
   if (code === 'KeyB' && !e.repeat) game?.nextMode();
   if (code === 'KeyN' && !e.repeat) game?.toggleDevice();
-  if (code === 'KeyF') game?.detonate();
+  if (code === 'KeyG' && !e.repeat) game?.grip(true);
+  if (code === 'KeyH' && !e.repeat && !seat) game?.nextNade();
+  if (code === 'KeyF') { if (worldMapOn()) worldMap.center(); else game?.detonate(); }
   if (code === 'KeyT') game?.cycleFuse();
-  if (code === 'KeyR' && !(seat && seat.s === 0)) game?.reload();
+  if (code === 'KeyR' && !(seat && seat.s === 0 && !btrSeat())) game?.reload();
   if ((code === 'Digit1' || code === 'Digit2') && worldMapOn() && !game.wheelOpen) {
     worldMap.layer = +code[5];
-    updateMaps();
   } else if (code.startsWith('Digit')) game?.digit(+code[5] - 1);
   if (code === 'KeyM' && !e.repeat) showMap(!mapOpen);
   if (code === 'KeyP') openEnvMenu();
   if (code === 'Space' || e.code === 'Space' || e.code === 'Tab' || e.code.startsWith('Arrow')) e.preventDefault();
 });
-addEventListener('keyup', (e) => { const code = slot(e.code); if (code !== null) keys[code] = false; });
+addEventListener('keyup', (e) => {
+  const code = slot(e.code);
+  if (code === null) return;
+  keys[code] = false;
+  if (code === 'KeyG') game?.grip(false);
+});
 let yaw = 0, pitch = 0;
 let mouseDX = 0, mouseDY = 0;     // turn since the last frame: the first-person weapon sways behind it
 document.addEventListener('mousemove', (e) => {
   if (document.pointerLockElement !== document.body) return;
-  // the open weapon wheel takes the mouse: the view stands
+  // the open world map and the open weapon wheel take the mouse: the view stands
+  if (worldMapOn() && !game.wheelOpen) { worldMap.move(e.movementX, e.movementY); return; }
   if (game?.wheelOpen) { game.wheelMove(e.movementX, e.movementY); return; }
   // slower in the sights (zoom) and in the scope; the two factors of the player
   const f = 0.0022 * (game?.sensitivity ?? 1) * (game?.aiming ? opts.adsSens : opts.sens) / 100;
@@ -232,6 +249,12 @@ document.addEventListener('mousemove', (e) => {
 });
 document.addEventListener('mousedown', (e) => {
   if (document.pointerLockElement !== document.body) return;
+  if (worldMapOn() && !game.wheelOpen) {
+    if (e.button === 0) worldMap.press();
+    if (e.button === 1) e.preventDefault();
+    if (e.button === 2) worldMap.waypoint = null;
+    return;
+  }
   if (e.button === 0) game?.fire(true);
   if (e.button === 1) { e.preventDefault(); game?.wheelDown(); }
   if (e.button === 2) {
@@ -240,6 +263,7 @@ document.addEventListener('mousedown', (e) => {
   }
 });
 document.addEventListener('mouseup', (e) => {
+  if (e.button === 0) worldMap?.release();
   if (e.button === 0) game?.fire(false);
   if (e.button === 1) game?.wheelUp();
   if (e.button === 2 && !opts.aimToggle) game?.aim(false);
@@ -247,10 +271,8 @@ document.addEventListener('mouseup', (e) => {
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 document.addEventListener('wheel', (e) => {
   if (document.pointerLockElement !== document.body) return;
-  if (worldMapOn()) {
-    worldMap.zoomBy(-Math.sign(e.deltaY));
-    updateMaps();
-  } else game?.cycleWeapon(Math.sign(e.deltaY));
+  if (worldMapOn()) worldMap.wheel(e.deltaY);
+  else game?.cycleWeapon(Math.sign(e.deltaY));
 });
 
 // A spectator and a dead player cannot open doors.
@@ -266,14 +288,15 @@ function runEnter() {
 function choose(action) {
   enter = action;
   if (game) { runEnter(); return; }
-  joinBox.hidden = nameInput.disabled = true;
-  netStatus.textContent = '';
+  lock(true);
+  say(netStatus, '');
   loadWorld();
 }
-export function play(name, look) {
+/** `access` = what `join` sends for the profile (profile.js). */
+export function play(name, look, access) {
   choose(() => {
     document.body.requestPointerLock();
-    game.join(name, look);
+    game.join(name, look, access);
   });
 }
 export function spectate() {
@@ -283,15 +306,14 @@ export function spectate() {
     placePlayer(meta.spawn.x, 6, meta.spawn.z - 6, Math.PI);
   });
 }
-function onMode(mode, text = '') {
+function onMode(mode, problem = '') {
   if (lost) return;
   const start = mode === 'menu';
-  joinBox.hidden = !start;
-  nameInput.disabled = !start;
+  lock(!start);
   resumeBtn.hidden = start;
-  resumeBtn.textContent = 'Продолжить';
-  netStatus.textContent = text;
-  status.textContent = '';
+  say(resumeBtn, 'menu.resume');
+  say(netStatus, problem);
+  say(status, '');
   menu.paused = !start;
   if (start) { showMap(false); document.exitPointerLock(); }
 }
@@ -303,15 +325,16 @@ resumeBtn.addEventListener('click', () => {
 $('kitopen').addEventListener('click', () => inventory?.open());
 document.addEventListener('pointerlockchange', () => {
   const locked = document.pointerLockElement === document.body;
-  if (locked) inventory?.close(false);
+  if (locked) { inventory?.close(false); shopView?.close(false); }
   // the inventory takes the mouse pointer: no pause panel
-  overlay.classList.toggle('hidden', locked || !!inventory?.isOpen);
+  overlay.classList.toggle('hidden', locked || !!inventory?.isOpen || !!shopView?.isOpen);
   if (!locked) {
     game?.wheelClose();
     releaseKeys();
     restoreBtn.hidden = !game?.canRestore;
+    showSiegeButton();
     $('kitopen').disabled = !inventory?.canOpen;
-    if (!inventory?.isOpen) menu.show(envNext ? 'envpage' : 'menu');
+    if (!inventory?.isOpen && !shopView?.isOpen) menu.show(envNext ? 'envpage' : 'menu');
     envNext = false;
   }
 });
@@ -323,6 +346,18 @@ const restoreBtn = $('restore');
 restoreBtn.addEventListener('click', () => {
   game.restore();
   document.body.requestPointerLock();       // back to the game: the player sees the new house
+});
+
+// ---------------------------------------------------------------- the siege (pause panel): any living player calls it for all
+const siegeBtn = $('siegebtn');
+function showSiegeButton() {
+  const can = game?.siegeCan;
+  siegeBtn.hidden = !can;
+  say(siegeBtn, can === 'stop' ? 'siege.stop' : 'siege.start');
+}
+siegeBtn.addEventListener('click', () => {
+  game.siege(game.siegeCan === 'start');
+  document.body.requestPointerLock();
 });
 
 // ---------------------------------------------------------------- time and weather menu (pause panel, key P)
@@ -339,7 +374,7 @@ function syncEnvMenu() {
   showWeatherPick(WEATHERS.findIndex((w) => w.id === s.weather));
   const can = !game || game.canSetEnv;
   for (const el of envBox.querySelectorAll('input, .picks button')) el.disabled = !can;
-  envNote.textContent = can ? '' : 'Время и погоду меняет только живой игрок.';
+  say(envNote, can ? '' : 'env.note');
 }
 // `change` = { hour (of the day, 0..24) } or { weather (index of WEATHERS) }
 function chooseEnv(change) {
@@ -390,13 +425,17 @@ let lods = null;            // the levels of detail of players, weapons, items, 
 let occlusion = null;       // the main view does not draw the cells that walls hide (occlusion.js)
 let beacon = null;          // the red light on the mast of the water tower (beacon.js)
 let trees = null;           // the trees of the site and of the territory (trees.js)
+let treeFall = null;        // the trees that lean and fall (treeFall.js)
 let vertexLight = null;     // the light of the grass and of the trees (vertexLight.js)
 let grass = null;           // the blades of grass round the camera (grass.js)
 let pond = null;            // the pond in the yard of house 16 and its willows (pond.js)
 let town = null;            // the territory round the site: streamed tiles, the far layer (town.js)
 let falls = null;           // the falls of the streams (falls.js)
 let reeds = null;           // the reeds round the lake Mičurinieša ezers (reeds.js)
-let vehicles = null;        // the cars: Moskvich-2140 in the yard of each house (vehicles.js)
+let shops = null;           // the arms dealers (shops.js)
+let shopView = null;        // the goods of a dealer (shopView.js)
+let vehicles = null;        // the cars: Moskvich-2140 in the yard of each house, the BTRs (vehicles.js)
+let btrFile = null;         // btr.glb on its way: the start does not wait for it; `prepareRest` gives it to the BTRs
 let kvartal = null;         // the quarter at Jubilejas iela: its buildings, rooms, roofs (kvartal.js)
 let garages = null;         // the garages: gates, light of the day, colliders, HUD (garages.js)
 let inventory = null;       // the weapons and their modules (inventory.js, key I)
@@ -431,20 +470,24 @@ function applyOpts() {
 on.gfx = applyGraphics;
 on.opts = applyOpts;
 on.page = (id) => { if (id === 'envpage') syncEnvMenu(); };
-const HOURS = [['dawn', 'Рассвет', 7.25], ['clear', 'Утро', 9], ['clear', 'День', 13], ['dusk', 'Закат', 16.5], ['moon', 'Вечер', 18.5], ['moon', 'Ночь', 23]];
-menu.picks($('envhours'), HOURS.map(([pic, text, hour]) => ({ icon: pic, text, on: () => {
+on.forget = () => game.forget();
+on.signed = () => game?.signed;
+// the sheet of the map is drawn again with its texts
+onLang(() => { lastClock = ''; if (meta && game) { updateHud(); updateMaps(); } });
+const HOURS = [['dawn', 'env.dawn', 7.25], ['clear', 'env.morning', 9], ['clear', 'env.day', 13], ['dusk', 'env.dusk', 16.5], ['moon', 'env.evening', 18.5], ['moon', 'env.night', 23]];
+menu.picks($('envhours'), HOURS.map(([pic, key, hour]) => ({ icon: pic, key, on: () => {
   envHour.value = String(hour);
   envClock.textContent = clockText(hour);
   chooseEnv({ hour });
 } })));
-const weatherPicks = menu.picks($('envweather'), WEATHERS.map((w, weather) => ({ icon: WEATHER_ICONS[w.id], text: w.ru, on: () => { chooseEnv({ weather }); showWeatherPick(weather); } })));
+const weatherPicks = menu.picks($('envweather'), WEATHERS.map((w, weather) => ({ icon: WEATHER_ICONS[w.id], key: `weather.${w.id}`, on: () => { chooseEnv({ weather }); showWeatherPick(weather); } })));
 function showWeatherPick(i) { weatherPicks.forEach((b, k) => b.classList.toggle('on', k === i)); }
 applyOpts();
 applyGraphics();
 
-function progress(p, text) {
+function progress(p, key, params) {
   bar.style.width = `${Math.round(p * 100)}%`;
-  if (text) status.textContent = text;
+  say(status, key, params);
 }
 
 // The bar: the downloads (to DOWNLOADED), then the build of the world (`BUILD_STEPS` calls of `built`).
@@ -452,7 +495,7 @@ const DOWNLOADED = 0.6, BUILT = 0.7, BUILD_STEPS = 13;
 let steps = 0;
 function showLoading() {
   const part = loaded();
-  progress(DOWNLOADED * part + (BUILT - DOWNLOADED) * Math.min(1, steps / BUILD_STEPS), part < 1 ? `Загрузка модели… ${Math.floor(100 * part)}%` : 'Сборка мира…');
+  progress(DOWNLOADED * part + (BUILT - DOWNLOADED) * Math.min(1, steps / BUILD_STEPS), ...(part < 1 ? ['load.model', { n: Math.floor(100 * part) }] : ['load.world']));
 }
 /** After a long part of `load`: the page answers and shows the progress. */
 function built() {
@@ -522,7 +565,7 @@ async function buildWorld() {
   const furniture = Promise.all([loadModel(gltfLoader, 'furniture.glb'), fetch(asset('furniture.json')).then(r => r.json())]);
   const fixtures = loadModel(gltfLoader, 'lights.glb');
   const carModel = loadModel(gltfLoader, 'car.glb');
-  const carSpots = fetch(asset('cars.json')).then((r) => r.json());
+  const carSpots = fetch(asset('cars.json')).then((r) => r.json()), btrMeta = fetch(asset('btr_meta.json')).then((r) => r.json());
   const gltf = await loadModel(gltfLoader, 'k16.glb');
   const c4Scene = (await c4).scene;
   c4Models = { charge: c4Scene.getObjectByName('c4'), detonator: c4Scene.getObjectByName('detonator') };
@@ -617,7 +660,7 @@ async function buildWorld() {
       node.traverse((o) => { if (o.isMesh) list.push({ pos: o.geometry.attributes.position.array, idx: o.geometry.index.array }); });
       yield* list;
     }
-  }(), townMeta.site));
+  }(), townMeta.site), true);
   physics.setFilter(world.staticParts, world.soilParts);
   autumn.setGround(destruction.terrain.surfaceY);
   garages = createGarages({ meta, doors, lights, physics, group: GROUP_STATIC, camera, turn: turnDoor, audio, holes: destruction.house(6), ground: destruction.terrain.surfaceY,
@@ -658,7 +701,9 @@ async function buildWorld() {
   trees = await setupTrees({ scene, meta, camera, renderer, terrain: destruction.terrain, gltfLoader, light: vertexLight, scope: autumn.scope });
   await built();
   grass.addHouses(townMeta.houses.filter((h) => !h.gone));
-  worldMap = createWorldMap({ meta, k20, wt, kvartal });
+  worldMap = createWorldMap({ meta, k20, wt, kvartal, shops: mapShops() });
+  sheetEl.append(worldMap.ui);
+  $('hud').prepend(worldMap.marker);
   fx = createFx({ scene, octree, world, light: lights, ambient: autumn.light });
   lights.attach({ world, destruction, audio, fx });
   glass = createGlass({ scene, meta, root: gltf.scene, doors, physics, fx, destruction, world, light: lights, place: placeDoor });
@@ -674,6 +719,7 @@ async function buildWorld() {
   reeds.enabled = gfx.grass;
   falls = createFalls({ scene, camera, light: autumn.light });
   things = createThings({ scene, renderer, physics, world, audio, fx, camera, grass });
+  treeFall = createTreeFall({ scene, camera, renderer, trees, physics, world, terrain: destruction.terrain, fx, audio, lights });
   roadLamps = createRoadLamps({ camera, lights, autumn, things });
   if (Object.keys(catalog.tiles).length) {
     detail = await setupDetail({ scene, renderer, camera, partsFile, catalog, townHouses: townMeta.houses, fixtures: (await fixtures).scene, lights, destruction, physics, autumn, audio, fx, occlusion, things });
@@ -685,11 +731,15 @@ async function buildWorld() {
   lods.enabled = gfx.lod;
   // the cars: offline each car is simulated here; `welcome.cars` of the server replaces them (game.js)
   vehicles = await setupVehicles({ scene, physics, world, fx, audio, lights, lods, autumn, town, pond, trees, occlusion, destruction, camera,
-    gltf: await carModel, spots: (await carSpots).cars });
+    gltf: await carModel, btrMeta: await btrMeta, spots: await carSpots });
+  btrFile = loadModel(gltfLoader, 'btr.glb');
+  btrFile.catch(() => {});      // `prepareRest` reports a fault
   vehicles.boxed = garages.hides;
   things.setCars(vehicles);
+  treeFall.setCars(vehicles);
   await built();
   actors = await loadActors({ scene, camera, physics, fx, fpLayer: FP_LAYER, scope: autumn.scope, light: lights, lods, files: actorFiles });
+  shops = createShops({ scene, camera, world, actors, lights, autumn, lods, renderer, ready: (x, z) => !town || town.ready(x, z) });
   actors.setHairCoverage(gfx.aa);
   renderer.shadowMap.needsUpdate = true;
   still(gltf.scene);
@@ -725,7 +775,7 @@ async function buildOctree(root) {
       const v = index.getX(k);
       return verts[v] ??= new THREE.Vector3().fromBufferAttribute(pos, v).applyMatrix4(obj.matrixWorld);
     };
-    const surface = surfaceOf(obj.material.name);
+    const surface = surfaceOf(obj.material.name), ground = groundOf(obj.material.name);
     const k16h = obj.userData.k16h ?? SITE, see = !!obj.material.userData.seeThrough;
     const n = index ? index.count : pos.count;
     for (let i = 0; i < n; i += 3) {
@@ -736,6 +786,7 @@ async function buildOctree(root) {
       const tri = new THREE.Triangle(corner(i), corner(i + 1), corner(i + 2));
       tri.surface = surface;
       tri.k16h = k16h;
+      if (ground !== undefined) tri.k16g = ground;
       if (see) tri.seeThrough = true;
       octree.addTriangle(tri);
     }
@@ -1012,7 +1063,7 @@ function getUp(quiet = false) {
   if (!prone) return true;
   const stand = standFree();
   if (!stand && !standFree(CROUCH_H)) {
-    if (!quiet) game?.toast([icon('stand', 'ban')], 'Нет места, чтобы встать');
+    if (!quiet) game?.toast([icon('stand', 'ban')], t('hud.noRoom'));
     return false;
   }
   prone = false;
@@ -1167,10 +1218,10 @@ function showActs() {
   atWindow = findWindow();
   const list = [];
   if (atWindow && !game.aiming) {
-    if (atWindow.land) list.push(['Space', 'window', '', 'выпрыгнуть из окна']);
+    if (atWindow.land) list.push(['Space', 'window', '', t('hud.vault')]);
     const gun = game.sillGun;
-    if (mount) list.push(['KeyV', gun ?? 'rest', 'ban', 'снять оружие с подоконника']);
-    else if (atWindow.rest && gun) list.push(['KeyV', gun, '', gun === 'bipod' ? 'поставить сошки на подоконник' : 'положить оружие на подоконник']);
+    if (mount) list.push(['KeyV', gun ?? 'rest', 'ban', t('hud.sillOff')]);
+    else if (atWindow.rest && gun) list.push(['KeyV', gun, '', t(gun === 'bipod' ? 'hud.sillBipod' : 'hud.sillRest')]);
   }
   hud.acts(list);
 }
@@ -1208,13 +1259,34 @@ function lidIn(c) {
   return false;
 }
 
+// A player who stands on a vehicle goes with it: `deck` = its number (−1 = none), `_deckInv` = its last place.
+let deck = -1, deckOf = -1, deckAt = 0;
+const DECK_MS = 250;      // the springs of the hull let the feet go for a moment
+const _deckInv = new THREE.Matrix4(), _deckM = new THREE.Matrix4();
+function rideDeck() {
+  if (performance.now() - deckAt > DECK_MS) deck = -1;
+  const C = deck >= 0 && !seat ? vehicles.cars[deck] : null;
+  if (!C) { deckOf = -1; return; }
+  if (deckOf === deck) {
+    _p.copy(player.start).applyMatrix4(_deckM.multiplyMatrices(C.group.matrixWorld, _deckInv)).sub(player.start);
+    if (_p.lengthSq() < 4) {
+      player.translate(_p);
+      yaw += Math.atan2(_deckM.elements[8], _deckM.elements[10]);
+    }
+  }
+  deckOf = deck;
+  _deckInv.copy(C.group.matrixWorld).invert();
+}
 function collide() {
   onFloor = false;
   respond(world.capsuleIntersect(player));
   respond(glass.collide(player));       // whole window panes
   respond(lights.collide(player));      // the open leaves of the stair panels
   respond(trees.collide(player));       // the trunks of the trees
-  respond(vehicles.collide(player, thrown && thrown.age < 1 ? thrown.c : -1));    // the bodies of the cars
+  respond(shops.collide(player));       // the counters and the crates of the dealers
+  const car = vehicles.collide(player, thrown && thrown.age < 1 ? thrown.c : -1);    // the bodies of the cars
+  if (car && car.normal.y > 0.35) { deck = car.c; deckAt = performance.now(); }
+  respond(car);
   collideDoors();
 }
 // `lid`: the contact is a hatch lid. A closed lid stops the climber below it; it does not crouch him (standFree does
@@ -1453,7 +1525,19 @@ function carInReach() {
   const c = vehicles.aim(ray.ray, 2.6);
   return c >= 0 ? c : vehicles.near(_feet.set(player.start.x, player.start.y - RADIUS, player.start.z), 2.2);
 }
+/** Key E at the counter of a dealer: his goods. */
+function openShop() {
+  const S = seat ? null : shops?.at(_feet.set(player.start.x, player.start.y - RADIUS, player.start.z));
+  return !!S && facesShop(S) && shopView.open(S);
+}
+const facesShop = (S) => (S.counter.x - camera.position.x) * -Math.sin(yaw) + (S.counter.z - camera.position.z) * -Math.cos(yaw) > -0.4;
 function updateAim() {
+  const S = shops.at(_feet.set(player.start.x, player.start.y - RADIUS, player.start.z));
+  if (S && facesShop(S)) {
+    aimed = aimedSwitch = aimedPanel = aimedCurtain = null;
+    hud.hint('KeyE', () => [icon('shop')], t('shop.hint', { name: named(S.name) }));
+    return;
+  }
   ray.setFromCamera({ x: 0, y: 0 }, camera);
   // a door in a hole is gone; one behind a wall is out of reach
   const hit = ray.intersectObjects(doorsOn(ray.ray.origin, ray.ray.direction, ray.far), false)
@@ -1475,28 +1559,28 @@ function updateAim() {
   } else if (aimedSwitch) {
     aimed = null;
     const { on } = aimedSwitch;
-    hud.hint('KeyE', () => [icon('lamp', on ? 'ban' : '')], `${on ? 'выключить' : 'включить'} свет`);
+    hud.hint('KeyE', () => [icon('lamp', on ? 'ban' : '')], t(on ? 'light.off' : 'light.on'));
   } else if (aimedPanel) {
     aimed = null;
-    const p = aimedPanel, where = p.apt ? `в кв. ${p.apt}` : 'на площадке', flat = p.apt ? [String(p.apt)] : [];
-    if (p.meter < 0) hud.hint('KeyE', () => [icon('panel')], `${p.open ? 'закрыть' : 'открыть'} щиток`);
-    else if (p.broken) hud.hint('', () => [icon('panel', 'bad ban'), ...flat], `Счётчик разбит: нет света ${where}`);
-    else { const { off } = p; hud.hint('KeyE', () => [icon('lamp', off ? '' : 'ban'), ...flat], `${off ? 'включить' : 'отключить'} свет ${where}`); }
+    const p = aimedPanel, where = p.apt ? t('meter.apt', { n: p.apt }) : t('meter.landing'), flat = p.apt ? [String(p.apt)] : [];
+    if (p.meter < 0) hud.hint('KeyE', () => [icon('panel')], t(p.open ? 'panel.close' : 'panel.open'));
+    else if (p.broken) hud.hint('', () => [icon('panel', 'bad ban'), ...flat], t('meter.broken', { where }));
+    else { const { off } = p; hud.hint('KeyE', () => [icon('lamp', off ? '' : 'ban'), ...flat], t(off ? 'meter.on' : 'meter.off', { where })); }
   } else if (aimed?.house?.def && !detail.usable(aimed)) {      // the rooms behind it are not there yet
-    hud.hint('', () => [icon('wait')], 'Загрузка…');
+    hud.hint('', () => [icon('wait')], t('hud.loading'));
   } else if (aimed) {
-    const what = { entrance: 'дверь в подъезд', basement: 'дверь в подвал', refuse: 'дверь мусорокамеры', apt_door: 'дверь квартиры', balcony: 'балконную дверь', door: 'дверь', gate: 'ворота', house_gate: 'створку ворот', fence_gate: 'ворота', wicket: 'калитку', garage: 'ворота гаража', lift: 'ворота гаража', hatch: 'люк' }[aimed.kind] || 'дверь';
+    const what = t(`door.${{ entrance: 'entrance', basement: 'basement', refuse: 'refuse', apt_door: 'apt', balcony: 'balcony', gate: 'gate', house_gate: 'leaf', fence_gate: 'gate', wicket: 'wicket', garage: 'garage', lift: 'garage', hatch: 'hatch' }[aimed.kind] ?? 'door'}`);
     const pic = { gate: 'gate', house_gate: 'gate', fence_gate: 'gate', wicket: 'gate', garage: 'gate', lift: 'gate', hatch: 'hatch' }[aimed.kind] ?? (aimed.target ? 'closed' : 'door');
-    hud.hint('KeyE', () => [icon(pic)], `${aimed.target ? 'закрыть' : 'открыть'} ${what}`);
+    hud.hint('KeyE', () => [icon(pic)], t(aimed.target ? 'door.close' : 'door.open', { what }));
   } else {
     // a car under the crosshair
     const c = vehicles.aim(ray.ray, 2.6);
     const st = c >= 0 ? vehicles.cars[c].st : -1;
     const boom = st === 0 ? vehicles.hud(c).boom : null;
-    if (boom !== null) hud.hint('', () => [icon('car', 'over'), icon('boom', 'bad'), String(Math.ceil(boom))], `Машина перевёрнута — взрыв через ${Math.ceil(boom)} с`);
-    else if (st === 0) hud.hint('KeyE', () => [icon('car')], 'сесть в машину');
-    else if (st === 1) hud.hint('', () => [icon('car'), icon('fire2', 'bad')], 'Машина горит');
-    else if (st === 2) hud.hint('', () => [icon('car', 'ban')], 'Машина сгорела');
+    if (boom !== null) hud.hint('', () => [icon('car', 'over'), icon('boom', 'bad'), String(Math.ceil(boom))], t('car.overBoom', { n: Math.ceil(boom) }));
+    else if (st === 0) { const { kind } = vehicles.cars[c]; hud.hint('KeyE', () => [icon(kind ? 'btr' : 'car')], t(kind ? 'btr.enter' : 'car.enter')); }
+    else if (st === 1) hud.hint('', () => [icon(vehicles.cars[c].kind ? 'btr' : 'car'), icon('fire2', 'bad')], t('car.burning'));
+    else if (st === 2) hud.hint('', () => [icon(vehicles.cars[c].kind ? 'btr' : 'car', 'ban')], t('car.burnt'));
     else hud.hint(null);
   }
 }
@@ -1520,13 +1604,17 @@ function startBoard(c, s) {
   alight = board = null;
   _bq.copy(C.quat).invert();
   const p = camera.position.clone().sub(C.pos).applyQuaternion(_bq);
+  if (C.kind) {      // through the hatch over the crew, or the door in the side
+    if (lastView === 'fp' && p.length() < 7) board = { t: 0, side, p, q: _bq.clone().multiply(camera.quaternion), door: vehicles.doorPoint(c, s, new THREE.Vector3()), time: 1.15 };
+    return;
+  }
   if (lastView === 'fp' && p.x * side > 0.7 && p.length() < 4) board = { t: 0, side, p, q: _bq.clone().multiply(camera.quaternion) };
 }
 function moveBoard(dt, C) {
   board.t += dt;
-  const k = Math.min(1, board.t / BOARD), e = k * k * (3 - 2 * k), a = (1 - e) * (1 - e), b = 2 * e * (1 - e);
+  const k = Math.min(1, board.t / (board.time ?? BOARD)), e = k * k * (3 - 2 * k), a = (1 - e) * (1 - e), b = 2 * e * (1 - e);
   const eye = _b0.copy(camera.position).sub(C.pos).applyQuaternion(_bq.copy(C.quat).invert());
-  const door = _d.set(1.05 * board.side, eye.y, eye.z + 0.1);
+  const door = board.door ?? _d.set(1.05 * board.side, eye.y, eye.z + 0.1);
   camera.position.copy(eye).multiplyScalar(e * e).addScaledVector(door, b).addScaledVector(board.p, a).applyQuaternion(C.quat).add(C.pos);
   camera.quaternion.slerpQuaternions(_bq.copy(C.quat).multiply(board.q), camera.quaternion, e);
   if (k < 1) return;
@@ -1546,12 +1634,14 @@ function moveAlight(dt) {
 }
 function enterSeat(c, s) {
   if (!seat) startBoard(c, s);
+  const inside = !!seat && seat.c === c;
   seat = { c, s, view: lastView, lean: false };
   lean.set(0, 0, 0);
   swims = false;
   thrown = null;
   seatYaw = seatPitch = 0;
   camYaw = vehicles.yaw(c);
+  if (btrSeat()) enterCrew(inside);
   droneTheta = camYaw;
   endProne();
   crouched = true;
@@ -1562,6 +1652,7 @@ function enterSeat(c, s) {
 // `keep` = the player died in the seat: the respawn places him
 function exitSeat(c, s, keep = false) {
   if (!seat) return;
+  if (btrSeat()) { yaw = crewYaw; pitch = crewPitch; }
   if (seat.lean) vehicles.lowerWindow(c, vehicles.seatPane(s), false);
   board = null;
   alight = !keep && seat.view === 'fp' ? { t: 0, from: camera.position.clone(), off: null } : null;
@@ -1603,8 +1694,119 @@ function moveThrown(dt) {
   // then `controls` stands him up where there is room
   if (thrown.rest > THROWN_REST || thrown.age > THROWN_MAX) thrown = null;
 }
+// ---- a seat in the BTR (kind 1 of vehicles.js). `seat.view` as in a car, but the camera has 4 modes: `cabin` (the eye in
+// the seat, the look against the hull), `sight` (the sight of the guns: the seat of the gunner, or the right mouse button
+// of the player who works the guns), `tp` (behind the hull) and `drone`. In `sight` and `tp` the look is free of the
+// hull (`crewYaw`, `crewPitch`: world angles), and the turret comes after it.
+const btrSeat = () => !!seat && vehicles.cars[seat.c].kind === 1;
+const works = () => btrSeat() && vehicles.operator(seat.c) === seat.s;
+let crewMode = null, crewYaw = 0, crewPitch = 0, headBack = false, sightFov = 0, pivotY = 0;
+const _way = { yaw: 0, pitch: 0 }, _look = new THREE.Vector3(), _pivot = new THREE.Vector3();
+const SIGHT_ZOOM = [1.3, 4];             // the 1PZ-2: wide and near
+const CHASE = 10.5, CHASE_UP = 3.3;      // m: the camera behind the hull, the point over it that it looks past
+function modeOfCrew() {
+  if (seat.view === 'drone') return 'drone';
+  if (works() && !board && (game.aimHeld || (seat.s === 2 && seat.view === 'fp' && !headBack))) return 'sight';
+  return seat.view === 'tp' ? 'tp' : 'cabin';
+}
+/** The look goes along the turret, or as the seat stands; from another seat (`inside`) the camera behind the hull stays. */
+function enterCrew(inside) {
+  crewMode = null;
+  headBack = false;
+  if (inside && seat.view !== 'fp') return;
+  const C = vehicles.cars[seat.c];
+  crewYaw = vehicles.yaw(seat.c) + (seat.s === 2 ? C.turret.yaw : vehicles.facing(seat.c, seat.s));
+  crewPitch = seat.s === 2 ? C.turret.pitch : 0;
+}
+// Which way the camera looks changes its frame with the mode; the picture must not turn.
+function crewFrame() {
+  const mode = modeOfCrew();
+  if (mode === crewMode) return mode;
+  if (mode === 'cabin') {
+    seatYaw = crewYaw - vehicles.yaw(seat.c);
+    seatPitch = THREE.MathUtils.clamp(crewPitch, -1.2, 1.1);
+  } else if (mode === 'sight') {
+    // from behind the hull into the sight: the same target stays in the middle
+    if (crewMode === 'tp') { crewYaw = _way.yaw; crewPitch = _way.pitch; }
+    crewPitch = THREE.MathUtils.clamp(crewPitch, -0.35, 1.05);
+  }
+  if (mode === 'tp' && crewMode !== 'sight') crewPitch = Math.min(crewPitch, -0.06);
+  if (mode === 'tp') pivotY = vehicles.cars[seat.c].pos.y;
+  crewMode = mode;
+  return mode;
+}
+function crewLook(dYaw, dPitch) {
+  if (crewMode === 'cabin') {
+    seatYaw += dYaw;
+    seatYaw -= 2 * Math.PI * Math.round(seatYaw / (2 * Math.PI));
+    seatPitch = THREE.MathUtils.clamp(seatPitch + dPitch, -1.2, 1.1);
+  } else {
+    crewYaw += dYaw;
+    crewYaw -= 2 * Math.PI * Math.round(crewYaw / (2 * Math.PI));
+    crewPitch = THREE.MathUtils.clamp(crewPitch + dPitch, crewMode === 'sight' ? -0.35 : -0.9, 1.05);
+  }
+}
+function crewCamera(dt) {
+  const C = vehicles.cars[seat.c], mode = crewFrame();
+  if (mode === 'drone') {
+    droneTheta += 0.2 * dt;
+    _tgt.copy(C.pos).y += 1.2;
+    camera.position.set(C.pos.x + 22 * Math.sin(droneTheta), C.pos.y + 6 + droneH, C.pos.z + 22 * Math.cos(droneTheta));
+    camera.lookAt(_tgt);
+  } else if (mode === 'cabin') {
+    vehicles.eye(seat.c, seat.s, false, camera.position);
+    camera.position.add(destruction.shake(_shake));
+    camera.quaternion.copy(C.quat).multiply(_sq.setFromEuler(_e.set(seatPitch, seatYaw, 0, 'YXZ')));
+    if (board) moveBoard(dt, C);
+  } else {
+    camera.rotation.set(crewPitch, crewYaw, 0);
+    camera.getWorldDirection(_look);
+    if (mode === 'sight') vehicles.sightPoint(seat.c, camera.position).add(destruction.shake(_shake).multiplyScalar(0.3)).add(_shake.copy(game.vguns.shake()).multiplyScalar(0.4));
+    else {
+      // the springs of the hull do not shake the picture
+      pivotY += (C.pos.y - pivotY) * (1 - Math.exp(-9 * dt));
+      _pivot.set(C.pos.x, pivotY + CHASE_UP, C.pos.z);
+      _ray.set(_pivot, _d.copy(_look).negate());
+      const free = Math.max(1.2, world.rayDistance(_ray, CHASE + 0.4) - 0.4);
+      camera.position.copy(_pivot).addScaledVector(_look, -Math.min(CHASE, free)).add(destruction.shake(_shake)).add(game.vguns.shake());
+    }
+  }
+  if (mode !== 'cabin') { if (mode === 'drone') { yaw = crewYaw; pitch = crewPitch; return; } }
+  else {
+    camera.getWorldDirection(_look);
+    crewYaw = Math.atan2(-_look.x, -_look.z);
+    crewPitch = Math.asin(THREE.MathUtils.clamp(_look.y, -1, 1));
+  }
+  // the guns go to what the line of sight meets behind the own hull
+  if (works() && !board) {
+    _pivot.copy(camera.position);
+    if (mode === 'tp') _pivot.addScaledVector(_look, camera.position.distanceTo(_ray.origin));
+    game.vguns.aim(C, _pivot, _look, _way);
+  } else { _way.yaw = crewYaw; _way.pitch = crewPitch; }
+}
+/** The field of view of the sight (degrees), or null = no sight. */
+function crewFov(dt, hip) {
+  const on = btrSeat() && crewMode === 'sight', near = on && game.aimHeld;
+  const to = on ? 2 * THREE.MathUtils.radToDeg(Math.atan(Math.tan(THREE.MathUtils.degToRad(hip / 2)) / SIGHT_ZOOM[near ? 1 : 0])) : hip;
+  if (!sightFov || !btrSeat()) sightFov = hip;
+  sightFov += (to - sightFov) * (1 - Math.exp(-14 * dt));
+  if (Math.abs(sightFov - to) < 0.05) sightFov = to;
+  return sightFov === hip ? null : sightFov;
+}
+const sightZoom = () => (btrSeat() && crewMode === 'sight' ? (game.aimHeld ? 2 : 1) : 0);
+
 function seatKey(code) {
   const C = vehicles.cars[seat.c];
+  if (C.kind) {
+    if (code === 'KeyX') game.nextVgun();
+    if (code === 'KeyQ' && seat.s === 2) headBack = !headBack;
+    if (code === 'KeyV') {
+      seat.view = lastView = VIEWS[(VIEWS.indexOf(seat.view) + 1) % VIEWS.length];
+      game.refreshWeapon();
+    }
+    if (code === 'KeyL' && seat.s === 0) vehicles.setLights(seat.c, !C.lights);
+    return;
+  }
   if (code === 'KeyV') {
     seat.view = lastView = VIEWS[(VIEWS.indexOf(seat.view) + 1) % VIEWS.length];
     if (seat.view !== 'fp') { seatPitch = THREE.MathUtils.clamp(seatPitch, -0.3, 0.9); camYaw = vehicles.yaw(seat.c) + seatYaw; }
@@ -1624,6 +1826,7 @@ function seatLook(dYaw, dPitch) {
     droneH = THREE.MathUtils.clamp(droneH - dPitch * 6, 4, 20);
     return;
   }
+  if (btrSeat()) { crewLook(dYaw, dPitch); return; }
   seatYaw += dYaw;
   if (seat.view === 'tp') {
     seatPitch = THREE.MathUtils.clamp(seatPitch + dPitch, -0.3, 0.9);
@@ -1646,6 +1849,12 @@ function placeSeated() {
   player.start.set(_sp.x, feet + RADIUS + 0.02, _sp.z);
   player.end.copy(player.start).y += height - 2 * RADIUS;
   velocity.copy(C.vel);
+  if (C.kind) {
+    // what the server and the other pages turn the turret to: the way of the guns, not of the camera
+    yaw = _way.yaw;
+    pitch = THREE.MathUtils.clamp(_way.pitch, -1.5, 1.5);
+    return;
+  }
   yaw = vehicles.yaw(seat.c) + seatYaw;
   pitch = seatPitch;
 }
@@ -1659,6 +1868,7 @@ function seatState() {
 const _tgt = new THREE.Vector3();
 function seatCamera(dt) {
   const C = vehicles.cars[seat.c];
+  if (C.kind) { crewCamera(dt); return; }
   if (seat.view === 'fp') {
     vehicles.eye(seat.c, seat.s, seat.lean, camera.position);
     camera.position.add(destruction.shake(_shake));
@@ -1810,6 +2020,12 @@ function levelAt18(feet) {
 }
 const PLAN18 = { B1: 'B1', entry: 'F1', F1: 'F1', F2: 'F2', F3: 'F3', RF: 'F3' };     // the plan drawn for each level
 
+const spot = (key, params) => t(`place.${key}`, params);
+/** The name of a room for the location text: a landing is a part of the stairwell. */
+const roomName = (r) => (nameKey(r.name) === 'name.landing' ? spot('stairs') : named(r.name));
+/** The flat `id`: ` · apt. <b>id</b> (3-room)`; `no` = its number in the register. */
+const flatText = (id, rooms, no = null) => ` · ${spot('apt')} <b>${id}</b>${no === null ? '' : ` ${spot('aptNo', { n: no })}`} ${spot('rooms', { n: rooms })}`;
+
 // The location text in house 18, on its loggias and on its roof; null at each other place.
 function locK18(x, z, feet) {
   const k = meta.k18;
@@ -1836,11 +2052,11 @@ function locK18(x, z, feet) {
       if (d < far) { far = d; block = id; }
     }
   }
-  let html = `<b>Дом 18 · подъезд ${block}</b> · ${LEVEL_NAMES[level]}`;
-  if (r?.apt) html += ` · кв. <b>${r.apt}</b> (${k.apartments[r.apt].rooms}-комн.)`;
+  let html = `<b>${spot('house', { n: 18 })} · ${spot('entrance', { s: block })}</b> · ${levelName(level)}`;
+  if (r?.apt) html += flatText(r.apt, k.apartments[r.apt].rooms);
   if (level === 'RF') return html;
-  if (loggia) html += ' · лоджия';
-  else if (r) html += ` · ${r.name === 'Площадка' ? 'лестничная клетка' : r.name}`;
+  if (loggia) html += ` · ${spot('loggia')}`;
+  else if (r) html += ` · ${roomName(r)}`;
   return html;
 }
 
@@ -1869,19 +2085,19 @@ function locK14(x, z, feet) {
   const sec = Object.keys(k.blocks)[(z >= z12) + (z >= z23)];
   if (feet > k.top + 0.3 || !k.boxes.some((b) => inRect(b, x, z))) {
     if (!inRect(YARD14, x, z)) return null;
-    let html = `<b>Двор</b> · ${k.name}, Kalkūni`;
-    if (x < k.boxes[0][0] && inRect(bounds14, 0, z)) html += ` · у подъезда ${sec}`;
+    let html = `<b>${spot('yard')}</b> · ${k.name}, Kalkūni`;
+    if (x < k.boxes[0][0] && inRect(bounds14, 0, z)) html += ` · ${spot('atEntrance', { s: sec })}`;
     return html;
   }
-  if (feet > k.ground - 0.4 && feet < k.floors.F1 + 1 && k.niches.some((b) => inRect(b, x, z))) return `<b>${k.name} · Подъезд ${sec}</b> · вход со двора`;
+  if (feet > k.ground - 0.4 && feet < k.floors.F1 + 1 && k.niches.some((b) => inRect(b, x, z))) return `<b>${k.name} · ${spot('entrance', { s: sec })}</b> · ${spot('yardDoor')}`;
   const level = levelAt14(x, z, feet);
-  let html = `<b>${k.name} · Подъезд ${sec}</b> · ${LEVEL_NAMES[level]}`;
-  if (level !== 'B1' && k.loggias.some((b) => inRect(b, x, z))) return `${html} · лоджия`;
+  let html = `<b>${k.name} · ${spot('entrance', { s: sec })}</b> · ${levelName(level)}`;
+  if (level !== 'B1' && k.loggias.some((b) => inRect(b, x, z))) return `${html} · ${spot('loggia')}`;
   const r = level === 'RF' || level === 'AT' ? null : roomAt(PLAN14[level], x, z, k.levels);
   // the part of a stair hall in its tower is not a room of the plan
-  if (!r) return level !== 'RF' && level !== 'AT' && k.stairs.some((b) => inRect(b, x, z, 0.3)) ? `${html} · лестничная клетка` : html;
-  if (r.apt) html += ` · кв. <b>${r.apt}</b> № ${k.apartments[r.apt].no} (${k.apartments[r.apt].rooms}-комн.)`;
-  return `${html} · ${r.name === 'Площадка' ? 'лестничная клетка' : r.name}`;
+  if (!r) return level !== 'RF' && level !== 'AT' && k.stairs.some((b) => inRect(b, x, z, 0.3)) ? `${html} · ${spot('stairs')}` : html;
+  if (r.apt) html += flatText(r.apt, k.apartments[r.apt].rooms, k.apartments[r.apt].no);
+  return `${html} · ${roomName(r)}`;
 }
 
 // House 22 (`k22` of k16_meta.json), the unfinished shell: its frame is the game frame. The text in the house, on its
@@ -1890,14 +2106,14 @@ const YARD22 = [-105, -12, -30, 80];       // west of the yards of houses 14 and
 function locK22(x, z, feet) {
   const k = meta.k22, f = k.floors;
   if (!inRect(YARD22, x, z)) return null;
-  if (feet > k.top + 0.3 || !k.boxes.some((b) => inRect(b, x, z))) return `<b>Двор</b> · ${k.name}, Kalkūni · недострой`;
-  const wing = inRect(k.wings.J, x, z) ? 'переход' : inRect(k.wings.B, x, z, 1.3) && z < k.wings.J[1] ? 'крыло B' : 'крыло A';
-  const roof = wing === 'переход' ? k.link_roof : k.roof;
+  if (feet > k.top + 0.3 || !k.boxes.some((b) => inRect(b, x, z))) return `<b>${spot('yard')}</b> · ${k.name}, Kalkūni · ${spot('shell')}`;
+  const wing = inRect(k.wings.J, x, z) ? 'J' : inRect(k.wings.B, x, z, 1.3) && z < k.wings.J[1] ? 'B' : 'A';
+  const roof = wing === 'J' ? k.link_roof : k.roof;
   // the 1st floor of the link is the passage at the ground
   const level = feet > roof - 0.3 ? 'RF' : feet > f.AT - 0.6 ? 'AT' : feet < k.ground - 0.4 ? 'B1'
-    : ['F5', 'F4', 'F3', 'F2'].find((l) => feet >= f[l] - 0.6) ?? (wing === 'переход' ? 'pass' : feet < f.F1 - 0.4 ? 'B1' : 'F1');
-  const html = `<b>${k.name} · ${wing}</b> · ${level === 'pass' ? 'сквозной проход' : LEVEL_NAMES[level]}`;
-  return level !== 'RF' && level !== 'pass' && k.stairs.some((b) => inRect(b, x, z, 0.1)) ? `${html} · лестничная клетка` : html;
+    : ['F5', 'F4', 'F3', 'F2'].find((l) => feet >= f[l] - 0.6) ?? (wing === 'J' ? 'pass' : feet < f.F1 - 0.4 ? 'B1' : 'F1');
+  const html = `<b>${k.name} · ${wing === 'J' ? spot('link') : spot('wing', { s: wing })}</b> · ${levelName(level)}`;
+  return level !== 'RF' && level !== 'pass' && k.stairs.some((b) => inRect(b, x, z, 0.1)) ? `${html} · ${spot('stairs')}` : html;
 }
 
 // The water tower of Randene (`wt` of k16_meta.json): its frame is turned (houses.js); `wt` = that frame. The text in
@@ -1909,29 +2125,29 @@ function locWT(x, z, feet) {
   const yard = x > fx0 && x < fx1 && z > fz0 && z < fz1;
   if (!yard && Math.hypot(lx, lz) > 30) return null;
   const html = `<b>${k.name}</b>`;
-  if (inRect(k.shaft, lx, lz, 0.1) && h < k.deck + 2.2) return `${html} · ствол опоры${h > 1 ? ` · высота ${Math.round(h)} м` : ''}`;
-  if (h > k.deck - 0.4) return `${html} · верхняя площадка · высота ${Math.round(h)} м`;
-  if (inRect(k.blocks.T2, lx, lz) && h > 0.2) return `${html} · аппаратная будка`;
-  return yard ? `${html} · за оградой` : `${html} · у ограды`;
+  if (inRect(k.shaft, lx, lz, 0.1) && h < k.deck + 2.2) return `${html} · ${spot('shaft')}${h > 1 ? ` · ${spot('height', { n: Math.round(h) })}` : ''}`;
+  if (h > k.deck - 0.4) return `${html} · ${spot('deck')} · ${spot('height', { n: Math.round(h) })}`;
+  if (inRect(k.blocks.T2, lx, lz) && h > 0.2) return `${html} · ${spot('hut')}`;
+  return `${html} · ${spot(yard ? 'inFence' : 'atFence')}`;
 }
 
 // The location text in a house of the project of house 16 and in its yard. (x, z) = the point in the frame of this
 // house; `house` = the name of the house before the entrance ('' for house 16); `street` = its address.
 function locK16(x, z, feet, house, street) {
   if (!inRect(BOX16, x, z)) {
-    let html = `<b>Двор</b> · ${street}, Kalkūni`;
-    if (z < 0 && x > 0 && x < 64) html += ` · у подъезда ${'ABCD'[Math.floor(x / 16)]}`;
-    if (z < 0 && feet > 1) html += ' · балкон';
-    if (z > 9.8 && feet > 1) html += ' · балкон (обратный фасад)';
+    let html = `<b>${spot('yard')}</b> · ${street}, Kalkūni`;
+    if (z < 0 && x > 0 && x < 64) html += ` · ${spot('atEntrance', { s: 'ABCD'[Math.floor(x / 16)] })}`;
+    if (z < 0 && feet > 1) html += ` · ${spot('balcony')}`;
+    if (z > 9.8 && feet > 1) html += ` · ${spot('balconyRear')}`;
     return html;
   }
   const level = levelAt(feet);
   const sec = 'ABCD'[Math.min(3, Math.floor(x / 16))];
-  let html = `<b>${house ? `${house} · подъезд` : 'Подъезд'} ${sec}</b> · ${LEVEL_NAMES[level]}`;
+  let html = `<b>${house ? `${house} · ${spot('entrance', { s: sec })}` : spot('entranceOf', { s: sec })}</b> · ${levelName(level)}`;
   const r = roomAt(level === 'entry' ? 'F1' : level, x, z);
   if (r && level !== 'AT' && level !== 'RF') {
-    if (r.apt) html += ` · кв. <b>${r.apt}</b> (${meta.apartments[r.apt].rooms}-комн.)`;
-    html += ` · ${r.name === 'Площадка' ? 'лестничная клетка' : r.name}`;
+    if (r.apt) html += flatText(r.apt, meta.apartments[r.apt].rooms);
+    html += ` · ${roomName(r)}`;
   }
   return html;
 }
@@ -1946,24 +2162,24 @@ function updateHud() {
   if (env.clock !== lastClock || clockEl.dataset.w !== env.weather) {
     lastClock = env.clock;
     clockEl.dataset.w = env.weather;
-    fill(clockEl, [env.clock, icon(WEATHER_ICONS[env.weather])], env.ru);
+    fill(clockEl, [env.clock, icon(WEATHER_ICONS[env.weather])], t(`weather.${env.weather}`));
   }
   const x = player.start.x, z = player.start.z, feet = player.start.y - RADIUS;
   // house 18, house 14, house 20 and the yards near them have their own text
   const [x20, z20] = k20.local(x, z);
   let html = garages.loc(x, z, feet) ?? kvartal.loc(x, z, feet) ?? locWT(x, z, feet) ?? locK22(x, z, feet) ?? locK18(x, z, feet) ?? locK14(x, z, feet);
-  if (html === null && inRect(YARD20, x20, z20)) html = locK16(x20, z20, feet - k20.y, 'Дом 20', k20.name);
+  if (html === null && inRect(YARD20, x20, z20)) html = locK16(x20, z20, feet - k20.y, spot('house', { n: 20 }), k20.name);
   // west of house 14 and of the yard of house 16: the fields of Randene and the track to the water tower
   // the territory outside the site rectangle (town.js): the settlement, the street, the house, the fence, the water
   if (html === null) html = town.loc(x, z, feet);
   if (html === null && x < -48) html = '<b>Randene</b> · Kalkūnes pagasts';
-  html ??= x > 70 ? `<b>Двор</b> · ${meta.k18.name}, Kalkūni` : pond.where(x, z, feet)
-    ?? (inPoly(meta.park.poly, x, z) ? '<b>Двор</b> · Kalkūnes iela 16, Kalkūni · в парке' : null)
+  html ??= x > 70 ? `<b>${spot('yard')}</b> · ${meta.k18.name}, Kalkūni` : pond.where(x, z, feet)
+    ?? (inPoly(meta.park.poly, x, z) ? `<b>${spot('yard')}</b> · Kalkūnes iela 16, Kalkūni · ${spot('park')}` : null)
     ?? locK16(x, z, feet, '', 'Kalkūnes iela 16');
-  if (onLadder) html += ladder?.tower ? ' · вертикальная лестница' : ' · лестница к люку';
+  if (onLadder) html += ` · ${spot(ladder?.tower ? 'ladder' : 'hatchLadder')}`;
   // the placeholder house the player looks at (within 80 m)
   aimedHouse = canAct() && !detail?.houseAt(x, feet + 1, z) ? town.aim(_aimRay.set(camera.position, camera.getWorldDirection(_aimDir))) : null;
-  if (aimedHouse) html += ` · перед вами ${aimedHouse}`;
+  if (aimedHouse) html += ` · ${spot('ahead', { what: aimedHouse })}`;
   if (html !== lastLoc) { locEl.innerHTML = html; lastLoc = html; }
 }
 let aimedHouse = null;
@@ -2019,18 +2235,18 @@ function drawLevel(ctx, lv, scale, light, turn) {
     ctx.fillStyle = '#16303f';
     ctx.font = `${Math.max(9, scale * 0.42)}px system-ui`;
     ctx.textAlign = 'center';
-    const named = new Set();
+    const numbered = new Set();
     for (const r of lv.rooms) {
       if (r.part) continue;       // one more rectangle of a room that has its name already (house 18)
       const w = (side ? r.Y1 - r.Y0 : r.X1 - r.X0) * scale;
-      const label = r.name === 'Туалет' ? 'WC' : r.name;
+      const label = nameKey(r.name) === 'name.toilet' ? 'WC' : named(r.name);
       if (w < ctx.measureText(label).width * 0.8) continue;   // too narrow for its name (corridor legs)
       ctx.save();
       ctx.translate((r.X0 + r.X1) / 2 * scale, (r.Y0 + r.Y1) / 2 * scale);
       ctx.rotate(-turn);
       ctx.fillText(label, 0, 0);
-      if (r.apt && !named.has(r.apt) && /^Комната( 1)?$/.test(r.name)) {
-        named.add(r.apt);
+      if (r.apt && !numbered.has(r.apt) && /^\S+( 1)?$/.test(r.name) && nameKey(r.name) === 'name.room') {
+        numbered.add(r.apt);
         ctx.fillText(r.apt, 0, 0.6 * scale);
       }
       ctx.restore();
@@ -2061,8 +2277,7 @@ function drawPlan(ctx, plans, z, cx, cz, scale, w, h, light, turn = 0) {
     drawLevelFast(ctx, lv, scale, light, turn - house.yaw);
     ctx.restore();
   }
-  if (!plans.length) drawFootprints(ctx, scale);
-  if (!plans.length || !inRect(SITE_RECT, cx, cz, 30)) drawTown(ctx, cx, cz, scale, w, h);
+  if (!inRect(SITE_RECT, cx, cz, 30)) drawTown(ctx, cx, cz, scale, w, h);
   if (!plans.some(([, house]) => house) && inRect(GARAGES, cx, cz)) {      // the boxes of the garages
     ctx.lineWidth = Math.max(1, 0.25 * scale);
     ctx.strokeStyle = '#9a9a9a';
@@ -2090,25 +2305,10 @@ function drawPlan(ctx, plans, z, cx, cz, scale, w, h, light, turn = 0) {
   ctx.restore();
 }
 
-// The territory on the maps (town_meta.json): roads, railways, water, the rings of the placeholder houses and the
-// fence, in the view box round (cx, cz). The ctx is in game metres × scale, +z down (drawPlan).
-const SITE_RECT = [-240, -240, 304, 240];
+// The territory round a plan of the quarter (town_meta.json): roads, railways, water, the rings of the placeholder houses
+// and the fence, in the view box round (cx, cz). The ctx is in game metres × scale, +z down (drawPlan).
 const GARAGES = [-120, -240, 50, -70];      // the garages and 20 m round them
 let townDraw = null;
-// The houses of the site and of the quarter as plain shapes: the minimap in the open air. Built once, in game metres.
-let footprints = null;
-function drawFootprints(ctx, scale) {
-  if (!footprints) {
-    const shape = ([x0, z0, x1, z1], frame) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]].map(([x, z]) => (frame ? frame.world(x, z) : [x, z]));
-    footprints = [shape(BOX16), shape(BOX16, k20), ...[...meta.k18.boxes, ...meta.k14.boxes, ...meta.k22.boxes].map((b) => shape(b)), ...kvartal.parts.map((p) => shape(p.extent, p.frame))];
-  }
-  ctx.fillStyle = '#9a9a9a';
-  for (const q of footprints) {
-    ctx.beginPath();
-    q.forEach(([x, z], i) => ctx[i ? 'lineTo' : 'moveTo'](x * scale, z * scale));
-    ctx.fill();
-  }
-}
 function drawTown(ctx, cx, cz, scale, w, h) {
   const M = townMeta;
   if (!townDraw) {
@@ -2179,17 +2379,45 @@ function houseAt(x, z, feet) {
 // Key M in a building of the quarter: the plan of its storey in its own axes.
 function drawKvartal({ part, i, level }) {
   const h = 440, [x0, z0, x1, z1] = part.extent, turn = part.frame.yaw;
-  if (bigCanvas.height !== h) bigCanvas.height = h;
+  planSize(h);
   const s = Math.min((bigCanvas.width - 40) / (x1 - x0), (h - 70) / (z1 - z0), 40);
   const [cx, cz] = part.frame.world((x0 + x1) / 2, (z0 + z1) / 2);
   drawPlan(big, [[level, part.frame]], level.z + part.y, cx, cz, s, bigCanvas.width, h, true, turn);
   big.fillStyle = '#16303f';
   big.textAlign = 'left';
   big.font = 'bold 15px system-ui';
-  big.fillText(`${part.title}${part.levels.length > 1 ? ` · ${i + 1}-й этаж` : ''}`, 20, 20);
+  big.fillText(`${named(part.title)}${part.levels.length > 1 ? ` · ${t('level.n', { n: i + 1 })}` : ''}`, 20, 20);
 }
 
+const PLAN_W = 1200;      // px: the canvas of a plan
+function planSize(h) {
+  if (bigCanvas.width !== PLAN_W || bigCanvas.height !== h) { bigCanvas.width = PLAN_W; bigCanvas.height = h; }
+}
+
+const mapShops = () => SHOPS;
+/** The vehicles for the maps: no wreck, and none with another player in it (a map never shows a single player). */
+const mapMarks = () => vehicles.cars.filter((C) => C.st !== 2 && !C.seats.some((id) => id && id !== vehicles.me))
+  .map((C) => ({ kind: C.kind ? 'btr' : 'car', x: C.pos.x, z: C.pos.z, yaw: 2 * Math.atan2(C.quat.y, C.quat.w) }));
 const crowd = [];      // the living players for the world map (game.crowd)
+const MINI = 432, MINI_PLAN = 240;      // px of the minimap: the ground outside, the plan of a house
+const MINI_M = 60, MINI_CAR_M = 130;    // m from the middle of the minimap to its rim: on foot, in a car
+let miniZ = null, miniHalf = MINI_M, miniTurn = false;      // the height for the marks of the ground outside; null = a plan stands there
+const mapRatio = () => Math.min(2, devicePixelRatio || 1);
+function sizeMini(px) { if (mini.canvas.width !== px) mini.canvas.width = mini.canvas.height = px; }
+/** Each frame: the world map over the window, or each second frame the ground of the minimap. */
+function drawMaps() {
+  const me = { x: player.start.x, z: player.start.z, yaw }, ratio = mapRatio();
+  worldMap.guide(camera, innerWidth, innerHeight, !mapOpen && (DEBUG || game.mode !== 'menu'));
+  if (worldShown) {
+    const w = Math.round(innerWidth * ratio), h = Math.round(innerHeight * ratio);
+    if (bigCanvas.width !== w || bigCanvas.height !== h) { bigCanvas.width = w; bigCanvas.height = h; }
+    worldMap.draw(big, innerWidth, innerHeight, me, game.crowd(crowd), mapMarks());
+  } else if (miniZ !== null && opts.minimap && (miniTurn = !miniTurn)) {
+    sizeMini(MINI);
+    miniHalf += ((seat ? MINI_CAR_M : MINI_M) - miniHalf) * 0.06;
+    worldMap.mini(mini, MINI, me, miniHalf, mapMarks(), ratio, (g, scale) => game.drawOnPlan(g, miniZ, scale));
+  }
+}
 function updateMaps() {
   const x = player.start.x, z = player.start.z, feet = player.start.y - RADIUS;
   // in house 18, 14 or 20 or within 3 m of it: its level for the players and the items, and its plan under key M
@@ -2200,7 +2428,7 @@ function updateMaps() {
   const level = levelAt(at20 ? feet - k20.y : feet), level18 = levelAt18(feet), level14 = levelAt14(x, z, feet);
   const lv = meta.levels[level === 'entry' ? 'F1' : level === 'RF' ? 'AT' : level], lv18 = meta.k18.levels[PLAN18[level18]], lv14 = meta.k14.levels[PLAN14[level14]];
   const inside = houseAt(x, z, feet), own = kvartal.level(x, z, feet), indoors = !!(inside || own);
-  // in a house the minimap shows the rooms 11 m to each side, outside the houses and the roads 30 m to each side
+  // in a house the minimap shows the rooms 11 m to each side, outside the ground of the world map (drawMaps)
   const plans = [];
   const kv = kvartal.level(x, z, feet, 3);
   if (indoors) {
@@ -2211,17 +2439,21 @@ function updateMaps() {
     const kvNear = kv ?? kvartal.level(x, z, feet, 12);
     if (kvNear) plans.push([kvNear.level, kvNear.part.frame]);
   }
-  drawPlan(mini, plans, kv ? kv.level.z + kv.part.y : at18 ? lv18.z : at14 ? lv14.z : at20 ? lv.z + k20.y : lv.z, x, z, indoors ? 11 : 4, 240, 240, false);
-  if (!mapOpen) return;
+  const planZ = kv ? kv.level.z + kv.part.y : at18 ? lv18.z : at14 ? lv14.z : at20 ? lv.z + k20.y : lv.z;
+  miniZ = indoors ? null : planZ;
+  if (indoors) {
+    sizeMini(MINI_PLAN);
+    drawPlan(mini, plans, planZ, x, z, 11, MINI_PLAN, MINI_PLAN, false);
+  }
+  worldShown = mapOpen && !indoors;
+  sheetEl.classList.toggle('world', worldShown);
+  if (!mapOpen || !indoors) return;
   const house = inside;
   if (own) drawKvartal(own);
-  else if (!house) {
-    if (bigCanvas.height !== MAP_H) bigCanvas.height = MAP_H;
-    worldMap.draw(big, MAP_W, MAP_H, { x, z, feet, yaw }, game.crowd(crowd));
-  } else {
+  else {
     const in18 = house === '18', in14 = house === '14', in20 = house === '20';
     const h = in18 ? 520 : in14 ? 440 : 260;
-    if (bigCanvas.height !== h) bigCanvas.height = h;
+    planSize(h);
     let caption, note = '';
     if (in18 || in14) {
       // House 18 alone, turned as sheet АР-3: the street doors of B1..B4 at the bottom, the wing B5 top left.
@@ -2230,18 +2462,18 @@ function updateMaps() {
       const s = Math.min((bigCanvas.width - 40) / (z1 - z0), (h - 70) / (x1 - x0));
       drawPlan(big, [[own, null]], own.z, (x0 + x1) / 2, (z0 + z1) / 2, s, bigCanvas.width, h, true, -Math.PI / 2);
       if (in18) {
-        caption = `Дом 18 · ${LEVEL_NAMES[level18]} — план повёрнут на 90°, как лист АР-3`;
-        note = 'внизу входной фасад с подъездами B1–B4, слева вверху крыло B5; дом 16 — слева внизу, за краем плана';
+        caption = t('map.turned', { where: `${spot('house', { n: 18 })} · ${levelName(level18)}` });
+        note = t('map.note18');
       } else {
-        caption = `Дом 14 · ${LEVEL_NAMES[level14]} — план повёрнут на 90°`;
-        note = 'внизу входной фасад с подъездами S1–S3; дом 16 — справа вверху, за краем плана';
+        caption = t('map.turned', { where: `${spot('house', { n: 14 })} · ${levelName(level14)}` });
+        note = t('map.note14');
       }
     } else {
       // house 16, or house 20 alone in its own frame: the same plan
       const s = (bigCanvas.width - 40) / 64;
       const [cx, cz] = in20 ? k20.world(32, 4.9) : [32, 4.9];
       drawPlan(big, [[lv, in20 ? k20 : null]], in20 ? lv.z + k20.y : lv.z, cx, cz, s, bigCanvas.width, h, true, in20 ? k20.yaw : 0);
-      caption = `${in20 ? 'Дом 20 · ' : ''}${LEVEL_NAMES[level]} — сверху входной фасад`;
+      caption = t('map.top', { where: `${in20 ? `${spot('house', { n: 20 })} · ` : ''}${levelName(level)}` });
     }
     big.fillStyle = '#16303f';
     big.font = 'bold 15px system-ui';
@@ -2267,7 +2499,7 @@ function updatePerf(now) {
   perfFrames = 0;
   perfStart = now;
   const ping = game?.ping;
-  if (opts.perf) perfEl.textContent = `FPS ${fps} · PING ${ping == null ? '—' : `${Math.round(ping)} мс`} · 3D ${Math.round(autumn.scale * 100)}%`;
+  if (opts.perf) perfEl.textContent = `FPS ${fps} · PING ${ping == null ? '—' : t('perf.ms', { n: Math.round(ping) })} · 3D ${Math.round(autumn.scale * 100)}%`;
   const gpu = res.state().gpuMs;
   menu.meter(game ? fps : null, game ? (gpu > 0 ? gpu : 1000 / fps) : null);
 }
@@ -2308,10 +2540,13 @@ function frame(now = performance.now()) {
     return;
   }
   advance(dt, now);
-  res.begin();
-  place(dt);
-  autumn.render();
-  res.end();
+  if (worldShown) place(dt);      // the world map covers the window: no 3D picture under it
+  else {
+    res.begin();
+    place(dt);
+    autumn.render();
+    res.end();
+  }
   requestAnimationFrame(frame);
 }
 // All steps of a frame before the draw.
@@ -2346,6 +2581,7 @@ function advance(dt, now) {
     for (const c of curtains.moving) if (c.cast && c.pos.distanceToSquared(camera.position) < 900) occlusion.hold();
     props.update(dt);
     trees.update(dt);
+    treeFall.update(dt);
     town.update(dt);
     detail?.update(dt);
     things.update(dt);
@@ -2358,6 +2594,7 @@ function advance(dt, now) {
     // the cars after the physics: their drawn poses; the own seat moves with its car
     vehicles.update(dt, game.serverTime(now / 1000));
     if (seat) placeSeated();
+    rideDeck();
     glass.update(dt);
     fx.update(dt);
     syncCamera(dt);
@@ -2377,14 +2614,17 @@ function advance(dt, now) {
       hud.hint(null);
     }
     inventory.update(dt);
+    shops.update(dt);
+    shopView.update();
     game.update(dt, now / 1000, active);
     lods.update(dt);
     lights.update(dt, game.casters(), yaw + pitch);
-    const chargeHint = active ? game.chargeHint() : null;
+    const chargeHint = active ? game.chargeHint() ?? game.quests.hint() : null;
     if (chargeHint) hud.hint('KeyE', chargeHint.parts, chargeHint.text);
     hud.showHint();
     hudTimer -= dt;
     if (hudTimer <= 0) { updateHud(); updateMaps(); hudTimer = 0.1; }
+    drawMaps();
     cullTimer -= dt;
     if (cullTimer <= 0) {
       // The node of a door far away is not visible: its glass is not drawn (the leaf is in a batch), and a bullet
@@ -2459,7 +2699,7 @@ async function warmUp() {
     placePlayer(meta.spawn.x, meta.spawn.y, meta.spawn.z, Math.PI);
     pitch = 0;
     canvas.style.visibility = '';
-    progress(1, 'Готово.');
+    progress(1, 'load.done');
     game.warmEnd();
     // off in the warm-up: a box whose program is not ready would answer "no sample"
     occlusion.enabled = !NOCULL;
@@ -2478,7 +2718,7 @@ async function warmEffects() {
   advance(1 / 60, performance.now());
   place(1 / 60);
   const list = [...queue.samples(scene, false), ...actors.samples()], casters = queue.shadows(list), n = list.length + casters.length;
-  const show = (done) => progress(BUILT + (1 - BUILT) * done / n, `Подготовка графики… ${Math.floor(100 * done / n)}%`);
+  const show = (done) => progress(BUILT + (1 - BUILT) * done / n, 'load.shaders', { n: Math.floor(100 * done / n) });
   show(0);
   await queue.run(list, { size: 4, onProgress: (p) => show(p * list.length) });
   await queue.run(casters, { size: 4, shadow: true, onProgress: (p) => show(list.length + p * casters.length) });
@@ -2522,12 +2762,30 @@ function releaseRest() {
   }
   restDone = true;
 }
+// The grenades and the tent of the dealers (gear.glb): after the start, so that the first download stays short.
+async function loadGear() {
+  const [gltf, m] = await Promise.all([loadModel(gltfLoader, 'gear.glb'), fetch(asset('gear_meta.json')).then((r) => r.json())]);
+  autumn.patch(gltf.scene);
+  lights.patchTree(gltf.scene);
+  gltf.scene.updateMatrixWorld(true);
+  const node = (n) => gltf.scene.getObjectByName(n);
+  return {
+    root: gltf.scene,
+    use() {
+      shops.setModel(node('shop'), m);
+      game.setGear({ f1: node('gr_f1'), rgd5: node('gr_rgd5'), rdg2: node('gr_rdg2') });
+    },
+  };
+}
 async function prepareRest() {
   await destruction.terrain.loadTextures();
   // in this order: the houses and the streets of the first tiles, the broken glass and the hidden things
   const parts = detail?.warmStart(), shards = new THREE.Group();
   shards.add(...glass.shardSamples());
-  const jobs = [];
+  const jobs = [], gear = await loadGear().catch((e) => { console.error('gear', e); return null; });
+  const btr = await btrFile.then(vehicles.dressBtr).catch((e) => { console.error('btr', e); return null; });
+  if (btr) jobs.push({ list: withShadows(queue.samples(btr.root, true)), options: SOON, end: btr.use });
+  if (gear) jobs.push({ list: withShadows(queue.samples(gear.root, true)), options: SOON, end: gear.use });
   if (detail) jobs.push({ list: withShadows(queue.samples(parts, true)), options: SOON, end: () => { detail.drawable = true; } });
   jobs.push({ list: withShadows([...queue.samples(shards, true), ...queue.samples(scene, true)]), options: REST, end: () => {} });
 
@@ -2579,10 +2837,10 @@ function loadWorld() {
     console.error(e);
     if (lost) return;
     localStorage.removeItem(LOADING_KEY);
-    status.textContent = `Ошибка загрузки: ${e.message}`;
+    say(status, 'load.failed', { why: e.message });
     loading = null;       // the start panel returns: the next choice loads again
     enter = null;
-    joinBox.hidden = nameInput.disabled = false;
+    lock(false);
   });
 }
 async function startWorld() {
@@ -2598,12 +2856,17 @@ async function startWorld() {
       lean.set(0, 0, 0);
       pitch = 0;
     },
-    actors, fx, glass, physics, fpLayer: FP_LAYER, leafLayer: LEAF_LAYER, fpCamera, autumn, lights, curtains, velocity, lods,
-    vehicles, garages, detail, things, enterSeat, exitSeat, seatState,
+    actors, fx, glass, physics, loader: gltfLoader, trees, zoom, fpLayer: FP_LAYER, leafLayer: LEAF_LAYER, fpCamera, autumn, lights, curtains, velocity, lods,
+    vehicles, garages, detail, things, treeFall, shops, enterSeat, exitSeat, seatState,
+    shopView: () => shopView,
     boarding: () => !!(board || alight),
+    // the crew of a BTR: the way of the guns (world yaw, pitch), the way of the camera, the field of view of the sight
+    gunWay: () => _way,
+    lookYaw: () => (btrSeat() ? crewYaw : yaw),
+    sightFov: crewFov, sightZoom,
     windowAt: (feet, at) => windows?.find(feet, at) ?? null,
     throwOut, thrown: () => !!(thrown || vault), land: () => { thrown = null; },
-    waterOver,
+    waterOver, keyDown: (code) => !!keys[code],
     // the start of an own shot: the eye of the seat in a car (also in the views from outside), else the camera
     shotOrigin: (out) => (seat ? vehicles.eye(seat.c, seat.s, seat.lean, out) : out.copy(camera.position)),
     // a car ran over the own player: the push of the server
@@ -2646,17 +2909,14 @@ async function startWorld() {
       return _view;
     },
   });
-  inventory = createInventory({
-    game, actors, lights, audio, camera, fpLayer: FP_LAYER,
-    canOpen: () => !seat && !game.wheelOpen && (game.mode === 'play' ? game.alive : DEBUG && game.mode === 'menu'),
-    // the player stands while the inventory is open; it shows the mouse pointer
-    onOpen: () => {
-      releaseKeys();
-      if (document.pointerLockElement) document.exitPointerLock();
-      else if (!DEBUG) overlay.classList.add('hidden');
-    },
-    // back to the game; without the mouse lock (the browser can refuse it, or Esc) the pause panel shows
-    onClose: async (resume) => {
+  // a panel with the mouse pointer over the live picture
+  const panelOpen = () => {
+    releaseKeys();
+    if (document.pointerLockElement) document.exitPointerLock();
+    else if (!DEBUG) overlay.classList.add('hidden');
+  };
+  // back to the game; without the mouse lock (the browser can refuse it, or Esc) the pause panel shows
+  const panelClosed = async (resume) => {
       if (document.pointerLockElement === document.body) return;
       if (resume) {
         try { await document.body.requestPointerLock(); } catch { /* the pause panel below */ }
@@ -2665,8 +2925,15 @@ async function startWorld() {
         overlay.classList.remove('hidden');
         menu.show('menu');
       }
-    },
+    };
+  inventory = createInventory({
+    game, actors, lights, audio, camera, fpLayer: FP_LAYER,
+    canOpen: () => !seat && !game.wheelOpen && !shopView.isOpen && (game.mode === 'play' ? game.alive : DEBUG && game.mode === 'menu'),
+    // the player stands while the inventory is open; it shows the mouse pointer
+    onOpen: panelOpen,
+    onClose: panelClosed,
   });
+  shopView = createShopView({ game, audio, canOpen: () => !seat && !inventory.isOpen && canAct(), onOpen: panelOpen, onClose: panelClosed });
   applyGraphics();
   // the game runs without the warm-up (with the stops of the first uses): a fault in it must not stop the loading
   await warmUp().catch((e) => console.error('warm-up', e));
@@ -2682,7 +2949,7 @@ async function startWorld() {
     // scripted play for automated checks: k16.place(x, feetY, z, yaw), k16.keys.KeyW = true, k16.state()
     window.k16 = {
       keys, doors, octree, world, destruction, player, THREE, velocity, collide, collideDoors, step, controls, renderer, scene, camera,
-      fx, glass, physics, houses, curtains, kvartal, shadows, props, occlusion, lod: lods, beacon, res, trees, grass, pond, town, townMeta, detail, things, doorsOn, doorMeshes, ambience, worldMap, garages,
+      fx, glass, physics, houses, curtains, kvartal, shadows, props, occlusion, lod: lods, beacon, res, trees, treeFall, grass, pond, town, townMeta, detail, things, doorsOn, doorMeshes, ambience, worldMap, garages,
       place: placePlayer,
       look: (y, p = 0) => { yaw = y; pitch = p; },
       vehicles: Object.assign(vehicles, {
@@ -2692,7 +2959,9 @@ async function startWorld() {
         view: (name) => { if (seat && VIEWS.includes(name)) { seat.view = lastView = name; game.refreshWeapon(); } },
         lean: (on) => { if (seat && !!on !== seat.lean) seatKey('KeyQ'); },
         /** The head in the seat: yaw against the car (rad, + = left), pitch. */
-        look: (y, p = 0) => { seatYaw = y; seatPitch = p; },
+        look: (y, p = 0) => { seatYaw = y; seatPitch = p; if (btrSeat()) { crewYaw = vehicles.yaw(seat.c) + y; crewPitch = p; } },
+        /** The mode of the camera of a BTR seat: `cabin`, `sight`, `tp`, `drone`. */
+        mode: () => crewMode,
         /**
          * `seconds` of driving the own car (seat 0) with the controls `ctl` in steps of 1/60 s (also in a hidden
          * tab): [{ t, kmh, gear, x, y, z }] each 0.5 s.
@@ -2727,13 +2996,13 @@ async function startWorld() {
       audio,
       // multiplayer: nothing connects before join() or spectate(); tick() runs the game layer in a hidden tab
       game,
-      join: (name, look = 0) => game.join(name, look),
+      join: (name, look = 0, access) => game.join(name, look, access),
       actors,
       test: game.test,
       spectate: () => game.spectate(),
       // the camera matrix is otherwise updated only when a frame is drawn: aim (interact, fire) uses it at once
       // the inventory: open(), close(), state(), set(gun, slot, module id), carry(slot, gun)
-      inv: inventory,
+      inv: inventory, shops, shopView,
       prone: (on) => (on ? (lieDown(), prone) : getUp()),
       // the window in front of the player (windows.js); the jump through it; the gun on its sill
       windows,
@@ -2766,7 +3035,7 @@ async function startWorld() {
   // a long load makes the click on the start panel too old for the mouse lock: then one more click starts the game
   if (navigator.userActivation?.isActive) runEnter();
   else {
-    resumeBtn.textContent = 'Начать';
+    say(resumeBtn, 'menu.begin');
     resumeBtn.hidden = false;
     resumeBtn.focus();
   }

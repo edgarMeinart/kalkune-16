@@ -1,5 +1,7 @@
 import DATA from './arsenal.json';
 import { zeroAngle } from './ballistics.js';
+import { number, t } from './i18n.js';
+import { named } from './names.js';
 
 // The weapons and their modules: one table (arsenal.json) for this page and for the server (data/arsenal.json there,
 // copied by its tools/points.py). The index of a gun is its number on the wire; the module value of a slot is its index
@@ -17,15 +19,25 @@ import { zeroAngle } from './ballistics.js';
 export const GUNS = DATA.guns;
 export const SLOTS = DATA.slots;
 export const MODS = DATA.mods;
+/** What a dealer sells besides the guns: grenades (a player carries at most `max`) and the vest. */
+export const GEAR = DATA.gear;
 /** Gun by its id (`pm`, `ak74m`, …). */
 export const GUN = Object.fromEntries(GUNS.map((g) => [g.id, g]));
 export const RPG = 3;
 export const C4 = 4;
 export const SIGHT = 0, MUZZLE = 1, UNDER = 2, SIDE = 3, MAG = 4, AMMO = 5, SKIN = 6;
 
+/** The name of gun `w` in the language of the player. */
+export const gunName = (w) => named(GUNS[w].name);
+/** A price in the money of the game. */
+export const price = (n) => `${number(n)} Ls`;
+
 export const isBullet = (w) => GUNS[w]?.v0 !== undefined;
 /** A gun that the arms hold (not C4, not empty hands). */
 export const isHeld = (w) => w !== C4 && GUNS[w] !== undefined;
+/** The guns without `price`: each player has them (a bit for each number, as `purse.own` of the server). */
+export const FREE_GUNS = GUNS.reduce((m, g, w) => (g.price ? m : m | (1 << w)), 0);
+export const owns = (own, w) => ((own >> w) & 1) === 1;
 export const isPistol = (w) => GUNS[w]?.cls === 'pistol';
 /** The numbers of the guns that the arms hold. */
 export const HELD = GUNS.map((_, w) => w).filter(isHeld);
@@ -85,9 +97,9 @@ export function effective(w, m = DEFAULT_MODS[w]) {
 
 // ---------------------------------------------------------------- the kit of the player
 // `k` = [main weapon 1, main weapon 2, pistol]; the RPG-7 and the C4 are always there. `m` = the modules of each gun.
-/** A kit with each value checked (`sanitize` of the server): a wrong value becomes the one of the start. */
-export function sanitizeKit(kit) {
-  const out = defaultKit(), k = kit?.k;
+/** A kit with each value checked (`sanitize` and `owned` of the server): a wrong value becomes the one of the start. */
+export function sanitizeKit(kit, own = -1) {
+  const out = defaultKit(), k = kit?.k?.every?.((w) => owns(own, w)) ? kit.k : null;
   if (Array.isArray(k) && k.length === 3 && k[0] !== k[1] && PRIMARY.includes(k[0]) && PRIMARY.includes(k[1]) && isPistol(k[2])) out.k = [...k];
   if (Array.isArray(kit?.m)) out.m.forEach((m, w) => m.forEach((_, s) => {
     const v = kit.m[w]?.[s];
@@ -110,29 +122,24 @@ export const presets = {
 
 // ---------------------------------------------------------------- texts of the inventory
 const pct = (f) => `${f > 1 ? '+' : '−'}${Math.round(Math.abs(f - 1) * 100)} %`;
-// [text, the factor is good when it is lower]
-const FACTORS = {
-  dmg: ['урон', false], range: ['дальность', false], reload: ['время перезарядки', true], adsTime: ['время прицеливания', true],
-  hip: ['разброс от бедра', true], heat: ['разброс в очереди', true],
-};
+// the factors of a module: true = lower is better
+const FACTORS = { dmg: false, range: false, reload: true, adsTime: true, hip: true, heat: true };
 /** The effects of value `v` of slot `s` on gun `w` as [{ text, good }]. */
 export function effectTexts(w, s, v) {
   const M = MODS[SLOTS[s]][v], fx = M.fx ?? {}, out = [];
-  if (M.scope) out.push({ text: 'увеличение', good: true });
-  if (M.scope?.night) out.push({ text: 'видит в темноте', good: true }, { text: 'засвечен днём', good: false });
-  if (fx.ext) out.push({ text: `магазин ${GUNS[w].ext}`, good: true });
-  if (fx.quiet) out.push({ text: 'тихий, без вспышки', good: true });
-  if (fx.pierce) out.push({ text: 'пробивает броню', good: true });
-  if (fx.bipod) out.push({ text: 'упор лёжа', good: true });
-  if (fx.v0max) out.push({ text: 'без хлопка пули', good: true });
-  if (fx.kickP && fx.kickP === fx.kickY) out.push({ text: `отдача ${pct(fx.kickP)}`, good: fx.kickP < 1 });
-  else {
-    if (fx.kickP) out.push({ text: `подброс ${pct(fx.kickP)}`, good: fx.kickP < 1 });
-    if (fx.kickY) out.push({ text: `увод вбок ${pct(fx.kickY)}`, good: fx.kickY < 1 });
-  }
-  for (const [x, [text, low]] of Object.entries(FACTORS)) if (fx[x]) out.push({ text: `${text} ${pct(fx[x])}`, good: low === fx[x] < 1 });
-  if (M.id === 'laser') out.push({ text: 'луч видят все', good: false });
-  if (M.id === 'light') out.push({ text: 'светит в темноте', good: true }, { text: 'свет видят все', good: false });
-  if (fx.tracer) out.push({ text: 'след пули видят все', good: false });
+  const add = (key, good, n) => out.push({ text: t(`fx.${key}`, { n }), good });
+  if (M.scope) add('zoom', true);
+  if (M.scope?.night) { add('night', true); add('glare', false); }
+  if (fx.ext) add('ext', true, GUNS[w].ext);
+  if (fx.quiet) add('quiet', true);
+  if (fx.pierce) add('pierce', true);
+  if (fx.bipod) add('bipod', true);
+  if (fx.v0max) add('sub', true);
+  if (fx.kickP && fx.kickP === fx.kickY) add('kick', fx.kickP < 1, pct(fx.kickP));
+  else for (const x of ['kickP', 'kickY']) if (fx[x]) add(x, fx[x] < 1, pct(fx[x]));
+  for (const [x, low] of Object.entries(FACTORS)) if (fx[x]) add(x, low === fx[x] < 1, pct(fx[x]));
+  if (M.id === 'laser') add('laserSeen', false);
+  if (M.id === 'light') { add('light', true); add('lightSeen', false); }
+  if (fx.tracer) add('tracer', false);
   return out;
 }

@@ -831,6 +831,10 @@
   "sha256": "0ff075c7ad6855c5c2c37a171592ee8f0d6ab2f58259e2be77a9b63dd8027765",
   "url": "https://raw.githubusercontent.com/J-Ponzo/gltf-universal-animation-library/main/glTF/AnimationLibrary_Godot_Standard.gltf"
  },
+ "data/ual/universal-animation-library-2-standard.zip": {
+  "sha256": "73bbe9efb5e72c347b269b494483f44c85a7820ef439e9cb9efe9a6915f2a624",
+  "url": "https://github.com/Code430Packs/Art-Sources/releases/download/ual2-standard-v1/universal-animation-library-2-standard.zip"
+ },
  "web/public/soil/dense_sand_diff_1k.jpg": {
   "sha256": "0d2430c115167a2da3f60d60eb9ea2aa51e71472e2672f94c7f5df78342081ff",
   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dense_sand/dense_sand_diff_1k.jpg"

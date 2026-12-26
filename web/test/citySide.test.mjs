@@ -1,6 +1,6 @@
 // What the tiles leave to the city on the other bank (src/citySide.js). Places of the real map in the game frame.
 import { expect, test } from 'bun:test';
-import { cityOwns, fenceInRiver, hidesCity, onBridge, withoutCity } from '../src/citySide.js';
+import { cityOwns, fenceInRiver, hidesCity, onBridge, withoutCity, withoutSite } from '../src/citySide.js';
 
 test('the other bank belongs to the city, this bank does not', () => {
   for (const [x, z] of [[-1713, -3921], [-1386, -2902], [-2161, -2080], [-3828, -1846]]) expect(cityOwns(x, z)).toBe(true);      // cathedral, heating plant, university, fortress
@@ -32,4 +32,12 @@ test('withoutCity takes the triangles of the other bank out of the index and not
   expect([...withoutCity(pos, idx)]).toEqual([0, 1, 2, 6, 7, 8]);
   const near = new Uint16Array([0, 1, 2]);
   expect(withoutCity(pos, near)).toBe(near);
+});
+
+test('no far tree line stands on the site, the others stay whole', () => {
+  // two quads: one behind house 16, one that only touches the border of the site from outside
+  const quad = (ax, az, bx, bz) => [ax, 0, az, bx, 0, bz, bx, 20, bz, ax, 20, az];
+  const pos = [...quad(0, 29, 56, 28), ...quad(300, 0, 360, 0)], idx = Uint16Array.of(0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7);
+  expect([...withoutSite(pos, idx, [-240, -240, 304, 240])]).toEqual([4, 5, 6, 4, 6, 7]);
+  expect(withoutSite(pos, idx, [1000, 0, 1100, 10])).toBe(idx);
 });

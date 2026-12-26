@@ -64,9 +64,10 @@ export function createDevices({ scene, camera, lights, trace }) {
   return {
     /**
      * The device of holder `id` is on in this frame. `kind` = 'laser' | 'light'; `from` = the front of the device
-     * (world); `eye`, `dir` = the line of the shot; `own` = the own player (no glow of the lamp in the own eyes).
+     * (world); `eye`, `dir` = the line of the shot; `own` = the own player (no glow of the lamp in the own eyes);
+     * `reach` = how far (m) from the eye the light stands: near, it lights the front of who comes.
      */
-    set(id, kind, from, eye, dir, own) {
+    set(id, kind, from, eye, dir, own, reach = TORCH_REACH) {
       let h = holders.get(id);
       if (h && h.kind !== kind) { drop(id); h = null; }
       if (!h) holders.set(id, h = make(kind));
@@ -86,7 +87,7 @@ export function createDevices({ scene, camera, lights, trace }) {
         pos.needsUpdate = true;
         return;
       }
-      const at = Math.max(0.3, Math.min(TORCH_REACH, trace(eye, dir, TORCH_REACH + 0.5, id) - 0.4));
+      const at = Math.max(0.3, Math.min(reach, trace(eye, dir, reach + 0.5, id) - 0.4));
       _p.copy(eye).addScaledVector(dir, at);
       if (h.light) h.light.pos.copy(_p);
       else h.light = lights.flash('torch', _p);

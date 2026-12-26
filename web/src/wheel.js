@@ -63,7 +63,7 @@ export function createWheel(canvas, slots) {
     g.fill();
     g.fillStyle = '#fff';
     g.font = "800 27px 'Fira XC', system-ui, sans-serif";
-    g.fillText(slots[hover].name, c, c - 10);
+    g.fillText(slots[hover].name, c, c - 10, 2 * (R_IN - 16));
     g.font = "600 19px 'Fira XC', system-ui, sans-serif";
     g.fillStyle = 'rgba(240, 214, 150, 0.95)';
     g.fillText(ammoText(hover), c, c + 16);

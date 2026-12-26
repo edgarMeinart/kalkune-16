@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { rng } from './noise.js';
+import { t } from './i18n.js';
 
 // The garages north of house 14 (house 6, `gar` of k16_meta.json, blender/build_garages.py). A box has 2 leaves (or one
 // that swings up: kind `lift`), a lamp, a switch and mostly a place for a car.
@@ -281,7 +282,7 @@ export function createGarages({ meta, doors, lights, physics, group, camera, tur
   /** The HUD text of a game point in or among the garages, else null. */
   function loc(x, z, feet) {
     const b = at(x, feet + 0.5, z);
-    if (b) return b.num ? `<b>Гаражи</b> · гараж № ${b.num}` : '<b>Гаражи</b> · гараж';
+    if (b) return `<b>${t('place.garages')}</b> · ${b.num ? t('place.garageNo', { n: b.num }) : t('place.garage')}`;
     let hit = false;
     const ring = meta.gar.area;
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -289,7 +290,7 @@ export function createGarages({ meta, doors, lights, physics, group, camera, tur
       if (az > z !== bz > z && x < ax + (z - az) / (bz - az) * (bx - ax)) hit = !hit;
     }
     if (!hit) return null;
-    return Math.hypot(x + 22.7, z + 101.5) < 8 ? '<b>Гаражи</b> · у эстакады' : '<b>Гаражи</b> · Kalkūni';
+    return `<b>${t('place.garages')}</b> · ${Math.hypot(x + 22.7, z + 101.5) < 8 ? t('place.ramp') : 'Kalkūni'}`;
   }
 
   return {

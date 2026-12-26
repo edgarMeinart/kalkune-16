@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { house20 } from './house20.js';
+import { t } from './i18n.js';
+import { named } from './names.js';
 
 // The quarter at Jubilejas iela: Kalkūnes iela 7, 9, 11 with their sheds, the shop, the youth centre, Augustplatz, the
 // boiler house with the water tower of 1954, the water tower at Ķieģeļu iela and the shelter. The model is a file of its
@@ -8,8 +10,8 @@ import { house20 } from './house20.js';
 // frame of its own as house 20 (house20.js). The yards at Kalkūnes iela 10-19 (blender/build_yards.py) are parts of it too: their
 // buildings have `cut` and break (plans.js `planKV`), `yard` = what stands outside. The other buildings do not break.
 
+const LABELS = { J2: 'map.youth', SHOP: 'map.shop', KM: 'map.boiler', BUNKER: 'map.bunker', VT2H: 'map.tower' };
 const inside = (r, x, z, pad = 0) => x > r[0] - pad && x < r[2] + pad && z > r[1] - pad && z < r[3] + pad;
-const FLOOR = ['1-й этаж', '2-й этаж', '3-й этаж'];
 const inRing = (ring, x, z) => {
   let hit = false;
   ring.forEach(([ax, az], i) => {
@@ -99,14 +101,14 @@ export function createKvartal(kv) {
   function loc(x, z, feet) {
     if (x < area[0] - 60 || x > area[2] + 45 || z < area[1] - 40 || z > area[3] + 45) return null;
     const h = at(x, z);
-    const title = (p) => p.title.replace(/ \(.*/, '');
+    const title = (p) => named(p.title).replace(/ \(.*/, '');
     if (h) {
       const i = storey(h.part, feet), lv = h.part.levels[i];
-      if (feet > h.top - 0.3) return `<b>${title(h.part)}</b> · крыша`;
+      if (feet > h.top - 0.3) return `<b>${title(h.part)}</b> · ${t('place.roof')}`;
       let best = null;
       for (const r of lv.rooms) if (h.lx > r.X0 && h.lx < r.X1 && h.lz > r.Y0 && h.lz < r.Y1 && (!best || (r.X1 - r.X0) * (r.Y1 - r.Y0) < (best.X1 - best.X0) * (best.Y1 - best.Y0))) best = r;
-      const under = feet < h.part.y - 1 ? ' · под землёй' : '';
-      return `<b>${title(h.part)}</b>${h.part.levels.length > 1 ? ` · ${FLOOR[i]}` : ''}${best?.apt ? ` · кв. <b>${best.apt.split('–').pop().trim()}</b>` : ''}${best ? ` · ${best.name}` : ''}${under}`;
+      const under = feet < h.part.y - 1 ? ` · ${t('place.underground')}` : '';
+      return `<b>${title(h.part)}</b>${h.part.levels.length > 1 ? ` · ${t('level.n', { n: i + 1 })}` : ''}${best?.apt ? ` · ${t('place.apt')} <b>${best.apt.split('–').pop().trim()}</b>` : ''}${best ? ` · ${named(best.name)}` : ''}${under}`;
     }
     // the yard: the nearest building within 14 m (`near` of a part: another distance)
     let near = null, d = 14;
@@ -118,8 +120,8 @@ export function createKvartal(kv) {
         if (e < Math.min(d, p.near ?? 14)) { d = e; near = p; }
       }
     }
-    if (near && near.id !== 'AUGF') return `<b>Двор</b> · ${title(near)}`;
-    return x > -10 && z < -125 && z > -240 ? '<b>Kalkūni</b> · квартал у Jubilejas iela' : null;
+    if (near && near.id !== 'AUGF') return `<b>${t('place.yard')}</b> · ${title(near)}`;
+    return x > -10 && z < -125 && z > -240 ? `<b>Kalkūni</b> · ${t('place.quarter')}` : null;
   }
   return {
     parts, at, level, loc,
@@ -129,6 +131,7 @@ export function createKvartal(kv) {
     rows: parts.flatMap((p) => p.rects.map((r) => ({ q: [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]].map(([x, z]) => p.frame.world(x, z)), top: p.y + r[4] }))),
     /** The outlines for the world map. */
     rings: parts.filter((p) => p.rects.length).map((p) => p.rects.map((r) => [[r[0], r[1]], [r[2], r[1]], [r[2], r[3]], [r[0], r[3]]].map(([x, z]) => p.frame.world(x, z)))),
-    labels: { H10: '10', H12: '12', H17: '17', H19: '19', H7: '7', H9: '9', H11: '11', J2: 'Молодёжный центр', SHOP: 'Магазин', KM: 'Котельная', AUG: 'Augustplatz', BUNKER: 'Бункер', VT2H: 'Водонапорная башня' },
+    /** The name of part `id` on the world map; '' = none. */
+    label: (id) => (LABELS[id] ? t(LABELS[id]) : /^H\d+$/.test(id) ? id.slice(1) : id === 'AUG' ? 'Augustplatz' : ''),
   };
 }

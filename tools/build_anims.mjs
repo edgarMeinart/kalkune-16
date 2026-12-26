@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 // Makes the clips of the actions that the body files do not have (AGENTS.md, decision 96): swimming, the jump, the ladder,
 // the window, the sill, the way down to the floor and up, the step aside, the turn on the spot, a hand that uses
-// a thing, the gun carried in a run, the way into a car, a reload on the floor, the charge in the hand. Writes data/glb/anims_m.glb and anims_f.glb (bones and clips only) and
+// a thing, the gun carried in a run, the way into a car, a reload on the floor, the charge in the hand, a grenade throw. Writes data/glb/anims_m.glb and anims_f.glb (bones and clips only) and
 // web/public/anims_meta.json; then `tools/pack_glb.sh anims_m.glb anims_f.glb`.
 //
 //   bun tools/build_anims.mjs
@@ -11,6 +11,7 @@
 // two hands in the places that they have on the gun in the clip Aim_<w>.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { FPS, Pose, THREE, readFile, retargeter, sample, skeleton, writeClips } from './anim_lib.mjs';
+import { grasper } from './grasp.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), Q = THREE.Quaternion;
@@ -30,6 +31,9 @@ const SILLS = [0.5, 0.65, 0.8, 0.95, 1.1, 1.25];  // m above the feet: the heigh
 const SILL_EYE = 0.4;                            // m over it (main.js MOUNT_EYE)
 // The car (car.glb): the seat point and the ankles on its floor above the ground, the door place from the seat, the feet before the seat.
 const CAR = { front: { seat: 0.547, out: 0.958, feet: 0.636 }, rear: { seat: 0.564, out: 0.89, feet: 0.516 }, ankle: 0.34 };
+// The throw of a grenade (s): the hand takes it from the vest, the pin is out, the hand is behind the ear (the end of
+// ThrowReady); in ThrowOver and ThrowUnder the grenade leaves the hand at `release`. throwView.js has its own times.
+const THROW = { grab: 0.16, pin: 0.36, ready: 0.55, over: { release: 0.2, dur: 0.65 }, under: { release: 0.3, dur: 0.75 } };
 const SILL = 0.95;                               // m: the sill that `Vault` goes over (main.js moves the feet over the real one)
 const ual = await readFile(`${ROOT}data/ual/AnimationLibrary_Godot_Standard.gltf`);
 const chars = JSON.parse(readFileSync(`${ROOT}web/public/chars_meta.json`, 'utf8'));
@@ -407,20 +411,155 @@ function build(body, file) {
     add('PlantC4', 0.9, keys([[0, rest], [0.22, back], [0.45, on], [0.62, on], [1, rest]]), RIGHT_ARM);
   }
 
+  // ---- a grenade: the left hand takes it from the vest to the right one (with the gun), which holds the ring; then the hand
+  // goes behind the ear and waits (the end of ThrowReady). The gun stays in the right hand: its fingers have no tracks.
+  // Of a player who lies only the left arm moves: the gun lies as in AimProne_<w>.
+  const thrown = {};
+  {
+    const r4 = (a) => a.map((x) => +x.toFixed(4)), hands = {}, frame = {}, bend = {};
+    for (const s of ['l', 'r']) {
+      hands[s] = grasper(file, S, s, palm[s], grip);
+      frame[s] = r4(hands[s].H.toArray());
+      // the hinge of the elbow in the frames of the two bones of the arm
+      const [a, b, c] = ['upperarm', 'lowerarm', 'hand'].map((n) => G[`${n}_${s}`]), h = b.p.clone().sub(a.p).cross(c.p.clone().sub(b.p)).normalize();
+      bend[s] = [a, b].map((o) => r4(h.clone().applyQuaternion(o.q.clone().invert()).toArray()));
+    }
+    const pack = (q) => Object.fromEntries(Object.entries(q).map(([n, v]) => [n, r4(v.toArray())]));
+    const hold = {}, size = k < 0.95 ? 0.9 : 1;
+    for (const shape of ['egg', 'stick']) {
+      const g = hands.l.solve(shape, { f: 0.086 * size, l: 0 }, { lever: shape === 'egg' ? 0.004 : 0 }), tip = hands.l.skinAt('thumb', g.angles.thumb).filter((v) => v.bone === 'thumb_03_l');
+      const pad = tip.reduce((o, v) => o.add(v.p), V(0, 0, 0)).divideScalar(tip.length).sub(g.c);
+      // the frame of the grenade: +Y to the fuze (the side of the thumb), +X to the pad of the thumb: there is the lever
+      const x = V(pad.x, pad.y, 0).normalize(), y = V(0, 0, -1);
+      const q = new Q().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, x.clone().cross(y)));
+      const H1 = hands.l.H.clone().invert();      // into the frame of the bone hand_l
+      hold[shape] = { p: r4(g.c.clone().applyQuaternion(H1).toArray()), q: r4(H1.clone().multiply(q).toArray()), fingers: pack(g.q), solved: g };
+      console.log(`anims_${body}: grasp ${shape}`, JSON.stringify(g.miss));
+    }
+    // the right hand: the forefinger in the ring, the grasp of the cap of a smoke grenade; the left hand open
+    const hook = { index: [16, 38, 30, 0], middle: [62, 80, 45, 0], ring: [70, 85, 48, 0], pinky: [72, 85, 48, 0], thumb: [20, 28, 0, 0, 0] };
+    const ring = hands.r.joint('index', hook.index, 2).lerp(hands.r.joint('index', hook.index, 3), 1.15);
+    const cap = hands.r.solve('stick', { f: 0.086 * size, l: 0 });
+    const open = { index: [12, 14, 8, 4], middle: [10, 14, 8, 0], ring: [14, 16, 10, -3], pinky: [18, 18, 10, -6], thumb: [2, 8, 0, 0, 0] };
+    const H1r = hands.r.H.clone().invert();
+    Object.assign(thrown, { frame, bend, hold: Object.fromEntries(Object.entries(hold).map(([n, { solved, ...o }]) => [n, o])),
+      ring: { p: r4(ring.applyQuaternion(H1r).toArray()), fingers: pack(hands.r.locals(hook)) },
+      cap: { p: r4(cap.c.clone().applyQuaternion(H1r).toArray()), fingers: pack(cap.q) }, open: pack(hands.l.locals(open)) });
+
+    // Keys on an even way (Catmull-Rom over uneven times): [time, { name: number or vector }]; a name that a key does not
+    // have keeps its way between its neighbours.
+    const track = (list) => {
+      const names = [...new Set(list.flatMap(([, v]) => Object.keys(v)))], tr = {};
+      for (const n of names) tr[n] = list.filter(([, v]) => v[n] !== undefined).map(([t, v]) => [t, [v[n]].flat()]);
+      return (t) => Object.fromEntries(names.map((n) => {
+        const K = tr[n], i = Math.max(0, Math.min(K.length - 2, K.findLastIndex(([a]) => a <= t))), [t1, b] = K[i], [t2, c] = K[i + 1];
+        const h = t2 - t1, u = Math.min(1, Math.max(0, (t - t1) / h)), a = K[i - 1], d = K[i + 2], u2 = u * u, u3 = u2 * u;
+        const v = b.map((x, j) => {
+          const m1 = a ? (c[j] - a[1][j]) / (t2 - a[0]) : 0, m2 = d ? (d[1][j] - x) / (d[0] - t1) : 0;
+          return (2 * u3 - 3 * u2 + 1) * x + (u3 - 2 * u2 + u) * h * m1 + (3 * u2 - 2 * u3) * c[j] + (u3 - u2) * h * m2;
+        });
+        return [n, v.length === 1 ? v[0] : V(...v)];
+      }));
+    };
+    const gunHand = idle.clone();
+    for (const n in C.Aim_ak74m.tracks) gunHand.q[n].copy(aimed.q[n]);
+    const lies = prone.clone(), low = sample(S, C.AimProne_ak74m, 0);
+    for (const n in C.AimProne_ak74m.tracks) lies.q[n].copy(low.q[n]);
+    const fingers = (P, from, g, o) => {      // g: 0 as at the gun .. 1 round the grenade, o: 1 open after the release
+      for (const n in hold.egg.solved.q) P.q[n].copy(from.q[n]).slerp(hold.egg.solved.q[n], Math.min(1, Math.max(0, g))).slerp(openQ[n], Math.min(1, Math.max(0, o)));
+      return P;
+    };
+    const openQ = hands.l.locals(open), headAt = idle.fk().head.q;
+    const stand = (v) => {
+      const P = idle.clone();
+      lean(P, v.lean, v.side, v.turn);
+      const W = P.fk();
+      P.setWorld('neck_01', W.neck_01.q.clone().slerp(rot(Y, -v.turn * 0.6).multiply(rot(X, -v.lean * 0.5)).multiply(W.neck_01.q), 0.8));
+      P.setWorld('head', P.fk().head.q.slerp(headAt, 0.8));
+      P.turn('clavicle_l', rot(Z, v.lift ?? 0));
+      for (const n in P.q) if (ARMS.test(n) && n.endsWith('_r')) P.q[n].copy(gunHand.q[n]);
+      arm(P, 'r', v.R.clone().multiplyScalar(k), V(-1, -0.8, -0.5), rot(Y, v.gunY ?? 0).multiply(rot(X, -v.up)).multiply(AW));
+      arm(P, 'l', v.L.clone().multiplyScalar(k), v.pole, handQ('l', v.f, v.p));
+      return fingers(P, gunHand, v.g, v.o ?? 0);
+    };
+    const flat = (v) => {
+      const P = lies.clone();
+      arm(P, 'l', v.L.clone().multiplyScalar(k), v.pole, handQ('l', v.f, v.p));
+      return fingers(P, lies, v.g, v.o ?? 0);
+    };
+    const NO_FINGERS_R = /^(spine_0\d|neck_01|head|(clavicle|upperarm|lowerarm|hand)_[lr]|(thumb|index|middle|ring|pinky)_0\d_l)$/;
+    const O = THROW.over, U = THROW.under, D = THROW.ready;
+    // from the gun: the frame of the left hand on it
+    const start = (P) => {
+      const W = P.fk(), q = W.hand_l.q.clone().multiply(hands.l.H.clone().invert()), e = W.lowerarm_l.p.clone().sub(W.upperarm_l.p.clone().add(W.hand_l.p).multiplyScalar(0.5)).normalize();
+      return { L: W.hand_l.p.clone().divideScalar(k).toArray(), f: V(1, 0, 0).applyQuaternion(q).toArray(), p: V(0, 1, 0).applyQuaternion(q).toArray(), pole: e.toArray() };
+    };
+    const sG = start(gunHand), sP = start(lies);
+    const cocked = { turn: 28, lean: -7, side: -4, lift: 10, L: [0.36, 1.63, -0.02], f: [0.1, 0.85, -0.5], p: [-0.35, 0.45, 0.8], pole: [1, -0.6, 0.1], R: [-0.2, 1.22, 0.36], up: -10, gunY: -6, g: 1, o: 0 };
+    const clipOf = (name, dur, pose, list, only) => { const at = track(list); add(name, dur, (u) => pose(at(u * dur)), only); };
+    clipOf('ThrowReady', D, stand, [
+      [0, { turn: -26, lean: 4, side: 0, lift: 0, ...sG, R: [-0.169, 1.45, 0.31], up: 0, gunY: 0, g: 0, o: 0 }],
+      [THROW.grab, { turn: -14, lean: 7, side: 2, lift: 0, L: [0.19, 1.13, 0.2], f: [-0.35, -0.55, 0.6], p: [-0.8, 0.1, -0.5], pole: [0.75, -0.9, -0.6], R: [-0.19, 1.27, 0.33], up: -15, g: 0.8 }],
+      [0.29, { turn: -8, lean: 6, side: 0, L: [0.09, 1.30, 0.29], f: [-0.7, 0.25, 0.6], p: [-0.6, 0, -0.75], pole: [0.75, -1, -0.1], R: [-0.17, 1.24, 0.31], up: -19, gunY: -8, g: 1 }],
+      [THROW.pin, { turn: -2, lean: 4, L: [0.13, 1.34, 0.28], f: [-0.6, 0.35, 0.6], p: [-0.7, 0.05, -0.6], pole: [0.75, -1, -0.1], R: [-0.2, 1.21, 0.32], up: -18, gunY: -8 }],
+      [D, cocked],
+    ], NO_FINGERS_R);
+    clipOf('ThrowOver', O.dur, stand, [
+      [0, cocked],
+      [0.09, { turn: 36, lean: -11, side: -7, lift: 14, L: [0.36, 1.60, -0.13], f: [0.1, 0.65, -0.75], p: [-0.3, 0.6, 0.7], pole: [1, -0.3, 0.3], R: [-0.17, 1.27, 0.40], up: -6, g: 1, o: 0 }],
+      [O.release, { turn: -10, lean: 9, side: 5, lift: 16, L: [0.17, 1.84, 0.36], f: [-0.05, 0.75, 0.65], p: [-0.1, -0.65, 0.75], pole: [1, 0.1, 0.1], R: [-0.24, 1.17, 0.28], up: -14, g: 0.9, o: 0.15 }],
+      [0.29, { turn: -34, lean: 17, side: 4, lift: 6, L: [0.0, 1.40, 0.55], f: [-0.3, -0.45, 0.85], p: [-0.35, -0.85, -0.4], pole: [1, -0.2, 0.2], R: [-0.27, 1.12, 0.2], up: -18, o: 1 }],
+      [0.42, { turn: -36, lean: 16, side: 1, lift: 0, L: [-0.05, 1.08, 0.40], f: [-0.4, -0.75, 0.5], p: [-0.6, -0.3, -0.75], pole: [1, -0.4, -0.2], R: [-0.25, 1.15, 0.24], up: -17, o: 0.8 }],
+      [O.dur, { turn: -26, lean: 6, side: 0, lift: 0, L: [0.0, 1.30, 0.44], f: [-0.5, 0.2, 0.8], p: [-0.4, 0.8, 0.1], pole: [0.8, -1, 0], R: [-0.18, 1.36, 0.31], up: -6, gunY: 0, g: 0.2, o: 0.5 }],
+    ], NO_FINGERS_R);
+    clipOf('ThrowUnder', U.dur, stand, [
+      [0, cocked],
+      [0.09, { turn: 24, lean: 4, side: -6, L: [0.37, 1.30, 0.19], f: [0.15, 0.35, 0.75], p: [-0.7, 0.4, -0.1], pole: [1, -0.7, -0.5] }],
+      [0.19, { turn: 14, lean: 10, side: -7, lift: 0, L: [0.33, 0.95, -0.10], f: [0.1, -0.85, -0.45], p: [-0.35, -0.35, 0.8], pole: [0.8, -0.2, -1], R: [-0.2, 1.2, 0.35], up: -13, g: 1, o: 0 }],
+      [U.release, { turn: -8, lean: 9, side: -2, lift: 2, L: [0.18, 1.12, 0.47], f: [-0.05, 0.15, 1], p: [-0.1, 1, -0.1], pole: [0.8, -0.8, -0.6], R: [-0.22, 1.18, 0.31], up: -15, g: 0.9, o: 0.15 }],
+      [0.42, { turn: -16, lean: 5, side: 0, lift: 6, L: [0.12, 1.42, 0.46], f: [-0.05, 0.8, 0.6], p: [-0.1, 0.6, -0.8], pole: [1, -0.8, 0], R: [-0.22, 1.2, 0.3], up: -14, o: 1 }],
+      [U.dur, { turn: -26, lean: 5, side: 0, lift: 0, L: [0.02, 1.32, 0.45], f: [-0.5, 0.3, 0.8], p: [-0.4, 0.8, 0], pole: [0.8, -1, 0], R: [-0.18, 1.38, 0.31], up: -5, gunY: 0, g: 0.2, o: 0.5 }],
+    ], NO_FINGERS_R);
+    // lying: the gun and the chest stay, the hand goes over the floor
+    const cockedLow = { L: [0.20, 0.40, 0.46], f: [0.35, 0.75, -0.3], p: [-0.5, 0.3, 0.8], pole: [1, 0.1, -0.5], g: 1, o: 0 };
+    clipOf('ThrowReadyLow', D, flat, [
+      [0, { ...sP, g: 0, o: 0 }],
+      [THROW.grab, { L: [0.11, 0.13, 0.62], f: [-0.7, 0.1, 0.5], p: [-0.6, 0.2, -0.75], pole: [1, 0.2, -0.3], g: 0.8 }],
+      [0.29, { L: [-0.03, 0.19, 0.78], f: [-0.85, 0.2, 0.4], p: [-0.4, 0, -0.9], pole: [1, 0, 0.2], g: 1 }],
+      [THROW.pin, { L: [0.02, 0.22, 0.75], f: [-0.8, 0.3, 0.4], p: [-0.4, 0.1, -0.9], pole: [1, 0, 0.1] }],
+      [D, cockedLow],
+    ], LEFT_ARM);
+    clipOf('ThrowOverLow', O.dur, flat, [
+      [0, cockedLow],
+      [0.09, { L: [0.23, 0.42, 0.40], f: [0.3, 0.65, -0.6], p: [-0.4, 0.5, 0.75], pole: [1, 0.2, -0.4], g: 1, o: 0 }],
+      [O.release, { L: [0.02, 0.60, 0.84], f: [-0.1, 0.7, 0.7], p: [-0.1, -0.6, 0.75], pole: [1, 0.3, 0], g: 0.9, o: 0.15 }],
+      [0.29, { L: [-0.09, 0.32, 1.0], f: [-0.2, -0.3, 0.95], p: [-0.3, -0.9, -0.3], pole: [1, 0.2, 0], o: 1 }],
+      [O.dur, { L: [-0.16, 0.17, 0.92], f: [-0.6, 0.1, 0.8], p: [-0.3, 0.9, 0], pole: [1, 0.1, 0], g: 0.2, o: 0.5 }],
+    ], LEFT_ARM);
+    clipOf('ThrowUnderLow', U.dur, flat, [
+      [0, cockedLow],
+      [0.17, { L: [0.31, 0.20, 0.40], f: [0.85, 0.1, -0.2], p: [0.2, 0.3, 0.9], pole: [0.6, 0.6, -1], g: 1, o: 0 }],
+      [U.release, { L: [0.18, 0.22, 0.86], f: [0.3, 0.2, 0.9], p: [-0.7, 0.6, 0.2], pole: [1, 0.3, -0.3], g: 0.9, o: 0.15 }],
+      [0.42, { L: [0.0, 0.33, 0.97], f: [-0.5, 0.45, 0.75], p: [-0.7, 0.3, -0.6], pole: [1, 0.2, 0], o: 1 }],
+      [U.dur, { L: [-0.14, 0.18, 0.92], f: [-0.6, 0.1, 0.8], p: [-0.3, 0.9, 0], pole: [1, 0.1, 0], g: 0.2, o: 0.5 }],
+    ], LEFT_ARM);
+  }
+
   writeClips(`${ROOT}data/glb/anims_${body}.glb`, S, out);
-  return { S, out, meta, path, prone: guns3, charge };
+  return { S, out, meta, path, prone: guns3, charge, thrown };
 }
 
 export async function buildAll() {
-  const res = {}, speeds = {}, car = {}, prone = {}, charge = {};
+  const res = {}, speeds = {}, car = {}, prone = {}, charge = {}, thrown = { ...THROW };
   for (const body of ['m', 'f']) {
     res[body] = build(body, await readFile(`${ROOT}web/public/chars_${body}.glb`));
     for (const [n, v] of Object.entries(res[body].meta)) (speeds[n] ??= {})[body] = +v.toFixed(4);
     car[body] = Object.fromEntries(Object.entries(res[body].path).map(([n, v]) => [n, v.map((x) => +x.toFixed(4))]));
     prone[body] = res[body].prone;
     charge[body] = res[body].charge;
+    thrown[body] = res[body].thrown;
   }
-  writeFileSync(`${ROOT}web/public/anims_meta.json`, JSON.stringify({ speeds, turn: TURN, rung: RUNG, sills: SILLS, car, prone, charge }));
+  writeFileSync(`${ROOT}web/public/anims_meta.json`, JSON.stringify({ speeds, turn: TURN, rung: RUNG, sills: SILLS, car, prone, charge, throw: thrown }));
   return res;
 }
 

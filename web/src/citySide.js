@@ -52,3 +52,15 @@ export function withoutCity(pos, idx, what = '') {
   }
   return n === idx.length ? idx : out.slice(0, n);
 }
+
+/** The index of the far tree lines without the ones on the site (`rect`): its own trees stand there at each distance. */
+export function withoutSite(pos, idx, [x0, z0, x1, z1]) {
+  // the middle of the segment, the same for the 2 triangles of its quad
+  const mid = (a, b, c) => (Math.min(pos[a], pos[b], pos[c]) + Math.max(pos[a], pos[b], pos[c])) / 2;
+  const out = [];
+  for (let t = 0; t < idx.length; t += 3) {
+    const a = 3 * idx[t], b = 3 * idx[t + 1], c = 3 * idx[t + 2], x = mid(a, b, c), z = mid(a + 2, b + 2, c + 2);
+    if (x < x0 || x > x1 || z < z0 || z > z1) out.push(idx[t], idx[t + 1], idx[t + 2]);
+  }
+  return out.length === idx.length ? idx : idx.constructor.from(out);
+}

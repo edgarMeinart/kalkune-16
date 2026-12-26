@@ -3,8 +3,11 @@ import { asset } from './assets.js';
 import { Backoff, HOST, tileFile } from './tiles.js';
 import { loadModel } from './gltf.js';
 import { TileCollision, TownCollision } from './townCollide.js';
-import { withoutCity } from './citySide.js';
+import { withoutCity, withoutSite } from './citySide.js';
 import { createCity } from './city.js';
+import { t } from './i18n.js';
+import { named } from './names.js';
+import { groundOf } from './ground.js';
 
 // The territory round the site (AGENTS.md section 2j): the fence polygon of the owner, the roads, railways, water,
 // placeholder houses and trees of the map, in tiles of 256 m that stream round the player (townWorker.js decodes
@@ -18,6 +21,8 @@ import { createCity } from './city.js';
 // player looks at (`aim`).
 
 const LOAD_R = 480, UNLOAD_R = 620, MAX_TILES = 40, INFLIGHT = 2, BUDGET_MS = 2.0, PLAN_TICK = 0.25, AHEAD = 1.5;
+// the kinds of houses of the photos and of the map -> the texts `type.*`
+const TYPES = { hangar: 'hangar', house: 'house', flats: 'flats', industrial: 'industrial', public: 'public', a: 'flats', h: 'house', g: 'garage', s: 'shed', i: 'industrial', p: 'public', r: 'shop', c: 'church' };
 const PARTS = ['fence_panel', 'fence_pillar', 'sleeper', 'pole', 'sign', 'barrier'];
 const _p = new THREE.Vector3(), _v = new THREE.Vector3(), _f = new THREE.Vector3(), _m = new THREE.Matrix4();
 const _size = new THREE.Vector2();
@@ -148,6 +153,14 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
   }
   if (mats.k16_town_window) Object.assign(mats.k16_town_window, { transparent: true, depthWrite: false, forceSinglePass: true });      // flat: one pass, three.js looks for the program again at each pass
   for (const m of Object.values(mats)) lights.patch(m, false, true);
+  // the craters: the ground, what is painted on it, the weeds
+  const digs = new Set();
+  for (const m of [...Object.values(mats), ...Object.values(detail?.materials ?? {})]) {
+    const weeds = m.name === 'k16_dt_st_shrub';
+    if (groundOf(m.name) === undefined && m.name !== 'k16_dt_decal' && !weeds) continue;
+    terrain.patchGround(m, weeds ? 1.2 : undefined);
+    digs.add(m);
+  }
 
   // ---------------------------------------------------------------- the far layer (town_far.glb)
   const farGltf = await loadModel(gltfLoader, 'town_far.glb');
@@ -168,6 +181,10 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       for (const o of list) {      // the other bank belongs to the city (citySide.js), the wood in front of it goes
         const ix = o.geometry.index;
         if (ix) o.geometry.setIndex(new THREE.BufferAttribute(withoutCity(o.geometry.attributes.position.array, ix.array, { k16_treeline: 'wood', k16_town_fence_far: 'fence' }[name]), 1));
+      }
+      if (name === 'k16_treeline') {
+        for (const o of list) o.geometry.setIndex(new THREE.BufferAttribute(withoutSite(o.geometry.attributes.position.array, o.geometry.index.array, SITE), 1));
+        list.splice(0, list.length, ...list.filter((o) => o.geometry.index.count));
       }
       for (const o of list) { v += o.geometry.attributes.position.count; ix += o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count; }
       const batch = new THREE.BatchedMesh(list.length, v, ix, mat);
@@ -241,6 +258,9 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
   const tiles = new Map();         // key -> { i, j, meshes, inst, tc, grid, key }
   const collision = new TownCollision(T);
   world.setTown(collision);
+  collision.dug = world.groundParts;
+  // no crater under a house (the site has its own rules)
+  terrain.addBlocks(M.houses.filter((h) => !h.gone && !inSite(h.c[0], h.c[1])).map((h) => h.p.map((v) => v / 10)));
   detail?.attach({
     collision,
     /** The interior `url` of a house, decoded by a worker; `then` gets its answer. Returns a function that cancels it. */
@@ -346,6 +366,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       mesh.matrixAutoUpdate = false;
       mesh.castShadow = !m.name.startsWith('glass__') && !m.name.startsWith('water__') && !m.name.startsWith('blind__') && !mat.transparent;
       mesh.receiveShadow = true;
+      if (digs.has(mat) && mesh.castShadow) mesh.customDepthMaterial = terrain.groundDepth;
       mesh.userData.k16static = true;
       if (m.name.startsWith('glass__')) { mesh.renderOrder = 1; mesh.castShadow = false; }
       if (m.name.startsWith('water__')) { mesh.renderOrder = 1; }
@@ -501,10 +522,10 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
     loc(x, z, feet) {
       if (inSite(x, z)) return null;
       const room = detail?.loc(x, z, feet);
-      if (room) return `<b>${this.address(room.house)}</b>${room.name ? ` · ${room.name}` : ''}`;
-      if (!collision.solidAt(x, z) && !built.has(`${Math.floor((x - T.x0) / T.size)},${Math.floor((z - T.z0) / T.size)}`)) return '<b>Лес</b> · за оградой';
+      if (room) return `<b>${this.address(room.house)}</b>${room.name ? ` · ${named(room.name)}` : ''}`;
+      if (!collision.solidAt(x, z) && !built.has(`${Math.floor((x - T.x0) / T.size)},${Math.floor((z - T.z0) / T.size)}`)) return `<b>${t('place.forest')}</b> · ${t('place.beyondFence')}`;
       const spot = (M.spots ?? []).find((s) => (s.x - x) ** 2 + (s.z - z) ** 2 < s.r * s.r);      // a place with a name of its own (build_sands.py)
-      if (spot) return `<b>${spot.name}</b> · ${spot.note}`;
+      if (spot) return `<b>${named(spot.name)}</b> · ${named(spot.note)}`;
       let place = null, street = null, bestA = 150 * 150, bestS = 120 * 120;
       for (let k = 0; k < M.addrXZ.length; k++) {
         const [ax, az] = M.addrXZ[k];
@@ -521,11 +542,11 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       }
       let html = `<b>${place ?? 'Kalkūnes pagasts'}</b>${street ? ` · ${street}` : ''}`;
       const h = nearHouse(x, z, 12);
-      if (h && h.a >= 0) html += ` · у дома ${M.addr[h.a]}`;
-      if (fenceDist(x, z) < 6) html += ' · у забора';
+      if (h && h.a >= 0) html += ` · ${t('place.nearHouse', { what: M.addr[h.a] })}`;
+      if (fenceDist(x, z) < 6) html += ` · ${t('place.atFence')}`;
       const s = stream(x, z, 6), w = s && s.kind !== 'river' ? null : nearWater(x, z, 8);
-      if (s) html += s.name === 'Laucesa' ? ' · река Лауцеса' : s.name ? ` · ${s.name}` : s.kind === 'stream' ? ' · у ручья' : ' · у канавы';
-      else if (w) html += w.name === 'Daugava' ? ' · Даугава' : /ezers$/.test(w.name ?? '') ? ` · у озера ${w.name}` : ' · у воды';
+      if (s) html += ` · ${s.name === 'Laucesa' ? t('place.laucesa') : s.name || t(s.kind === 'stream' ? 'place.stream' : 'place.ditch')}`;
+      else if (w) html += ` · ${w.name === 'Daugava' ? t('place.daugava') : /ezers$/.test(w.name ?? '') ? t('place.lake', { name: w.name }) : t('place.water')}`;
       return html;
     },
     /** The address of the placeholder house that the ray meets within 80 m, else null. */
@@ -543,7 +564,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       if (!h) return null;
       if (h.a >= 0) return M.addr[h.a];
       const seen = detail?.houses.get(bid)?.def.kind;      // what the photo shows wins against the map
-      return { hangar: 'ангар', house: 'дом', flats: 'жилой дом', industrial: 'промышленное здание', public: 'общественное здание' }[seen] ?? { a: 'жилой дом', h: 'дом', g: 'гараж', s: 'сарай', i: 'промышленное здание', p: 'общественное здание', r: 'магазин', c: 'церковь' }[h.t] ?? 'здание';
+      return t(`type.${TYPES[seen] ?? TYPES[h.t] ?? 'building'}`);
     },
     /** The water of the river and the ponds of the territory over a point at the height `feet` (m). */
     waterDepth,

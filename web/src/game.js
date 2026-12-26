@@ -2,7 +2,10 @@ import * as THREE from 'three';
 import { partCounts } from './houses.js';
 import { createNet, PROTO } from './net.js';
 import { BUFFER, Track, createPlayout } from './remote.js';
-import { ACTS } from './actors.js';
+import { ACTS, doAct } from './actors.js';
+import { KINDS as NADES, SMOKE, W_GRENADE, createGrenades } from './grenades.js';
+import { THROW, arc } from './grenadeFlight.js';
+import { createThrowView } from './throwView.js';
 import { doorTime, driftFrom, rideIn, rideOut, stepDrift, stepRide } from './ride.js';
 import {
   MAX_FLIGHT, stepBullet,
@@ -15,11 +18,18 @@ import { MODE_ICONS } from './hud.js';
 import { createWheel } from './wheel.js';
 import { createFlight } from './deathView.js';
 import {
-  GUNS, HELD, SIGHT, MUZZLE, UNDER, SIDE, MAG, SKIN, C4, RPG as BAZOOKA,
-  carried, defaultMods, effective, isBullet, isHeld, loadKit, mod, options, sanitizeKit, saveKit,
+  FREE_GUNS, GUNS, HELD, SIGHT, MUZZLE, UNDER, SIDE, MAG, SKIN, C4, RPG as BAZOOKA,
+  carried, defaultMods, effective, gunName, isBullet, isHeld, loadKit, mod, options, sanitizeKit, saveKit,
 } from './arsenal.js';
 import { createDevices } from './devices.js';
+import { VGUNS, createVehicleGuns, isVgun, roundOf, vgun } from './btrGuns.js';
+import { CHIPPED, GROUNDS, THROWN } from './ground.js';
 import { pause } from './pause.js';
+import { lang, onLang, plural, t } from './i18n.js';
+import { profile } from './profile.js';
+import { BODY_ID, createZombies } from './zombies.js';
+import { killName } from './zombieKinds.js';
+import { createQuests } from './quests.js';
 
 // Multiplayer layer: the other players, weapons, armor, items, rockets, C4 charges and the combat HUD.
 // The server (repo kalkune-16-server) owns HP, armor, the magazines, items, deaths, respawns, charges, wall holes and
@@ -49,7 +59,6 @@ const BIPOD = { kick: 0.25, hip: 0.35, ads: 0.5, heat: 0.5, sway: 0.15 };
 const REST = { kick: 0.55, hip: 0.55, ads: 0.6, heat: 0.7, sway: 0.35 };
 const STAND = { kick: 1, hip: 1, ads: 1, heat: 1, sway: 1 };
 const LEGS_WAIT = 0.25;                // s without a move before the bipod opens; it opens in the same time
-const MODE_NAMES = { semi: 'одиночный', auto: 'автоматический', burst: 'очередь по 3' };
 const BURST = 3;
 const HEAT_MAX = 0.01, HEAT_DECAY = 0.01;
 // the view returns RECOVER_DELAY s after the last shot; for an automatic weapon 1.5 shot intervals, so that a burst
@@ -61,10 +70,15 @@ const point = (v) => [round2(v.x), round2(v.y), round2(v.z)];
 const unit = (v) => [Math.round(v.x * 1e4) / 1e4, Math.round(v.y * 1e4) / 1e4, Math.round(v.z * 1e4) / 1e4];
 const clock = () => performance.now() / 1000;
 // the car (vehicles.js): the seats of the seat wheel, the kill causes of the server (`kill.w` 200 and 201)
-const SEATS = ['Водитель', 'Спереди справа', 'Сзади слева', 'Сзади посередине', 'Сзади справа'];
-const KILL_NAMES = { 200: 'взрыв машины', 201: 'Москвич-2140' };
+const SEATS = [
+  ['seat.0', 'seat.1', 'seat.2', 'seat.3', 'seat.4'],
+  ['seat.0', 'btr.commander', 'btr.gunner', 'btr.troop1', 'btr.troop2', 'btr.troop3', 'btr.troop4', 'btr.troop5'],
+];
+const CREW = 3;                        // the seats 0..2 of the BTR; behind them the troops
+const MOVE_WAIT = 3;                   // s from the wish for another seat of the BTR to the answer of the server
+const KILL_NAMES = { 100: 'btr.kpvt', 101: 'btr.pkt', 210: 'kill.f1', 211: 'kill.rgd5', 200: 'car.blast', 201: 'car.name' };
 const DROWNED = 202;
-const CAR_NAME = 'Москвич-2140';
+const CAR_NAMES = ['car.name', 'btr.name'], CAR_ICONS = ['car', 'btr'];
 const CAR_BLAST = 7;                   // m: BOOM_R of the server
 // a bullet slower than 80 m/s stops in a panel of a car body (`keep` of arsenal.json: the speed behind it)
 const MAX_CAR_PANELS = 4, MAX_CAR_PANES = 8;
@@ -75,6 +89,10 @@ export function setupGame(ctx) {
   const carBuf = new Uint8Array(36);
   let lastCarSend = 0;
   let seatWheel = null, seatCar = -1;     // the seat wheel (key E at a car) and its car
+  const seatWheels = [];                  // of each kind of vehicle
+  let moving = -9;                        // the time of the last wish for another seat of the same BTR
+  /** The own player sits in a BTR: the vehicle, else null. */
+  const inBtr = () => { const s = ctx.seatState?.(), C = s && V?.cars[s.c]; return C?.kind ? C : null; };
   let activeWheel = null;                 // the open wheel: the weapon wheel or the seat wheel
   let selfActor = null, selfLook = -1;    // the own body, seen from outside in a car (views tp and drone)
   const HIP_FOV = camera.fov;
@@ -84,6 +102,7 @@ export function setupGame(ctx) {
 
   let mode = 'menu', alive = false, welcomed = false, myId = 0, myName = '', myLook = 0;
   let hp = 0, armor = 0, cur = -1;
+  let access = {}, signed = false;      // what the next `join` sends for the profile; this connection has a profile
   let kit = loadKit();           // { k: [main 1, main 2, pistol], m: the modules of each gun } (arsenal.js)
   let list = carried(kit);       // the 5 carried weapons: the keys 1 to 5, the sectors of the wheel
   let kitTimer = 0;              // the kit waits for its way to the server
@@ -95,6 +114,7 @@ export function setupGame(ctx) {
   const fireMode = (w) => E(w).modes[modeAt[w]] ?? 'semi';
   let burst = 0;                 // shots left of a burst
   let device = false;            // the laser or the light of the gun is on
+  let torch = false;             // the lamp on the chest is on (key N with a gun that has no device)
   let hidden = false;            // the inventory is open: no arms, no weapon in the hand
   let deployed = false, stillFor = 0, legsOpen = false;     // on the bipod (lying or at a sill, still, legs open)
   let reload = null;             // { w, t0, end } (clock times): the magazine of weapon w is full at `end`
@@ -106,6 +126,13 @@ export function setupGame(ctx) {
   let detonatorShow = 0;         // seconds the detonator stays in the hand after a press
   let wheel = null;              // the weapon wheel (middle mouse button), made with the first weapon icons
   let death = null;              // after the own death: { t0 (clock time), flight (deathView.js), body (the own body, an actor) }
+  // the purse as the server tells it: money, the guns that are his (bit = number), the grenades of each kind
+  const purse = { money: 0, own: FREE_GUNS, gren: [1, 1, 1] };
+  let nade = 0;                  // the kind that key G throws
+  let gripping = false;          // key G is down
+  let soft = false;              // the throw on its way goes from below
+  let throwing = false;          // throwView was active in the last frame
+  let throwView = null;          // the hands that throw (throwView.js), made with the first arms
   const punch = { pitch: 0, yaw: 0, t: 0 };   // view punch of a hit, visual only
   let lastBlast = null;          // { p, t } of the last rocket or C4 blast: the push of a ragdoll
   let fp = null;                 // first-person arms and weapon (actors.js)
@@ -184,6 +211,7 @@ export function setupGame(ctx) {
     fp?.dispose();
     fp = actors.createFirstPerson(look);
     fp.onEvent = clipEvent;
+    if (!throwView) makeThrowView();
   }
 
   // An event of a first-person clip: the sounds of the magazine and the bolt, the grenade in the tube.
@@ -241,7 +269,7 @@ export function setupGame(ctx) {
         selfLook = myLook;
       }
       selfActor.group.visible = true;
-      selfActor.setWeapon(seat.s !== 0 ? w : -1, ownMods(w));
+      selfActor.setWeapon(seat.s !== 0 && !inBtr() ? w : -1, ownMods(w));
       selfActor.setArmor(armor > 0);
       selfActor.update(dt, _own);
     } else if (selfActor) selfActor.group.visible = false;
@@ -262,7 +290,7 @@ export function setupGame(ctx) {
     st.pos = V.seatPose(seat.c, seat.s, !!seat.lean, _seatPos, _seatQ);
     st.quat = _seatQ;
     st.feet = V.footPoints(seat.c, seat.s, _feetAt);
-    const turn = yaw - V.yaw(seat.c);
+    const turn = yaw - V.yaw(seat.c) - V.facing(seat.c, seat.s);
     st.relYaw = turn - TWO_PI * Math.round(turn / TWO_PI);
     st.seatDead = dead;
     return true;
@@ -275,13 +303,13 @@ export function setupGame(ctx) {
     // from one seat to another of the same car: no way outside
     const moved = who.ride?.dir < 0 && who.ride.c === c && who.ride.t < 0.2;
     who.drift = null;
-    who.ride = !moved && upright(C) ? rideIn(C, c, s, V.exitPoint(c, s), feet, yaw) : null;
+    who.ride = !moved && !C.kind && upright(C) ? rideIn(C, c, s, V.exitPoint(c, s), feet, yaw) : null;
     if (who.ride) V.holdDoor(c, s, doorTime(who.ride));
   }
   function getOut(who, c, s) {
     const C = V.cars[c];
     who.drift = null;
-    who.ride = upright(C) ? rideOut(C, c, s, V.exitPoint(c, s)) : null;
+    who.ride = !C.kind && upright(C) ? rideOut(C, c, s, V.exitPoint(c, s)) : null;
     if (who.ride) V.holdDoor(c, s, doorTime(who.ride));
   }
   function stopRide(who) { who.ride = who.drift = null; }
@@ -324,16 +352,16 @@ export function setupGame(ctx) {
   /** A line of the feed, top left. */
   const feed = (parts, text) => hud.feed(parts, text);
   // the picture of a kill cause: the gun, the car, its fire, the water
-  const causeIcon = (w) => (GUNS[w] ? gunIcon(w) : icon(w === DROWNED ? 'water' : w === 200 ? 'boom' : 'car'));
+  const causeIcon = (w) => (w === W_GRENADE || w === W_GRENADE + 1 ? icon(`gr${w - W_GRENADE}`) : GUNS[w] ? gunIcon(w) : icon(isVgun(w) ? vgun(w).id : w === DROWNED ? 'water' : w === 200 ? 'boom' : 'car'));
 
   const myRadio = () => [...charges.values()].filter((c) => c.by === myId && !c.end).length;
-  const fuseName = (s) => (s ? `таймер ${s} с` : 'радио');
+  const fuseName = (s) => (s ? t('c4.timer', { n: s }) : t('c4.radio'));
   const fuseParts = (s) => (s ? [icon('timer'), String(s)] : [icon('radio')]);
 
   // The magazine of weapon `w` as text: rounds / full magazine, or the reload. The reserve has no end.
   function magText(w) {
     if (ammo[w] < 0) return '';
-    if (reload?.w === w) return 'перезарядка…';
+    if (reload?.w === w) return t('hud.reloading');
     return `${ammo[w]} / ${E(w).mag}`;
   }
 
@@ -346,7 +374,8 @@ export function setupGame(ctx) {
   // The gun in the hand with its magazine; the driver has none.
   function showGun() {
     const w = cur;
-    if (mode !== 'play' || !welcomed || !alive || w < 0 || ctx.seatState()?.s === 0) { hud.gun(null); return; }
+    hud.nades(mode === 'play' && welcomed && alive && !ctx.seatState() ? purse.gren : null, nade);
+    if (mode !== 'play' || !welcomed || !alive || w < 0 || ctx.seatState()?.s === 0 || inBtr()) { hud.gun(null); return; }
     const S = E(w);
     hud.gun({
       w, n: Math.max(0, ammo[w]), max: S.mag, mode: S.modes.length ? fireMode(w) : '', c4: w === C4, fuse: FUSES[fuse], radio: myRadio(), legs: deployed, rest: mv.mounted && !deployed, device,
@@ -363,22 +392,31 @@ export function setupGame(ctx) {
   // The car of the own seat (hud.js): speed, gear, lamps, handbrake, engine, tyres, seats.
   function showCar(seat) {
     const C = seat && V?.cars[seat.c];
-    if (C) hud.car(V.hud(seat.c), seat.s, C.seats, C.lights, seat.c, V.locked(seat.c));
+    if (C && !C.kind) hud.car(V.hud(seat.c), seat.s, C.seats, C.lights, seat.c, V.locked(seat.c));
     else hud.car(null);
+    if (!C?.kind) { hud.crew(null); hud.sight(null); return; }
+    const fires = vguns.mine() === C;
+    hud.crew({
+      ...V.hud(seat.c), id: seat.c, s: seat.s, ids: C.seats, lights: C.lights, turret: C.turret.yaw, look: ctx.lookYaw() - V.yaw(seat.c), pitch: C.turret.pitch,
+      fires, gun: vguns.gun, belts: vguns.belt(C), swims: C.wade > 1.1,
+    });
+    hud.sight(fires ? { ...vguns.mark, zoom: ctx.sightZoom(), dist: vguns.dist, gun: vguns.gun } : null);
   }
 
   // on the sheet of the map (key M)
   function showOnline() {
-    if (welcomed) fill(ui.online, [icon('people'), String(players.size + (mode === 'play' ? 1 : 0))], 'игроков');
-    else ui.online.replaceChildren();
+    if (!welcomed) { ui.online.replaceChildren(); return; }
+    const n = players.size + (mode === 'play' ? 1 : 0);
+    fill(ui.online, [icon('people'), String(n)], plural('hud.players', n));
   }
 
   function showWeapon() {
     // in a car: the first-person weapon only in the view from the eye, not for the driver
     const seat = ctx.seatState?.();
-    const hands = !ctx.boarding?.() && (!seat || (seat.view === 'fp' && seat.s !== 0));
-    c4Hand.visible = hands && !hidden && alive && cur === C4;
-    detonator.visible = hands && !hidden && alive && (cur === C4 || detonatorShow > 0);
+    const hands = !ctx.boarding?.() && !inBtr() && (!seat || (seat.view === 'fp' && seat.s !== 0));
+    const free = hands && !hidden && alive && !throwView?.active;
+    c4Hand.visible = free && cur === C4;
+    detonator.visible = free && (cur === C4 || detonatorShow > 0);
     if (!fp) return;
     const w = testWeapon >= 0 ? testWeapon : alive && hands && isHeld(cur) ? cur : -1;
     fp.setWeapon(w, ownMods(w));
@@ -391,13 +429,14 @@ export function setupGame(ctx) {
   /** The modules of weapon `w` in the hands of another player; undefined for empty hands. */
   const modsOf = (pl, w) => (GUNS[w] ? pl?.mods?.[w] ?? defaultMods(w) : undefined);
 
-  const nameOf = (id) => (id === myId ? myName : players.get(id)?.name) ?? `Игрок ${id}`;
+  const nameOf = (id) => (id === myId ? myName : players.get(id)?.name) ?? t('hud.player', { id });
 
   // ---------------------------------------------------------------- remote players
-  function nameSprite(name) {
+  /** `title` = what he earned in the yard, a second line. */
+  function nameSprite(name, title = '') {
     const canvas = document.createElement('canvas');
     canvas.width = 256;
-    canvas.height = 64;
+    canvas.height = title ? 104 : 64;
     const g = canvas.getContext('2d');
     g.font = 'bold 36px system-ui, sans-serif';
     g.textAlign = 'center';
@@ -408,10 +447,16 @@ export function setupGame(ctx) {
     g.fillStyle = '#fff';
     g.strokeText(name, 128, 34, 244);
     g.fillText(name, 128, 34, 244);
+    if (title) {
+      g.font = '600 26px system-ui, sans-serif';
+      g.fillStyle = '#e8b84a';
+      g.strokeText(title, 128, 78, 244);
+      g.fillText(title, 128, 78, 244);
+    }
     const map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace;
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map, depthWrite: false }));
-    sprite.scale.set(1.2, 0.3, 1);
+    sprite.scale.set(1.2, 1.2 * canvas.height / 256, 1);
     sprite.visible = false;
     return sprite;
   }
@@ -429,6 +474,18 @@ export function setupGame(ctx) {
     players.set(id, pl);
   }
 
+  function dropTag(pl) {
+    scene.remove(pl.tag);
+    pl.tag.material.map.dispose();
+    pl.tag.material.dispose();
+  }
+  function setTitle(id, title) {
+    const pl = players.get(id);
+    if (!pl) return;
+    dropTag(pl);
+    scene.add(pl.tag = nameSprite(pl.name, title));
+  }
+
   /** The player stands at this place (a spawn, a dummy): no walk from the last place. */
   function putPlayer(pl, x, y, z, yaw, vx = 0, vz = 0) {
     stopRide(pl);
@@ -440,9 +497,7 @@ export function setupGame(ctx) {
 
   function removePlayer(pl) {
     pl.actor.dispose();
-    scene.remove(pl.tag);
-    pl.tag.material.map.dispose();
-    pl.tag.material.dispose();
+    dropTag(pl);
     players.delete(pl.id);
     lastHit.delete(pl.id);
   }
@@ -519,7 +574,7 @@ export function setupGame(ctx) {
   /** The own player does something with the body (actors.js ACTS): his shadow does it, and the others see it. */
   function act(name) {
     if (mode !== 'play' || !alive) return;
-    shade?.playAct(name);
+    if (shade) doAct(shade, name);
     net.send({ t: 'act', a: ACTS.indexOf(name) });
   }
 
@@ -621,7 +676,10 @@ export function setupGame(ctx) {
       pl.actor.update(dt, _st);
       pl.actor.updateWounds();
       pl.walk(pl.pos, dt, pl.crouched || pl.prone);
-      pl.tag.visible = pl.actor.group.visible;
+      // in the closed hull of a BTR nobody sees him from afar
+      const hull = pl.seat && V.cars[pl.seat.c]?.kind ? V.cars[pl.seat.c] : null;
+      if (hull && hull !== inBtr() && hull.pos.distanceToSquared(camera.position) > 144) pl.actor.group.visible = false;
+      pl.tag.visible = pl.actor.group.visible && !hull;
       if (pl.tag.visible) pl.actor.tagPos(pl.tag.position);
     }
   }
@@ -693,6 +751,9 @@ export function setupGame(ctx) {
       info.normal.copy(door.face.normal).transformDirection(door.object.matrixWorld);
       if (info.normal.dot(d) > 0) info.normal.negate();
     }
+    // the counter and the crates of a dealer
+    const tent = ctx.shops?.ray(o, d, info.dist);
+    if (tent) Object.assign(info, { dist: tent.dist, door: null, thing: null, surface: tent.surface, normal: tent.normal });
     // the first solid part of a car (body or wheel): steel
     if (cars && V) {
       const hits = V.ray(o, d, info.dist);
@@ -723,29 +784,29 @@ export function setupGame(ctx) {
     return Math.min(dist, pane?.t ?? Infinity, town?.dist ?? Infinity);
   }
 
-  // Nearest living remote player on the ray within `far`: { pl, h: { dist, part, point } } or null.
-  function firstLiving(o, d, far) {
+  // Nearest living remote player or zombie on the ray within `far`, not one in vehicle `skip`: { pl or z, h: { dist, part, point } } or null.
+  function firstLiving(o, d, far, skip = -1) {
     _ray.origin.copy(o);
     _ray.direction.copy(d);
     let best = null;
     for (const pl of players.values()) {
-      if (!pl.alive || !pl.actor.alive) continue;
+      if (!pl.alive || !pl.actor.alive || (skip >= 0 && pl.seat?.c === skip)) continue;
       const h = pl.actor.raycast(_ray, best ? best.h.dist : far);
       if (h) best = { pl, h };
     }
-    return best;
+    return Z.raycast(_ray, best ? best.h.dist : far) ?? best;
   }
 
   /**
    * Everything a bullet meets: walls/doors, the player it hits, the glass, the lamps and the meters it breaks before
-   * that. A meter is 2 cm behind the front of the panel body that stops the bullet.
+   * that. A meter is 2 cm behind the front of the panel body that stops the bullet. `skip` = the vehicle whose gun fired.
    */
-  function traceShot(o, d, range) {
+  function traceShot(o, d, range, skip = -1) {
     const info = reachInfo(o, d, range, false);
-    const target = firstLiving(o, d, info.dist);
+    const target = firstLiving(o, d, info.dist, skip);
     let dist = target ? target.h.dist : info.dist;
     // the cars on the way: their panes, and the first panel or wheel (`stop`: the bullet ends or goes through there)
-    const car = V ? V.ray(o, d, dist) : [];
+    const car = V ? V.ray(o, d, dist, skip) : [];
     const last = car[car.length - 1];
     const stop = last && last.kind !== 'pane' ? last.t : Infinity;
     const before = (x) => o.distanceTo(x.point) <= stop;
@@ -775,12 +836,12 @@ export function setupGame(ctx) {
     return line;
   }
 
-  /** `mods` = the modules of the gun at the shot. */
-  function addBullet(own, s, id, w, o, d, from, mods) {
-    const e = effective(w, mods);
+  /** `mods` = the modules of the gun at the shot; `skip` = the vehicle whose gun fired (−1 = none). */
+  function addBullet(own, s, id, w, o, d, from, mods, skip = -1) {
+    const e = isVgun(w) ? roundOf(w, s) : effective(w, mods);
     const b = {
-      own, s, id, w, o: o.clone(), p: o.clone(), prev: new THREE.Vector3(), v: d.clone().normalize().multiplyScalar(e.v0), k: e.k, e,
-      t: 0, flown: 0, rico: 0, leg: 0, g: [], l: [], m: [], th: [], town: { g: [], l: [] }, cg: [], cp: [],
+      own, s, id, w, skip, o: o.clone(), p: o.clone(), prev: new THREE.Vector3(), v: d.clone().normalize().multiplyScalar(e.v0), k: e.k, e,
+      t: 0, flown: 0, rico: 0, leg: 0, g: [], l: [], m: [], th: [], tr: [], town: { g: [], l: [] }, cg: [], cp: [],
       line: streak(), whizzed: false, from, stopped: false,
     };
     b.line.material = e.tracer ? brightMat : tracerMat;
@@ -830,7 +891,7 @@ export function setupGame(ctx) {
     let len = d.length();
     d.divideScalar(len || 1);
     const { range } = b.e;
-    let end = b.t >= MAX_FLIGHT;
+    let end = b.t >= (b.e.flight ?? MAX_FLIGHT);
     if (b.flown + len >= range) {
       len = Math.max(0, range - b.flown);
       b.p.copy(prev).addScaledVector(d, len);
@@ -850,7 +911,7 @@ export function setupGame(ctx) {
       b.flown += len;
       return null;
     }
-    const tr = traceShot(prev, d, len);
+    const tr = traceShot(prev, d, len, b.skip);
     const stops = !!(tr.target || tr.info.surface);
     if (b.rico) passEar(b, prev, d, stops ? tr.dist : len);      // the own bullet is heard after a ricochet only
     for (const x of tr.panes) {
@@ -878,6 +939,7 @@ export function setupGame(ctx) {
     }
     // the fences: a bullet flies through wire, mesh and rails, and wears them; the other ones stop it (landOwn)
     ctx.things.thru(prev, d, Math.min(tr.dist, tr.carStop), b.th);
+    ctx.treeFall.thru(prev, d, Math.min(tr.dist, tr.carStop, len), b.e.dmg, b.tr);
     // the cars: the panes break, a panel lets the bullet through (slower), a wheel or the engine or the tank stops it
     for (const h of tr.car) {
       if (h.kind !== 'pane' || h.t > tr.dist) continue;
@@ -889,10 +951,21 @@ export function setupGame(ctx) {
     const ch = tr.carStop < tr.dist ? tr.car[tr.car.length - 1] : null;
     if (ch) {
       b.flown += ch.t;
-      fx.impact(ch.point, ch.normal, 'metal', d, V.cars[ch.c].group);
-      audio.impact('metal', ch.point);
+      const hull = V.cars[ch.c];
+      if (hull.K.armour && ch.kind === 'body') {      // no bullet goes through the armour: it glances off or stops
+        if (glance(b, d, { point: ch.point, normal: ch.normal, surface: 'metal', door: hull })) {
+          b.from ??= prev;
+          audio.armorHit(ch.point);
+          return null;
+        }
+        audio.armorHit(ch.point);
+        fx.sparks(ch.point, _a.copy(d).reflect(ch.normal), 8, [4, 12], 0.022);
+      }
+      fx.impact(ch.point, ch.normal, 'metal', d, hull.group);
+      if (!hull.K.armour) audio.impact('metal', ch.point);
+      if (b.w === VGUNS[0].w) vguns.strike({ point: ch.point, normal: ch.normal, surface: 'metal' }, d);
       const speed = b.v.length(), keep = b.e.keep;
-      if (ch.kind === 'body' && ch.part === 0 && b.cp.length < MAX_CAR_PANELS && speed * keep >= 80) {
+      if (!hull.K.armour && ch.kind === 'body' && ch.part === 0 && b.cp.length < MAX_CAR_PANELS && speed * keep >= 80) {
         b.cp.push(ch.c);
         // the shell is a closed surface: a panel has an outer and an inner wall; the bullet goes on behind both
         _a.copy(ch.point).addScaledVector(d, 0.005);
@@ -950,7 +1023,7 @@ export function setupGame(ctx) {
     b.leg = b.flown;
     b.whizzed = false;
     net.send({ t: 'rico', s: b.s, p: point(b.p), d: unit(_out), n: unit(info.normal), v: Math.round(speed * keep) });
-    ricochetFx(b.p, info.normal, info.surface, _out, info.door?.node);
+    ricochetFx(b.p, info.normal, info.surface, _out, info.door?.node ?? info.door?.group);
     return true;
   }
 
@@ -961,21 +1034,24 @@ export function setupGame(ctx) {
 
   // The end of an own bullet: tell the server, then show the hit.
   function landOwn(b, res, send = true) {
-    const hit = res.car ? null : res.tr?.target ? res.tr.target.pl.id : null;
+    const target = res.car ? null : res.tr?.target, hit = target?.pl?.id ?? null;
+    const z = target?.z ? Z.shot(target.z, target.h, res.d, GUNS[b.w].id) : null;
     if (send) {
       const ev = { t: 'land', s: b.s, p: point(b.p), hit, g: b.g, l: b.l, m: b.m };
       if (res.car) { ev.car = res.car.c; ev.part = res.car.part; }
       if (b.cp.length) ev.cp = b.cp;
       if (b.cg.length) ev.cg = b.cg;
-      const thing = res.car || hit !== null ? null : res.tr?.info.thing, hp = thing ? ctx.things.strength(thing) : 0;
+      if (z) ev.z = z;
+      const thing = res.car || target ? null : res.tr?.info.thing, hp = thing ? ctx.things.strength(thing) : 0;
       if (hp && !b.th.some(([i]) => i === thing.id)) b.th.push([thing.id, hp]);
       if (b.th.length) ev.th = b.th.slice(-3);      // as the server
+      if (b.tr.length) ev.tr = b.tr.slice(0, 3);
       net.send(ev);
       sendBroken(b.town);
     }
     dropBullet(b, true);
     // a car stopped it: the impact showed in `advance`
-    if (!res.car) shotLand(res.at, res.d, b.p, b.w, hit, null, res.tr);
+    if (!res.car && !z) shotLand(res.at, res.d, b.p, b.w, hit, null, res.tr);
     return hit;
   }
 
@@ -996,13 +1072,15 @@ export function setupGame(ctx) {
         const res = advance(b, dt);
         if (res) landOwn(b, res);
         else drawStreak(b);
-      } else if (b.t >= MAX_FLIGHT) dropBullet(b);
+        if (b.skip >= 0 && b.e.tracer) vguns.glow(b);
+      } else if (b.t >= (b.e.flight ?? MAX_FLIGHT)) dropBullet(b);
       else if (b.stopped) {
         b.t += dt;
         b.line.visible = false;
       } else {
         advance(b, dt);
         drawStreak(b);
+        if (b.skip >= 0 && b.e.tracer) vguns.glow(b);
       }
     }
   }
@@ -1073,13 +1151,14 @@ export function setupGame(ctx) {
   function seatAllows(seat) {
     if (!seat) return true;
     if (seat.s === 0) return false;
-    if (seat.view === 'drone') { toast([icon('cam'), icon('fire', 'ban')], 'Стрельба недоступна в виде с дрона'); return false; }
-    if (cur === BAZOOKA && !seat.lean) { toast([gunIcon(BAZOOKA), icon('lean')], 'РПГ — только высунувшись из окна'); return false; }
-    if (cur === C4) { toast([icon('car'), icon('c4', 'ban')], 'C4 нельзя установить из машины'); return false; }
+    if (seat.view === 'drone') { toast([icon('cam'), icon('fire', 'ban')], t('car.droneFire')); return false; }
+    if (cur === BAZOOKA && !seat.lean) { toast([gunIcon(BAZOOKA), icon('lean')], t('car.rpg')); return false; }
+    if (cur === C4) { toast([icon('car'), icon('c4', 'ban')], t('car.noC4')); return false; }
     return true;
   }
 
   function tryFire(now) {
+    if (throwView?.active) { burst = 0; return; }
     if (mode !== 'play' || !alive || !active || hidden || cur < 0 || reload || activeWheel?.open || ctx.thrown() || ctx.boarding()) { burst = 0; return; }
     const seat = ctx.seatState();
     if (!seatAllows(seat)) {
@@ -1129,6 +1208,7 @@ export function setupGame(ctx) {
   // A reload takes `reload` s (arsenal.js); the server fills its count a little earlier (RELOAD_SLACK) and refuses a
   // shot of weapon w until then. A change of the weapon stops the reload; the magazine keeps its rounds.
   function startReload(w) {
+    if (throwView?.active) return;
     if (mode !== 'play' || !alive || w < 0 || reload || ammo[w] < 0 || ammo[w] >= E(w).mag) return;
     const now = clock(), dur = E(w).reload;
     burst = 0;
@@ -1169,6 +1249,13 @@ export function setupGame(ctx) {
   function shotStart(o, d, w, shooter, s) {
     const pl = players.get(shooter);
     let from = null;
+    if (isVgun(w)) {      // the crew of a BTR
+      const C = pl?.seat && V?.cars[pl.seat.c];
+      if (C?.kind) vguns.shot(C, w - VGUNS[0].w, o.clone(), d.clone());
+      audio.shot(w, o);
+      addBullet(false, s, shooter, w, o, d, null, undefined, pl?.seat?.c ?? -1);
+      return;
+    }
     if (!GUNS[w]) return;
     if (pl?.alive && pl.actor.weapon) {
       pl.actor.fireAnim(GUNS[w].id);
@@ -1187,7 +1274,7 @@ export function setupGame(ctx) {
    * `tr` = the trace of an own bullet.
    */
   function shotLand(o, d, p, w, hit, g, tr = null) {
-    const wid = GUNS[w]?.id ?? 'pm';
+    const wid = GUNS[w]?.id ?? (isVgun(w) ? vgun(w).wid : 'pm');
     o = o.clone();
     d = d.clone().normalize();
     p = p.clone();
@@ -1219,7 +1306,10 @@ export function setupGame(ctx) {
     const info = tr ? tr.info : reachInfo(_a.copy(p).addScaledVector(d, -near), d, near + 0.05);
     if (!info.surface || info.point.distanceTo(p) > 0.1) return;
     fx.impact(info.point, info.normal, info.surface, d, info.door?.node ?? info.carNode);
-    if (deep <= 0.1) audio.impact(info.surface, info.point);
+    if (deep > 0.1) return;
+    if (w === VGUNS[0].w) vguns.strike(info, d);
+    else if (info.car && V.cars[info.car.c].K.armour) audio.armorHit(info.point);
+    else audio.impact(info.surface, info.point);
   }
 
   function glassSound(at) {
@@ -1286,11 +1376,28 @@ export function setupGame(ctx) {
    * light of the blast (`kind` of FLASHES in lights.js): in front of the surface, and in the room behind it.
    * `heat` = a shaped charge: sparks back and along `d`.
    */
-  function blastMark(p, d, kind, heat = false) {
+  const SKY = new THREE.Vector3(0, 1, 0);
+  // what a blast at `p` meets along `d`, before it breaks
+  const blastHit = (p, d) => reachInfo(_o.copy(p).addScaledVector(d, -0.3), d, 0.8);
+  /**
+   * The marks of a blast. `ground` = the kind of the ground that it dug (null = none): the pit has its own look. A wall, a slab
+   * or a roof that still stands there gets a pit of `size` m. `was` = what stood there before the blast (`blastHit`): the soot round a hole.
+   */
+  function blastMark(p, d, kind, heat, ground, size, was = null, hole = 0) {
     ctx.lights.flash(kind, _o.copy(p).addScaledVector(d, -0.25), [_a.copy(p).addScaledVector(d, 0.7)]);
     _o.copy(p).addScaledVector(d, -0.3);
     const info = reachInfo(_o, d, 0.8);
-    fx.blast(p, info.surface ? info.normal : null, info.surface, heat ? d : null);
+    if (ground !== null) {
+      fx.sparks(_a.copy(p).setY(p.y + 0.1), SKY, THROWN[ground].sparks * (heat ? 1 : 2), [6, 16], 0.03);
+      if (GROUNDS[ground]?.hard) audio.play('wall_debris', p, 1, 0.3);
+      if (heat) fx.blast(p, SKY, 'grass', d, false);
+      return;
+    }
+    // a house that is not ready gets its hole later: the wall seems to stand
+    const stands = !hole && info.surface && !info.door && !info.car && !info.thing && Math.abs(info.dist - 0.3) < 0.25;
+    if (stands) fx.sparks(info.point, info.normal, (CHIPPED[info.surface] ?? CHIPPED.plaster).sparks, [5, 14], 0.03);
+    const wall = was?.surface && !was.door && !was.car && !stands ? was : info.surface ? info : null;
+    fx.blast(wall === was && was ? was.point : p, wall?.normal ?? null, wall?.surface ?? null, heat ? d : null, !(stands && fx.pit(info.point, info.normal, info.surface, size)));
   }
 
   /** Glass panes in sight of a blast. */
@@ -1308,10 +1415,10 @@ export function setupGame(ctx) {
   }
 
   // Line of sight from the blast to the chest of a player.
-  function exposed(from, p, feet, isCrouched, isProne) {
+  function exposed(from, p, feet, isCrouched, isProne, radius = rocketRule.radius) {
     _c.copy(feet);
     _c.y += isProne ? 0.25 : isCrouched ? 0.45 : 0.9;      // `chest` of the server
-    if (_c.distanceTo(p) >= rocketRule.radius) return false;
+    if (_c.distanceTo(p) >= radius) return false;
     const dist = _c.distanceTo(from);
     if (dist < 0.3) return true;
     _ray.origin.copy(from);
@@ -1330,7 +1437,9 @@ export function setupGame(ctx) {
     if (alive && exposed(_a, _p, ctx.feet(), ctx.view().crouched, ctx.view().prone)) v.push(myId);
     const g = blastGlass(point(_a), rocketRule.radius);
     const { lamps: l, meters: m } = ctx.lights.blastHits(_a, rocketRule.radius, rocketRule.hole);
-    net.send({ t: 'boom', id: rid, p: point(_p), v, g, l, m });
+    // the server knows the ground of the site only: `d` = at the ground of the territory
+    const d = destruction.terrain.digs(..._p.toArray(), rocketRule.hole);
+    net.send({ t: 'boom', id: rid, p: point(_p), v, g, l, m, d });
     if (ctx.detail) {
       const parts = ctx.detail.blastParts(_a, rocketRule.radius, rocketRule.hole);
       ctx.detail.breakParts(parts);
@@ -1394,6 +1503,8 @@ export function setupGame(ctx) {
           _o.copy(r.o).addScaledVector(r.d, r.s);
           const h = firstLiving(_o, r.d, end - r.s);
           if (h) at = r.s + h.h.dist;
+          const trunk = r.s + ctx.treeFall.wall(_o, r.d, end - r.s);
+          if (trunk < end && !(at >= 0 && at < trunk)) at = Math.max(r.s, trunk - 0.05);
         }
         if (at < 0 && s >= r.reach) {
           if (glanceRocket(rid, r, now)) continue;
@@ -1428,6 +1539,192 @@ export function setupGame(ctx) {
     }
   }
 
+  // ---------------------------------------------------------------- hand grenades (grenades.js, throwView.js)
+  // Key G down: the pin; up: the throw over the shoulder, with the right mouse button from below. The page of the
+  // thrower owns the way; the server the number of the grenades, the fuse and the damage. Without a server (?debug)
+  // all is local.
+  const offlineEnds = [];
+  let offlineId = -1;
+  const online = () => mode === 'play' && welcomed;
+  const grenades = createGrenades({
+    scene, camera, fx, audio, lights: ctx.lights, lods: ctx.lods,
+    reach: (o, d, len) => reachInfo(o, d, len),
+    through(o, d, len) {
+      const pane = glass.firstPane(o, d, len);
+      if (pane) {
+        glass.breakPane(pane.i, pane.point ?? null, d, 1, o.clone());
+        glassSound(o.clone());
+        net.send({ t: 'smash', g: [pane.i] });
+        return true;
+      }
+      const parts = (ctx.detail?.rayParts(o, d, len) ?? []).filter((x) => x.kind === 'g').map((x) => x.i);
+      if (!parts.length) return false;
+      ctx.detail.breakParts({ g: parts }, d);
+      sendBroken({ g: parts, l: [] });
+      return true;
+    },
+    tell: (ev) => net.send(ev),
+    ended: endGrenade,
+  });
+  function makeThrowView() {
+    throwView = createThrowView({ camera, fp: () => fp, data: actors.throwData, fpLayer: ctx.fpLayer });
+    if (ctx.gear) throwView.setModels(ctx.gear);
+    throwView.onRelease = launch;
+    throwView.onEvent = (name) => audio.throwEvent?.(name);
+  }
+  /** The models of gear.glb: { f1, rgd5, rdg2 }. */
+  function setGear(gear) {
+    ctx.gear = gear;
+    grenades.models = NADES.map((k) => gear[k.id]);
+    actors.setGrenades(gear);
+    throwView?.setModels(gear);
+  }
+  /** Why the player cannot throw now; null = he can. */
+  function handsBusy() {
+    const v = ctx.view();
+    return !ctx.gear || hidden || !fp || !throwView || throwView.active || ctx.seatState() || ctx.boarding() || ctx.thrown() || v.swims || v.ladder || v.mounted || activeWheel?.open || (mode === 'play' ? !alive || !active : mode !== 'menu');
+  }
+  function grip(down) {
+    if (!down) {
+      if (!gripping) return;
+      gripping = false;
+      soft = aimHeld;
+      throwView.release(soft);
+      act(soft ? 'Under' : 'Over');
+      return;
+    }
+    if (handsBusy()) return;
+    if (!purse.gren[nade]) {
+      const other = purse.gren.findIndex((n) => n > 0);
+      if (other < 0) { toast([icon(`gr${nade}`, 'ban'), icon('shop')], t('hud.noNades')); return; }
+      nade = other;
+    }
+    if (reload) { reload = null; fp.stopReload(); }
+    firing = false;
+    burst = 0;
+    gripping = true;
+    throwView.start(nade);
+    act(`Pin${nade}`);
+    showStats();
+  }
+  /** The grenade goes back to the vest; `now`: without the way of the hands (a death, a seat, the inventory). */
+  function dropGrip(now = false) {
+    const held = throwView?.phase === 'draw' || throwView?.phase === 'hold';
+    gripping = false;
+    throwView?.cancel(now);
+    if (held) act('Unpin');
+  }
+  const _go = new THREE.Vector3(), _from2 = new THREE.Vector3();
+  /** The start and the velocity of a throw from the point `p` of the hand. */
+  function throwLine(p, under) {
+    camera.getWorldDirection(_go);
+    const lift = under ? THROW.liftUnder : THROW.liftOver, flat = Math.hypot(_go.x, _go.z) || 1e-6;
+    const up = Math.min(1.45, Math.atan2(_go.y, flat) + lift * Math.cos(Math.atan2(_go.y, flat)));
+    _go.set(_go.x / flat * Math.cos(up), Math.sin(up), _go.z / flat * Math.cos(up)).multiplyScalar(under ? THROW.under : THROW.over);
+    // the throw has a part of the way of the thrower
+    _go.addScaledVector(ctx.velocity, 0.6);
+    // not through a wall in front of the hand
+    camera.getWorldPosition(_from2);
+    const way = _sd.subVectors(p, _from2), len = way.length();
+    if (len > 1e-3) {
+      const wall = reachInfo(_from2, way.divideScalar(len).clone(), len + 0.05);
+      if (wall.surface) p.copy(_from2).addScaledVector(way, Math.max(0, wall.dist - 0.08));
+    }
+    return _go;
+  }
+  /** The grenade leaves the hand. */
+  function launch() {
+    const p = throwView.releasePoint.p.clone(), v = throwLine(p, soft).clone(), k = nade;
+    grenades.launch(k, p, v);
+    purse.gren[k] = Math.max(0, purse.gren[k] - 1);
+    if (online()) net.send({ t: 'throw', k, o: point(p), v: point(v) });
+    else grenades.add({ id: offlineId--, by: myId, k, o: p.toArray(), v: v.toArray(), fuse: k === SMOKE ? 2 : 3.8 }, true);
+    showStats();
+  }
+  /** The fuse of an own grenade burnt down: who and what is in sight of its splinters. */
+  function endGrenade(g) {
+    const p = g.p.clone(), from = p.clone(), v = [], K = NADES[g.k];
+    from.y += 0.12;
+    if (g.k === SMOKE || !online()) {
+      if (online()) net.send({ t: 'gboom', id: g.id, p: point(p) });
+      else offlineEnds.push({ id: g.id, by: myId, k: g.k, p: point(p) });
+      return;
+    }
+    for (const pl of players.values()) if (pl.alive && exposed(from, p, pl.pos, pl.crouched, pl.prone, K.radius)) v.push(pl.id);
+    if (alive && exposed(from, p, ctx.feet(), ctx.view().crouched, ctx.view().prone, K.radius)) v.push(myId);
+    const { lamps: l, meters: m } = ctx.lights.blastHits(from, 3, 0.3);
+    net.send({ t: 'gboom', id: g.id, p: point(p), v, g: blastGlass(point(from), 4.5).slice(0, 32), l, m });
+    if (ctx.detail) {
+      const parts = ctx.detail.blastParts(from, 3, 0.3);
+      ctx.detail.breakParts(parts);
+      sendBroken(parts);
+    }
+  }
+  function onGrenadeEnd(ev) {
+    const p = grenades.end(ev);
+    if (ev.k === SMOKE) return;
+    for (const i of ev.g ?? []) glass.breakPane(i, null, null, 2, p);
+    if (ev.g?.length) glassSound(p);
+    for (const i of ev.l ?? []) ctx.lights.breakLamp(i, null);
+    for (const i of ev.m ?? []) ctx.lights.breakMeter(i, null);
+    ctx.things.blast(p, 2.5, ev.by === myId);
+    ctx.treeFall.blast(p, 2.5, ev.by === myId);
+    lastBlast = { p, t: clock() };
+    // the blast shakes the view of a player near it
+    const d = p.distanceTo(camera.position);
+    if (d < 18) {
+      const k = (1 - d / 18) ** 2;
+      punch.pitch += 0.07 * k * (Math.random() < 0.5 ? 1 : -1);
+      punch.yaw += 0.09 * k * (Math.random() * 2 - 1);
+      punch.t = 0.45;
+    }
+  }
+  // the arc of the throw while the hand waits: dots that fade with the way
+  const ARC_DOTS = 40;
+  const arcGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(3 * ARC_DOTS), 3));
+  const arcMat = new THREE.PointsMaterial({ color: 0xf1ecdd, size: 5, sizeAttenuation: false, transparent: true, opacity: 0.75, depthWrite: false, fog: false });
+  const arcDots = new THREE.Points(arcGeo, arcMat);
+  arcDots.frustumCulled = false;
+  arcDots.visible = false;
+  scene.add(arcDots);
+  function moveThrow(dt) {
+    if (throwView) {
+      if (throwView.active && (hidden || ctx.seatState() || (mode === 'play' && !(alive && active)) || ctx.view().swims)) dropGrip(true);
+      throwView.update(dt);
+      if (throwView.active !== throwing) { throwing = throwView.active; showWeapon(); }      // the C4 in the hand
+    }
+    const show = gripping && throwView?.phase === 'hold';
+    arcDots.visible = show;
+    if (show) {
+      camera.updateMatrixWorld();
+      _a.set(-0.12, 0.05, -0.55).applyMatrix4(camera.matrixWorld);
+      const o = _a.clone(), v = throwLine(o, aimHeld), { points } = arc(o, v, NADES[nade].r, (a, b, len) => reachInfo(a, b, len));
+      const at = arcGeo.attributes.position;
+      let n = 0;
+      for (let i = 2; i < points.length && n < ARC_DOTS; i += 2) points[i].toArray(at.array, 3 * n++);
+      if (n < ARC_DOTS && points.length > 2) points[points.length - 1].toArray(at.array, 3 * n++);
+      at.needsUpdate = true;
+      arcGeo.setDrawRange(0, n);
+    }
+    grenades.update(dt);
+    for (const ev of offlineEnds.splice(0)) onGrenadeEnd(ev);
+  }
+  /** The purse of the server. A gun that he does not own leaves the kit. */
+  function setPurse(ev) {
+    const fresh = ev.own & ~purse.own;
+    purse.money = ev.money;
+    purse.own = ev.own;
+    purse.gren = [...ev.gren];
+    const clean = sanitizeKit(kit, purse.own);
+    if (clean.k.join() !== kit.k.join()) setKit(clean, false);
+    if (ev.gain) {
+      hud.purse(ev.money, ev.gain);
+      if (ev.why === 'buy') audio.play('shop_buy');
+    }
+    showStats();
+    ctx.shopView?.()?.bought(ev.why === 'buy' && fresh ? 31 - Math.clz32(fresh) : -1);
+  }
+
   // ---------------------------------------------------------------- C4
   // Plant the charge in the hand on the wall, floor or ceiling in front of the player.
   function plant(now) {
@@ -1441,7 +1738,7 @@ export function setupGame(ctx) {
     if (carHit) {
       const C = V.cars[carHit.c];
       if (C.st !== 0) {
-        toast([icon('fire2', 'bad'), icon('c4', 'ban')], 'Машина горит');
+        toast([icon('fire2', 'bad'), icon('c4', 'ban')], t('car.burning'));
         return;
       }
       lastFire[C4] = now;
@@ -1455,7 +1752,7 @@ export function setupGame(ctx) {
     rc.set(_o, _d);
     rc.far = dist;
     if (dist > max || rc.intersectObjects(ctx.doorsOn(_o, _d, dist), false).some(doorStands)) {
-      toast([icon('c4'), icon('right'), icon('wall')], 'Поднесите заряд к стене, полу или потолку');
+      toast([icon('c4'), icon('right'), icon('wall')], t('c4.near'));
       return;
     }
     lastFire[C4] = now;
@@ -1586,9 +1883,14 @@ export function setupGame(ctx) {
     for (const rid of [...rockets.keys()]) removeRocket(rid);
     for (const id of [...charges.keys()]) removeCharge(id);
     for (const b of [...bullets]) dropBullet(b);
+    grenades.clear();
+    gripping = false;
+    throwView?.cancel(true);
     playout.reset();
+    Z.clear();
+    quests.clear();
     devices.clear();
-    device = false;
+    device = torch = false;
     wheel?.hide();
     seatWheel?.hide();
     activeWheel = null;
@@ -1621,19 +1923,20 @@ export function setupGame(ctx) {
     showOnline();
   }
 
-  /** The server refused this page: back to the menu with `text`. */
-  function refused(text) {
+  /** The server refused this page: back to the menu with the text `key`. */
+  function refused(key) {
     net.close();
     clearWorld();
     mode = 'menu';
-    ctx.onMode('menu', text);
+    ctx.onMode('menu', key);
   }
 
   function onClose() {
+    access = {};
     clearWorld();
     if (mode === 'play') {
       mode = 'menu';
-      ctx.onMode('menu', 'Нет связи с сервером.');
+      ctx.onMode('menu', 'net.offline');
     } else if (mode === 'spec') retryTimer = setTimeout(() => { if (mode === 'spec') net.connect(); }, 3000);
   }
 
@@ -1653,13 +1956,15 @@ export function setupGame(ctx) {
 
   // the things of the streets: this page tells what its car or its rocket felled, and which gate its player used
   ctx.things.onFell = (f, v) => { if (mode === 'play') net.send({ t: 'tfell', f, v }); };
+  ctx.treeFall.onLean = (f, v) => { if (mode === 'play') net.send({ t: 'trees', f, v }); };
   ctx.things.onGate = (i, open) => { if (mode === 'play') net.send({ t: 'tset', k: 'gate', i, v: open }); };
 
   function onEvent(ev) {
+    if (Z.onEvent(ev) || quests.onEvent(ev)) return;
     switch (ev.t) {
       case 'welcome': {
         if (!ev.tables) {       // a server before protocol 2 that does not check the version
-          refused('Сервер обновляется. Попробуйте через минуту.');
+          refused('net.updating');
           break;
         }
         clearWorld();
@@ -1691,6 +1996,7 @@ export function setupGame(ctx) {
         ctx.curtains.setServer(tb.curtain);
         ctx.detail?.setServer(ev.town);
         ctx.things.setServer(ev.town);
+        ctx.treeFall.setServer(ev.town);
         // the cars as the server has them: places, seats, authority, damage
         if (V) {
           V.me = myId;
@@ -1704,6 +2010,9 @@ export function setupGame(ctx) {
         }
         const now = clock();
         for (const c of ev.charges) addCharge(c, now);
+        Z.welcome(ev);
+        quests.welcome(ev);
+        for (const s of ev.smokes ?? []) grenades.addCloud(new THREE.Vector3().fromArray(s.p), s.left);
         showStats();
         showOnline();
         break;
@@ -1713,7 +2022,8 @@ export function setupGame(ctx) {
         const was = V.cars[ev.c].seats[ev.s];
         V.setSeat(ev.c, ev.s, ev.id);
         if (was && was !== ev.id) {
-          if (was === myId) {
+          // (from seat to seat in the BTR: the event of the new seat follows, he stays inside)
+          if (was === myId && !(V.cars[ev.c].kind && !ev.eject && clock() - moving < MOVE_WAIT)) {
             ctx.exitSeat(ev.c, ev.s, !!ev.eject && !alive);
             if (alive) getOut(mine, ev.c, ev.s);
           }
@@ -1726,6 +2036,7 @@ export function setupGame(ctx) {
           }
         }
         if (ev.id === myId) {
+          moving = -9;
           sitDown(mine, ev.c, ev.s, ctx.feet(), ctx.view().yaw);
           ctx.enterSeat(ev.c, ev.s);
         }
@@ -1740,6 +2051,23 @@ export function setupGame(ctx) {
         if (seatWheel?.open && seatCar === ev.c) seatWheel.redraw();
         break;
       }
+      case 'gren':
+        grenades.add(ev, ev.by === myId);
+        break;
+      case 'gmove':
+        grenades.move(ev);
+        break;
+      case 'gblast':
+        onGrenadeEnd(ev);
+        break;
+      case 'title': setTitle(ev.id, ev.text); break;
+      case 'purse':
+        setPurse(ev);
+        break;
+      case 'nobuy':
+        ctx.shopView?.()?.refused(ev.why);
+        audio.play('shop_no');
+        break;
       case 'crash':
         V?.crash(ev.c, ev);
         break;
@@ -1759,6 +2087,9 @@ export function setupGame(ctx) {
         if (seatWheel?.open && seatCar === ev.c) seatWheel.redraw();
         break;
       }
+      case 'carms':
+        vguns.belts(ev);
+        break;
       case 'cover':
         V?.cover(ev.c, ev.left);
         break;
@@ -1779,8 +2110,9 @@ export function setupGame(ctx) {
         V?.boom(ev.c, ev.p);
         V?.push(ev.p, 'car');
         ctx.things.blast(p, CAR_BLAST, ev.by === myId);
+        ctx.treeFall.blast(p, CAR_BLAST, ev.by === myId);
         lastBlast = { p, t: clock() };
-        feed([...(ev.by ? [nameOf(ev.by)] : []), icon('boom'), icon('car')], `${CAR_NAME} взорвался`);
+        { const kind = V?.cars[ev.c]?.kind ?? 0; feed([...(ev.by ? [nameOf(ev.by)] : []), icon('boom'), icon(CAR_ICONS[kind])], t('car.exploded', { car: t(CAR_NAMES[kind]) })); }
         break;
       }
       case 'cspawn':
@@ -1793,11 +2125,25 @@ export function setupGame(ctx) {
         ctx.knock(new THREE.Vector3().fromArray(ev.v));
         break;
       case 'full':
-        refused(mode === 'spec' ? 'Сервер заполнен: мест для наблюдателей нет.' : 'Сервер заполнен: 100 игроков. Доступен режим наблюдателя.');
+        refused(mode === 'spec' ? 'net.fullSpec' : 'net.full');
         break;
       case 'stale':
         console.warn('stale', ev.v, PROTO);
-        refused('Версия игры устарела. Обновите страницу (Ctrl+Shift+R).');
+        refused('net.stale');
+        break;
+      case 'auth':
+        if (ev.ok) {
+          signed = true;
+          profile.accept(myName, ev.token);
+        } else {
+          refused('');
+          profile.refuse(ev.why);
+        }
+        break;
+      case 'profile':       // before `welcome`: the look and the weapons of the profile; later: new numbers
+        if (!profile.load(ev)) net.send({ t: 'save', look: myLook });
+        else if (!welcomed && actors.looks[ev.look]) setLook(myLook = ev.look);
+        if (!welcomed && ev.kit) setKit(ev.kit);
         break;
       case 'joined':
         addPlayer(ev.id, ev.name, ev.look ?? 0, ev.m);
@@ -1840,7 +2186,7 @@ export function setupGame(ctx) {
         death?.flight.aim(ev.p, ev.yaw);
         break;
       case 'inv': {
-        if (ev.ammo[C4] < ammo[C4] && cur === C4) toast([icon('c4'), icon('check')], 'Заряд установлен');
+        if (ev.ammo[C4] < ammo[C4] && cur === C4) toast([icon('c4'), icon('check')], t('c4.planted'));
         hp = ev.hp;
         armor = ev.armor;
         const spawned = ammo[0] < 0 && ev.ammo[0] >= 0;
@@ -1918,12 +2264,14 @@ export function setupGame(ctx) {
         const p = new THREE.Vector3().fromArray(ev.p);
         removeRocket(ev.rid);
         const jet = r ? r.d : new THREE.Vector3(0, -1, 0);      // the PG-7V is a shaped charge: its jet goes on along the flight
-        const hole = holeOf(ev);
-        destruction.blast(ev.p, 1, hole, ev.crater ?? 0, jet);
+        const was = blastHit(p, jet), hole = holeOf(ev);      // in this order: `holeOf` cuts a house of the territory
+        const ground = destruction.blast(ev.p, 1, hole, ev.crater ?? 0, jet, was);
+        Z.worldChanged(p, 3);
         if (ev.crater) V?.tracks.cut(ev.p[0], ev.p[2], ev.crater);
         if (hole > 0) ctx.garages.wreck(p, hole);
         ctx.things.blast(p, rocketRule.radius, r?.owner === myId);
-        blastMark(p, jet, 'heat', true);
+        ctx.treeFall.blast(p, rocketRule.radius, r?.owner === myId);
+        blastMark(p, jet, 'heat', true, ground, 0.62, was, hole);
         for (const i of ev.g ?? []) glass.breakPane(i, null, null, 3, p);
         if (ev.g?.length) glassSound(p);
         for (const i of ev.l ?? []) ctx.lights.breakLamp(i, null);
@@ -1943,13 +2291,15 @@ export function setupGame(ctx) {
       case 'blast': {
         const c = charges.get(ev.id);
         removeCharge(ev.id);
-        const hole = holeOf(ev);
-        destruction.blast(ev.p, 3, hole, ev.crater ?? 0);
+        const p = new THREE.Vector3().fromArray(ev.p), into = c ? new THREE.Vector3().fromArray(c.n).negate() : new THREE.Vector3(0, -1, 0);
+        const was = blastHit(p, into), hole = holeOf(ev);
+        const ground = destruction.blast(ev.p, 3, hole, ev.crater ?? 0, null, was);
         if (ev.crater) V?.tracks.cut(ev.p[0], ev.p[2], ev.crater);
-        const p = new THREE.Vector3().fromArray(ev.p);
+        Z.worldChanged(p, 6);
         if (ev.hole > 0) ctx.garages.wreck(p, ev.hole);
         ctx.things.blast(p, GUNS[C4].range, c?.by === myId);
-        blastMark(p, c ? _n.fromArray(c.n).negate() : _n.set(0, -1, 0), 'c4');
+        ctx.treeFall.blast(p, GUNS[C4].range, c?.by === myId);
+        blastMark(p, into, 'c4', false, ground, 1.35, was, hole);
         // the server keeps only the panes, lamps and meters of shots and rockets: those of a C4 blast break on each
         // client
         const panes = blastGlass(ev.p, c4Rule.hole);
@@ -1966,9 +2316,25 @@ export function setupGame(ctx) {
         showStats();
         break;
       }
+      case 'zblast': {      // a «Громила» went through a wall
+        const p = new THREE.Vector3().fromArray(ev.p), hole = holeOf(ev);
+        destruction.blast(ev.p, 0.6, hole, ev.crater ?? 0);
+        Z.worldChanged(p, 3);
+        if (hole > 0) {
+          ctx.garages.wreck(p, hole);
+          audio.play('wall_debris', p, 1, 0.1);
+          const panes = blastGlass(ev.p, hole);
+          for (const i of panes) glass.breakPane(i, null, null, 2, p);
+          if (panes.length) glassSound(p);
+        }
+        ctx.things.blast(p, 2, Z.all.get(ev.z)?.own === myId);
+        audio.play('boss_brute_slam', p);
+        destruction.quake(p, 0.6);
+        break;
+      }
       case 'act': {         // the body of a player does something: seen as late as his moves
         const pl = players.get(ev.id);
-        if (pl && ACTS[ev.a]) setTimeout(() => { if (pl.alive) pl.actor.playAct(ACTS[ev.a]); }, BUFFER * 1000);
+        if (pl && ACTS[ev.a]) setTimeout(() => { if (pl.alive) doAct(pl.actor, ACTS[ev.a]); }, BUFFER * 1000);
         break;
       }
       case 'smash': {       // a player went through the window, or put the gun on its sill
@@ -1990,9 +2356,9 @@ export function setupGame(ctx) {
         ctx.autumn.setEnv(ev, false, ev.by != null);
         if (ev.by != null) {       // a player used the time and weather menu
           const what = [], words = [];
-          if (Math.abs(now.goal - hour) > 0.05) { what.push(icon('timer'), now.goalClock); words.push(`время ${now.goalClock}`); }
-          if (now.weather !== weather) { what.push(icon(WEATHER_ICONS[now.weather])); words.push(`погода «${now.ru}»`); }
-          if (what.length) feed([nameOf(ev.by), ...what], `установил: ${words.join(', ')}`);
+          if (Math.abs(now.goal - hour) > 0.05) { what.push(icon('timer'), now.goalClock); words.push(t('feed.time', { clock: now.goalClock })); }
+          if (now.weather !== weather) { what.push(icon(WEATHER_ICONS[now.weather])); words.push(t('feed.weather', { weather: t(`weather.${now.weather}`) })); }
+          if (what.length) feed([nameOf(ev.by), ...what], t('feed.set', { what: words.join(', ') }));
         }
         break;
       }
@@ -2013,6 +2379,12 @@ export function setupGame(ctx) {
       case 'tstand':
         ctx.things.raise(ev.i);
         break;
+      case 'trees':         // trees lean or fall: by the vehicle, the blast or the bullets of a player
+        ctx.treeFall.lean(ev.f, ev.v);
+        break;
+      case 'treeset':
+        ctx.treeFall.set(ev.f);
+        break;
       case 'tmend':
         ctx.detail?.mendParts(ev);
         break;
@@ -2022,6 +2394,7 @@ export function setupGame(ctx) {
       case 'treset':
         ctx.detail?.reset();
         ctx.things.reset();
+        ctx.treeFall.reset();
         break;
       case 'relamp':
         ctx.lights.mend(ev.i ?? []);
@@ -2029,8 +2402,8 @@ export function setupGame(ctx) {
         break;
       case 'defused': {
         const c = charges.get(ev.id);
-        if (c && ev.by === myId) toast([icon('c4', 'ban'), icon('check')], 'Заряд обезврежен');
-        else if (c && c.by === myId && ev.by) toast([nameOf(ev.by), icon('c4', 'ban')], 'обезвредил ваш заряд');
+        if (c && ev.by === myId) toast([icon('c4', 'ban'), icon('check')], t('c4.defused'));
+        else if (c && c.by === myId && ev.by) toast([nameOf(ev.by), icon('c4', 'ban')], t('c4.defusedYours'));
         if (c) audio.play('weapon_switch', ev.by === myId ? null : _p.fromArray(c.p));
         removeCharge(ev.id);
         showStats();
@@ -2046,8 +2419,8 @@ export function setupGame(ctx) {
         if (h === 0) {
           for (const id of [...items.keys()]) removeItem(id);
           for (const it of ev.items) addItem(it);
-          feed([nameOf(ev.by), icon('reload'), icon('house')], 'восстановил карту');
-          toast([icon('reload'), icon('house')], 'Карта восстановлена');
+          feed([nameOf(ev.by), icon('reload'), icon('house')], t('feed.restored'));
+          toast([icon('reload'), icon('house')], t('hud.restored'));
         }
         showStats();
         break;
@@ -2060,6 +2433,7 @@ export function setupGame(ctx) {
           break;
         }
         audio.impact(armor > 0 ? 'armor' : 'flesh', null);     // `armor` is the value before this hit
+        if (!ev.by) Z.clawed();
         audio.play('hurt');
         break;
       case 'hitok':
@@ -2068,9 +2442,9 @@ export function setupGame(ctx) {
         break;
       case 'kill': {
         const victim = nameOf(ev.id);
-        const cause = GUNS[ev.w]?.name ?? KILL_NAMES[ev.w] ?? '';
+        const cause = GUNS[ev.w] ? gunName(ev.w) : killName(ev.w) ?? (KILL_NAMES[ev.w] ? t(KILL_NAMES[ev.w]) : '');
         const alone = ev.by === ev.id || ev.w === DROWNED;
-        feed([...(alone ? [] : [nameOf(ev.by)]), causeIcon(ev.w), victim], alone ? `погиб (${cause || 'утонул'})` : `убит (${cause})`);
+        feed([...(alone ? [] : [ev.by ? nameOf(ev.by) : cause]), ev.by ? causeIcon(ev.w) : icon('skull'), victim], alone ? t('kill.died', { why: cause || t('kill.drowned') }) : t('kill.killed', { why: cause }));
         if (ev.by === myId && ev.id !== myId) audio.play('ui_kill');
         if (ev.id === myId) {
           if (ev.w === DROWNED) audio.play('choke');
@@ -2079,6 +2453,7 @@ export function setupGame(ctx) {
             audio.play('body_fall', null, 1, 0.5);
           }
           startDeath(ev.by, ev.w);
+          Z.ate(ctx.feet());
           wheel?.hide();
           alive = false;
           firing = false;
@@ -2118,7 +2493,7 @@ export function setupGame(ctx) {
         break;
       case 'gone': {
         const it = items.get(ev.id);
-        if (it && ev.by === myId) toast([icon('vest'), icon('check')], 'Подобрано: бронежилет');
+        if (it && ev.by === myId) toast([icon('vest'), icon('check')], t('hud.vest'));
         if (it) audio.play('armor_pickup', ev.by === myId ? null : _p.fromArray(it.p));
         removeItem(ev.id);
         break;
@@ -2208,20 +2583,67 @@ export function setupGame(ctx) {
   const _casters = [];
 
   const net = createNet({
-    onOpen: () => net.send({
-      t: 'join', name: myName, spec: mode === 'spec', look: myLook, v: PROTO, k: kit.k, m: kit.m,
-      n: partCounts(ctx.meta),
-    }),
+    onOpen: () => {
+      net.send({ t: 'join', name: myName, spec: mode === 'spec', look: myLook, lang: lang(), v: PROTO, k: kit.k, m: kit.m, n: partCounts(ctx.meta), ...access });
+      access = {};       // the code word does not stay in the memory
+    },
     onClose,
     onEvent,
     onSnapshot,
     onCars,
+    onZombies: (view) => Z.onPoses(view),
+  });
+
+  onLang((l) => {
+    net.send({ t: 'lang', l });
+    if (signed) net.send({ t: 'save', lang: l });
+    showStats();
+    showOnline();
+  });
+
+  // ---------------------------------------------------------------- the zombies (zombies.js)
+  const _me = { id: 0, alive: false, feet: null, yaw: 0, prone: false, crouched: false, seat: null };
+  let daze = 0;           // 0..1: a scream blurs the view
+  const Z = createZombies({
+    ...ctx, net,
+    me: () => {
+      const v = ctx.view();
+      _me.id = myId;
+      _me.alive = mode === 'play' && alive;
+      _me.feet = ctx.feet();
+      _me.yaw = v.yaw;
+      _me.prone = v.prone;
+      _me.crouched = v.crouched;
+      _me.seat = ctx.seatState();
+      return _me;
+    },
+    playerAt: (id) => players.get(id)?.pos ?? null,
+    openDoor(d, from) {
+      d.target = d.openAngle;
+      if (d.town !== undefined) { ctx.detail.useDoor(d); net.send({ t: 'tset', k: 'door', i: d.town, v: d.target }); }
+      else sendSet('door', ctx.doors.indexOf(d), d.target);
+      audio.play('wall_debris', _p.copy(from).setY(from.y + 1), 0.6);
+    },
+    hitMark(head) {
+      flashHit();
+      audio.play('ui_hit', null, head ? 1 : 0.6);
+    },
+    lastBlast: () => lastBlast && { p: lastBlast.p, age: clock() - lastBlast.t },
+    /** The horde comes in the dark: the lamp goes on by itself. */
+    lamp() { if (!torch && !device && ctx.autumn.state().day < 0.35) { torch = true; audio.play('light_click'); } },
+    daze: (k) => { daze = Math.min(1, Math.max(daze, k)); },
+  });
+
+  // ---------------------------------------------------------------- the people and the quests (quests.js)
+  const quests = createQuests({
+    ...ctx, net, me: () => Object.assign(_me, { id: myId, alive: mode === 'play' && alive, feet: ctx.feet(), yaw: ctx.view().yaw, seat: ctx.seatState() }),
+    playerAt: (id) => players.get(id)?.pos ?? null, nameOf, siege: () => Z.state.st, lurkers: () => Z.lurkers(),
   });
 
   // ---------------------------------------------------------------- cars: the hooks of vehicles.js
   const _bodies = [];
   if (V) {
-    V.onRun = (c, id, v) => net.send({ t: 'run', c, id, v: Math.round(v * 100) / 100 });
+    V.onRun = (c, id, v) => net.send({ ...(id > BODY_ID ? { t: 'zrun', z: id - BODY_ID } : { t: 'run', id }), c, v: Math.round(v * 100) / 100 });
     V.onCrash = (m) => {
       if (net.connected) { net.send({ t: 'crash', ...m }); return; }
       // offline: the dents, nobody flies out
@@ -2235,14 +2657,15 @@ export function setupGame(ctx) {
     V.remoteBodies = () => {
       _bodies.length = 0;
       for (const pl of players.values()) if (pl.alive && !pl.seat && pl.id < DUMMY_ID) _bodies.push({ id: pl.id, pos: pl.pos, vel: pl.vel, crouched: pl.crouched });
+      Z.carBodies(_bodies);
       return _bodies;
     };
   }
 
   // ---------------------------------------------------------------- the seat wheel (key E at a car)
-  function makeSeatWheel() {
+  function makeSeatWheel(kind = 0) {
     const ratio = Math.min(2, window.devicePixelRatio || 1);
-    seatWheel = createWheel($('wheel'), SEATS.map((name, s) => ({ name, key: String(s + 1), icon: drawSeatIcon(s, 150, 62, ratio) })));
+    seatWheel = seatWheels[kind] ??= createWheel($('wheel'), SEATS[kind].map((name, s) => ({ get name() { return t(name); }, key: String(s + 1), icon: drawSeatIcon(s, 150, 62, ratio, kind) })));
   }
   const seatText = (s) => {
     const id = V?.cars[seatCar]?.seats[s] ?? 0;
@@ -2252,11 +2675,11 @@ export function setupGame(ctx) {
   function openSeats(c) {
     if (!V?.cars[c] || (mode === 'play' && !alive)) return;
     const C = V.cars[c];
-    if (C.st === 1) { toast([icon('car'), icon('fire2', 'bad')], 'Машина горит'); return; }
-    if (C.st === 2) { toast([icon('car', 'ban')], 'Машина сгорела'); return; }
-    if (C.over) { toast([icon('car', 'over'), icon('boom', 'bad')], 'Машина перевёрнута'); return; }
-    if (C.flood > 0.3) { toast([icon('car'), icon('water')], 'Машина затоплена'); return; }
-    if (!seatWheel) makeSeatWheel();
+    if (C.st === 1) { toast([icon('car'), icon('fire2', 'bad')], t('car.burning')); return; }
+    if (C.st === 2) { toast([icon('car', 'ban')], t('car.burnt')); return; }
+    if (C.over) { toast([icon('car', 'over'), icon('boom', 'bad')], t('car.over')); return; }
+    if (C.flood > 0.3) { toast([icon('car'), icon('water')], t('car.flooded')); return; }
+    makeSeatWheel(C.kind);
     wheel?.hide();
     seatCar = c;
     firing = false;
@@ -2269,21 +2692,38 @@ export function setupGame(ctx) {
     seatWheel?.hide();
     activeWheel = null;
     const C = V?.cars[seatCar];
-    if (!C || s < 0 || s >= SEATS.length) return;
-    if (C.seats[s]) { toast([icon('stand', 'ban')], 'Место занято'); return; }
+    if (!C || s < 0 || s >= C.seats.length) return;
+    const old = ctx.seatState(), inside = !!old && old.c === seatCar;
+    if (inside && old.s === s) return;
+    if (C.seats[s]) { toast([icon('stand', 'ban')], t('car.taken')); return; }
+    if (inside) moving = clock();
     if (mode === 'play' && welcomed) net.send({ t: 'sit', c: seatCar, s });
     else {
       // offline: at once
+      if (inside) V.setSeat(seatCar, old.s, 0);
       V.setSeat(seatCar, s, V.me);
       sitDown(mine, seatCar, s, ctx.feet(), ctx.view().yaw);
       ctx.enterSeat(seatCar, s);
     }
   }
+  /** The keys 1..5 in a BTR: the 3 seats of the crew, then the next free seat of the troops. */
+  function moveSeat(i) {
+    const at = ctx.seatState(), { seats } = V.cars[at.c];
+    let to = i;
+    if (i >= CREW) {
+      const n = seats.length - CREW, from = at.s >= CREW ? at.s - CREW + 1 : 0;
+      to = Array.from({ length: n }, (_, k) => CREW + (from + k) % n).find((s) => !seats[s]) ?? -1;
+      if (to < 0) { toast([icon('stand', 'ban')], t('car.taken')); return; }
+    }
+    seatCar = at.c;
+    pickSeat(to);
+  }
   /** Key E in a car: out (the server frees the seat; offline at once). */
   function leaveSeat() {
     const seat = ctx.seatState();
     if (!seat) return;
-    if (V.locked(seat.c)) { toast([icon('closed', 'ban'), icon('water'), `${Math.floor(V.cars[seat.c].flood * 100)}%`], 'Дверь не открыть: давит вода'); return; }
+    moving = -9;
+    if (V.locked(seat.c)) { toast([icon('closed', 'ban'), icon('water'), `${Math.floor(V.cars[seat.c].flood * 100)}%`], t('car.stuck')); return; }
     if (mode === 'play' && welcomed) net.send({ t: 'unsit' });
     else {
       V.setSeat(seat.c, seat.s, 0);
@@ -2294,9 +2734,11 @@ export function setupGame(ctx) {
   }
   const pickActive = (i) => (activeWheel === seatWheel ? pickSeat(i) : selectWeapon(list[i]));
 
-  function start(newMode, name, look = 0) {
+  function start(newMode, name, look = 0, how = {}) {
     clearTimeout(retryTimer);
     clearWorld();
+    access = how;
+    signed = false;
     mode = newMode;
     myName = name;
     myLook = look;
@@ -2335,7 +2777,7 @@ export function setupGame(ctx) {
     setLook(myLook);
     warm.list = carried(kit).filter(isHeld).map((w) => ({ w, mods: kit.m[w] }));
     if (!wheel) makeWheel();        // the icons are drawn from the models once
-    if (!seatWheel) makeSeatWheel();
+    makeSeatWheel();
   }
   const WARM_FRAMES = 3;        // frames for each gun of the list
   /**
@@ -2402,6 +2844,8 @@ export function setupGame(ctx) {
       g.add(actors.fitted(w, mods).obj);
       await pause();
     }
+    // the zombies download now: the game runs already
+    await Z.preload()?.then(() => g.add(Z.bodies.samples()), (e) => console.error('zombies', e));
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     for (let w = 0; w < GUNS.length; w++) {
       iconOf(w, defaultMods(w));
@@ -2416,7 +2860,7 @@ export function setupGame(ctx) {
     /** An offline player that stands still: { look, feet, yaw, weapon index (255 = none), armour, modules of the weapon }. */
     dummy(look, x, feet, z, yaw = 0, weapon = NO_WEAPON, armored = false, pitch = 0, mods = null) {
       const id = nextDummy++;
-      addPlayer(id, `Манекен ${id - DUMMY_ID + 1}`, look, GUNS.map((_, w) => (w === weapon && mods) || defaultMods(w)));
+      addPlayer(id, t('hud.dummy', { n: id - DUMMY_ID + 1 }), look, GUNS.map((_, w) => (w === weapon && mods) || defaultMods(w)));
       const pl = players.get(id);
       putPlayer(pl, x, feet, z, yaw);
       pl.pitch = pitch;
@@ -2528,11 +2972,11 @@ export function setupGame(ctx) {
       setPose(pl, false, true, pl.weapon === NO_WEAPON ? NO_WEAPON : pl.weapon, pl.armored);
       pl.alive = true;
     },
-    /** A rocket blast at a point, the rocket flew along (dx, dy, dz): effects, light, glass and the push of ragdolls; no hole, no damage. */
-    blast(x, y, z, dx = 0, dy = -1, dz = 0) {
+    /** A rocket blast at a point, the rocket flew along (dx, dy, dz): effects, light, glass and the push of ragdolls, no damage; `c4` = a charge on a surface; `hole`, `crater` = as the server sends them. Local only. */
+    blast(x, y, z, dx = 0, dy = -1, dz = 0, { c4 = false, hole = 0, crater = 0 } = {}) {
       const p = new THREE.Vector3(x, y, z), jet = new THREE.Vector3(dx, dy, dz).normalize();
-      destruction.blast([x, y, z], 1, 0, 0, jet);
-      blastMark(p, jet, 'heat', true);
+      const was = blastHit(p, jet), ground = destruction.blast([x, y, z], c4 ? 3 : 1, hole, crater, c4 ? null : jet, was);
+      blastMark(p, jet, c4 ? 'c4' : 'heat', !c4, ground, c4 ? 1.35 : 0.62, was, hole);
       for (const i of glass.panesNear(p, 5)) glass.breakPane(i, null, null, 3, p);
       lastBlast = { p, t: clock() };
     },
@@ -2546,10 +2990,10 @@ export function setupGame(ctx) {
 
   // The weapon that can go to the eye now, or -1.
   function aimWeapon() {
-    if (hidden) return -1;
+    if (hidden || throwView?.active) return -1;
     if (testWeapon >= 0) return isHeld(testWeapon) ? testWeapon : -1;
     const seat = ctx.seatState();
-    if (seat && (seat.view !== 'fp' || seat.s === 0)) return -1;      // the sights only from the eye, not at the wheel
+    if (seat && (seat.view !== 'fp' || seat.s === 0 || inBtr())) return -1;      // the sights only from the eye, not at the wheel
     return mode === 'play' && alive && active && isHeld(cur) ? cur : -1;
   }
   const canAim = () => aimWeapon() >= 0;
@@ -2585,7 +3029,7 @@ export function setupGame(ctx) {
       ads = aimHeld && !reload ? Math.min(1, ads + rate) : Math.max(0, ads - rate);      // no sights while it reloads
     }
     adsE = ads * ads * (3 - 2 * ads);
-    const fov = w >= 0 ? THREE.MathUtils.lerp(HIP_FOV, effective(w, ownMods(w)).fov, adsE) : HIP_FOV;
+    const fov = ctx.sightFov(dt, HIP_FOV) ?? (w >= 0 ? THREE.MathUtils.lerp(HIP_FOV, effective(w, ownMods(w)).fov, adsE) : HIP_FOV);
     if (Math.abs(fov - camera.fov) > 1e-4) {
       camera.fov = ctx.fpCamera.fov = fov;
       camera.updateProjectionMatrix();
@@ -2603,6 +3047,10 @@ export function setupGame(ctx) {
 
   function selectWeapon(i) {
     wheel?.hide();
+    if (throwView?.active) {
+      if (throwView.phase === 'draw' || throwView.phase === 'hold') dropGrip();      // the grenade goes back to the vest
+      return;
+    }
     if (!alive || !list.includes(i) || !(ammo[i] >= 0)) return;      // also an index that is not a weapon
     if (cur !== i) {
       burst = 0;
@@ -2621,7 +3069,7 @@ export function setupGame(ctx) {
   // middle button takes the weapon under the pointer, the right button closes it.
   function makeWheel() {
     const ratio = Math.min(2, window.devicePixelRatio || 1);
-    wheel = createWheel($('wheel'), list.map((w, i) => ({ name: GUNS[w].name, key: String(i + 1), icon: iconOf(w, kit.m[w], ratio) })));
+    wheel = createWheel($('wheel'), list.map((w, i) => ({ get name() { return gunName(w); }, key: String(i + 1), icon: iconOf(w, kit.m[w], ratio) })));
   }
   /** The icon (canvas) of weapon `w` with the modules `mods`; drawn once for each combination. */
   const icons = new Map();
@@ -2638,11 +3086,11 @@ export function setupGame(ctx) {
 
   // ---------------------------------------------------------------- the kit (inventory.js)
   /** The own kit becomes `next`: at once here, KIT_WAIT ms after the last change on the server. No magazine is filled. */
-  function setKit(next) {
+  function setKit(next, keep = true) {
     const old = kit;
-    kit = sanitizeKit(next);
+    kit = sanitizeKit(next, purse.own);
     list = carried(kit);
-    saveKit(kit);
+    if (keep) saveKit(kit);
     for (let w = 0; w < GUNS.length; w++) {
       if (old.m[w].join() === kit.m[w].join()) continue;
       if (reload?.w === w) {
@@ -2673,6 +3121,7 @@ export function setupGame(ctx) {
     clearTimeout(kitTimer);
     kitTimer = 0;
     net.send({ t: 'kit', k: kit.k, m: kit.m });
+    if (signed) net.send({ t: 'save', kit: { k: kit.k, m: kit.m } });
   }
 
   // ---------------------------------------------------------------- the laser and the light on the guns
@@ -2687,7 +3136,7 @@ export function setupGame(ctx) {
         const h = pl.actor.raycast(_ray, dist);
         if (h) dist = h.dist;
       }
-      return dist;
+      return Z.raycast(_ray, dist)?.h.dist ?? dist;
     },
   });
   const _from = new THREE.Vector3(), _eye = new THREE.Vector3(), _way = new THREE.Vector3();
@@ -2697,15 +3146,18 @@ export function setupGame(ctx) {
       _eye.copy(camera.position);
       devices.set(-1, fp.S.side, _from, _eye, aimLine(_way), true);
     }
+    if (torch && mode === 'play' && alive && !ctx.seatState()) devices.set(-2, 'light', _from.copy(camera.position), _eye.copy(camera.position), _way.set(0, 0, -1).transformDirection(camera.matrixWorld), true, 1.5);
     for (const pl of players.values()) {
-      if (!pl.device || !pl.alive || pl.seat || !pl.actor.S?.beam) continue;
-      if (pl.pos.distanceToSquared(camera.position) > (pl.actor.S.side === 'laser' ? LASER_REACH : LAMP_REACH) ** 2) continue;
+      if (!pl.device || !pl.alive || pl.seat) continue;
+      const side = pl.actor.S?.beam ? pl.actor.S.side : 'light';      // a gun without a device: the lamp on his chest
+      if (pl.pos.distanceToSquared(camera.position) > (side === 'laser' ? LASER_REACH : LAMP_REACH) ** 2) continue;
       pl.actor.group.updateMatrixWorld(true);
-      pl.actor.beamWorld(_from);
+      if (pl.actor.S?.beam) pl.actor.beamWorld(_from);
+      else _from.copy(pl.pos).add(_way.set(-Math.sin(pl.yaw) * 0.2, pl.crouched ? 0.8 : 1.3, -Math.cos(pl.yaw) * 0.2));
       _eye.copy(pl.pos).y += pl.prone ? 0.42 : pl.crouched ? 0.76 : 1.63;
       const c = Math.cos(pl.pitch);
       _way.set(-Math.sin(pl.yaw) * c, Math.sin(pl.pitch), -Math.cos(pl.yaw) * c);
-      devices.set(pl.id, pl.actor.S.side, _from, _eye, _way, false);
+      devices.set(pl.id, side, _from, _eye, _way, false);
     }
     devices.sweep();
   }
@@ -2721,11 +3173,35 @@ export function setupGame(ctx) {
     return out;
   }
   const canWheel = () => mode === 'play' && alive && welcomed;
+  // ---------------------------------------------------------------- the guns of the BTR (btrGuns.js)
+  const vguns = createVehicleGuns({
+    V, world, camera, fx, audio, lights: ctx.lights, clock, seat: () => ctx.seatState(),
+    reach(o, d, range, skip) {
+      const t = Math.min(reachInfo(o, d, range, false).dist, V.ray(o, d, range, skip).find((h) => h.kind !== 'pane')?.t ?? range);
+      return firstLiving(o, d, t, skip)?.h.dist ?? t;
+    },
+    ready: () => active && !hidden && !activeWheel?.open && !ctx.boarding() && (mode === 'play' ? alive : V.offline),
+    send: (msg) => { if (mode !== 'play' || !welcomed) return false; net.send(msg); return true; },
+    shoot(k, o, d, c) {
+      const { w } = VGUNS[k], b = addBullet(true, ++shotSeq, myId, w, o, d, null, undefined, c);
+      net.send({ t: 'fire', w, o: point(o), d: unit(d), s: b.s });
+    },
+  });
+  // where the crews look: the turret of each BTR turns there
+  if (V) {
+    const own = { yaw: 0, pitch: 0 };
+    V.lookOf = (id) => {
+      if (id === V.me) return Object.assign(own, ctx.gunWay());
+      return players.get(id) ?? null;
+    };
+  }
+
   function wheelDown() {
     if (activeWheel?.open) {
       pickActive(activeWheel.hover);
       return;
     }
+    if (inBtr()) { openSeats(ctx.seatState().c); return; }      // inside: another seat
     if (!canWheel()) return;
     if (!wheel) makeWheel();
     firing = false;
@@ -2768,10 +3244,12 @@ export function setupGame(ctx) {
       for (const it of items.values()) set(it.mesh);
       for (const r of rockets.values()) set(r.mesh);
       for (const c of charges.values()) set(c.group);
+      grenades.shadows = on;
     },
     /** Round trip to the server in ms, or null. */
     get ping() { return net.ping; },
-    join: (name, look = 0) => start('play', name, look),
+    /** `access` = { pass } or { token } of the profile (profile.js), or nothing: a guest. */
+    join: (name, look = 0, how = {}) => start('play', name, look, how),
     spectate: () => start('spec', ''),
     test,
     /** After the own death: puts the camera on its flight to the respawn. False = the player has his own eyes. */
@@ -2785,8 +3263,8 @@ export function setupGame(ctx) {
     },
     /** Visual offsets of the view: the punch of a hit. */
     viewOffset() {
-      _offset.pitch = punch.pitch;
-      _offset.yaw = punch.yaw;
+      _offset.pitch = punch.pitch + (throwView?.view.pitch ?? 0);
+      _offset.yaw = punch.yaw + (throwView?.view.yaw ?? 0);
       return _offset;
     },
     fire(down) {
@@ -2794,6 +3272,7 @@ export function setupGame(ctx) {
         pickActive(activeWheel.hover);
         return;
       }
+      if (inBtr()) { firing = false; vguns.trigger(down); return; }
       firing = down;
       if (!down) return;
       if (burst > 0) return;            // a burst runs to its end
@@ -2801,10 +3280,14 @@ export function setupGame(ctx) {
       if (mode === 'play' && alive && active && cur >= 0 && ammo[cur] === 0 && !reload) audio.play('dry_fire');
       tryFire(clock());
     },
-    /** Key R: a new magazine for the weapon in the hand. */
+    /** Key R: a new magazine for the weapon in the hand, a new belt for the gun of the BTR. */
     reload() {
-      if (cur >= 0) startReload(cur);
+      if (inBtr()) vguns.reload();
+      else if (cur >= 0) startReload(cur);
     },
+    /** Key X in a BTR: the other gun. */
+    nextVgun: () => vguns.next(),
+    vguns,
     /** The weapon wheel or the seat wheel is open: the mouse moves its pointer, not the view. */
     get wheelOpen() { return !!activeWheel?.open; },
     /** Middle mouse button pressed / released. */
@@ -2817,6 +3300,7 @@ export function setupGame(ctx) {
     /** Number key n (1..5 → 0..4): a seat of the open seat wheel, else a weapon. */
     digit(i) {
       if (activeWheel === seatWheel && seatWheel?.open) pickSeat(i);
+      else if (inBtr()) moveSeat(i);
       else selectWeapon(list[i]);
     },
     openSeats,
@@ -2839,19 +3323,18 @@ export function setupGame(ctx) {
       modeAt[cur] = (modeAt[cur] + 1) % modes.length;
       burst = 0;
       audio.play('switch');
-      toast([icon(MODE_ICONS[fireMode(cur)])], `Режим огня: ${MODE_NAMES[fireMode(cur)]}`);
+      toast([icon(MODE_ICONS[fireMode(cur)])], t('hud.mode', { mode: t(`mode.${fireMode(cur)}`) }));
       showStats();
     },
     /** Key N: the laser or the light of the gun in the hand on or off. */
     toggleDevice() {
       if (hidden || !(testWeapon >= 0 || (mode === 'play' && alive))) return;
       const w = testWeapon >= 0 ? testWeapon : cur;
+      // a gun without a laser or a light: the lamp on the chest
       if (!isHeld(w) || mod(ownMods(w), SIDE).id === 'none') {
         device = false;
-        toast([icon('torch', 'ban')], 'На оружии нет фонаря или ЛЦУ');
-        return;
-      }
-      device = !device;
+        torch = !torch;
+      } else device = !device;
       audio.play('light_click');
       showGun();
     },
@@ -2873,7 +3356,7 @@ export function setupGame(ctx) {
     detonate() {
       if (mode !== 'play' || !alive) return;
       if (!myRadio()) {
-        toast([icon('radio', 'ban')], 'Нет зарядов с радиовзрывателем');
+        toast([icon('radio', 'ban')], t('c4.noRadio'));
         return;
       }
       detonatorShow = 0.8;
@@ -2886,10 +3369,40 @@ export function setupGame(ctx) {
       if (mode !== 'play' || !alive) return;
       fuse = (fuse + 1) % FUSES.length;
       audio.play('ui_click');
-      toast([icon('c4'), ...fuseParts(FUSES[fuse])], `C4: ${fuseName(FUSES[fuse])}`);
+      toast([icon('c4'), ...fuseParts(FUSES[fuse])], t('c4.fuse', { fuse: fuseName(FUSES[fuse]) }));
       showStats();
     },
     act,
+    /** Key G down (the pin) and up (the throw). */
+    grip,
+    /** Key H on foot: the next kind of grenade that he has. */
+    nextNade() {
+      if (throwView?.active) return;
+      for (let i = 1; i <= NADES.length; i++) {
+        const k = (nade + i) % NADES.length;
+        if (!purse.gren[k]) continue;
+        if (k !== nade) audio.play('ui_click');
+        nade = k;
+        break;
+      }
+      toast([icon(`gr${nade}`), String(purse.gren[nade])], t(`name.${NADES[nade].id}`));
+      showStats();
+    },
+    setGear,
+    grenades,
+    get throwView() { return throwView; },
+    /** { money, own, gren }: the purse as the server told it. */
+    get purse() { return purse; },
+    get armor() { return armor; },
+    /** Buys item `id` in shop `s`; without a server at once and for nothing (?debug). */
+    buy(s, id) {
+      if (online()) { net.send({ t: 'buy', s, i: id }); return; }
+      const w = GUNS.findIndex((g) => g.id === id), n = NADES.findIndex((k) => k.id === id), gren = [...purse.gren];
+      if (n >= 0) gren[n]++;
+      if (id === 'vest') armor = 100;
+      const cost = GUNS[w]?.price ?? 0;
+      setPurse({ money: purse.money - cost, own: w >= 0 ? purse.own | (1 << w) : purse.own, gren, gain: -cost, why: 'buy' });
+    },
     /** E on a charge: defuse it. `true` = the key was used. */
     defuse() {
       const c = aimedCharge();
@@ -2905,7 +3418,7 @@ export function setupGame(ctx) {
       const left = c.end ? Math.max(0, Math.ceil(c.end - clock())) : 0;
       return {
         parts: () => [icon('c4', 'ban'), ...(c.end ? [icon('timer'), String(left)] : [icon('radio')])],
-        text: `обезвредить заряд C4 (${c.end ? `таймер ${left} с` : 'радио'}${c.by === myId ? ', ваш' : ''})`,
+        text: t(c.by === myId ? 'c4.defuseOwn' : 'c4.defuse', { fuse: c.end ? t('c4.timer', { n: left }) : t('c4.radio') }),
       };
     },
     selectWeapon,
@@ -2913,6 +3426,7 @@ export function setupGame(ctx) {
       const now = clock();
       if (!dir || now - lastWheel < 0.15) return;       // a trackpad sends a burst of wheel events
       lastWheel = now;
+      if (inBtr()) { vguns.next(); return; }
       if (alive) selectWeapon(list[(Math.max(list.indexOf(cur), 0) + dir + list.length) % list.length]);
     },
     onDoor(i, a) {
@@ -2928,9 +3442,20 @@ export function setupGame(ctx) {
     get warmDone() { return !warm || warm.frame >= warm.list.length * WARM_FRAMES; },
     warmEnd,
     shaderSamples,
-    /** The own player can restore the map: the server knows the player under the name RESTORE_NAME. */
-    get canRestore() { return mode !== 'menu' && welcomed && myName === RESTORE_NAME; },
-    /** "Восстановить карту": the server rebuilds the houses and the yard and sends `rebuild` to all players. */
+    zombies: Z, quests,
+    /** 'start' = the own player can call the siege, 'stop' = one runs, null = neither. */
+    get siegeCan() { return mode === 'play' && alive && welcomed ? (['prep', 'wave', 'rest'].includes(Z.state.st) ? 'stop' : Z.state.st === 'idle' ? 'start' : null) : null; },
+    siege(on) { net.send({ t: 'siege', on }); },
+    /** This connection has a profile: `forget` deletes it on the server; the player goes on as a guest. */
+    get signed() { return signed && welcomed; },
+    forget() {
+      net.send({ t: 'forget' });
+      signed = false;
+      profile.clear(true);
+    },
+    /** The own player can restore the map: he has the profile RESTORE_NAME. */
+    get canRestore() { return mode !== 'menu' && welcomed && signed && myName === RESTORE_NAME; },
+    /** The button of the pause panel: the server rebuilds the houses and the yard and sends `rebuild` to all players. */
     restore() {
       if (this.canRestore) net.send({ t: 'restore' });
     },
@@ -2977,6 +3502,7 @@ export function setupGame(ctx) {
       for (const C of V?.cars ?? []) {
         if (C.vel.lengthSq() > 0.01 && C.pos.distanceToSquared(camera.position) < 3600) _casters.push(C.pos);
       }
+      Z.casters(_casters);
       ctx.things.casters(_casters);
       return _casters;
     },
@@ -3002,14 +3528,26 @@ export function setupGame(ctx) {
       moveBipod(dt, motion);
       updateAim(dt, motion);
       movePlayers(now, dt);
+      Z.update(dt, now, playout.peek(now));
+      if (quests.people.size && !players.size) actors.beginFrame(camera);
+      quests.update(dt, now);
+      if (daze > 0) {
+        daze = Math.max(0, daze - dt / 2.5);
+        punch.pitch += Math.sin(now * 23) * 0.004 * daze;
+        punch.yaw += Math.sin(now * 17) * 0.004 * daze;
+        punch.t = Math.max(punch.t, 0.1);
+        if (!death) hud.grade(0.6 * daze, 0.12 * daze);
+      }
       if (death && !players.size) actors.beginFrame(camera);
       moveDeath(dt);
       moveShade(dt, motion);
       moveRockets(now, dt);
       moveBullets(dt);
+      vguns.update(dt, now);
       motion.sway = deployed || mv.mounted || mv.prone ? lying().sway : undefined;
       motion.legs = legsOpen;
       if (fp) fp.update(dt, motion, adsE);
+      moveThrow(dt);
       moveDevices();
       ui.cross.classList.toggle('ads', adsE > 0.5);
       // the punch of a hit fades in 0.3 s
@@ -3045,7 +3583,7 @@ export function setupGame(ctx) {
           if (cur !== sentCur) flushKit();
           sentCur = cur;
           const side = seat || Math.abs(v.peek) < 0.35 ? 0 : v.peek;
-          net.sendState(f.x, f.y, f.z, v.yaw, v.pitch, (v.crouched ? 1 : 0) | (seat?.lean || side ? 2 : 0) | (v.prone ? 4 : 0) | (device ? 8 : 0) | (v.under ? 16 : 0) | (v.swims ? 32 : 0) | (v.mounted || side > 0 ? 64 : 0), cur < 0 ? NO_WEAPON : cur);
+          net.sendState(f.x, f.y, f.z, v.yaw, v.pitch, (v.crouched ? 1 : 0) | (seat?.lean || side ? 2 : 0) | (v.prone ? 4 : 0) | (device || torch ? 8 : 0) | (v.under ? 16 : 0) | (v.swims ? 32 : 0) | (v.mounted || side > 0 ? 64 : 0), cur < 0 ? NO_WEAPON : cur);
         }
       }
       // the eye of a spectator: the server changes the garages only where nobody looks (no other page gets it)
@@ -3065,14 +3603,17 @@ export function setupGame(ctx) {
       showCar(seat);
       showBody();
       showGun();
-      hud.turn(ctx.view().yaw);
+      hud.turn(ctx.lookYaw());
       const breath = fp && adsE > 0.9 ? fp.breath : null;
       hud.breath(breath === null ? null : Math.abs(breath), breath < 0);
-      if (mode === 'play' && !alive && !welcomed) hud.dead(() => [icon('net')], 0, 0, 'Подключение…');
+      if (mode === 'play' && !alive && !welcomed) hud.dead(() => [icon('net')], 0, 0, t('net.connecting'));
       else if (mode === 'play' && !alive && deadUntil) {
         const own = killer === myId || killerW === DROWNED;
-        hud.dead(() => [icon('skull'), ...(own ? [] : [nameOf(killer)]), causeIcon(killerW)], Math.max(1, Math.ceil(deadUntil - now)), RESPAWN,
-          own ? 'Вы погибли. Возрождение' : `Вас убил ${nameOf(killer)}. Возрождение`);
+        const who = killName(killerW) ?? nameOf(killer), out = Z.state.lives === 0 && deadUntil <= now && ['wave', 'prep'].includes(Z.state.st);
+        // no lives left in the siege: he waits for the rest
+        if (out) hud.dead(() => [icon('skull'), t('siege.noLives')], 0, 0, t('siege.noLives'));
+        else hud.dead(() => [icon('skull'), ...(own ? [] : [who]), ...(killName(killerW) ? [] : [causeIcon(killerW)])], Math.max(1, Math.ceil(deadUntil - now)), RESPAWN,
+          own ? t('dead.own') : t('dead.by', { who }));
       } else hud.dead(null);
     },
     /** Dots on a floor plan; the 2D context is already in plan metres times `scale`. */
@@ -3112,7 +3653,7 @@ export function setupGame(ctx) {
       mode, alive, connected: net.connected, id: myId, hp, armor, ammo: [...ammo], cur, fuse: FUSES[fuse], ads: adsE, bullets: bullets.length,
       // the magazine of weapon `w` is full in `left` s; the weapon wheel and its selected sector
       reload: reload && { w: reload.w, left: Math.max(0, reload.end - clock()) }, wheel: wheel?.open ? wheel.hover : -1,
-      carried: [...list], fireMode: cur >= 0 ? fireMode(cur) : null, deployed, stance: { ...lying() }, device, devices: devices.count, kit: structuredClone(kit),
+      carried: [...list], purse: { ...purse, gren: [...purse.gren] }, nade, throwing: throwView?.phase ?? 'idle', grenades: grenades.state(), fireMode: cur >= 0 ? fireMode(cur) : null, deployed, stance: { ...lying() }, device, torch, devices: devices.count, kit: structuredClone(kit),
       // of each house: [house 16, house 18, house 20, house 14, the water tower, house 22, the garages]
       holes: destruction.houses.map((house) => house.holes.length),
       charges: [...charges.values()].map((c) => ({ id: c.id, by: c.by, p: c.p, fuse: c.end ? Math.max(0, c.end - clock()) : 0 })),

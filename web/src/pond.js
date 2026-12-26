@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RAW, BACK, withIndex } from './lod.js';
 import { SSR } from './autumn.js';
+import { t } from './i18n.js';
 
 // The pond in the yard of house 16 and its willows (blender/build_pond.py; k16_meta.json `pond`).
 //
@@ -383,7 +384,7 @@ export function setupPond({ root, meta, autumn }) {
     /** The HUD text at a game point in the basin of the pond (in the pond, at the pond), else null. */
     where(x, z, feet) {
       if (x < bx0 || x > bx1 || z < bz0 || z > bz1) return null;
-      return `<b>Двор</b> · Kalkūnes iela 16, Kalkūni · ${depth(x, z, feet + 0.02) > 0 ? 'в пруду' : 'у пруда'}`;
+      return `<b>${t('place.yard')}</b> · Kalkūnes iela 16, Kalkūni · ${t(depth(x, z, feet + 0.02) > 0 ? 'place.inPond' : 'place.atPond')}`;
     },
     depth,
     /**
