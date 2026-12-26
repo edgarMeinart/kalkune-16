@@ -50,7 +50,7 @@ SITE_JUNCTIONS = [(-39, -192), (-61, -172), (-81, -168), (-132, -174), (85, -204
 SITE_PARTS = {'r716932386_': (-60, -240, 0, -118), 'r716932374_': (149, -60, 180, -8)}      # of these roads only the parts in the box
 
 
-OLD_ASPHALT = np.array((0.48, 0.39, 0.44))     # the asphalt of k16.glb beside the measured one, as the game shows both
+OLD_ASPHALT = np.array((0.48, 0.39, 0.44))     # the asphalt of the base beside the measured one, as the game shows both
 
 
 def on_public(a):
@@ -1505,9 +1505,8 @@ class Pave:
         rest = np.zeros(len(G.V), bool)                              # the vertices that the ground of the base still uses
         rest[G.T[~R.cut]] = True
         shores = [np.concatenate(q) for q in zip(*((p, np.roll(p, -1, 0)) for p in self.pools))]
-        stays = np.zeros(len(G.V), bool)                             # those of the old asphalt of the site: the new one gets its tone there
-        if hasattr(self, 'old'):
-            stays[G.T[~R.cut & np.array(['asphalt' in m for m in G.mat])]] = True
+        stays = np.zeros(len(G.V), bool)                             # those of old asphalt that stays (the site, a level crossing): the new one gets its tone there
+        stays[G.T[~R.cut & np.array(['asphalt' in m for m in G.mat], bool)]] = True
         for r in regions:
             V, F, mat, kind, area = r['V'], r['F'], r['mat'], r['kind'], r['area']
             fn = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
