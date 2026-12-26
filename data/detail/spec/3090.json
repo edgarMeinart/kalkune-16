@@ -128,9 +128,16 @@
    "inferred": true
   }
  ],
- "photos": [],
+ "photos": [
+  {
+   "file": "3090_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "HdklO3pPrBru9H1a17TsnA",
+   "dist": 25.1
+  }
+ ],
  "notes": [
-  "another house stands in front",
+  "the photos do not show the house",
   "storeys 2 -> 1: the scan gives 6.24 m",
   "door on the street side: no photo shows one",
   "street: window at u 0.25, floor 0 left out (no room)"

@@ -1,7 +1,7 @@
 {
  "id": 4600,
  "addr": "Ķieģeļu iela 28, Kalkūni",
- "inferred": true,
+ "inferred": false,
  "road": 168019420,
  "street_normal": [
   0.9846,
@@ -9,84 +9,100 @@
  ],
  "length": 15.57,
  "width": 8.79,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.6,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
-  "mat": "plaster",
-  "colour": "#cdb98a",
+  "mat": "silicate",
+  "colour": "#f2f0ea",
   "colour2": null,
   "wear": 1
  },
- "plinth_h": 0.4,
+ "plinth_h": 0.3,
  "roof": {
   "shape": "gable",
-  "mat": "slate",
-  "colour": "#83847f",
+  "mat": "tile",
+  "colour": "#4a2a24",
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#e8e6df",
+ "frame_colour": "#f4f4f4",
  "nalichnik": false,
- "features": [],
- "fence": null,
- "plants": [],
+ "features": [
+  {
+   "kind": "gas_pipe",
+   "side": "street",
+   "u": 0.8
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.92
+  }
+ ],
+ "fence": {
+  "type": "brick_posts",
+  "h": 1.6,
+  "colour": "#5a4a3a",
+  "setback": 3,
+  "gate_u": 0.3
+ },
+ "plants": [
+  {
+   "kind": "hedge",
+   "u": 0.5,
+   "dist": 3,
+   "h": 1.2
+  },
+  {
+   "kind": "lilac",
+   "u": 0.1,
+   "dist": 6,
+   "h": 4
+  },
+  {
+   "kind": "birch",
+   "u": 1.2,
+   "dist": 8,
+   "h": 9
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.1,
-     "floor": 0
+     "u": 0.2,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash"
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.7,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.9,
-     "floor": 0
+     "u": 0.45,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash"
     }
    ],
-   "door": {
-    "u": 0.33,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
      "u": 0.75,
      "floor": 0
     },
@@ -99,7 +115,11 @@
      "type": "attic"
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.33,
+    "style": "board",
+    "canopy": true
+   },
    "balcony": [],
    "inferred": true
   },
@@ -107,18 +127,18 @@
    "side": "right",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
      "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
      "u": 0.75,
      "floor": 0
     },
@@ -139,35 +159,19 @@
    "side": "back",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.1,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.3,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.7,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.9,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.5,
      "floor": 0
     }
    ],
@@ -182,11 +186,22 @@
    "date": "2011-09",
    "pano": "KTBBoedUv4YykWduHh0Wvg",
    "dist": 28.1
+  },
+  {
+   "file": "4600_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "hVwZtNS3aZ7sOVQv0NtSdA",
+   "dist": 32.7
+  },
+  {
+   "file": "4600_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "X0Rtw_opiL2v0FK_e0DSCw",
+   "dist": 37.9
   }
  ],
  "notes": [
-  "the photos do not show the house",
-  "door on the street side: no photo shows one",
-  "street: window at u 0.30, floor 0 left out (no room)"
+  "door on the left side: no photo shows one",
+  "left: window at u 0.25, floor 0 left out (no room)"
  ]
 }

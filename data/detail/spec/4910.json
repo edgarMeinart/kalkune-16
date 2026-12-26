@@ -1,7 +1,7 @@
 {
  "id": 4910,
  "addr": "Dārza iela 13, Randene",
- "inferred": true,
+ "inferred": false,
  "road": 207329983,
  "street_normal": [
   -0.8079,
@@ -9,83 +9,113 @@
  ],
  "length": 8.6,
  "width": 12.02,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.6,
  "kind": "house",
  "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#bdb8ab",
-  "colour2": null,
-  "wear": 1
+  "colour": "#b8a994",
+  "colour2": "#2e7a5a",
+  "wear": 2
  },
  "plinth_h": 0.4,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#83847f",
+  "colour": "#4a4a4a",
   "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#e8e6df",
+ "frame_colour": "#2e7a5a",
  "nalichnik": false,
- "features": [],
- "fence": null,
- "plants": [],
+ "features": [
+  {
+   "kind": "gas_pipe",
+   "side": "street",
+   "u": 0.1
+  },
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.95
+  }
+ ],
+ "fence": {
+  "type": "picket",
+  "h": 1.2,
+  "colour": "#8a8a80",
+  "setback": 3,
+  "gate_u": 0.9
+ },
+ "plants": [
+  {
+   "kind": "apple",
+   "u": 0.2,
+   "dist": 6,
+   "h": 5
+  },
+  {
+   "kind": "lilac",
+   "u": 0.8,
+   "dist": 3,
+   "h": 2.5
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash"
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.75,
-     "floor": 0
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash"
     },
     {
      "u": 0.5,
      "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
+     "w": 0.6,
+     "h": 1.2,
+     "sill": 0.9,
      "type": "attic"
     }
    ],
    "door": {
-    "u": 0.47,
+    "u": 0.5,
     "style": "board",
-    "canopy": true
+    "canopy": false
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
      "type": "two_sash",
      "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
      "type": "two_sash",
      "u": 0.833,
      "floor": 0
@@ -99,25 +129,25 @@
    "side": "right",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
      "type": "two_sash",
      "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
      "type": "two_sash",
      "u": 0.5,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
      "type": "two_sash",
      "u": 0.833,
      "floor": 0
@@ -131,17 +161,17 @@
    "side": "back",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
      "type": "two_sash",
      "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.8,
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
@@ -166,11 +196,19 @@
    "date": "2018-08",
    "pano": "T1wTXtgc0z27fx_FimjtAQ",
    "dist": 16.4
+  },
+  {
+   "file": "4910_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "gxNYuI8GfOyNWpJhpr_5Ug",
+   "dist": 31.4
+  },
+  {
+   "file": "4910_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "4v-tzlCr9e6bUf6g2OskWw",
+   "dist": 28.5
   }
  ],
- "notes": [
-  "the photos do not show the house",
-  "storeys 2 -> 1: the scan gives 6.89 m",
-  "door on the street side: no photo shows one"
- ]
+ "notes": []
 }
