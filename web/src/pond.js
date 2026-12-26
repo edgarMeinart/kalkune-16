@@ -217,6 +217,10 @@ export function setupPond({ root, meta, autumn }) {
           float pWay = pDepth / max(0.32, sqrt(1.0 - (1.0 - pV.y * pV.y) / 1.77));      // refracted
           float pMurk = 1.0 - exp(-2.1 * pWay), pV2 = length(pVel);
           vec3 pBody = mix(vec3(0.050, 0.038, 0.018), vec3(0.012, 0.014, 0.009), smoothstep(0.05, 0.9, pDepth));
+          // the chambers of the mill (detail_mill.py): silt hangs in the water that stands there
+          float pSilt = 1.0 - smoothstep(9.0, 13.0, distance(vPondP.xz, vec2(788.0, -769.0)));
+          pBody = mix(pBody, vec3(0.105, 0.088, 0.036), 0.85 * pSilt);
+          pMurk = max(pMurk, 0.62 * pSilt);
           // the leaves of the year: they drift with the water and gather where it stands still
           vec3 pC0 = pBody, pC1 = pBody;
           float pStill = 1.0 - smoothstep(0.03, 0.25, pV2), pLd = mix(0.035, 0.16, pStill) * (1.0 - pFar);

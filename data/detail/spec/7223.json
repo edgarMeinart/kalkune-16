@@ -1,0 +1,257 @@
+{
+ "id": 7223,
+ "addr": null,
+ "inferred": false,
+ "road": 746168891,
+ "street_normal": [
+  -0.2002,
+  0.9798
+ ],
+ "length": 31.65,
+ "width": 13.51,
+ "visible": true,
+ "confidence": 1.0,
+ "attic": false,
+ "gable": null,
+ "parts": [],
+ "bare": [],
+ "nalichnik": false,
+ "features": [],
+ "fence": null,
+ "plants": [],
+ "entrances": 1,
+ "photos": [],
+ "notes": [
+  "by hand from the photos of 2011 and the laser scan"
+ ],
+ "bays": [],
+ "kind": "public",
+ "storeys": 2,
+ "wall": {
+  "mat": "brick_red",
+  "colour": "#a47a62",
+  "colour2": null,
+  "wear": 2
+ },
+ "plinth_h": 0.22,
+ "roof": {
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#6d7070",
+  "ridge": "along",
+  "chimneys": 0
+ },
+ "frame_colour": "#5a4a3c",
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.372,
+     "floor": 1,
+     "w": 0.95,
+     "h": 1.5,
+     "sill": 0.85,
+     "type": "one_sash"
+    }
+   ],
+   "door": {
+    "u": 0.57,
+    "style": "metal",
+    "canopy": true,
+    "colour": "#5e2f28"
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.4,
+     "floor": 2,
+     "w": 0.42,
+     "h": 1.05,
+     "sill": 1.0,
+     "type": "attic"
+    },
+    {
+     "u": 0.6,
+     "floor": 2,
+     "w": 0.42,
+     "h": 1.05,
+     "sill": 1.0,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.34,
+     "floor": 2,
+     "w": 0.7,
+     "h": 0.95,
+     "sill": 0.9,
+     "type": "attic"
+    },
+    {
+     "u": 0.62,
+     "floor": 2,
+     "w": 0.7,
+     "h": 0.95,
+     "sill": 0.9,
+     "type": "attic"
+    },
+    {
+     "u": 0.1,
+     "floor": 1,
+     "w": 0.8,
+     "h": 1.1,
+     "sill": 1.0,
+     "type": "one_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  }
+ ],
+ "layout": {
+  "floors": [
+   {
+    "level": 0,
+    "rooms": [
+     {
+      "name": "Склад зерна",
+      "kind": "store",
+      "u0": 0.3,
+      "v0": 0.3,
+      "u1": 13.9,
+      "v1": 13.21,
+      "flat": -1,
+      "section": 0
+     },
+     {
+      "name": "Проход",
+      "kind": "corridor",
+      "u0": 14.02,
+      "v0": 0.3,
+      "u1": 20.4,
+      "v1": 6.6,
+      "flat": -1,
+      "section": 0
+     },
+     {
+      "name": "Лестница",
+      "kind": "stair",
+      "u0": 14.02,
+      "v0": 6.72,
+      "u1": 20.4,
+      "v1": 13.21,
+      "flat": -1,
+      "section": 0
+     },
+     {
+      "name": "Старый размольный цех",
+      "kind": "workshop",
+      "u0": 20.52,
+      "v0": 0.3,
+      "u1": 31.35,
+      "v1": 13.21,
+      "flat": -1,
+      "section": 0
+     }
+    ],
+    "doors": [
+     [
+      1,
+      -1
+     ],
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   },
+   {
+    "level": 1,
+    "rooms": [
+     {
+      "name": "Зерновой этаж",
+      "kind": "store",
+      "u0": 0.3,
+      "v0": 0.3,
+      "u1": 13.9,
+      "v1": 13.21,
+      "flat": -1,
+      "section": 0
+     },
+     {
+      "name": "Площадка",
+      "kind": "corridor",
+      "u0": 14.02,
+      "v0": 0.3,
+      "u1": 20.4,
+      "v1": 6.6,
+      "flat": -1,
+      "section": 0
+     },
+     {
+      "name": "Лестница",
+      "kind": "stair",
+      "u0": 14.02,
+      "v0": 6.72,
+      "u1": 20.4,
+      "v1": 13.21,
+      "flat": -1,
+      "section": 0
+     },
+     {
+      "name": "Склад мешков",
+      "kind": "store",
+      "u0": 20.52,
+      "v0": 0.3,
+      "u1": 31.35,
+      "v1": 13.21,
+      "flat": -1,
+      "section": 0
+     }
+    ],
+    "doors": [
+     [
+      0,
+      1
+     ],
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      3
+     ]
+    ]
+   }
+  ]
+ }
+}

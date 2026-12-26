@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2026-12-26
+
+- The water mill "Laucesas dzirnavas" stands as in 2011: the ruin over the stream with its fall and wet stone chambers, the brick store with the old machines inside, the yard, the garden with the red wagon. The fence of the territory goes round it. [Details](changelog/2026-12-26-mill.md)
+
 ## 2026-12-25
 
 - Worn earth and gravel lie beside the roads, dirt streets look like earth, the main roads have their lines, signs and bus stops stand where the photos of 2011 show them. The houses have their own gables, roofs of each part, annexes and loggias. [Details](changelog/2026-12-25-roads-houses.md)
