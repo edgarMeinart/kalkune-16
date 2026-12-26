@@ -30,7 +30,7 @@
   "peak": 0.38
  },
  "frame_colour": "#f2f2ee",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "downpipe",
@@ -128,13 +128,16 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.26,
-    "style": "board",
-    "canopy": true
-   },
-   "balcony": [],
-   "inferred": true
+   "door": null,
+   "balcony": [
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 1.2,
+     "rail": "bars"
+    }
+   ],
+   "inferred": false
   },
   {
    "side": "back",

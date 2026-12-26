@@ -26,7 +26,11 @@
   "mat": "slate",
   "colour": "#6b6e6c",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#7a766f"
+  }
  },
  "frame_colour": "#f0f0ec",
  "nalichnik": false,
@@ -183,5 +187,9 @@
    "dist": 11.6
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#4f5a48"
+ }
 }

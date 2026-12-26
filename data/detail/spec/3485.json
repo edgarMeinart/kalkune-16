@@ -17,7 +17,7 @@
  "wall": {
   "mat": "boards_h",
   "colour": "#c8942e",
-  "colour2": "#4f6b5a",
+  "colour2": null,
   "wear": 3
  },
  "plinth_h": 0.2,
@@ -28,7 +28,7 @@
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#e8e4d8",
+ "frame_colour": "#a8742a",
  "nalichnik": true,
  "features": [
   {
@@ -215,5 +215,48 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
+ ],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#c8942e"
+ },
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.5,
+   "w": 5,
+   "d": 5,
+   "h": 2.6,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "gable",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_h",
+    "colour": "#4f6b5a"
+   },
+   "face": "street",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.75,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null
+  }
  ]
 }

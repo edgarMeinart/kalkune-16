@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#c9cbc4",
+  "colour": "#b9b7a8",
   "colour2": null,
   "wear": 2
  },
@@ -35,6 +35,12 @@
    "kind": "steps",
    "side": "street",
    "u": 0.42
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.8,
+   "colour": "#4a4440"
   }
  ],
  "fence": null,
@@ -108,11 +114,7 @@
      "type": "one_sash"
     }
    ],
-   "door": {
-    "u": 0.42,
-    "style": "board",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

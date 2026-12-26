@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#3a3a3a",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 2
  },
  "frame_colour": "#e8e8e8",
@@ -111,11 +111,7 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.9,
-    "style": "board",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -264,6 +260,27 @@
   "street: window at u 0.75, floor 0 left out (no room)"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.75,
+   "w": 4,
+   "d": 2.5,
+   "h": 2.4,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_h",
+    "colour": "#7f9aa0"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

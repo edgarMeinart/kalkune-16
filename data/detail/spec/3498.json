@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#a06a3a",
+  "colour": "#8a5a32",
   "colour2": null,
   "wear": 2
  },
@@ -26,7 +26,7 @@
   "mat": "slate",
   "colour": "#6b6258",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 2
  },
  "frame_colour": "#7a4a25",
  "nalichnik": true,

@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d0bc",
+  "colour": "#b8aa94",
   "colour2": "#b8b0a0",
   "wear": 2
  },
@@ -29,7 +29,7 @@
   "chimneys": 1,
   "peak": 0.33
  },
- "frame_colour": "#2a5a8a",
+ "frame_colour": "#f0f0f0",
  "nalichnik": false,
  "features": [
   {
@@ -37,12 +37,6 @@
    "side": "street",
    "u": 0.5,
    "w": 1.6
-  },
-  {
-   "kind": "lean_to",
-   "side": "street",
-   "u": 0.5,
-   "w": 8
   },
   {
    "kind": "number_plate",
@@ -137,7 +131,7 @@
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

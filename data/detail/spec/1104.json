@@ -158,13 +158,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.29,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -236,6 +232,27 @@
   "right: window at u 0.17, floor 0 left out (no room)"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "back",
+   "u": 0.5,
+   "w": 5,
+   "d": 3.5,
+   "h": 2.6,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "hip",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_v",
+    "colour": "#a8532c"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

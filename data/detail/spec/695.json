@@ -16,9 +16,9 @@
  "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#a67a60",
+  "colour": "#8f6450",
   "colour2": null,
-  "wear": 2
+  "wear": 3
  },
  "plinth_h": 0.3,
  "roof": {

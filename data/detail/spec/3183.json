@@ -30,13 +30,7 @@
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
- "features": [
-  {
-   "kind": "number_plate",
-   "side": "right",
-   "u": 0.05
-  }
- ],
+ "features": [],
  "fence": {
   "type": "picket",
   "h": 1.3,
@@ -84,7 +78,7 @@
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",

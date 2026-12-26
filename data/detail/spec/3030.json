@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "boards_h",
-  "colour": "#6e3a36",
+  "colour": "#5a3a2e",
   "colour2": null,
   "wear": 3
  },
@@ -30,13 +30,7 @@
  },
  "frame_colour": "#7a3a35",
  "nalichnik": false,
- "features": [
-  {
-   "kind": "lean_to",
-   "side": "street",
-   "u": 0.6
-  }
- ],
+ "features": [],
  "fence": null,
  "plants": [
   {

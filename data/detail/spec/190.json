@@ -101,7 +101,15 @@
      "type": "two_sash"
     },
     {
-     "u": 0.62,
+     "u": 0.58,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.5,
      "floor": 1,
      "w": 0.9,
      "h": 1.2,
@@ -109,11 +117,7 @@
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.5,
-    "style": "panel",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

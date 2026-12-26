@@ -29,15 +29,8 @@
   "chimneys": 1
  },
  "frame_colour": "#5a3a2a",
- "nalichnik": false,
- "features": [
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.92,
-   "colour": "#8a5a2b"
-  }
- ],
+ "nalichnik": true,
+ "features": [],
  "fence": {
   "type": "picket",
   "h": 1.5,

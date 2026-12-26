@@ -26,8 +26,12 @@
   "mat": "slate",
   "colour": "#3a3a3a",
   "ridge": "across",
-  "chimneys": 1,
-  "peak": 0.47
+  "chimneys": 2,
+  "peak": 0.47,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#8a6a3a"
+  }
  },
  "frame_colour": "#ffffff",
  "nalichnik": false,
@@ -215,24 +219,7 @@
   "mat": "boards_v",
   "colour": "#2a5248"
  },
- "parts": [
-  {
-   "side": "left",
-   "u": 0.32,
-   "w": 5.8,
-   "d": 3.1,
-   "h": 2.45,
-   "inside": false,
-   "open": false,
-   "roof": {
-    "shape": "shed",
-    "ridge": "out"
-   },
-   "wall": null,
-   "face": "out",
-   "win": [],
-   "door": null
-  }
- ],
- "bare": []
+ "parts": [],
+ "bare": [],
+ "needs_review": true
 }

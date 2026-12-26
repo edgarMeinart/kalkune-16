@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#d9d9d4",
+  "colour": "#a9a8a2",
   "colour2": "#6fb870",
   "wear": 1
  },
@@ -28,15 +28,9 @@
   "ridge": "along",
   "chimneys": 2
  },
- "frame_colour": "#c9a060",
+ "frame_colour": "#a0622e",
  "nalichnik": false,
  "features": [
-  {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.2,
-   "w": 1.0
-  },
   {
    "kind": "porch",
    "side": "street",
@@ -139,13 +133,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.45,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -233,7 +223,10 @@
  "notes": [
   "door on the left side: no photo shows one"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#4d6b45"
+ },
  "parts": [],
  "bare": []
 }

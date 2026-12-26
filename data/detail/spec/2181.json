@@ -27,7 +27,7 @@
   "colour": "#3f4544",
   "ridge": "along",
   "chimneys": 1,
-  "peak": 0.28
+  "peak": 0.4
  },
  "frame_colour": "#f2f2ee",
  "nalichnik": false,
@@ -208,7 +208,10 @@
   "door on the left side: no photo shows one",
   "ridge across -> along: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#7a4a35"
+ },
  "parts": [],
  "bare": []
 }

@@ -29,7 +29,7 @@
   "chimneys": 1
  },
  "frame_colour": "#e8e8e4",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "meter_box",
@@ -45,6 +45,12 @@
    "kind": "antenna",
    "side": "street",
    "u": 0.5
+  },
+  {
+   "kind": "stair_door",
+   "side": "right",
+   "u": 0.7,
+   "colour": "#2a2a2a"
   }
  ],
  "fence": {

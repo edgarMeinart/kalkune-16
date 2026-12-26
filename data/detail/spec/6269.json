@@ -49,8 +49,8 @@
  ],
  "fence": {
   "type": "concrete",
-  "h": 1.3,
-  "colour": "#b8b8b0",
+  "h": 1.1,
+  "colour": "#c8c6bc",
   "setback": 5,
   "gate_u": 0.5
  },

@@ -16,8 +16,8 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8c590",
-  "colour2": "#a8442f",
+  "colour": "#a8442f",
+  "colour2": "#d8c590",
   "wear": 1
  },
  "plinth_h": 1.0,

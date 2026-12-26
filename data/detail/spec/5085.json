@@ -33,9 +33,9 @@
  "features": [],
  "fence": {
   "type": "concrete",
-  "h": 2.2,
+  "h": 1.8,
   "colour": "#b5b2a8",
-  "setback": 1,
+  "setback": 3,
   "gate_u": -0.3
  },
  "plants": [
@@ -58,16 +58,16 @@
    "side": "street",
    "win": [
     {
-     "u": 0.4,
+     "u": 0.45,
      "floor": 0,
-     "w": 1.2,
-     "h": 1.1,
-     "sill": 0.9,
+     "w": 1.6,
+     "h": 1.4,
+     "sill": 1.0,
      "type": "small_panes"
     }
    ],
    "door": {
-    "u": 0.75,
+    "u": 0.68,
     "style": "panel",
     "canopy": false
    },

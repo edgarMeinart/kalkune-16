@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.45,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "brick_red",
@@ -186,5 +186,6 @@
   "colour": "#5e4636"
  },
  "parts": [],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

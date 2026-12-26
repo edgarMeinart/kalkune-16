@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 2,
+ "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "silicate",
@@ -24,8 +24,8 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#4a4a48",
-  "ridge": "along",
+  "colour": "#3a3836",
+  "ridge": "across",
   "chimneys": 1
  },
  "frame_colour": "#e8e8e4",
@@ -191,5 +191,6 @@
  ],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

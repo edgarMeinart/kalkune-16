@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d4cc",
+  "colour": "#cbbfa8",
   "colour2": null,
   "wear": 1
  },
@@ -187,13 +187,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.54,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -236,7 +232,11 @@
   "door on the right side: no photo shows one",
   "right: window at u 0.62, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "plaster",
+  "colour": "#8a8c80"
+ },
  "parts": [],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

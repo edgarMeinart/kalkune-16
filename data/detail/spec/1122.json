@@ -110,19 +110,39 @@
    "side": "right",
    "win": [
     {
+     "u": 0.15,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.82,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
      "u": 0.5,
      "floor": 1,
-     "w": 0.6,
-     "h": 1.0,
-     "sill": 0.3,
+     "w": 0.7,
+     "h": 0.9,
+     "sill": 0.8,
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.39,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -188,5 +208,6 @@
  ],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

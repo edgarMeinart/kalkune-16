@@ -78,51 +78,10 @@
   },
   {
    "side": "left",
-   "win": [
-    {
-     "w": 1.0,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "small_panes",
-     "u": 0.1,
-     "floor": 0
-    },
-    {
-     "w": 1.0,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "small_panes",
-     "u": 0.3,
-     "floor": 0
-    },
-    {
-     "w": 1.0,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "small_panes",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.0,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "small_panes",
-     "u": 0.7,
-     "floor": 0
-    },
-    {
-     "w": 1.0,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "small_panes",
-     "u": 0.9,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -136,37 +95,16 @@
      "type": "small_panes"
     }
    ],
-   "door": {
-    "u": 0.8,
-    "style": "metal",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
   {
    "side": "back",
-   "win": [
-    {
-     "w": 1.0,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "small_panes",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 1.0,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "small_panes",
-     "u": 0.75,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   }
  ],
  "photos": [

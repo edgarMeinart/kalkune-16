@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#a86a4e",
+  "colour": "#b08a68",
   "colour2": null,
   "wear": 2
  },
@@ -30,14 +30,7 @@
  },
  "frame_colour": "#e6e6e0",
  "nalichnik": false,
- "features": [
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.3,
-   "colour": "#8a8f6a"
-  }
- ],
+ "features": [],
  "fence": {
   "type": "sheet",
   "h": 2.0,
@@ -139,13 +132,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.49,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

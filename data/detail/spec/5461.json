@@ -26,7 +26,11 @@
   "mat": "felt",
   "colour": "#6b6b6b",
   "ridge": null,
-  "chimneys": 0
+  "chimneys": 0,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#8b8d8c"
+  }
  },
  "frame_colour": "#3a3a3a",
  "nalichnik": false,

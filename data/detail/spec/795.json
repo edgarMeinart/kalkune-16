@@ -142,13 +142,9 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.42,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -211,7 +207,10 @@
   "door on the right side: no photo shows one",
   "ridge along -> across: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#8fbf8a"
+ },
  "parts": [],
  "bare": []
 }

@@ -15,8 +15,8 @@
  "storeys": 1,
  "attic": true,
  "wall": {
-  "mat": "boards_v",
-  "colour": "#4f7a4a",
+  "mat": "boards_h",
+  "colour": "#6f8f5f",
   "colour2": null,
   "wear": 2
  },

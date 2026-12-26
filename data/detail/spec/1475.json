@@ -45,7 +45,7 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.0,
+  "h": 1.2,
   "colour": "#3f8a3c",
   "setback": 2.0,
   "gate_u": 0.1
@@ -205,7 +205,10 @@
   "door on the right side: no photo shows one",
   "ridge across -> along: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "sheet",
+  "colour": "#8a8d8a"
+ },
  "parts": [],
  "bare": []
 }

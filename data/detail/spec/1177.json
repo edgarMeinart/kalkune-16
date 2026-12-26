@@ -85,11 +85,7 @@
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.3,
-    "style": "metal",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -189,7 +185,10 @@
  "notes": [
   "ridge across -> along: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#2f4a30"
+ },
  "parts": [],
  "bare": []
 }

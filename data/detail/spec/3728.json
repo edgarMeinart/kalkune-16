@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "boards_h",
-  "colour": "#9a7a45",
+  "colour": "#8a6c3c",
   "colour2": null,
   "wear": 2
  },
@@ -34,7 +34,7 @@
   {
    "kind": "shutters",
    "side": "street",
-   "u": 0.3,
+   "u": 0.05,
    "colour": "#c9a23c"
   },
   {
@@ -63,6 +63,12 @@
    "kind": "antenna",
    "side": "street",
    "u": 0.6
+  },
+  {
+   "kind": "shutters",
+   "side": "street",
+   "u": 0.3,
+   "colour": "#c9a23c"
   }
  ],
  "fence": null,

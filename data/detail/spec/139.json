@@ -114,7 +114,7 @@
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -193,6 +193,28 @@
   "door on the left side: no photo shows one"
  ],
  "gable": null,
- "parts": [],
- "bare": []
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.5,
+   "w": 5,
+   "d": 3,
+   "h": 2.4,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#d8d0b8"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
+ "bare": [],
+ "needs_review": true
 }

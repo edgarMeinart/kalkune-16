@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d6cc",
+  "colour": "#c9b9a0",
   "colour2": null,
   "wear": 2
  },
@@ -40,6 +40,12 @@
    "kind": "steps",
    "side": "street",
    "u": 0.6
+  },
+  {
+   "kind": "stair_door",
+   "side": "street",
+   "u": 0.85,
+   "colour": "#6b6b66"
   }
  ],
  "fence": {
@@ -88,9 +94,9 @@
     }
    ],
    "door": {
-    "u": 0.65,
+    "u": 0.8,
     "style": "metal",
-    "canopy": false
+    "canopy": true
    },
    "balcony": [],
    "inferred": false

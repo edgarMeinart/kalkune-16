@@ -30,14 +30,7 @@
  },
  "frame_colour": "#e8e6dc",
  "nalichnik": false,
- "features": [
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.2,
-   "colour": "#b8d4bf"
-  }
- ],
+ "features": [],
  "fence": null,
  "plants": [
   {

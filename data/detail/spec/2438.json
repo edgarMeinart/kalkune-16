@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#e4dcc4",
+  "colour": "#e6dcc0",
   "colour2": null,
   "wear": 1
  },
@@ -26,7 +26,11 @@
   "mat": "metal",
   "colour": "#2f5a32",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#b0a890"
+  }
  },
  "frame_colour": "#e8e4d4",
  "nalichnik": false,
@@ -275,5 +279,7 @@
  ],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [
+  "right"
+ ]
 }

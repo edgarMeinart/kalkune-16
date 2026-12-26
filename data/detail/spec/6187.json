@@ -15,8 +15,8 @@
  "storeys": 2,
  "attic": false,
  "wall": {
-  "mat": "brick_red",
-  "colour": "#a8432f",
+  "mat": "plaster",
+  "colour": "#d9b25c",
   "colour2": "#d9b25c",
   "wear": 2
  },
@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#5f5d58",
+  "colour": "#4f4d49",
   "ridge": "along",
   "chimneys": 1
  },

@@ -16,13 +16,13 @@
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#d8d4c8",
-  "colour2": "#6b5d4d",
+  "colour": "#d9d5c8",
+  "colour2": null,
   "wear": 3
  },
  "plinth_h": 0.5,
  "roof": {
-  "shape": "gable",
+  "shape": "hip",
   "mat": "metal",
   "colour": "#7a6a5a",
   "ridge": "across",

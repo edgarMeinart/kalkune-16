@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "plaster",
-  "colour": "#e8e2c8",
+  "colour": "#e6dcb4",
   "colour2": null,
   "wear": 1
  },
@@ -24,11 +24,11 @@
  "roof": {
   "shape": "hip",
   "mat": "tile",
-  "colour": "#3a3030",
+  "colour": "#2e2828",
   "ridge": "along",
   "chimneys": 0
  },
- "frame_colour": "#4a2e22",
+ "frame_colour": "#3a2018",
  "nalichnik": false,
  "features": [
   {
@@ -230,6 +230,27 @@
   "left: window at u 0.75, floor 0 left out (no room)"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.5,
+   "w": 5,
+   "d": 3,
+   "h": 2.6,
+   "inside": false,
+   "open": true,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#e8e2c8"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

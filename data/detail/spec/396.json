@@ -132,13 +132,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.51,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

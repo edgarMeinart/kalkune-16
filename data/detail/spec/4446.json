@@ -16,8 +16,8 @@
  "attic": false,
  "wall": {
   "mat": "panel",
-  "colour": "#9a9a96",
-  "colour2": "#d7b5b0",
+  "colour": "#8f8d89",
+  "colour2": "#d9a8a8",
   "wear": 2
  },
  "plinth_h": 0.3,
@@ -193,12 +193,48 @@
      "floor": 1
     },
     {
+     "u": 0.15,
+     "floor": 2
+    },
+    {
+     "u": 0.15,
+     "floor": 3
+    },
+    {
+     "u": 0.15,
+     "floor": 4
+    },
+    {
      "u": 0.35,
+     "floor": 1
+    },
+    {
+     "u": 0.35,
+     "floor": 2
+    },
+    {
+     "u": 0.35,
+     "floor": 3
+    },
+    {
+     "u": 0.35,
+     "floor": 4
+    },
+    {
+     "u": 0.65,
+     "floor": 1
+    },
+    {
+     "u": 0.65,
      "floor": 2
     },
     {
      "u": 0.65,
      "floor": 3
+    },
+    {
+     "u": 0.65,
+     "floor": 4
     }
    ],
    "inferred": false

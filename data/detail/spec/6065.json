@@ -200,28 +200,9 @@
    "inferred": true
   }
  ],
- "photos": [
-  {
-   "file": "6065_w1_2011-09.webp",
-   "date": "2011-09",
-   "pano": "Yp2uN1OgWLuCaVzBWKI74A",
-   "dist": 32.3
-  },
-  {
-   "file": "6065_w2_2011-09.webp",
-   "date": "2011-09",
-   "pano": "hSj79celONQTeR0osx81Rg",
-   "dist": 35.1
-  },
-  {
-   "file": "6065_w4_2011-09.webp",
-   "date": "2011-09",
-   "pano": "ydELEd_Hw2fJhUO4YJ-ffw",
-   "dist": 41.3
-  }
- ],
+ "photos": [],
  "notes": [
-  "the photos do not show the house",
+  "no photo",
   "storeys 2 -> 1: the scan gives 5.7 m",
   "door on the street side: no photo shows one"
  ]

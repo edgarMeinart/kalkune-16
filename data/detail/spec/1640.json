@@ -16,17 +16,18 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#e8e8e4",
+  "colour": "#b9b9b4",
   "colour2": null,
   "wear": 2
  },
  "plinth_h": 0.2,
  "roof": {
-  "shape": "flat",
+  "shape": "shed",
   "mat": "felt",
   "colour": "#5a5a5a",
   "ridge": null,
-  "chimneys": 0
+  "chimneys": 0,
+  "fall": "street"
  },
  "frame_colour": "#4a7a4a",
  "nalichnik": false,
@@ -36,6 +37,12 @@
    "side": "street",
    "u": 0.5,
    "colour": "#3a6a3a"
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.5,
+   "colour": "#8a6a30"
   }
  ],
  "fence": {

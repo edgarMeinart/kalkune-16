@@ -16,9 +16,9 @@
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#d8d2c4",
+  "colour": "#c9bfa6",
   "colour2": null,
-  "wear": 2
+  "wear": 3
  },
  "plinth_h": 0.5,
  "roof": {
@@ -28,8 +28,8 @@
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#f2f2f0",
- "nalichnik": false,
+ "frame_colour": "#b9b9b4",
+ "nalichnik": true,
  "features": [
   {
    "kind": "downpipe",

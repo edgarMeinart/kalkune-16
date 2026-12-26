@@ -35,6 +35,12 @@
    "kind": "gas_pipe",
    "side": "street",
    "u": 0.8
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.3,
+   "colour": "#a5a9ad"
   }
  ],
  "fence": {
@@ -72,95 +78,21 @@
   },
   {
    "side": "left",
-   "win": [
-    {
-     "w": 0.8,
-     "h": 1.1,
-     "sill": 1.0,
-     "type": "one_sash",
-     "u": 0.1,
-     "floor": 0
-    },
-    {
-     "w": 0.8,
-     "h": 1.1,
-     "sill": 1.0,
-     "type": "one_sash",
-     "u": 0.3,
-     "floor": 0
-    },
-    {
-     "w": 0.8,
-     "h": 1.1,
-     "sill": 1.0,
-     "type": "one_sash",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 0.8,
-     "h": 1.1,
-     "sill": 1.0,
-     "type": "one_sash",
-     "u": 0.9,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": {
     "u": 0.72,
     "style": "board",
     "canopy": true
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
-   "win": [
-    {
-     "w": 0.8,
-     "h": 1.1,
-     "sill": 1.0,
-     "type": "one_sash",
-     "u": 0.1,
-     "floor": 0
-    },
-    {
-     "w": 0.8,
-     "h": 1.1,
-     "sill": 1.0,
-     "type": "one_sash",
-     "u": 0.3,
-     "floor": 0
-    },
-    {
-     "w": 0.8,
-     "h": 1.1,
-     "sill": 1.0,
-     "type": "one_sash",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 0.8,
-     "h": 1.1,
-     "sill": 1.0,
-     "type": "one_sash",
-     "u": 0.7,
-     "floor": 0
-    },
-    {
-     "w": 0.8,
-     "h": 1.1,
-     "sill": 1.0,
-     "type": "one_sash",
-     "u": 0.9,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -198,5 +130,9 @@
  "notes": [
   "door on the left side: no photo shows one",
   "left: window at u 0.70, floor 0 left out (no room)"
- ]
+ ],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#5a4a3a"
+ }
 }

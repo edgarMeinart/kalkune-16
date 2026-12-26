@@ -199,5 +199,6 @@
    "door": null
   }
  ],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

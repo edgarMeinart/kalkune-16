@@ -241,7 +241,10 @@
   "door on the left side: no photo shows one"
  ],
  "needs_review": true,
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#4a4038"
+ },
  "parts": [],
  "bare": []
 }

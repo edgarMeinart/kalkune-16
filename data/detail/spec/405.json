@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.7,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "brick_red",
@@ -38,12 +38,6 @@
    "u": 0.55
   },
   {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.5,
-   "w": 2.0
-  },
-  {
    "kind": "downpipe",
    "side": "street",
    "u": 0.42
@@ -57,6 +51,16 @@
    "kind": "meter_box",
    "side": "street",
    "u": 0.58
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.4
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.7
   }
  ],
  "fence": {
@@ -259,6 +263,27 @@
   "ridge across -> along: the scan"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.85,
+   "w": 5,
+   "d": 3,
+   "h": 5,
+   "inside": true,
+   "open": false,
+   "roof": {
+    "shape": "gable",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "brick_red",
+    "colour": "#c98a6a"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

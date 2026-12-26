@@ -110,5 +110,27 @@
  "notes": [
   "an arched hangar of corrugated steel; the ends that no photo shows are plain"
  ],
- "needs_review": true
+ "needs_review": true,
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.5,
+   "w": 6,
+   "d": 4,
+   "h": 3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#c9b9a0"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ]
 }

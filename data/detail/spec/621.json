@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.7,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": false,
  "wall": {
   "mat": "plaster",
@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.4,
  "roof": {
-  "shape": "hip",
+  "shape": "gable",
   "mat": "metal",
   "colour": "#4a4545",
   "ridge": "along",
@@ -173,6 +173,27 @@
   "right: window at u 0.70, floor 1 left out (no room)"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.7,
+   "w": 5,
+   "d": 3.5,
+   "h": 2.8,
+   "inside": false,
+   "open": true,
+   "roof": {
+    "shape": "hip",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_v",
+    "colour": "#8a6a45"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

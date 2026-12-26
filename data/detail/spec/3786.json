@@ -155,5 +155,27 @@
    "dist": 8.1
   }
  ],
- "notes": []
+ "notes": [],
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.5,
+   "w": 4,
+   "d": 3,
+   "h": 2.3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_v",
+    "colour": "#2f6b45"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ]
 }

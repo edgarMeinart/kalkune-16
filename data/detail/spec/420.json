@@ -22,11 +22,12 @@
  },
  "plinth_h": 0.3,
  "roof": {
-  "shape": "flat",
+  "shape": "shed",
   "mat": "felt",
   "colour": "#5f5f5f",
   "ridge": null,
-  "chimneys": 0
+  "chimneys": 0,
+  "fall": "back"
  },
  "frame_colour": "#a8382e",
  "nalichnik": false,
@@ -40,6 +41,12 @@
    "kind": "downpipe",
    "side": "street",
    "u": 0.98
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.5,
+   "colour": "#e8e6e0"
   }
  ],
  "fence": {
@@ -196,6 +203,27 @@
   "right: window at u 0.38, floor 0 left out (no room)"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.3,
+   "w": 5,
+   "d": 3,
+   "h": 2.3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "sheet",
+    "colour": "#5fa57a"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

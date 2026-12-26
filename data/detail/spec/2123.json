@@ -38,24 +38,6 @@
    "u": 0.8
   },
   {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.2,
-   "colour": "#3a2e2c"
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.5,
-   "colour": "#3a2e2c"
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.8,
-   "colour": "#3a2e2c"
-  },
-  {
    "kind": "antenna",
    "side": "street",
    "u": 0.6
@@ -69,7 +51,7 @@
  "fence": {
   "type": "sheet",
   "h": 1.8,
-  "colour": "#3d3530",
+  "colour": "#4a3a34",
   "setback": 3,
   "gate_u": 0.6
  },

@@ -97,7 +97,7 @@
     }
    ],
    "door": {
-    "u": 0.34,
+    "u": 0.08,
     "style": "board",
     "canopy": false
    },

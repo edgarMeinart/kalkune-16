@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#e8e6e0",
+  "colour": "#d8c8b0",
   "colour2": "#d9c9b8",
   "wear": 1
  },
@@ -169,7 +169,10 @@
   "door on the street side: no photo shows one",
   "ridge across -> along: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#f0f0ec"
+ },
  "parts": [],
  "bare": []
 }

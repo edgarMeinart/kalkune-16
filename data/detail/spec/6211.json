@@ -17,7 +17,7 @@
  "wall": {
   "mat": "silicate",
   "colour": "#c8c2b4",
-  "colour2": null,
+  "colour2": "#a8452e",
   "wear": 2
  },
  "plinth_h": 0.3,
@@ -104,14 +104,6 @@
     },
     {
      "u": 0.7,
-     "floor": 1,
-     "w": 0.6,
-     "h": 1.0,
-     "sill": 0.9,
-     "type": "plastic"
-    },
-    {
-     "u": 0.8,
      "floor": 1,
      "w": 0.6,
      "h": 1.0,

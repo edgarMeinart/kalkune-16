@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#e6dcd2",
+  "colour": "#cdbfae",
   "colour2": null,
   "wear": 1
  },
@@ -94,11 +94,7 @@
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.4,
-    "style": "panel",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

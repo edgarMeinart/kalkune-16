@@ -26,7 +26,11 @@
   "mat": "tile",
   "colour": "#7a2e28",
   "ridge": "along",
-  "chimneys": 0
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#9a6a55"
+  }
  },
  "frame_colour": "#f0f0ea",
  "nalichnik": false,
@@ -141,13 +145,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.49,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

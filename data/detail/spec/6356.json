@@ -88,7 +88,7 @@
     }
    ],
    "door": {
-    "u": 0.5,
+    "u": 0.8,
     "style": "board",
     "canopy": true
    },
@@ -218,5 +218,8 @@
  ],
  "notes": [
   "street: window at u 0.55, floor 0 left out (no room)"
+ ],
+ "bare": [
+  "left"
  ]
 }

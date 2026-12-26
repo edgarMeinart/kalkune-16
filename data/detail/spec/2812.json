@@ -1,7 +1,7 @@
 {
  "id": 2812,
  "addr": "Vaboļu iela 19, Daugavpils",
- "inferred": false,
+ "inferred": true,
  "road": 107216417,
  "street_normal": [
   -0.437,
@@ -9,27 +9,27 @@
  ],
  "length": 7.59,
  "width": 7.2,
- "visible": true,
- "confidence": 0.5,
+ "visible": false,
+ "confidence": 0.2,
  "kind": "house",
- "storeys": 1,
- "attic": true,
+ "storeys": 2,
+ "attic": false,
  "wall": {
-  "mat": "plaster",
-  "colour": "#e6dccb",
-  "colour2": "#d9c4a8",
+  "mat": "silicate",
+  "colour": "#bdb8ab",
+  "colour2": null,
   "wear": 1
  },
- "plinth_h": 0.3,
+ "plinth_h": 0.4,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#5c5f63",
-  "ridge": "across",
+  "colour": "#83847f",
+  "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#f2f2ee",
- "nalichnik": true,
+ "frame_colour": "#6b4a35",
+ "nalichnik": false,
  "features": [],
  "fence": null,
  "plants": [],
@@ -39,60 +39,28 @@
    "side": "street",
    "win": [
     {
-     "u": 0.3,
-     "floor": 0,
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.8,
-     "type": "two_sash"
-    },
-    {
-     "u": 0.7,
-     "floor": 0,
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.8,
-     "type": "two_sash"
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.6,
-     "h": 0.9,
-     "sill": 0.9,
-     "type": "attic"
-    }
-   ],
-   "door": null,
-   "balcony": [],
-   "inferred": false
-  },
-  {
-   "side": "left",
-   "win": [
-    {
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.8,
-     "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
-    }
-   ],
-   "door": null,
-   "balcony": [],
-   "inferred": true
-  },
-  {
-   "side": "right",
-   "win": [
-    {
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.8,
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 1
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 1
     }
    ],
    "door": {
@@ -104,31 +72,87 @@
    "inferred": true
   },
   {
-   "side": "back",
+   "side": "left",
    "win": [
     {
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.8,
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
      "type": "two_sash",
      "u": 0.25,
      "floor": 0
     },
     {
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.8,
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 1
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
     },
     {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 1
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 1
     }
    ],
    "door": null,
@@ -136,34 +160,10 @@
    "inferred": true
   }
  ],
- "photos": [
-  {
-   "file": "2812_w1_2011-09.webp",
-   "date": "2011-09",
-   "pano": "uvhfkeG67h69h4xYWE1P4w",
-   "dist": 14.5
-  },
-  {
-   "file": "2812_w2_2011-09.webp",
-   "date": "2011-09",
-   "pano": "9Htas6vBtjcNSCSpf8yGVA",
-   "dist": 14
-  },
-  {
-   "file": "2812_w3_2011-09.webp",
-   "date": "2011-09",
-   "pano": "2oeALL0Cuxab_Qzap4FoZQ",
-   "dist": 24.8
-  },
-  {
-   "file": "2812_w4_2011-09.webp",
-   "date": "2011-09",
-   "pano": "Vvz_23khqj896RSUyZkizw",
-   "dist": 36.8
-  }
- ],
+ "photos": [],
  "notes": [
-  "door on the right side: no photo shows one",
-  "right: window at u 0.25, floor 0 left out (no room)"
+  "another house stands in front",
+  "door on the street side: no photo shows one",
+  "street: window at u 0.25, floor 0 left out (no room)"
  ]
 }

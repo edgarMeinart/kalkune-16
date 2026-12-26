@@ -30,7 +30,7 @@
   "peak": 0.3
  },
  "frame_colour": "#e8e8e4",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "number_plate",
@@ -206,7 +206,10 @@
  "notes": [
   "door on the right side: no photo shows one"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#c9a85a"
+ },
  "parts": [],
  "bare": []
 }

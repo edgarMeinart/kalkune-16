@@ -36,19 +36,13 @@
    "kind": "meter_box",
    "side": "street",
    "u": 0.42
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.5,
-   "colour": "#f2f2f2"
   }
  ],
  "fence": {
-  "type": "picket",
-  "h": 1.6,
-  "colour": "#2e6b3a",
-  "setback": 2,
+  "type": "sheet",
+  "h": 2.0,
+  "colour": "#7a1f2e",
+  "setback": 1,
   "gate_u": 0.9
  },
  "plants": [

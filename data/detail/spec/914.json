@@ -27,7 +27,7 @@
   "colour": "#4a4f50",
   "ridge": "along",
   "chimneys": 0,
-  "peak": 0.35
+  "peak": 0.2
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,
@@ -35,19 +35,8 @@
   {
    "kind": "shutters",
    "side": "street",
-   "u": 0.7,
-   "colour": "#e8e8e6"
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
    "u": 0.9,
    "colour": "#e8e8e6"
-  },
-  {
-   "kind": "meter_box",
-   "side": "street",
-   "u": 0.15
   },
   {
    "kind": "downpipe",

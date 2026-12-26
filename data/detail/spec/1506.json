@@ -32,11 +32,6 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "lean_to",
-   "side": "right",
-   "u": 0.85
-  },
-  {
    "kind": "downpipe",
    "side": "right",
    "u": 0.95
@@ -128,11 +123,7 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.2,
-    "style": "panel",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

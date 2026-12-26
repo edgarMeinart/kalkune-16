@@ -148,7 +148,7 @@
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -199,7 +199,10 @@
   "door on the right side: no photo shows one",
   "right: window at u 0.75, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#6b3f30"
+ },
  "parts": [],
  "bare": []
 }

@@ -40,6 +40,11 @@
    "kind": "number_plate",
    "side": "street",
    "u": 0.97
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.2
   }
  ],
  "fence": {

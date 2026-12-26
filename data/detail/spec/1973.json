@@ -40,12 +40,6 @@
    "kind": "steps",
    "side": "right",
    "u": 0.92
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.5,
-   "colour": "#c8a050"
   }
  ],
  "fence": null,
@@ -275,7 +269,10 @@
   "right: window at u 0.30, floor 0 left out (no room)",
   "ridge across -> along: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#7a6a4a"
+ },
  "parts": [],
  "bare": []
 }

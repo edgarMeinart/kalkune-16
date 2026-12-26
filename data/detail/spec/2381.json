@@ -41,12 +41,6 @@
    "kind": "number_plate",
    "side": "street",
    "u": 0.93
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.85,
-   "colour": "#e8e8e8"
   }
  ],
  "fence": {
@@ -152,15 +146,27 @@
      "h": 1.0,
      "sill": 0.8,
      "type": "attic"
+    },
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.8,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.38,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

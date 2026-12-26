@@ -32,11 +32,6 @@
  "nalichnik": true,
  "features": [
   {
-   "kind": "veranda",
-   "side": "street",
-   "u": 0.5
-  },
-  {
    "kind": "meter_box",
    "side": "left",
    "u": 0.45
@@ -201,5 +196,6 @@
   "door on the right side: no photo shows one",
   "right: window at u 0.17, floor 0 left out (no room)"
  ],
- "needs_review": true
+ "needs_review": true,
+ "gable": null
 }

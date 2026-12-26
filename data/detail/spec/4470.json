@@ -37,9 +37,24 @@
    "u": 0.9
   },
   {
-   "kind": "lean_to",
+   "kind": "gate",
    "side": "street",
    "u": 0.1
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.3
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.5
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.7
   }
  ],
  "fence": {

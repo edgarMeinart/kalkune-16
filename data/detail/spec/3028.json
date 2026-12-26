@@ -22,13 +22,13 @@
  },
  "plinth_h": 0.3,
  "roof": {
-  "shape": "hip",
+  "shape": "gable",
   "mat": "slate",
   "colour": "#4d4b47",
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#f2f0ea",
+ "frame_colour": "#c8964a",
  "nalichnik": true,
  "features": [],
  "fence": {
@@ -104,13 +104,9 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.46,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

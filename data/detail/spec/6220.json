@@ -12,11 +12,11 @@
  "visible": true,
  "confidence": 0.4,
  "kind": "house",
- "storeys": 2,
+ "storeys": 3,
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#d8bd8c",
+  "colour": "#d2b27a",
   "colour2": null,
   "wear": 3
  },

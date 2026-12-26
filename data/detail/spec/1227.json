@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.3,
  "roof": {
-  "shape": "shed",
+  "shape": "gable",
   "mat": "metal",
   "colour": "#1f6b4a",
   "ridge": "along",
@@ -30,7 +30,14 @@
  },
  "frame_colour": "#2e7d4f",
  "nalichnik": false,
- "features": [],
+ "features": [
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.5,
+   "colour": "#2e7d4f"
+  }
+ ],
  "fence": {
   "type": "sheet",
   "h": 2.0,

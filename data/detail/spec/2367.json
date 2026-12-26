@@ -26,7 +26,7 @@
   "mat": "slate",
   "colour": "#3f423f",
   "ridge": "along",
-  "chimneys": 1,
+  "chimneys": 2,
   "chimney": {
    "kind": "pipe",
    "colour": "#7d8082"

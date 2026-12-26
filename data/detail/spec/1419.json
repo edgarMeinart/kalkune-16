@@ -212,5 +212,7 @@
  "needs_review": true,
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [
+  "right"
+ ]
 }

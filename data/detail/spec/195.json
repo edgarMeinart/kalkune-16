@@ -46,7 +46,7 @@
  "fence": {
   "type": "sheet",
   "h": 1.6,
-  "colour": "#a84c2a",
+  "colour": "#a8502e",
   "setback": 2.0,
   "gate_u": 0.5
  },
@@ -70,44 +70,20 @@
    "side": "street",
    "win": [
     {
-     "u": 0.12,
-     "floor": 0,
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "one_sash"
-    },
-    {
-     "u": 0.3,
-     "floor": 0,
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "one_sash"
-    },
-    {
-     "u": 0.7,
+     "u": 0.5,
      "floor": 0,
      "w": 1.1,
-     "h": 1.3,
+     "h": 1.4,
      "sill": 0.9,
      "type": "two_sash"
     },
     {
-     "u": 0.909,
+     "u": 0.85,
      "floor": 0,
-     "w": 0.9,
-     "h": 1.3,
+     "w": 1.1,
+     "h": 1.4,
      "sill": 0.9,
-     "type": "one_sash"
-    },
-    {
-     "u": 0.42,
-     "floor": 1,
-     "w": 0.8,
-     "h": 1.1,
-     "sill": 0.9,
-     "type": "attic"
+     "type": "two_sash"
     }
    ],
    "door": null,
@@ -166,13 +142,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.67,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

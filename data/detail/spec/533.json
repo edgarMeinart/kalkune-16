@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#cfc4ae",
+  "colour": "#c9b894",
   "colour2": null,
   "wear": 1
  },
@@ -41,11 +41,6 @@
    "kind": "downpipe",
    "side": "street",
    "u": 0.19
-  },
-  {
-   "kind": "lean_to",
-   "side": "street",
-   "u": 0.1
   }
  ],
  "fence": {

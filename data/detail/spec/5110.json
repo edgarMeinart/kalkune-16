@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.5,
  "kind": "industrial",
- "storeys": 2,
+ "storeys": 1,
  "attic": false,
  "wall": {
   "mat": "silicate",
@@ -314,5 +314,6 @@
  ],
  "notes": [
   "street: window at u 0.50, floor 1 left out (no room)"
- ]
+ ],
+ "gable": null
 }

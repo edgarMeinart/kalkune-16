@@ -22,10 +22,10 @@
  },
  "plinth_h": 0.6,
  "roof": {
-  "shape": "gable",
+  "shape": "hip",
   "mat": "tile",
   "colour": "#8a2e2a",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#f2f2f0",
@@ -35,7 +35,8 @@
    "kind": "dormer",
    "side": "street",
    "u": 0.5,
-   "w": 2.2
+   "w": 2.6,
+   "roof": "shed"
   },
   {
    "kind": "downpipe",

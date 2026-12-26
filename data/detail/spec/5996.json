@@ -24,12 +24,12 @@
  "roof": {
   "shape": "gable",
   "mat": "tile",
-  "colour": "#5e2a2a",
+  "colour": "#3a1e22",
   "ridge": "across",
   "chimneys": 1
  },
  "frame_colour": "#ffffff",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "antenna",
