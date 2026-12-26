@@ -989,15 +989,18 @@ def august_fence(ground):
 
 # ------------------------------------------------------------------------------------------------------------- the sheds
 
-S9_DOORS = ('door_red', 'door_steel', 'door_brown', 'door_red', 'door_green', 'door_red', 'door_steel', 'door_red')
+# the doors of the rows from x0 to x1, after the photos of 2011: S7 from its right end (three of the eight are behind the edge of the
+# photo), S11 from its left end (the first three are behind trees). S7 is of white brick, S9 and S11 are of rose silicate brick
+SHED_DOORS = dict(S7=('wood_grey', 'door_red', 'door_steel', 'door_green', 'door_brown', 'door_brown', 'wood_grey', 'door_red'),
+                  S9=('door_red', 'door_steel', 'door_brown', 'door_red', 'door_green', 'door_red', 'door_steel', 'door_red'),
+                  S11=('wood_grey', 'door_steel', 'door_brown', 'door_steel', 'door_green', 'door_green', 'door_brown'))
 
 
 def sheds():
-    kinds = ['door_shed', 'door_green', 'door_rust', 'wood_grey', 'door_steel']
     def row(name, cx, cz, g, x0, x1, y0, y1, prof, side, n, title):
         """`prof`: (y, z) points of the roof; `side`: the y side with the doors. S9 is after the photos of 2011: rose silicate
         brick, the end to the street white, red gates among others, the roof on the walls with boards round its edge."""
-        s9 = name == 'S9'; brick = 'brick_rose' if s9 else 'brick_white'
+        s9 = name == 'S9'; brick = 'brick_white' if name == 'S7' else 'brick_rose'; kinds = SHED_DOORS[name]
         b = new(name, cx, cz, 50 if name == 'S9' else 140, g, title)
         zt = lambda y: next(a[1] + (c[1] - a[1]) * (y - a[0]) / (c[0] - a[0]) for a, c in zip(prof, prof[1:]) if a[0] <= y <= c[0] + 1e-6)
         w = (x1 - x0) / n; ds = [(x0 + w * (i + .5) - .45, x0 + w * (i + .5) + .45, 0, 2.0) for i in range(n)]
@@ -1005,9 +1008,9 @@ def sheds():
             h = min(zt(y0 if s < 0 else y1), zt(y0 + .26 if s < 0 else y1 - .26)) + .03; hs = ds if s == side else []
             b.wall('x', y, .26, x0, x1, -.4, h, *((brick, 'whitewash') if s < 0 else ('whitewash', brick)), hs, edge=brick)
             for d in hs: b.apron('x', d[0], d[1], y0 if s < 0 else y1, s, .03)
-            for i, d in enumerate(hs): b.door('x', y, d[0], d[1], .03, 2.0, 'lo', s, (S9_DOORS[i] if s9 else kinds[(i * 2 + len(name)) % 5]), 'shed', open=60 if i == 1 else 0)
+            for i, d in enumerate(hs): b.door('x', y, d[0], d[1], .03, 2.0, 'lo', s, kinds[i], 'shed', open=60 if i == 1 else 0)
         for x, s in ((x0, -1), (x1, 1)):
-            for d, q in ((0, s), (s * -.26, -s)): b.poly([(x + d, y0, -.4), (x + d, y1, -.4)] + [(x + d, y, z + .03) for y, z in reversed(prof)], ('brick_white' if not s9 or -b.f.P(x, 0, 0)[1] > cz else brick) if q == s else 'whitewash', (q, 0, 0))
+            for d, q in ((0, s), (s * -.26, -s)): b.poly([(x + d, y0, -.4), (x + d, y1, -.4)] + [(x + d, y, z + .03) for y, z in reversed(prof)], ('brick_white' if s9 and -b.f.P(x, 0, 0)[1] > cz else brick) if q == s else 'whitewash', (q, 0, 0))
         for i in range(1, n):
             x = x0 + w * i; b.poly([(x, y0 + .26, 0), (x, y1 - .26, 0)] + [(x, min(max(y, y0 + .26), y1 - .26), z - .1) for y, z in reversed(prof)], 'whitewash', (1, 0, 0)); b.poly([(x - .1, y0 + .26, 0), (x - .1, y1 - .26, 0)] + [(x - .1, min(max(y, y0 + .26), y1 - .26), z - .1) for y, z in reversed(prof)], 'whitewash', (-1, 0, 0))
         b.poly([(x0, y0, .03), (x1, y0, .03), (x1, y1, .03), (x0, y1, .03)], 'conc_floor', (0, 0, 1))
@@ -1025,7 +1028,7 @@ def sheds():
                         for e, q, z1 in ((x + s * .03, s, .07), (x, -s, 0)): b.poly([(e, a[0], a[1] - .13), (e, c[0], c[1] - .13), (e, c[0], c[1] + z1), (e, a[0], a[1] + z1)], 'wood_grey', (q, 0, 0))
                         for z, q in ((.07, 1), (-.13, -1)): b.poly([(x, a[0], a[1] + z), (x + s * .03, a[0], a[1] + z), (x + s * .03, c[0], c[1] + z), (x, c[0], c[1] + z)], 'wood_grey', (0, 0, q))
                 for i, d in enumerate(ds):                             # the bricks round the red gates have their paint
-                    if S9_DOORS[i] == 'door_red':
+                    if kinds[i] == 'door_red':
                         for k in range(14):
                             t = .15 if k % 2 else .27
                             for lo, hi in ((d[0] - t, d[0]), (d[1], d[1] + t)): b.box(lo, hi, y1, y1 + .012, k * .1475, (k + 1) * .1475, 'brick_redpaint')
