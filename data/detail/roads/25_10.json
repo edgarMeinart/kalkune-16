@@ -56,7 +56,7 @@
 
 ],
 "things":[
-{"id":"pole:2124_467","kind":"pole","x":2124.41,"z":467.25,"yaw":206.4,"h":8.1,"source":"lidar","post":"concrete","wires":[]},
+{"id":"pole:2124_467","kind":"pole","x":2124.41,"z":467.25,"yaw":206.4,"h":8.1,"source":"lidar","post":"wood","wires":[]},
 {"id":"pole:2221_393","kind":"pole","x":2220.54,"z":393.06,"yaw":227.2,"h":8.0,"source":"lidar","post":"wood","wires":[]}
 ],
 "quality":[

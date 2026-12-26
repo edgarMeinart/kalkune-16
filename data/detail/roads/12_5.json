@@ -64,14 +64,12 @@
 {"a":"p1232549354_0.1","b":null,"kind":"flush","h":0.0,"pts":[[-1231.09,-825.6],[-1230.7,-825.9],[-1228.34,-822.78],[-1228.77,-822.46]]}
 ],
 "marks":[
-{"kind":"zebra","ring":[[-1150.29,-938.37],[-1146.32,-938.83],[-1146.06,-936.54],[-1150.04,-936.09]],"wear":1,"source":"lidar"},
-{"kind":"zebra","ring":[[-1220.82,-953.58],[-1216.98,-952.47],[-1217.62,-950.26],[-1221.46,-951.37]],"wear":1,"source":"lidar"}
+
 ],
 "things":[
 {"id":"bin:-1034_-897","kind":"bin","x":-1033.89,"z":-897.45,"yaw":111.1,"h":0.9,"source":"photo","photos":["r39066593_21f_2011-09.webp","r39066593_21b_2011-09.webp"]},
 {"id":"bin:-1086_-771","kind":"bin","x":-1085.91,"z":-771.05,"yaw":167.4,"h":0.9,"source":"photo","photos":["r1075663851_2f_2011-09.webp","r1075663851_2b_2011-09.webp"]},
-{"id":"pole:-1072_-829","kind":"pole","x":-1072.42,"z":-829.03,"yaw":170.8,"h":8.1,"source":"lidar","post":"concrete","wires":[]},
-{"id":"sign:-1216_-957","kind":"sign","x":-1216.29,"z":-956.75,"yaw":73.9,"h":2.2,"source":"lidar","code":"535","post":"steel"}
+{"id":"pole:-1072_-829","kind":"pole","x":-1072.42,"z":-829.03,"yaw":170.8,"h":8.1,"source":"lidar","post":"concrete","wires":[]}
 ],
 "quality":[
 {"road":39066593,"s0":525.0,"s1":550.0,"measured":false,"photo":true,"why":"one edge by rule","photos":["r39066593_21f_2011-09.webp","r39066593_21b_2011-09.webp"],"surface":"gravel","wear":2,"potholes":1,"puddles":0,"shoulder":"grass","loose_stone":2},

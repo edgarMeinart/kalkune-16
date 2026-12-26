@@ -280,6 +280,39 @@ class Standing(unittest.TestCase):
         self.assertEqual(self.place('sign', 0, 3.8, 90.0, '535')[2], 90.0)                  # both sides read a crossing
 
 
+class Curbs(unittest.TestCase):
+    def writer(self, shoulder):
+        w = roads.Writer.__new__(roads.Writer)
+        w.m = types.SimpleNamespace(town=dict(roads=[dict(id=7, pts=[[5000, 5000], [5200, 5000]])]))
+        w.photos = types.SimpleNamespace(rows={7: {0: dict(s0=0.0, s1=25.0, road=dict(shoulder=shoulder))}})
+        return w
+
+    def test_the_photo_says_whether_a_street_has_curbs_but_only_near_it(self):
+        self.assertEqual([self.writer(q).curbs(5020, 5003) for q in ('grass', 'gravel', 'curb', None)], ['no', 'no', 'yes', None])
+        self.assertIsNone(self.writer('grass').curbs(5120, 5003))
+
+
+class Recut(unittest.TestCase):
+    def cut(self, kinds, echo):
+        """A straight road of 100 m with a photo for each 25 m; echo(x) of the scan."""
+        line = lambda l, a=0.0, b=100.0: (np.array([[a, 3.0], [b, 3.0]]), np.array([[a, -3.0], [b, -3.0]]))
+        link = types.SimpleNamespace(road=dict(id=7), n=0)
+        m = types.SimpleNamespace(bodies=[(shapely.box(0, -3, 100, 3), link, 0.0, 100.0)], run=line, shapes=lambda: None)
+        rows = [dict(s0=25.0 * k, s1=25.0 * k + 25, photos=['r7_%d_2011-09.webp' % k], road=dict(surface=q)) for k, q in enumerate(kinds)]
+        photos = types.SimpleNamespace(of=lambda road, a, b: rows)
+        with mock.patch.object(roads.Writer, 'road_run', staticmethod(lambda l, a, b: (a, b))), mock.patch.object(roads.Writer, 'look_of', staticmethod(lambda m, l, a, b: (0.0, echo((a + b) / 2)))):
+            roads.recut(m, photos)
+        return [(a, b) for _, _, a, b in m.bodies]
+
+    def test_cut_where_the_echo_jumps(self):
+        got = self.cut(['asphalt', 'asphalt_patched', 'gravel', 'dirt'], lambda x: 100 if x < 56 else 190)
+        self.assertEqual(len(got), 2)
+        self.assertAlmostEqual(got[0][1], 56, delta=5)
+
+    def test_one_photo_against_the_scan_does_not_cut(self):
+        self.assertEqual(self.cut(['asphalt', 'asphalt', 'gravel', 'asphalt'], lambda x: 100), [(0.0, 100.0)])
+
+
 class Verge(unittest.TestCase):
     def test_the_ground_wins_over_an_unsure_grass_and_no_side_speaks_for_the_other(self):
         self.assertEqual([road_verge.verge(v, 'grass', 'dirt') for v in (0.02, 0.25)], ['dirt', 'grass'])
@@ -287,6 +320,14 @@ class Verge(unittest.TestCase):
 
     def test_nothing_seen_keeps_the_word_and_a_curb_stays(self):
         self.assertEqual((road_verge.verge(None, 'grass', 'dirt'), road_verge.verge(None, None, 'dirt'), road_verge.verge(0.01, 'curb', 'dirt')), ('grass', None, 'curb'))
+
+    def test_grass_in_the_photo_is_not_bare_at_both_sides(self):
+        self.assertEqual(road_verge.verges([0.02, 0.02], 'grass', 'dirt'), ['grass', 'grass'])
+        self.assertEqual(road_verge.verges([0.02, 0.25], 'grass', 'dirt'), ['dirt', 'grass'])
+
+    def test_a_highway_has_gravel_beside_its_line_a_town_street_with_a_curb_has_not(self):
+        self.assertEqual(road_verge.verges([0.3, None], 'grass', 'gravel', True), ['gravel', 'gravel'])
+        self.assertEqual(road_verge.verges([0.3, 0.3], 'curb', 'gravel', True), ['curb', 'curb'])
 
     def bays(self, echo, lane=()):
         """A paved square of 40 x 20 m in the middle of a tile, with a corner of 8 x 6 m that has another echo."""

@@ -504,6 +504,20 @@
    ],
    "post": "wood",
    "wires": []
+  },
+  {
+   "id": "sign:-1220_1130",
+   "kind": "sign",
+   "x": -1219.89,
+   "z": 1130.48,
+   "yaw": 245.0,
+   "h": 2.8,
+   "source": "photo",
+   "photos": [
+    "j-1236_1123_m1_2011-09.webp"
+   ],
+   "code": "206",
+   "post": "steel"
   }
  ],
  "drop": []

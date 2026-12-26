@@ -39,6 +39,20 @@ def green(m, link, s0, s1):
     return out
 
 
+def highway(photos, link):
+    """True for a main road with painted edges: outside the line it has a strip of gravel that no scan needs to find."""
+    n = collections.Counter(r['edges'] for r in photos.rows.get(link.road['id'], {}).values() if r.get('edges'))
+    return link.cls == 'main' and n['both'] > n['none']
+
+
+def verges(veg, said, kind, main=False):
+    """The words for (left, right)."""
+    two = [verge(v, said, kind) for v in veg]
+    if main and said != 'curb':
+        return ['gravel', 'gravel']
+    return ['grass', 'grass'] if said == 'grass' and 'grass' not in two and all(two) else two       # one word of the photo for both sides: grass was there
+
+
 def verge(veg, said, kind):
     """The word for one side. said: what a photo said about the road there, kind: gravel or dirt, what is bare here."""
     if said == 'curb' or veg is None:

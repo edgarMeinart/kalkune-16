@@ -21,7 +21,7 @@
 ],
 "things":[
 {"id":"pole:346_2397","kind":"pole","x":345.78,"z":2396.97,"yaw":91.1,"h":12.1,"source":"lidar","post":"concrete","wires":[]},
-{"id":"pole:351_2553","kind":"pole","x":350.64,"z":2553.09,"yaw":219.3,"h":7.9,"source":"lidar","post":"concrete","wires":[]}
+{"id":"pole:351_2553","kind":"pole","x":350.64,"z":2553.09,"yaw":219.3,"h":7.9,"source":"lidar","post":"wood","wires":[]}
 ],
 "quality":[
 {"road":88740191,"s0":9.71,"s1":25.0,"measured":true,"photo":false},

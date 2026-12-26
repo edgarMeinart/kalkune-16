@@ -23,7 +23,7 @@ import road_rasters as R  # noqa: E402
 import road_things as T  # noqa: E402
 import road_verge as V  # noqa: E402
 import schema  # noqa: E402
-from road_map import CELL, Map, length, minus, spread, thin  # noqa: E402
+from road_map import CELL, late, length, Map, minus, spread, thin  # noqa: E402
 
 DETAIL = os.path.join(ROOT, 'data', 'detail')
 OUT = os.path.join(DETAIL, 'roads')
@@ -97,12 +97,6 @@ class Photos:
 # not is right in 93 % at 100 m past one, in 97 % at 200 m between two.
 ALONG, BETWEEN = 100.0, 200.0
 LOOSE = ('gravel', 'dirt', 'dirt_grass')
-
-
-def late(row):
-    """True for a segment that only photos of 2014 or later show: a photo has its date in a field or at the end of the file name."""
-    days = [p['date'][:4] if isinstance(p, dict) else p.rsplit('_', 1)[-1][:4] for p in row['photos']]
-    return bool(days) and min(days) >= '2014'
 
 
 def surface_of(link, veg, it, photo):
@@ -234,6 +228,7 @@ def sources(m, photos):
     return out
 
 
+CURB_SEEN = 35.0                                # m: so far a photo tells whether the street has curbs
 MOUTH = 110.0                                   # m2 at most: more is a square, not the mouth of a road
 INNER, SHORT_LANE = 0.5, 25.0                    # share of the outline of a lane that lies against asphalt; m: so long at most
 
@@ -704,8 +699,10 @@ class Writer:
         P = [[round(float(x), 2), round(float(z), 2)] for x, z in line]
         if A in ('path', 'sidewalk', 'parking') and B in (None, 'path', 'sidewalk', 'parking'):
             return [dict(base, kind='flush', h=0.0, pts=P)] if d[-1] > 0.3 else []
+        surf = self.surf[a[1]]
+        hard = surf not in LOOSE
         if B == 'island':
-            return [dict(base, kind='curb', h=self.src[b[1]].data['h'], pts=P)]
+            return [dict(base, kind='curb', h=self.src[b[1]].data['h'], pts=P) if hard else dict(base, kind='flush', h=0.0, pts=P)]
         if B == 'apron' or A == 'apron':
             return [dict(base, kind='flush', h=0.0, pts=P)]
         # the area `a` is at the left hand of its ring (x right, z down: ccw in x, z has it on the left when z grows down)
@@ -720,10 +717,12 @@ class Writer:
         u = u / max(np.hypot(*u), 1e-9)
         left = shapely.contains_xy(poly, q[0][0] + u[1] * 0.12, q[0][1] - u[0] * 0.12)
         h = M.smooth(curb_step(self.m.r, q, -1 if left else 1), 2.0)
-        surf = self.surf[a[1]]
-        hard = surf not in ('gravel', 'dirt', 'dirt_grass')
         kind = np.where(h >= 0.065, 2, np.where(h >= 0.035, 1, 0)) if hard else np.zeros(len(h), int)
         kind = steady(kind, 4)
+        if b is None and kind.any():                        # the grown edge of a lawn has the step of a curb: the photo decides
+            said = np.array([self.curbs(*x) for x in q])
+            kind = np.where(said == 'yes', kind, np.where((said == 'no') | (kind == 1), 0, kind))
+            kind = steady(kind, 8) if len(kind) > 8 else kind * (said == 'yes')
         soft = 'ragged' if B is None else 'flush'
         out = []
         cuts = [0] + [i for i in range(1, len(kind)) if kind[i] != kind[i - 1]] + [len(kind)]
@@ -736,6 +735,18 @@ class Writer:
             out.append(dict(base, kind=('curb', 'curb_low')[2 - k] if k else soft,
                             h=round(float(np.clip(np.median(h[i:j]) * 1.25, 0.09, 0.18)), 2) if k == 2 else 0.03 if k else 0.0, pts=P[u0:u1 + 1]))
         return out
+
+    def curbs(self, x, z):
+        """What the nearest photo within CURB_SEEN metres says about a curb: 'yes', 'no' or None."""
+        import shapely
+        if not hasattr(self, 'shoulders'):
+            roads = {r['id']: shapely.LineString(r['pts']) for r in self.m.town['roads']}
+            rows = [(roads[i].interpolate((r['s0'] + r['s1']) / 2), r['road']['shoulder']) for i, rs in sorted(self.photos.rows.items()) if i in roads for r in rs.values() if r['road'].get('shoulder')]
+            with open(os.path.join(DETAIL, 'roads_hand.json'), encoding='utf-8') as f:
+                rows += [(shapely.Point(p), 'curb') for p in json.load(f)['curbs']]
+            self.shoulders = shapely.STRtree([p for p, _ in rows]), [s for _, s in rows]
+        k = self.shoulders[0].query_nearest(shapely.Point(x, z), max_distance=CURB_SEEN)
+        return ('yes' if any(self.shoulders[1][i] == 'curb' for i in k) else 'no') if len(k) else None
 
     # ---- all together
     def write(self, things):
@@ -817,7 +828,7 @@ class Writer:
                     row.update({f: r['road'][f] for f in ('surface', 'wear', 'potholes', 'ruts', 'puddles', 'shoulder', 'loose_stone') if r['road'].get(f) is not None})
                 if self.surf_of(l, s0, s1) not in LOOSE:    # beside the asphalt: one word for each side, better than the one of the photo
                     said, kind = row.get('shoulder'), V.bare_kind(self.photos, l)
-                    two = [V.verge(g, said, kind) for g in V.green(self.m, l, v0, v1)]
+                    two = V.verges(V.green(self.m, l, v0, v1), said, kind, V.highway(self.photos, l))
                     if all(two):
                         row['verges'] = two
                         if said != 'curb':
@@ -985,9 +996,17 @@ def main():
                 left = q.geom.difference(pond.buffer(0.3))
                 q.geom = max(shapely.get_parts(left), key=lambda g: g.area, default=None)
     with open(os.path.join(DETAIL, 'roads_hand.json'), encoding='utf-8') as f:
-        works = json.load(f)['no_ground']                   # bare earth of the road works of 2016-2018, a pond: no sidewalk, no parking place
+        hand = json.load(f)
+    works = hand['no_ground']                               # bare earth of the road works of 2016-2018, a pond: no sidewalk, no parking place
     works = shapely.union_all([shapely.MultiPoint(works).buffer(2), *m.town['works']])
     src = [q for q in src if q.geom is not None and not (q.data['id'][:3] in ('sw:', 'pk:') and q.geom.intersects(works))]
+    seen = shapely.MultiPoint(hand['sidewalks'])            # of the bare strips beside the streets one in eight was a sidewalk in the photos of 2011
+    src = [q for q in src if q.data['id'][:3] != 'sw:' or q.geom.distance(seen) < 0.5]
+    soil = shapely.STRtree([g for g, l, a, b in m.bodies])
+    def stands(g):                                          # an island of setts with a curb is not built on an earth road
+        near = [m.bodies[k] for k in soil.query(g, 'dwithin', distance=6)]
+        return not near or any(surface_of(l, *Writer.look_of(m, l, a, b), photos.surface(l.road['id'], *Writer.road_run(l, a, b)))[0] not in LOOSE for _, l, a, b in near)
+    src = [q for q in src if q.kind != 'island' or q.data['surface'] != 'sett' or stands(q.geom)]
     say(f'{len(src)} outlines')
     faces = partition(m, src, m.tiles)
     say(f'{len(faces)} areas')

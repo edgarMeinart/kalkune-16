@@ -812,6 +812,12 @@ class Map:
         return [q for p in shapely.get_parts(g) if p.intersects(reach) for q in shapely.get_parts(p.intersection(tile)) if q.geom_type == 'Polygon' and q.area > 3]
 
 
+def late(row):
+    """True for a segment that only photos of 2014 or later show: a photo has its date in a field or at the end of the file name."""
+    days = [p['date'][:4] if isinstance(p, dict) else p.rsplit('_', 1)[-1][:4] for p in row['photos']]
+    return bool(days) and min(days) >= '2014'
+
+
 def runs(on):
     """[(first, end)] of the runs of True."""
     d = np.flatnonzero(np.diff(np.r_[0, on.astype(int), 0]))
