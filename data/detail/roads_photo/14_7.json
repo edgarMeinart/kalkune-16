@@ -629,6 +629,21 @@
    ]
   }
  ],
- "things": [],
+ "things": [
+  {
+   "id": "pole:-710_-454",
+   "kind": "pole",
+   "x": -709.59,
+   "z": -453.92,
+   "yaw": 337.3,
+   "h": 8,
+   "source": "photo",
+   "photos": [
+    "j-706_-450_m1_2011-09.webp"
+   ],
+   "post": "wood",
+   "wires": []
+  }
+ ],
  "drop": []
 }

@@ -51,7 +51,8 @@
 {"id":"pole:-518_-847","kind":"pole","x":-518.15,"z":-846.82,"yaw":215.7,"h":7.9,"source":"lidar","post":"concrete","wires":[]},
 {"id":"pole:-557_-828","kind":"pole","x":-556.86,"z":-827.83,"yaw":196.8,"h":7.1,"source":"lidar","post":"wood","wires":[]},
 {"id":"pole:-647_-791","kind":"pole","x":-646.85,"z":-790.89,"yaw":211.9,"h":6.1,"source":"lidar","post":"concrete","wires":[]},
-{"id":"pole:-694_-852","kind":"pole","x":-693.66,"z":-852.43,"yaw":193.7,"h":6.3,"source":"lidar","post":"concrete","wires":[]}
+{"id":"pole:-694_-852","kind":"pole","x":-693.66,"z":-852.43,"yaw":193.7,"h":6.3,"source":"lidar","post":"wood","wires":[]},
+{"id":"pole:-762_-879","kind":"pole","x":-761.87,"z":-879.49,"yaw":18.1,"h":8.0,"source":"photo","photos":["r107180808_12f_2011-09.webp"],"post":"wood","wires":[]}
 ],
 "quality":[
 {"road":107180808,"s0":202.09,"s1":225.0,"measured":true,"photo":true,"photos":["r107180808_8f_2011-09.webp","r107180808_8b_2011-09.webp"],"surface":"gravel","wear":2,"potholes":1,"ruts":{"depth":0.02,"gauge":1.5,"grass_mid":false},"puddles":0,"shoulder":"grass","loose_stone":2},

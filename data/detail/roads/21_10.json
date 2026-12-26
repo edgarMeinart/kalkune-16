@@ -26,7 +26,7 @@
 
 ],
 "things":[
-
+{"id":"pole:1273_267","kind":"pole","x":1273.09,"z":267.37,"yaw":323.8,"h":8.0,"source":"photo","photos":["j1270_279_a1_2011-09.webp"],"post":"wood","wires":[]}
 ],
 "quality":[
 {"road":531511606,"s0":75.0,"s1":92.99,"measured":false,"photo":false,"why":"one edge by rule"},

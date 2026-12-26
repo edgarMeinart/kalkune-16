@@ -78,6 +78,7 @@
 {"id":"bench:-1104_1086","kind":"bench","x":-1103.99,"z":1086.21,"yaw":281.0,"h":0.8,"source":"photo","photos":["r1075665209_3f_2011-09.webp","r1075665209_3b_2011-09.webp"]},
 {"id":"bench:-1107_1157","kind":"bench","x":-1106.97,"z":1157.22,"yaw":46.8,"h":0.8,"source":"photo","photos":["r1302507742_3f_2011-09.webp","r1302507742_3b_2011-09.webp"]},
 {"id":"bench:-1115_1165","kind":"bench","x":-1115.22,"z":1164.55,"yaw":46.8,"h":0.8,"source":"photo","photos":["r1302507742_2f_2011-09.webp","r1302507742_2b_2011-09.webp"]},
+{"id":"lamp:-1198_1175","kind":"lamp","x":-1198.45,"z":1175.21,"yaw":192.3,"h":8.0,"source":"photo","photos":["r1062855219_3b_2011-09.webp"],"post":"steel","arms":1,"reach":1.5,"head":"sodium","lit":true},
 {"id":"manhole:-1058_1112","kind":"manhole","x":-1057.63,"z":1112.44,"yaw":0,"h":0.0,"source":"photo","photos":["r1302507742_5f_2011-09.webp","r1302507742_5b_2011-09.webp"]},
 {"id":"manhole:-1088_1112","kind":"manhole","x":-1087.64,"z":1111.72,"yaw":0,"h":0.0,"source":"photo","photos":["r1075665209_4f_2011-09.webp","r1075665209_4b_2011-09.webp"]},
 {"id":"manhole:-1118_1177","kind":"manhole","x":-1118.38,"z":1177.36,"yaw":0,"h":0.0,"source":"photo","photos":["r1302507742_2f_2011-09.webp","r1302507742_2b_2011-09.webp"]},

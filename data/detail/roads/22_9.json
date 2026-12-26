@@ -89,8 +89,8 @@
 "things":[
 {"id":"pole:1345_28","kind":"pole","x":1344.56,"z":28.42,"yaw":8.3,"h":6.8,"source":"lidar","post":"concrete","wires":[]},
 {"id":"pole:1352_159","kind":"pole","x":1352.1,"z":158.52,"yaw":68.8,"h":7.8,"source":"lidar","post":"wood","wires":[]},
-{"id":"pole:1367_217","kind":"pole","x":1366.73,"z":217.32,"yaw":329.5,"h":8.5,"source":"lidar","post":"concrete","wires":[]},
-{"id":"pole:1369_219","kind":"pole","x":1369.43,"z":219.29,"yaw":334.2,"h":7.9,"source":"lidar","post":"concrete","wires":[]},
+{"id":"pole:1367_217","kind":"pole","x":1366.73,"z":217.32,"yaw":329.5,"h":8.5,"source":"lidar","post":"wood","wires":[]},
+{"id":"pole:1369_219","kind":"pole","x":1369.43,"z":219.29,"yaw":334.2,"h":7.9,"source":"lidar","post":"wood","wires":[]},
 {"id":"pole:1373_221","kind":"pole","x":1372.6,"z":221.5,"yaw":335.2,"h":8.9,"source":"lidar","post":"wood","wires":["pole:1425_254"]},
 {"id":"pole:1375_223","kind":"pole","x":1374.56,"z":222.96,"yaw":352.9,"h":9.1,"source":"lidar","post":"wood","wires":["pole:1425_254"]},
 {"id":"pole:1376_129","kind":"pole","x":1376.3,"z":129.12,"yaw":323.4,"h":8.4,"source":"lidar","post":"concrete","wires":[]},

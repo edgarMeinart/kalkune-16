@@ -518,6 +518,23 @@
    ],
    "code": "206",
    "post": "steel"
+  },
+  {
+   "id": "lamp:-1198_1175",
+   "kind": "lamp",
+   "x": -1198.45,
+   "z": 1175.21,
+   "yaw": 192.3,
+   "h": 8,
+   "source": "photo",
+   "photos": [
+    "r1062855219_3b_2011-09.webp"
+   ],
+   "post": "steel",
+   "arms": 1,
+   "reach": 1.5,
+   "head": "sodium",
+   "lit": true
   }
  ],
  "drop": []

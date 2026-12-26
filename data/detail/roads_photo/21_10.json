@@ -22,6 +22,21 @@
    ]
   }
  ],
- "things": [],
+ "things": [
+  {
+   "id": "pole:1272_267",
+   "kind": "pole",
+   "x": 1272.49,
+   "z": 267.1,
+   "yaw": 323.8,
+   "h": 8,
+   "source": "photo",
+   "photos": [
+    "j1270_279_a1_2011-09.webp"
+   ],
+   "post": "wood",
+   "wires": []
+  }
+ ],
  "drop": []
 }

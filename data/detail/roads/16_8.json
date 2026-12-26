@@ -156,7 +156,8 @@
 {"id":"pole:-230_-152","kind":"pole","x":-230.06,"z":-151.63,"yaw":278.2,"h":7.2,"source":"lidar","post":"concrete","wires":[]},
 {"id":"pole:-29_-187","kind":"pole","x":-29.47,"z":-187.32,"yaw":290.6,"h":8.2,"source":"photo","photos":["j-39_-192_a2_2011-09.webp","j-39_-192_m3_2011-09.webp","r616594068_10b_2011-09.webp","r616594068_10f_2011-09.webp"],"post":"wood","wires":[]},
 {"id":"pole:-34_-148","kind":"pole","x":-33.5,"z":-148.09,"yaw":93.5,"h":8.4,"source":"lidar","post":"wood","wires":["pole:-22_-167"]},
-{"id":"pole:-43_-182","kind":"pole","x":-43.11,"z":-182.33,"yaw":222.1,"h":6.6,"source":"photo","photos":["j-39_-192_a2_2011-09.webp","j-39_-192_m3_2011-09.webp","r616594068_10b_2011-09.webp","r616594068_10f_2011-09.webp"],"post":"wood","wires":[]}
+{"id":"pole:-43_-182","kind":"pole","x":-43.11,"z":-182.33,"yaw":222.1,"h":6.6,"source":"photo","photos":["j-39_-192_a2_2011-09.webp","j-39_-192_m3_2011-09.webp","r616594068_10b_2011-09.webp","r616594068_10f_2011-09.webp"],"post":"wood","wires":[]},
+{"id":"pole:-84_-165","kind":"pole","x":-83.66,"z":-164.89,"yaw":114.4,"h":8.0,"source":"photo","photos":["r616594068_9b_2011-09.webp"],"post":"wood","wires":[]}
 ],
 "quality":[
 {"road":616594068,"s0":100.0,"s1":125.0,"measured":true,"photo":true,"photos":["r616594068_4f_2011-09.webp","r616594068_4b_2011-09.webp"],"surface":"asphalt_patched","wear":3,"potholes":1,"puddles":0,"shoulder":"curb","loose_stone":2,"verges":["curb","curb"]},

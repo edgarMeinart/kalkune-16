@@ -517,6 +517,40 @@
    ],
    "code": "206",
    "post": "steel"
+  },
+  {
+   "id": "lamp:-433_-998",
+   "kind": "lamp",
+   "x": -432.96,
+   "z": -998.43,
+   "yaw": 208.7,
+   "h": 8.5,
+   "source": "photo",
+   "photos": [
+    "r1420077084_11b_2011-09.webp"
+   ],
+   "post": "steel",
+   "arms": 1,
+   "reach": 1.5,
+   "head": "sodium",
+   "lit": true
+  },
+  {
+   "id": "lamp:-483_-866",
+   "kind": "lamp",
+   "x": -482.54,
+   "z": -865.65,
+   "yaw": 282.1,
+   "h": 8,
+   "source": "photo",
+   "photos": [
+    "2874_0_2011-09.webp"
+   ],
+   "post": "wood",
+   "arms": 1,
+   "reach": 1.5,
+   "head": "sodium",
+   "lit": true
   }
  ],
  "drop": []

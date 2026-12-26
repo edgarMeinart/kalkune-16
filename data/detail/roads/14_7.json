@@ -53,7 +53,8 @@
 ],
 "things":[
 {"id":"guardrail:-672_-327","kind":"guardrail","x":-671.66,"z":-326.67,"yaw":0,"h":0.8,"source":"lidar","pts":[[-666.68,-328.81],[-676.64,-324.52]],"colour":"#9aa0a2"},
-{"id":"pole:-668_-470","kind":"pole","x":-667.51,"z":-469.78,"yaw":26.1,"h":7.4,"source":"lidar","post":"wood","wires":[]}
+{"id":"pole:-668_-470","kind":"pole","x":-667.51,"z":-469.78,"yaw":26.1,"h":7.4,"source":"lidar","post":"wood","wires":[]},
+{"id":"pole:-711_-455","kind":"pole","x":-710.82,"z":-454.97,"yaw":337.3,"h":8.0,"source":"photo","photos":["j-706_-450_m1_2011-09.webp"],"post":"wood","wires":[]}
 ],
 "quality":[
 {"road":39066581,"s0":450.0,"s1":475.0,"measured":true,"photo":true,"photos":["r39066581_18f_2011-09.webp","r39066581_18b_2011-09.webp"],"surface":"sett","wear":2,"potholes":0,"puddles":0,"shoulder":"grass","loose_stone":2,"verges":["dirt","grass"]},

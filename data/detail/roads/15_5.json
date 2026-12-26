@@ -61,6 +61,8 @@
 {"id":"guardrail:-414_-958","kind":"guardrail","x":-414.3,"z":-957.97,"yaw":0,"h":0.8,"source":"photo","pts":[[-409.7,-946.48],[-411.52,-951.16],[-413.81,-956.71],[-417.0,-965.1],[-418.77,-969.5]],"colour":"#9aa0a2","photos":["r1420077084_8f_2011-09.webp","r1420077084_8b_2011-09.webp"]},
 {"id":"guardrail:-423_-978","kind":"guardrail","x":-422.58,"z":-977.66,"yaw":0,"h":0.8,"source":"photo","pts":[[-418.77,-969.5],[-422.08,-976.63],[-426.65,-985.69]],"colour":"#9aa0a2","photos":["r1420077084_9f_2011-09.webp","r1420077084_9b_2011-09.webp"]},
 {"id":"guardrail:-455_-1023","kind":"guardrail","x":-455.4,"z":-1023.39,"yaw":0,"h":0.8,"source":"photo","pts":[[-449.82,-1017.91],[-454.56,-1022.62],[-461.32,-1028.49]],"colour":"#9aa0a2","photos":["r1420077084_11f_2011-09.webp","r1420077084_11b_2011-09.webp"]},
+{"id":"lamp:-434_-998","kind":"lamp","x":-434.47,"z":-997.58,"yaw":208.7,"h":8.5,"source":"photo","photos":["r1420077084_11b_2011-09.webp"],"post":"steel","arms":1,"reach":1.5,"head":"sodium","lit":true},
+{"id":"lamp:-482_-865","kind":"lamp","x":-482.39,"z":-865.37,"yaw":282.1,"h":8.0,"source":"photo","photos":["2874_0_2011-09.webp"],"post":"wood","arms":1,"reach":1.5,"head":"sodium","lit":true},
 {"id":"sign:-411_-1002","kind":"sign","x":-411.41,"z":-1001.87,"yaw":50.4,"h":2.8,"source":"photo","photos":["r39016375_19f_2011-09.webp"],"code":"206","post":"steel"},
 {"id":"sign:-447_-1015","kind":"sign","x":-447.46,"z":-1014.95,"yaw":149.9,"h":2.8,"source":"photo","photos":["r122135967_1b_2011-09.webp"],"code":"206","post":"steel"}
 ],
