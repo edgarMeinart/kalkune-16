@@ -173,6 +173,7 @@ These requirements come from the owner. Do not change them without an instructio
 88. There are places where a player buys weapons (owner, 2026-12-26). This replaces "all weapons are free" of requirement 60 for the guns with a `price` in `arsenal.json`; the modules stay free.
 89. There are hand grenades with an animation of the throw (owner, 2026-12-26).
 90. There is a BTR: its model, its inside, its weapons under the control of the driver or the crew, as in AAA games (owner, 2026-12-26).
+91. The trees bend and fall when a car or the BTR drives into them, and lean when somebody shoots at them, as in a war; a tree that leans goes lower when a vehicle drives over it. The size of the vehicle and the thickness of the tree count (owner, 2026-12-26).
 
 ## 2a. Build decisions
 
@@ -832,6 +833,19 @@ The owner asked for the requirement 90. The other decisions in this section are 
 6. It has no dents, no glass and no lost doors, and it swims: the client sends no `flood` for it.
 7. The guns cannot aim lower than −4°, as the real ones: a near target is under the line of fire.
 
+## 2bb. The trees that fall
+
+The owner asked for requirement 91. The numbers and the methods are agent decisions.
+
+1. State. A tree has an angle (steps of 1.5°), a direction and the height where the trunk bends. 1–17 = it leans, to 30 after rams, 58 = it lies on its crown, 63 = a vehicle pressed the crown flat. The angle only grows. The server keeps at most 2048 trees (`game/trees.rs`; the number of a tree = its place, as for the things of section 2v) until the map is restored. The motion is each page's own.
+2. Drawing (`trees.js`, `aFall`). The shaders turn all of the tree above a height, spread over a length of the trunk: short = it broke, long = it bows. `trunkPoint` (`treeFall.js`) is the same rule in JavaScript: change both. The far card turns as one piece.
+3. Vehicles (`ram`). The energy that a trunk takes grows with the cube of its diameter. A Moskvich stops at a birch of 25 cm at 25 km/h and leans it; a BTR breaks it at 5 km/h and needs about 20 km/h for a spruce of 40 cm. A vehicle that hardly moves pushes over what its engine can push: 11 cm and 36 cm. A tree that holds is weaker after each ram. A stem below 6 cm only bows and comes up again, not all the way.
+4. Bullets (`thru`). They go through the trunk and wear it: `6000 × D²` damage fells it (D in m). It leans away from the shooter and breaks at the height of the hit. A rocket explodes at a trunk.
+5. Blasts (`blown`): thin and near trunks break, the others lean away. A wall protects a tree. A tree that lies stays when a crater takes its foot; an upright one goes, as before.
+6. A tree that falls stops at the ground, or against a wall (rays along the trunk). A log on the ground is a bump for vehicles; players walk through it. It hurts nobody.
+7. The willows of the pond (`build_pond.py`), the hedges and the far tree lines are other models: they stand.
+8. Test: `web/test/treeFall.test.mjs`; in the page `k16.treeFall.lean([id, angle, direction, height], 6)`, `k16.trees.near(x, z, r, fn)`, `k16.treeFall.reset()`.
+
 ## 3. Directions
 
 The owner checks each layout by left and right. Always give left and right from the view of the player. Give the place where the player stands and the direction that the player looks.
@@ -989,6 +1003,7 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`web/src/inventory.js`|The inventory (key I). Debug: `k16.inv.open()`, `.close()`, `.state()`, `.set(gun, slot, id)`, `.carry(slot, gun)`, `.select(gun)`.|
 |`blender/build_attachments.py`|The models of the modules. Writes `data/glb/attachments.glb`.|
 |`web/src/hud.js`, `web/src/glyphs.js`|The HUD and its pictograms (section 2t).|
+|`web/src/treeFall.js`|The trees that vehicles, bullets and blasts lean and fell (section 2bb).|
 |`web/src/btr.js`, `web/src/btrGuns.js`, `blender/build_btr.py`|The BTR-80 (section 2aa).|
 |`web/src/shops.js`, `web/src/shops.json`, `web/src/shopView.js`|The arms dealers, their places, the page of their goods (section 2y).|
 |`web/src/grenades.js`, `web/src/grenadeFlight.js`, `web/src/throwView.js`|The hand grenades: the world, the flight, the first-person hands (section 2y).|

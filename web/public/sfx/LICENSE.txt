@@ -204,6 +204,15 @@ hit_wall_3.ogg          CC0 1.0       Kenney, https://kenney.nl/assets/impact-so
 hit_wall_4.ogg          CC0 1.0       Kenney, https://kenney.nl/assets/impact-sounds (impactMining_001.ogg)
 wall_debris_1.ogg       CC0 1.0       rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx (bfh1_rock_falling_01.ogg)
 wall_debris_2.ogg       CC0 1.0       rubberduck, https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx (bfh1_rock_falling_03.ogg)
+tree_crack_1.ogg        CC0 1.0       ozymandias37, "Dead tree cracking & falling to ground in forest #2", https://freesound.org/s/867720/
+tree_crack_2.ogg        CC0 1.0       matt_beer, "timber tree falling 1", https://freesound.org/s/515313/
+tree_crack_3.ogg        CC0 1.0       ecfike, "A Tree Falling Down.wav", https://freesound.org/s/139952/
+tree_fall_1.ogg         CC0 1.0       ozymandias37, "Tall dead tree splintering then falling to ground with crashing Impact", https://freesound.org/s/869103/
+tree_fall_2.ogg         CC0 1.0       ozymandias37, "Dead tree cracking & falling to ground in forest #2", https://freesound.org/s/867720/
+tree_fall_3.ogg         CC0 1.0       ozymandias37, "Dead tree cracking & falling to the ground in forest #1", https://freesound.org/s/867699/
+tree_snap_1.ogg         CC0 1.0       hadescolossus, "Cutting down a tree, falling to the ground.wav", https://freesound.org/s/704670/
+tree_snap_2.ogg         CC0 1.0       matt_beer, "timber tree falling 1", https://freesound.org/s/515313/
+tree_snap_3.ogg         CC0 1.0       ecfike, "A Tree Falling Down.wav", https://freesound.org/s/139952/
 hit_wood_1.ogg          CC0 1.0       worthahep88, "Single rock hitting wood.wav", https://freesound.org/s/319226/
 hit_wood_2.ogg          CC0 1.0       worthahep88, "Single Rock hitting wood 2.wav", https://freesound.org/s/319228/
 hit_wood_3.ogg          CC0 1.0       qubodup, https://opengameart.org/content/impact (qubodupImpactWood.flac)

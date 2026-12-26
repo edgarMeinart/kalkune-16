@@ -4,7 +4,6 @@ import { Capsule } from 'three/addons/math/Capsule.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { capLevels, CAPS, valuesOf } from './lod.js';
 import { bend, bendArrays } from './dent.js';
-import { GROUP_STATIC } from './physics.js';
 import { PoseTrack } from './remote.js';
 import { P } from './fx.js';
 import { createTracks } from './tracks.js';
@@ -118,7 +117,6 @@ const SHOVE_S = 0.6;                             // s: a rammed car that this pa
 const STALL_WATER = 0.30, DRY = 0.05, DRY_S = 3;
 const FLOOD_S = 18, DRAIN_S = 10, DEEP = 1.7;             // DEEP: m of water over the ground that cover the roof
 const SEAT_MOVE = 0.12;                          // s: a player who left a seat and has another one of the same BTR by then only moved
-const TRUNK_MIN = 0.07, TRUNK_TICK = 0.1;        // m: a thinner trunk (a bush) does not stop a car
 const BOOM_R = 7, ROCKET_R = 5, C4_R = 9;
 const WINDOW_DROP = 0.45;
 const SEAT_PANE = [2, 3, 4, -1, 5];               // the door pane of each seat
@@ -784,34 +782,6 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
       }
     }
     V.onCrash?.({ c: C.c, v: Math.round(v * 100) / 100, p: round(p, 3), d: round(d, 4), w: Math.round(w * 100) / 100, u: round(H.u, 2), o });
-  }
-
-  // ---------------------------------------------------------------- the trunks of the trees near the mine cars
-  const trunks = new Map();      // tree (trees.js) -> its collider
-  let trunkT = 0;
-  function moveTrunks(dt) {
-    trunkT -= dt;
-    if (trunkT > 0) return;
-    trunkT = TRUNK_TICK;
-    const wanted = new Set();
-    for (const C of V.cars) {
-      if (!C.body || !mine(C) || C.body.isSleeping()) continue;
-      trees.near(C.pos.x, C.pos.z, 8 + 0.5 * C.vel.length(), (t) => { if (t.r >= TRUNK_MIN) wanted.add(t); });
-    }
-    for (const [t, col] of trunks) {
-      if (wanted.has(t)) continue;
-      physics.world.removeCollider(col, false);
-      trunks.delete(t);
-    }
-    for (const t of wanted) {
-      if (trunks.has(t)) continue;
-      // Follow the surveyed tilt of a landmark trunk at vehicle height. Ordinary trees have zero lean.
-      const dx = t.leanX || 0, dz = t.leanZ || 0;
-      const tilt = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(dx, 1, dz).normalize());
-      trunks.set(t, physics.world.createCollider(RAPIER.ColliderDesc.cylinder(1.6 * Math.hypot(dx, 1, dz), t.r)
-        .setTranslation(t.x + 1.4 * dx, t.y + 1.4, t.z + 1.4 * dz).setRotation(tilt)
-        .setFriction(0.6).setCollisionGroups(GROUP_STATIC)));
-    }
   }
 
   // The anti-roll bars: the body over the more compressed wheel of an axle is pushed up, over the other wheel down
@@ -1556,7 +1526,6 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
       if (C.vel.lengthSq() > 0.25 && C.pos.distanceToSquared(camera.position) < 900) occlusion.hold();
     }
     tracks.update(dt);
-    moveTrunks(dt);
     moveDoors(dt);
     if (V.cars.length) contacts(dt);
   }
@@ -2090,6 +2059,7 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
     if (len > 1) {
       const rx = -v[2] / len, rz = v[0] / len;      // to the right of the flight
       trees.near(_v.x, _v.z, 2, (t) => {
+        if (t.down) return;
         const height = Math.max(0, _v.y - t.y), tx = t.x + (t.leanX || 0) * height, tz = t.z + (t.leanZ || 0) * height;
         if ((tx - _v.x) * v[0] + (tz - _v.z) * v[2] < 0) return;
         const off = (_v.x - tx) * rx + (_v.z - tz) * rz, need = t.r + 0.35 - Math.abs(off);

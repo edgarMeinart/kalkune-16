@@ -19,8 +19,8 @@ const LEAF_LAYER = 28;                   // main.js: only rays see the leaves
 const FLY_MAX = 32, FLY_S = 7;           // bodies at one time; s: a body leaves the physics at rest or after this time
 const FLY_GROUP = 0x00080080;            // physics.js: it falls on the world, not on the other things or the cars
 const THICK = 0.08;                      // m: the least half thickness of a box: a slow car stops in front of a thin panel
-const CAR = { x: 0.84, z: 2.14, y0: 0.1, y1: 1.45 };      // the half size of a car, the height of what it hits
-const BTR = { x: 1.5, z: 3.9, y0: 0.35, y1: 2.0 };
+export const CAR = { x: 0.84, z: 2.14, y0: 0.1, y1: 1.45 };      // the half size of a car, the height of what it hits
+export const BTR = { x: 1.5, z: 3.9, y0: 0.35, y1: 2.0 };
 const CAR_MIN = 0.4;                     // m/s: a slower car fells nothing
 const DIRS = 64, LIST = 48;              // as the server
 const WITNESS = [0.4, 1.4];              // s: a page near a blast of another player tells the server what still stands

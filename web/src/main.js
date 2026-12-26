@@ -27,6 +27,7 @@ import { setupProps } from './props.js';
 import { createLods, capLevels, CAPS } from './lod.js';
 import { createResolution } from './resolution.js';
 import { setupTrees } from './trees.js';
+import { createTreeFall } from './treeFall.js';
 import { createGrass } from './grass.js';
 import { createReeds } from './reeds.js';
 import { createFalls } from './falls.js';
@@ -410,6 +411,7 @@ let lods = null;            // the levels of detail of players, weapons, items, 
 let occlusion = null;       // the main view does not draw the cells that walls hide (occlusion.js)
 let beacon = null;          // the red light on the mast of the water tower (beacon.js)
 let trees = null;           // the trees of the site and of the territory (trees.js)
+let treeFall = null;        // the trees that lean and fall (treeFall.js)
 let vertexLight = null;     // the light of the grass and of the trees (vertexLight.js)
 let grass = null;           // the blades of grass round the camera (grass.js)
 let pond = null;            // the pond in the yard of house 16 and its willows (pond.js)
@@ -699,6 +701,7 @@ async function buildWorld() {
   reeds.enabled = gfx.grass;
   falls = createFalls({ scene, camera, light: autumn.light });
   things = createThings({ scene, renderer, physics, world, audio, fx, camera, grass });
+  treeFall = createTreeFall({ scene, camera, renderer, trees, physics, world, terrain: destruction.terrain, fx, audio, lights });
   roadLamps = createRoadLamps({ camera, lights, autumn, things });
   if (Object.keys(catalog.tiles).length) {
     detail = await setupDetail({ scene, renderer, camera, partsFile, catalog, townHouses: townMeta.houses, fixtures: (await fixtures).scene, lights, destruction, physics, autumn, audio, fx, occlusion, things });
@@ -715,6 +718,7 @@ async function buildWorld() {
   btrFile.catch(() => {});      // `prepareRest` reports a fault
   vehicles.boxed = garages.hides;
   things.setCars(vehicles);
+  treeFall.setCars(vehicles);
   await built();
   actors = await loadActors({ scene, camera, physics, fx, fpLayer: FP_LAYER, scope: autumn.scope, light: lights, lods, files: actorFiles });
   shops = createShops({ scene, camera, world, actors, lights, autumn, lods, renderer, ready: (x, z) => !town || town.ready(x, z) });
@@ -2553,6 +2557,7 @@ function advance(dt, now) {
     for (const c of curtains.moving) if (c.cast && c.pos.distanceToSquared(camera.position) < 900) occlusion.hold();
     props.update(dt);
     trees.update(dt);
+    treeFall.update(dt);
     town.update(dt);
     detail?.update(dt);
     things.update(dt);
@@ -2828,7 +2833,7 @@ async function startWorld() {
       pitch = 0;
     },
     actors, fx, glass, physics, fpLayer: FP_LAYER, leafLayer: LEAF_LAYER, fpCamera, autumn, lights, curtains, velocity, lods,
-    vehicles, garages, detail, things, shops, enterSeat, exitSeat, seatState,
+    vehicles, garages, detail, things, treeFall, shops, enterSeat, exitSeat, seatState,
     shopView: () => shopView,
     boarding: () => !!(board || alight),
     // the crew of a BTR: the way of the guns (world yaw, pitch), the way of the camera, the field of view of the sight
@@ -2920,7 +2925,7 @@ async function startWorld() {
     // scripted play for automated checks: k16.place(x, feetY, z, yaw), k16.keys.KeyW = true, k16.state()
     window.k16 = {
       keys, doors, octree, world, destruction, player, THREE, velocity, collide, collideDoors, step, controls, renderer, scene, camera,
-      fx, glass, physics, houses, curtains, kvartal, shadows, props, occlusion, lod: lods, beacon, res, trees, grass, pond, town, townMeta, detail, things, doorsOn, doorMeshes, ambience, worldMap, garages,
+      fx, glass, physics, houses, curtains, kvartal, shadows, props, occlusion, lod: lods, beacon, res, trees, treeFall, grass, pond, town, townMeta, detail, things, doorsOn, doorMeshes, ambience, worldMap, garages,
       place: placePlayer,
       look: (y, p = 0) => { yaw = y; pitch = p; },
       vehicles: Object.assign(vehicles, {
