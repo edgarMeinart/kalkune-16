@@ -609,10 +609,11 @@ class Things:
             q = self.photos.spots.get(f'jct:{j["at"][0]:.0f}_{j["at"][1]:.0f}')
             if not q or 'railing' not in q['marks'] or g.geom_type != 'Polygon':
                 continue
-            self.rail(shapely.LineString(g.exterior.coords), g, q['photos'][:2])
+            self.rail(shapely.LineString(g.exterior.coords), [g], q['photos'][:2])
         for l in self.m.links:
             if l.n not in self.m.of or l.cls == 'path' or not self.m.near(l.pts):
                 continue
+            own = [g for g, q, *_ in self.m.bodies if q is l]
             for r in self.photos.of(l.road['id'], *self.w.road_run(l, 0, None)):
                 side = r.get('rail')
                 if side in (None, 'none') or late(r):       # the main roads got their barriers after 2014
@@ -621,17 +622,17 @@ class Things:
                 L, Q = self.m.run(l, max(0.0, r['s0'] - at), min(length(l.pts), r['s1'] - at))
                 for name, line in (('left', L), ('right', Q)):
                     if side in (name, 'both') and len(line) > 1:
-                        self.rail(shapely.LineString(line), None, [p['file'] for p in r['photos']][:2], l.road['id'] in self.barriers)
+                        self.rail(shapely.LineString(line), own, [p['file'] for p in r['photos']][:2], l.road['id'] in self.barriers)
 
     def rail(self, line, own, files, barrier=False):
         import shapely
         c = line.interpolate(0.5, normalized=True)
-        near = [self.m.hard[k] for k in self.m.htree.query(line.buffer(3)) if own is None or self.m.hard[k] is not own]
+        near = [self.m.hard[k] for k in self.m.htree.query(line.buffer(3)) if not any(self.m.hard[k] is g for g in own)]
         open_ = [g.buffer(0.7) for g in near] + [self.m.ways[k][0].buffer(0.3) for k in self.m.wtree.query(line.buffer(2)) if length(self.m.ways[k][1].pts) < 12 or self.m.ways[k][1].tags.get('footway') == 'crossing']
         zebra = [shapely.LineString([c_ + nn * (lo - 3), c_ + nn * (hi + 3)]).buffer(2.4, cap_style='flat') for c_, _, _, nn, lo, hi in self.zebras]
         for side in (0.45, -0.45):
             off = shapely.offset_curve(line, side, quad_segs=6)
-            road = shapely.unary_union([own, *near] if own is not None else near)
+            road = shapely.unary_union([*own, *near])
             if off.is_empty or road.contains(off.interpolate(0.5, normalized=True)):
                 continue
             free = off.difference(shapely.unary_union([road.buffer(0.2), *open_, *zebra]))

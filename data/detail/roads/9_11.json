@@ -19,6 +19,7 @@
 {"id":"bus_shelter:-1894_671","kind":"bus_shelter","x":-1893.53,"z":671.02,"yaw":3.4,"h":2.5,"source":"photo","photos":["r694308220_22f_2011-09.webp"]},
 {"id":"guardrail:-1877_721","kind":"guardrail","x":-1877.07,"z":721.45,"yaw":0,"h":0.8,"source":"lidar","pts":[[-1867.02,735.07],[-1871.38,729.05],[-1887.22,707.91]],"colour":"#9aa0a2"},
 {"id":"guardrail:-1905_683","kind":"guardrail","x":-1905.04,"z":683.07,"yaw":0,"h":0.8,"source":"lidar","pts":[[-1897.86,691.96],[-1907.55,679.97],[-1912.34,674.28]],"colour":"#9aa0a2"},
+{"id":"guardrail:-1922_661","kind":"guardrail","x":-1921.6,"z":660.51,"yaw":0,"h":0.8,"source":"photo","pts":[[-1913.93,670.38],[-1929.27,650.64]],"colour":"#9aa0a2","photos":["r694308220_24f_2011-09.webp","r694308220_24b_2011-09.webp"]},
 {"id":"guardrail:-1929_653","kind":"guardrail","x":-1929.29,"z":652.52,"yaw":0,"h":0.8,"source":"lidar","pts":[[-1924.43,659.42],[-1927.67,655.07],[-1931.99,648.3],[-1933.98,645.5]],"colour":"#9aa0a2"},
 {"id":"sign:-1861_716","kind":"sign","x":-1861.3,"z":715.84,"yaw":37.5,"h":2.8,"source":"osm","code":"541","post":"steel","text":"Arteņi"},
 {"id":"sign:-1945_635","kind":"sign","x":-1944.73,"z":635.12,"yaw":217.5,"h":2.8,"source":"osm","code":"541","post":"steel","text":"Arteņi"}
