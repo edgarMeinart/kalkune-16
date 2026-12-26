@@ -103,13 +103,13 @@ HOUSE = {
                  'peak': num(0.2, 0.8, 'only a gable or a half hip with a ridge out of the middle: its place across the house, 0 = at the street or the left wall, 1 = at the back or the right wall'),
                  'top': num(2.5, 25, 'only when the scanned height is wrong (a tree, an antenna): the ridge above the floor of the house, m'),
                  'chimney': obj({'kind': one(CHIMNEYS, 'pipe = a metal pipe alone, brick_pipe = brick with a metal pipe on top'), 'colour': HEX})}, optional=('fall', 'peak', 'top', 'chimney')),
-    'parts': many(PART, 4, 'annexes, wings, verandas, garages and lower parts that the photos show'),
+    'parts': {**many(PART, 4, 'annexes, wings, verandas, garages and lower parts that the photos show'), 'uniqueItems': True},
     'bare': many(one(SIDES), 4, 'sides where the photos show clearly that nothing is built against the house'),
     'frame_colour': HEX, 'nalichnik': YES,
-    'features': many(obj({'kind': one(FEATURES), 'side': one(SIDES), 'u': UNIT,
+    'features': {**many(obj({'kind': one(FEATURES), 'side': one(SIDES), 'u': UNIT,
                           'w': num(0.8, 8, 'a dormer (from 2 m on its wall stands on the wall of the facade) or a gate: width, m'),
                           'roof': one(['shed', 'gable'], 'only a dormer'),
-                          'colour': {**HEX, 'description': 'shutters, gate, stair_door: their paint, sRGB "#rrggbb"'}}, optional=('w', 'roof', 'colour')), 16),
+                          'colour': {**HEX, 'description': 'shutters, gate, stair_door: their paint, sRGB "#rrggbb"'}}, optional=('w', 'roof', 'colour')), 16), 'uniqueItems': True},
     'fence': maybe(FENCE), 'plants': many(PLANT, 16), 'entrances': whole(1, 12, 'street doors of stair halls; 1 for a house'),
 }
 HOUSE_ANSWER = obj({**HOUSE, 'facades': many(obj(FACADE), 4, 'only the facades that the photos show')})
@@ -270,7 +270,7 @@ REVIEW_ANSWER = obj({
                                             'value': {'type': 'string', 'description': 'the new value as JSON text; "null" for remove'}}), 8, 'changes of the spec that cure this defect; empty when the spec cannot say it')}), 10)})
 PROP_ANSWER = obj({'code': {'type': 'string', 'description': 'Python source of `def build(g, k):`'}})
 
-DROP = {'minimum', 'maximum', 'minItems', 'maxItems', 'pattern', 'minLength'}
+DROP = {'uniqueItems', 'minimum', 'maximum', 'minItems', 'maxItems', 'pattern', 'minLength'}
 
 
 def for_api(s):

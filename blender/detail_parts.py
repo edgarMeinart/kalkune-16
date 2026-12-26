@@ -147,7 +147,7 @@ class Parts:
             self._open_part(rect, side, planes, roof)
             return
         prof = lambda sd, a: self._under(planes, *sd.P(a, 0, 0)[:2])
-        holes, busy = [], []
+        holes, busy, attic = [], [], []
         d = p['door']
         end = p['face'] == 'street' and c in ('left', 'right')
         if end:                                             # its openings look to the street
@@ -161,6 +161,9 @@ class Parts:
             w = min(q['w'], wide - 0.9)
             a = min(max(face.at(q['u']), face.lo + w / 2 + 0.4), face.hi - w / 2 - 0.4)
             y0 = q['floor'] * self.sh + q['sill']
+            if y0 > ye - 0.05:                                  # in the gable, over the wall
+                attic.append((side, a, q))
+                continue
             y1 = min(y0 + q['h'], min(prof(face, a - w / 2), prof(face, a + w / 2)) - 0.18)
             if w < 0.4 or y1 - y0 < 0.35 or any(a - w / 2 < b1 and b0 < a + w / 2 for b0, b1 in busy) and q['floor'] == 0 or \
                     any(h['a0'] < a + w / 2 + 0.3 and a - w / 2 - 0.3 < h['a1'] and h['y0'] < y1 + 0.2 and y0 - 0.2 < h['y1'] for h in holes):
@@ -171,7 +174,7 @@ class Parts:
         if c in ('left', 'right') and not end and front.len > 1.8 and not self._near_other(rect, i, front, (front.lo + front.hi) / 2):       # nobody said what its end to the street is like
             m = (front.lo + front.hi) / 2
             holes.append(dict(side='street', a0=m - 0.45, a1=m + 0.45, y0=0.95, y1=min(1.95, prof(front, m) - 0.2), kind='win', type='small_panes', room=self.pseudo_room(), floor=0))
-        self._shell(rect, holes, top=ye, roof=roof, plinth_out=PLINTH_OUT - 0.012 * (i % 3 + 1), skip=(c,), mat=mat, foot=PLINTH_TOP - 0.03 * (i + 1), stubs=stubs)
+        self._shell(rect, holes, attic, top=ye, roof=roof, plinth_out=PLINTH_OUT - 0.012 * (i % 3 + 1), skip=(c,), mat=mat, foot=PLINTH_TOP - 0.03 * (i + 1), stubs=stubs)
         if d:
             top = min(prof(face, a + e * w / 2) for e in (-1, 1)) - 0.2
             self._face_door(face, a, w, top, d['style'], d['colour'], low=PLINTH_TOP - 0.03 * (i + 1))
