@@ -58,28 +58,6 @@
    "kind": "skylight",
    "side": "street",
    "u": 0.82
-  },
-  {
-   "kind": "gate",
-   "side": "street",
-   "u": 0.14,
-   "w": 2.4,
-   "colour": "#2f2925"
-  },
-  {
-   "kind": "skylight",
-   "side": "street",
-   "u": 0.25
-  },
-  {
-   "kind": "skylight",
-   "side": "street",
-   "u": 0.55
-  },
-  {
-   "kind": "skylight",
-   "side": "street",
-   "u": 0.82
   }
  ],
  "fence": {

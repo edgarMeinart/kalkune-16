@@ -1455,7 +1455,7 @@ def no_way(yards, doors, rings, meshes, trees, steps, rails, flights):
                 m = (u >= 0) & (u < nx) & (v >= 0) & (v < nz)
                 m[m] = np.hypot(x0 + step * u[m] - Q[m, 0], z0 + step * v[m] - Q[m, 1]) < r
                 stuff[v[m], u[m]] = True
-    # the colliders between the knee and the head
+    # the colliders between a step that the player can take and his head (tools of the harness: bot.js wayOut)
     S = []
     for name, _, V, F, *_ in meshes:
         if not name.startswith('col__'):
@@ -1474,7 +1474,7 @@ def no_way(yards, doors, rings, meshes, trees, steps, rails, flights):
     if S:
         S = np.concatenate(S)
         g = yards.height(S[:, [0, 2]])
-        mark(S[~((S[:, 1] < g + 0.35) | (S[:, 1] > g + 1.75))][:, [0, 2]])
+        mark(S[~((S[:, 1] < g + STEP + 0.03) | (S[:, 1] > g + 1.75))][:, [0, 2]])
     # what stands beyond the edge of the tile is not in these meshes: the plan of the neighbour
     for q in yards.panels:
         if q['what'] != 'wicket' and not yards.mine(q['m']):

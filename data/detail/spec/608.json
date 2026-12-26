@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#83847f",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#e8e6df",
@@ -124,7 +124,8 @@
  "notes": [
   "no photo",
   "storeys 2 -> 1: the scan gives 5.67 m",
-  "door on the street side: no photo shows one"
+  "door on the street side: no photo shows one",
+  "ridge across -> along: the scan"
  ],
  "gable": null,
  "parts": [],

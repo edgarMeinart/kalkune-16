@@ -921,11 +921,10 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
             self._flat_roof(rect, eave, sides)
         else:
             self._pitched(rect, planes, roof)
-            if roof is None:
-                for side, a, w in attic:
-                    if any(q[0] == side for q in self.dormers):
-                        continue
-                    self._attic_window(sides.get(side), a, w, planes)
+            for side, a, w in attic:
+                if roof is None and any(q[0] == side for q in self.dormers):
+                    continue
+                self._attic_window(sides.get(side), a, w, planes, eave)
         for n, a0, a1 in stubs:
             sd = Side(n, rect)
             sd.quad(g, a0, a1, 0, self.gmin - self.y0 - 0.8, foot, A('ex_plinth', '#7b786f'))
@@ -1262,11 +1261,11 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
     def _cuv(sd, s, y, g, p, q):
         return [(s[0] / 0.5, y[0] / 0.5), (s[1] / 0.5, y[0] / 0.5), (s[1] / 0.5, y[1] / 0.5), (s[0] / 0.5, y[1] / 0.5)]
 
-    def _attic_window(self, sd, a, w, planes):
+    def _attic_window(self, sd, a, w, planes, eave):
         """A window in the gable: nobody can enter the attic, its blind stays."""
         if sd is None:
             return
-        y0 = self.eave + 0.45
+        y0 = eave + 0.45
         wd, ht = min(w['w'], 1.1), min(w['h'], 1.1)
         a = min(max(a, sd.lo + 0.6), sd.hi - 0.6)
         top = min(self._under(planes, *sd.P(q, 0, 0)[:2]) for q in (a - wd / 2 - 0.12, a + wd / 2 + 0.12))

@@ -43,13 +43,6 @@
    "u": 0.6,
    "w": 2.2,
    "colour": "#5b7186"
-  },
-  {
-   "kind": "gate",
-   "side": "street",
-   "u": 0.6,
-   "w": 2.2,
-   "colour": "#5b7186"
   }
  ],
  "fence": {

@@ -26,7 +26,12 @@
   "mat": "slate",
   "colour": "#6e2e2a",
   "ridge": "across",
+<<<<<<< HEAD
   "chimneys": 1
+=======
+  "chimneys": 1,
+  "peak": 0.6
+>>>>>>> street/paving5
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,
@@ -50,7 +55,16 @@
  "facades": [
   {
    "side": "street",
-   "win": [],
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    }
+   ],
    "door": null,
    "balcony": [],
    "inferred": false
@@ -100,14 +114,6 @@
      "type": "one_sash",
      "u": 0.75,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -149,13 +155,18 @@
  ],
  "notes": [
   "door on the left side: no photo shows one",
-  "left: window at u 0.25, floor 0 left out (no room)"
+  "left: window at u 0.25, floor 0 left out (no room)",
+  "ridge along -> across: the scan"
  ],
  "gable": {
   "mat": "boards_h",
   "colour": "#dcdeda"
  },
  "parts": [],
+<<<<<<< HEAD
  "bare": [],
  "needs_review": true
+=======
+ "bare": []
+>>>>>>> street/paving5
 }

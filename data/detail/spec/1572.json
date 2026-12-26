@@ -26,7 +26,8 @@
   "mat": "metal",
   "colour": "#a84a46",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "peak": 0.3
  },
  "frame_colour": "#d8d8d0",
  "nalichnik": false,
@@ -223,6 +224,10 @@
  ],
  "gable": null,
  "parts": [],
+<<<<<<< HEAD
  "bare": [],
  "needs_review": true
+=======
+ "bare": []
+>>>>>>> street/paving5
 }

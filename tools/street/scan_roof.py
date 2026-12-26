@@ -16,9 +16,14 @@ OVER = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), '.s
 X0, Z0, COLS, ROWS, SIDE, CELL = -4352, -2304, 29, 22, 256, 0.5
 
 
+def strong(r):
+    """A high roof with two slopes one way and next to none the other: no view from the street speaks against it."""
+    return bool(r) and r['error'] < 0.25 and r['rise'] > 2 and r['other'] < 0.3 * r['rise']
+
+
 def clear(r):
     """True when the scan leaves no doubt about two slopes and the direction of their ridge."""
-    return bool(r) and r['error'] < 0.15 and r['rise'] > 1 and r['other'] < 0.5 * r['rise']
+    return strong(r) or bool(r) and r['error'] < 0.15 and r['rise'] > 1 and r['other'] < 0.5 * r['rise']
 
 
 def facts(r):
