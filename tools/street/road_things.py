@@ -648,7 +648,7 @@ class Things:
                 continue
             self.rail(shapely.LineString(g.exterior.coords), [g], q['photos'][:2])
         for l in self.m.links:
-            if l.n not in self.m.of or l.cls == 'path' or not self.m.near(l.pts):
+            if l.n not in self.m.of or l.cls == 'path' or l.level or not self.m.near(l.pts):      # a bridge has its rail outside its sidewalks
                 continue
             own = [g for g, q, *_ in self.m.bodies if q is l]
             for r in self.photos.of(l.road['id'], *self.w.road_run(l, 0, None)):
