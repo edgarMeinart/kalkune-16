@@ -98,6 +98,33 @@ describe('craters', () => {
     expect(a.dugAt(EDGE - 6, Z)).toBe(false);
   });
 
+  test('the kept mesh and texels are those of a new build', () => {
+    const list = Array.from({ length: 14 }, (_, i) => [EDGE - 14 + i * 2.3, Y + 0.05, Z + Math.sin(i) * 6, i % 4 ? 1.5 : 4.5]);
+    const picture = (T) => {
+      const g = T.surface.geometry, p = g.attributes.position.array, n = g.attributes.normal.array, i = g.index.array, out = [];
+      for (let t = 0; t < i.length; t += 3) out.push([0, 1, 2].map((v) => [...p.slice(i[t + v] * 3, i[t + v] * 3 + 3), ...n.slice(i[t + v] * 3, i[t + v] * 3 + 3)].join()).join(' '));
+      return [out.sort(), T.uniforms.k16tMap.value.image.data];
+    };
+    const a = world().T, b = world().T;
+    a.update(EDGE, Z);
+    b.update(EDGE, Z);
+    a.crater(EDGE + 3, Y + 0.05, Z + 3, 4.5);      // goes with `clear`
+    a.clear();
+    expect(a.surface.visible).toBe(false);
+    list.forEach((c, i) => {      // one by one, the window goes away and comes back
+      a.crater(...c);
+      if (i % 5 === 2) { a.update(EDGE + 900, Z); expect(a.surface.visible).toBe(false); a.update(EDGE, Z); }
+    });
+    b.set(list);
+    const [ma, da] = picture(a), [mb, db] = picture(b);
+    expect(ma.length).toBeGreaterThan(1000);
+    expect(ma).toEqual(mb);
+    // `a` has squares that `b` never made (the first crater): there the ground is unchanged
+    let differ = 0;
+    for (let t = 0; t < da.length; t += 4) if (da[t] !== db[t] || da[t + 1] !== db[t + 1] || da[t + 2] !== db[t + 2]) differ++;
+    expect(differ).toBe(0);
+  });
+
   test('a pit at a basement wall of house 16 stops at its footing', () => {
     const { T } = world();
     for (let i = 0; i < 6; i++) T.crater(30, i ? T.surfaceY(30, -1) + 0.05 : -0.9, -1, 4.5);

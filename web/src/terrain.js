@@ -236,12 +236,13 @@ export function createTerrain({ scene, light, houses, ground, grids = [] }) {
   const keyOf = (ti, tk) => (tk + 32768) * 65536 + ti + 32768;
   const squareAt = (i, k) => store.get(keyOf(i >> 4, k >> 4));
   let triangles = null;      // (sphere, out) => the collision triangles near a sphere, with `k16g` = groundOf (`setTriangles`)
+  let stamp = 0;             // `at` of a square = when it was made or changed the last time: its texels and its part of the mesh are kept until then
   const _tris = [], _ball = new THREE.Sphere(), _up = new THREE.Vector3();
   function makeSquare(ti, tk) {
     const key = keyOf(ti, tk), old = store.get(key);
     if (old) return old;
     const n = TILE * TILE;
-    const s = { ti, tk, base: new Float32Array(n), dh: new Float32Array(n), dirt: new Float32Array(n), gone: new Float32Array(n), kind: new Uint8Array(n), dug: false };
+    const s = { ti, tk, base: new Float32Array(n), dh: new Float32Array(n), dirt: new Float32Array(n), gone: new Float32Array(n), kind: new Uint8Array(n), dug: false, at: ++stamp, px: null, pxAt: 0, part: null };
     const x0 = X0 + ti * SIDE, z0 = Z0 + tk * SIDE;
     for (let k = 0; k < TILE; k++) for (let i = 0; i < TILE; i++) s.base[k * TILE + i] = baseY(x0 + (i + 0.5) * CELL, z0 + (k + 0.5) * CELL);
     store.set(key, s);
@@ -319,17 +320,21 @@ export function createTerrain({ scene, light, houses, ground, grids = [] }) {
   function show(s, rows = false) {
     alloc();
     if (!inWindow(s)) return;
+    if (s.pxAt !== s.at) {
+      const px = s.px ??= new Uint16Array(TILE * TILE * 4);
+      for (let q = 0; q < TILE * TILE; q++) {
+        px[q * 4] = half(s.dh[q]);
+        px[q * 4 + 1] = half(s.gone[q]);
+        px[q * 4 + 2] = half(s.dirt[q]);
+        px[q * 4 + 3] = half(s.base[q]);
+      }
+      s.pxAt = s.at;
+    }
     const i0 = (s.ti - wi) * TILE, k0 = (s.tk - wk) * TILE;
     for (let k = 0; k < TILE; k++) {
       const row = (k0 + k) * NX + i0;
-      for (let i = 0; i < TILE; i++) {
-        const q = k * TILE + i, a = (row + i) * 4;
-        data[a] = half(s.dh[q]);
-        data[a + 1] = half(s.gone[q]);
-        data[a + 2] = half(s.dirt[q]);
-        data[a + 3] = half(s.base[q]);
-        kinds[row + i] = s.kind[q];
-      }
+      data.set(s.px.subarray(k * TILE * 4, (k + 1) * TILE * 4), row * 4);
+      kinds.set(s.kind.subarray(k * TILE, (k + 1) * TILE), row);
       if (rows && !full) texture.addUpdateRange(row * 4, TILE * 4);
     }
     if (!rows) { texture.clearUpdateRanges(); full = true; }
@@ -573,6 +578,8 @@ export function createTerrain({ scene, light, houses, ground, grids = [] }) {
         dugBox.top = Math.max(dugBox.top, s.base[a]); dugBox.bottom = Math.min(dugBox.bottom, s.base[a] + s.dh[a]);
       }
     }
+    stamp++;
+    for (const s of touched) s.at = stamp;
     if (upload) for (const s of touched) show(s, true);
   }
 
@@ -784,39 +791,63 @@ vec3 k16sTriNrm(int l, vec3 p, vec3 n, vec3 w) {
     return !h.s || h.depth <= band;
   }
   const heightAt = (i, k) => texel('base', i, k) + texel('dh', i, k);
-  function buildSurface() {
-    const pos = [], nrm = [], idx = [];
-    const _n = new THREE.Vector3(), W = TILE + 3, H = new Float32Array(W * W);      // one texel more on each side: the normals
-    uniforms.k16tOn.value = 0;
-    for (const s of store.values()) {
-      if (!s.dug || !inWindow(s)) continue;
-      uniforms.k16tOn.value = 1;
-      const base = pos.length / 3, i0 = s.ti * TILE, k0 = s.tk * TILE;
-      const list = sitesNear(X0 + i0 * CELL, Z0 + k0 * CELL, X0 + (i0 + TILE + 1) * CELL, Z0 + (k0 + TILE + 1) * CELL);
-      for (let k = 0; k < W; k++) for (let i = 0; i < W; i++) H[k * W + i] = heightAt(i0 + i - 1, k0 + k - 1);
-      for (let k = 0; k <= TILE; k++) {
-        for (let i = 0; i <= TILE; i++) {
-          const a = (k + 1) * W + i + 1;
-          pos.push(X0 + (i0 + i + 0.5) * CELL, H[a], Z0 + (k0 + k + 0.5) * CELL);
-          _n.set(H[a - 1] - H[a + 1], 2 * CELL, H[a - W] - H[a + W]).normalize();
-          nrm.push(_n.x, _n.y, _n.z);
-        }
-      }
-      for (let k = 0; k < TILE; k++) {
-        for (let i = 0; i < TILE; i++) {
-          if (!cellShown(i0 + i, k0 + k, list, IN_MESH)) continue;
-          const a = base + k * (TILE + 1) + i;
-          idx.push(a, a + TILE + 1, a + 1, a + 1, a + TILE + 1, a + TILE + 2);
-        }
+  const W = TILE + 3, N = TILE + 1, H = new Float32Array(W * W);      // one texel more on each side: the normals
+  // the mesh of one square; it reads one texel of the squares round it, so it is new when one of these 9 changed
+  function partOf(s) {
+    let at = 0;
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) at = Math.max(at, store.get(keyOf(s.ti + a, s.tk + b))?.at ?? 0);
+    if (s.part?.at === at) return s.part;
+    const pos = new Float32Array(N * N * 3), nrm = new Float32Array(N * N * 3), idx = [];
+    const i0 = s.ti * TILE, k0 = s.tk * TILE;
+    const list = sitesNear(X0 + i0 * CELL, Z0 + k0 * CELL, X0 + (i0 + N) * CELL, Z0 + (k0 + N) * CELL);
+    for (let k = 0; k < W; k++) for (let i = 0; i < W; i++) H[k * W + i] = heightAt(i0 + i - 1, k0 + k - 1);
+    for (let k = 0, o = 0; k < N; k++) {
+      for (let i = 0; i < N; i++, o += 3) {
+        const a = (k + 1) * W + i + 1;
+        pos[o] = X0 + (i0 + i + 0.5) * CELL;
+        pos[o + 1] = H[a];
+        pos[o + 2] = Z0 + (k0 + k + 0.5) * CELL;
+        const nx = H[a - 1] - H[a + 1], nz = H[a - W] - H[a + W], l = 1 / Math.hypot(nx, 2 * CELL, nz);
+        nrm[o] = nx * l;
+        nrm[o + 1] = 2 * CELL * l;
+        nrm[o + 2] = nz * l;
       }
     }
+    for (let k = 0; k < TILE; k++) {
+      for (let i = 0; i < TILE; i++) {
+        if (!cellShown(i0 + i, k0 + k, list, IN_MESH)) continue;
+        const a = k * N + i;
+        idx.push(a, a + N, a + 1, a + 1, a + N, a + N + 1);
+      }
+    }
+    return (s.part = { at, pos, nrm, idx });
+  }
+  function buildSurface() {
+    const parts = [];
+    let on = 0, count = 0;
+    for (const s of store.values()) {
+      if (!s.dug || !inWindow(s)) continue;
+      on = 1;
+      const part = partOf(s);
+      if (!part.idx.length) continue;
+      parts.push(part);
+      count += part.idx.length;
+    }
+    uniforms.k16tOn.value = on;
+    const n = N * N, pos = new Float32Array(parts.length * n * 3), nrm = new Float32Array(parts.length * n * 3), idx = new Uint32Array(count);
+    let o = 0;
+    parts.forEach((part, p) => {
+      pos.set(part.pos, p * n * 3);
+      nrm.set(part.nrm, p * n * 3);
+      for (const a of part.idx) idx[o++] = p * n + a;
+    });
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
-    g.setIndex(idx);
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
+    g.setIndex(new THREE.BufferAttribute(idx, 1));
     surface.geometry.dispose();
     surface.geometry = g;
-    surface.visible = idx.length > 0;
+    surface.visible = count > 0;
   }
 
   // soil plates against the outer faces of the basement walls (they face into the house), in the frame of each house
@@ -1017,7 +1048,10 @@ vec3 k16sTriNrm(int l, vec3 p, vec3 n, vec3 w) {
     gen++;
     siteDug = 0;
     Object.assign(dugBox, { i0: Infinity, i1: -Infinity, k0: Infinity, k1: -Infinity, top: -Infinity, bottom: Infinity });
+    stamp++;
     for (const s of store.values()) {
+      if (!s.dug && !s.dirt.some(Boolean) && !s.dh.some(Boolean)) continue;
+      s.at = stamp;
       s.dh.fill(0);
       s.dirt.fill(0);
       s.gone.fill(0);
