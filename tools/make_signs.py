@@ -208,7 +208,9 @@ def pictures():
     P['301'] = 'disc', q
     P['302'] = 'disc', ban(lambda p: None)
     P['306'] = 'disc', ban(lambda p: (p.rect(0.22, 0.36, 0.55, 0.60, BLACK), p.poly([(0.57, 0.44), (0.68, 0.44), (0.76, 0.53), (0.76, 0.60), (0.57, 0.60)], BLACK), [p.disc(x, 0.62, 0.05, BLACK) for x in (0.32, 0.66)]))
-    P['312'] = 'disc', ban(lambda p: p.text('10 t', 0.5, 0.5, 0.30, BLACK))
+    # 56 cells: 312 (weight limit) gave its place, no photo has it
+    P['311'] = 'disc', ban(lambda p: (p.text('4.0', 0.5, 0.5, 0.26, BLACK), p.poly([(0.42, 0.20), (0.58, 0.20), (0.5, 0.31)], BLACK), p.poly([(0.42, 0.80), (0.58, 0.80), (0.5, 0.69)], BLACK)))
+    P['513'] = 'wide', panel(lambda p: (p.arrow([(0.24, 0.86), (0.24, 0.55), (0.08, 0.38)], 0.07, WHITE), p.arrow([(0.50, 0.86), (0.50, 0.14)], 0.07, WHITE), p.arrow([(0.76, 0.86), (0.76, 0.55), (0.92, 0.38)], 0.07, WHITE), p.rect(0.365, 0.20, 0.385, 0.86, WHITE), p.rect(0.615, 0.20, 0.635, 0.86, WHITE)))
     slash = lambda p: p.line([(0.21, 0.21), (0.79, 0.79)], 0.075, RED, False)
     P['315'] = 'disc', ban(lambda p: (p.arrow([(0.40, 0.78), (0.40, 0.46), (0.74, 0.46)], 0.09, BLACK), slash(p)))
     P['316'] = 'disc', ban(lambda p: (p.arrow([(0.60, 0.78), (0.60, 0.46), (0.26, 0.46)], 0.09, BLACK), p.line([(0.79, 0.21), (0.21, 0.79)], 0.075, RED, False)))

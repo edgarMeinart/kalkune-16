@@ -389,7 +389,7 @@ def slug(codes):
 def codes_of(t):
     """The plates of a sign: [code, ...]; a street name is n:<text>, the name of a town t:<text>."""
     out = []
-    for c, text in ((t.get('code'), t.get('text')), (t.get('second'), t.get('second_text'))):
+    for c, text in ((t.get('code'), t.get('text')), (t.get('second'), t.get('second_text') or (t.get('text') if t.get('second') == '803' and t.get('code') != '311' else None))):
         if c is None:
             continue
         c = str(c).strip()
