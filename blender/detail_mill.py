@@ -20,15 +20,18 @@ import math
 
 import numpy as np
 
+from detail_mill_store import SKY, STORE, finish, roof_out, tones, trim  # noqa: F401
+
 DATUM = 114.494
 O, T, S = np.array((780.2, -773.0)), np.array((0.974, 0.2265)), np.array((-0.2265, 0.974))
 COURSE = 74
+HAND = frozenset({7183})             # houses of the map that are something else: a site wagon (`wagon`)
 LOW, HIGH = 91.29, 92.53            # the water in the chambers and in the mouth of the culvert
 SOUTH, EAST, NORTH = 6.2, 17.0, -1.5
 MOUTH = (3.5, 5.1)                  # the culvert in the east wall
-BRICK, CONCRETE, RUST, WOOD = 'k16_dt_ex_brick_red', *('k16_dt_st_' + n for n in ('concrete', 'rust', 'wood'))
+BRICK, CONCRETE, RUST, WOOD = 'k16_dt_ex_brick_old', *('k16_dt_st_' + n for n in ('concrete', 'rust', 'wood'))
 MOSS = (0.20, 0.23, 0.10)
-RED, PALE, STONE, OLD = (0.31, 0.160, 0.100), (0.42, 0.275, 0.20), (0.235, 0.22, 0.19), (0.34, 0.325, 0.30)
+RED, PALE, STONE, OLD = (0.31, 0.160, 0.100), (0.42, 0.275, 0.20), (0.20, 0.185, 0.155), (0.34, 0.325, 0.30)
 
 
 def at(t, s):
@@ -57,8 +60,8 @@ def course(c):
     b = next(k for k, p in enumerate(P) if abs(p[0] - 777.69) < 0.02)
     lo, hi = LOW - DATUM, HIGH - DATUM
     row = lambda t, s, y, w, d: [*np.round(at(t, s), 3).tolist(), y, w, w, d]
-    new = [[807.6, -764.35, hi + 0.10, 0.75, 0.6, 0.28], [804.3, -765.05, hi + 0.05, 0.8, 0.8, 0.3], row(EAST + 0.02, 4.3, hi, 0.8, 0.3), row(EAST, 4.3, lo, 0.9, 0.5),
-           row(13.1, 4.25, lo, 1.1, 0.5), row(9.0, 4.15, lo, 1.1, 0.45), row(4.5, 4.0, lo - 0.01, 1.4, 0.4), row(0.0, 3.8, lo - 0.05, 1.2, 0.3)]
+    new = [[807.6, -764.35, hi + 0.10, 0.75, 0.6, 0.28], [804.3, -765.05, hi + 0.05, 0.8, 0.8, 0.3], row(EAST + 0.02, 4.3, hi, 0.8, 0.3), row(EAST, 4.3, lo, 0.9, 0.35),
+           row(13.1, 4.25, lo, 1.1, 0.24), row(9.0, 4.15, lo, 1.1, 0.24), row(4.5, 4.0, lo - 0.01, 1.4, 0.24), row(0.0, 3.8, lo - 0.05, 1.2, 0.3)]
     pts = P[:a + 1] + new + P[b:]
     s = lambda Q: np.r_[0, np.cumsum(np.hypot(*np.diff(np.array(Q)[:, :2], axis=0).T))]
     old, now = s(P), s(pts)
@@ -100,7 +103,7 @@ def near(P, out):
     e = _edge(t[m])
     sd = np.where(k == 2, -1.5, np.where(k == 1, e - s[m], np.clip(np.abs(out['sd'][m]), 0.7, 2.0)))
     calm = np.where(k == 0, 0.0, 0.18)
-    for name, v in (('sd', sd), ('level', np.full(len(m), LOW - DATUM)), ('depth', np.where(k == 2, 0.75, 0.42)), ('half', np.full(len(m), 1.6)), ('flow', -T[None] * calm[:, None]),
+    for name, v in (('sd', sd), ('level', np.full(len(m), LOW - DATUM)), ('depth', np.where(k == 2, 0.26, 0.24)), ('half', np.full(len(m), 1.6)), ('flow', -T[None] * calm[:, None]),
                     ('b0', np.full(len(m), 2.4)), ('b1', np.full(len(m), 5.0)), ('kind', 'stream'), ('of', COURSE), ('wet', True), ('rank', np.minimum(sd, 0.4))):
         out[name][m] = v
 
@@ -127,15 +130,23 @@ def ground(P, Y, base, W, rim):
     scan, b = W.scan(P[m]), base[m]
     scan = np.where(np.isfinite(scan), scan, b)
     e = s[m] - _edge(t[m])
-    a = np.where(e > 0, L - 0.42 * np.clip(e / 1.3, 0, 1) + rough * np.clip(e, 0, 1), np.maximum(scan, L + 0.10 + 0.5 * np.maximum(-e - 0.4, 0)) + 0.5 * rough)
+    a = np.where(e > 0, L - 0.24 * np.clip(e / 1.3, 0, 1) + rough * np.clip(e, 0, 1), np.maximum(scan, L + 0.10 + 0.5 * np.maximum(-e - 0.4, 0)) + 0.5 * rough)
     over = _ledge(P[m], W.scan)
     over = np.where(np.isfinite(over), over, b)
     bank = np.where(t[m] < 8.4, np.where(s[m] > SOUTH, over, np.where(e > -5.5, a, scan)), over)
-    y = np.where(k == 2, L - 0.72 + rough, np.where(k == 1, a, bank))
+    # silt: shallow at the walls and in the corners, a pool under the fall, here and there a bank of mud above the water
+    bank_of = lambda t0, s0, h, r: h * np.exp(-((t[m] - t0) ** 2 + (s[m] - s0) ** 2) / r)
+    silt = L - 0.10 + 0.5 * rough - bank_of(15.6, 4.3, 0.40, 1.3) + bank_of(11.0, -0.6, 0.24, 1.3) + bank_of(14.4, 0.2, 0.22, 1.0) + bank_of(12.2, 5.7, 0.20, 0.5)
+    y = np.where(k == 2, silt, np.where(k == 1, a, bank))
     out = np.where(k > 0, 9.0, np.maximum.reduce([t[m] - EAST - 0.7, s[m] - SOUTH - 0.7, NORTH - 0.7 - s[m]]))
     f = np.where(k > 0, 1.0, np.where(out <= 0, 1.0, np.clip(rim[m] / 0.8, 0, 1)))           # to the ground that stays
     Y[m] = b + (y - b) * f
     return Y
+
+
+def silt(P):
+    """The factor of the colour of the bed: pale brown-green silt in the chambers."""
+    return np.where((pit(P) == 2)[:, None], np.array((2.1, 1.9, 1.35)), 1.0)
 
 
 def net():
@@ -352,12 +363,15 @@ HEAPS = (([(773, -795), (778, -793), (783, -788), (783, -779), (779, -777), (773
 FOOT = [((784.8, -801.2), (781.9, -789.0)), ((785.6, -800.6), (799.2, -797.8)), ((766.6, -759.9), (790.6, -754.6))]          # what is left of the outer walls over the ground
 
 
-def build(tile, solid, deco, water, boulder):
+def build(tile, solid, deco, boulder):
     """All of the ruin that stands in this tile."""
     x0, z0, x1, z1 = tile.rect
+    mine = lambda x, z: x0 <= x < x1 and z0 <= z < z1
+    if (x0, z0) in ((768.0, -768.0), (512.0, -768.0)):
+        wagon(solid, tile, mine)
+        a_pole(solid, deco, tile, mine)
     if not touches(tile.rect, 30):
         return
-    mine = lambda x, z: x0 <= x < x1 and z0 <= z < z1
     wave = lambda tag, k=1.0: (lambda u: 0.16 * k * math.sin(u * 1.7 + 6 * h01(tag)) + 0.10 * k * math.sin(u * 4.1 + 6 * h01(tag, 2)))
     foot = LOW - 1.15
     w = [wave(n) for n in 'abcdefgh']
@@ -366,9 +380,9 @@ def build(tile, solid, deco, water, boulder):
     span = EAST, NORTH, SOUTH
     Wall(solid, (span[0], NORTH), (span[0], SOUTH), -0.7, foot, lambda u: 94.80 + 0.4 * w[1](u), holes=[(MOUTH[0] - NORTH, MOUTH[1] - NORTH, HIGH - 0.42, HIGH + 0.55)], tag='E', mine=mine)
     Wall(solid, (8.65, NORTH), (EAST + 0.7, NORTH), -0.7, foot, lambda u: 94.86 + 0.5 * w[2](u), tag='N', mine=mine)
-    Wall(solid, (8.65, NORTH), (8.65, SOUTH), -0.7, foot, lambda u: (93.95 if u < 1.9 else 94.68) + w[3](u) * 0.7, holes=[(4.7, 6.5, LOW - 0.9, LOW + 0.55)], tag='W1', mine=mine)
-    Wall(solid, (12.75, NORTH), (12.75, SOUTH), -0.7, foot, lambda u: 95.15 + w[4](u) * 0.6, holes=[(4.8, 6.6, LOW - 0.9, LOW + 0.55), (1.0, 1.9, 92.0, 93.55)], tag='W2', mine=mine)
-    Wall(solid, (9.35, 2.2), (12.75, 2.2), 0.5, foot, lambda u: 94.30 + w[5](u) * 0.7, holes=[(1.0, 2.3, LOW - 0.9, LOW + 0.45)], tag='B', mine=mine)
+    Wall(solid, (8.65, NORTH), (8.65, SOUTH), -0.7, foot, lambda u: (93.95 if u < 1.9 else 94.68) + w[3](u) * 0.7, holes=[(4.7, 6.5, LOW - 0.9, LOW + 1.32)], tag='W1', mine=mine)
+    Wall(solid, (12.75, NORTH), (12.75, SOUTH), -0.7, foot, lambda u: 95.15 + w[4](u) * 0.6, holes=[(4.8, 6.6, LOW - 0.9, LOW + 1.32), (1.0, 1.9, 92.0, 93.55)], tag='W2', mine=mine)
+    Wall(solid, (9.35, 2.2), (12.75, 2.2), 0.5, foot, lambda u: 94.30 + w[5](u) * 0.7, holes=[(1.0, 2.3, LOW - 0.9, LOW + 1.40)], tag='B', mine=mine)
     Wall(solid, (13.45, 2.25), (14.95 , 2.25), 0.45, foot, lambda u: 94.0 - 0.55 * u + w[6](u) * 0.6, tag='C', mine=mine)
     # the west end is broken: two stumps with the bed of the stream between them
     Wall(solid, (-0.35, 0.4), (-0.35, 2.35), -0.7, foot, lambda u: 93.35 + w[7](u) * 0.8 - 0.35 * max(0, u - 1.3), tag='W0a', mine=mine, skin=PALE)
@@ -392,8 +406,9 @@ def build(tile, solid, deco, water, boulder):
         for k in range(3):                                       # boards that fell in
             a = (6.2 + 0.5 * k, 2.6 + 0.3 * k, 91.65 - 0.1 * k)
             _board(solid, a, (a[0] + 1.6, a[1] + 1.9 - 0.4 * k, a[2] + 0.35 * k - 0.25))
-    fall(solid, water, deco, boulder, on)
-    fieldstones(solid, mine)
+    fall(solid, boulder, on)
+    masonry(solid, mine)
+    _drift(deco, on, np.random.default_rng(1893 + int(x0) * 7 + int(z0)))
     rnd = np.random.default_rng(1936 + int(x0) * 7 + int(z0))
     # stones and masonry at the foot of the bank and under the fall
     for k in range(150):
@@ -419,57 +434,134 @@ def build(tile, solid, deco, water, boulder):
             _brick(deco if k >= lumps else solid, x, y + (0.02 if k >= lumps else 0.06), z, rnd, 1.0 if k >= lumps else rnd.uniform(3, 6))
     for k, (a, b) in enumerate(FOOT):
         _stub(solid, tile, a, b, mine, f'F{k}')
-    # the brick of the houses: its picture is 1.56 x 1.39 m, the tones above are the colours that one sees
+    _weather(solid, deco)
+
+
+def _weather(solid, deco):
+    """The brick has the picture of the store (2.6 x 2.08 m). All faces of the chambers are dark, wet and green over the water, the more
+    the nearer to the fall."""
     import detail_street as ds
     mean = np.array(ds.mean_of(BRICK))
     for sh in (solid, deco):
-        g = sh.by.get(BRICK)
-        if g:
-            g['uv'] = [(u / 1.56, v / 1.386) for u, v in g['uv']]
-            g['col'] = np.clip(np.array(g['col']) / mean, 0, 1).tolist()
+        for mat in (BRICK, CONCRETE, RUST, WOOD):
+            g = sh.by.get(mat)
+            if not g:
+                continue
+            col = np.array(g['col'], float)
+            if mat == BRICK:
+                g['uv'] = [(u / 2.6, v / 2.08) for u, v in g['uv']]
+                col = col / mean
+            V = np.array(g['V'], float)
+            t, s = local(V[:, [0, 2]])
+            y = V[:, 1] + DATUM - LOW
+            m = (t > -1.5) & (t < EAST + 0.05) & (s > NORTH - 0.05) & (s < SOUTH + 0.05) & (y < 3.0)
+            spray = np.exp(-((t - EAST) ** 2 + (s - 4.3) ** 2) / 3.2)
+            climb = 0.42 + 0.22 * np.sin(t * 1.9 + s * 2.3) + 0.12 * np.sin(t * 5.3 - s * 4.1) + 1.5 * spray
+            k = np.clip((y - 0.10) / np.maximum(climb, 0.12), 0, 1)
+            k = k * k * (3 - 2 * k)
+            green = np.clip(np.exp(-((y - 0.30) / 0.28) ** 2) * (0.55 + 0.45 * np.sin(t * 3.3 + s * 1.7)), 0, 1)
+            wet = (0.34 + 0.66 * k)[:, None] * (1 + green[:, None] * np.array((-0.10, 0.22, -0.18)))
+            g['col'] = np.clip(np.where(m[:, None], col * wet, col), 0, 1).tolist()
 
 
-def fieldstones(sh, mine):
-    """The stones in the faces of the lower walls: (start, end, the side that one sees)."""
+def _drift(deco, on, rnd):
+    """What the stream left in the chambers: branches in the silt."""
+    for t, s, a, l in ((10.2, -0.4, 0.4, 2.3), (11.6, 0.3, 2.2, 1.6), (14.6, 0.4, 1.1, 2.6), (15.7, 1.2, 2.6, 1.7), (11.9, 5.2, 0.2, 2.0), (10.4, 4.9, 2.8, 1.4), (6.8, 4.9, 0.9, 2.8), (3.8, 4.4, 2.4, 2.2), (1.2, 4.0, 0.3, 1.9), (14.2, 5.4, 0.1, 1.8)):
+        if not on(t, s):
+            continue
+        cell = (9.4, 12.7) if 9.35 < t < 12.75 else (13.5, EAST - 0.05) if t > 13.45 else (0.2, 8.6)
+        p, h, d = np.array((t, s)), LOW - 0.10, np.array((math.cos(a), math.sin(a)))
+        q = p + d * l
+        q = np.array((min(max(q[0], cell[0] + 0.1), cell[1] - 0.1), min(max(q[1], NORTH + 0.2), SOUTH - 0.2)))
+        r = rnd.uniform(0.022, 0.045)
+        mid = (p + q) / 2 + np.array((-d[1], d[0])) * rnd.normal(0, 0.12)
+        tone = tuple(np.array((0.17, 0.135, 0.095)) * rnd.uniform(0.7, 1.2))
+        _bar(deco, (*p, h), (*mid, h + 0.10), r, WOOD, tone, 5)
+        _bar(deco, (*mid, h + 0.10), (*q, h + rnd.uniform(0.05, 0.5)), r * 0.7, WOOD, tone, 5)
+        for k in range(4):
+            e = p + (q - p) * rnd.uniform(0.35, 0.95)
+            b = a + rnd.choice((-1, 1)) * rnd.uniform(0.4, 1.0)
+            f = (min(max(e[0] + math.cos(b) * 0.6, cell[0]), cell[1]), min(max(e[1] + math.sin(b) * 0.6, NORTH + 0.1), SOUTH - 0.1))
+            _bar(deco, (*e, h + 0.12), (*f, h + rnd.uniform(0.1, 0.55)), r * 0.35, WOOD, tone, 4)
+
+
+def masonry(sh, mine):
+    """The faces of the lower walls: field stones of 20 to 60 cm side by side, 2 cm of mortar between them, up to 7 cm of relief. Each
+    stone fills one cell of a net whose corners and edges were pushed about."""
     rnd = np.random.default_rng(55)
     for (t0, s0), (t1, s1), n, top, holes in FACES:
         L = math.hypot(t1 - t0, s1 - s0)
         u = np.array((t1 - t0, s1 - s0)) / L
-        rows = int((top - LOW) / 0.30)
+        lo = LOW - 0.30
+        rows = max(2, round((top - lo) / 0.30))
+        ys = [lo + (top - lo) * r / rows + (rnd.normal(0, 0.03) if 0 < r < rows else 0) for r in range(rows + 1)]
+        bend = [(rnd.uniform(0, 6.3), rnd.uniform(0, 6.3)) for _ in ys]          # the line between two courses is one bent line for both
+        level = lambda r, a: ys[r] + (0.0 if r in (0, rows) else 0.045 * math.sin(a * 5.1 + bend[r][0]) + 0.025 * math.sin(a * 11.3 + bend[r][1]))
         for r in range(rows):
-            a = 0.1 + 0.2 * (r % 2)
-            while a < L - 0.1:
-                w = rnd.uniform(0.13, 0.22)
-                p = np.array((t0, s0)) + u * (a + w)
-                y = LOW + 0.08 + 0.30 * r + rnd.normal(0, 0.03)
-                if not any(h0 - 0.12 < a + w < h1 + 0.12 for h0, h1 in holes) and rnd.random() < 0.8:
-                    x, z = at(*p)
-                    if mine(x, z):
-                        _stone(sh, x, y - DATUM, z, w, u, n, rnd)
-                a += 2 * w + rnd.uniform(0.02, 0.10)
+            joints = [0.0]
+            while joints[-1] < L - 0.40:
+                joints.append(joints[-1] + rnd.uniform(0.22, min(0.60, L - joints[-1] - 0.17)))
+            joints.append(L)
+            lean = [0.0] + [rnd.normal(0, 0.03) for _ in joints[1:-1]] + [0.0]
+            for k in range(len(joints) - 1):
+                a0, a1 = joints[k], joints[k + 1]
+                if ys[r] < LOW + 1.9 or any(h1 - h0 < 0.6 for h0, h1 in holes):
+                    a0, a1 = _beside(a0, a1, holes)
+                    if a1 - a0 < 0.10:
+                        continue
+                if not mine(*at(*(np.array((t0, s0)) + u * (a0 + a1) / 2))):
+                    continue
+                g = 0.011
+                p = lambda q: a0 + (a1 - a0) * q
+                e0, e1 = lean[k] if a0 == joints[k] else 0.0, lean[k + 1] if a1 == joints[k + 1] else 0.0
+                ring = [(p(0) - e0 + g, level(r, p(0)) + g), (p(0.5), level(r, p(0.5)) + g), (p(1) - e1 - g, level(r, p(1)) + g), (p(1) - g, (ys[r] + ys[r + 1]) / 2),
+                        (p(1) + e1 - g, level(r + 1, p(1)) - g), (p(0.5), level(r + 1, p(0.5)) - g), (p(0) + e0 + g, level(r + 1, p(0)) - g), (p(0) + g, (ys[r] + ys[r + 1]) / 2)]
+                _stone(sh, (t0, s0), u, n, ring, rnd)
+
+
+def _beside(a0, a1, holes):
+    """The larger part of a stone beside an opening."""
+    for h0, h1 in holes:
+        if a1 > h0 and a0 < h1:
+            left, right = (a0, min(a1, h0)), (max(a0, h1), a1)
+            a0, a1 = left if left[1] - left[0] > right[1] - right[0] else right
+    return a0, a1
 
 
 # (from, to, the free side, the top of the stone, the openings along it)
 FACES = (((-1.2, SOUTH), (8.65, SOUTH), (0, -1), 93.1, ()), ((9.35, SOUTH), (12.75, SOUTH), (0, -1), 93.1, ()), ((13.45, SOUTH), (EAST, SOUTH), (0, -1), 93.1, ()),
          ((EAST, NORTH), (EAST, SOUTH), (-1, 0), 93.1, ((5.0, 6.6),)), ((9.35, NORTH), (12.75, NORTH), (0, 1), 93.1, ()), ((13.45, NORTH), (EAST, NORTH), (0, 1), 93.1, ()),
          ((8.65, 1.0), (8.65, SOUTH), (-1, 0), 93.1, ((2.2, 4.0),)), ((9.35, NORTH), (9.35, SOUTH), (1, 0), 93.1, ((4.7, 6.5), (3.7, 4.2))),
-         ((12.75, NORTH), (12.75, SOUTH), (-1, 0), 93.1, ((4.8, 6.6), (1.0, 1.9), (3.7, 4.2))), ((13.45, NORTH), (13.45, SOUTH), (1, 0), 93.1, ((4.8, 6.6), (1.0, 1.9), (3.75, 4.2))))
+         ((12.75, NORTH), (12.75, SOUTH), (-1, 0), 93.1, ((4.8, 6.6), (1.0, 1.9), (3.7, 4.2))), ((13.45, NORTH), (13.45, SOUTH), (1, 0), 93.1, ((4.8, 6.6), (1.0, 1.9), (3.75, 4.2))),
+         ((9.35, 2.2), (12.75, 2.2), (0, -1), 93.1, ((1.0, 2.3),)), ((9.35, 2.7), (12.75, 2.7), (0, 1), 93.1, ((1.0, 2.3),)),
+         ((13.45, 2.25), (14.95, 2.25), (0, -1), 93.1, ()), ((13.45, 2.70), (14.95, 2.70), (0, 1), 93.1, ()), ((14.95, 2.25), (14.95, 2.70), (1, 0), 93.1, ()),
+         ((2.6, 3.1), (2.6, SOUTH), (-1, 0), 92.4, ()), ((3.1, 3.1), (3.1, SOUTH), (1, 0), 92.4, ()), ((2.6, 3.1), (3.1, 3.1), (0, -1), 92.4, ()),
+         ((4.75, 4.2), (4.75, SOUTH), (-1, 0), 92.4, ()), ((5.25, 4.2), (5.25, SOUTH), (1, 0), 92.4, ()), ((4.75, 4.2), (5.25, 4.2), (0, -1), 92.4, ()),
+         ((-0.35, 0.4), (-0.35, 2.35), (-1, 0), 93.1, ()), ((0.35, 0.4), (0.35, 2.35), (1, 0), 93.1, ()), ((-0.35, 2.35), (0.35, 2.35), (0, 1), 93.1, ()),
+         ((-0.35, 4.9), (-0.35, SOUTH), (-1, 0), 92.6, ()), ((0.35, 4.9), (0.35, SOUTH), (1, 0), 92.6, ()), ((-0.35, 4.9), (0.35, 4.9), (0, -1), 92.6, ()),
+         ((8.65, NORTH), (8.65, 1.0), (-1, 0), 93.1, ()))
 
 
-def _stone(sh, x, y, z, w, u, n, rnd):
-    """A field stone in the mortar: a flat dome of 9 faces on the face of the wall."""
+def _stone(sh, foot, u, n, ring, rnd):
+    """One stone of the face: a round edge, then a dome that is not quite flat."""
     U, N = T * u[0] + S * u[1], T * n[0] + S * n[1]
-    h, d = rnd.uniform(0.10, 0.145), rnd.uniform(0.035, 0.08)
-    ring = []
-    for k in range(7):
-        a = 2 * math.pi * (k + rnd.uniform(-0.25, 0.25)) / 7
-        ring.append((math.cos(a) * w * rnd.uniform(0.85, 1.05), math.sin(a) * h * rnd.uniform(0.85, 1.05)))
-    P = lambda a, b, o: (x + U[0] * a + N[0] * o, y + b, z + U[1] * a + N[1] * o)
-    v = rnd.uniform(0.6, 1.25)
-    tint = tuple(np.array(((0.27, 0.25, 0.22), (0.30, 0.215, 0.18), (0.20, 0.205, 0.20), (0.33, 0.31, 0.27))[rnd.integers(4)]) * v)
-    top = [(a * 0.62, b * 0.62) for a, b in ring]
-    g = np.array((N[0], 0, N[1]))
-    for pts in [[P(*ring[k], -0.01), P(*ring[(k + 1) % 7], -0.01), P(*top[(k + 1) % 7], d), P(*top[k], d)] for k in range(7)] + [[P(*q, d) for q in top]]:
+    o = at(*foot)
+    c = np.mean(ring, 0)
+    d = rnd.uniform(0.025, 0.075)
+    P = lambda q, e: (o[0] + U[0] * q[0] + N[0] * e, q[1] - DATUM, o[1] + U[1] * q[0] + N[1] * e)
+    ring = [c + (np.array(p) - c) * (0.90 if k % 2 == 0 else 1.0) for k, p in enumerate(ring)]          # its corners are round
+    cut = min(0.30, 0.07 / max(0.05, min(np.ptp([p[0] for p in ring]), np.ptp([p[1] for p in ring]))))
+    rim = [c + (p - c) * (1 - cut * rnd.uniform(0.8, 1.6)) for p in ring]
+    mid = [c + (p - c) * 0.50 for p in ring]
+    e1, e2 = [d * rnd.uniform(0.55, 0.80) for _ in ring], [d * rnd.uniform(0.92, 1.12) for _ in ring]
+    tint = tuple(np.array(((0.255, 0.235, 0.205), (0.30, 0.215, 0.18), (0.19, 0.195, 0.195), (0.33, 0.31, 0.27), (0.24, 0.20, 0.165), (0.21, 0.215, 0.19))[rnd.integers(6)]) * rnd.uniform(0.80, 1.35))
+    g = np.array((N[0], 0.0, N[1]))
+    m = len(ring)
+    nx = lambda k: (k + 1) % m
+    faces = [[P(ring[k], -0.004), P(ring[nx(k)], -0.004), P(rim[nx(k)], e1[nx(k)]), P(rim[k], e1[k])] for k in range(m)]
+    faces += [[P(rim[k], e1[k]), P(rim[nx(k)], e1[nx(k)]), P(mid[nx(k)], e2[nx(k)]), P(mid[k], e2[k])] for k in range(m)]
+    faces += [[P(mid[k], e2[k]), P(mid[nx(k)], e2[nx(k)]), P(c, d * 1.06)] for k in range(m)]
+    for pts in faces:
         nr = np.cross(np.subtract(pts[1], pts[0]), np.subtract(pts[2], pts[0]))
         sh.quad(pts if nr @ g >= 0 else pts[::-1], CONCRETE, tint)
 
@@ -536,33 +628,23 @@ def _stub(sh, tile, a, b, mine, tag):
         s, k = e + 0.003, k + 1
 
 
-def fall(solid, water, deco, boulder, on):
-    """The water leaves the culvert in the east wall and falls 1.2 m into the chamber, over a sill and some stones."""
+def fall(solid, boulder, on):
+    """The stones on which the water breaks that leaves the culvert in the east wall. The page draws the fall itself (falls.js)."""
     if not on(EAST - 0.6, 4.3):
         return
-    import detail_water as dw
-    c, half = (MOUTH[0] + MOUTH[1]) / 2, (MOUTH[1] - MOUTH[0]) / 2 - 0.02
-    # the sheet: a parabola from the sill to the pool
-    drop = HIGH - LOW
-    n = 7
-    prof = [(EAST - 0.62 * (k / n), HIGH - 0.01 - (drop - 0.03) * (k / n) ** 2 - 0.0) for k in range(n + 1)]
-    for (t0, y0), (t1, y1) in zip(prof, prof[1:]):
-        for j in range(4):
-            s0, s1 = (c - half + 2 * half * (j + q) / 4 for q in (0, 1))
-            wob = lambda s, t: 0.05 * math.sin(s * 9 + t * 5)
-            pts = [(*(at(t, s)[:1]), y - DATUM, *(at(t, s)[1:])) for t, s, y in ((t0 - wob(s0, 0) * (EAST - t0), s0, y0), (t0 - wob(s1, 0) * (EAST - t0), s1, y0),
-                                                                                  (t1 - wob(s1, 0) * (EAST - t1), s1, y1), (t1 - wob(s0, 0) * (EAST - t1), s0, y1))]
-            nr = np.cross(np.subtract(pts[1], pts[0]), np.subtract(pts[2], pts[0]))
-            if nr[1] < 0 or (abs(nr[1]) < 1e-9 and nr @ (-T[0], 0, -T[1]) < 0):
-                pts = pts[::-1]
-            v = -T * 0.95
-            water.quad(pts, dw.WATER, (0.03, 0.5 + v[0] / 2, 0.5 + v[1] / 2), uv=[(p[0], p[2]) for p in pts])
+    c = (MOUTH[0] + MOUTH[1]) / 2
     rnd = np.random.default_rng(92)
-    for k in range(11):                                         # what the water breaks on
-        t, s = EAST - rnd.uniform(0.5, 1.9), c + rnd.normal(0, 0.8)
+    for _ in range(13):
+        t, s = EAST - rnd.uniform(0.45, 2.0), c + rnd.normal(0, 0.8)
         if NORTH < s < SOUTH - 0.3:
             x, z = at(t, s)
-            boulder(solid, x, LOW - DATUM - rnd.uniform(0.02, 0.22), z, rnd.uniform(0.16, 0.36), rnd)
+            boulder(solid, x, LOW - DATUM - rnd.uniform(0.02, 0.22), z, rnd.uniform(0.16, 0.38), rnd)
+
+
+def falls():
+    """For the page: the middle of the edge, the way of the water, its width, its height, how far it flies."""
+    x, z = at(EAST, (MOUTH[0] + MOUTH[1]) / 2)
+    return [dict(x=round(float(x), 3), y=round(HIGH - DATUM, 3), z=round(float(z), 3), dx=round(float(-T[0]), 4), dz=round(float(-T[1]), 4), w=round(MOUTH[1] - MOUTH[0] - 0.06, 2), h=round(HIGH - LOW, 3), run=0.62)]
 
 
 def flow():
@@ -571,241 +653,163 @@ def flow():
     return dict(kind='stream', name=None, p=[round(float(v), 2) for q in p for v in q])
 
 
-# ----------------------------------------------------------------------------- the brick store of the mill, house 7223
+# ----------------------------------------------------------------------------- the wood of 2011: that of the scan (2019) is much larger
 
-STORE = 7223
-
-
-def roof_out(bid, out):
-    """How far the roof stands out: the gables of the store rise over it."""
-    return dict(out, left=-0.05, right=-0.05) if bid == STORE else out
+STAND = (735.0, -845.0, 905.0, -655.0)
 
 
-def trim(h):
-    """The brick store: pilasters, a dentil cornice, gables that rise over the roof with a shoulder at each eave, the chimney on the
-    gable at the lane with the scar of its flue, rusty sheet over the yard side, a base of field stones, timber posts inside."""
-    if h.bid != STORE:
-        return
-    import detail_tex as tex
-    from detail_geo import PLINTH_OUT, ROOF_T, SIDES, Side, k16, union
-    A, L, W, eave = tex.alias, h.L, h.W, h.eave
-    g, d = h.geo['solid'], h.geo['deco']
-    brick = [A('ex_brick_red', c) for c in ('#a47a62', '#9b6f58', '#ae866e', '#8e614c')]
-    tin, rust = A('ex_metal', '#8d9496'), A('ex_roof_metal', '#7a4433')
-    body = [(0.0, L, 0.0, W, -5.0, eave)]
-    front, back = h.main_planes['street'], h.main_planes['back']
-    under = lambda v: min(p[0] + p[2] * v for p in (front, back))
-    ridge = under(W / 2)
-    rnd = np.random.default_rng(STORE)
+def _open_land(x, z):
+    """The part of the place where in 2011 only the trees of data/detail/yards/mill_*.json stood (orthophoto of 2010-11, the photos)."""
+    return STAND[0] < x < STAND[2] and STAND[1] < z < STAND[3] and not (x > 842 and z < -748 or z > -700 and x > 815 or x > 842 and z > -748)
 
-    def slab(gg, sd_u, out, v0, v1, y0, y1, mat, top=None):
-        """A prism under a slope: u from sd_u to out, its lower edge y0(v), its upper edge y1(v)."""
-        a, b = sorted((sd_u, out))
-        q = [(v0, y0(v0)), (v1, y0(v1)), (v1, y1(v1)), (v0, y1(v0))]
-        gg.poly([(b, *p) for p in q], mat, (1, 0, 0))
-        gg.poly([(a, *p) for p in q], mat, (-1, 0, 0))
-        gg.poly([(a, *q[3]), (b, *q[3]), (b, *q[2]), (a, *q[2])], top or mat, (0, 0, 1))
-        gg.poly([(a, *q[0]), (b, *q[0]), (b, *q[1]), (a, *q[1])], mat, (0, 0, -1))
-        gg.poly([(a, *q[0]), (b, *q[0]), (b, *q[3]), (a, *q[3])], mat, (0, -1, 0))
-        gg.poly([(a, *q[1]), (b, *q[1]), (b, *q[2]), (a, *q[2])], mat, (0, 1, 0))
 
-    g.keep = 1
-    # the gables over the roof, a cover of sheet on them
-    for u, out in ((0.40, -0.05), (L - 0.40, L + 0.05)):
-        for v0, v1 in ((-0.02, W / 2), (W / 2, W + 0.02)):
-            slab(g, u, out, v0, v1, lambda v: under(v) - 0.16, lambda v: under(v) + ROOF_T + 0.30, brick[0])
-            s = 0.065 if out > u else -0.065
-            slab(d, u - s, out + s, v0, v1, lambda v: under(v) + ROOF_T + 0.31, lambda v: under(v) + ROOF_T + 0.335, tin)
-        a, b = sorted((u, out))
-        # the shoulders: a pier on three corbels at each eave
-        for v, s in ((0.0, -1), (W, 1)):
-            f = lambda o0, o1: tuple(sorted((v + s * o0, v + s * o1)))
-            e = c = 0.04
-            top = eave + 0.78
-            bx = [(a - c, b + e, *f(-0.30, 0.44), eave - 0.18, top, brick[0]), (a - c - 0.04, b + e + 0.04, *f(-0.34, 0.50), top - 0.24, top - 0.10, brick[2]), (a - c - 0.05, b + e + 0.05, *f(-0.35, 0.51), top, top + 0.035, tin)]
-            bx += [(a - c, b + e, *f(-0.02, o), eave - 0.18 - 0.09 * (k + 1), eave - 0.18 - 0.09 * k, brick[k % 3]) for k, o in enumerate((0.34, 0.24, 0.14))]
-            union(g, bx, body)
-    # the chimney on the gable at the lane
-    cy = ridge + ROOF_T
-    m = W / 2
-    top = cy + 1.75
-    bx = [(L - 0.60, L + 0.10, m - 0.33, m + 0.33, ridge - 0.35, top, brick[0]), (L - 0.66, L + 0.16, m - 0.39, m + 0.39, cy + 0.40, cy + 0.50, brick[2]),
-          (L - 0.66, L + 0.16, m - 0.39, m + 0.39, top - 0.36, top - 0.24, brick[2]), (L - 0.70, L + 0.20, m - 0.43, m + 0.43, top - 0.12, top, brick[1]), (L - 0.62, L + 0.12, m - 0.35, m + 0.35, top, top + 0.05, A('ex_concrete', '#4a4744'))]
-    union(g, bx, [(0.0, L, 0.0, W, -5.0, ridge - 0.35)])
-    # pilasters and the cornice: on the street and the yard side, and the band at the height of the eaves on the gables
-    lay = {n: Side(n, h.rect) for n in SIDES}
-    for n, sd in lay.items():
-        long = n in ('street', 'back')
-        at_ = [sd.lo + 0.24, *(sd.lo + sd.len * k / 4 for k in (1, 2, 3)), sd.hi - 0.24] if long else [sd.lo + 0.24, sd.lo + sd.len / 2, sd.hi - 0.24]
-        free = [q for q in h.holes if q['side'] == n]
-        rows = []
-        for k, a in enumerate(at_):
-            w = 0.24 if k in (0, len(at_) - 1) else 0.17
-            y0 = 4.55 if n == 'right' and k == 1 else 0.06
-            y1 = eave - 0.42 if long or k != 1 else under(m) - 0.2 if n == 'right' else eave - 0.42
-            if any(q['a0'] < a + w and q['a1'] > a - w and q['y1'] > y0 and q['y0'] < y1 for q in free):
+def wood(rows):
+    """The plants of the scan (x, z, height, radius, kind, bush): on the open land they go; round it they are lower, and no spruces."""
+    out = []
+    for x, z, h, r, kind, bush in rows:
+        if STAND[0] < x < STAND[2] and STAND[1] < z < STAND[3]:
+            if _open_land(x, z):
                 continue
-            rows.append((a, w, y0, y1))
-            sd.box(g, a - w, a + w, -0.10, 0, y0, y1, brick[k % 2], skip=('in',))
-        y = eave - (0.42 if long else 0.40)
-        hi = eave - 0.10 if long else eave - 0.12
-        lo0, hi0 = (sd.lo + 0.02, sd.hi - 0.02)
-        for k, (o, a, b) in enumerate(((0.10, y, y + 0.08), (0.17, y + 0.20, hi))):
-            if long:
-                a0, a1 = lo0 + 0.0, hi0
-            else:
-                a0, a1 = lo0, hi0
-            sd.box(g, a0, a1, -o - 0.004 * k, 0, a, b, brick[2 if k else 1], skip=('in',))
-        x = lo0 + 0.10
-        while x < hi0 - 0.2:
-            sd.box(d, x, x + 0.115, -0.135, 0, y + 0.081, y + 0.199, brick[int(rnd.integers(4))], skip=('in',))
-            x += 0.235
-    # the scar of the flue under the chimney: bricks were broken out
-    sd = lay['right']
-    y = 0.15
-    while y < 4.5:
-        w = 0.17 + 0.09 * rnd.random()
-        c = m + rnd.normal(0, 0.02)
-        sd.box(d, c - w, c + w, -0.012 - 0.05 * rnd.random(), 0, y, y + 0.074, A('ex_brick_red', ('#c09c88', '#84594a', '#c9b0a2', '#97705f')[int(rnd.integers(4))]), skip=('in',))
-        y += 0.15 if rnd.random() < 0.7 else 0.075
-    # the rusty sheet over the slate on the yard side, with its seams
-    c0, c1, u0, u1 = back[0], back[2], 0.29 * L, L - 0.42
-    y = lambda v: c0 + c1 * v + ROOF_T
-    v0, v1 = W / 2 + 0.05, W + 0.43
-    tones = [A('ex_roof_metal', c) for c in ('#7a4433', '#84503b', '#6d3d30', '#8a5a44')]
-    x = u0
-    while x < u1 - 0.05:
-        e = min(u1, x + 0.62)
-        t = tones[int(rnd.integers(4))]
-        g.poly([(x, v0, y(v0) + 0.03), (e, v0, y(v0) + 0.03), (e, v1, y(v1) + 0.03), (x, v1, y(v1) + 0.03)], t, (0, 0, 1))
-        g.poly([(x, v1, y(v1) - 0.03), (e, v1, y(v1) - 0.03), (e, v1, y(v1) + 0.03), (x, v1, y(v1) + 0.03)], t, (0, 1, 0))
-        if x > u0:
-            for a, b, n in ((x - 0.012, x - 0.012, (-1, 0, 0)), (x + 0.012, x + 0.012, (1, 0, 0))):
-                d.poly([(a, v0, y(v0) + 0.03), (a, v1, y(v1) + 0.03), (a, v1, y(v1) + 0.065), (a, v0, y(v0) + 0.065)], tones[2], n)
-            d.poly([(x - 0.012, v0, y(v0) + 0.065), (x + 0.012, v0, y(v0) + 0.065), (x + 0.012, v1, y(v1) + 0.065), (x - 0.012, v1, y(v1) + 0.065)], tones[2], (0, 0, 1))
-        x = e
-    for u, n in ((u0, (-1, 0, 0)), (u1, (1, 0, 0))):
-        g.poly([(u, v0, y(v0) - 0.02), (u, v1, y(v1) - 0.02), (u, v1, y(v1) + 0.03), (u, v0, y(v0) + 0.03)], rust, n)
-    g.keep = 0
-    # the windows are boarded up
-    plank = [A('ex_boards_v', c) for c in ('#3b302a', '#463a31', '#332a26')]
-    slots = [(lay[q['side']], q['a0'], q['a1'], q['y0'], q['y1'], 0.05) for q in h.holes if q['kind'] == 'win' and q['side'] in lay]
-    for f in h.spec['facades']:
-        for w in f['win']:
-            if w['floor'] >= h.storeys:
-                a, y = lay[f['side']].at(w['u']), h.storeys * h.sh + w['sill']
-                slots.append((lay[f['side']], a - w['w'] / 2 - 0.02, a + w['w'] / 2 + 0.02, y - 0.02, y + w['h'] + 0.02, -0.075))
-    for sd, a0, a1, y0, y1, dep in slots:
-        n = max(2, round((a1 - a0) / 0.17))
-        for k in range(n):
-            x0, x1 = (a0 + (a1 - a0) * (k + q) / n for q in (0.03, 0.97))
-            lift = 0.012 * rnd.random()
-            sd.box(d, x0, x1, dep - lift - 0.022, dep - lift, y0 + 0.02 * rnd.random(), y1 - 0.03 * rnd.random(), plank[int(rnd.integers(3))])
-    # the base of field stones
-    for n in ('right',):
-        sd = lay[n]
-        a, n_ = sd.lo + 0.1, 0
-        while a < sd.hi - 0.2:
-            w = rnd.uniform(0.14, 0.27)
-            gy = h.ground_at(*sd.P(a + w, -0.1, 0)[:2])
-            for row, y in enumerate(np.arange(gy + 0.02, -0.02, 0.24)):
-                if not any(q[0] < a + 2 * w and a < q[1] for q in h._door_ways(sd)):
-                    _base_stone(d, sd, a + w, min(y + 0.1, -0.09), w, PLINTH_OUT, A, rnd, (3 * row + n_) % 8)
-            a, n_ = a + 2 * w + rnd.uniform(0.01, 0.06), n_ + 1
-    _lean_to(h, A, k16, slab, rnd)
-    _timber(h, A, k16, rnd)
+            if not bush:
+                h, r = h * 0.9, r * 0.92
+                kind = ('birch', 'willow', 'broadleaf', 'broadleaf')[int(h01('wood', round(x), round(z)) * 4)]
+        out.append((x, z, h, r, kind, bush))
+    return out
 
 
-def _base_stone(d, sd, a, y, w, out, A, rnd, step):
-    c = A('ex_plinth', ('#8b857b', '#9a8f80', '#7b7a76', '#a39c8f')[int(rnd.integers(4))])
-    ht, dep = rnd.uniform(0.09, 0.115), 0.018 + 0.0045 * step
-    ring = [(a + math.cos(2 * math.pi * (k + rnd.uniform(-0.2, 0.2)) / 7) * w * 0.97, y + math.sin(2 * math.pi * k / 7) * ht) for k in range(7)]
-    top = [(a + (p - a) * 0.65, y + (q - y) * 0.65) for p, q in ring]
-    for k in range(7):
-        e = (k + 1) % 7
-        mid = ((ring[k][0] + ring[e][0]) / 2 - a, (ring[k][1] + ring[e][1]) / 2 - y)
-        n = np.array(sd.P(a + mid[0], -out - w, y + mid[1])) - np.array(sd.P(a, -out, y))
-        pts = [np.array(q, float) for q in (sd.P(ring[k][0], -out + 0.004, ring[k][1]), sd.P(ring[e][0], -out + 0.004, ring[e][1]), sd.P(top[e][0], -out - dep, top[e][1]), sd.P(top[k][0], -out - dep, top[k][1]))]
-        x = (pts[1] - pts[0]) / np.linalg.norm(pts[1] - pts[0])
-        z = pts[3] - pts[0] - x * ((pts[3] - pts[0]) @ x)
-        z /= np.linalg.norm(z)
-        d.poly([tuple(q) for q in pts], c, tuple(n), [(float((q - pts[0]) @ x) / 2.5, float((q - pts[0]) @ z) / 2.5) for q in pts])
-    d.poly([sd.P(p, -out - dep, q) for p, q in top], c, sd.n, [(p / 2.5, q / 2.5) for p, q in top])
+def _firs(t, kinds):
+    return kinds[t[0]] in ('spruce', 'pine') and 735 < t[1] < 1024 and -1000 < t[3] < -600
 
 
-def _timber(h, A, k16, rnd):
-    """Posts and beams in the large rooms."""
-    if not h.plan:
+def felled(base, kinds):
+    """(kind, x, z) of the trees of a base tile that go."""
+    return [(t[0], t[1], t[3]) for t in base if _open_land(t[1], t[3]) or _firs(t, kinds)]
+
+
+def instead(base, kinds, meta):
+    """No firs grew round the mill: birches, limes and aspens stand in their places (x, z, height, radius, kind)."""
+    out = []
+    for t in base:
+        if _firs(t, kinds) and not _open_land(t[1], t[3]):
+            h = min(17.0, meta[kinds[t[0]]]['h'] * t[5] * 0.75)
+            out.append((t[1], t[3], h, 0.21 * h, ('birch', 'birch', 'linden', 'broadleaf')[int(h01('fir', round(t[1]), round(t[3])) * 4)]))
+    return out
+
+
+# the hollow of the mill pond at 94.5 m: a marsh since about 1980
+HOLLOW = [(965.5, -765.5), (962, -745), (955, -739), (955, -719), (973, -701), (981, -696.5), (985.5, -684), (993, -672.5), (1010, -656.5), (1030.5, -653), (1051.5, -656), (1077, -668.5), (1087.5, -680), (1089, -690.5),
+          (1092.5, -694.5), (1104, -692.5), (1113, -683), (1126.5, -682), (1129.5, -685), (1129.5, -688.5), (1126, -692), (1102, -706), (1099, -720), (1100.5, -733), (1095.5, -750.5), (1084.5, -759.5), (1086, -763), (1056.5, -787),
+          (1047.5, -788.5), (1041.5, -793.5), (1038, -791.5), (1027.5, -798), (1021, -794.5), (1006, -806), (998.5, -797.5), (993, -801), (985.5, -795.5), (986.5, -790), (981, -784.5), (978.5, -776.5), (976, -774), (974, -775)]
+
+
+def marsh(tile):
+    """The plants of the hollow for reeds.js: (x from the corner of the tile, z from it, y, 4 x height in m + kind / 100). Stands of reed
+    and cattail in the lowest places, sedge between them. The tile 20,5 also carries those of 21,5, which has no water file."""
+    import detail_street as ds
+    x0, z0, x1, z1 = tile.rect
+    if (x0, z0) == (768.0, -1024.0):
+        x1 += 256
+    elif tuple(tile.ij) == (21, 5):
+        return []
+    a, b, c, d = max(x0, 955), max(z0, -806), min(x1, 1130), min(z1, -653)
+    if a >= c or b >= d:
+        return []
+    rnd = np.random.default_rng(1928 + int(x0) + int(z0))
+    n = int((c - a) * (d - b) * 1.5)
+    x, z = rnd.uniform(a, c, n), rnd.uniform(b, d, n)
+    m = np.array([_in(HOLLOW, p, q) for p, q in zip(x, z)])
+    x, z = x[m], z[m]
+    y = tile.height(x, z)
+    deep = 94.10 - DATUM - y
+    w = tile.W.near(np.stack([x, z], 1))
+    bed, patch = ds.noise(x * 0.06, z * 0.06, seed=83), ds.noise(x * 0.4, z * 0.4, seed=84)
+    u, ok = rnd.random(len(x)), np.isfinite(y) & (w['sd'] > 0.1)
+    reed = ok & (deep > 0.0) & (bed > 0.40) & (u < 0.75)
+    cat = ok & ~reed & (deep > 0.12) & (patch > 0.55) & (u < 0.5)
+    sedge = ok & ~reed & ~cat & (deep > -0.25) & (u < 0.45)
+    out = []
+    for m, k, lo, hi in ((reed, 0, 1.4, 2.4), (cat, 1, 1.1, 1.7), (sedge, 2, 0.35, 0.8)):
+        for i in np.nonzero(m)[0]:
+            out.append((x[i] - x0, z[i] - z0, y[i] - 0.02, round(rnd.uniform(lo, hi) * 100) * 0.04 + k * 0.01))
+    return out
+
+
+# ----------------------------------------------------------------------------- by hand in the yard: the site wagon, the A-pole
+
+def wagon(sh, tile, mine):
+    """The red wagon of the garden (house 7183 of the map): 11 x 2.9 m, a round roof, on blocks."""
+    c = np.array((816.2, -731.9))
+    if not mine(*c):
         return
-    wood = A('in_wood_dark', '#5a4330')
-    for fl in h.plan.floors:
-        for i, r in enumerate(fl.rooms):
-            if (r.u1 - r.u0) * (r.v1 - r.v0) < 80:
-                continue
-            q = h.rooms[h.rid[(fl.level, i)]]
-            y0, top = q['y'], q['y'] + q['h']
-            g = h.chunks[r.chunk]['solid']
-            v = (r.v0 + r.v1) / 2
-            k16.box(g, r.u0, r.u1, v - 0.12, v + 0.12, top - 0.30, top - 0.002, wood, skip=())
-            n = max(1, round((r.u1 - r.u0) / 3.9) - 1)
-            for k in range(n):
-                u = r.u0 + (r.u1 - r.u0) * (k + 1) / (n + 1)
-                k16.box(g, u - 0.12, u + 0.12, v - 0.115, v + 0.115, y0 - 0.002, top - 0.30, wood, skip=())
-                for s in (-1, 1):
-                    k16.beam(g, (u + s * 0.10, v, top - 1.05), (u + s * 0.80, v, top - 0.28), 0.12, 0.12, wood)
+    u = np.array((0.337, -0.9415))
+    v = np.array((-u[1], u[0]))
+    L, W = 5.5, 1.45
+    ends = np.array([c + u * a * L + v * b * W for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1), (0, 0))])
+    y = tile.height(ends[:, 0], ends[:, 1])
+    y0 = float(np.max(y)) + 0.42
+    P = lambda a, b, h: (c[0] + u[0] * a + v[0] * b, y0 + h, c[1] + u[1] * a + v[1] * b)
+    METAL, BOARD = 'k16_dt_ex_metal', 'k16_dt_ex_boards_v'
+    import detail_street as ds
+    k = lambda mat, hexa: tuple(np.clip(np.array([((int(hexa[i:i + 2], 16) / 255 + 0.055) / 1.055) ** 2.4 for i in (1, 3, 5)]) / np.array(ds.mean_of(mat)), 0, 1))
+    red, dark, grey, glass = k(BOARD, '#6b3632'), k(BOARD, '#482523'), k(METAL, '#6c7070'), k(METAL, '#8e959a')
+
+    def face(p, mat, tint, to):
+        n = np.cross(np.subtract(p[1], p[0]), np.subtract(p[2], p[0]))
+        p = p if n @ np.array(to) >= 0 else p[::-1]
+        along = v if abs(to[1]) > 0.5 or abs(to[0] * u[0] + to[2] * u[1]) > 0.5 else u
+        dot = lambda x, e: (x[0] - c[0]) * e[0] + (x[2] - c[1]) * e[1]
+        m = 1.2 if mat == BOARD else 1.5
+        sh.quad(p, mat, tint, uv=[(dot(x, along) / m, (dot(x, u) if abs(to[1]) > 0.5 else x[1]) / m) for x in p])
+    out = lambda a, b: (u[0] * a + v[0] * b, 0.0, u[1] * a + v[1] * b)
+    H = 2.15
+    arc = [(W * 1.06 * math.sin(t), H - 0.02 + 0.42 * (math.cos(t) - math.cos(math.pi / 2)) ) for t in np.linspace(-math.pi / 2, math.pi / 2, 9)]
+    for s in (-1, 1):
+        face([P(-L, s * W, 0), P(L, s * W, 0), P(L, s * W, H), P(-L, s * W, H)], BOARD, red, out(0, s))
+        face([P(s * L, -W, 0), P(s * L, W, 0), P(s * L, W, H), *[P(s * L, b * 0.94, h) for b, h in reversed(arc[1:-1])], P(s * L, -W, H)], BOARD, red, out(s, 0))
+        for a in (-4.2, 0.6) if s < 0 else (-3.4, 3.4):                 # windows, some with a board
+            shut = h01('wagon', a, s) < 0.35
+            face([P(a - 0.42, s * (W + 0.012), 0.95), P(a + 0.42, s * (W + 0.012), 0.95), P(a + 0.42, s * (W + 0.012), 1.65), P(a - 0.42, s * (W + 0.012), 1.65)], BOARD if shut else METAL, dark if shut else glass, out(0, s))
+            for a0, a1, h0, h1 in ((-0.50, 0.50, 0.87, 0.95), (-0.50, 0.50, 1.65, 1.73), (-0.50, -0.42, 0.95, 1.65), (0.42, 0.50, 0.95, 1.65)):
+                face([P(a + a0, s * (W + 0.025), h0), P(a + a1, s * (W + 0.025), h0), P(a + a1, s * (W + 0.025), h1), P(a + a0, s * (W + 0.025), h1)], BOARD, k(BOARD, '#b9b2a4'), out(0, s))
+    face([P(-0.45, W + 0.02, 0.05), P(0.45, W + 0.02, 0.05), P(0.45, W + 0.02, 1.95), P(-0.45, W + 0.02, 1.95)], BOARD, dark, out(0, 1))
+    face([P(-L, -W, 0), P(L, -W, 0), P(L, W, 0), P(-L, W, 0)], BOARD, dark, (0, -1, 0))
+    for (b0, h0), (b1, h1) in zip(arc, arc[1:]):
+        for a0, a1 in ((-L - 0.12, 0), (0, L + 0.12)):
+            face([P(a0, b0, h0), P(a1, b0, h0), P(a1, b1, h1), P(a0, b1, h1)], METAL, grey, (0, 1, 0))
+            face([P(a0, b0 * 0.985, h0 - 0.02), P(a1, b0 * 0.985, h0 - 0.02), P(a1, b1 * 0.985, h1 - 0.02), P(a0, b1 * 0.985, h1 - 0.02)], METAL, k(METAL, '#4a4a48'), (0, -1, 0))
+    for a in (-4.6, -1.6, 1.6, 4.6):
+        for b in (-1.1, 1.1):
+            p = P(a, b, 0)
+            low = float(tile.height(np.array([p[0]]), np.array([p[2]]))[0]) - 0.15
+            sh.box(p[0] - 0.2, low, p[2] - 0.2, p[0] + 0.2, y0 - 0.004, p[2] + 0.2, CONCRETE, (0.42, 0.41, 0.39), skip='yY')
+    for k_, (d, h) in enumerate(((0.28, 0.36), (0.56, 0.16))):                 # two steps to the door
+        p = P(0, W + d, 0)
+        sh.box(p[0] - 0.3, float(np.min(y)) - 0.2, p[2] - 0.3, p[0] + 0.3, y0 - 0.42 + h - 0.04 * k_, p[2] + 0.3, CONCRETE, (0.40, 0.39, 0.37), skip='y')
 
 
-def _lean_to(h, A, k16, slab, rnd):
-    """The silicate lean-to along the yard side and the shed of corrugated sheet at its end by the lane. The cadastre has it as a
-    part of the building 7174. Nobody enters them."""
-    g, d, L, W = h.geo['solid'], h.geo['deco'], h.L, h.W
-    wall, slate = A('ex_brick_silicate', '#b0a596'), A('ex_roof_slate', '#7d807e')
-    old = [A('ex_plaster_worn', c) for c in ('#a89a88', '#b3a694', '#998b7a')]
-    dark, trim, beam = A('ex_metal', '#17181a'), A('ex_trim', '#cfcabd'), A('ex_boards_v', '#3d352d')
-    u0, u1, v1, y0, y1 = 9.6, L - 0.55, W + 6.0, 4.35, 2.85
-    top = lambda v: y0 + (y1 - y0) * (v - W) / (v1 - W)
-    foot = lambda u, v: h.ground_at(u, v) - 0.45
-    low = min(foot(u, v) for u in np.linspace(u0, u1, 9) for v in (W + 1, v1 + 0.2))
-    # the two ends and the front to the yard; the wall of the store is their back
-    for u, s in ((u0, -1), (u1, 1)):
-        g.poly([(u, W, low), (u, v1, low), (u, v1, top(v1)), (u, W, top(W))], wall, (s, 0, 0))
-    x, k = u0, 0
-    while x < u1 - 1e-6:
-        e = min(u1, x + 2.1)
-        g.poly([(x, v1, low), (e, v1, low), (e, v1, top(v1)), (x, v1, top(v1))], old[k % 3], (0, 1, 0))
-        x, k = e, k + 1
-    k16.box(d, u0 + 0.02, u1 - 0.02, v1, v1 + 0.05, y1 - 0.24, y1 - 0.13, beam, skip=('-y',))
-    slab(g, u0 - 0.15, u1 + 0.12, W + 0.004, v1 + 0.42, lambda v: top(v) + 0.012, lambda v: top(v) + 0.10, slate)
-    # holes without frames, a gate that is gone, brick piers between them
-    yard = lambda u: h.ground_at(u, v1 + 0.3)
-    for u, w, y, ht, kind in ((12.4, 0.95, 0.95, 0.85, 'win'), (15.6, 1.7, 0.0, 2.15, 'gate'), (19.2, 1.5, 1.0, 0.95, 'hole'), (23.2, 1.7, 0.0, 2.1, 'gate'), (27.6, 1.6, 0.95, 0.95, 'hole')):
-        b = yard(u) + (y or 0.02)
-        k16.box(d, u - w / 2, u + w / 2, v1, v1 + 0.012, b, b + ht, dark, skip=('-y',))
-        if kind == 'win':
-            for a0, a1, b0, b1 in ((u - w / 2 - 0.05, u + w / 2 + 0.05, b + ht, b + ht + 0.06), (u - w / 2 - 0.05, u + w / 2 + 0.05, b - 0.06, b), (u - w / 2 - 0.05, u - w / 2, b, b + ht), (u + w / 2, u + w / 2 + 0.05, b, b + ht), (u - 0.025, u + 0.025, b, b + ht)):
-                k16.box(d, a0, a1, v1, v1 + 0.04, b0, b1, trim, skip=('-y',))
-        else:
-            k16.box(d, u - w / 2 - 0.14, u + w / 2 + 0.14, v1, v1 + 0.03, b + ht, b + ht + 0.17, A('ex_concrete', '#8b877d'), skip=('-y',))
-        if kind == 'gate':
-            for q in (-1, 1):
-                c = u + q * (w / 2 + 0.13)
-                k16.box(d, c - 0.13, c + 0.13, v1, v1 + 0.025, b, b + ht - 0.002, A('ex_brick_red', '#8f5644'), skip=('-y',))
-    # the shed: posts, sheets to the lane, a roof on beams, open to the yard
-    a, b, c, e = L - 6.0, L - 0.62, v1 + 0.05, v1 + 5.6
-    roof = lambda v: 2.62 - 0.06 * (v - c)
-    grey = [A('ex_roof_slate', q) for q in ('#8d8f8c', '#7b7d79', '#9b9c97', '#6d6f6b')]
-    for u in (a + 0.1, (a + b) / 2, b - 0.12):
-        for v in (c + 0.12, (c + e) / 2, e - 0.12):
-            k16.box(g, u - 0.07, u + 0.07, v - 0.07, v + 0.07, foot(u, v), roof(v) - 0.17, beam, skip=())
-    for u in (a + 0.1, (a + b) / 2, b - 0.12):
-        k16.beam(g, (u, c + 0.01, roof(c) - 0.085), (u, e + 0.55, roof(e + 0.55) - 0.085), 0.10, 0.15, beam)
-    slab(g, a - 0.2, b + 0.25, c, e + 0.45, lambda v: roof(v), lambda v: roof(v) + 0.05, A('ex_roof_slate', '#6f716e'))
-    v = c + 0.02
-    while v < e - 0.1:
-        q = min(e, v + 0.98)
-        t = roof(q) - 0.18 - 0.05 * rnd.random()
-        off = 0.012 * (int(v * 10) % 2)
-        k16.box(g, b - 0.045 + off, b - 0.02 + off, v + 0.004, q - 0.004, h.ground_at(b, v) + 0.03 + 0.06 * rnd.random(), t, grey[int(rnd.integers(4))], skip=())
-        v = q
-    for p in ((u0, W, u1, v1), (a, v1, b, e)):
-        h.annex.append(p)
+def a_pole(sh, deco, tile, mine):
+    """The wooden pole with a strut beside the store (photo 7223_w16), its wires go to the pole of the line."""
+    x, z = 745.0, -694.0
+    if not mine(x, z):
+        return
+    h = lambda a, b: float(tile.G.height(np.array([a]), np.array([b]))[0])
+    y = h(x, z)
+    tar = (0.10, 0.075, 0.055)
+    U = np.array((0.08, 0.997))
+    foot = (x + U[0] * 3.3, z + U[1] * 3.3)
+    for (a, b), top, r in (((x, z), 9.0, 0.125), ((x - U[0] * 0.55, z - U[1] * 0.55), 8.8, 0.12), (foot, 8.6, 0.12)):
+        lean = 0.0 if (a, b) != foot else 1.0
+        sh.rod((a, h(a, b) - 0.6, b), (x + (a - x) * 0.12 * (1 if lean else 2), y + top, z + (b - z) * 0.12 * (1 if lean else 2)), r, WOOD, tar, 7)
+    sh.rod((x - 0.5 * U[0], y + 2.2, z - 0.5 * U[1]), (x + 0.1 * U[0], y + 2.2, z + 0.1 * U[1]), 0.05, WOOD, tar, 5)
+    P = np.array((x, y + 8.35, z))
+    q = (748.01, -682.19)
+    Q = np.array((q[0], h(*q) + 7.9, q[1]))
+    for k in (-1, 0, 1):
+        off = np.array((0.42 * k * U[1], 0.0, -0.42 * k * U[0]))
+        prev = None
+        for t in np.linspace(0, 1, 9):
+            p = P + (Q - P) * t + off - np.array((0, 0.9 * t * (1 - t), 0))
+            if prev is not None:
+                deco.rod(tuple(prev), tuple(p), 0.007, 'k16_dt_st_metal', (0.10, 0.10, 0.10), 3, cap=False)
+            prev = p
+    deco.rod(tuple(P - 0.55 * np.array((U[1], 0, -U[0]))), tuple(P + 0.55 * np.array((U[1], 0, -U[0]))), 0.05, WOOD, tar, 5)

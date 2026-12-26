@@ -933,6 +933,8 @@ class Tile:
         for m, tone in ((MUD, 'mud'), (GRAVEL, 'gravel')):
             colour = (both + (np.array(ds.TONE[tone]) - both) * stony) * (v * (1 - 0.34 * wet))[:, None]
             k = smooth(to / 0.35)[:, None]
+            if mill.touches(self.rect):
+                colour = colour * mill.silt(V[:, [0, 2]])
             out[m] = np.clip((colour * k + np.array(ds.EDGE) * (1 - k)) / ds.mean_of(m), 0, 1)
         return out
 
@@ -963,7 +965,7 @@ class Tile:
         self.passages(solid, water)
         self.planks(solid, deco)
         self.abutments(solid)
-        mill.build(self, solid, deco, water, _boulder)
+        mill.build(self, solid, deco, _boulder)
         stones = self.stones(solid, deco)
         self.branches(deco)
         solid.emit(f'solid__wts_{i}_{j}', add)
@@ -1259,13 +1261,13 @@ class Tile:
         tile), y (cm above `y0`), 4 x its height (cm) + the kind."""
         import detail_street as ds
         rnd = self.rnd
-        rows, none = [], dict(y0=0, d='')
+        rows, none = mill.marsh(self), dict(y0=0, d='')
         F = self.F
         A, B, C = (self.V[F[:, q]] for q in range(3))
         area = np.abs(np.cross(B - A, C - A)[:, 1]) / 2
         M = (A + B + C) / 3
         near = np.nonzero((self.w['sd'][F].min(1) < 2.4) & (area > 1e-4))[0]
-        if not len(near):
+        if not len(near) and not rows:
             return none
         n = rnd.poisson(area[near] * 5.5)
         t = np.repeat(near, n)
@@ -1366,6 +1368,7 @@ class Tile:
                 out['flow'].append(dict(kind=c.kind, name=c.name, p=[round(float(q), 2) for a in part for q in (*c.P[a], c.level[a], v[a])]))
         if x0 <= mill.at(16, 4)[0] < x1 and z0 <= mill.at(16, 4)[1] < z1:
             out['flow'].append(mill.flow())
+            out['falls'] = mill.falls()
         return out
 
 

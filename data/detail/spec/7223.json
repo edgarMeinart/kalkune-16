@@ -16,29 +16,7 @@
  "parts": [],
  "bare": [],
  "nalichnik": false,
- "features": [
-  {
-   "kind": "gate",
-   "side": "street",
-   "u": 0.12,
-   "w": 2.1,
-   "colour": "#5e2f28"
-  },
-  {
-   "kind": "gate",
-   "side": "street",
-   "u": 0.31,
-   "w": 2.0,
-   "colour": "#4c3029"
-  },
-  {
-   "kind": "gate",
-   "side": "street",
-   "u": 0.875,
-   "w": 1.5,
-   "colour": "#5e2f28"
-  }
- ],
+ "features": [],
  "fence": null,
  "plants": [],
  "entrances": 1,
@@ -53,12 +31,7 @@
   "mat": "brick_red",
   "colour": "#a47a62",
   "colour2": null,
-  "wear": 2,
-  "low": {
-   "h": 0.85,
-   "mat": "brick_red",
-   "colour": "#955f4c"
-  }
+  "wear": 2
  },
  "plinth_h": 0.22,
  "roof": {
@@ -234,7 +207,7 @@
       "section": 0
      },
      {
-      "name": "Проход",
+      "name": "Площадка",
       "kind": "corridor",
       "u0": 14.02,
       "v0": 0.3,
