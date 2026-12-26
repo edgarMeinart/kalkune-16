@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE))]
 import review_roads as W, road_place, road_views as V, roads, schema, survey_roads as S  # noqa: E402
 import numpy as np  # noqa: E402
-import road_rasters as R, road_verge, shapely  # noqa: E402
+import road_rasters as R, road_things, road_verge, shapely  # noqa: E402
 from geo import Frame  # noqa: E402
 
 SIGN = dict(kind='sign', x=20.0, z=0.0, h=2.8, yaw=270.0, source='lidar', id='sign:20_0', code='206')
@@ -278,6 +278,15 @@ class Standing(unittest.TestCase):
         self.assertIsNone(self.place('sign', 0, 3.8, 90.0, '206'))
         self.assertEqual(self.place('sign', 0, 3.8, 300.0, '206')[2], 270.0)                # a photo from the side: the plate turns to its arm
         self.assertEqual(self.place('sign', 0, 3.8, 90.0, '535')[2], 90.0)                  # both sides read a crossing
+
+
+class Twins(unittest.TestCase):
+    def test_one_sign_in_two_photos_stands_once_two_signs_in_one_photo_stay(self):
+        sign = lambda x, *photos, code='206': dict(id=f'sign:{x}_0', kind='sign', x=float(x), z=0.0, code=code, photos=list(photos))
+        two = [sign(0, 'a', 'b'), sign(5, 'c')]
+        self.assertEqual([t['x'] for t in road_things.Things.alone(two)], [0.0])
+        for both in ([sign(0, 'a'), sign(5, 'a')], [sign(0, 'a'), sign(5, 'c', code='301')], [sign(0, 'a'), sign(9, 'c')]):
+            self.assertEqual(len(road_things.Things.alone(both)), 2)
 
 
 class Curbs(unittest.TestCase):

@@ -5,6 +5,27 @@
  ],
  "segments": [
   {
+   "id": 168019414,
+   "s0": 50.0,
+   "s1": 75.0,
+   "road": {
+    "surface": "dirt",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": []
+  },
+  {
    "id": 168019420,
    "s0": 150.0,
    "s1": 175.0,
@@ -219,6 +240,27 @@
      "dist": 2.8
     }
    ]
+  },
+  {
+   "id": 716932440,
+   "s0": 0.0,
+   "s1": 25.0,
+   "road": {
+    "surface": "dirt",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": []
   },
   {
    "id": 716932450,

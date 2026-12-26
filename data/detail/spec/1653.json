@@ -199,7 +199,11 @@
  "notes": [
   "door on the right side: no photo shows one"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#3f6b3f"
+ },
  "parts": [],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

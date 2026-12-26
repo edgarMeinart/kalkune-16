@@ -92,7 +92,7 @@ class Things:
         with open(os.path.join(road_place.DETAIL, 'roads_hand.json'), encoding='utf-8') as f:
             self.crossings = shapely.MultiPoint(json.load(f)['zebras'])
         foot = [l for l in self.m.links if l.cls == 'path' and l.tags.get('footway') == 'crossing']
-        ftree = shapely.STRtree([shapely.LineString(l.pts) for l in foot])
+        ftree, painted = shapely.STRtree([shapely.LineString(l.pts) for l in foot]), []
         for l in self.m.links:
             if l.cls not in ('main', 'street') or l.n not in self.m.of or not self.m.near(l.pts):
                 continue
@@ -114,9 +114,11 @@ class Things:
             isles = self.itree.query(shapely.points(X.ravel(), Z.ravel()), 'intersects')[0]
             it.ravel()[isles], light.ravel()[isles] = np.nan, np.nan
             self.zebra(l, m, k, it, light, mid, half, ftree)
-            if l.level:
-                continue
-            self.centre(l, m, k, mid, half)
+            if not l.level:
+                painted.append((l, m, k, mid, half))
+        self.seen_crossings()
+        for q in painted:                                   # the lines stop at the crossings
+            self.centre(*q)
         for x, z, r in self.m.rounds:
             self.ring(x, z, r)
 
@@ -186,20 +188,44 @@ class Things:
             c, nn, d = m.c[k[q]], m.norm[k[q]], m.dir[k[q]]
             if self.crossings.distance(shapely.Point(c)) > 8:     # the scan is years younger, and sun between trees looks the same: a photo must show it
                 continue
-            lo, hi = mid[q] - half[q] + 0.35, mid[q] + half[q] - 0.35
-            band = shapely.Polygon([c + nn * hi - d * 2, c + nn * hi + d * 2, c + nn * lo + d * 2, c + nn * lo - d * 2])
-            isles = [self.isles[i].buffer(0.2) for i in self.itree.query(band, 'intersects')]
-            axis = lambda o: c + nn * o
-            free = shapely.LineString([axis(hi), axis(lo)])
-            if isles:
-                free = free.difference(shapely.unary_union(isles))
-            for g in shapely.get_parts(free):
-                if g.length < 2.2:
+            self.cross(l, c, nn, d, mid[q], half[q], 'lidar')
+
+    def seen_crossings(self):
+        """The crossings that a photo shows and the scan does not: across the nearest street."""
+        import shapely
+        for p in shapely.get_parts(self.crossings):
+            at, best = (p.x, p.y), (6.0,)
+            if any(math.dist(at, z[0]) < 8.5 for z in self.zebras):
+                continue
+            for l in self.m.links:
+                if l.cls not in ('main', 'street') or l.level or l.n not in self.m.of or not self.m.near(l.pts):
                     continue
-                e = [np.array(p) for p in (g.coords[0], g.coords[-1])]
-                ring = [e[0] - d * 2, e[0] + d * 2, e[1] + d * 2, e[1] - d * 2]
-                self.mark('zebra', 1, 'lidar', ring=ring)
-            self.zebras.append((c, l, d, nn, lo, hi))
+                m, s0, s1, _ = self.m.of[l.n]
+                k = np.flatnonzero((m.t >= s0) & (m.t <= s1))
+                if len(k):
+                    far = np.hypot(*(m.c[k] - at).T)
+                    q = int(np.argmin(far))
+                    best = min(best, (float(far[q]), l.n, l, m, k[q]), key=lambda v: v[:2])
+            if len(best) > 1:
+                _, _, l, m, q = best
+                self.cross(l, m.c[q], m.norm[q], m.dir[q], (m.l[q] + m.r[q]) / 2, (m.l[q] - m.r[q]) / 2, 'photo')
+
+    def cross(self, l, c, nn, d, mid, half, source):
+        import shapely
+        lo, hi = mid - half + 0.35, mid + half - 0.35
+        band = shapely.Polygon([c + nn * hi - d * 2, c + nn * hi + d * 2, c + nn * lo + d * 2, c + nn * lo - d * 2])
+        isles = [self.isles[i].buffer(0.2) for i in self.itree.query(band, 'intersects')]
+        axis = lambda o: c + nn * o
+        free = shapely.LineString([axis(hi), axis(lo)])
+        if isles:
+            free = free.difference(shapely.unary_union(isles))
+        for g in shapely.get_parts(free):
+            if g.length < 2.2:
+                continue
+            e = [np.array(p) for p in (g.coords[0], g.coords[-1])]
+            ring = [e[0] - d * 2, e[0] + d * 2, e[1] + d * 2, e[1] - d * 2]
+            self.mark('zebra', 1, source, ring=ring)
+        self.zebras.append((c, l, d, nn, lo, hi))
 
     def painted(self, l, m, k):
         """What the photos say about the lines at the stations k of a link: (centre, left edge, right edge), left and right as in the profile.
@@ -377,7 +403,7 @@ class Things:
         with open(os.path.join(road_place.DETAIL, 'roads_hand.json'), encoding='utf-8') as f:
             allow = {(a['photo'], a['code']) for a in json.load(f)['allow']}
         self.place = road_place.Place([b['pts'] for b in self.m.town['buildings']], road_place.fences(), self.w.solid(), [l.pts for l in self.m.links if l.cls != 'path'])
-        for t in self.photos.things:
+        for t in self.alone(self.photos.things):
             at = self.beside(t['x'], t['z'], gap=0.6)
             free = (t.get('photos') or [''])[0], t.get('code')
             code = None if free in allow else t.get('code')     # a person saw that it stands so: it may look away from the traffic of the map
@@ -400,6 +426,17 @@ class Things:
         self.lamps = {}                                     # one street has one kind of lamp
         for (rid, *kind), n in sorted(lamps.items(), key=lambda v: (v[1], str(v[0]))):
             self.lamps[rid] = kind
+
+    @staticmethod
+    def alone(things):
+        """Without the second word on one sign: the rays of two photos end some metres from each other. The sign that more photos saw stays."""
+        kept = []
+        for t in sorted(things, key=lambda t: (len(t.get('photos', [])) < 2, t['id'])):
+            twin = t['kind'] == 'sign' and len(t['photos']) == 1 and any(
+                o['kind'] == 'sign' and o.get('code') == t.get('code') and math.dist((t['x'], t['z']), (o['x'], o['z'])) < 7 and not set(t['photos']) & set(o['photos']) for o in kept)
+            if not twin:
+                kept.append(t)
+        return kept
 
     def post_near(self, x, z):
         """The poles of one line are alike: the word of the nearest pole that a photo showed."""

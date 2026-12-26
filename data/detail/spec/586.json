@@ -27,7 +27,11 @@
   "colour": "#4a4a46",
   "ridge": "across",
   "chimneys": 1,
-  "peak": 0.29
+  "peak": 0.29,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#a89a70"
+  }
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": true,
@@ -236,5 +240,6 @@
  ],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }
