@@ -1031,7 +1031,7 @@ def sheds():
                             for lo, hi in ((d[0] - t, d[0]), (d[1], d[1] + t)): b.box(lo, hi, y1, y1 + .012, k * .1475, (k + 1) * .1475, 'brick_redpaint')
         b.lamp((x0 + x1) / 2 - w * .45, (y0 + y1) / 2, 2.4, 'Сарай', 'bulb', 40)
         b.rects, b.zones = [(x0, y0, x1, y1, 2.4)], [(x0, y0, x1, y1, [], .1)]
-        for i in range(n): b.rooms.append(dict(name=f'Сарай {i + 1}', flat='', rect=[x0 + w * i, y0, x0 + w * (i + 1), y1], z=[0, 2.4], area=round(w * (y1 - y0), 1)))
+        for i in range(n): b.rooms.append(dict(name=f'Сарай {i + 1}', flat='', rect=[x0 + w * i, y0, x0 + w * (i + 1), y1], z=[0, 2.1 if s9 else 2.4], area=round(w * (y1 - y0), 1)))      # S9: the light of the rooms ends under the low eave, else its roof is dark there
         return b
     row('S9', 77.88, -223.39, 109.9, -9.75, 9.75, -4.0, 4.0, [(-4.0, 2.75), (-2.6, 3.5), (4.0, 2.55)], 1, 8, 'Сараи за домом 9 (1991)')
     row('S11', 111.37, -185.31, 110.7, -9.7, 9.7, -3.0, 3.0, [(-3.0, 3.7), (3.0, 2.5)], 1, 7, 'Сарай дома 11 (1991)')
