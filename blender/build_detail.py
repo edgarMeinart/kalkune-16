@@ -48,6 +48,7 @@ import detail_forms as forms  # noqa: E402
 import detail_furn as furn  # noqa: E402
 import detail_plans as plans  # noqa: E402
 import detail_loggia as loggia  # noqa: E402
+import detail_kita as kita  # noqa: E402
 import detail_mill as mill  # noqa: E402
 import detail_parts as parts
 import detail_sheds as sheds  # noqa: E402
@@ -61,7 +62,7 @@ h01 = furn.h01
 TOWN = json.load(open(os.path.join(ROOT, 'data', 'town', 'town.json'), encoding='utf-8'))
 TX0, TZ0, TILE = TOWN['tiles']['x0'], TOWN['tiles']['z0'], TOWN['tiles']['size']
 # in the map, but not there in 2011 (`gone` of town.json says why): only the box in the base tile must go, nothing keeps away from it
-GONE = frozenset(b['id'] for b in TOWN['buildings'] if b.get('gone')) | mill.HAND      # mill.HAND: detail_mill.py makes them another way
+GONE = frozenset(b['id'] for b in TOWN['buildings'] if b.get('gone')) | mill.HAND | kita.HAND      # HAND: detail_mill.py and detail_kita.py make them another way
 CENTRES = np.array([b['rect'][:2] if b.get('rect') and b['id'] not in GONE else (1e9, 1e9) for b in TOWN['buildings']])
 STREET = os.path.join(os.path.dirname(ROOT), '.street')
 SPEC_DIRS = [os.path.join(ROOT, 'data', 'detail', 'spec')]
@@ -113,6 +114,16 @@ class Ground:
                     self._set(np.concatenate([self.T, self._tris(json.load(open(path, encoding='utf-8')))]))
                 else:
                     print(f'ground: no {os.path.basename(path)} for a house at the border')
+
+    def asphalt(self, ring, but):
+        """Asphalt lies in the ring (x, z), 0.35 m or more outside of the ring `but` (check_detail.outside)."""
+        if self.hard is None:
+            self.hard = np.concatenate([np.zeros((0, 3, 3)), *(np.array(m['pos'], np.float64).reshape(-1, 3)[np.array(m['idx'], int).reshape(-1, 3)] for m in self.data['meshes'] if 'asphalt' in m['material'])])[:, :, (0, 2)].mean(1)
+        lo, hi = np.min(ring, 0), np.max(ring, 0)
+        P = self.hard[((self.hard > lo) & (self.hard < hi)).all(1)].tolist()
+        return any(inside(ring, *p) and not inside(but, *p) and min(seg_dist(*p, *a, *b)[0] for a, b in zip(but, but[1:] + but[:1])) > 0.35 for p in P)
+
+    hard = None
 
     def near(self, x0, z0, x1, z1):
         return self.T[(self.lo[:, 0] <= x1) & (self.hi[:, 0] >= x0) & (self.lo[:, 1] <= z1) & (self.hi[:, 1] >= z0)]
@@ -254,6 +265,8 @@ def spec_path(bid):
 
 
 def load_spec(b):
+    if 'spec_' in b:                        # a wing of detail_kita.py
+        return b['spec_']
     p = spec_path(b['id'])
     if p:
         return json.load(open(p, encoding='utf-8'))
@@ -272,7 +285,7 @@ def load_spec(b):
     if any(k in outbuildings() or spec_path(k) for k in around if k != b['id'] and holds(TOWN['buildings'][k], b, 0.5)):          # a shed that stands mostly in a house stood in its rooms
         return {**sheds.spec_of(b, []), 'hidden': True}
     near = [TOWN['buildings'][i] for i in np.nonzero(np.hypot(*(CENTRES - c).T) < 40)[0].tolist() if i != b['id']]
-    return sheds.spec_of(b, [(q['pts'], q['type'] in KIND) for q in near])
+    return {**sheds.spec_of(b, [(q['pts'], q['type'] in KIND) for q in near]), **kita.SHEDS.get(b['id'], {})}
 
 
 DOOR_ROOM = 1.2             # m: the least free depth before a street door, a person gets out between two walls
@@ -463,6 +476,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         self.geo = {n: DGeo() for n in ('solid', 'deco', 'glass', 'blind')}
         self.chunks = {}
         self.rooms, self.panes, self.doors, self.inst, self.notes = [], [], [], defaultdict(list), []
+        self.ground = ground
         self._heights(ground)
         self.fronts = []                # what stands before the facades at the doors, canopies and porches: (side, a0, a1, y0, y1)
         self._lights = []
@@ -670,7 +684,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
             rows = defaultdict(list)
             for w in self._loggia_doors(sd, fc):
                 if w['type'] == 'attic' or w['floor'] >= self.storeys:
-                    attic.append((fc['side'], sd.at(w['u']), w))
+                    if not any(q[0] == fc['side'] and abs(q[1] - sd.at(w['u'])) < (q[2]['w'] + w['w']) / 2 + 0.2 for q in attic):       # the gable has one row of them
+                        attic.append((fc['side'], sd.at(w['u']), w))
                     continue
                 wd = min(max(w['w'], 0.5 if self.enter else 0.0), sd.len - 1.4)          # a room takes no narrower one (`validate` of the plans)
                 a = min(max(sd.at(w['u']), sd.lo + 0.65 + wd / 2), sd.hi - 0.65 - wd / 2)
@@ -781,7 +796,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
             hin = plans.HouseIn(self.bid, self.L, self.W, self.t, self.kind, self.storeys, self.sh, [w for w, _ in wins], [(d[0], d[1]) for d in to], None)
             plan = plans.make_plan(hin)
             if plan.floors and not plans.validate(plan, hin) and not self._blind_doors(plan) and not self._stray_doors(plan):
-                self.notes.append(f'street door on {name}: no plan with the door of the photo')
+                if any(f['side'] == doors[0][0] and f['door'] and not f.get('inferred') for f in self.spec['facades']) if doors else False:        # a door that no photo shows may stand elsewhere
+                    self.notes.append(f'street door on {name}: no plan with the door of the photo')
                 doors[:] = to
                 return 0.0, plan, wins, hin, []
         return None
@@ -1236,7 +1252,11 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         pick = h01(*key, 'cur')
         col = ('#a8674a', '#8c8f5a', '#b59a5c', '#7d6a80', '#9a4a42', '#6f8590')[int(h01(*key, 'c') * 6)]
         if kind in ('kitchen', 'bath') or (kind is None and pick < 0.3):
-            self._cloth(d, sd, a0, a1, dm, y0, y0 + (y1 - y0) * (0.45 if kind != 'bath' else 0.72), tul, 0.012)
+            low = (y1 - y0) * (0.45 if kind != 'bath' else 0.72)
+            if kind != 'bath':                          # a low window: one cloth, the two would hang in each other
+                low = min(low, y1 - y0 - 0.26)
+            if low > 0.1:
+                self._cloth(d, sd, a0, a1, dm, y0, y0 + low, tul, 0.012)
             if kind != 'bath':
                 self._cloth(d, sd, a0, a1, dm, y1 - 0.22, y1, tul if pick < 0.5 else A('in_fabric', col), 0.012)
             return
@@ -2430,6 +2450,9 @@ def houses_of(i, j, extra=()):
 
 
 def make_house(b, ground):
+    if b['id'] == kita.BID:
+        _BUILT[b['id']] = kita.house(House, b, ground)
+        return _BUILT[b['id']]
     h = House.__new__(House)
     h.porch = []
     h.__init__(b, ground)

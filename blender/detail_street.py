@@ -3363,6 +3363,8 @@ def _on_road(R, Q, low=False):
             bad |= np.abs(w.project(Q[:, 0], Q[:, 1])[0]) < w.half
     if R.pave:                                                 # low: only where the wheels run
         import detail_pave
+        if low and bad.any():                                  # beside a measured carriageway its edge counts, not the width of the map
+            bad &= ~R.pave.near(Q, 1.5, low=True)
         bad |= detail_pave.measured(Q, 0.0, True) if low else R.pave.paved(Q, 0.0)
     return bad
 

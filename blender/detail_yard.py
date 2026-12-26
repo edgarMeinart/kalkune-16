@@ -233,6 +233,7 @@ class Yards:
         self.rails = [np.asarray(r['pts'], np.float64) for r in near(self.town['rails'], box, 14)]
         self.walls = [(np.asarray(b['pts'], np.float64), ring_segs(b['pts'])) for b in near([b for b in self.town['buildings'] if len(b['pts']) > 2 and not b.get('gone')], box, 3)]
         self.hedges = []
+        self.porches = [np.asarray(q, np.float64) for h in sorted({h for p in self.plots.values() for h in p['houses']}) for q in {tuple(map(tuple, q)) for d in front_doors(h) for q in d[2]}] if front_doors else []
         # the corners of all borders there: those nearer than 0.5 m are one corner (the first in the order of x, z)
         lo, hi = P.min(0) - 2, P.max(0) + 2
         N = sorted({(float(p[0]), float(p[1])) for b in L['borders'].values() for p in b['line'] if lo[0] < p[0] < hi[0] and lo[1] < p[1] < hi[1]})
@@ -472,6 +473,8 @@ class Yards:
         bad |= (P > (x0 - 0.15, z0 - 0.15)).all(1) & (P < (x1 + 0.15, z1 + 0.15)).all(1)
         for r in self.rails:
             bad |= seg_dist(P, r[:-1], r[1:]) < 2.6
+        for H in self.porches:                                       # the steps before a door that come up to the road: the fence ends at them
+            bad |= in_poly(H.tolist(), P[:, 0], P[:, 1])
         return bad
 
     def _border(self, k, b, f, line, more=()):

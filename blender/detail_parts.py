@@ -55,8 +55,15 @@ class Parts:
             sd = Side(p['side'], rect)
             w = min(p['w'], sd.len + (3.0 if p['inside'] else 0.0))
             a = min(max(sd.at(p['u']), sd.lo + w / 2), sd.hi - w / 2) if w <= sd.len else sd.at(0.5)
-            r = sd.b6(a - w / 2, a + w / 2, -p['d'], 0, 0, 1)
-            r = (r[0], r[2], r[1], r[3])
+            d, on_road = p['d'], True
+            while d > 0.99 and on_road:                         # its depth is a guess: it ends before the asphalt
+                r = sd.b6(a - w / 2, a + w / 2, -d, 0, 0, 1)
+                r = (r[0], r[2], r[1], r[3])
+                on_road = self.ground.asphalt([self.world((u, v, 0))[::2] for u, v in ((r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3]))], [tuple(q) for q in self.b['pts']])
+                d -= 0.25
+            if on_road:
+                self.notes.append(f'part on {p["side"]} dropped: it would stand on the road')
+                continue
             at = [(u, v) for u in np.linspace(r[0] + 0.1, r[2] - 0.1, 5) for v in np.linspace(r[1] + 0.1, r[3] - 0.1, 5)]
             if not p['open'] and sum(self._at_neighbour([q], 0.0) for q in at) > 5 or any(q[0] + 0.05 < r[2] and r[0] + 0.05 < q[2] and q[1] + 0.05 < r[3] and r[1] + 0.05 < q[3] for q, _ in rows):
                 self.notes.append(f'part on {p["side"]} dropped: no free place')
