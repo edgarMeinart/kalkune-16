@@ -278,7 +278,7 @@ const WEATHER = {
   k16_gar_dirt: { macro: 0.2, wet: 1, puddles: 1, leaves: 0.3 },
   // the quarter at Jubilejas iela: the materials that are only outside (export_kvartal.py)
   ...Object.fromEntries(['pink', 'pale', 'yellow', 'white', 'peach', 'orange', 'green', 'hut'].map((n) => [`k16_kv_plaster_${n}`, { macro: 0.16, wet: 0.7 }])),
-  k16_kv_brick_white: { macro: 0.16 }, k16_kv_brick_red: { macro: 0.16 }, k16_kv_brick_chimney: { macro: 0.16, wet: 0.7 },
+  k16_kv_brick_white: { macro: 0.16 }, k16_kv_brick_rose: { macro: 0.16 }, k16_kv_brick_redpaint: { macro: 0.12 }, k16_kv_brick_red: { macro: 0.16 }, k16_kv_brick_chimney: { macro: 0.16, wet: 0.7 },
   k16_kv_boulder: { macro: 0.16, wet: 0.8, leaves: 0.15 },
   k16_kv_slate: { macro: 0.16, wet: 1, leaves: 0.15 }, k16_kv_slate_brown: { macro: 0.16, wet: 1, leaves: 0.15 },
   k16_kv_sheet_grey: { wet: 1 }, k16_kv_sheet_green: { wet: 1 }, k16_kv_sheet_white: { wet: 1 }, k16_kv_sheet_red: { wet: 1 },

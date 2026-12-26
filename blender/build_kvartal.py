@@ -24,6 +24,7 @@ MAT = {
     'plinth': ('curb.jpg', (2.5, 2.5), '#8d8578', .95, 0), 'concrete': ('town_wall_panel.jpg', (3, 3), '#a5937f', .95, 0),
     'tower_conc': ('wt_concrete.jpg', (3, 3.6), '#958b7c', .95, 0), 'slab': ('curb.jpg', (2.5, 2.5), '#8f8c86', .95, 0),
     'brick_white': ('town_wall_silicate.jpg', (2, 2), '#d9d5c8', .9, 0), 'brick_red': ('town_wall_brick.jpg', (2, 2), '#925844', .9, 0),
+    'brick_rose': ('town_wall_silicate.jpg', (2, 2), '#c4ab9b', .9, 0), 'brick_redpaint': ('town_wall_silicate.jpg', (2, 2), '#86352a', .85, 0),      # the sheds behind house 9
     'brick_chimney': ('town_wall_brick.jpg', (2, 2), '#c98a62', .9, 0), 'boulder': ('@boulder', (2.8, 2.8), None, .95, 0),
     'slate': ('town_roof_slate.jpg', (1.2, 1.2), '#6f6f6c', .9, 0), 'slate_brown': ('town_roof_slate.jpg', (1.2, 1.2), '#6d4f45', .9, 0),
     'felt': ('town_roof_felt.jpg', (2, 2), '#77746f', .95, 0), 'sheet_grey': ('town_roof_metal.jpg', (1.2, 1.2), '#c9ced2', .45, .4),
@@ -34,7 +35,7 @@ MAT = {
     'frame_red': (None, 0, '#9a5a44', .7, 0), 'glass': ('@glass', 0, None, 0, 0), 'glass_dirty': ('@glass_dirty', 0, None, 0, 0), 'sill': (None, 0, '#9b9d9e', .5, .4),
     'casing': (None, 0, '#ece8dc', .6, 0), 'wood': ('door_planks.jpg', (1.3, 1.3), '#8d7a62', .8, 0), 'wood_grey': ('door_planks.jpg', (1.6, 1.6), '#8f877b', .85, 0),
     'door_in': (None, 0, '#e9e4d6', .55, 0), 'door_flat': ('door_leather.png', (.9, 2.1), '#4c2b1f', .6, 0), 'door_brown': (None, 0, '#5e2f25', .5, .1), 'door_steel': (None, 0, '#7d8484', .5, .5),
-    'door_rust': ('wt_rust.jpg', (2, 2), '#8a5a48', .8, .3), 'door_shed': ('door_planks.jpg', (1.3, 1.3), '#7c3b30', .7, 0), 'door_green': ('door_planks.jpg', (1.3, 1.3), '#5d7a55', .7, 0),
+    'door_rust': ('wt_rust.jpg', (2, 2), '#8a5a48', .8, .3), 'door_shed': ('door_planks.jpg', (1.3, 1.3), '#7c3b30', .7, 0), 'door_green': ('door_planks.jpg', (1.3, 1.3), '#5d7a55', .7, 0), 'door_red': ('door_planks.jpg', (1.3, 1.3), '#8e2b22', .6, 0),
     'metal': (None, 0, '#b9bcbd', .35, .9), 'metal_dark': (None, 0, '#33383a', .5, .7), 'metal_grey': (None, 0, '#9ba1a1', .5, .5), 'steel_rust': ('wt_rust.jpg', (1.5, 1.5), '#9b8779', .8, .4),
     'black': (None, 0, '#191919', .6, 0), 'white': (None, 0, '#f2f1ec', .5, 0), 'opal': (None, 0, '#fff4dc', .4, 0), 'opal_off': (None, 0, '#dcd8cc', .4, 0), 'bulb': ('@bulb', 0, None, 0, 0),
     'lampshade': (None, 0, '#d8a765', .8, 0), 'plaster': ('plaster.png', (2, 2), '#ddd8cc', .95, 0), 'whitewash': ('whitewash.png', (2, 2), None, .95, 0),
@@ -988,26 +989,43 @@ def august_fence(ground):
 
 # ------------------------------------------------------------------------------------------------------------- the sheds
 
+S9_DOORS = ('door_red', 'door_steel', 'door_brown', 'door_red', 'door_green', 'door_red', 'door_steel', 'door_red')
+
+
 def sheds():
     kinds = ['door_shed', 'door_green', 'door_rust', 'wood_grey', 'door_steel']
     def row(name, cx, cz, g, x0, x1, y0, y1, prof, side, n, title):
-        """`prof`: (y, z) points of the roof; `side`: the y side with the doors."""
+        """`prof`: (y, z) points of the roof; `side`: the y side with the doors. S9 is after the photos of 2011: rose silicate
+        brick, the end to the street white, red gates among others, the roof on the walls with boards round its edge."""
+        s9 = name == 'S9'; brick, up = ('brick_rose', .03) if s9 else ('brick_white', -.08)
         b = new(name, cx, cz, 50 if name == 'S9' else 140, g, title)
         zt = lambda y: next(a[1] + (c[1] - a[1]) * (y - a[0]) / (c[0] - a[0]) for a, c in zip(prof, prof[1:]) if a[0] <= y <= c[0] + 1e-6)
         w = (x1 - x0) / n; ds = [(x0 + w * (i + .5) - .45, x0 + w * (i + .5) + .45, 0, 2.0) for i in range(n)]
         for y, s in ((y0 + .13, -1), (y1 - .13, 1)):
-            h = zt(y0 if s < 0 else y1) - .08; hs = ds if s == side else []
-            b.wall('x', y, .26, x0, x1, -.4, h, *(('brick_white', 'whitewash') if s < 0 else ('whitewash', 'brick_white')), hs, edge='brick_white')
+            h = zt(y0 if s < 0 else y1) + up; hs = ds if s == side else []
+            b.wall('x', y, .26, x0, x1, -.4, h, *((brick, 'whitewash') if s < 0 else ('whitewash', brick)), hs, edge=brick)
             for d in hs: b.apron('x', d[0], d[1], y0 if s < 0 else y1, s, .03)
-            for i, d in enumerate(hs): b.door('x', y, d[0], d[1], .03, 2.0, 'lo', s, kinds[(i * 2 + len(name)) % 5], 'shed', open=60 if i == 1 else 0)
+            for i, d in enumerate(hs): b.door('x', y, d[0], d[1], .03, 2.0, 'lo', s, (S9_DOORS[i] if s9 else kinds[(i * 2 + len(name)) % 5]), 'shed', open=60 if i == 1 else 0)
         for x, s in ((x0, -1), (x1, 1)):
-            for d, q in ((0, s), (s * -.26, -s)): b.poly([(x + d, y0, -.4), (x + d, y1, -.4)] + [(x + d, y, z - .08) for y, z in reversed(prof)], 'brick_white' if q == s else 'whitewash', (q, 0, 0))
+            for d, q in ((0, s), (s * -.26, -s)): b.poly([(x + d, y0, -.4), (x + d, y1, -.4)] + [(x + d, y, z + up) for y, z in reversed(prof)], ('brick_white' if not s9 or -b.f.P(x, 0, 0)[1] > cz else brick) if q == s else 'whitewash', (q, 0, 0))
         for i in range(1, n):
             x = x0 + w * i; b.poly([(x, y0 + .26, 0), (x, y1 - .26, 0)] + [(x, min(max(y, y0 + .26), y1 - .26), z - .1) for y, z in reversed(prof)], 'whitewash', (1, 0, 0)); b.poly([(x - .1, y0 + .26, 0), (x - .1, y1 - .26, 0)] + [(x - .1, min(max(y, y0 + .26), y1 - .26), z - .1) for y, z in reversed(prof)], 'whitewash', (-1, 0, 0))
         b.poly([(x0, y0, .03), (x1, y0, .03), (x1, y1, .03), (x0, y1, .03)], 'conc_floor', (0, 0, 1))
         P = [(y0 - .3, prof[0][1] - .3 * (prof[1][1] - prof[0][1]) / (prof[1][0] - prof[0][0]))] + prof[1:-1] + [(y1 + .3, prof[-1][1] + .3 * (prof[-1][1] - prof[-2][1]) / (prof[-1][0] - prof[-2][0]))]
         for a, c in zip(P, P[1:]):
             for dz, sg, m in ((.06, 1, 'slate'), (0, -1, 'wood_grey')): b.poly([(x0 - .25, a[0], a[1] + dz), (x1 + .25, a[0], a[1] + dz), (x1 + .25, c[0], c[1] + dz), (x0 - .25, c[0], c[1] + dz)], m, (0, 0, sg))
+        if s9:
+            with b.deco():
+                for y, z, s in ((P[0][0], P[0][1], -1), (P[-1][0], P[-1][1], 1)): b.box(x0 - .27, x1 + .27, min(y, y + s * .03), max(y, y + s * .03), z - .13, z + .07, 'metal_grey')
+                for x, s in ((x0 - .25, -1), (x1 + .25, 1)):
+                    for a, c in zip(P, P[1:]):
+                        for e, q in ((x + s * .03, s), (x, -s)): b.poly([(e, a[0], a[1] - .13), (e, c[0], c[1] - .13), (e, c[0], c[1] + .07), (e, a[0], a[1] + .07)], 'wood_grey', (q, 0, 0))
+                        for z, q in ((.07, 1), (-.13, -1)): b.poly([(x, a[0], a[1] + z), (x + s * .03, a[0], a[1] + z), (x + s * .03, c[0], c[1] + z), (x, c[0], c[1] + z)], 'wood_grey', (0, 0, q))
+                for i, d in enumerate(ds):                             # the bricks round the red gates have their paint
+                    if S9_DOORS[i] == 'door_red':
+                        for k in range(14):
+                            t = .15 if k % 2 else .27
+                            for lo, hi in ((d[0] - t, d[0]), (d[1], d[1] + t)): b.box(lo, hi, y1, y1 + .012, k * .1475, (k + 1) * .1475, 'brick_redpaint')
         b.lamp((x0 + x1) / 2 - w * .45, (y0 + y1) / 2, 2.4, 'Сарай', 'bulb', 40)
         b.rects, b.zones = [(x0, y0, x1, y1, 2.4)], [(x0, y0, x1, y1, [], .1)]
         for i in range(n): b.rooms.append(dict(name=f'Сарай {i + 1}', flat='', rect=[x0 + w * i, y0, x0 + w * (i + 1), y1], z=[0, 2.4], area=round(w * (y1 - y0), 1)))
