@@ -132,8 +132,8 @@ def land():
             _LAND['yards'][y['plot']] = y
         hand = os.path.join(DETAIL, 'fences_hand.json')                 # fences on land that is no plot: read by a person in the photos
         rows = json.load(open(hand, encoding='utf-8')) if os.path.exists(hand) else []
-        _LAND['borders'].update({f['id']: dict(id=f['id'], line=f['line'], a=None, b=None, kind='street') for f in rows})
-        _LAND['hand'] = [dict(gate=None, wicket=None, gap=None, inferred=False, **{k: f[k] for k in ('id', 'type', 'h', 'colour')}) for f in rows]
+        _LAND['borders'].update({f['id']: dict(id=f['id'], line=f['line'], a=f.get('plot'), b=None, kind='street') for f in rows})
+        _LAND['hand'] = [{**dict(gate=None, wicket=None, gap=None, inferred=False), **{k: v for k, v in f.items() if k not in ('line', 'why', 'plot')}} for f in rows]
         _LAND['glass'] = _greenhouses(_LAND['yards'])
     return _LAND
 
@@ -146,6 +146,17 @@ def fence_lines():
         S = np.array([s for k in sorted(on) for s in zip(L['borders'][k]['line'], L['borders'][k]['line'][1:])], np.float64).reshape(-1, 2, 2)
         L['lines'] = S[:, 0], S[:, 1]
     return L['lines']
+
+
+def over_road(P):
+    """The points at a fence whose gate stands on the drive itself (`over` in fences_hand.json)."""
+    L = land()
+    on = np.zeros(len(P), bool)
+    for f in L['hand']:
+        if f.get('over'):
+            line = np.array(L['borders'][f['id']]['line'], np.float64)
+            on |= seg_dist(P, line[:-1], line[1:]) < 0.4
+    return on
 
 
 def _greenhouses(yards):
@@ -505,7 +516,7 @@ class Yards:
                 if d <= 0 or a >= ln:
                     continue
                 m = (s > a + 1e-6) & (s < d - 1e-6)
-                if what and not bad[m].any():
+                if what and (f.get('over') or not bad[m].any()):          # over: a gate that a person read in a photo stands on the drive itself
                     self._part(what, p0 + u * max(a, 0), p0 + u * min(d, ln), look if kind != 'hedge' else {**look, 'kind': 'picket', 'h': min(look['h'], 1.4)})
                 bad |= m
             free = ~bad
@@ -1148,7 +1159,7 @@ class Yards:
                 err.append(f'yards: {0.25 * hole.sum():.1f} m of planned fence are missing, e.g. at {S[hole][0].round(1).tolist()}')
             P = np.concatenate([a + (b - a) * np.linspace(0.02, 0.98, 14)[:, None] for a, b, _ in D])
             own = np.repeat(np.arange(len(D)), 14)
-            for what, bad in (('in a house', _in_house(self.built, P, 0.05)), ('on a road', ds._on_road(self.R, P))):
+            for what, bad in (('in a house', _in_house(self.built, P, 0.05)), ('on a road', ds._on_road(self.R, P) & ~over_road(P))):
                 if bad.any():
                     err.append(f'yards: {len(set(own[bad].tolist()))} panels {what}, e.g. border {D[own[bad][0]][2]["border"]} at {P[bad][0].round(1).tolist()}')
             twice = []

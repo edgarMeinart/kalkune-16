@@ -1,4 +1,8 @@
 [
  {"id": 900001, "line": [[-382.05, -235.9], [-388.6, -272.0], [-397.3, -322.0], [-405.7, -369.8]], "type": "concrete", "h": 2.2, "colour": "#a9a9a2",
-  "why": "Strādnieku iela: the wall of the works along the road, on land that is no plot of the cadastre (photos r39066585_4f to _8f of September 2011)"}
+  "why": "Strādnieku iela: the wall of the works along the road, on land that is no plot of the cadastre (photos r39066585_4f to _8f of September 2011)"},
+ {"id": 900002, "plot": "05000160109", "line": [[550.7, -304.85], [545.1, -306.4]], "type": "chainlink", "h": 1.5, "colour": "#2f7d57", "gate": 0.62, "wicket": 0.12, "over": true,
+  "why": "the green gate and wicket of the kindergarten, house 7398 (photo r716932461_0f of September 2011)"},
+ {"id": 900003, "plot": "05000160109", "line": [[545.1, -306.4], [541.8, -306.0], [506.0, -322.9]], "type": "chainlink", "h": 1.5, "colour": "#8a8c88",
+  "why": "the fence of the kindergarten: the border 1784 of the cadastre lies on the edge of the road"}
 ]

@@ -1863,6 +1863,9 @@ class Pave:
             n = self.area_of(Q)
             on = (n >= 0) & low[np.maximum(n, 0)] & (not name.startswith(('railing', 'beam')))
             on &= seg_dist(Q, self.A, self.B, 1.0) > 0.05
+            if name[:3] in ('yg_', 'yw_', 'yp_') and on.any():
+                import detail_yard
+                on &= ~detail_yard.over_road(Q)
             if on.any():
                 err.append(f'{int(on.sum())} {name} on a carriageway, e.g. at {at(Q[on][0])}')
             if name.startswith(('lamp_', 'pole_', 'sign_', 'tl_', 'bollard', 'street_cabinet', 'shelter', 'railing', 'beam')):

@@ -418,6 +418,12 @@ def rooms(h):
     if not h.plan:
         return out
     F = bd.k16.FURN
+    # a door or a window that the wall of its room does not know: the room is shut there, no ray leaves it
+    for f in h.plan.floors:
+        for what, r, side, a in [('door', d.room_a, d.side, sum(d.span) / 2) for d in f.doors if d.kind == 'outer'] + [('window', w.room, w.side, (w.a0 + w.a1) / 2) for w in f.windows]:
+            q = h.rooms[h.rid[(f.level, r)]]
+            if not any(s[0] < a < s[1] for s in q['sides'][side][1]):
+                out.append(f'house {h.bid}: room {q["name"]} has a wall behind its {what} on {side} at {a:.1f}')
     for i, q in enumerate(h.rooms):
         if q['c'] < 0:
             continue
@@ -689,10 +695,11 @@ def main():
             # the chunk against the outer shell (seen together) and against the chunks beside it
             allg = [(f'outside {n}', g) for n, g in ext] + [(f'chunk {c} {n}', g[n]) for c, g in h.chunks.items() for n in ('solid', 'deco')]
             faults['coplanar'] += [x for x in coplanar(allg, f'{w} all') if x.count('chunk') + x.count('outside') == 2 and len({p.split()[0] + p.split()[1] for p in x.split(': ', 1)[1].split(' | ')}) == 2]
-            faults['normals'] += normals(h)
-            faults['gaps'] += gaps(h)
             faults['doors'] += doors(h)
-            faults['rooms'] += rooms(h)
+            for q in getattr(h, 'wings', None) or [h]:             # detail_kita.py: a house of several rectangles
+                faults['normals'] += normals(q)
+                faults['gaps'] += gaps(q)
+                faults['rooms'] += rooms(q)
             h.peers = houses
             faults['touching'] += touching(h)
         if only != 'street':
