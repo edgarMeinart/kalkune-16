@@ -85,7 +85,7 @@ export function createPits({ scene, world, light }) {
     mesh.receiveShadow = true;
     mesh.renderOrder = 1;
     scene.add(mesh);
-    pits.push({ mesh, p: point.clone() });
+    pits.push({ mesh, p: point.clone(), size });
     if (pits.length > CAP) drop(0);
     return true;
   }
@@ -98,11 +98,11 @@ export function createPits({ scene, world, light }) {
     add,
     get count() { return pits.length; },
     clear() { while (pits.length) drop(pits.length - 1); },
-    /** A later hole takes the pits in it. */
+    /** A later hole takes the pits that it touches. */
     update() {
       if (world.holeGen === holeGen) return;
       holeGen = world.holeGen;
-      for (let i = pits.length - 1; i >= 0; i--) if (world.sdf(pits[i].p.x, pits[i].p.y, pits[i].p.z) < 0) drop(i);
+      for (let i = pits.length - 1; i >= 0; i--) if (world.sdf(pits[i].p.x, pits[i].p.y, pits[i].p.z) < 0.7 * pits[i].size) drop(i);
     },
   };
 }

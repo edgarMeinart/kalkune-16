@@ -3,6 +3,7 @@ import { asset } from './assets.js';
 import { FX_LAYER, SOFT, FOG } from './autumn.js';
 import { GUN } from './arsenal.js';
 import { createPits } from './pits.js';
+import { createSoot } from './soot.js';
 
 // Shot effects: bullet holes and stains (decals), dust, chips, sparks, blood, muzzle flashes, rocket trails,
 // electric arcs.
@@ -154,6 +155,10 @@ export function createFx({ scene, octree, world, light, ambient }) {
     mesh.renderOrder = 1;
     return mesh;
   }
+  // the same material without instances: its program is that of the pits
+  const sootMat = new THREE.MeshStandardMaterial({ name: 'k16_soot', map: decalTex, normalMap: decalNor, transparent: true, depthWrite: false, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+  light.patch(sootMat);
+  const soot = createSoot({ scene, world, material: sootMat, tile: (u, v) => [(TILE.scorch % 4 + u) / 4, (3 - Math.floor(TILE.scorch / 4) + v) / 4] });
   const decals = decalMesh(DECALS);
   decals.count = 0;
   scene.add(decals);
@@ -581,7 +586,7 @@ export function createFx({ scene, octree, world, light, ambient }) {
 
   /** A rocket glances off a surface at `point` and flies on along `out`: a long scorch, a fan of sparks, chips, dust. */
   function glance(point, normal, surface, out) {
-    decal(point, normal, TILE.scorch, 0.35, out, 4);
+    soot.add(point, normal, 1.4, 0.35, out);
     const p = _back.copy(point).addScaledVector(normal, 0.03);
     particles({ n: 50, p, dir: out, cone: 0.45, speed: [6, 18], tile: P.spark, color: 0xffd27a, alpha: 2, size: 0.03, life: [0.25, 0.6], gravity: 1, drag: 1.5, stretch: 0.03, additive: true });
     chips(p, out, CHIP[surface] ?? CHIP.plaster, 14, 0.02);
@@ -643,8 +648,9 @@ export function createFx({ scene, octree, world, light, ambient }) {
   }
 
   /**
-   * A blast: scorch (not with `scorch` = false) on the surface it hit and chips of that surface (fire and smoke: destruction.js). `jet` = the
-   * flight direction of a rocket with a shaped charge: sparks.
+   * A blast: soot (not with `scorch` = false) on the surface it hit and chips of that surface (fire and smoke: destruction.js). `jet` = the
+   * flight direction of a rocket with a shaped charge: sparks. After a hole `point` and `normal` are those of the wall before it: the
+   * soot lies on what is left round the hole.
    */
   function blast(point, normal, surface, jet = null, scorch = true) {
     let p = point;
@@ -659,7 +665,7 @@ export function createFx({ scene, octree, world, light, ambient }) {
       surface ??= s.surface;
     }
     surface ??= 'plaster';
-    if (scorch) decal(p, normal, TILE.scorch, 2.2);
+    if (scorch) soot.add(p, normal, 2.2);
     const q = _back.copy(p).addScaledVector(normal, 0.05);
     particles({ n: 30, p: q, dir: normal, cone: 1.2, speed: [3, 9], tiles: CHIPS, color: CHIP[surface] ?? CHIP.plaster, size: 0.03, life: 1.4, gravity: 1, drag: 0.3, spin: 12, hold: true, sizeJitter: 0.6 });
     if (jet) heatJet(q, normal, jet);
@@ -819,12 +825,14 @@ export function createFx({ scene, octree, world, light, ambient }) {
       normal.n = additive.n = 0;
       zaps.length = 0;
       pits.clear();
+      soot.clear();
     },
     update(dt) {
       updateZaps(dt);
       normal.update(dt);
       additive.update(dt);
       pits.update();
+      soot.update();
       // a blast hole takes the decals on its wall with it: 128 decals per frame, one sweep after each change of holes
       if (world.holeGen !== sweepGen) { sweepGen = world.holeGen; sweepLeft = decals.count; }
       for (let k = 0; k < 128 && sweepLeft > 0 && decalCount; k++, sweepLeft--) {
@@ -836,8 +844,9 @@ export function createFx({ scene, octree, world, light, ambient }) {
     /** Removes the marks of the bullets at the points for which `test(x, y, z)` is true (a fence that falls). */
     wipe(test) {
       for (let i = 0; i < decals.count && decalCount; i++) if (decalLive[i] && test(decalPos[i * 3], decalPos[i * 3 + 1], decalPos[i * 3 + 2])) killDecal(i);
+      soot.changed();
     },
     pits,
-    stats: () => ({ decals: decalCount + doorRing.length, particles: normal.n + additive.n }),
+    stats: () => ({ decals: decalCount + doorRing.length, soot: soot.count, particles: normal.n + additive.n }),
   };
 }

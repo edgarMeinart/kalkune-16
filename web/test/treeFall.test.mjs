@@ -71,7 +71,7 @@ async function wood({ D, h = 12, wall = Infinity }) {
     step(s);
     return body;
   };
-  return { t, fall, told, drive, step, angle: () => THREE.MathUtils.radToDeg(Math.hypot(t.fall[0], t.fall[1])) };
+  return { t, fall, told, physics, drive, step, angle: () => THREE.MathUtils.radToDeg(Math.hypot(t.fall[0], t.fall[1])) };
 }
 
 test('a BTR drives over a birch: it falls ahead of it, and the server hears it once', async () => {
@@ -86,6 +86,15 @@ test('the same birch stops a slow car and leans', async () => {
   const s = await wood({ D: 0.24 }), body = s.drive(0, 6, 4);
   assert.ok(body.translation().x < -1.8, `${body.translation().x}`);
   assert.ok(!s.t.down && s.angle() > 2 && s.angle() < 40, `${s.angle()}`);
+});
+
+test('a tree that sways keeps its collider, one that falls loses it', async () => {
+  const s = await wood({ D: 0.24 }), seen = new Set(), all = () => { const o = []; s.physics.world.colliders.forEach((c) => { if (c.shape.type === s.physics.RAPIER.ShapeType.Cylinder) o.push(c.handle); }); return o; };
+  s.drive(0, 6, 1);
+  for (let i = 0; i < 40; i++) { s.step(0.05); for (const h of all()) seen.add(h); assert.equal(all().length, 1); }
+  assert.ok(s.angle() > 2 && seen.size === 1, `${seen.size} colliders`);
+  s.fall.lean([s.t.id, FELLED, 0, 0], 5);
+  assert.equal(all().length, 0);
 });
 
 test('a bush bows under a car, comes up again and keeps a part of it; the next car presses it lower', async () => {

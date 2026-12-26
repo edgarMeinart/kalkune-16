@@ -186,13 +186,18 @@ export function createTreeFall({ scene, camera, renderer, trees, physics, world,
         if (t.down || Math.hypot(t.x - C.pos.x, t.z - C.pos.z) < r) wanted.add(t);
       });
     }
-    for (const [t, k] of [...trunks]) if (!wanted.has(t) || k.turn !== t.fall[0] + 7 * t.fall[1]) dropTrunk(t);
+    for (const t of [...trunks.keys()]) if (!wanted.has(t)) dropTrunk(t);
     for (const t of wanted) {
-      if (trunks.has(t)) continue;
+      const old = trunks.get(t), turn = t.fall[0] + 7 * t.fall[1];
+      if (old?.turn === turn) continue;
       const s = trunkShape(t);
-      if (!s) continue;
-      trunks.set(t, { turn: t.fall[0] + 7 * t.fall[1], col: physics.world.createCollider(RAPIER.ColliderDesc.cylinder(s.half, t.r)
-        .setTranslation(s.mid.x, s.mid.y, s.mid.z).setRotation(_q.setFromUnitVectors(UP, s.dir)).setFriction(0.6).setCollisionGroups(GROUP_STATIC)) });
+      if (!s) { dropTrunk(t); continue; }
+      // a tree that sways keeps its collider: a new one for each move would let the vehicle at it sink into the trunk
+      const col = old?.col ?? physics.world.createCollider(RAPIER.ColliderDesc.cylinder(s.half, t.r).setFriction(0.6).setCollisionGroups(GROUP_STATIC));
+      if (old) col.setHalfHeight(s.half);
+      col.setTranslation(s.mid);
+      col.setRotation(_q.setFromUnitVectors(UP, s.dir));
+      trunks.set(t, { turn, col });
     }
   }
 
@@ -248,6 +253,7 @@ export function createTreeFall({ scene, camera, renderer, trees, physics, world,
       if (D >= BREAKS) chips(t, m.to.y0, dx / way, dz / way, 26);
       leaves(t, 40, 1.2);
       settle(t, s);
+      dropTrunk(t);
     } else {
       const kick = clamp(0.05 * v, 0.05, 0.8);
       m.vx += dx / way * kick;
@@ -256,7 +262,6 @@ export function createTreeFall({ scene, camera, renderer, trees, physics, world,
       else if (D >= BREAKS && s[0] - was >= 2) { audio.play('tree_snap', _p.set(t.x, t.y + 1.5, t.z), clamp(0.3 + D, 0.3, 0.8), 0, null, 0.85); leaves(t, 12, 0.6); }
       settle(t, s);
     }
-    dropTrunk(t);
   }
   function land(t, m, l) {
     const D = 2 * t.r, dx = m.to.x / l, dz = m.to.z / l;
@@ -465,7 +470,7 @@ export function createTreeFall({ scene, camera, renderer, trees, physics, world,
     /** vehicles.js: the vehicles that press them. */
     setCars(v) { cars = v; },
     /** The server (game.js): `onLean([number, angle, direction, height, ...], speed)`. */
-    onLean: null,
+    onLean() {},
     blast(p, radius, own) {
       if (own) blastNow(p, radius, true);
       else waits.push([clock + WITNESS[0] + Math.random() * (WITNESS[1] - WITNESS[0]), p.clone(), radius]);
@@ -530,7 +535,7 @@ export function createTreeFall({ scene, camera, renderer, trees, physics, world,
       for (const [t, m] of [...moving]) if (trees.get(t.id) === t) move(t, m, Math.min(dt, 0.05)); else moving.delete(t);
       moveTrunks(dt);
       exact();
-      while (told.length) this.onLean?.(told.splice(0, LIST * 4), Math.min(40, Math.round(toldV)));
+      while (told.length) this.onLean(told.splice(0, LIST * 4), Math.min(40, Math.round(toldV)));
       toldV = 0;
       for (const t of broken) if (trees.get(t.id) !== t) { broken.delete(t); woodDue = true; }
       if (woodDue) { woodDue = false; showWood(); }
