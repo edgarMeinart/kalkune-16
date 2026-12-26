@@ -453,7 +453,7 @@
    "s0": 25.0,
    "s1": 50.0,
    "road": {
-    "surface": "asphalt_patched",
+    "surface": "gravel",
     "width": null,
     "wear": 3,
     "potholes": 2,
@@ -461,7 +461,7 @@
     "puddles": 2,
     "shoulder": "grass",
     "loose_stone": 0,
-    "marking": "none"
+    "marking": null
    },
    "centre": "none",
    "edges": "none",
@@ -489,7 +489,7 @@
    "s0": 50.0,
    "s1": 75.0,
    "road": {
-    "surface": "asphalt_patched",
+    "surface": "gravel",
     "width": null,
     "wear": 3,
     "potholes": 2,
@@ -497,7 +497,7 @@
     "puddles": 1,
     "shoulder": "grass",
     "loose_stone": 0,
-    "marking": "none"
+    "marking": null
    },
    "centre": "none",
    "edges": "none",

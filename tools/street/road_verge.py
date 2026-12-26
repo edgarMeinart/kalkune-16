@@ -55,6 +55,17 @@ def bare_kind(photos, link):
     return 'dirt' if a > b else 'gravel' if b > a else 'gravel' if link.cls == 'main' else 'dirt'
 
 
+def echo(m, g):
+    """The median strength of the echo in a polygon, 0 when nothing is known."""
+    import shapely
+    x0, z0, x1, z1 = g.bounds
+    X, Z = np.meshgrid(np.arange(x0, x1, 0.5), np.arange(z0, z1, 0.5))
+    on = shapely.contains_xy(g, X.ravel(), Z.ravel())
+    v = m.looks.at(X.ravel()[on], Z.ravel()[on])['it'] if on.any() else np.zeros(0)
+    v = v[~np.isnan(v)]
+    return float(np.median(v)) if len(v) else 0.0
+
+
 def level(v, reach):
     """The lowest fifth of what lies around each cell of a coarse grid (nan = nothing)."""
     out = np.full(v.shape, np.nan, np.float32)

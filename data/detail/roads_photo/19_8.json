@@ -219,6 +219,40 @@
      "dist": 6.7
     }
    ]
+  },
+  {
+   "id": 716932459,
+   "s0": 0.0,
+   "s1": 25,
+   "road": {
+    "surface": "gravel",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r716932459_0f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "21vPxvtYCYEjsBUXXbbj9g",
+     "dist": 12.4
+    },
+    {
+     "file": "r716932459_0b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "21vPxvtYCYEjsBUXXbbj9g",
+     "dist": 12.4
+    }
+   ]
   }
  ],
  "junctions": [
