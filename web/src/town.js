@@ -3,7 +3,7 @@ import { asset } from './assets.js';
 import { Backoff, HOST, tileFile } from './tiles.js';
 import { loadModel } from './gltf.js';
 import { TileCollision, TownCollision } from './townCollide.js';
-import { withoutCity } from './citySide.js';
+import { withoutCity, withoutSite } from './citySide.js';
 import { createCity } from './city.js';
 import { groundOf } from './ground.js';
 
@@ -177,6 +177,10 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       for (const o of list) {      // the other bank belongs to the city (citySide.js), the wood in front of it goes
         const ix = o.geometry.index;
         if (ix) o.geometry.setIndex(new THREE.BufferAttribute(withoutCity(o.geometry.attributes.position.array, ix.array, { k16_treeline: 'wood', k16_town_fence_far: 'fence' }[name]), 1));
+      }
+      if (name === 'k16_treeline') {
+        for (const o of list) o.geometry.setIndex(new THREE.BufferAttribute(withoutSite(o.geometry.attributes.position.array, o.geometry.index.array, SITE), 1));
+        list.splice(0, list.length, ...list.filter((o) => o.geometry.index.count));
       }
       for (const o of list) { v += o.geometry.attributes.position.count; ix += o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count; }
       const batch = new THREE.BatchedMesh(list.length, v, ix, mat);
