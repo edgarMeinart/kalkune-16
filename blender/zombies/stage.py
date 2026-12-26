@@ -1,7 +1,6 @@
 """The state of one zombie while it is built: the meshes, the masks, and the tools that wound the body and tear the
 clothes. The order: shape the coarse meshes, `refine`, wound the fine meshes, then `lods` and bake.py."""
 import math
-import os
 
 import bmesh
 import bpy
@@ -24,7 +23,7 @@ class Stage:
         C.clear_scene()
         skel, self.parts, self.files, helper = create(cfg, look)
         self.bones = skel.bones
-        self.kind = {k: k if k in ('eyes', 'teeth', 'tongue', 'hair') else 'skin' if k == 'body' else
+        self.kind = {k: k if k in ('eyes', 'teeth', 'tongue') else 'skin' if k == 'body' else
                      'shoes' if k.startswith('shoes') else 'cloth' for k in self.parts}
         mid, m1 = skel.reshape(cfg.get('bones', {}))
         m2 = mid.onto(self.rig)
@@ -611,17 +610,37 @@ class Stage:
         r = float(np.ptp(e[on][:, 0])) / 2
         self.cut('eyes', ~on)
         self.push('eyes')
-        # the lids go in to a bowl behind the place of the eye
-        co, m = self.co['body'], self.m['body']
-        d = co - c
-        dist = np.hypot(d[:, 0], d[:, 2] * 1.05) / (r * 1.25)
-        near = (dist < 1.6) & (d[:, 1] < r * 1.6) & (self.weight('body', 'head') > .5)
-        k = near * N.step(1.35, .55, dist * (1 + .25 * N.fbm(co, 90, seed, 3)))
-        co[:, 1] = np.where(near, np.maximum(co[:, 1], co[:, 1] * (1 - k) + (c[1] + r * .75 * np.sqrt(np.clip(1.4 - dist ** 2, 0, 1))) * k), co[:, 1])
-        m[:, WOUND] = np.maximum(m[:, WOUND], near * N.step(1.35, 1.0, dist))
-        m[:, DARK] = np.maximum(m[:, DARK], near * N.step(.85, .3, dist))
-        m[:, BLOOD] = np.maximum(m[:, BLOOD], near * N.step(1.6, 1.1, dist))
-        self.push('body')
+        # the lids go, a clean bowl takes the place of the eye
+        head = self.weight('body', 'head') > .5
+        R = r * 1.02
+
+        def lids(co):
+            d = co - c
+            e = np.hypot(d[:, 0], d[:, 2] * 1.1) - R * (1 + .22 * N.fbm(co, 95, seed, 3))
+            return np.where(head & (d[:, 1] < r * 2.2) & (d[:, 1] > -r * 2.5), e, 1.0)
+        front = self.tree()
+        self.hole(lids, thick=.003)
+        J, vs, dark = 18, [], []
+        rows = [(1.30, .004), (1.18, .007), (1.0, .013), (.72, .021), (.38, .025)]
+        for k, deep in rows:
+            for j in range(J):
+                w = 2 * math.pi * j / J
+                x, z = c[0] + math.cos(w) * R * k, c[2] + math.sin(w) * R * k / 1.1
+                x1, z1 = c[0] + math.cos(w) * R * 1.3, c[2] + math.sin(w) * R * 1.3 / 1.1
+                hit = front.ray_cast(Vector((x1, c[1] - .08, z1)), Vector((0, 1, 0)))
+                y = hit[0][1] if hit[0] is not None else c[1]
+                y = min(y, c[1] + r * .6)
+                y = y + (c[1] - r * .3 - y) * (1.3 - k) / 1.3 + deep * self.S / 1.77
+                p = np.array([x, y, z])
+                vs.append(p + (0, .003 * float(N.fbm(p[None], 130, seed + 1, 2)[0]), 0))
+                dark.append(N.step(1.15, .6, k))
+        vs.append(np.array([c[0], c[1] - r * .3 + .026 * self.S / 1.77, c[2]]))
+        dark.append(1.0)
+        n = len(rows)
+        fs = [(i * J + j, i * J + (j + 1) % J, (i + 1) * J + (j + 1) % J, (i + 1) * J + j) for i in range(n - 1) for j in range(J)]
+        fs += [((n - 1) * J + j, (n - 1) * J + (j + 1) % J, len(vs) - 1) for j in range(J)]
+        self.add('socket', 'flesh', vs, fs, {'head': 1.0})
+        self.m['socket'][:, DARK] = dark
         self.marks.append((c, -Y, r * 1.1, .9))
 
     def nose_out(self, seed=0):
@@ -678,7 +697,7 @@ class Stage:
                 d = Q.unit(d * (.9 if s < 2 and seg > 4 else .45) + np.array([0, 0, -1.0]) * .6 + rng.normal(0, .06, 3))
                 p = p + d * step * (.45 + 1.1 * s / (seg - 1))
                 for _ in range(3):
-                    hit, n, _, dist = tree.find_nearest(Vector(p))
+                    hit, n, _, _ = tree.find_nearest(Vector(p))
                     n = np.array(n)
                     gap = (p - np.array(hit)) @ n
                     if gap < gap0:
@@ -686,7 +705,6 @@ class Stage:
                 d = Q.unit(p - path[-1])
                 path.append(p)
             path = np.array(path)
-            hit, n, _, _ = tree.find_nearest(Vector(path[0]))
             t = Q.unit(np.gradient(path, axis=0))
             base = len(vs)
             for s, q in enumerate(path):

@@ -7,6 +7,7 @@ import { withoutCity } from './citySide.js';
 import { createCity } from './city.js';
 import { t } from './i18n.js';
 import { named } from './names.js';
+import { groundOf } from './ground.js';
 
 // The territory round the site (AGENTS.md section 2j): the fence polygon of the owner, the roads, railways, water,
 // placeholder houses and trees of the map, in tiles of 256 m that stream round the player (townWorker.js decodes
@@ -152,6 +153,14 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
   }
   if (mats.k16_town_window) Object.assign(mats.k16_town_window, { transparent: true, depthWrite: false, forceSinglePass: true });      // flat: one pass, three.js looks for the program again at each pass
   for (const m of Object.values(mats)) lights.patch(m, false, true);
+  // the craters: the ground, what is painted on it, the weeds
+  const digs = new Set();
+  for (const m of [...Object.values(mats), ...Object.values(detail?.materials ?? {})]) {
+    const weeds = m.name === 'k16_dt_st_shrub';
+    if (groundOf(m.name) === undefined && m.name !== 'k16_dt_decal' && !weeds) continue;
+    terrain.patchGround(m, weeds ? 1.2 : undefined);
+    digs.add(m);
+  }
 
   // ---------------------------------------------------------------- the far layer (town_far.glb)
   const farGltf = await loadModel(gltfLoader, 'town_far.glb');
@@ -245,6 +254,9 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
   const tiles = new Map();         // key -> { i, j, meshes, inst, tc, grid, key }
   const collision = new TownCollision(T);
   world.setTown(collision);
+  collision.dug = world.groundParts;
+  // no crater under a house (the site has its own rules)
+  terrain.addBlocks(M.houses.filter((h) => !h.gone && !inSite(h.c[0], h.c[1])).map((h) => h.p.map((v) => v / 10)));
   detail?.attach({
     collision,
     /** The interior `url` of a house, decoded by a worker; `then` gets its answer. Returns a function that cancels it. */
@@ -350,6 +362,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
       mesh.matrixAutoUpdate = false;
       mesh.castShadow = !m.name.startsWith('glass__') && !m.name.startsWith('water__') && !m.name.startsWith('blind__') && !mat.transparent;
       mesh.receiveShadow = true;
+      if (digs.has(mat) && mesh.castShadow) mesh.customDepthMaterial = terrain.groundDepth;
       mesh.userData.k16static = true;
       if (m.name.startsWith('glass__')) { mesh.renderOrder = 1; mesh.castShadow = false; }
       if (m.name.startsWith('water__')) { mesh.renderOrder = 1; }

@@ -201,7 +201,6 @@ class Maker:
     def walk2(self):
         """Limps: the right leg is dead, the body falls over it."""
         c = self.new(1.1, True)
-        t = c.t
         fall = keys(c.n, {0: 0, .30: .1, .52: 1, .72: .45}, True)      # 1 = on the bad leg
         c.P[:, 2] = -(.035 + .055 * fall) * self.k
         c.P[:, 0] = (.05 * keys(c.n, {0: .4, .25: 1, .55: -1, .8: -.4}, True)) * self.k
@@ -339,7 +338,6 @@ class Maker:
     def crawl_attack(self):
         c = self.new(1.2)
         idle = self.crawl_idle().frame(0, c.n)
-        T = self.st['slow']
         up = keys(c.n, {0: 0, .36: 1, .50: .35, .62: .2, 1: 0})
         hit = keys(c.n, {0: 0, .36: -.25, .49: 1, .62: .8, 1: 0})
         self.prone(c, .03 * up, 24 + 22 * up, -14 * up + 10 * hit)
@@ -592,7 +590,6 @@ class Maker:
         k = 1 if side == 'r' else -1       # +1: the body winds up to its right
         wind = keys(n, {0: 0, a * .75: .9, a: 1, h: -.75, h + .1: -1, .85: -.3, 1: 0})
         lean = keys(n, {0: 0, a: -1, h: 1, h + .1: 1.15, 1: 0})
-        big = 1.0
         c.P[:, 1] = -(.05 * lean) * self.k
         c.P[:, 2] = -(.05 + .05 * np.abs(lean)) * self.k
         c.P[:, 0] = -k * .03 * wind * self.k
@@ -754,7 +751,7 @@ class Maker:
         c.spine(20 - 16 * up + 3 * tug, 7 * wave(n, 1, .2), 0)
         c.level(.5, 30 - 14 * up)
         c.neck(8 * tug + 7 * wave(n, 8) * up, 7 * wave(n, 2, .1), 8)
-        for s, o in (('l', .0), ('r', .04)):
+        for s in 'lr':
             low = np.stack([-.12 + 0 * up, .55 + .06 * tug, -.72 - .03 * tug], 1)
             mouth = np.stack([-.32 + 0 * up, .36 + .02 * tug, .12 + 0 * up], 1)
             c.hand_to(s, low * (1 - up[:, None]) + mouth * up[:, None], (.8, -.5, -.4))

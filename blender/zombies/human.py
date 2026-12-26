@@ -194,8 +194,6 @@ def create(cfg, look=None):
     todo = dict(ASSETS) if look else {}
     for c in look.get('clothes', ()):
         todo[c] = (c, 'clothes', 'Clothes')
-    if look.get('hair'):
-        todo['hair'] = (look['hair'], 'hair', 'Hair')
     for key, (name, sub, kind) in todo.items():
         parts[key] = HS.add_mhclo_asset(C.asset_path(name + '.mhclo', sub), bm, asset_type=kind, material_type='GAMEENGINE')
         files[key] = images(parts[key])

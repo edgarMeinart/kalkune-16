@@ -43,6 +43,8 @@ export function plural(key, n, params = {}) {
   const forms = t(key).split('|'), i = order.indexOf(rules.select(n));
   return (forms[i < 0 ? forms.length - 1 : i]).replace(/\{(\w+)\}/g, (m, k) => (k === 'n' ? n : params[k] ?? m));
 }
+/** The number `n` as this language writes it, with `digits` after the point. */
+export const number = (n, digits = 0) => n.toLocaleString(now, { useGrouping: 'always', minimumFractionDigits: digits, maximumFractionDigits: digits });
 /** The text `key` into the element `n`; it follows a change of the language. No key = no text. */
 export function say(n, key, params) {
   if (key) n.dataset.t = key;

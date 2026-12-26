@@ -4,7 +4,7 @@ import math
 import numpy as np
 
 from . import noise as N, quat as Q
-from .stage import ALPHA, BLOOD, DARK, WOUND, X, Y, Z
+from .stage import BLOOD, DARK, WOUND, X, Y, Z
 
 FRONT, BACK, LEFT, RIGHT = -Y, Y, X, -X      # of the zombie
 MAN = dict(gender=1.0)
@@ -284,7 +284,7 @@ def thin_ribs(st):
       targets={**GAUNT, 'head/head-oval': .9, 'nose/nose-hump-decr': .7, 'nose/nose-width1-incr': .8, 'nose/nose-point-down': .8,
                'chin/chin-prognathism-incr': .9, 'chin/chin-triangle': .8, 'eyebrows/eyebrows-angle-down': .7, 'asym/asym-nose-2-r': .9,
                'mouth/mouth-scale-horiz-incr': .8},
-      budget=dict(body=5600, cloth=3400, shoes=900, locks=1000, teeth=700, tongue=110, bone=300, flesh=300),
+      budget=dict(socket=170, body=5600, cloth=3400, shoes=900, locks=1000, teeth=700, tongue=110, bone=300, flesh=300),
       paint=dict(tone='purple', veins=.7, sores=.5, peel=.35, sink=.6, dirt=.8, sockets=.95,
                  cloth=dict(top=(.40, .43, .36), legs=(.42, .40, .40), grime=.75, mud=.35, logo='tint', contrast=.4), hair=dict(colour=(.32, .30, .27), thin=.4)))
 def thin_jaw(st):
@@ -345,7 +345,7 @@ def thin_lurker(st):
       targets={'head/head-square': 1.0, 'head/head-fat-incr': .5, 'nose/nose-width2-incr': .9, 'nose/nose-volume-incr': .9, 'chin/chin-width-incr': .8,
                'eyebrows/eyebrows-trans-down': .8, **both('eyes/*eye-bag-incr', .9), 'asym/asym-brown-1-l': .9, 'forehead/forehead-nubian-incr': .7,
                'mouth/mouth-angles-down': .8},
-      budget=dict(body=4300, cloth=4600, shoes=800, locks=1000, teeth=800, tongue=60, flesh=700),
+      budget=dict(socket=170, body=4300, cloth=4600, shoes=800, locks=1000, teeth=800, tongue=60, flesh=700),
       paint=dict(tone='green', veins=.5, sores=.5, peel=.3, sockets=.8,
                  cloth=dict(tint=(.80, .88, 1.0), fade=.5, light=1.0, grime=.7, mud=.35), hair=dict(colour=(.20, .17, .13), thin=.35)))
 def avg_worker(st):
@@ -502,7 +502,7 @@ def avg_maimed(st):
       targets={'head/head-triangular': 1.0, 'nose/nose-greek-incr': 1.0, 'nose/nose-scale-horiz-incr': .9, 'chin/chin-width-incr': 1.0, 'chin/chin-jaw-drop-incr': .8,
                **both('cheek/*cheek-volume-decr', .9), 'eyebrows/eyebrows-angle-down': 1.0, 'asym/asym-brown-2-r': 1.0, 'forehead/forehead-nubian-incr': 1.0,
                'neck/neck-scale-horiz-decr': .6},
-      budget=dict(body=4700, cloth=3300, locks=1000, teeth=900, tongue=100, flesh=1700, bone=420, guts=1300),
+      budget=dict(socket=170, body=4700, cloth=3300, locks=1000, teeth=900, tongue=100, flesh=1700, bone=420, guts=1300),
       paint=dict(tone='green', veins=.7, sores=.8, peel=.6, sockets=1.0, fresh=.9, dirt=1.0,
                  cloth=dict(top=(.52, .47, .30), legs=(.40, .38, .35), grime=.8, mud=.45), hair=dict(colour=(.12, .10, .08), thin=.45)))
 def avg_crawler(st):
@@ -607,7 +607,7 @@ def fem_scream(st):
 @look(rig='fat', kinds=['fat'], skin='middleage_caucasian_male', age=.65, clothes=['male_casualsuit04', 'shoes02'],
       targets={'head/head-fat-incr': 1.0, 'neck/neck-double-incr': 1.0, **both('cheek/*cheek-volume-incr', 1.0), 'nose/nose-volume-incr': 1.0,
                'eyes/l-eye-scale-decr': .8, 'eyes/r-eye-scale-decr': .8, 'mouth/mouth-lowerlip-volume-incr': 1.0, 'asym/asym-cheek-2-r': 1.0},
-      budget=dict(body=6200, cloth=3700, shoes=800, locks=1000, teeth=800, tongue=60, flesh=500),
+      budget=dict(socket=170, body=6200, cloth=3700, shoes=800, locks=1000, teeth=800, tongue=60, flesh=500),
       paint=dict(tone='green', veins=1.0, sores=1.0, peel=.4, sockets=.8, sink=.8,
                  cloth=dict(top=(.66, .60, .47), legs=(.38, .42, .50), grime=.75, mud=.3, logo='tint', contrast=.4), hair=dict(colour=(.16, .12, .08), thin=.45)))
 def fat_shirt(st):
@@ -689,7 +689,6 @@ def brute(st):
     st.jaw(12, 5)
     st.refine()
     st.keep_skin()
-    a, e = st.H['upperarm_r'], st.H['hand_r']
 
     def raw(co, nr):            # the great arm, the chest on its side and the back have no skin
         arm = st.weight('body', 'upperarm_r', 'lowerarm_r') * .62
@@ -773,7 +772,7 @@ def glutton(st):
     st.refine()
     st.keep_skin()
     c, n = st.at('spine_01', .35, (.03, -1, 0))
-    k = st.crater(c, n, .165 * s, .16 * s, 201, rough=.28, stretch=(Z, 1.75), limb=('spine', 'pelvis'), rim=1.3)
+    st.crater(c, n, .165 * s, .16 * s, 201, rough=.28, stretch=(Z, 1.75), limb=('spine', 'pelvis'), rim=1.3)
     tr = st.skin0
     for sd in (1, -1):          # broken ribs along both edges
         for i in range(6):

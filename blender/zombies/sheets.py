@@ -11,7 +11,7 @@ from .rigfile import RAW
 PREV = C.PREV
 
 
-def setup(w, h, dark=False):
+def setup(w, h):
     scn = bpy.context.scene
     cam = C.setup_render(w, h)
     scn.eevee.taa_render_samples = 12
@@ -31,7 +31,7 @@ def setup(w, h, dark=False):
     return cam
 
 
-def shot(size):
+def shot():
     p = os.path.join(PREV, '_z.png')
     C.render_to(p)
     img = bpy.data.images.load(p, check_existing=False)
@@ -96,13 +96,13 @@ def looks(rig, only=None):
         row = []
         for e in ((0, -8), (8, 0), (0, 8)):
             C.look_at(cam, (e[0], e[1], h / 2), (0, 0, h / 2))
-            row.append(shot(0))
+            row.append(shot())
         scn.render.resolution_x = 940
         cam.data.ortho_scale = .52 * h / 1.8
         k = h / 1.8
         q = arm.matrix_world @ (arm.pose.bones['head'].head * .45 + arm.pose.bones['head'].tail * .55)
         C.look_at(cam, (q.x - .9 * k, q.y - 2.4 * k, q.z - .1 * k), q)
-        row.append(shot(0))
+        row.append(shot())
         save([row], f'zombie_{name[2:]}')
         lv = []
         scn.render.resolution_x = 520
@@ -111,11 +111,11 @@ def looks(rig, only=None):
             for o in me.values():
                 o.hide_render = o is not me[name + s]
             C.look_at(cam, (4, -8, h / 2), (0, 0, h / 2))
-            lv.append(shot(0))
+            lv.append(shot())
         save([lv], f'zombie_{name[2:]}_levels')
 
 
-def clips(rig, look=None, only=None, views=(((6, -3.5), .0),), tag=''):
+def clips(rig, look=None, only=None):
     arm, me = load(rig)
     look = look or next(n for n in me if n[-2:] not in ('_1', '_2'))[2:]
     for o in me.values():
@@ -128,16 +128,15 @@ def clips(rig, look=None, only=None, views=(((6, -3.5), .0),), tag=''):
     page, rows = 0, []
     for i, n in enumerate(names):
         row = []
-        for (e, _) in views:
-            for k in range(6):
-                pose(arm, n, k / 5 if n not in LOOP6 else k / 6)
-                cam.data.ortho_scale = H * 1.55
-                C.look_at(cam, (e[0], e[1], H * .5 + 1.2), (0, 0, H * .47))
-                row.append(shot(0))
+        for k in range(6):
+            pose(arm, n, k / 5 if n not in LOOP6 else k / 6)
+            cam.data.ortho_scale = H * 1.55
+            C.look_at(cam, (6, -3.5, H * .5 + 1.2), (0, 0, H * .47))
+            row.append(shot())
         rows.append(row)
         print('clip', page, len(rows), n, flush=True)
         if len(rows) == 8 or i == len(names) - 1:
-            save(rows, f'zombie_clips_{rig}{tag}_{page}')
+            save(rows, f'zombie_clips_{rig}_{page}')
             page, rows = page + 1, []
 
 

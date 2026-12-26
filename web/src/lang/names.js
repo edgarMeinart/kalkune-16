@@ -39,6 +39,8 @@ export default {
     'name.bipod': 'Bipod', 'name.laser': 'Laser', 'name.light': 'Flashlight', 'name.magStd': 'Standard', 'name.magExt': 'Extended',
     'name.fmj': 'Standard', 'name.ap': 'Armor-piercing', 'name.sub': 'Subsonic', 'name.tracer': 'Tracer', 'name.stock': 'Factory',
     'name.black': 'Black', 'name.sand': 'Sand', 'name.olive': 'Olive', 'name.winter': 'Winter', 'name.gold': 'Gold',
+    'name.f1': 'F-1', 'name.rgd5': 'RGD-5', 'name.rdg2': 'RDG-2', 'name.vest': 'Vest', 'name.shopGarages': 'Garages',
+    'name.shopYard22': 'Yard of the unfinished house', 'name.shopEast': 'East field',
   },
   lv: {
     'name.room': 'Istaba', 'name.kitchen': 'Virtuve', 'name.hall': 'Priekšnams', 'name.corridor': 'Gaitenis', 'name.lobby': 'Halle',
@@ -78,6 +80,8 @@ export default {
     'name.bipod': 'Divkājis', 'name.laser': 'Lāzers', 'name.light': 'Lukturis', 'name.magStd': 'Parastā', 'name.magExt': 'Palielinātā',
     'name.fmj': 'Parastās', 'name.ap': 'Bruņcaurejošās', 'name.sub': 'Zemskaņas', 'name.tracer': 'Trasējošās', 'name.stock': 'Rūpnīcas',
     'name.black': 'Melna', 'name.sand': 'Smilšu', 'name.olive': 'Olīvu', 'name.winter': 'Ziemas', 'name.gold': 'Zelta',
+    'name.f1': 'F-1', 'name.rgd5': 'RGD-5', 'name.rdg2': 'RDG-2', 'name.vest': 'Bruņuveste', 'name.shopGarages': 'Garāžas',
+    'name.shopYard22': 'Nepabeigtās ēkas pagalms', 'name.shopEast': 'Austrumu lauks',
   },
   ru: {
     'name.room': 'Комната', 'name.kitchen': 'Кухня', 'name.hall': 'Прихожая', 'name.corridor': 'Коридор', 'name.lobby': 'Холл',
@@ -117,5 +121,7 @@ export default {
     'name.bipod': 'Сошки', 'name.laser': 'ЛЦУ', 'name.light': 'Фонарь', 'name.magStd': 'Обычный', 'name.magExt': 'Увеличенный',
     'name.fmj': 'Обычные', 'name.ap': 'Бронебойные', 'name.sub': 'Дозвуковые', 'name.tracer': 'Трассирующие', 'name.stock': 'Заводской',
     'name.black': 'Чёрный', 'name.sand': 'Песочный', 'name.olive': 'Олива', 'name.winter': 'Зима', 'name.gold': 'Золото',
+    'name.f1': 'Ф-1', 'name.rgd5': 'РГД-5', 'name.rdg2': 'РДГ-2', 'name.vest': 'Бронежилет', 'name.shopGarages': 'Гаражи',
+    'name.shopYard22': 'Двор недостроя', 'name.shopEast': 'Восточное поле',
   },
 };

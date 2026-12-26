@@ -100,7 +100,7 @@ def streaks(t, reach=0.5):
     """Blood that ran down from the wounds."""
     p, out = t.p, np.zeros(len(t.p), np.float32)
     lane = N.fbm(p, (55, 55, 3.0), t.seed + 60, 3)
-    for c, n, r, amount in t.info['marks']:
+    for c, _, r, amount in t.info['marks']:
         d = p - np.array(c, np.float32)
         side = np.hypot(d[:, 0], d[:, 1]) / (r * 1.05)
         down = -d[:, 2]
@@ -177,7 +177,7 @@ def skin(t):
     t.mix(rgb(.30, .15, .20), fine * vk * .55)
     t.h += .0009 * v * vk
     # marbling, sores, places where the skin came off
-    d1, d2, rnd = N.cells(p + .012 * np.stack([mid, N.fbm(p, 30, t.seed + 19, 3), -mid], 1), 30, t.seed + 10)
+    d1, _, rnd = N.cells(p + .012 * np.stack([mid, N.fbm(p, 30, t.seed + 19, 3), -mid], 1), 30, t.seed + 10)
     face = N.step(t.info['head'][2] + .02, t.info['head'][2] + .06, p[:, 2])
     sore = N.step(.18 + .22 * rnd, .05 + .12 * rnd, d1) * (1 - .55 * face) * (rnd > 1 - .45 * cfg.get('sores', .5)) * N.step(-.1, .3, N.fbm(p, 5, t.seed + 11, 2))
     t.mix(rgb(.36, .10, .09), N.step(.0, .5, sore) * .75)
@@ -210,7 +210,7 @@ def skin(t):
     t.mix(rgb(.055, .03, .03), N.step(0, .8, t.dark + .35 * mid * (t.dark > .02)) * .9)
     bleed(t)
     raw_flesh(t, t.wound)
-    hole = N.step(.3, .9, t.dark)       # empty sockets, the scalp
+    hole = N.step(.05, .5, t.dark)       # empty sockets, the scalp
     t.mix(rgb(.045, .02, .02), hole * .9)
     t.r = N.mix(t.r, .85, hole)
     bare = N.step(.25, .6, -t.dark + .18 * mid)
@@ -231,7 +231,6 @@ def cloth(t, name):
         col = np.ones((len(p), 3), np.float32) * rgb(*cfg.get('colour', (.4, .4, .4)))
     if cfg.get('logo'):         # the print of the source: saturated pixels take the common colour of the cloth
         base = np.median(col, 0)
-        far = np.abs(col - base).sum(1)
         sat = col.max(1) - col.min(1)
         if cfg['logo'] == 'tint':       # the whole upper garment gets one colour, its folds stay
             up = p[:, 2] > cfg.get('logo_z', .54) * t.S
@@ -287,21 +286,6 @@ def shoes(t, name):
     t.h += .0004 * n
 
 
-def hair(t, name):
-    s = sample(t.info['files'][name][0], t.uv)
-    cfg = t.cfg.get('hair', {})
-    lum = s[:, :3].mean(1)
-    lum = lum / max(np.median(lum[s[:, 3] > .5]) if (s[:, 3] > .5).any() else .3, .05)
-    t.c = rgb(*cfg.get('colour', (.17, .14, .11))) * (.45 + .6 * np.clip(lum, 0, 2.2))[:, None]
-    clump = N.fbm(t.p, (70, 70, 8), t.seed, 3)
-    dirt(t, .4 * N.step(0, .7, N.fbm(t.p, 14, t.seed + 1, 3)))
-    t.r = np.full(len(t.p), cfg.get('rough', .6), np.float32) + .08 * clump
-    bleed(t, True)
-    keep = cfg.get('thin', .25)
-    t.alpha = s[:, 3] * N.step(-1.0 + keep, -.7 + keep * 1.2, N.fbm(t.p, (85, 85, 12), t.seed + 2, 3)) * N.step(.2, .5, t.alpha)
-    t.h += .0004 * clump
-
-
 def locks(t, name):
     """The ribbons of long hair: strands along v, the ends are thin."""
     cfg = t.cfg.get('hair', {})
@@ -348,7 +332,7 @@ def teeth(t, name):
         t.c = N.mix(s * rgb(.72, .60, .38), rgb(.27, .07, .07), gum)
         t.mix(rgb(.15, .09, .04), N.step(-.1, .6, n) * .75)
     t.mix(WET, N.step(.1, .6, N.fbm(t.p, 45, t.seed + 2, 3)) * .65)
-    t.r[:] = .3
+    t.r[:] = .48
     t.alpha[:] = 1
 
 
@@ -364,6 +348,8 @@ def flesh(t, name):
         t.mix(FAT, N.step(.35, .7, N.fbm(t.p, 22, t.seed + 2, 3)) * .6)
         t.mix(WET, N.step(.25, .7, N.fbm(t.p, 14, t.seed + 3, 3)) * .6)
         t.r[:] = .2
+    t.mix(rgb(.035, .012, .012), N.step(0, .8, t.dark))
+    t.r = N.mix(t.r, .8, N.step(0, .8, t.dark))
     t.alpha[:] = 1
 
 
@@ -377,7 +363,7 @@ def bone(t, name):
     t.alpha[:] = 1
 
 
-PAINT = dict(skin=lambda t, n: skin(t), cloth=cloth, gown=cloth, shoes=shoes, hair=hair, locks=locks, eyes=eyes, teeth=teeth, tongue=teeth,
+PAINT = dict(skin=lambda t, n: skin(t), cloth=cloth, gown=cloth, shoes=shoes, locks=locks, eyes=eyes, teeth=teeth, tongue=teeth,
              flesh=flesh, bone=bone)
 
 
@@ -421,12 +407,18 @@ def paint(look):
         # a part of the occlusion goes into the colour: the game has no light that shows it at night
         t.c = t.c * (.55 + .45 * ao)[:, None]
         col[on] = np.c_[np.clip(t.c, 0, 1), np.clip(t.alpha, 0, 1)]
+        if kd == 'skin':
+            k = N.step(.1, .5, t.dark)[:, None]
+            nrm[on] = nrm[on] * (1 - k) + k * rgb(0, 0, 1)
         orm[on] = np.c_[ao, np.clip(t.r, .05, 1), np.zeros(len(ao))]
         hgt[on] = t.h
         f = info['files'].get(name)
         if f and f[1] and kd == 'cloth':
             s = sample(f[1], t.uv)[:, :3] * 2 - 1
             nrm[on, :2] += s[:, :2] * .9
+    # steep walls of the wounds: the rays of the bake miss there, their normals are noise
+    k = N.step(.6, .2, nrm[..., 2])[..., None]
+    nrm = nrm * (1 - k) + k * rgb(0, 0, 1)
     # the fine relief: slope of the height over the size of a texel
     part = maps['part']
     for ax, comp in ((1, 0), (0, 1)):

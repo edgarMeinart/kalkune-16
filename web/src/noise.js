@@ -13,7 +13,7 @@ float k16dVal(vec3 p) {
   p += 4096.0;
   vec3 i = floor(p), f = p - i;
   f = f * f * (3.0 - 2.0 * f);
-  uvec3 u = uvec3(i);
+  uvec3 u = uvec3(ivec3(i));      // below -4096 too (the west of the territory): a negative float has no uint
   float a = float(k16dPcg(u)), b = float(k16dPcg(u + uvec3(1u, 0u, 0u)));
   float c = float(k16dPcg(u + uvec3(0u, 1u, 0u))), d = float(k16dPcg(u + uvec3(1u, 1u, 0u)));
   float e = float(k16dPcg(u + uvec3(0u, 0u, 1u))), g = float(k16dPcg(u + uvec3(1u, 0u, 1u)));

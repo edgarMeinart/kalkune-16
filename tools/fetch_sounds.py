@@ -443,6 +443,49 @@ FREESOUND = {
     239498: ('mikewest', 109726, 'Hand cranked siren.wav'),
     203255: ('metrostock99', 1256155, 'OLD ARMY RADIO STATIC.WAV'),
     326071: ('deleted_user_2104797', 2104797, 'Megaphone feedback.wav'),
+    # ---- the hand grenades: a dummy grenade with its pin, the lever, the bounces, blasts of hand grenades and of
+    # mine clearing (no recording of a war), a road flare for the hiss of the smoke grenade
+    876008: ('loganzsound', 16682330, 'Grenade with Pin Handling'),
+    259553: ('nicktermer', 2316086, 'small metal object fall'),
+    495390: ('Nox_Sound', 9250976, 'Foley_Clothes_Jacket_Whoosh_Sequence_Stereo.wav'),
+    383458: ('deleted_user_7146007', 7146007, 'Dropping Metal on Concrete'),
+    835169: ('Mihacappy', 10594370, 'pipewrenchdrop.wav'),
+    711443: ('F3ather', 6401406, 'object falling on grass'),
+    570976: ('dichardson', 7987826, 'Stone Drop on Grass 3.wav'),
+    319229: ('worthahep88', 3443504, 'Single Rock hit dirt 2.wav'),
+    256300: ('YleArkisto', 4415905, 'Räjähdys, käsikranaatti / Explosion, hand grenade, an echoing explosion, exterior', 'by-4.0'),
+    674893: ('craigsmith', 2524442, 'S16-24 Hand grenade; 3 explosions.wav'),
+    165808: ('sidohzen', 2872744, 'Explosion with debris - authentic. 4kg TNT'),
+    584594: ('tosha73', 10725617, 'Explosive works.wav', 'by-4.0'),
+    251401: ('felix.blume', 1661766, 'Dynamite explosion in the mountain'),
+    855247: ('qubodup', 71257, 'Explosion and Shockwave 2'),
+    569745: ('Sheyvan', 3248005, 'Gravel Stone Dirt Debris Falling Small 1 12'),
+    317833: ('wchrapcynski', 8335, 'Road flare - lighting1', 'by-4.0'),
+    317834: ('wchrapcynski', 8335, 'Road Flare1', 'by-4.0'),
+    # ---- the BTR: .50 calibre guns (the nearest free recordings to 14.5 mm), the belt, the turret, the hull, V8 diesels
+    239138: ('qubodup', 71257, '50 Cal MG'),
+    82459: ('Threetails', 1310462, '50BMG.wav', 'by-3.0'),
+    387477: ('CosmicEmbers', 2895542, 'Distent gunshot', 'by-3.0'),
+    541164: ('Resaural', 9662992, 'Distant Gunshot'),
+    431826: ('moosegravy', 6138164, 'Medium distance rifle shot with echo.wav'),
+    881369: ('serøutōnin--deprivəd', 7157894, 'An M60 machine gun being fully reloaded with the chain being replaced and top clamped shut // one take'),
+    683806: ('mpuffenbarger', 4257513, 'SFX Electric ACtuator Under Load 1.mp3'),
+    488589: ('ronnyver', 7015196, 'Hard metal impact'),
+    407349: ('ForTheHorde68', 7113943, 'FX_Metallic_hit.wav', 'by-nc-3.0'),
+    675944: ('craigsmith', 2524442, 'S20-47 50 cal Browning machine gun bullet impacts.wav'),
+    273975: ('magedu', 4877562, 'hammer_on_metal_plate_02.wav', 'by-4.0'),
+    276477: ('vanishing_points', 5296250, 'Diesel V8 Engine Start.wav', 'by-nc-4.0'),
+    637914: ('kyles', 612689, 'truck big diesel engine work up a hill sustained rev and pass by2.flac'),
+    368672: ('nicStage', 1198, 'Abbot Tank driving', 'by-4.0'),
+    477825: ('klankbeeld', 1648170, 'inside car 50 km asphalt electric most 190710_0056.wav', 'by-4.0'),
+    160357: ('qubodup', 71257, 'Humvee - Truck Driving Inside Convoy Assault Ops (P1U5o3hkt1o)'),
+    438732: ('craigsmith', 2524442, 'G45-30-Submarine Hatch Opening.wav'),
+    407323: ('kyles', 612689, 'metal heavy dungeon prison door unlatch open close thud rattle and hatch open close slide squeak various ext perspective on offmic +bg hostel kitchen sounds2.wav'),
+    406197: ('kyles', 612689, 'door metal big heavy close kinda slam thud echo offmic.wav'),
+    275441: ('Sandermotions', 1402315, 'Heavy steal door closing and locking.WAV'),
+    # ---- the shop
+    201159: ('kiddpark', 3659362, 'Cash Register', 'by-4.0'),
+    540372: ('eldiariosonoro_', 11961848, 'Cajon_Trabado_G5  Locked_Drawer'),
 }
 
 # key -> (author, page, licence key) of the files in data/sfx/<key>/. The Soundly Free library has no download URL:
@@ -451,8 +494,8 @@ LOCAL_SOURCES = {
     'soundly': ('Soundly', 'https://getsoundly.com/', 'soundly'),
 }
 
-# Loops without the `_loop` suffix (the car, plan step 12).
-LOOPS = {'car_idle', 'car_low', 'car_rev', 'car_horn', 'car_skid'}
+# Loops without the `_loop` suffix (the car, plan step 12; the BTR).
+LOOPS = {'car_idle', 'car_low', 'car_rev', 'car_horn', 'car_skid', 'btr_idle', 'btr_low', 'btr_high'}
 
 # The length (s) of the mixed loops: a layer that goes on after the end adds to the start.
 MIX_LOOPS = {'z_eat_loop': 14, 'z_horde_loop': 32, 'boss_siren_weep_loop': 17, 'siege_tension_loop': 48, 'siege_battle_loop': 48}
@@ -460,8 +503,11 @@ MIX_LOOPS = {'z_eat_loop': 14, 'z_horde_loop': 32, 'boss_siren_weep_loop': 17, '
 # The loops of the engine: the ignitions per second at the start and at the end of the take, and in the file. The speed
 # of an engine is never steady in a recording: a loop of it sounds like an automatic gearbox that shifts all the time.
 # `steady` plays the take faster and slower, so that the engine turns evenly. A 4-cylinder engine: rpm = 30 × this
-# (`ENGINE_LOOPS` in web/src/vehicles.js has the rpm of the files).
-FLAT = {'car_idle': (25.5, 25.6, 80 / 3), 'car_low': (82.0, 86.0, 80.0), 'car_rev': (153.0, 177.0, 160.0)}
+# (`ENGINE_LOOPS` in web/src/vehicles.js has the rpm of the files). The 4th number: the ignitions of one engine cycle,
+# 4 if not given. The V8 of the BTR: rpm = 15 × ignitions per second (`BTR_SOUNDS` in web/src/audio.js). `btr_high` is a
+# 6-cylinder engine: its strongest line is taken for the ignitions, 3 of them are one turn.
+FLAT = {'car_idle': (25.5, 25.6, 80 / 3), 'car_low': (82.0, 86.0, 80.0), 'car_rev': (153.0, 177.0, 160.0),
+        'btr_idle': (45.6, 45.6, 136 / 3, 8), 'btr_low': (84.4, 84.6, 84.0, 8), 'btr_high': (113.0, 112.0, 112.0, 3)}
 
 GUNS = 'Prepared SFX Library/'
 
@@ -553,6 +599,44 @@ SOUNDS = {
     'weapon_pickup': [(464529,)],
     'weapon_switch': [(405538,)],
     'armor_pickup': [(463643, None, 6.78, 2.0), (536231,)],
+    # ---- the hand grenades. `nade_pin` .. `nade_throw`: the own hands (`throwEvent` in web/src/audio.js)
+    'nade_grab': [(876008, None, 3.35, 0.95), (876008, None, 4.6, 0.95)],
+    'nade_pin': [(876008, None, 2.08, 0.6), (876008, None, 6.3, 0.45), (876008, None, 7.4, 0.45)],
+    'nade_lever': [(259553, None, 0.13, 0.24), (259553, None, 0.38, 0.6)],
+    'nade_throw': [(495390, None, t, 0.6) for t in (1.38, 2.75, 3.95, 5.08)],
+    'nade_bounce_hard': [(383458, None, 1.18, 0.48), (383458, None, 1.66, 0.6), (835169, None, 0, 0.46), (835169, None, 0.48, 0.48)],
+    'nade_bounce_soft': [(711443,), (570976, None, 0, 0.25), (319229,)],
+    'nade_blast': [(256300, None, 0.95, 4.0), (674893, None, 1.57, 1.95), (165808, None, 2.12, 3.5)],
+    'nade_blast_far': [(584594, None, 50.13, 2.4, -4), (251401, None, 0, 5.0), (855247, None, 1.93, 2.6)],
+    'dirt_rain': [(569745,), (165808, None, 9.4, 3.2), (165808, None, 12.6, 3.0)],
+    'smoke_start': [(317833, None, 0.12, 2.2)],      # after the snap of the strike
+    'smoke_loop': [(317834, None, 1.0, 8.0)],
+    # ---- the BTR-80. KPVT 14.5 mm: near = the last shots of 3 bursts of one .50 calibre machine gun (only they have a
+    # tail), mid = a .50 BMG rifle, far = rifles far away with their echo; `SHOT_LAYERS` plays them slower
+    'kpvt': [(239138, None, 0.456, 0.66), (239138, None, 1.736, 0.93), (239138, None, 3.23, 0.47)],
+    'kpvt_mid': [(82459, None, 1.55, 1.6), (82459, None, 8.7, 1.3)],
+    'kpvt_far': [(387477,), (541164,), (431826, None, 0, 2.6)],
+    'kpvt_belt': [(881369, None, 1.27, 0.75), (881369, None, 2.42, 1.45)],
+    'kpvt_cover': [(881369, None, 5.3, 0.3), (881369, None, 6.1, 0.6)],
+    'kpvt_bolt': [(855598,)],
+    'kpvt_dry': [(855598, None, 0.32, 0.22)],
+    'turret_loop': [(683806, None, 3.5, 6.0)],
+    'turret_stop': [(683806, None, 13.95, 0.45)],
+    'heavy_hit_metal': [(488589,), (407349, None, 0.4, 1.1), (407349, None, 4.93, 1.0)],
+    'heavy_hit_earth': [(675944, None, t, d) for t, d in ((3.83, 0.5), (5.18, 0.42), (6.18, 0.55), (6.76, 0.7))],
+    'armor_hit': [(273975, None, t, 1.3) for t in (0.53, 4.84, 8.95, 15.73)],
+    'btr_idle': [(276477, None, 27.0, 4.0)],
+    'btr_low': [(637914, None, 11.0, 3.5)],
+    'btr_high': [(368672, None, 48.0, 3.5)],
+    'btr_start': [(276477, None, 0.3, 3.8)],
+    'btr_stop': [(276477, None, 105.9, 2.4)],
+    'btr_roll_loop': [(477825, None, 3.0, 10.0)],
+    'btr_inside_loop': [(160357, None, 51.5, 10.0)],
+    'hatch_open': [(438732, None, 2.45, 1.8), (407323, None, 4.85, 0.9)],
+    'hatch_close': [(406197, None, 0.28, 1.7, -5), (275441, None, 2.36, 2.2)],
+    # ---- the shop: the drawer and the bell of an old till; a small locked drawer that does not open
+    'shop_buy': [(201159,)],
+    'shop_no': [(540372, None, 0.95, 0.65)],
     # ---- what a bullet hits
     'hit_flesh': [('impact', 'qubodupImpact/qubodupImpactMeat01.flac'), ('impact', 'qubodupImpact/qubodupImpactMeat02.flac'), (138480,), (660769,)],
     'hit_armor': [(324677, None, 0.15, 0.3), (366475, None, 2.08, 0.35), (276600, None, 0.15, 0.5)],
@@ -951,9 +1035,10 @@ def seamless(src, start, length, tmp):
     return tmp
 
 
-def steady(src, start, length, tmp, first, last, to):
+def steady(src, start, length, tmp, first, last, to, cycle=4):
     """`length` s of the engine recording `src` from `start` at an even engine speed: the ignitions per second go from
-    about `first` to about `last` in the recording and are `to` in the result, a loop of whole engine cycles."""
+    about `first` to about `last` in the recording and are `to` in the result, a loop of whole engine cycles (`cycle`
+    ignitions each)."""
     rate = 44100
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(start), '-t', str(length), '-i', src, '-ac', '1',
                           '-ar', str(rate), '-f', 'f32le', '-'], check=True, capture_output=True).stdout
@@ -976,9 +1061,9 @@ def steady(src, start, length, tmp, first, last, to):
         fit = np.polyfit(mid[ok], track[ok], 4)
     t = np.arange(len(x)) / rate
     turns = np.cumsum(np.polyval(fit, np.clip(t, mid[0], mid[-1]))) / rate      # ignitions since the start
-    # one engine cycle = 4 ignitions; the fade is a whole number of cycles too, so the two sounds add up in phase
-    fade = 4 * round(LOOP_FADE * to / 4)
-    count = 4 * int((turns[-1] - fade) / 4)
+    # the fade is a whole number of engine cycles too, so the two sounds add up in phase
+    fade = cycle * round(LOOP_FADE * to / cycle)
+    count = cycle * int((turns[-1] - fade) / cycle)
     where = np.interp(np.arange(round((count + fade) * rate / to)) * to / rate, turns, np.arange(len(x)))
     i = np.clip(where.astype(int), 1, len(x) - 3)
     u = where - i

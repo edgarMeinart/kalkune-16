@@ -46,7 +46,7 @@ def pack(ob, st, res):
         a2 = np.abs(np.cross(p[:, 1] - p[:, 0], p[:, 2] - p[:, 0])).sum() / 2
         name = st.order[part[isl[0]]]
         kd = st.kind[name]
-        k = {'eyes': 2.6, 'teeth': 1.0, 'tongue': 0.8, 'hair': 0.55, 'locks': 0.45, 'shoes': 0.75, 'flesh': 1.0, 'bone': 1.0,
+        k = {'eyes': 2.6, 'teeth': 1.0, 'tongue': 0.8, 'locks': 0.45, 'shoes': 0.75, 'flesh': 1.0, 'bone': 1.0,
              'gown': 0.8}.get(kd, 1.0)
         if kd == 'skin':
             vs = lv[loops]
@@ -181,7 +181,7 @@ def bake(ob, st, res):
         bm.free()
         low.data.materials.clear()
         low.data.materials.append(lm)
-        ray = {'skin': 0.012, 'eyes': 0.003, 'teeth': 0.004, 'tongue': 0.004, 'hair': 0.002, 'locks': 0.0015, 'flesh': 0.006,
+        ray = {'skin': 0.012, 'eyes': 0.003, 'teeth': 0.004, 'tongue': 0.004, 'locks': 0.0015, 'flesh': 0.006,
                'bone': 0.004}.get(st.kind[k], 0.01)
         pos = shoot(low, high, img, 'EMIT', mats['pos'], ray)
         on = pos[..., 0] > 5

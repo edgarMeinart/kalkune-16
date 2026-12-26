@@ -15,6 +15,10 @@ export default {
     'combo.breath': 'hold your breath', 'combo.wheel': 'weapon wheel', 'combo.bipod': 'machine gun on its bipod', 'combo.sill': 'fire from the sill', 'combo.vault': 'jump out of a window',
     'combo.run': 'run', 'combo.ladder': 'climb a ladder', 'combo.corner': 'fire round a corner', 'combo.layers': 'map layers', 'combo.seat': 'choose a seat', 'combo.window': 'fire from the window',
     'combo.reverse': 'reverse', 'combo.rpg': 'RPG from the window', 'combo.radio': 'detonate by radio', 'combo.timer': 'on a timer', 'combo.defuse': 'defuse', 'combo.dive': 'look down to dive', 'combo.surface': 'to the surface',
+    'keys.nade': 'Hold: ready a grenade; release: throw it', 'keys.nadeNext': 'Next grenade', 'keys.part': 'Quest: take part, leave', 'keys.btr': 'BTR', 'keys.btrGas': 'Throttle; on water, the water jet',
+    'keys.btrCam': 'View: inside, behind, drone', 'keys.btrAim': 'Gunner: from the sight into the turret', 'keys.btrGun': 'KPVT or PKT', 'keys.btrBelt': 'New belt', 'keys.btrDriver': 'Driver\'s seat',
+    'keys.btrCommander': 'Commander\'s seat', 'keys.btrGunner': 'Gunner\'s seat', 'keys.btrTroops': 'To the troop seats', 'combo.lob': 'throw a grenade underhand', 'combo.buy': 'buy from the arms dealer',
+    'combo.turret': 'fire from the turret', 'combo.zoom': 'zoom the sight', 'combo.guns': 'KPVT / PKT',
   },
   lv: {
     'keys.foot': 'Kājām', 'keys.car': 'Auto', 'keys.c4': 'C4', 'keys.water': 'Ūdens',
@@ -31,6 +35,10 @@ export default {
     'combo.breath': 'aizturēt elpu', 'combo.wheel': 'ieroču aplis', 'combo.bipod': 'ložmetējs uz divkāja', 'combo.sill': 'šaut no palodzes', 'combo.vault': 'izlēkt pa logu',
     'combo.run': 'skriet', 'combo.ladder': 'kāpt pa kāpnēm', 'combo.corner': 'šaut aiz stūra', 'combo.layers': 'kartes slāņi', 'combo.seat': 'izvēlēties vietu', 'combo.window': 'šaut pa logu',
     'combo.reverse': 'atpakaļgaita', 'combo.rpg': 'RPG pa logu', 'combo.radio': 'spridzināt pa radio', 'combo.timer': 'ar taimeri', 'combo.defuse': 'atmīnēt', 'combo.dive': 'skaties lejup, lai nirtu', 'combo.surface': 'uz virsmu',
+    'keys.nade': 'Turēt: sagatavot granātu; atlaist: mest', 'keys.nadeNext': 'Nākamā granāta', 'keys.part': 'Uzdevums: piedalīties, atteikties', 'keys.btr': 'BTR', 'keys.btrGas': 'Gāze; ūdenī — ūdensmetējs',
+    'keys.btrCam': 'Skats: no iekšpuses, no aizmugures, drons', 'keys.btrAim': 'Tēmētājs: no tēmekļa uz torni', 'keys.btrGun': 'KPVT vai PKT', 'keys.btrBelt': 'Jauna lente', 'keys.btrDriver': 'Vadītāja vieta',
+    'keys.btrCommander': 'Komandiera vieta', 'keys.btrGunner': 'Tēmētāja vieta', 'keys.btrTroops': 'Uz desanta vietām', 'combo.lob': 'mest granātu no apakšas', 'combo.buy': 'pirkt pie ieroču tirgotāja',
+    'combo.turret': 'šaut no torņa', 'combo.zoom': 'tuvināt tēmekli', 'combo.guns': 'KPVT / PKT',
   },
   ru: {
     'keys.foot': 'Пешком', 'keys.car': 'Машина', 'keys.c4': 'C4', 'keys.water': 'Вода',
@@ -47,5 +55,9 @@ export default {
     'combo.breath': 'задержать дыхание', 'combo.wheel': 'круг оружия', 'combo.bipod': 'пулемёт на сошки', 'combo.sill': 'с подоконника', 'combo.vault': 'выпрыгнуть из окна',
     'combo.run': 'бежать', 'combo.ladder': 'лезть по лестнице', 'combo.corner': 'стрелять из-за угла', 'combo.layers': 'слои карты', 'combo.seat': 'выбрать место', 'combo.window': 'стрелять из окна',
     'combo.reverse': 'задний ход', 'combo.rpg': 'РПГ из окна', 'combo.radio': 'взорвать по радио', 'combo.timer': 'на таймер', 'combo.defuse': 'обезвредить', 'combo.dive': 'нырнуть взглядом вниз', 'combo.surface': 'к поверхности',
+    'keys.nade': 'Держать: приготовить гранату; отпустить: бросить', 'keys.nadeNext': 'Следующая граната', 'keys.part': 'Задание: участвовать, выйти', 'keys.btr': 'БТР', 'keys.btrGas': 'Газ, на воде — водомёт',
+    'keys.btrCam': 'Вид: изнутри, сзади, дрон', 'keys.btrAim': 'Наводчик: от прицела в башню', 'keys.btrGun': 'КПВТ или ПКТ', 'keys.btrBelt': 'Новая лента', 'keys.btrDriver': 'Место водителя',
+    'keys.btrCommander': 'Место командира', 'keys.btrGunner': 'Место наводчика', 'keys.btrTroops': 'В десант', 'combo.lob': 'бросить гранату снизу', 'combo.buy': 'купить у торговца',
+    'combo.turret': 'стрелять из башни', 'combo.zoom': 'прицел ближе', 'combo.guns': 'КПВТ — ПКТ',
   },
 };

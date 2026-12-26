@@ -9,7 +9,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from zombies import clips as K, quat as Q     # noqa: E402
-from zombies.glb import DOWN, Glb             # noqa: E402
+from zombies.glb import Glb             # noqa: E402
 from zombies.motion import Clip, FPS           # noqa: E402
 from zombies.rigfile import PUB, RAW, Skin, rig_of     # noqa: E402
 
@@ -57,7 +57,7 @@ def main():
         names = {n.get('name'): n for n in j['nodes']}
         for k in (k for k in meta['looks'] if k['rig'] == rig):
             mats = set()
-            for i, s in enumerate(('', '_1', '_2')):
+            for s in ('', '_1', '_2'):
                 n = names.get(f"z_{k['id']}{s}")
                 ok(n is not None, 'node', k['id'] + s)
                 if n is None:

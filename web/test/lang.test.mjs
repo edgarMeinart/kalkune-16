@@ -30,14 +30,10 @@ test('a key is in one file only', () => {
 /** JavaScript without its comments; the strings stay. */
 const code = (s) => s.replace(/("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/(?![/*\s])(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[a-z]*|`(?:\\.|[^`\\])*`)|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m, str) => str ?? '');
 const sources = readdirSync(SRC).filter((f) => f.endsWith('.js'));
-// written by others at the moment: listed in the output, not a failure
-const OPEN = ['zombies.js', 'zombieKinds.js', 'siegeHud.js', 'zombieActors.js'];
 
 test('no Russian text outside of src/lang (signs.js: painted signs; i18n.js: the names of the languages)', () => {
   const left = sources.filter((f) => f !== 'signs.js' && f !== 'i18n.js').flatMap((f) => code(read(new URL(f, SRC))).split('\n').filter((l) => CYRILLIC.test(l)).map((l) => `${f}: ${l.trim().slice(0, 120)}`));
-  const open = left.filter((l) => OPEN.includes(l.split(':')[0]));
-  if (open.length) console.warn(`still open:\n${open.join('\n')}`);
-  expect(left.filter((l) => !open.includes(l))).toEqual([]);
+  expect(left).toEqual([]);
   expect(CYRILLIC.test(read(new URL('../index.html', import.meta.url)))).toBe(false);
 });
 
@@ -64,7 +60,8 @@ test('each Russian name in the data files that a player sees has its text', asyn
   for (const p of kv.parts) add(p.title);
   for (const s of json('town_meta.json').spots) { add(s.name); add(s.note); }
   for (const l of json('chars_meta.json').looks) add(l.name);
-  for (const g of [...arsenal.guns, ...Object.values(arsenal.mods).flat()]) add(g.name);
+  for (const g of [...arsenal.guns, ...arsenal.gear, ...Object.values(arsenal.mods).flat()]) add(g.name);
+  for (const o of JSON.parse(read(new URL('shops.json', SRC)))) add(o.name);
   // the rooms of the detailed houses are in the JSON chunk of their tiles
   const DETAIL = new URL('detail/', PUBLIC);
   let dir = [];

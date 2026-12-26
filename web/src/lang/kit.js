@@ -11,6 +11,7 @@ export default {
     'fx.zoom': 'magnifies', 'fx.night': 'sees in the dark', 'fx.glare': 'blinded by daylight', 'fx.ext': '{n} rounds', 'fx.quiet': 'quiet, no flash', 'fx.pierce': 'pierces armor', 'fx.bipod': 'steady when lying down',
     'fx.sub': 'no bullet crack', 'fx.kick': 'recoil {n}', 'fx.kickP': 'muzzle climb {n}', 'fx.kickY': 'side drift {n}', 'fx.laserSeen': 'everyone sees the beam', 'fx.light': 'lights up the dark', 'fx.lightSeen': 'everyone sees the light',
     'fx.tracer': 'everyone sees the trail',
+    'kit.sold': 'Sold by arms dealers: {price}',
   },
   lv: {
     'slot.sight': 'Tēmeklis', 'slot.muzzle': 'Stobrs', 'slot.under': 'Zem stobra', 'slot.side': 'Sānos', 'slot.mag': 'Aptvere', 'slot.ammo': 'Patronas', 'slot.skin': 'Krāsa',
@@ -23,6 +24,7 @@ export default {
     'fx.zoom': 'palielina', 'fx.night': 'redz tumsā', 'fx.glare': 'dienā apžilbst', 'fx.ext': '{n} patronas aptverē', 'fx.quiet': 'kluss, bez uzliesmojuma', 'fx.pierce': 'caursit bruņas', 'fx.bipod': 'stabils guļus',
     'fx.sub': 'bez lodes blīkšķa', 'fx.kick': 'atsitiens {n}', 'fx.kickP': 'stobra kāpums {n}', 'fx.kickY': 'novirze sānis {n}', 'fx.laserSeen': 'staru redz visi', 'fx.light': 'izgaismo tumsu', 'fx.lightSeen': 'gaismu redz visi',
     'fx.tracer': 'lodes pēdas redz visi',
+    'kit.sold': 'Pārdod ieroču tirgotāji: {price}',
   },
   ru: {
     'slot.sight': 'Прицел', 'slot.muzzle': 'Дуло', 'slot.under': 'Под стволом', 'slot.side': 'Сбоку', 'slot.mag': 'Магазин', 'slot.ammo': 'Патроны', 'slot.skin': 'Окраска',
@@ -35,5 +37,6 @@ export default {
     'fx.zoom': 'увеличение', 'fx.night': 'видит в темноте', 'fx.glare': 'засвечен днём', 'fx.ext': 'магазин {n}', 'fx.quiet': 'тихий, без вспышки', 'fx.pierce': 'пробивает броню', 'fx.bipod': 'упор лёжа',
     'fx.sub': 'без хлопка пули', 'fx.kick': 'отдача {n}', 'fx.kickP': 'подброс {n}', 'fx.kickY': 'увод вбок {n}', 'fx.laserSeen': 'луч видят все', 'fx.light': 'светит в темноте', 'fx.lightSeen': 'свет видят все',
     'fx.tracer': 'след пули видят все',
+    'kit.sold': 'Продаётся у торговца: {price}',
   },
 };

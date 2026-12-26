@@ -20,6 +20,10 @@ export default {
     'kill.died': 'died ({why})', 'kill.killed': 'killed ({why})', 'kill.drowned': 'drowned', 'dead.own': 'You died. Respawning', 'dead.by': '{who} killed you. Respawning',
     'feed.set': 'set {what}', 'feed.time': 'the time to {clock}', 'feed.weather': 'the weather to “{weather}”', 'feed.restored': 'restored the map', 'hud.restored': 'The map is restored',
     'dash.kmh': 'km/h', 'dash.rpm': 'rpm', 'dash.fuel': 'FUEL', 'dash.maker': 'AZLK', 'dash.lights': 'LIGHT', 'dash.oil': 'OIL', 'perf.ms': '{n} ms',
+    'hud.nades': 'Grenades: {list}', 'hud.noNades': 'No grenades left. Buy some from an arms dealer.', 'hud.money': 'Money: {n}', 'btr.name': 'BTR-80', 'btr.enter': 'get into the BTR',
+    'btr.kpvt': 'KPVT', 'btr.pkt': 'PKT', 'btr.commander': 'Commander', 'btr.gunner': 'Gunner', 'btr.troop1': 'Troops 1',
+    'btr.troop2': 'Troops 2', 'btr.troop3': 'Troops 3', 'btr.troop4': 'Troops 4', 'btr.troop5': 'Troops 5', 'kill.f1': 'F-1 grenade',
+    'kill.rgd5': 'RGD-5 grenade',
   },
   lv: {
     'door.open': 'atvērt {what}', 'door.close': 'aizvērt {what}',
@@ -41,6 +45,10 @@ export default {
     'kill.died': 'gāja bojā ({why})', 'kill.killed': 'nogalināts ({why})', 'kill.drowned': 'noslīka', 'dead.own': 'Tu gāji bojā. Atdzimšana', 'dead.by': 'Tevi nogalināja {who}. Atdzimšana',
     'feed.set': 'iestatīja: {what}', 'feed.time': 'laiks {clock}', 'feed.weather': 'laikapstākļi „{weather}”', 'feed.restored': 'atjaunoja karti', 'hud.restored': 'Karte ir atjaunota',
     'dash.kmh': 'km/h', 'dash.rpm': 'apgr./min', 'dash.fuel': 'DEGV.', 'dash.maker': 'AZLK', 'dash.lights': 'GAISMA', 'dash.oil': 'EĻĻA', 'perf.ms': '{n} ms',
+    'hud.nades': 'Granātas: {list}', 'hud.noNades': 'Granātu vairs nav. Nopērc pie ieroču tirgotāja.', 'hud.money': 'Nauda: {n}', 'btr.name': 'BTR-80', 'btr.enter': 'iekāpt BTR',
+    'btr.kpvt': 'KPVT', 'btr.pkt': 'PKT', 'btr.commander': 'Komandieris', 'btr.gunner': 'Tēmētājs', 'btr.troop1': 'Desants 1',
+    'btr.troop2': 'Desants 2', 'btr.troop3': 'Desants 3', 'btr.troop4': 'Desants 4', 'btr.troop5': 'Desants 5', 'kill.f1': 'granāta F-1',
+    'kill.rgd5': 'granāta RGD-5',
   },
   ru: {
     'door.open': 'открыть {what}', 'door.close': 'закрыть {what}',
@@ -62,5 +70,9 @@ export default {
     'kill.died': 'погиб ({why})', 'kill.killed': 'убит ({why})', 'kill.drowned': 'утонул', 'dead.own': 'Вы погибли. Возрождение', 'dead.by': 'Вас убил {who}. Возрождение',
     'feed.set': 'установил: {what}', 'feed.time': 'время {clock}', 'feed.weather': 'погода «{weather}»', 'feed.restored': 'восстановил карту', 'hud.restored': 'Карта восстановлена',
     'dash.kmh': 'км/ч', 'dash.rpm': 'об/мин', 'dash.fuel': 'БЕНЗ', 'dash.maker': 'АЗЛК', 'dash.lights': 'СВЕТ', 'dash.oil': 'МАСЛО', 'perf.ms': '{n} мс',
+    'hud.nades': 'Гранаты: {list}', 'hud.noNades': 'Гранат нет — купите у торговца', 'hud.money': 'Деньги: {n}', 'btr.name': 'БТР-80', 'btr.enter': 'сесть в БТР',
+    'btr.kpvt': 'КПВТ', 'btr.pkt': 'ПКТ', 'btr.commander': 'Командир', 'btr.gunner': 'Наводчик', 'btr.troop1': 'Десант 1',
+    'btr.troop2': 'Десант 2', 'btr.troop3': 'Десант 3', 'btr.troop4': 'Десант 4', 'btr.troop5': 'Десант 5', 'kill.f1': 'граната Ф-1',
+    'kill.rgd5': 'граната РГД-5',
   },
 };

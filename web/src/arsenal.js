@@ -1,6 +1,6 @@
 import DATA from './arsenal.json';
 import { zeroAngle } from './ballistics.js';
-import { t } from './i18n.js';
+import { number, t } from './i18n.js';
 import { named } from './names.js';
 
 // The weapons and their modules: one table (arsenal.json) for this page and for the server (data/arsenal.json there,
@@ -19,6 +19,8 @@ import { named } from './names.js';
 export const GUNS = DATA.guns;
 export const SLOTS = DATA.slots;
 export const MODS = DATA.mods;
+/** What a dealer sells besides the guns: grenades (a player carries at most `max`) and the vest. */
+export const GEAR = DATA.gear;
 /** Gun by its id (`pm`, `ak74m`, …). */
 export const GUN = Object.fromEntries(GUNS.map((g) => [g.id, g]));
 export const RPG = 3;
@@ -27,10 +29,15 @@ export const SIGHT = 0, MUZZLE = 1, UNDER = 2, SIDE = 3, MAG = 4, AMMO = 5, SKIN
 
 /** The name of gun `w` in the language of the player. */
 export const gunName = (w) => named(GUNS[w].name);
+/** A price in the money of the game. */
+export const price = (n) => `${number(n)} Ls`;
 
 export const isBullet = (w) => GUNS[w]?.v0 !== undefined;
 /** A gun that the arms hold (not C4, not empty hands). */
 export const isHeld = (w) => w !== C4 && GUNS[w] !== undefined;
+/** The guns without `price`: each player has them (a bit for each number, as `purse.own` of the server). */
+export const FREE_GUNS = GUNS.reduce((m, g, w) => (g.price ? m : m | (1 << w)), 0);
+export const owns = (own, w) => ((own >> w) & 1) === 1;
 export const isPistol = (w) => GUNS[w]?.cls === 'pistol';
 /** The numbers of the guns that the arms hold. */
 export const HELD = GUNS.map((_, w) => w).filter(isHeld);
@@ -90,9 +97,9 @@ export function effective(w, m = DEFAULT_MODS[w]) {
 
 // ---------------------------------------------------------------- the kit of the player
 // `k` = [main weapon 1, main weapon 2, pistol]; the RPG-7 and the C4 are always there. `m` = the modules of each gun.
-/** A kit with each value checked (`sanitize` of the server): a wrong value becomes the one of the start. */
-export function sanitizeKit(kit) {
-  const out = defaultKit(), k = kit?.k;
+/** A kit with each value checked (`sanitize` and `owned` of the server): a wrong value becomes the one of the start. */
+export function sanitizeKit(kit, own = -1) {
+  const out = defaultKit(), k = kit?.k?.every?.((w) => owns(own, w)) ? kit.k : null;
   if (Array.isArray(k) && k.length === 3 && k[0] !== k[1] && PRIMARY.includes(k[0]) && PRIMARY.includes(k[1]) && isPistol(k[2])) out.k = [...k];
   if (Array.isArray(kit?.m)) out.m.forEach((m, w) => m.forEach((_, s) => {
     const v = kit.m[w]?.[s];

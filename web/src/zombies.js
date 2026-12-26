@@ -957,6 +957,8 @@ export function createZombies(o) {
         send();
       }
     },
+    /** The places of those that hide or play dead. */
+    lurkers: () => [...all.values()].filter((z) => z.mode === MODE.hidden || z.mode === MODE.dead).map((z) => z.draw),
     stats: () => ({ zombies: all.size, own: [...all.values()].filter(mine).length, acids: acids.length, nav: nav.stats(), ...bodies.stats() }),
   };
 

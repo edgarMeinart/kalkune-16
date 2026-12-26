@@ -50,7 +50,34 @@ const SHOT_LAYERS = {
   rpk74m: { near: 'ak', mid: 'ak_mid', far: 'shot_far', rate: 0.95, farGain: 0.9, farRate: 0.97, expose: 0.06 },
   pkp: { near: 'rifle', mid: 'rifle_mid', far: 'shot_far', rate: 1, farGain: 1, farRate: 0.9, expose: 0.08, clank: 0.4 },
   m249: { near: 'ar', mid: 'ar_mid', far: 'shot_far', rate: 0.95, farGain: 0.9, farRate: 0.97, expose: 0.065, clank: 0.4 },
+  kpvt: { near: 'kpvt', mid: 'kpvt_mid', far: 'kpvt_far', rate: 0.88, farGain: 1, farRate: 0.72, expose: 0.1, clank: 0.5 },
+  pkt: { near: 'rifle', mid: 'rifle_mid', far: 'shot_far', rate: 1, farGain: 1, farRate: 0.9, expose: 0.08, clank: 0.3 },
 };
+const VEHICLE_GUNS = { 100: { id: 'kpvt' }, 101: { id: 'pkt' } };      // the guns of a BTR by their number `w` (btrGuns.js)
+// A new belt in a gun of a BTR: [part of the time of the change, sound]; `BELT_RATE` = the speed (light parts are higher)
+const BELT_CHANGE = [[0.03, 'kpvt_cover'], [0.2, 'kpvt_belt'], [0.45, 'kpvt_belt'], [0.72, 'kpvt_cover'], [0.86, 'kpvt_bolt']];
+const BELT_RATE = { kpvt: 0.85, pkt: 1.1 };
+// The blasts: the near and the far recording, the volume of the far one, the radius (m) that dulls the ears; `over` = a
+// second recording over the near one, `dirt` = the earth that falls back
+const BLASTS = {
+  rocket: { near: 'explosion', far: 'explosion_far', farGain: 0.75, R: 14 },
+  c4: { near: 'explosion', far: 'explosion_far', farGain: 1, R: 30, over: 'c4_blast' },
+  grenade: { near: 'nade_blast', far: 'nade_blast_far', farGain: 0.8, R: 10, dirt: true },
+};
+// The own hands with a grenade: the events of throwView.js -> [sound, volume]
+const THROW = {
+  gun_down: ['cloth', 1], grab: ['nade_grab', 1], pin: ['nade_pin', 1], lever: ['nade_lever', 1], throw: ['nade_throw', 1],
+  gun_up: ['weapon_switch', 0.7],
+};
+/**
+ * What a BTR plays, as `ENGINE_LOOPS` and `ENGINE_BANDS` of vehicles.js: [name, the engine speed of the recording], and
+ * the engine speeds between which two neighbours mix (tools/fetch_sounds.py FLAT: a V8, rpm = 15 × ignitions per second).
+ */
+export const BTR_SOUNDS = {
+  loops: [['btr_idle', 680], ['btr_low', 1260], ['btr_high', 1680]], bands: [[850, 1050], [1400, 1600]],
+  sounds: { start: 'btr_start', stop: 'btr_stop', open: 'hatch_open', close: 'hatch_close', horn: 'car_horn', skid: 'car_skid', crash: 'car_crash' },
+};
+const INSIDE_RPM = 700;         // the engine speed of the recording in the cabin
 const QUIET_EXPOSE = 0.01;      // the dulling of near ears by a shot with a suppressor
 const NEAR_END = [15, 50];      // m: the near recording fades out between these distances
 const FAR_START = [90, 250];    // m: the far recording fades in between these distances
@@ -78,6 +105,19 @@ const MIX = {
   supp_pistol: [0.45, 4, 160], supp_rifle: [0.5, 5, 250], lmg_clank: [1, 4, 60],
   rocket_launch: [0.9, 12, 1200], rocket_fly_loop: [0.6, 6, 600], explosion: [1, 25, 2500], explosion_far: [0.6, 25, 3000],
   c4_blast: [1, 40, 2500], c4_beep: [0.35, 1.5, 25], collapse: [1, 40, 1500], ear_ring: [0.35, 0, 0],
+  // the grenades
+  nade_grab: [0.4, 1, 10], nade_pin: [0.6, 1, 12], nade_lever: [0.5, 1, 15], nade_throw: [0.5, 1.5, 15],
+  nade_bounce_hard: [0.6, 2.5, 45], nade_bounce_soft: [0.5, 2, 25],
+  nade_blast: [1, 22, 2000], nade_blast_far: [0.65, 22, 2500], dirt_rain: [0.5, 5, 60],
+  smoke_start: [0.35, 4, 60], smoke_loop: [1, 3.5, 50],
+  // the BTR: its guns, the turret, the hull that is hit, the engine, the tyres, the hatches
+  kpvt: [1, 22, 2000], kpvt_mid: [1, 22, 2000], kpvt_far: [0.9, 22, 2500],
+  kpvt_belt: [0.6, 2, 30], kpvt_cover: [0.6, 2, 30], kpvt_bolt: [0.8, 2.5, 40], kpvt_dry: [0.6, 1.5, 20],
+  turret_loop: [0.28, 3, 60], turret_stop: [0.4, 3, 50],
+  heavy_hit_metal: [0.9, 7, 200], heavy_hit_earth: [0.8, 6, 150], armor_hit: [1, 6, 150],
+  btr_idle: [0.6, 7, 250], btr_low: [0.8, 8, 300], btr_high: [0.8, 8, 300], btr_start: [0.9, 7, 250], btr_stop: [0.8, 7, 200],
+  btr_roll_loop: [0.55, 6, 160], btr_inside_loop: [0.35, 0, 0], hatch_open: [0.7, 3, 60], hatch_close: [0.8, 3.5, 80],
+  shop_buy: [0.5, 0, 0], shop_no: [0.45, 0, 0],
   pm_mag_out: [0.6, 1.5, 20], pm_mag_in: [0.65, 1.5, 20], pm_slide: [0.7, 1.5, 25],
   ak_mag_out: [0.6, 1.5, 20], ak_mag_in: [0.7, 1.5, 25], ak_bolt: [0.7, 1.5, 25], rpg_round_in: [0.6, 1.5, 20], rpg_seat: [0.6, 1.5, 20],
   ar_mag_out: [0.6, 1.5, 20], ar_mag_in: [0.7, 1.5, 25], ar_bolt: [0.7, 1.5, 25], lmg_bolt: [0.75, 1.5, 25],
@@ -199,6 +239,7 @@ export function setupAudio({ camera, doors }) {
   let rainLevel = 0, wetness = 0, rainMix = -1, rainInside = false;      // the weather of autumn.js: `weather(rain, wet)`
   const buffers = new Map();     // name -> AudioBuffer of each take
   const lastTake = new Map();
+  const hisses = new Set();      // the smoke grenades that burn: { at, v (a voice, or null out of the reach), t }
   const played = {};             // name -> number of sounds started
   const floors = [];             // floor finishes: { tri, y, x0, x1, z0, z1, surface }
   let house = null;              // destruction.js: `world` (collision, triangles carry `surface`)
@@ -480,12 +521,13 @@ export function setupAudio({ camera, doors }) {
   }
 
   /**
-   * A shot of gun `w` (the index in arsenal.json). `at` = the muzzle of another player; null = the own shot. A shot of
-   * another player blends its 3 recordings by the distance and dulls the ears near it; the own shot does not dull
-   * them. `quiet` = the gun has a suppressor (a built-in one is known here): one recording, not heard far away.
+   * A shot of gun `w` (the index in arsenal.json, or a number of VEHICLE_GUNS). `at` = the muzzle of another player;
+   * null = the own shot. A shot of another player blends its 3 recordings by the distance and dulls the ears near it;
+   * the own shot does not dull them. `quiet` = the gun has a suppressor (a built-in one is known here): one recording,
+   * not heard far away.
    */
   function shot(w, at = null, quiet = false) {
-    const gun = ARSENAL.guns[w];
+    const gun = ARSENAL.guns[w] ?? VEHICLE_GUNS[w];
     if (!gun) return;
     const L = SHOT_LAYERS[gun.id];
     const supp = (quiet || gun.quiet) && (gun.cls === 'pistol' || gun.id === 'mp5' ? 'supp_pistol' : 'supp_rifle');
@@ -514,23 +556,125 @@ export function setupAudio({ camera, doors }) {
   }
 
   /**
-   * A blast (`kind` 'rocket' or 'c4') at `at`: the near and the far recording by the distance, and the ears dull
+   * A blast (`kind` of BLASTS) at `at`: the near and the far recording by the distance, and the ears dull
    * (and ring) when the sound arrives: more for C4, less behind a wall. `own` = the own rocket: the ears stay clear.
    */
   function blast(kind, at, own = false) {
     if (!ctx || quiet) return;
-    const d = at.distanceTo(camera.position);
-    const far = smooth(60, 220, d), c4 = kind === 'c4';
+    const d = at.distanceTo(camera.position), B = BLASTS[kind];
+    const far = smooth(60, 220, d);
     // in the water: a dull thump and the column of water that falls back
     const deep = water(at.x, at.z, at.y), wet = deep > 0.3;
     if (wet) play('blast_water', _x.copy(at).setY(at.y + deep), 1 - 0.5 * far);
-    play('explosion', at, (1 - 0.7 * far) * (wet ? 0.35 : 1));
-    if (c4 && !wet) play('c4_blast', at, 1 - 0.5 * far);
-    if (far > 0) play('explosion_far', at, far * (c4 ? 1 : 0.75));
+    play(B.near, at, (1 - 0.7 * far) * (wet ? 0.35 : 1));
+    if (B.over && !wet) play(B.over, at, 1 - 0.5 * far);
+    if (B.dirt && !wet && !indoors(at)) play('dirt_rain', at, 1, 0.7);
+    if (far > 0) play(B.far, at, far * B.farGain);
     if (own) return;
-    const R = c4 ? 30 : 14;
-    const step = THREE.MathUtils.clamp(R / Math.max(d, 1) - 0.25, 0, 1.2) * (wet || occlusion(at, d) ? 0.4 : 1);
+    const step = THREE.MathUtils.clamp(B.R / Math.max(d, 1) - 0.25, 0, 1.2) * (wet || occlusion(at, d) ? 0.4 : 1);
     deafen(step, ctx.currentTime + d / SOUND_SPEED);
+  }
+
+  // ---------------------------------------------------------------- the grenades
+  /** The own hands with a grenade: `name` = gun_down, grab, pin, lever, throw or gun_up; another name is silent. */
+  function throwEvent(name) {
+    const sound = THROW[name];
+    if (sound) play(sound[0], null, sound[1]);
+  }
+
+  /** A grenade hits a surface at `at`: a `hard` one or earth; `level` 0..1 = how fast it was. */
+  function grenadeBounce(at, hard, level = 1) {
+    play(hard ? 'nade_bounce_hard' : 'nade_bounce_soft', at, THREE.MathUtils.clamp(level, 0.08, 1), 0, null, hard ? 1.12 : 1);
+  }
+
+  /** A hand grenade explodes at `at`: near and far, the earth that falls back, the ears dull. */
+  function grenadeBlast(at) {
+    blast('grenade', at);
+  }
+
+  /** A smoke grenade burns at `at`: the charge flares up, then it hisses until `stop()`. */
+  function smoke(at) {
+    const h = { at: at.clone(), v: null, t: 0 };
+    play('smoke_start', h.at);
+    hisses.add(h);
+    return {
+      stop() {
+        hisses.delete(h);
+        h.v?.stop(1.5);
+        h.v = null;
+      },
+    };
+  }
+
+  // The voices of the smoke grenades: only near ones have one; the ears move, so the air and the walls change.
+  function hiss(now) {
+    for (const h of hisses) {
+      if (now < h.t) continue;
+      h.t = now + 0.2;
+      const d = h.at.distanceTo(camera.position), on = d < MIX.smoke_loop[2];
+      if (on) h.v ??= voice('smoke_loop', h.at, { loop: true, fade: 1.5 });
+      else if (h.v) { h.v.stop(0.3); h.v = null; }
+      if (!h.v) continue;
+      const wall = occlusion(h.at, d);
+      h.v.set(wall ? OCC_GAIN : 1, wall ? OCC_CUT : airCut(d), 0.6);
+      h.v.move(h.at, 0.6);
+    }
+  }
+
+  // ---------------------------------------------------------------- the BTR
+  /** The crew changes the belt of gun `id` ('kpvt' or 'pkt') at `at` (null = the own hands) in `s` seconds. */
+  function beltChange(id, at = null, s = 7) {
+    for (const [part, name] of BELT_CHANGE) play(name, at, 1, part * s, null, BELT_RATE[id]);
+  }
+
+  /** A shot of gun `id` without a belt: the bolt goes home on nothing. */
+  function dryGun(id, at = null) {
+    play('kpvt_dry', at, 1, 0, null, BELT_RATE[id]);
+  }
+
+  /** A 14.5 mm bullet hits `surface` (a class of surfaceOf) at `at`. */
+  function heavyImpact(surface, at) {
+    if (surface === 'metal') play('heavy_hit_metal', at);
+    else {
+      play('heavy_hit_earth', at);
+      impact(surface, at);
+    }
+  }
+
+  /** A bullet hits the armour of a BTR at `at`; `out` (a unit vector) = it glances off that way, with its whine. */
+  function armorHit(at, out = null) {
+    play('armor_hit', at);
+    if (out) play('ricochet', at, 1, 0, _x.copy(at).addScaledVector(out, RICO_SWEEP));
+  }
+
+  /**
+   * The loops of a BTR besides its engine, in each frame: `S` = the object of its loops (`C.sounds` of vehicles.js, whose
+   * owner stops them with the engine), `at` = its place, `speed` in m/s, `turn` 0..1 = the speed of the turret drive (its
+   * end has a clank), `rpm` = the engine speed, `inside` = the own player sits in it: the hum of the cabin.
+   */
+  function btrLoops(S, at, { speed = 0, turn = 0, rpm = 0, inside = false }) {
+    const d = at.distanceTo(camera.position);
+    const roll = smooth(0.5, 16, speed);
+    if (roll > 0 && d < MIX.btr_roll_loop[2]) {
+      S.roll ??= loop('btr_roll_loop', at);
+      S.roll?.move(at);
+      S.roll?.rate(0.7 + 0.35 * roll);      // a tall, heavy tyre: deeper than that of the car in the recording
+      S.roll?.gain(roll);
+    } else if (S.roll) { S.roll.stop(); S.roll = null; }
+    if (turn > (S.turret ? 0.08 : 0.15) && d < MIX.turret_loop[2]) {
+      S.turret ??= loop('turret_loop', at);
+      S.turret?.move(at);
+      S.turret?.rate(0.6 + 0.4 * Math.min(1, turn));
+      S.turret?.gain(0.4 + 0.6 * Math.min(1, turn));
+    } else if (S.turret) {
+      S.turret.stop();
+      S.turret = null;
+      play('turret_stop', at);
+    }
+    if (inside && rpm > 0) {
+      S.inside ??= voice('btr_inside_loop', null, { loop: true, fade: 0.6 });
+      S.inside?.source.playbackRate.setTargetAtTime(Math.min(1.8, rpm / INSIDE_RPM), ctx.currentTime, 0.1);
+    } else if (S.inside) { S.inside.stop(0.4); S.inside = null; }
   }
 
   /** The sound of the magazine or the action of gun `id` (arsenal.json) at the clip event `event`. */
@@ -782,6 +926,7 @@ export function setupAudio({ camera, doors }) {
       rainGain.gain.setTargetAtTime(mix * MIX.rain_loop[0], now, 0.4);
       rainFilter.frequency.setTargetAtTime(inside ? 700 : 20000, now, 0.4);
     }
+    if (hisses.size) hiss(now);
     doorSounds();
   }
 
@@ -793,6 +938,7 @@ export function setupAudio({ camera, doors }) {
     has: (name) => buffers.has(name),
     /** A scream dulls the ears by `step` (0..1). */
     deafen(step) { if (ctx) deafen(step, 0, 0.8); },
+    throwEvent, grenadeBounce, grenadeBlast, smoke, beltChange, dryGun, heavyImpact, armorHit, btrLoops,
     /**
      * House 18 (`k18` of k16_meta.json): `boxes`, `loggias`, `roof`, `floors`. House 20: its frame (house20.js).
      * House 14 (`k14` of k16_meta.json): `boxes`, `roof`.

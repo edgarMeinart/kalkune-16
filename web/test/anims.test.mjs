@@ -3,6 +3,7 @@
 import { expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { readFile, sample, skeleton } from '../../tools/anim_lib.mjs';
+import { SHAPES } from '../../tools/grasp.mjs';
 
 const pub = new URL('../public/', import.meta.url).pathname;
 const more = JSON.parse(readFileSync(`${pub}anims_meta.json`, 'utf8'));
@@ -124,6 +125,49 @@ for (const body of ['m', 'f']) {
         const x = world(i, 'head').x * side + (seat > 0.55 ? 0.36 : 0.292);
         if (x < 0.72) expect(up(i, 'head'), `${name} head frame ${i} x ${x.toFixed(2)}`).toBeLessThan(1.26);
         if (i) for (const b of ['hand_l', 'hand_r', 'foot_l', 'foot_r', 'head', 'pelvis']) expect(world(i, b).distanceTo(world(i - 1, b)), `${name} ${b} frame ${i}`).toBeLessThan(0.2);
+      }
+    }
+  });
+
+  // a grenade: `throw` of anims_meta.json has the times of the game (actors.js stepThrow)
+  const T = more.throw, onGun = sample(S, chars.clips.AimProne_ak74m, 0);
+  const low = (name, t) => {
+    const P = sample(S, clips[name], t), out = sample(S, chars.clips.ProneIdle, 0);
+    for (const n in chars.clips.AimProne_ak74m.tracks) out.q[n].copy(onGun.q[n]);
+    for (const n in clips[name].tracks) out.q[n].copy(P.q[n]);
+    return out.fk();
+  };
+  const PARTS = [['', at], ['Low', low]];
+
+  test(`${body}: a throw starts from the cocked hand, and the grenade leaves it far in front of the body, over the floor`, () => {
+    for (const [l, pose] of PARTS) for (const [name, info] of [['ThrowOver', T.over], ['ThrowUnder', T.under]]) {
+      const end = pose(`ThrowReady${l}`, clips[`ThrowReady${l}`].duration), first = pose(name + l, 0);
+      for (const b of ['hand_l', 'lowerarm_l', 'hand_r', 'head']) expect(first[b].p.distanceTo(end[b].p), `${name}${l} ${b}`).toBeLessThan(0.01);
+      const W = pose(name + l, info.release / info.dur * clips[name + l].duration);
+      expect(W.hand_l.p.z - W.upperarm_l.p.z, name + l).toBeGreaterThan(0.15);
+      for (let i = 0; i <= 30; i++) for (const b of ['hand_l', 'hand_r', 'lowerarm_l', 'lowerarm_r']) expect(pose(name + l, clips[name + l].duration * i / 30)[b].p.y, `${name}${l} ${b}`).toBeGreaterThan(0.04);
+    }
+  });
+
+  test(`${body}: the hands of a throw: no tracks for the fingers on the gun; of a player who lies only the left arm`, () => {
+    for (const name of ['ThrowReady', 'ThrowOver', 'ThrowUnder']) {
+      expect(Object.keys(clips[name].tracks).filter((n) => /^(thumb|index|middle|ring|pinky)_0\d_r$|^(pelvis|thigh|calf|foot)/.test(n)), name).toEqual([]);
+      expect(Object.keys(clips[`${name}Low`].tracks).filter((n) => !n.endsWith('_l') || /^(thigh|calf|foot|ball)/.test(n)), `${name}Low`).toEqual([]);
+    }
+  });
+
+  test(`${body}: the hand touches the grenade with the palm, the fingers and the thumb`, () => {
+    const { frame, hold } = T[body];
+    for (const shape of ['egg', 'stick']) {
+      const G = hold[shape], P = idle.clone();
+      for (const [n, q] of Object.entries(G.fingers)) P.q[n].fromArray(q);
+      const W = P.fk(), q = W.hand_l.q.clone().multiply(P.q.hand_l.clone().fromArray(G.q)), mid = P.p.clone().fromArray(G.p).applyQuaternion(W.hand_l.q).add(W.hand_l.p);
+      expect(frame.l.length).toBe(4);
+      for (const f of ['thumb', 'index', 'middle', 'ring', 'pinky']) {
+        // the last joint is in the middle of a finger about 14 mm thick
+        const p = W[`${f}_03_l`].p.clone().sub(mid).applyQuaternion(q.clone().invert()), d = SHAPES[shape](p.y, Math.hypot(p.x, p.z));
+        expect(d, `${shape} ${f}`).toBeGreaterThan(0.002);
+        expect(d, `${shape} ${f}`).toBeLessThan(0.03);
       }
     }
   });

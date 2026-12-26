@@ -16,7 +16,7 @@ export const KINDS = [
   { id: 'siren', get name() { return t(`z.${this.id}`); }, boss: true, speed: 3.2, rage: 6.5, reach: 2, cd: 1.4, attacks: ['AttackBoth', 'AttackR', 'AttackL'], walk: ['Walk3'], r: 0.32, h: 2, voice: null, cry: 'z_attack_f', scream: 16, hurt: 'boss_siren_hurt', die: 'boss_siren_death' },
   { id: 'glutton', get name() { return t(`z.${this.id}`); }, boss: true, speed: 1.1, reach: 2.4, cd: 2.8, attacks: ['AttackBoth', 'AttackR'], walk: ['BellyWalk'], r: 0.55, h: 2.1, voice: 'boss_glutton_idle', cry: 'boss_glutton_idle', spit: 5, hurt: 'boss_glutton_hurt', die: 'boss_glutton_death' },
 ];
-export const KILL_ZOMBIE = 210, KILL_ACID = 220;      // `kill.w`: 210 + the kind
+export const KILL_ZOMBIE = 230, KILL_ACID = 240;      // `kill.w`: 230 + the kind
 export const killName = (w) => (w === KILL_ACID ? t('z.acid') : KINDS[w - KILL_ZOMBIE]?.name);
 
 export const HOW = { field: 0, dig: 1, dead: 2, hide: 3 };

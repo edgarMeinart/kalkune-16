@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {
   GUNS, MODS, SLOTS, SIGHT, MUZZLE, UNDER, SIDE, MAG, AMMO, SKIN, C4,
-  carried, defaultMods, effective, effectTexts, gunName, isBullet, isHeld, isPistol, options, presets,
+  carried, defaultMods, effective, effectTexts, gunName, owns, isBullet, isHeld, isPistol, options, presets, price,
 } from './arsenal.js';
 import { findNode } from './attachments.js';
 import { label } from './binds.js';
@@ -73,7 +73,7 @@ export function createInventory({ game, actors, lights, audio, camera, fpLayer, 
   /** Gun `w` into the carry slot `i` (0, 1 = main weapons, 2 = the pistol); the gun of the other main slot swaps. */
   function carry(i, w) {
     const pistol = isPistol(w);
-    if (!isBullet(w) || (i === 2) !== pistol || i > 2 || kit().k[i] === w) return false;
+    if (!owns(game.purse.own, w) || !isBullet(w) || (i === 2) !== pistol || i > 2 || kit().k[i] === w) return false;
     change((k) => {
       if (i < 2 && k.k[1 - i] === w) k.k[1 - i] = k.k[i];
       k.k[i] = w;
@@ -119,14 +119,15 @@ export function createInventory({ game, actors, lights, audio, camera, fpLayer, 
       const grid = el('div', 'inv-grid');
       GUNS.forEach((g, w) => {
         if (g.cls !== cls) return;
-        const has = kit().k.includes(w);
-        grid.append(button(`inv-gun${w === shown ? ' on' : ''}${has ? ' has' : ''}`, () => show(w), icon(w), el('span', 'name', gunName(w))));
+        const has = kit().k.includes(w), mine = owns(game.purse.own, w);
+        grid.append(button(`inv-gun${w === shown ? ' on' : ''}${has ? ' has' : ''}${mine ? '' : ' shut'}`, () => show(w), icon(w), el('span', 'name', mine ? gunName(w) : price(g.price))));
       });
       arsenal.append(grid);
     }
     left.append(arsenal);
     const take = el('div', 'inv-take');
-    if (isBullet(shown)) {
+    if (!owns(game.purse.own, shown)) take.append(el('span', 'note', t('kit.sold', { price: price(GUNS[shown].price) })));
+    else if (isBullet(shown)) {
       for (const i of isPistol(shown) ? [2] : [0, 1]) {
         const b = button('', () => carry(i, shown), i === 2 ? t('kit.takePistol') : t('kit.take', { n: i + 1 }));
         b.disabled = kit().k[i] === shown;

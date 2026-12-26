@@ -19,10 +19,20 @@ WASD move, mouse look, Shift run, Space jump, C/Ctrl crouch, Z lie down and get 
 M map of the whole territory (1 relief, 2 crowds of players, mouse wheel zoom ×1–×8), in a house the plan of its floor. W/S on a ladder: look at the rungs and hold W to climb, W at the top steps off. Each stair hall of each house
 has a vertical ladder from its top landing through hatches up to the roof; E opens and closes a hatch lid (all players
 see the same lids).
-P opens the page `Время и погода` of the pause: a slider and 6 buttons (dawn, morning, day, sunset, evening, night)
+The game speaks English, Latvian and Russian: the first page asks for the language. A name with a code word is a profile: it
+keeps the look, the guns, the money and what the people of the yard know of the player. Without a code word he is a guest.
+
+The siege: at 22:00 of the game, or with the button in the pause, the dead come out of the fields: 10 waves, 10 kinds, 3 bosses.
+A timer runs before each wave and ends with their howl. The players share their lives and cannot hurt each other. Some hide,
+play dead or dig themselves out. N switches the lamp on the chest.
+
+Six people stand in the yard. E talks to them, 1 to 3 answer, Enter opens a line for own words. They give jobs; the server also
+starts events for all (J takes part). A language model writes them, the server checks and plays them (README of the server).
+
+P opens the page of the time and the weather of the pause: a slider and 6 buttons (dawn, morning, day, sunset, evening, night)
 for the time of day, and a button for each of the 7 kinds of weather. A living player sets them for all players.
 The time then runs to the chosen hour in a few seconds, and the weather changes as quickly.
-The player with the name `SuperEdgar` has the button `Восстановить карту` in the pause: it rebuilds the 3
+The player with the profile `SuperEdgar` has the button `Restore the map` in the pause: it rebuilds the 3
 houses and the yard for all players at once (no holes, craters, broken glass and lamps; new armor items).
 Weapons: a player carries 2 main weapons, a pistol, the RPG-7 and C4 (keys 1–5). I opens the inventory: 13 guns and
 their modules (sights, suppressor, compensator, grips, bipod, laser, light, extended magazine, rounds, paint), all free,
@@ -248,8 +258,11 @@ A blast near the ground digs a crater (`web/src/terrain.js`): a bowl with a rais
 and brown dust. A blast at the bottom of a crater makes it deeper (down to 6 m; at the house down to the footing of the
 basement walls, 2.65 m). A hole in a basement wall shows the earth behind it, and the blast blows out a pit there. The
 crater walls show the layers: humus (0–0.3 m), brown loam (to 1.2 m), wet sand (to 2.5 m), red-brown moraine loam with
-stones below; under the drive 7 cm of asphalt on 30 cm of crushed stone. Players, bullets, rockets, debris and the
-rigid bodies move in the craters. Craters are possible on the whole site, also next to houses 18 and 20. The server
+stones below; in asphalt, setts, slabs and concrete the broken cover on
+its bed of sand and crushed stone. The kind of the ground sets the size of the crater, the colour of the dust and the
+pieces that fly and stay (`web/src/ground.js`). Players, bullets, rockets, debris and the
+rigid bodies move in the craters. Craters are possible in the whole territory, but not under a house. A wall, a slab or
+a roof that a blast does not break through gets a pit of its material. The server
 keeps the list of craters (`welcome.craters`); `Восстановить карту` makes the yard level again.
 
 C4 (slot 5): the left mouse button plants a charge on the wall, floor or ceiling in front of the player (up to 2 m).

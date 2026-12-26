@@ -286,23 +286,34 @@ export function createQuests(o) {
     if (s.type === 'talk' && s.npc && people.has(s.npc)) return _p.copy(people.get(s.npc).p).setY(people.get(s.npc).p.y + 2.1);
     return s.p ? _p.fromArray(s.p).setY(s.p[1] + 1.4) : null;
   }
+  // `x` = { mark, dist } to the point `p`, or no mark
+  function pin(x, p) {
+    x.mark.hidden = !p;
+    if (!p) return;
+    const w = innerWidth, h = innerHeight, d = p.distanceTo(camera.position);
+    _v.copy(p).project(camera);
+    const behind = _v.z > 1;
+    let sx = _v.x, sy = _v.y;
+    if (behind) { sx = -sx; sy = -Math.abs(sy) - 1; }
+    const k = Math.max(Math.abs(sx) / 0.93, Math.abs(sy) / 0.86, 1);
+    x.mark.style.transform = `translate(${((sx / k + 1) * w / 2).toFixed(0)}px, ${((1 - sy / k) * h / 2).toFixed(0)}px)`;
+    x.mark.classList.toggle('edge', k > 1);
+    const text = t('dist', { n: Math.round(d) });
+    if (x.dist !== text) { x.dist = text; x.mark.dataset.d = text; }
+  }
+  // Zinaida points at the hidden zombies: a mark for each, until `revealT`
+  const lurkers = [];
+  let revealT = 0;
   function moveMarks() {
-    const w = innerWidth, h = innerHeight, M = me();
-    for (const x of quests.values()) {
-      const p = x.end || !M.alive || (!x.q.mine && !x.q.all) ? null : where(x);
-      x.mark.hidden = !p;
-      if (!p) continue;
-      const d = p.distanceTo(camera.position);
-      _v.copy(p).project(camera);
-      const behind = _v.z > 1;
-      let sx = _v.x, sy = _v.y;
-      if (behind) { sx = -sx; sy = -Math.abs(sy) - 1; }
-      const k = Math.max(Math.abs(sx) / 0.93, Math.abs(sy) / 0.86, 1);
-      x.mark.style.transform = `translate(${((sx / k + 1) * w / 2).toFixed(0)}px, ${((1 - sy / k) * h / 2).toFixed(0)}px)`;
-      x.mark.classList.toggle('edge', k > 1);
-      const text = t('dist', { n: Math.round(d) });
-      if (x.dist !== text) { x.dist = text; x.mark.dataset.d = text; }
+    const M = me();
+    for (const x of quests.values()) pin(x, x.end || !M.alive || (!x.q.mine && !x.q.all) ? null : where(x));
+    const list = now < revealT && M.alive ? o.lurkers() : [];
+    while (lurkers.length < list.length) {
+      const x = { mark: el('div', 'mark lurk') };
+      ui.marks.append(x.mark);
+      lurkers.push(x);
     }
+    for (const [i, x] of lurkers.entries()) pin(x, i < list.length ? _p.copy(list[i]).setY(list[i].y + 0.9) : null);
   }
 
   function speak(ev) {
@@ -361,6 +372,7 @@ export function createQuests(o) {
           if (ev.by === me().id) hud.note([icon('vest'), icon('check')], t('crate.taken'));
           return true;
         }
+        case 'reveal': revealT = now + ev.left; hud.note([icon('eye'), clock(ev.left)], t('reveal')); return true;
         case 'fury': hud.note([icon('fire'), clock(ev.left)], t('fury')); return true;
       }
       return false;
@@ -383,6 +395,8 @@ export function createQuests(o) {
     samples: () => Object.values(M).map((m) => new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), m)),
     clear() {
       open = false;
+      revealT = 0;
+      for (const x of lurkers.splice(0)) x.mark.remove();
       endTalk(false);
       for (const n of people.values()) n.actor?.dispose();
       people.clear();

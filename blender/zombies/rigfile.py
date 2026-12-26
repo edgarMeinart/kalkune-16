@@ -114,7 +114,6 @@ class Skin:
 def rig_of(g):
     node = {n['name']: i for i, n in enumerate(g.nodes) if 'name' in n}
     skin = g.j['skins'][0]['joints']
-    names = [g.nodes[i]['name'] for i in skin]
     order = [i for i in g.order() if i in skin]
     R, T = g.world()
     bones = [g.nodes[i]['name'] for i in order]

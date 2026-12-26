@@ -7,8 +7,8 @@ import numpy as np
 import build_chars as C
 from . import bake, noise as N, paint, quat as Q, rigfile
 from .human import get_weights, log
-from .looks import GAUNT, RIGS, bare_skull, both, mouth
-from .stage import WOUND, Stage, X, Y, Z
+from .looks import GAUNT, RIGS, bare_skull, both
+from .stage import WOUND, Stage, Z
 
 LOOK = dict(id='gore', rig='avg', seed=97, skin='old_caucasian_male', age=.8, clothes=[], targets={**GAUNT, 'nose/nose-hump-incr': .8,
             **both('eyes/*eye-bag-incr', 1.0), 'asym/asym-jaw-1-l': 1.0},

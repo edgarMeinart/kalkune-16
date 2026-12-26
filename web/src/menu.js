@@ -42,13 +42,19 @@ const TABS = [
     return {
       ...MOVE, ...COMMON, ShiftLeft: ['run', 'run'], Space: ['jump', 'jump'], KeyC: CROUCH, ControlLeft: CROUCH, KeyZ: ['prone', 'prone'],
       KeyE: ['door', 'use'], KeyV: ['bipod', 'sill'], KeyQ: ['peekL', 'peekL'], KeyX: ['peekR', 'peekR'], KeyR: ['reload', 'reload'], KeyB: ['mode', 'mode'], KeyN: ['torch', 'torch'], KeyI: ['bag', 'kit'],
-      Digit1: [guns[0], 'main1'], Digit2: [guns[1], 'main2'], Digit3: [guns[2], 'pistol'], Digit4: [guns[3], 'rpg'], Digit5: [guns[4], 'c4'],
+      Digit1: [guns[0], 'main1'], Digit2: [guns[1], 'main2'], Digit3: [guns[2], 'pistol'], Digit4: [guns[3], 'rpg'], Digit5: [guns[4], 'c4'], KeyG: ['gr0', 'nade'], KeyH: ['gr2', 'nadeNext'], KeyJ: ['stand', 'part'],
     };
   } },
   { id: 'car', icon: 'car', key: 'keys.car', slots: () => ({
     ...COMMON, KeyW: ['gas', 'gas'], KeyS: ['brake', 'reverse'], KeyA: ['wheel', 'steerL'], KeyD: ['wheel', 'steerR'], Space: ['brake', 'brake'],
     ShiftLeft: ['park', 'park'], KeyE: ['exit', 'exit'], KeyV: ['cam', 'cam'], KeyQ: ['lean', 'lean'], KeyL: ['beam', 'beam'], KeyH: ['horn', 'horn'],
     KeyR: ['reload', 'reload'],
+  }) },
+  { id: 'btr', icon: 'btr', key: 'keys.btr', slots: () => ({
+    ...COMMON, KeyW: ['gas', 'btrGas'], KeyS: ['brake', 'reverse'], KeyA: ['wheel', 'steerL'], KeyD: ['wheel', 'steerR'], Space: ['brake', 'brake'],
+    ShiftLeft: ['park', 'park'], KeyE: ['exit', 'exit'], KeyV: ['cam', 'btrCam'], KeyQ: ['eye', 'btrAim'], KeyL: ['beam', 'beam'], KeyH: ['horn', 'horn'],
+    KeyX: ['kpvt', 'btrGun'], KeyR: ['reload', 'btrBelt'],
+    Digit1: ['wheel', 'btrDriver'], Digit2: ['eye', 'btrCommander'], Digit3: ['aim', 'btrGunner'], Digit4: ['people', 'btrTroops'], Digit5: ['people', 'btrTroops'],
   }) },
   { id: 'c4', icon: 'c4', key: 'keys.c4', slots: () => ({ Digit5: ['c4', 'charge'], KeyT: ['timer', 'timer'], KeyF: ['radio', 'radio'], KeyE: ['check', 'defuse'] }) },
   { id: 'water', icon: 'water', key: 'keys.water', slots: () => ({ ...MOVE, Space: ['up', 'surface'], KeyC: ['down', 'dive'], ControlLeft: ['down', 'dive'], ShiftLeft: ['run', 'swim'] }) },
@@ -73,11 +79,14 @@ const then = () => el('i', 'then'), plus = () => el('i', 'plus', '+');
 const COMBOS = {
   foot: () => [
     [[mouse(2, true), plus(), key('ShiftLeft', true)], 'breath'], [[mouse(1, true), then(), icon('right'), then(), mouse(1)], 'wheel'], [[key('KeyZ'), then(), icon('bipod')], 'bipod'], [[icon('eye'), plus(), key('KeyV'), then(), mouse(0)], 'sill'], [[icon('eye'), plus(), key('Space')], 'vault'],
-    [[key('ShiftLeft', true), plus(), key('KeyW', true)], 'run'], [[icon('ladder'), plus(), key('KeyW', true)], 'ladder'], [[key('KeyQ', true), plus(), mouse(2, true), plus(), mouse(0)], 'corner'], [[key('KeyM'), then(), key('Digit1'), key('Digit2')], 'layers'],
+    [[key('ShiftLeft', true), plus(), key('KeyW', true)], 'run'], [[icon('ladder'), plus(), key('KeyW', true)], 'ladder'], [[key('KeyQ', true), plus(), mouse(2, true), plus(), mouse(0)], 'corner'], [[key('KeyG', true), plus(), mouse(2, true)], 'lob'], [[icon('shop'), plus(), key('KeyE')], 'buy'], [[key('KeyM'), then(), key('Digit1'), key('Digit2')], 'layers'],
   ],
   car: () => [
     [[key('KeyE'), then(), key('Digit1'), icon('right'), key('Digit5')], 'seat'], [[key('KeyQ'), then(), mouse(0)], 'window'], [[icon('brake'), then(), key('KeyS', true)], 'reverse'],
     [[key('KeyQ'), then(), key('Digit4'), then(), mouse(0)], 'rpg'],
+  ],
+  btr: () => [
+    [[key('KeyE'), then(), key('Digit1'), icon('right'), key('Digit8')], 'seat'], [[key('Digit3'), then(), mouse(0)], 'turret'], [[mouse(2, true)], 'zoom'], [[mouse(1)], 'guns'],
   ],
   c4: () => [
     [[key('Digit5'), then(), mouse(0), then(), key('KeyF')], 'radio'], [[key('Digit5'), then(), key('KeyT'), then(), mouse(0)], 'timer'], [[icon('eye'), plus(), key('KeyE')], 'defuse'],
