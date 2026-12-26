@@ -318,6 +318,23 @@ class Verge(unittest.TestCase):
         self.assertEqual(self.bays(180.0, lane=[(0, 20)])[2], [])
 
 
+class Floor(unittest.TestCase):
+    def test_a_lane_in_the_forecourt_is_no_floor_of_its_own_and_a_drive_beside_it_stays(self):
+        link = lambda n, cls, pts, **tags: types.SimpleNamespace(n=n, cls=cls, tags=tags, level=0, pts=pts, road=dict(id=n, pts=pts))
+        street, lane, drive, said = link(1, 'street', [(0, -3), (40, -3)], surface='asphalt'), link(2, 'service', [(10, 10), (16, 10)]), link(3, 'service', [(30, 20), (30, 34)]), link(4, 'service', [(20, 8), (26, 8)], surface='gravel')
+        src = [roads.Source('carriage', shapely.box(0, -6, 40, 0), id='r1_0', link=street, s0=0, s1=40),
+               roads.Source('junction', shapely.box(0, 0, 40, 20).difference(shapely.box(10, 8, 16, 12)), id='jct:1', junction=dict(arms=[types.SimpleNamespace(link=street)])),
+               roads.Source('carriage', shapely.box(10, 8, 16, 12), id='r2_0', link=lane, s0=0, s1=6),
+               roads.Source('carriage', shapely.box(28, 20, 32, 34), id='r3_0', link=drive, s0=0, s1=14),
+               roads.Source('carriage', shapely.box(20, 6, 26, 10), id='r4_0', link=said, s0=0, s1=6)]
+        photos = roads.Photos.__new__(roads.Photos)
+        photos.rows = {}
+        with mock.patch.object(roads.Writer, 'look_of', staticmethod(lambda m, l, a, b: (0.0, 60 if l.cls == 'street' else 130))), mock.patch.object(roads.Writer, 'road_run', staticmethod(lambda l, a, b: (a, b))):
+            out = roads.one_floor(types.SimpleNamespace(town=dict(buildings=[dict(id=2451, pts=[[900, 900], [901, 900], [901, 901]])])), src, photos)
+        self.assertEqual([s.data['id'] for s in out], ['r1_0', 'jct:1', 'r3_0', 'r4_0'])
+        self.assertAlmostEqual(next(s for s in out if s.kind == 'junction').geom.area, 800, delta=1)
+
+
 class Surface(unittest.TestCase):
     """Which word about a surface wins."""
 
