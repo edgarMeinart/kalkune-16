@@ -1,5 +1,7 @@
 import { asset } from './assets.js';
 import { BOX16 } from './house20.js';
+import { onLang, t } from './i18n.js';
+import { named } from './names.js';
 
 // The world map under key M, outside the houses: the whole fenced territory round the player. mapWorker.js draws the
 // ground picture (relief, contours, roads, houses); this module moves and scales it and draws on it.
@@ -27,25 +29,25 @@ for (let i = 0; i < 256; i++) {
   if (a < HEAT[0][0]) continue;
   let s = 1;
   while (s < HEAT.length - 1 && a > HEAT[s][0]) s++;
-  const [a0, c0] = HEAT[s - 1], [a1, c1] = HEAT[s], t = (a - a0) / (a1 - a0);
-  for (let c = 0; c < 3; c++) heatColors[4 * i + c] = c0[c] + (c1[c] - c0[c]) * t;
+  const [a0, c0] = HEAT[s - 1], [a1, c1] = HEAT[s], f = (a - a0) / (a1 - a0);
+  for (let c = 0; c < 3; c++) heatColors[4 * i + c] = c0[c] + (c1[c] - c0[c]) * f;
   heatColors[4 * i + 3] = 255 * Math.min(0.8, 1.2 * a);
 }
 
 const corners = ([x0, z0, x1, z1]) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 
-/** @param {{ meta: object, k20: object, wt: object }} o k16_meta.json, the frames of house 20 and of the water tower */
-export function createWorldMap({ meta, k20, wt, kvartal }) {
+/** @param {{ meta: object, k20: object, wt: object, spots: object[] }} o k16_meta.json, the frames of house 20 and of the water tower, the places of town_meta.json with Russian names */
+export function createWorldMap({ meta, k20, wt, kvartal, spots }) {
   const url = (file) => new URL(asset(file), document.baseURI).href;
   const houses = [
-    { label: '16', rings: [corners(BOX16)] },
-    { label: '18', rings: meta.k18.boxes.map(corners) },
-    { label: '20', rings: [corners(BOX16).map(([x, z]) => k20.world(x, z))] },
-    { label: '14', rings: meta.k14.boxes.map(corners) },
-    { label: '22', rings: meta.k22.boxes.map(corners) },
-    { label: 'Гаражи', rings: meta.gar.rows },
-    { label: 'Водонапорная башня', rings: [Array.from({ length: 12 }, (_, i) => [wt.x + 7 * Math.cos(i * Math.PI / 6), wt.z + 7 * Math.sin(i * Math.PI / 6)])] },
-    ...kvartal.rings.map((rings, i) => ({ label: kvartal.labels[kvartal.parts.filter((p) => p.rects.length)[i].id] ?? '', rings })),
+    { label: () => '16', rings: [corners(BOX16)] },
+    { label: () => '18', rings: meta.k18.boxes.map(corners) },
+    { label: () => '20', rings: [corners(BOX16).map(([x, z]) => k20.world(x, z))] },
+    { label: () => '14', rings: meta.k14.boxes.map(corners) },
+    { label: () => '22', rings: meta.k22.boxes.map(corners) },
+    { label: () => t('place.garages'), rings: meta.gar.rows },
+    { label: () => t('map.tower'), rings: [Array.from({ length: 12 }, (_, i) => [wt.x + 7 * Math.cos(i * Math.PI / 6), wt.z + 7 * Math.sin(i * Math.PI / 6)])] },
+    ...kvartal.parts.filter((p) => p.rects.length).map((p, i) => ({ label: () => kvartal.label(p.id), rings: kvartal.rings[i] })),
   ];
   let layer = 1, zoom = 1, lastZoom = 0, failed = false;
   let base = null;        // the picture of zoom 1: the whole extent, kept
@@ -60,13 +62,16 @@ export function createWorldMap({ meta, k20, wt, kvartal }) {
   worker.onerror = (e) => fail(e.message);
   worker.onmessage = ({ data }) => {
     if (data.op === 'error') { fail(data.error); return; }
-    if (data.zoom === 1) { base = data; return; }
+    if (data.zoom === 1) { base?.bitmap.close(); base = data; return; }
     if (data.id !== pending) { data.bitmap.close(); return; }
     pending = -1;
     detail?.bitmap.close();
     detail = data;
   };
-  worker.postMessage({ op: 'init', reliefUrl: url('town_relief.bin'), townUrl: url('town_meta.json'), houses, pond: meta.pond.poly });
+  worker.postMessage({ op: 'init', reliefUrl: url('town_relief.bin'), townUrl: url('town_meta.json'), houses: houses.map((h) => h.rings), pond: meta.pond.poly });
+  // the names in the pictures, in the language of the player
+  const sendNames = () => worker.postMessage({ op: 'names', houses: houses.map((h) => h.label()), spots: spots.map((s) => named(s.name)) });
+  sendNames();
 
   const scaleOf = (w, h, z) => z * Math.min(w / (EXTENT[2] - EXTENT[0]), h / (EXTENT[3] - EXTENT[1]));
   // the middle of the view on one axis: the player, but the view (`half` m to each side) stays in the extent
@@ -74,6 +79,14 @@ export function createWorldMap({ meta, k20, wt, kvartal }) {
   const WHOLE = { op: 'draw', cx: (EXTENT[0] + EXTENT[2]) / 2, cz: (EXTENT[1] + EXTENT[3]) / 2, zoom: 1 };
   /** Asks for the picture of zoom 1 (at the creation: the first M shows it at once). */
   const askBase = (w, h) => worker.postMessage({ ...WHOLE, id: nextId++, w, h, scale: scaleOf(w, h, 1) });
+
+  onLang(() => {
+    sendNames();
+    detail?.bitmap.close();
+    detail = null;
+    pending = -1;
+    askBase(MAP_W, MAP_H);
+  });
 
   function drawImage(ctx, im, w, h, cx, cz, scale) {
     const f = scale / im.scale;
@@ -117,20 +130,25 @@ export function createWorldMap({ meta, k20, wt, kvartal }) {
     ctx.fillStyle = '#16303f';
     ctx.font = '12px system-ui';
     ctx.textAlign = 'left';
-    ctx.fillText('меньше', lx, ly + 24);
+    ctx.fillText(t('map.less'), lx, ly + 24);
     ctx.textAlign = 'right';
-    ctx.fillText('больше', lx + lw, ly + 24);
+    ctx.fillText(t('map.more'), lx + lw, ly + 24);
   }
 
   function drawFrame(ctx, w, h, scale, me) {
     // the layers, the zoom and the height of the player
     ctx.textAlign = 'left';
+    const tabs = [[1, `[1] ${t('map.relief')}`], [2, `[2] ${t('map.crowds')}`]].map(([i, text]) => {
+      const font = ctx.font = `${layer === i ? 'bold ' : ''}14px system-ui`;
+      return { i, text, font, tw: ctx.measureText(text).width };
+    });
+    const lines = [t('map.zoom', { n: zoom }), ...(layer === 1 ? [t('map.height', { n: Math.round(me.feet + meta.ground.f1) })] : [])];
+    ctx.font = '13px system-ui';
     ctx.fillStyle = 'rgba(255,255,255,.85)';
-    ctx.fillRect(10, 10, 300, layer === 1 ? 74 : 54);
+    ctx.fillRect(10, 10, Math.max(tabs[0].tw + tabs[1].tw + 34, ...lines.map((s) => ctx.measureText(s).width + 16)), 34 + 20 * lines.length);
     let x = 18;
-    for (const [i, text] of [[1, '[1] Рельеф'], [2, '[2] Скопления игроков']]) {
-      ctx.font = `${layer === i ? 'bold ' : ''}14px system-ui`;
-      const tw = ctx.measureText(text).width;
+    for (const { i, text, font, tw } of tabs) {
+      ctx.font = font;
       if (layer === i) {
         ctx.fillStyle = '#e0b45a';
         ctx.fillRect(x - 4, 14, tw + 8, 22);
@@ -140,8 +158,7 @@ export function createWorldMap({ meta, k20, wt, kvartal }) {
       x += tw + 18;
     }
     ctx.font = '13px system-ui';
-    ctx.fillText(`колесо — масштаб ×${zoom}`, 18, 54);
-    if (layer === 1) ctx.fillText(`Вы: ${Math.round(me.feet + meta.ground.f1)} м над уровнем моря`, 18, 74);
+    lines.forEach((s, i) => ctx.fillText(s, 18, 54 + 20 * i));
 
     ctx.save();
     ctx.translate(w - 45, 45);
@@ -158,7 +175,7 @@ export function createWorldMap({ meta, k20, wt, kvartal }) {
     ctx.rotate(-NORTH);
     ctx.font = 'bold 13px system-ui';
     ctx.textAlign = 'center';
-    ctx.fillText('С', 0, 5);
+    ctx.fillText(t('map.north'), 0, 5);
     ctx.restore();
 
     const len = [1000, 500, 200, 100, 50].find((m) => m * scale <= 200) ?? 50, bar = len * scale;
@@ -171,7 +188,7 @@ export function createWorldMap({ meta, k20, wt, kvartal }) {
     ctx.stroke();
     ctx.font = '12px system-ui';
     ctx.textAlign = 'center';
-    ctx.fillText(len === 1000 ? '1 км' : `${len} м`, 20 + bar / 2, h - 25);
+    ctx.fillText(len === 1000 ? t('map.km', { n: 1 }) : t('map.m', { n: len }), 20 + bar / 2, h - 25);
   }
 
   const map = {
@@ -204,7 +221,7 @@ export function createWorldMap({ meta, k20, wt, kvartal }) {
         ctx.fillStyle = '#16303f';
         ctx.font = 'bold 18px system-ui';
         ctx.textAlign = 'center';
-        ctx.fillText(failed ? 'Карта недоступна' : 'Загрузка карты…', w / 2, h / 2);
+        ctx.fillText(t(failed ? 'map.failed' : 'map.loading'), w / 2, h / 2);
         ctx.restore();
         return;
       }

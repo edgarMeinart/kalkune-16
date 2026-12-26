@@ -1,0 +1,36 @@
+// The texts of the zombie siege (zombies.js, siegeHud.js, zombieKinds.js, the button of the pause).
+export default {
+  en: {
+    'z.walker': 'Walker', 'z.runner': 'Runner', 'z.fat': 'Bloater', 'z.crawler': 'Crawler', 'z.maimed': 'Cripple', 'z.lurker': 'Lurker', 'z.screamer': 'Screamer',
+    'z.brute': 'The Brute', 'z.siren': 'The Weeper', 'z.glutton': 'The Glutton', 'z.acid': 'Acid',
+    'siege.start': 'Start a zombie siege', 'siege.stop': 'Stop the siege',
+    'siege.warn': 'They are coming', 'siege.warnSub': 'Get into the house. Hold number 16.',
+    'siege.raid': 'Raid', 'siege.raidSub': 'The dead are close', 'siege.horde': 'Horde in',
+    'siege.wave': 'Wave {n}', 'siege.waveOf': 'Wave {n} / {all}', 'siege.next': 'Wave {n} in',
+    'siege.left': 'Left: {n}', 'siege.lives': 'Lives: {n}', 'siege.rest': 'Quiet', 'siege.score': 'Killed: {k}, headshots: {h}',
+    'siege.won': 'The house stands', 'siege.lost': 'The house has fallen', 'siege.lostSub': 'Wave {n} of {all}',
+    'siege.down': '{name} is down', 'siege.noLives': 'No lives left. Wait for the quiet.', 'siege.and': 'and',
+  },
+  lv: {
+    'z.walker': 'Staigulis', 'z.runner': 'Skrējējs', 'z.fat': 'Uzblīdenis', 'z.crawler': 'Rāpulis', 'z.maimed': 'Kroplis', 'z.lurker': 'Slēpnis', 'z.screamer': 'Kliedzēja',
+    'z.brute': 'Zvērs', 'z.siren': 'Raudātāja', 'z.glutton': 'Rīma', 'z.acid': 'Skābe',
+    'siege.start': 'Sākt zombiju aplenkumu', 'siege.stop': 'Pārtraukt aplenkumu',
+    'siege.warn': 'Viņi nāk', 'siege.warnSub': 'Ejiet iekšā. Noturiet 16. māju.',
+    'siege.raid': 'Uzbrukums', 'siege.raidSub': 'Miroņi ir tuvu', 'siege.horde': 'Orda pēc',
+    'siege.wave': '{n}. vilnis', 'siege.waveOf': '{n}. vilnis no {all}', 'siege.next': '{n}. vilnis pēc',
+    'siege.left': 'Atlikuši: {n}', 'siege.lives': 'Dzīvības: {n}', 'siege.rest': 'Klusums', 'siege.score': 'Nogalināti: {k}, trāpījumi galvā: {h}',
+    'siege.won': 'Māja noturējās', 'siege.lost': 'Māja kritusi', 'siege.lostSub': '{n}. vilnis no {all}',
+    'siege.down': '{name}: pieveikts', 'siege.noLives': 'Dzīvību vairs nav. Gaidiet klusumu.', 'siege.and': 'un',
+  },
+  ru: {
+    'z.walker': 'Ходячий', 'z.runner': 'Тощий', 'z.fat': 'Упитанный', 'z.crawler': 'Ползун', 'z.maimed': 'Калека', 'z.lurker': 'Затаившийся', 'z.screamer': 'Крикуха',
+    'z.brute': 'Громила', 'z.siren': 'Плакальщица', 'z.glutton': 'Утроба', 'z.acid': 'Кислота',
+    'siege.start': 'Начать осаду зомби', 'siege.stop': 'Прекратить осаду',
+    'siege.warn': 'Они идут', 'siege.warnSub': 'Все в дом. Держите шестнадцатый.',
+    'siege.raid': 'Набег', 'siege.raidSub': 'Мертвецы рядом', 'siege.horde': 'Орда через',
+    'siege.wave': 'Волна {n}', 'siege.waveOf': 'Волна {n} / {all}', 'siege.next': 'Волна {n} через',
+    'siege.left': 'Осталось: {n}', 'siege.lives': 'Жизней: {n}', 'siege.rest': 'Затишье', 'siege.score': 'Убито: {k}, в голову: {h}',
+    'siege.won': 'Дом выстоял', 'siege.lost': 'Дом пал', 'siege.lostSub': 'Волна {n} из {all}',
+    'siege.down': '{name}: конец', 'siege.noLives': 'Жизней нет. Ждите затишья.', 'siege.and': 'и',
+  },
+};

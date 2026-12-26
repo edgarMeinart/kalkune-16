@@ -16,6 +16,8 @@ import { createFx, surfaceOf } from './fx.js';
 import { createGlass } from './glass.js';
 import { createWindows } from './windows.js';
 import { loadActors, fetchActorFiles } from './actors.js';
+import { onLang, say, t } from './i18n.js';
+import { nameKey, named } from './names.js';
 import { setupCurtains } from './curtains.js';
 import { arrived, asset, json, loaded } from './assets.js';
 import { readCatalog } from './tiles.js';
@@ -48,7 +50,7 @@ import { setupVehicles } from './vehicles.js';
 import { createInventory } from './inventory.js';
 import { createHud } from './hud.js';
 import { opts } from './menu.js';
-import { menu, gfx, on, LOADING_KEY } from './start.js';
+import { menu, gfx, lock, on, LOADING_KEY } from './start.js';
 import { label, slot } from './binds.js';
 import { WEATHER_ICONS, fill, icon } from './glyphs.js';
 
@@ -67,7 +69,8 @@ const EYE_SPEED = 5;                  // m/s: the eye goes to the height of a ne
 const PRONE_PITCH = [-0.35, 0.6];     // the view of a player who lies (rad)
 const PRONE_WATER = 0.25;             // no lying down in deeper water
 const COLLIDE_LAYER = 1;
-const LEVEL_NAMES = { B1: 'Подвал', F1: '1-й этаж', F2: '2-й этаж', F3: '3-й этаж', F4: '4-й этаж', F5: '5-й этаж', AT: 'Технический чердак', entry: 'Входная площадка', RF: 'Крыша' };
+/** The name of a level: `F2` = the 2nd floor, `B1`, `AT`, `entry`, `RF`, `pass`. */
+const levelName = (l) => (/^F\d$/.test(l) ? t('level.n', { n: l[1] }) : t(`level.${l}`));
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const NOCULL = new URLSearchParams(location.search).has('nocull');      // no occlusion culling (to compare)
@@ -76,8 +79,6 @@ const NODETAIL = new URLSearchParams(location.search).has('nodetail');  // the p
 const $ = (id) => document.getElementById(id);
 const overlay = $('overlay');
 const resumeBtn = $('resume');
-const nameInput = $('name');
-const joinBox = $('join');
 const netStatus = $('netstatus');
 const status = $('status');
 const bar = $('bar');
@@ -117,11 +118,11 @@ renderer.domElement.addEventListener('webglcontextlost', (e) => {
   localStorage.setItem(LOADING_KEY, '1');
   if (document.pointerLockElement) document.exitPointerLock();
   inventory?.close(false);
-  joinBox.hidden = true;
+  lock(true);
   resumeBtn.hidden = false;
-  resumeBtn.textContent = 'Обновить';
-  status.textContent = '';
-  netStatus.textContent = 'Видеокарта перезапустилась. Обновите страницу.';
+  say(resumeBtn, 'menu.reload');
+  say(status, '');
+  say(netStatus, 'load.gpuLost');
   menu.paused = true;
   menu.show('menu');
   overlay.classList.remove('hidden');
@@ -187,7 +188,7 @@ addEventListener('keydown', (e) => {
   }
   if (code === 'KeyE') {
     if (seat) game?.leaveSeat();
-    else if (canAct() && !game?.defuse()) {
+    else if (canAct() && !(!e.repeat && game?.quests.press()) && !game?.quests.talking && !game?.defuse()) {
       // a car in front or beside: the seat wheel (before doors, switches and curtains)
       const c = vehicles && game ? carInReach() : -1;
       if (c >= 0) game.openSeats(c);
@@ -266,14 +267,15 @@ function runEnter() {
 function choose(action) {
   enter = action;
   if (game) { runEnter(); return; }
-  joinBox.hidden = nameInput.disabled = true;
-  netStatus.textContent = '';
+  lock(true);
+  say(netStatus, '');
   loadWorld();
 }
-export function play(name, look) {
+/** `access` = what `join` sends for the profile (profile.js). */
+export function play(name, look, access) {
   choose(() => {
     document.body.requestPointerLock();
-    game.join(name, look);
+    game.join(name, look, access);
   });
 }
 export function spectate() {
@@ -283,15 +285,14 @@ export function spectate() {
     placePlayer(meta.spawn.x, 6, meta.spawn.z - 6, Math.PI);
   });
 }
-function onMode(mode, text = '') {
+function onMode(mode, problem = '') {
   if (lost) return;
   const start = mode === 'menu';
-  joinBox.hidden = !start;
-  nameInput.disabled = !start;
+  lock(!start);
   resumeBtn.hidden = start;
-  resumeBtn.textContent = 'Продолжить';
-  netStatus.textContent = text;
-  status.textContent = '';
+  say(resumeBtn, 'menu.resume');
+  say(netStatus, problem);
+  say(status, '');
   menu.paused = !start;
   if (start) { showMap(false); document.exitPointerLock(); }
 }
@@ -310,6 +311,7 @@ document.addEventListener('pointerlockchange', () => {
     game?.wheelClose();
     releaseKeys();
     restoreBtn.hidden = !game?.canRestore;
+    showSiegeButton();
     $('kitopen').disabled = !inventory?.canOpen;
     if (!inventory?.isOpen) menu.show(envNext ? 'envpage' : 'menu');
     envNext = false;
@@ -323,6 +325,18 @@ const restoreBtn = $('restore');
 restoreBtn.addEventListener('click', () => {
   game.restore();
   document.body.requestPointerLock();       // back to the game: the player sees the new house
+});
+
+// ---------------------------------------------------------------- the siege (pause panel): any living player calls it for all
+const siegeBtn = $('siegebtn');
+function showSiegeButton() {
+  const can = game?.siegeCan;
+  siegeBtn.hidden = !can;
+  say(siegeBtn, can === 'stop' ? 'siege.stop' : 'siege.start');
+}
+siegeBtn.addEventListener('click', () => {
+  game.siege(game.siegeCan === 'start');
+  document.body.requestPointerLock();
 });
 
 // ---------------------------------------------------------------- time and weather menu (pause panel, key P)
@@ -339,7 +353,7 @@ function syncEnvMenu() {
   showWeatherPick(WEATHERS.findIndex((w) => w.id === s.weather));
   const can = !game || game.canSetEnv;
   for (const el of envBox.querySelectorAll('input, .picks button')) el.disabled = !can;
-  envNote.textContent = can ? '' : 'Время и погоду меняет только живой игрок.';
+  say(envNote, can ? '' : 'env.note');
 }
 // `change` = { hour (of the day, 0..24) } or { weather (index of WEATHERS) }
 function chooseEnv(change) {
@@ -431,20 +445,24 @@ function applyOpts() {
 on.gfx = applyGraphics;
 on.opts = applyOpts;
 on.page = (id) => { if (id === 'envpage') syncEnvMenu(); };
-const HOURS = [['dawn', 'Рассвет', 7.25], ['clear', 'Утро', 9], ['clear', 'День', 13], ['dusk', 'Закат', 16.5], ['moon', 'Вечер', 18.5], ['moon', 'Ночь', 23]];
-menu.picks($('envhours'), HOURS.map(([pic, text, hour]) => ({ icon: pic, text, on: () => {
+on.forget = () => game.forget();
+on.signed = () => game?.signed;
+// the sheet of the map is drawn again with its texts
+onLang(() => { lastClock = ''; if (meta && game) { updateHud(); updateMaps(); } });
+const HOURS = [['dawn', 'env.dawn', 7.25], ['clear', 'env.morning', 9], ['clear', 'env.day', 13], ['dusk', 'env.dusk', 16.5], ['moon', 'env.evening', 18.5], ['moon', 'env.night', 23]];
+menu.picks($('envhours'), HOURS.map(([pic, key, hour]) => ({ icon: pic, key, on: () => {
   envHour.value = String(hour);
   envClock.textContent = clockText(hour);
   chooseEnv({ hour });
 } })));
-const weatherPicks = menu.picks($('envweather'), WEATHERS.map((w, weather) => ({ icon: WEATHER_ICONS[w.id], text: w.ru, on: () => { chooseEnv({ weather }); showWeatherPick(weather); } })));
+const weatherPicks = menu.picks($('envweather'), WEATHERS.map((w, weather) => ({ icon: WEATHER_ICONS[w.id], key: `weather.${w.id}`, on: () => { chooseEnv({ weather }); showWeatherPick(weather); } })));
 function showWeatherPick(i) { weatherPicks.forEach((b, k) => b.classList.toggle('on', k === i)); }
 applyOpts();
 applyGraphics();
 
-function progress(p, text) {
+function progress(p, key, params) {
   bar.style.width = `${Math.round(p * 100)}%`;
-  if (text) status.textContent = text;
+  say(status, key, params);
 }
 
 // The bar: the downloads (to DOWNLOADED), then the build of the world (`BUILD_STEPS` calls of `built`).
@@ -452,7 +470,7 @@ const DOWNLOADED = 0.6, BUILT = 0.7, BUILD_STEPS = 13;
 let steps = 0;
 function showLoading() {
   const part = loaded();
-  progress(DOWNLOADED * part + (BUILT - DOWNLOADED) * Math.min(1, steps / BUILD_STEPS), part < 1 ? `Загрузка модели… ${Math.floor(100 * part)}%` : 'Сборка мира…');
+  progress(DOWNLOADED * part + (BUILT - DOWNLOADED) * Math.min(1, steps / BUILD_STEPS), ...(part < 1 ? ['load.model', { n: Math.floor(100 * part) }] : ['load.world']));
 }
 /** After a long part of `load`: the page answers and shows the progress. */
 function built() {
@@ -658,7 +676,7 @@ async function buildWorld() {
   trees = await setupTrees({ scene, meta, camera, renderer, terrain: destruction.terrain, gltfLoader, light: vertexLight, scope: autumn.scope });
   await built();
   grass.addHouses(townMeta.houses.filter((h) => !h.gone));
-  worldMap = createWorldMap({ meta, k20, wt, kvartal });
+  worldMap = createWorldMap({ meta, k20, wt, kvartal, spots: townMeta.spots ?? [] });
   fx = createFx({ scene, octree, world, light: lights, ambient: autumn.light });
   lights.attach({ world, destruction, audio, fx });
   glass = createGlass({ scene, meta, root: gltf.scene, doors, physics, fx, destruction, world, light: lights, place: placeDoor });
@@ -1012,7 +1030,7 @@ function getUp(quiet = false) {
   if (!prone) return true;
   const stand = standFree();
   if (!stand && !standFree(CROUCH_H)) {
-    if (!quiet) game?.toast([icon('stand', 'ban')], 'Нет места, чтобы встать');
+    if (!quiet) game?.toast([icon('stand', 'ban')], t('hud.noRoom'));
     return false;
   }
   prone = false;
@@ -1167,10 +1185,10 @@ function showActs() {
   atWindow = findWindow();
   const list = [];
   if (atWindow && !game.aiming) {
-    if (atWindow.land) list.push(['Space', 'window', '', 'выпрыгнуть из окна']);
+    if (atWindow.land) list.push(['Space', 'window', '', t('hud.vault')]);
     const gun = game.sillGun;
-    if (mount) list.push(['KeyV', gun ?? 'rest', 'ban', 'снять оружие с подоконника']);
-    else if (atWindow.rest && gun) list.push(['KeyV', gun, '', gun === 'bipod' ? 'поставить сошки на подоконник' : 'положить оружие на подоконник']);
+    if (mount) list.push(['KeyV', gun ?? 'rest', 'ban', t('hud.sillOff')]);
+    else if (atWindow.rest && gun) list.push(['KeyV', gun, '', t(gun === 'bipod' ? 'hud.sillBipod' : 'hud.sillRest')]);
   }
   hud.acts(list);
 }
@@ -1475,28 +1493,28 @@ function updateAim() {
   } else if (aimedSwitch) {
     aimed = null;
     const { on } = aimedSwitch;
-    hud.hint('KeyE', () => [icon('lamp', on ? 'ban' : '')], `${on ? 'выключить' : 'включить'} свет`);
+    hud.hint('KeyE', () => [icon('lamp', on ? 'ban' : '')], t(on ? 'light.off' : 'light.on'));
   } else if (aimedPanel) {
     aimed = null;
-    const p = aimedPanel, where = p.apt ? `в кв. ${p.apt}` : 'на площадке', flat = p.apt ? [String(p.apt)] : [];
-    if (p.meter < 0) hud.hint('KeyE', () => [icon('panel')], `${p.open ? 'закрыть' : 'открыть'} щиток`);
-    else if (p.broken) hud.hint('', () => [icon('panel', 'bad ban'), ...flat], `Счётчик разбит: нет света ${where}`);
-    else { const { off } = p; hud.hint('KeyE', () => [icon('lamp', off ? '' : 'ban'), ...flat], `${off ? 'включить' : 'отключить'} свет ${where}`); }
+    const p = aimedPanel, where = p.apt ? t('meter.apt', { n: p.apt }) : t('meter.landing'), flat = p.apt ? [String(p.apt)] : [];
+    if (p.meter < 0) hud.hint('KeyE', () => [icon('panel')], t(p.open ? 'panel.close' : 'panel.open'));
+    else if (p.broken) hud.hint('', () => [icon('panel', 'bad ban'), ...flat], t('meter.broken', { where }));
+    else { const { off } = p; hud.hint('KeyE', () => [icon('lamp', off ? '' : 'ban'), ...flat], t(off ? 'meter.on' : 'meter.off', { where })); }
   } else if (aimed?.house?.def && !detail.usable(aimed)) {      // the rooms behind it are not there yet
-    hud.hint('', () => [icon('wait')], 'Загрузка…');
+    hud.hint('', () => [icon('wait')], t('hud.loading'));
   } else if (aimed) {
-    const what = { entrance: 'дверь в подъезд', basement: 'дверь в подвал', refuse: 'дверь мусорокамеры', apt_door: 'дверь квартиры', balcony: 'балконную дверь', door: 'дверь', gate: 'ворота', house_gate: 'створку ворот', fence_gate: 'ворота', wicket: 'калитку', garage: 'ворота гаража', lift: 'ворота гаража', hatch: 'люк' }[aimed.kind] || 'дверь';
+    const what = t(`door.${{ entrance: 'entrance', basement: 'basement', refuse: 'refuse', apt_door: 'apt', balcony: 'balcony', gate: 'gate', house_gate: 'leaf', fence_gate: 'gate', wicket: 'wicket', garage: 'garage', lift: 'garage', hatch: 'hatch' }[aimed.kind] ?? 'door'}`);
     const pic = { gate: 'gate', house_gate: 'gate', fence_gate: 'gate', wicket: 'gate', garage: 'gate', lift: 'gate', hatch: 'hatch' }[aimed.kind] ?? (aimed.target ? 'closed' : 'door');
-    hud.hint('KeyE', () => [icon(pic)], `${aimed.target ? 'закрыть' : 'открыть'} ${what}`);
+    hud.hint('KeyE', () => [icon(pic)], t(aimed.target ? 'door.close' : 'door.open', { what }));
   } else {
     // a car under the crosshair
     const c = vehicles.aim(ray.ray, 2.6);
     const st = c >= 0 ? vehicles.cars[c].st : -1;
     const boom = st === 0 ? vehicles.hud(c).boom : null;
-    if (boom !== null) hud.hint('', () => [icon('car', 'over'), icon('boom', 'bad'), String(Math.ceil(boom))], `Машина перевёрнута — взрыв через ${Math.ceil(boom)} с`);
-    else if (st === 0) hud.hint('KeyE', () => [icon('car')], 'сесть в машину');
-    else if (st === 1) hud.hint('', () => [icon('car'), icon('fire2', 'bad')], 'Машина горит');
-    else if (st === 2) hud.hint('', () => [icon('car', 'ban')], 'Машина сгорела');
+    if (boom !== null) hud.hint('', () => [icon('car', 'over'), icon('boom', 'bad'), String(Math.ceil(boom))], t('car.overBoom', { n: Math.ceil(boom) }));
+    else if (st === 0) hud.hint('KeyE', () => [icon('car')], t('car.enter'));
+    else if (st === 1) hud.hint('', () => [icon('car'), icon('fire2', 'bad')], t('car.burning'));
+    else if (st === 2) hud.hint('', () => [icon('car', 'ban')], t('car.burnt'));
     else hud.hint(null);
   }
 }
@@ -1810,6 +1828,12 @@ function levelAt18(feet) {
 }
 const PLAN18 = { B1: 'B1', entry: 'F1', F1: 'F1', F2: 'F2', F3: 'F3', RF: 'F3' };     // the plan drawn for each level
 
+const spot = (key, params) => t(`place.${key}`, params);
+/** The name of a room for the location text: a landing is a part of the stairwell. */
+const roomName = (r) => (nameKey(r.name) === 'name.landing' ? spot('stairs') : named(r.name));
+/** The flat `id`: ` · apt. <b>id</b> (3-room)`; `no` = its number in the register. */
+const flatText = (id, rooms, no = null) => ` · ${spot('apt')} <b>${id}</b>${no === null ? '' : ` ${spot('aptNo', { n: no })}`} ${spot('rooms', { n: rooms })}`;
+
 // The location text in house 18, on its loggias and on its roof; null at each other place.
 function locK18(x, z, feet) {
   const k = meta.k18;
@@ -1836,11 +1860,11 @@ function locK18(x, z, feet) {
       if (d < far) { far = d; block = id; }
     }
   }
-  let html = `<b>Дом 18 · подъезд ${block}</b> · ${LEVEL_NAMES[level]}`;
-  if (r?.apt) html += ` · кв. <b>${r.apt}</b> (${k.apartments[r.apt].rooms}-комн.)`;
+  let html = `<b>${spot('house', { n: 18 })} · ${spot('entrance', { s: block })}</b> · ${levelName(level)}`;
+  if (r?.apt) html += flatText(r.apt, k.apartments[r.apt].rooms);
   if (level === 'RF') return html;
-  if (loggia) html += ' · лоджия';
-  else if (r) html += ` · ${r.name === 'Площадка' ? 'лестничная клетка' : r.name}`;
+  if (loggia) html += ` · ${spot('loggia')}`;
+  else if (r) html += ` · ${roomName(r)}`;
   return html;
 }
 
@@ -1869,19 +1893,19 @@ function locK14(x, z, feet) {
   const sec = Object.keys(k.blocks)[(z >= z12) + (z >= z23)];
   if (feet > k.top + 0.3 || !k.boxes.some((b) => inRect(b, x, z))) {
     if (!inRect(YARD14, x, z)) return null;
-    let html = `<b>Двор</b> · ${k.name}, Kalkūni`;
-    if (x < k.boxes[0][0] && inRect(bounds14, 0, z)) html += ` · у подъезда ${sec}`;
+    let html = `<b>${spot('yard')}</b> · ${k.name}, Kalkūni`;
+    if (x < k.boxes[0][0] && inRect(bounds14, 0, z)) html += ` · ${spot('atEntrance', { s: sec })}`;
     return html;
   }
-  if (feet > k.ground - 0.4 && feet < k.floors.F1 + 1 && k.niches.some((b) => inRect(b, x, z))) return `<b>${k.name} · Подъезд ${sec}</b> · вход со двора`;
+  if (feet > k.ground - 0.4 && feet < k.floors.F1 + 1 && k.niches.some((b) => inRect(b, x, z))) return `<b>${k.name} · ${spot('entrance', { s: sec })}</b> · ${spot('yardDoor')}`;
   const level = levelAt14(x, z, feet);
-  let html = `<b>${k.name} · Подъезд ${sec}</b> · ${LEVEL_NAMES[level]}`;
-  if (level !== 'B1' && k.loggias.some((b) => inRect(b, x, z))) return `${html} · лоджия`;
+  let html = `<b>${k.name} · ${spot('entrance', { s: sec })}</b> · ${levelName(level)}`;
+  if (level !== 'B1' && k.loggias.some((b) => inRect(b, x, z))) return `${html} · ${spot('loggia')}`;
   const r = level === 'RF' || level === 'AT' ? null : roomAt(PLAN14[level], x, z, k.levels);
   // the part of a stair hall in its tower is not a room of the plan
-  if (!r) return level !== 'RF' && level !== 'AT' && k.stairs.some((b) => inRect(b, x, z, 0.3)) ? `${html} · лестничная клетка` : html;
-  if (r.apt) html += ` · кв. <b>${r.apt}</b> № ${k.apartments[r.apt].no} (${k.apartments[r.apt].rooms}-комн.)`;
-  return `${html} · ${r.name === 'Площадка' ? 'лестничная клетка' : r.name}`;
+  if (!r) return level !== 'RF' && level !== 'AT' && k.stairs.some((b) => inRect(b, x, z, 0.3)) ? `${html} · ${spot('stairs')}` : html;
+  if (r.apt) html += flatText(r.apt, k.apartments[r.apt].rooms, k.apartments[r.apt].no);
+  return `${html} · ${roomName(r)}`;
 }
 
 // House 22 (`k22` of k16_meta.json), the unfinished shell: its frame is the game frame. The text in the house, on its
@@ -1890,14 +1914,14 @@ const YARD22 = [-105, -12, -30, 80];       // west of the yards of houses 14 and
 function locK22(x, z, feet) {
   const k = meta.k22, f = k.floors;
   if (!inRect(YARD22, x, z)) return null;
-  if (feet > k.top + 0.3 || !k.boxes.some((b) => inRect(b, x, z))) return `<b>Двор</b> · ${k.name}, Kalkūni · недострой`;
-  const wing = inRect(k.wings.J, x, z) ? 'переход' : inRect(k.wings.B, x, z, 1.3) && z < k.wings.J[1] ? 'крыло B' : 'крыло A';
-  const roof = wing === 'переход' ? k.link_roof : k.roof;
+  if (feet > k.top + 0.3 || !k.boxes.some((b) => inRect(b, x, z))) return `<b>${spot('yard')}</b> · ${k.name}, Kalkūni · ${spot('shell')}`;
+  const wing = inRect(k.wings.J, x, z) ? 'J' : inRect(k.wings.B, x, z, 1.3) && z < k.wings.J[1] ? 'B' : 'A';
+  const roof = wing === 'J' ? k.link_roof : k.roof;
   // the 1st floor of the link is the passage at the ground
   const level = feet > roof - 0.3 ? 'RF' : feet > f.AT - 0.6 ? 'AT' : feet < k.ground - 0.4 ? 'B1'
-    : ['F5', 'F4', 'F3', 'F2'].find((l) => feet >= f[l] - 0.6) ?? (wing === 'переход' ? 'pass' : feet < f.F1 - 0.4 ? 'B1' : 'F1');
-  const html = `<b>${k.name} · ${wing}</b> · ${level === 'pass' ? 'сквозной проход' : LEVEL_NAMES[level]}`;
-  return level !== 'RF' && level !== 'pass' && k.stairs.some((b) => inRect(b, x, z, 0.1)) ? `${html} · лестничная клетка` : html;
+    : ['F5', 'F4', 'F3', 'F2'].find((l) => feet >= f[l] - 0.6) ?? (wing === 'J' ? 'pass' : feet < f.F1 - 0.4 ? 'B1' : 'F1');
+  const html = `<b>${k.name} · ${wing === 'J' ? spot('link') : spot('wing', { s: wing })}</b> · ${levelName(level)}`;
+  return level !== 'RF' && level !== 'pass' && k.stairs.some((b) => inRect(b, x, z, 0.1)) ? `${html} · ${spot('stairs')}` : html;
 }
 
 // The water tower of Randene (`wt` of k16_meta.json): its frame is turned (houses.js); `wt` = that frame. The text in
@@ -1909,29 +1933,29 @@ function locWT(x, z, feet) {
   const yard = x > fx0 && x < fx1 && z > fz0 && z < fz1;
   if (!yard && Math.hypot(lx, lz) > 30) return null;
   const html = `<b>${k.name}</b>`;
-  if (inRect(k.shaft, lx, lz, 0.1) && h < k.deck + 2.2) return `${html} · ствол опоры${h > 1 ? ` · высота ${Math.round(h)} м` : ''}`;
-  if (h > k.deck - 0.4) return `${html} · верхняя площадка · высота ${Math.round(h)} м`;
-  if (inRect(k.blocks.T2, lx, lz) && h > 0.2) return `${html} · аппаратная будка`;
-  return yard ? `${html} · за оградой` : `${html} · у ограды`;
+  if (inRect(k.shaft, lx, lz, 0.1) && h < k.deck + 2.2) return `${html} · ${spot('shaft')}${h > 1 ? ` · ${spot('height', { n: Math.round(h) })}` : ''}`;
+  if (h > k.deck - 0.4) return `${html} · ${spot('deck')} · ${spot('height', { n: Math.round(h) })}`;
+  if (inRect(k.blocks.T2, lx, lz) && h > 0.2) return `${html} · ${spot('hut')}`;
+  return `${html} · ${spot(yard ? 'inFence' : 'atFence')}`;
 }
 
 // The location text in a house of the project of house 16 and in its yard. (x, z) = the point in the frame of this
 // house; `house` = the name of the house before the entrance ('' for house 16); `street` = its address.
 function locK16(x, z, feet, house, street) {
   if (!inRect(BOX16, x, z)) {
-    let html = `<b>Двор</b> · ${street}, Kalkūni`;
-    if (z < 0 && x > 0 && x < 64) html += ` · у подъезда ${'ABCD'[Math.floor(x / 16)]}`;
-    if (z < 0 && feet > 1) html += ' · балкон';
-    if (z > 9.8 && feet > 1) html += ' · балкон (обратный фасад)';
+    let html = `<b>${spot('yard')}</b> · ${street}, Kalkūni`;
+    if (z < 0 && x > 0 && x < 64) html += ` · ${spot('atEntrance', { s: 'ABCD'[Math.floor(x / 16)] })}`;
+    if (z < 0 && feet > 1) html += ` · ${spot('balcony')}`;
+    if (z > 9.8 && feet > 1) html += ` · ${spot('balconyRear')}`;
     return html;
   }
   const level = levelAt(feet);
   const sec = 'ABCD'[Math.min(3, Math.floor(x / 16))];
-  let html = `<b>${house ? `${house} · подъезд` : 'Подъезд'} ${sec}</b> · ${LEVEL_NAMES[level]}`;
+  let html = `<b>${house ? `${house} · ${spot('entrance', { s: sec })}` : spot('entranceOf', { s: sec })}</b> · ${levelName(level)}`;
   const r = roomAt(level === 'entry' ? 'F1' : level, x, z);
   if (r && level !== 'AT' && level !== 'RF') {
-    if (r.apt) html += ` · кв. <b>${r.apt}</b> (${meta.apartments[r.apt].rooms}-комн.)`;
-    html += ` · ${r.name === 'Площадка' ? 'лестничная клетка' : r.name}`;
+    if (r.apt) html += flatText(r.apt, meta.apartments[r.apt].rooms);
+    html += ` · ${roomName(r)}`;
   }
   return html;
 }
@@ -1946,24 +1970,24 @@ function updateHud() {
   if (env.clock !== lastClock || clockEl.dataset.w !== env.weather) {
     lastClock = env.clock;
     clockEl.dataset.w = env.weather;
-    fill(clockEl, [env.clock, icon(WEATHER_ICONS[env.weather])], env.ru);
+    fill(clockEl, [env.clock, icon(WEATHER_ICONS[env.weather])], t(`weather.${env.weather}`));
   }
   const x = player.start.x, z = player.start.z, feet = player.start.y - RADIUS;
   // house 18, house 14, house 20 and the yards near them have their own text
   const [x20, z20] = k20.local(x, z);
   let html = garages.loc(x, z, feet) ?? kvartal.loc(x, z, feet) ?? locWT(x, z, feet) ?? locK22(x, z, feet) ?? locK18(x, z, feet) ?? locK14(x, z, feet);
-  if (html === null && inRect(YARD20, x20, z20)) html = locK16(x20, z20, feet - k20.y, 'Дом 20', k20.name);
+  if (html === null && inRect(YARD20, x20, z20)) html = locK16(x20, z20, feet - k20.y, spot('house', { n: 20 }), k20.name);
   // west of house 14 and of the yard of house 16: the fields of Randene and the track to the water tower
   // the territory outside the site rectangle (town.js): the settlement, the street, the house, the fence, the water
   if (html === null) html = town.loc(x, z, feet);
   if (html === null && x < -48) html = '<b>Randene</b> · Kalkūnes pagasts';
-  html ??= x > 70 ? `<b>Двор</b> · ${meta.k18.name}, Kalkūni` : pond.where(x, z, feet)
-    ?? (inPoly(meta.park.poly, x, z) ? '<b>Двор</b> · Kalkūnes iela 16, Kalkūni · в парке' : null)
+  html ??= x > 70 ? `<b>${spot('yard')}</b> · ${meta.k18.name}, Kalkūni` : pond.where(x, z, feet)
+    ?? (inPoly(meta.park.poly, x, z) ? `<b>${spot('yard')}</b> · Kalkūnes iela 16, Kalkūni · ${spot('park')}` : null)
     ?? locK16(x, z, feet, '', 'Kalkūnes iela 16');
-  if (onLadder) html += ladder?.tower ? ' · вертикальная лестница' : ' · лестница к люку';
+  if (onLadder) html += ` · ${spot(ladder?.tower ? 'ladder' : 'hatchLadder')}`;
   // the placeholder house the player looks at (within 80 m)
   aimedHouse = canAct() && !detail?.houseAt(x, feet + 1, z) ? town.aim(_aimRay.set(camera.position, camera.getWorldDirection(_aimDir))) : null;
-  if (aimedHouse) html += ` · перед вами ${aimedHouse}`;
+  if (aimedHouse) html += ` · ${spot('ahead', { what: aimedHouse })}`;
   if (html !== lastLoc) { locEl.innerHTML = html; lastLoc = html; }
 }
 let aimedHouse = null;
@@ -2019,18 +2043,18 @@ function drawLevel(ctx, lv, scale, light, turn) {
     ctx.fillStyle = '#16303f';
     ctx.font = `${Math.max(9, scale * 0.42)}px system-ui`;
     ctx.textAlign = 'center';
-    const named = new Set();
+    const numbered = new Set();
     for (const r of lv.rooms) {
       if (r.part) continue;       // one more rectangle of a room that has its name already (house 18)
       const w = (side ? r.Y1 - r.Y0 : r.X1 - r.X0) * scale;
-      const label = r.name === 'Туалет' ? 'WC' : r.name;
+      const label = nameKey(r.name) === 'name.toilet' ? 'WC' : named(r.name);
       if (w < ctx.measureText(label).width * 0.8) continue;   // too narrow for its name (corridor legs)
       ctx.save();
       ctx.translate((r.X0 + r.X1) / 2 * scale, (r.Y0 + r.Y1) / 2 * scale);
       ctx.rotate(-turn);
       ctx.fillText(label, 0, 0);
-      if (r.apt && !named.has(r.apt) && /^Комната( 1)?$/.test(r.name)) {
-        named.add(r.apt);
+      if (r.apt && !numbered.has(r.apt) && /^\S+( 1)?$/.test(r.name) && nameKey(r.name) === 'name.room') {
+        numbered.add(r.apt);
         ctx.fillText(r.apt, 0, 0.6 * scale);
       }
       ctx.restore();
@@ -2186,7 +2210,7 @@ function drawKvartal({ part, i, level }) {
   big.fillStyle = '#16303f';
   big.textAlign = 'left';
   big.font = 'bold 15px system-ui';
-  big.fillText(`${part.title}${part.levels.length > 1 ? ` · ${i + 1}-й этаж` : ''}`, 20, 20);
+  big.fillText(`${named(part.title)}${part.levels.length > 1 ? ` · ${t('level.n', { n: i + 1 })}` : ''}`, 20, 20);
 }
 
 const crowd = [];      // the living players for the world map (game.crowd)
@@ -2230,18 +2254,18 @@ function updateMaps() {
       const s = Math.min((bigCanvas.width - 40) / (z1 - z0), (h - 70) / (x1 - x0));
       drawPlan(big, [[own, null]], own.z, (x0 + x1) / 2, (z0 + z1) / 2, s, bigCanvas.width, h, true, -Math.PI / 2);
       if (in18) {
-        caption = `Дом 18 · ${LEVEL_NAMES[level18]} — план повёрнут на 90°, как лист АР-3`;
-        note = 'внизу входной фасад с подъездами B1–B4, слева вверху крыло B5; дом 16 — слева внизу, за краем плана';
+        caption = t('map.turned', { where: `${spot('house', { n: 18 })} · ${levelName(level18)}` });
+        note = t('map.note18');
       } else {
-        caption = `Дом 14 · ${LEVEL_NAMES[level14]} — план повёрнут на 90°`;
-        note = 'внизу входной фасад с подъездами S1–S3; дом 16 — справа вверху, за краем плана';
+        caption = t('map.turned', { where: `${spot('house', { n: 14 })} · ${levelName(level14)}` });
+        note = t('map.note14');
       }
     } else {
       // house 16, or house 20 alone in its own frame: the same plan
       const s = (bigCanvas.width - 40) / 64;
       const [cx, cz] = in20 ? k20.world(32, 4.9) : [32, 4.9];
       drawPlan(big, [[lv, in20 ? k20 : null]], in20 ? lv.z + k20.y : lv.z, cx, cz, s, bigCanvas.width, h, true, in20 ? k20.yaw : 0);
-      caption = `${in20 ? 'Дом 20 · ' : ''}${LEVEL_NAMES[level]} — сверху входной фасад`;
+      caption = t('map.top', { where: `${in20 ? `${spot('house', { n: 20 })} · ` : ''}${levelName(level)}` });
     }
     big.fillStyle = '#16303f';
     big.font = 'bold 15px system-ui';
@@ -2267,7 +2291,7 @@ function updatePerf(now) {
   perfFrames = 0;
   perfStart = now;
   const ping = game?.ping;
-  if (opts.perf) perfEl.textContent = `FPS ${fps} · PING ${ping == null ? '—' : `${Math.round(ping)} мс`} · 3D ${Math.round(autumn.scale * 100)}%`;
+  if (opts.perf) perfEl.textContent = `FPS ${fps} · PING ${ping == null ? '—' : t('perf.ms', { n: Math.round(ping) })} · 3D ${Math.round(autumn.scale * 100)}%`;
   const gpu = res.state().gpuMs;
   menu.meter(game ? fps : null, game ? (gpu > 0 ? gpu : 1000 / fps) : null);
 }
@@ -2380,7 +2404,7 @@ function advance(dt, now) {
     game.update(dt, now / 1000, active);
     lods.update(dt);
     lights.update(dt, game.casters(), yaw + pitch);
-    const chargeHint = active ? game.chargeHint() : null;
+    const chargeHint = active ? game.chargeHint() ?? game.quests.hint() : null;
     if (chargeHint) hud.hint('KeyE', chargeHint.parts, chargeHint.text);
     hud.showHint();
     hudTimer -= dt;
@@ -2459,7 +2483,7 @@ async function warmUp() {
     placePlayer(meta.spawn.x, meta.spawn.y, meta.spawn.z, Math.PI);
     pitch = 0;
     canvas.style.visibility = '';
-    progress(1, 'Готово.');
+    progress(1, 'load.done');
     game.warmEnd();
     // off in the warm-up: a box whose program is not ready would answer "no sample"
     occlusion.enabled = !NOCULL;
@@ -2478,7 +2502,7 @@ async function warmEffects() {
   advance(1 / 60, performance.now());
   place(1 / 60);
   const list = [...queue.samples(scene, false), ...actors.samples()], casters = queue.shadows(list), n = list.length + casters.length;
-  const show = (done) => progress(BUILT + (1 - BUILT) * done / n, `Подготовка графики… ${Math.floor(100 * done / n)}%`);
+  const show = (done) => progress(BUILT + (1 - BUILT) * done / n, 'load.shaders', { n: Math.floor(100 * done / n) });
   show(0);
   await queue.run(list, { size: 4, onProgress: (p) => show(p * list.length) });
   await queue.run(casters, { size: 4, shadow: true, onProgress: (p) => show(list.length + p * casters.length) });
@@ -2579,10 +2603,10 @@ function loadWorld() {
     console.error(e);
     if (lost) return;
     localStorage.removeItem(LOADING_KEY);
-    status.textContent = `Ошибка загрузки: ${e.message}`;
+    say(status, 'load.failed', { why: e.message });
     loading = null;       // the start panel returns: the next choice loads again
     enter = null;
-    joinBox.hidden = nameInput.disabled = false;
+    lock(false);
   });
 }
 async function startWorld() {
@@ -2598,12 +2622,12 @@ async function startWorld() {
       lean.set(0, 0, 0);
       pitch = 0;
     },
-    actors, fx, glass, physics, fpLayer: FP_LAYER, leafLayer: LEAF_LAYER, fpCamera, autumn, lights, curtains, velocity, lods,
+    actors, fx, glass, physics, loader: gltfLoader, trees, zoom, fpLayer: FP_LAYER, leafLayer: LEAF_LAYER, fpCamera, autumn, lights, curtains, velocity, lods,
     vehicles, garages, detail, things, enterSeat, exitSeat, seatState,
     boarding: () => !!(board || alight),
     windowAt: (feet, at) => windows?.find(feet, at) ?? null,
     throwOut, thrown: () => !!(thrown || vault), land: () => { thrown = null; },
-    waterOver,
+    waterOver, keyDown: (code) => !!keys[code],
     // the start of an own shot: the eye of the seat in a car (also in the views from outside), else the camera
     shotOrigin: (out) => (seat ? vehicles.eye(seat.c, seat.s, seat.lean, out) : out.copy(camera.position)),
     // a car ran over the own player: the push of the server
@@ -2727,7 +2751,7 @@ async function startWorld() {
       audio,
       // multiplayer: nothing connects before join() or spectate(); tick() runs the game layer in a hidden tab
       game,
-      join: (name, look = 0) => game.join(name, look),
+      join: (name, look = 0, access) => game.join(name, look, access),
       actors,
       test: game.test,
       spectate: () => game.spectate(),
@@ -2766,7 +2790,7 @@ async function startWorld() {
   // a long load makes the click on the start panel too old for the mouse lock: then one more click starts the game
   if (navigator.userActivation?.isActive) runEnter();
   else {
-    resumeBtn.textContent = 'Начать';
+    say(resumeBtn, 'menu.begin');
     resumeBtn.hidden = false;
     resumeBtn.focus();
   }

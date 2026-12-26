@@ -16,10 +16,15 @@ import { createWheel } from './wheel.js';
 import { createFlight } from './deathView.js';
 import {
   GUNS, HELD, SIGHT, MUZZLE, UNDER, SIDE, MAG, SKIN, C4, RPG as BAZOOKA,
-  carried, defaultMods, effective, isBullet, isHeld, loadKit, mod, options, sanitizeKit, saveKit,
+  carried, defaultMods, effective, gunName, isBullet, isHeld, loadKit, mod, options, sanitizeKit, saveKit,
 } from './arsenal.js';
 import { createDevices } from './devices.js';
 import { pause } from './pause.js';
+import { lang, onLang, plural, t } from './i18n.js';
+import { profile } from './profile.js';
+import { BODY_ID, createZombies } from './zombies.js';
+import { killName } from './zombieKinds.js';
+import { createQuests } from './quests.js';
 
 // Multiplayer layer: the other players, weapons, armor, items, rockets, C4 charges and the combat HUD.
 // The server (repo kalkune-16-server) owns HP, armor, the magazines, items, deaths, respawns, charges, wall holes and
@@ -49,7 +54,6 @@ const BIPOD = { kick: 0.25, hip: 0.35, ads: 0.5, heat: 0.5, sway: 0.15 };
 const REST = { kick: 0.55, hip: 0.55, ads: 0.6, heat: 0.7, sway: 0.35 };
 const STAND = { kick: 1, hip: 1, ads: 1, heat: 1, sway: 1 };
 const LEGS_WAIT = 0.25;                // s without a move before the bipod opens; it opens in the same time
-const MODE_NAMES = { semi: 'одиночный', auto: 'автоматический', burst: 'очередь по 3' };
 const BURST = 3;
 const HEAT_MAX = 0.01, HEAT_DECAY = 0.01;
 // the view returns RECOVER_DELAY s after the last shot; for an automatic weapon 1.5 shot intervals, so that a burst
@@ -60,11 +64,10 @@ const round2 = (n) => Math.round(n * 100) / 100;
 const point = (v) => [round2(v.x), round2(v.y), round2(v.z)];
 const unit = (v) => [Math.round(v.x * 1e4) / 1e4, Math.round(v.y * 1e4) / 1e4, Math.round(v.z * 1e4) / 1e4];
 const clock = () => performance.now() / 1000;
-// the car (vehicles.js): the seats of the seat wheel, the kill causes of the server (`kill.w` 200 and 201)
-const SEATS = ['Водитель', 'Спереди справа', 'Сзади слева', 'Сзади посередине', 'Сзади справа'];
-const KILL_NAMES = { 200: 'взрыв машины', 201: 'Москвич-2140' };
+// the car (vehicles.js): the number of the seats, the kill causes of the server (`kill.w` 200 and 201)
+const SEATS = 5;
+const KILL_NAMES = { 200: 'car.blast', 201: 'car.name' };
 const DROWNED = 202;
-const CAR_NAME = 'Москвич-2140';
 const CAR_BLAST = 7;                   // m: BOOM_R of the server
 // a bullet slower than 80 m/s stops in a panel of a car body (`keep` of arsenal.json: the speed behind it)
 const MAX_CAR_PANELS = 4, MAX_CAR_PANES = 8;
@@ -84,6 +87,7 @@ export function setupGame(ctx) {
 
   let mode = 'menu', alive = false, welcomed = false, myId = 0, myName = '', myLook = 0;
   let hp = 0, armor = 0, cur = -1;
+  let access = {}, signed = false;      // what the next `join` sends for the profile; this connection has a profile
   let kit = loadKit();           // { k: [main 1, main 2, pistol], m: the modules of each gun } (arsenal.js)
   let list = carried(kit);       // the 5 carried weapons: the keys 1 to 5, the sectors of the wheel
   let kitTimer = 0;              // the kit waits for its way to the server
@@ -95,6 +99,7 @@ export function setupGame(ctx) {
   const fireMode = (w) => E(w).modes[modeAt[w]] ?? 'semi';
   let burst = 0;                 // shots left of a burst
   let device = false;            // the laser or the light of the gun is on
+  let torch = false;             // the lamp on the chest is on (key N with a gun that has no device)
   let hidden = false;            // the inventory is open: no arms, no weapon in the hand
   let deployed = false, stillFor = 0, legsOpen = false;     // on the bipod (lying or at a sill, still, legs open)
   let reload = null;             // { w, t0, end } (clock times): the magazine of weapon w is full at `end`
@@ -327,13 +332,13 @@ export function setupGame(ctx) {
   const causeIcon = (w) => (GUNS[w] ? gunIcon(w) : icon(w === DROWNED ? 'water' : w === 200 ? 'boom' : 'car'));
 
   const myRadio = () => [...charges.values()].filter((c) => c.by === myId && !c.end).length;
-  const fuseName = (s) => (s ? `таймер ${s} с` : 'радио');
+  const fuseName = (s) => (s ? t('c4.timer', { n: s }) : t('c4.radio'));
   const fuseParts = (s) => (s ? [icon('timer'), String(s)] : [icon('radio')]);
 
   // The magazine of weapon `w` as text: rounds / full magazine, or the reload. The reserve has no end.
   function magText(w) {
     if (ammo[w] < 0) return '';
-    if (reload?.w === w) return 'перезарядка…';
+    if (reload?.w === w) return t('hud.reloading');
     return `${ammo[w]} / ${E(w).mag}`;
   }
 
@@ -369,8 +374,9 @@ export function setupGame(ctx) {
 
   // on the sheet of the map (key M)
   function showOnline() {
-    if (welcomed) fill(ui.online, [icon('people'), String(players.size + (mode === 'play' ? 1 : 0))], 'игроков');
-    else ui.online.replaceChildren();
+    if (!welcomed) { ui.online.replaceChildren(); return; }
+    const n = players.size + (mode === 'play' ? 1 : 0);
+    fill(ui.online, [icon('people'), String(n)], plural('hud.players', n));
   }
 
   function showWeapon() {
@@ -391,7 +397,7 @@ export function setupGame(ctx) {
   /** The modules of weapon `w` in the hands of another player; undefined for empty hands. */
   const modsOf = (pl, w) => (GUNS[w] ? pl?.mods?.[w] ?? defaultMods(w) : undefined);
 
-  const nameOf = (id) => (id === myId ? myName : players.get(id)?.name) ?? `Игрок ${id}`;
+  const nameOf = (id) => (id === myId ? myName : players.get(id)?.name) ?? t('hud.player', { id });
 
   // ---------------------------------------------------------------- remote players
   function nameSprite(name) {
@@ -723,7 +729,7 @@ export function setupGame(ctx) {
     return Math.min(dist, pane?.t ?? Infinity, town?.dist ?? Infinity);
   }
 
-  // Nearest living remote player on the ray within `far`: { pl, h: { dist, part, point } } or null.
+  // Nearest living remote player or zombie on the ray within `far`: { pl or z, h: { dist, part, point } } or null.
   function firstLiving(o, d, far) {
     _ray.origin.copy(o);
     _ray.direction.copy(d);
@@ -733,7 +739,7 @@ export function setupGame(ctx) {
       const h = pl.actor.raycast(_ray, best ? best.h.dist : far);
       if (h) best = { pl, h };
     }
-    return best;
+    return Z.raycast(_ray, best ? best.h.dist : far) ?? best;
   }
 
   /**
@@ -961,13 +967,15 @@ export function setupGame(ctx) {
 
   // The end of an own bullet: tell the server, then show the hit.
   function landOwn(b, res, send = true) {
-    const hit = res.car ? null : res.tr?.target ? res.tr.target.pl.id : null;
+    const target = res.car ? null : res.tr?.target, hit = target?.pl?.id ?? null;
+    const z = target?.z ? Z.shot(target.z, target.h, res.d, GUNS[b.w].id) : null;
     if (send) {
       const ev = { t: 'land', s: b.s, p: point(b.p), hit, g: b.g, l: b.l, m: b.m };
       if (res.car) { ev.car = res.car.c; ev.part = res.car.part; }
       if (b.cp.length) ev.cp = b.cp;
       if (b.cg.length) ev.cg = b.cg;
-      const thing = res.car || hit !== null ? null : res.tr?.info.thing, hp = thing ? ctx.things.strength(thing) : 0;
+      if (z) ev.z = z;
+      const thing = res.car || target ? null : res.tr?.info.thing, hp = thing ? ctx.things.strength(thing) : 0;
       if (hp && !b.th.some(([i]) => i === thing.id)) b.th.push([thing.id, hp]);
       if (b.th.length) ev.th = b.th.slice(-3);      // as the server
       net.send(ev);
@@ -975,7 +983,7 @@ export function setupGame(ctx) {
     }
     dropBullet(b, true);
     // a car stopped it: the impact showed in `advance`
-    if (!res.car) shotLand(res.at, res.d, b.p, b.w, hit, null, res.tr);
+    if (!res.car && !z) shotLand(res.at, res.d, b.p, b.w, hit, null, res.tr);
     return hit;
   }
 
@@ -1073,9 +1081,9 @@ export function setupGame(ctx) {
   function seatAllows(seat) {
     if (!seat) return true;
     if (seat.s === 0) return false;
-    if (seat.view === 'drone') { toast([icon('cam'), icon('fire', 'ban')], 'Стрельба недоступна в виде с дрона'); return false; }
-    if (cur === BAZOOKA && !seat.lean) { toast([gunIcon(BAZOOKA), icon('lean')], 'РПГ — только высунувшись из окна'); return false; }
-    if (cur === C4) { toast([icon('car'), icon('c4', 'ban')], 'C4 нельзя установить из машины'); return false; }
+    if (seat.view === 'drone') { toast([icon('cam'), icon('fire', 'ban')], t('car.droneFire')); return false; }
+    if (cur === BAZOOKA && !seat.lean) { toast([gunIcon(BAZOOKA), icon('lean')], t('car.rpg')); return false; }
+    if (cur === C4) { toast([icon('car'), icon('c4', 'ban')], t('car.noC4')); return false; }
     return true;
   }
 
@@ -1441,7 +1449,7 @@ export function setupGame(ctx) {
     if (carHit) {
       const C = V.cars[carHit.c];
       if (C.st !== 0) {
-        toast([icon('fire2', 'bad'), icon('c4', 'ban')], 'Машина горит');
+        toast([icon('fire2', 'bad'), icon('c4', 'ban')], t('car.burning'));
         return;
       }
       lastFire[C4] = now;
@@ -1455,7 +1463,7 @@ export function setupGame(ctx) {
     rc.set(_o, _d);
     rc.far = dist;
     if (dist > max || rc.intersectObjects(ctx.doorsOn(_o, _d, dist), false).some(doorStands)) {
-      toast([icon('c4'), icon('right'), icon('wall')], 'Поднесите заряд к стене, полу или потолку');
+      toast([icon('c4'), icon('right'), icon('wall')], t('c4.near'));
       return;
     }
     lastFire[C4] = now;
@@ -1587,8 +1595,10 @@ export function setupGame(ctx) {
     for (const id of [...charges.keys()]) removeCharge(id);
     for (const b of [...bullets]) dropBullet(b);
     playout.reset();
+    Z.clear();
+    quests.clear();
     devices.clear();
-    device = false;
+    device = torch = false;
     wheel?.hide();
     seatWheel?.hide();
     activeWheel = null;
@@ -1621,19 +1631,20 @@ export function setupGame(ctx) {
     showOnline();
   }
 
-  /** The server refused this page: back to the menu with `text`. */
-  function refused(text) {
+  /** The server refused this page: back to the menu with the text `key`. */
+  function refused(key) {
     net.close();
     clearWorld();
     mode = 'menu';
-    ctx.onMode('menu', text);
+    ctx.onMode('menu', key);
   }
 
   function onClose() {
+    access = {};
     clearWorld();
     if (mode === 'play') {
       mode = 'menu';
-      ctx.onMode('menu', 'Нет связи с сервером.');
+      ctx.onMode('menu', 'net.offline');
     } else if (mode === 'spec') retryTimer = setTimeout(() => { if (mode === 'spec') net.connect(); }, 3000);
   }
 
@@ -1656,10 +1667,11 @@ export function setupGame(ctx) {
   ctx.things.onGate = (i, open) => { if (mode === 'play') net.send({ t: 'tset', k: 'gate', i, v: open }); };
 
   function onEvent(ev) {
+    if (Z.onEvent(ev) || quests.onEvent(ev)) return;
     switch (ev.t) {
       case 'welcome': {
         if (!ev.tables) {       // a server before protocol 2 that does not check the version
-          refused('Сервер обновляется. Попробуйте через минуту.');
+          refused('net.updating');
           break;
         }
         clearWorld();
@@ -1704,6 +1716,8 @@ export function setupGame(ctx) {
         }
         const now = clock();
         for (const c of ev.charges) addCharge(c, now);
+        Z.welcome(ev);
+        quests.welcome(ev);
         showStats();
         showOnline();
         break;
@@ -1780,7 +1794,7 @@ export function setupGame(ctx) {
         V?.push(ev.p, 'car');
         ctx.things.blast(p, CAR_BLAST, ev.by === myId);
         lastBlast = { p, t: clock() };
-        feed([...(ev.by ? [nameOf(ev.by)] : []), icon('boom'), icon('car')], `${CAR_NAME} взорвался`);
+        feed([...(ev.by ? [nameOf(ev.by)] : []), icon('boom'), icon('car')], t('car.exploded', { car: t('car.name') }));
         break;
       }
       case 'cspawn':
@@ -1793,11 +1807,25 @@ export function setupGame(ctx) {
         ctx.knock(new THREE.Vector3().fromArray(ev.v));
         break;
       case 'full':
-        refused(mode === 'spec' ? 'Сервер заполнен: мест для наблюдателей нет.' : 'Сервер заполнен: 100 игроков. Доступен режим наблюдателя.');
+        refused(mode === 'spec' ? 'net.fullSpec' : 'net.full');
         break;
       case 'stale':
         console.warn('stale', ev.v, PROTO);
-        refused('Версия игры устарела. Обновите страницу (Ctrl+Shift+R).');
+        refused('net.stale');
+        break;
+      case 'auth':
+        if (ev.ok) {
+          signed = true;
+          profile.accept(myName, ev.token);
+        } else {
+          refused('');
+          profile.refuse(ev.why);
+        }
+        break;
+      case 'profile':       // before `welcome`: the look and the weapons of the profile; later: new numbers
+        if (!profile.load(ev)) net.send({ t: 'save', look: myLook });
+        else if (!welcomed && actors.looks[ev.look]) setLook(myLook = ev.look);
+        if (!welcomed && ev.kit) setKit(ev.kit);
         break;
       case 'joined':
         addPlayer(ev.id, ev.name, ev.look ?? 0, ev.m);
@@ -1840,7 +1868,7 @@ export function setupGame(ctx) {
         death?.flight.aim(ev.p, ev.yaw);
         break;
       case 'inv': {
-        if (ev.ammo[C4] < ammo[C4] && cur === C4) toast([icon('c4'), icon('check')], 'Заряд установлен');
+        if (ev.ammo[C4] < ammo[C4] && cur === C4) toast([icon('c4'), icon('check')], t('c4.planted'));
         hp = ev.hp;
         armor = ev.armor;
         const spawned = ammo[0] < 0 && ev.ammo[0] >= 0;
@@ -1920,6 +1948,7 @@ export function setupGame(ctx) {
         const jet = r ? r.d : new THREE.Vector3(0, -1, 0);      // the PG-7V is a shaped charge: its jet goes on along the flight
         const hole = holeOf(ev);
         destruction.blast(ev.p, 1, hole, ev.crater ?? 0, jet);
+        Z.worldChanged(p, 3);
         if (ev.crater) V?.tracks.cut(ev.p[0], ev.p[2], ev.crater);
         if (hole > 0) ctx.garages.wreck(p, hole);
         ctx.things.blast(p, rocketRule.radius, r?.owner === myId);
@@ -1947,6 +1976,7 @@ export function setupGame(ctx) {
         destruction.blast(ev.p, 3, hole, ev.crater ?? 0);
         if (ev.crater) V?.tracks.cut(ev.p[0], ev.p[2], ev.crater);
         const p = new THREE.Vector3().fromArray(ev.p);
+        Z.worldChanged(p, 6);
         if (ev.hole > 0) ctx.garages.wreck(p, ev.hole);
         ctx.things.blast(p, GUNS[C4].range, c?.by === myId);
         blastMark(p, c ? _n.fromArray(c.n).negate() : _n.set(0, -1, 0), 'c4');
@@ -1964,6 +1994,22 @@ export function setupGame(ctx) {
         if (hole > 0) audio.play('wall_debris', p, 1, 0.3);
         V?.push(ev.p, 'c4');
         showStats();
+        break;
+      }
+      case 'zblast': {      // a «Громила» went through a wall
+        const p = new THREE.Vector3().fromArray(ev.p), hole = holeOf(ev);
+        destruction.blast(ev.p, 0.6, hole, ev.crater ?? 0);
+        Z.worldChanged(p, 3);
+        if (hole > 0) {
+          ctx.garages.wreck(p, hole);
+          audio.play('wall_debris', p, 1, 0.1);
+          const panes = blastGlass(ev.p, hole);
+          for (const i of panes) glass.breakPane(i, null, null, 2, p);
+          if (panes.length) glassSound(p);
+        }
+        ctx.things.blast(p, 2, Z.all.get(ev.z)?.own === myId);
+        audio.play('boss_brute_slam', p);
+        destruction.quake(p, 0.6);
         break;
       }
       case 'act': {         // the body of a player does something: seen as late as his moves
@@ -1990,9 +2036,9 @@ export function setupGame(ctx) {
         ctx.autumn.setEnv(ev, false, ev.by != null);
         if (ev.by != null) {       // a player used the time and weather menu
           const what = [], words = [];
-          if (Math.abs(now.goal - hour) > 0.05) { what.push(icon('timer'), now.goalClock); words.push(`время ${now.goalClock}`); }
-          if (now.weather !== weather) { what.push(icon(WEATHER_ICONS[now.weather])); words.push(`погода «${now.ru}»`); }
-          if (what.length) feed([nameOf(ev.by), ...what], `установил: ${words.join(', ')}`);
+          if (Math.abs(now.goal - hour) > 0.05) { what.push(icon('timer'), now.goalClock); words.push(t('feed.time', { clock: now.goalClock })); }
+          if (now.weather !== weather) { what.push(icon(WEATHER_ICONS[now.weather])); words.push(t('feed.weather', { weather: t(`weather.${now.weather}`) })); }
+          if (what.length) feed([nameOf(ev.by), ...what], t('feed.set', { what: words.join(', ') }));
         }
         break;
       }
@@ -2029,8 +2075,8 @@ export function setupGame(ctx) {
         break;
       case 'defused': {
         const c = charges.get(ev.id);
-        if (c && ev.by === myId) toast([icon('c4', 'ban'), icon('check')], 'Заряд обезврежен');
-        else if (c && c.by === myId && ev.by) toast([nameOf(ev.by), icon('c4', 'ban')], 'обезвредил ваш заряд');
+        if (c && ev.by === myId) toast([icon('c4', 'ban'), icon('check')], t('c4.defused'));
+        else if (c && c.by === myId && ev.by) toast([nameOf(ev.by), icon('c4', 'ban')], t('c4.defusedYours'));
         if (c) audio.play('weapon_switch', ev.by === myId ? null : _p.fromArray(c.p));
         removeCharge(ev.id);
         showStats();
@@ -2046,8 +2092,8 @@ export function setupGame(ctx) {
         if (h === 0) {
           for (const id of [...items.keys()]) removeItem(id);
           for (const it of ev.items) addItem(it);
-          feed([nameOf(ev.by), icon('reload'), icon('house')], 'восстановил карту');
-          toast([icon('reload'), icon('house')], 'Карта восстановлена');
+          feed([nameOf(ev.by), icon('reload'), icon('house')], t('feed.restored'));
+          toast([icon('reload'), icon('house')], t('hud.restored'));
         }
         showStats();
         break;
@@ -2060,6 +2106,7 @@ export function setupGame(ctx) {
           break;
         }
         audio.impact(armor > 0 ? 'armor' : 'flesh', null);     // `armor` is the value before this hit
+        if (!ev.by) Z.clawed();
         audio.play('hurt');
         break;
       case 'hitok':
@@ -2068,9 +2115,9 @@ export function setupGame(ctx) {
         break;
       case 'kill': {
         const victim = nameOf(ev.id);
-        const cause = GUNS[ev.w]?.name ?? KILL_NAMES[ev.w] ?? '';
+        const cause = GUNS[ev.w] ? gunName(ev.w) : killName(ev.w) ?? (KILL_NAMES[ev.w] ? t(KILL_NAMES[ev.w]) : '');
         const alone = ev.by === ev.id || ev.w === DROWNED;
-        feed([...(alone ? [] : [nameOf(ev.by)]), causeIcon(ev.w), victim], alone ? `погиб (${cause || 'утонул'})` : `убит (${cause})`);
+        feed([...(alone ? [] : [ev.by ? nameOf(ev.by) : cause]), ev.by ? causeIcon(ev.w) : icon('skull'), victim], alone ? t('kill.died', { why: cause || t('kill.drowned') }) : t('kill.killed', { why: cause }));
         if (ev.by === myId && ev.id !== myId) audio.play('ui_kill');
         if (ev.id === myId) {
           if (ev.w === DROWNED) audio.play('choke');
@@ -2079,6 +2126,7 @@ export function setupGame(ctx) {
             audio.play('body_fall', null, 1, 0.5);
           }
           startDeath(ev.by, ev.w);
+          Z.ate(ctx.feet());
           wheel?.hide();
           alive = false;
           firing = false;
@@ -2118,7 +2166,7 @@ export function setupGame(ctx) {
         break;
       case 'gone': {
         const it = items.get(ev.id);
-        if (it && ev.by === myId) toast([icon('vest'), icon('check')], 'Подобрано: бронежилет');
+        if (it && ev.by === myId) toast([icon('vest'), icon('check')], t('hud.vest'));
         if (it) audio.play('armor_pickup', ev.by === myId ? null : _p.fromArray(it.p));
         removeItem(ev.id);
         break;
@@ -2208,20 +2256,67 @@ export function setupGame(ctx) {
   const _casters = [];
 
   const net = createNet({
-    onOpen: () => net.send({
-      t: 'join', name: myName, spec: mode === 'spec', look: myLook, v: PROTO, k: kit.k, m: kit.m,
-      n: partCounts(ctx.meta),
-    }),
+    onOpen: () => {
+      net.send({ t: 'join', name: myName, spec: mode === 'spec', look: myLook, lang: lang(), v: PROTO, k: kit.k, m: kit.m, n: partCounts(ctx.meta), ...access });
+      access = {};       // the code word does not stay in the memory
+    },
     onClose,
     onEvent,
     onSnapshot,
     onCars,
+    onZombies: (view) => Z.onPoses(view),
+  });
+
+  onLang((l) => {
+    net.send({ t: 'lang', l });
+    if (signed) net.send({ t: 'save', lang: l });
+    showStats();
+    showOnline();
+  });
+
+  // ---------------------------------------------------------------- the zombies (zombies.js)
+  const _me = { id: 0, alive: false, feet: null, yaw: 0, prone: false, crouched: false, seat: null };
+  let daze = 0;           // 0..1: a scream blurs the view
+  const Z = createZombies({
+    ...ctx, net,
+    me: () => {
+      const v = ctx.view();
+      _me.id = myId;
+      _me.alive = mode === 'play' && alive;
+      _me.feet = ctx.feet();
+      _me.yaw = v.yaw;
+      _me.prone = v.prone;
+      _me.crouched = v.crouched;
+      _me.seat = ctx.seatState();
+      return _me;
+    },
+    playerAt: (id) => players.get(id)?.pos ?? null,
+    openDoor(d, from) {
+      d.target = d.openAngle;
+      if (d.town !== undefined) { ctx.detail.useDoor(d); net.send({ t: 'tset', k: 'door', i: d.town, v: d.target }); }
+      else sendSet('door', ctx.doors.indexOf(d), d.target);
+      audio.play('wall_debris', _p.copy(from).setY(from.y + 1), 0.6);
+    },
+    hitMark(head) {
+      flashHit();
+      audio.play('ui_hit', null, head ? 1 : 0.6);
+    },
+    lastBlast: () => lastBlast && { p: lastBlast.p, age: clock() - lastBlast.t },
+    /** The horde comes in the dark: the lamp goes on by itself. */
+    lamp() { if (!torch && !device && ctx.autumn.state().day < 0.35) { torch = true; audio.play('light_click'); } },
+    daze: (k) => { daze = Math.min(1, Math.max(daze, k)); },
+  });
+
+  // ---------------------------------------------------------------- the people and the quests (quests.js)
+  const quests = createQuests({
+    ...ctx, net, me: () => Object.assign(_me, { id: myId, alive: mode === 'play' && alive, feet: ctx.feet(), yaw: ctx.view().yaw, seat: ctx.seatState() }),
+    playerAt: (id) => players.get(id)?.pos ?? null, nameOf, siege: () => Z.state.st,
   });
 
   // ---------------------------------------------------------------- cars: the hooks of vehicles.js
   const _bodies = [];
   if (V) {
-    V.onRun = (c, id, v) => net.send({ t: 'run', c, id, v: Math.round(v * 100) / 100 });
+    V.onRun = (c, id, v) => net.send({ ...(id > BODY_ID ? { t: 'zrun', z: id - BODY_ID } : { t: 'run', id }), c, v: Math.round(v * 100) / 100 });
     V.onCrash = (m) => {
       if (net.connected) { net.send({ t: 'crash', ...m }); return; }
       // offline: the dents, nobody flies out
@@ -2235,6 +2330,7 @@ export function setupGame(ctx) {
     V.remoteBodies = () => {
       _bodies.length = 0;
       for (const pl of players.values()) if (pl.alive && !pl.seat && pl.id < DUMMY_ID) _bodies.push({ id: pl.id, pos: pl.pos, vel: pl.vel, crouched: pl.crouched });
+      Z.carBodies(_bodies);
       return _bodies;
     };
   }
@@ -2242,7 +2338,7 @@ export function setupGame(ctx) {
   // ---------------------------------------------------------------- the seat wheel (key E at a car)
   function makeSeatWheel() {
     const ratio = Math.min(2, window.devicePixelRatio || 1);
-    seatWheel = createWheel($('wheel'), SEATS.map((name, s) => ({ name, key: String(s + 1), icon: drawSeatIcon(s, 150, 62, ratio) })));
+    seatWheel = createWheel($('wheel'), Array.from({ length: SEATS }, (_, s) => ({ get name() { return t(`seat.${s}`); }, key: String(s + 1), icon: drawSeatIcon(s, 150, 62, ratio) })));
   }
   const seatText = (s) => {
     const id = V?.cars[seatCar]?.seats[s] ?? 0;
@@ -2252,10 +2348,10 @@ export function setupGame(ctx) {
   function openSeats(c) {
     if (!V?.cars[c] || (mode === 'play' && !alive)) return;
     const C = V.cars[c];
-    if (C.st === 1) { toast([icon('car'), icon('fire2', 'bad')], 'Машина горит'); return; }
-    if (C.st === 2) { toast([icon('car', 'ban')], 'Машина сгорела'); return; }
-    if (C.over) { toast([icon('car', 'over'), icon('boom', 'bad')], 'Машина перевёрнута'); return; }
-    if (C.flood > 0.3) { toast([icon('car'), icon('water')], 'Машина затоплена'); return; }
+    if (C.st === 1) { toast([icon('car'), icon('fire2', 'bad')], t('car.burning')); return; }
+    if (C.st === 2) { toast([icon('car', 'ban')], t('car.burnt')); return; }
+    if (C.over) { toast([icon('car', 'over'), icon('boom', 'bad')], t('car.over')); return; }
+    if (C.flood > 0.3) { toast([icon('car'), icon('water')], t('car.flooded')); return; }
     if (!seatWheel) makeSeatWheel();
     wheel?.hide();
     seatCar = c;
@@ -2269,8 +2365,8 @@ export function setupGame(ctx) {
     seatWheel?.hide();
     activeWheel = null;
     const C = V?.cars[seatCar];
-    if (!C || s < 0 || s >= SEATS.length) return;
-    if (C.seats[s]) { toast([icon('stand', 'ban')], 'Место занято'); return; }
+    if (!C || s < 0 || s >= SEATS) return;
+    if (C.seats[s]) { toast([icon('stand', 'ban')], t('car.taken')); return; }
     if (mode === 'play' && welcomed) net.send({ t: 'sit', c: seatCar, s });
     else {
       // offline: at once
@@ -2283,7 +2379,7 @@ export function setupGame(ctx) {
   function leaveSeat() {
     const seat = ctx.seatState();
     if (!seat) return;
-    if (V.locked(seat.c)) { toast([icon('closed', 'ban'), icon('water'), `${Math.floor(V.cars[seat.c].flood * 100)}%`], 'Дверь не открыть: давит вода'); return; }
+    if (V.locked(seat.c)) { toast([icon('closed', 'ban'), icon('water'), `${Math.floor(V.cars[seat.c].flood * 100)}%`], t('car.stuck')); return; }
     if (mode === 'play' && welcomed) net.send({ t: 'unsit' });
     else {
       V.setSeat(seat.c, seat.s, 0);
@@ -2294,9 +2390,11 @@ export function setupGame(ctx) {
   }
   const pickActive = (i) => (activeWheel === seatWheel ? pickSeat(i) : selectWeapon(list[i]));
 
-  function start(newMode, name, look = 0) {
+  function start(newMode, name, look = 0, how = {}) {
     clearTimeout(retryTimer);
     clearWorld();
+    access = how;
+    signed = false;
     mode = newMode;
     myName = name;
     myLook = look;
@@ -2402,6 +2500,8 @@ export function setupGame(ctx) {
       g.add(actors.fitted(w, mods).obj);
       await pause();
     }
+    // the zombies download now: the game runs already
+    await Z.preload()?.then(() => g.add(Z.bodies.samples()), (e) => console.error('zombies', e));
     g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
     for (let w = 0; w < GUNS.length; w++) {
       iconOf(w, defaultMods(w));
@@ -2416,7 +2516,7 @@ export function setupGame(ctx) {
     /** An offline player that stands still: { look, feet, yaw, weapon index (255 = none), armour, modules of the weapon }. */
     dummy(look, x, feet, z, yaw = 0, weapon = NO_WEAPON, armored = false, pitch = 0, mods = null) {
       const id = nextDummy++;
-      addPlayer(id, `Манекен ${id - DUMMY_ID + 1}`, look, GUNS.map((_, w) => (w === weapon && mods) || defaultMods(w)));
+      addPlayer(id, t('hud.dummy', { n: id - DUMMY_ID + 1 }), look, GUNS.map((_, w) => (w === weapon && mods) || defaultMods(w)));
       const pl = players.get(id);
       putPlayer(pl, x, feet, z, yaw);
       pl.pitch = pitch;
@@ -2621,7 +2721,7 @@ export function setupGame(ctx) {
   // middle button takes the weapon under the pointer, the right button closes it.
   function makeWheel() {
     const ratio = Math.min(2, window.devicePixelRatio || 1);
-    wheel = createWheel($('wheel'), list.map((w, i) => ({ name: GUNS[w].name, key: String(i + 1), icon: iconOf(w, kit.m[w], ratio) })));
+    wheel = createWheel($('wheel'), list.map((w, i) => ({ get name() { return gunName(w); }, key: String(i + 1), icon: iconOf(w, kit.m[w], ratio) })));
   }
   /** The icon (canvas) of weapon `w` with the modules `mods`; drawn once for each combination. */
   const icons = new Map();
@@ -2673,6 +2773,7 @@ export function setupGame(ctx) {
     clearTimeout(kitTimer);
     kitTimer = 0;
     net.send({ t: 'kit', k: kit.k, m: kit.m });
+    if (signed) net.send({ t: 'save', kit: { k: kit.k, m: kit.m } });
   }
 
   // ---------------------------------------------------------------- the laser and the light on the guns
@@ -2687,7 +2788,7 @@ export function setupGame(ctx) {
         const h = pl.actor.raycast(_ray, dist);
         if (h) dist = h.dist;
       }
-      return dist;
+      return Z.raycast(_ray, dist)?.h.dist ?? dist;
     },
   });
   const _from = new THREE.Vector3(), _eye = new THREE.Vector3(), _way = new THREE.Vector3();
@@ -2697,15 +2798,18 @@ export function setupGame(ctx) {
       _eye.copy(camera.position);
       devices.set(-1, fp.S.side, _from, _eye, aimLine(_way), true);
     }
+    if (torch && mode === 'play' && alive && !ctx.seatState()) devices.set(-2, 'light', _from.copy(camera.position), _eye.copy(camera.position), _way.set(0, 0, -1).transformDirection(camera.matrixWorld), true, 1.5);
     for (const pl of players.values()) {
-      if (!pl.device || !pl.alive || pl.seat || !pl.actor.S?.beam) continue;
-      if (pl.pos.distanceToSquared(camera.position) > (pl.actor.S.side === 'laser' ? LASER_REACH : LAMP_REACH) ** 2) continue;
+      if (!pl.device || !pl.alive || pl.seat) continue;
+      const side = pl.actor.S?.beam ? pl.actor.S.side : 'light';      // a gun without a device: the lamp on his chest
+      if (pl.pos.distanceToSquared(camera.position) > (side === 'laser' ? LASER_REACH : LAMP_REACH) ** 2) continue;
       pl.actor.group.updateMatrixWorld(true);
-      pl.actor.beamWorld(_from);
+      if (pl.actor.S?.beam) pl.actor.beamWorld(_from);
+      else _from.copy(pl.pos).add(_way.set(-Math.sin(pl.yaw) * 0.2, pl.crouched ? 0.8 : 1.3, -Math.cos(pl.yaw) * 0.2));
       _eye.copy(pl.pos).y += pl.prone ? 0.42 : pl.crouched ? 0.76 : 1.63;
       const c = Math.cos(pl.pitch);
       _way.set(-Math.sin(pl.yaw) * c, Math.sin(pl.pitch), -Math.cos(pl.yaw) * c);
-      devices.set(pl.id, pl.actor.S.side, _from, _eye, _way, false);
+      devices.set(pl.id, side, _from, _eye, _way, false);
     }
     devices.sweep();
   }
@@ -2771,7 +2875,8 @@ export function setupGame(ctx) {
     },
     /** Round trip to the server in ms, or null. */
     get ping() { return net.ping; },
-    join: (name, look = 0) => start('play', name, look),
+    /** `access` = { pass } or { token } of the profile (profile.js), or nothing: a guest. */
+    join: (name, look = 0, how = {}) => start('play', name, look, how),
     spectate: () => start('spec', ''),
     test,
     /** After the own death: puts the camera on its flight to the respawn. False = the player has his own eyes. */
@@ -2839,19 +2944,18 @@ export function setupGame(ctx) {
       modeAt[cur] = (modeAt[cur] + 1) % modes.length;
       burst = 0;
       audio.play('switch');
-      toast([icon(MODE_ICONS[fireMode(cur)])], `Режим огня: ${MODE_NAMES[fireMode(cur)]}`);
+      toast([icon(MODE_ICONS[fireMode(cur)])], t('hud.mode', { mode: t(`mode.${fireMode(cur)}`) }));
       showStats();
     },
     /** Key N: the laser or the light of the gun in the hand on or off. */
     toggleDevice() {
       if (hidden || !(testWeapon >= 0 || (mode === 'play' && alive))) return;
       const w = testWeapon >= 0 ? testWeapon : cur;
+      // a gun without a laser or a light: the lamp on the chest
       if (!isHeld(w) || mod(ownMods(w), SIDE).id === 'none') {
         device = false;
-        toast([icon('torch', 'ban')], 'На оружии нет фонаря или ЛЦУ');
-        return;
-      }
-      device = !device;
+        torch = !torch;
+      } else device = !device;
       audio.play('light_click');
       showGun();
     },
@@ -2873,7 +2977,7 @@ export function setupGame(ctx) {
     detonate() {
       if (mode !== 'play' || !alive) return;
       if (!myRadio()) {
-        toast([icon('radio', 'ban')], 'Нет зарядов с радиовзрывателем');
+        toast([icon('radio', 'ban')], t('c4.noRadio'));
         return;
       }
       detonatorShow = 0.8;
@@ -2886,7 +2990,7 @@ export function setupGame(ctx) {
       if (mode !== 'play' || !alive) return;
       fuse = (fuse + 1) % FUSES.length;
       audio.play('ui_click');
-      toast([icon('c4'), ...fuseParts(FUSES[fuse])], `C4: ${fuseName(FUSES[fuse])}`);
+      toast([icon('c4'), ...fuseParts(FUSES[fuse])], t('c4.fuse', { fuse: fuseName(FUSES[fuse]) }));
       showStats();
     },
     act,
@@ -2905,7 +3009,7 @@ export function setupGame(ctx) {
       const left = c.end ? Math.max(0, Math.ceil(c.end - clock())) : 0;
       return {
         parts: () => [icon('c4', 'ban'), ...(c.end ? [icon('timer'), String(left)] : [icon('radio')])],
-        text: `обезвредить заряд C4 (${c.end ? `таймер ${left} с` : 'радио'}${c.by === myId ? ', ваш' : ''})`,
+        text: t(c.by === myId ? 'c4.defuseOwn' : 'c4.defuse', { fuse: c.end ? t('c4.timer', { n: left }) : t('c4.radio') }),
       };
     },
     selectWeapon,
@@ -2928,9 +3032,20 @@ export function setupGame(ctx) {
     get warmDone() { return !warm || warm.frame >= warm.list.length * WARM_FRAMES; },
     warmEnd,
     shaderSamples,
-    /** The own player can restore the map: the server knows the player under the name RESTORE_NAME. */
-    get canRestore() { return mode !== 'menu' && welcomed && myName === RESTORE_NAME; },
-    /** "Восстановить карту": the server rebuilds the houses and the yard and sends `rebuild` to all players. */
+    zombies: Z, quests,
+    /** 'start' = the own player can call the siege, 'stop' = one runs, null = neither. */
+    get siegeCan() { return mode === 'play' && alive && welcomed ? (['prep', 'wave', 'rest'].includes(Z.state.st) ? 'stop' : Z.state.st === 'idle' ? 'start' : null) : null; },
+    siege(on) { net.send({ t: 'siege', on }); },
+    /** This connection has a profile: `forget` deletes it on the server; the player goes on as a guest. */
+    get signed() { return signed && welcomed; },
+    forget() {
+      net.send({ t: 'forget' });
+      signed = false;
+      profile.clear(true);
+    },
+    /** The own player can restore the map: he has the profile RESTORE_NAME. */
+    get canRestore() { return mode !== 'menu' && welcomed && signed && myName === RESTORE_NAME; },
+    /** The button of the pause panel: the server rebuilds the houses and the yard and sends `rebuild` to all players. */
     restore() {
       if (this.canRestore) net.send({ t: 'restore' });
     },
@@ -2977,6 +3092,7 @@ export function setupGame(ctx) {
       for (const C of V?.cars ?? []) {
         if (C.vel.lengthSq() > 0.01 && C.pos.distanceToSquared(camera.position) < 3600) _casters.push(C.pos);
       }
+      Z.casters(_casters);
       ctx.things.casters(_casters);
       return _casters;
     },
@@ -3002,6 +3118,16 @@ export function setupGame(ctx) {
       moveBipod(dt, motion);
       updateAim(dt, motion);
       movePlayers(now, dt);
+      Z.update(dt, now, playout.peek(now));
+      if (quests.people.size && !players.size) actors.beginFrame(camera);
+      quests.update(dt, now);
+      if (daze > 0) {
+        daze = Math.max(0, daze - dt / 2.5);
+        punch.pitch += Math.sin(now * 23) * 0.004 * daze;
+        punch.yaw += Math.sin(now * 17) * 0.004 * daze;
+        punch.t = Math.max(punch.t, 0.1);
+        if (!death) hud.grade(0.6 * daze, 0.12 * daze);
+      }
       if (death && !players.size) actors.beginFrame(camera);
       moveDeath(dt);
       moveShade(dt, motion);
@@ -3045,7 +3171,7 @@ export function setupGame(ctx) {
           if (cur !== sentCur) flushKit();
           sentCur = cur;
           const side = seat || Math.abs(v.peek) < 0.35 ? 0 : v.peek;
-          net.sendState(f.x, f.y, f.z, v.yaw, v.pitch, (v.crouched ? 1 : 0) | (seat?.lean || side ? 2 : 0) | (v.prone ? 4 : 0) | (device ? 8 : 0) | (v.under ? 16 : 0) | (v.swims ? 32 : 0) | (v.mounted || side > 0 ? 64 : 0), cur < 0 ? NO_WEAPON : cur);
+          net.sendState(f.x, f.y, f.z, v.yaw, v.pitch, (v.crouched ? 1 : 0) | (seat?.lean || side ? 2 : 0) | (v.prone ? 4 : 0) | (device || torch ? 8 : 0) | (v.under ? 16 : 0) | (v.swims ? 32 : 0) | (v.mounted || side > 0 ? 64 : 0), cur < 0 ? NO_WEAPON : cur);
         }
       }
       // the eye of a spectator: the server changes the garages only where nobody looks (no other page gets it)
@@ -3068,11 +3194,14 @@ export function setupGame(ctx) {
       hud.turn(ctx.view().yaw);
       const breath = fp && adsE > 0.9 ? fp.breath : null;
       hud.breath(breath === null ? null : Math.abs(breath), breath < 0);
-      if (mode === 'play' && !alive && !welcomed) hud.dead(() => [icon('net')], 0, 0, 'Подключение…');
+      if (mode === 'play' && !alive && !welcomed) hud.dead(() => [icon('net')], 0, 0, t('net.connecting'));
       else if (mode === 'play' && !alive && deadUntil) {
         const own = killer === myId || killerW === DROWNED;
-        hud.dead(() => [icon('skull'), ...(own ? [] : [nameOf(killer)]), causeIcon(killerW)], Math.max(1, Math.ceil(deadUntil - now)), RESPAWN,
-          own ? 'Вы погибли. Возрождение' : `Вас убил ${nameOf(killer)}. Возрождение`);
+        const who = killName(killerW) ?? nameOf(killer), out = Z.state.lives === 0 && deadUntil <= now && ['wave', 'prep'].includes(Z.state.st);
+        // no lives left in the siege: he waits for the rest
+        if (out) hud.dead(() => [icon('skull'), t('siege.noLives')], 0, 0, t('siege.noLives'));
+        else hud.dead(() => [icon('skull'), ...(own ? [] : [who]), ...(killName(killerW) ? [] : [causeIcon(killerW)])], Math.max(1, Math.ceil(deadUntil - now)), RESPAWN,
+          own ? t('dead.own') : t('dead.by', { who }));
       } else hud.dead(null);
     },
     /** Dots on a floor plan; the 2D context is already in plan metres times `scale`. */
@@ -3112,7 +3241,7 @@ export function setupGame(ctx) {
       mode, alive, connected: net.connected, id: myId, hp, armor, ammo: [...ammo], cur, fuse: FUSES[fuse], ads: adsE, bullets: bullets.length,
       // the magazine of weapon `w` is full in `left` s; the weapon wheel and its selected sector
       reload: reload && { w: reload.w, left: Math.max(0, reload.end - clock()) }, wheel: wheel?.open ? wheel.hover : -1,
-      carried: [...list], fireMode: cur >= 0 ? fireMode(cur) : null, deployed, stance: { ...lying() }, device, devices: devices.count, kit: structuredClone(kit),
+      carried: [...list], fireMode: cur >= 0 ? fireMode(cur) : null, deployed, stance: { ...lying() }, device, torch, devices: devices.count, kit: structuredClone(kit),
       // of each house: [house 16, house 18, house 20, house 14, the water tower, house 22, the garages]
       holes: destruction.houses.map((house) => house.holes.length),
       charges: [...charges.values()].map((c) => ({ id: c.id, by: c.by, p: c.p, fuse: c.end ? Math.max(0, c.end - clock()) : 0 })),

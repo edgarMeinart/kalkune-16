@@ -1,5 +1,6 @@
 import { el, fill, glyph, gunIcon, icon, keycap, ring } from './glyphs.js';
 import { label } from './binds.js';
+import { onLang, t } from './i18n.js';
 
 // The HUD: pictograms in place of text (AGENTS.md, section 2t). Each part keeps the signature of what it shows and
 // touches the page only when it changes. Names of players go in as text nodes only.
@@ -57,6 +58,9 @@ export function createHud() {
   /** True when `value` is new for the part `key`. */
   const fresh = (key, value) => sig[key] !== value && ((sig[key] = value), true);
 
+  // the texts for the screen readers in the new language: each part draws again
+  onLang(() => { for (const key of Object.keys(sig)) delete sig[key]; });
+
   ui.body.innerHTML = '<span class="man"></span><b></b>';
   const man = ui.body.firstChild, life = ui.body.lastChild;
   const breath = ring('aim'), air = ring('lungs'), boom = ring('fire2', 'bad');
@@ -86,7 +90,7 @@ export function createHud() {
       ui.body.classList.toggle('prone', pose === 'prone');
       man.innerHTML = bodySvg(pose, hp, armor);
       life.textContent = hp;
-      ui.body.setAttribute('aria-label', `Здоровье ${hp}, броня ${armor}`);
+      ui.body.setAttribute('aria-label', t('hud.health', { hp, armor }));
     },
     /**
      * The gun in the hand: { w, n, max, mode, c4, fuse (s, 0 = radio), radio (own radio charges), legs, rest, device,
@@ -116,7 +120,7 @@ export function createHud() {
       }
       ui.gun.replaceChildren(gunIcon(g.w), row);
       ui.gun.classList.toggle('loading', g.reload != null);
-      ui.gun.setAttribute('aria-label', `Патроны ${g.n} из ${g.max}`);
+      ui.gun.setAttribute('aria-label', t('hud.ammo', { n: g.n, max: g.max }));
     },
     /** The carried weapons for a moment, `w` = the one in the hand. */
     slots(list, w) {
@@ -222,7 +226,7 @@ export function createHud() {
       ui.boom.hidden = boomS < 0;
       if (boomS >= 0) {
         boom.set(h.boom / 10);
-        fill(ui.boom, [boom, keycap(label('KeyE')), locked ? icon('closed', 'bad ban') : icon('exit')], `Взрыв через ${boomS} с`);
+        fill(ui.boom, [boom, keycap(label('KeyE')), locked ? icon('closed', 'bad ban') : icon('exit')], t('car.boom', { n: boomS }));
       }
     },
     /** The picture after the own death: without colour (`gray` 0..1), the light of a cut (`white` 0..1). */

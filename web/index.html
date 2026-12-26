@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Kalkūnes iela 16 — first person</title>
+  <title data-t="page.title">Kalkūnes iela 16 — first person</title>
   <link rel="stylesheet" href="/src/style.css" />
 </head>
 <body>
@@ -14,31 +14,40 @@
         <p class="street">Kalkūnes iela</p>
         <h1>16</h1>
         <div class="stripe"><i id="bar"></i></div>
-        <div class="door">
+        <form id="entry" class="door"><fieldset id="fields">
           <img id="face" alt="" width="264" height="264" />
-          <button type="button" id="lookprev" aria-label="Предыдущая внешность"></button>
-          <button type="button" id="looknext" aria-label="Следующая внешность"></button>
-          <label class="plate"><span class="sr">Ваше имя</span><input id="name" type="text" maxlength="16" placeholder="Ваше имя" autocomplete="off" spellcheck="false" /></label>
-        </div>
+          <button type="button" id="lookprev" data-t-aria-label="menu.lookPrev"></button>
+          <button type="button" id="looknext" data-t-aria-label="menu.lookNext"></button>
+          <input id="name" class="plate" type="text" maxlength="16" data-t-placeholder="menu.name" data-t-aria-label="menu.name" autocomplete="username" spellcheck="false" />
+          <div id="codebox" class="plate">
+            <input id="code" type="password" maxlength="64" data-t-placeholder="profile.code" data-t-aria-label="profile.code" aria-describedby="about" autocomplete="current-password" spellcheck="false" />
+            <button type="button" id="codeshow" aria-pressed="false" data-t-aria-label="profile.show"></button>
+          </div>
+          <p id="problem" role="alert"></p>
+          <p id="about" data-t="profile.about"></p>
+          <p id="signed" hidden><span></span><button type="button" class="text" data-page="settings" data-tab="profile" data-t="profile.title"></button><button type="button" class="text signout" data-t="profile.signOut"></button></p>
+        </fieldset></form>
       </div>
+      <nav id="langs" data-t-aria-label="menu.language" hidden></nav>
       <nav id="list">
         <p id="netstatus" role="alert"></p>
         <p id="status" role="status"></p>
-        <button type="button" id="resume" class="first" hidden>Продолжить</button>
+        <button type="button" id="resume" class="first" data-t="menu.resume" hidden></button>
         <div id="join">
-          <button type="button" id="play" class="first">Играть</button>
-          <button type="button" id="spectate">Наблюдать</button>
+          <button type="submit" form="entry" id="play" class="first" data-t="menu.play"></button>
+          <button type="button" id="spectate" data-t="menu.spectate"></button>
         </div>
-        <button type="button" id="kitopen" class="paused">Снаряжение</button>
-        <button type="button" data-page="controls">Управление</button>
-        <button type="button" data-page="settings">Настройки</button>
-        <button type="button" data-page="envpage" class="paused">Время и погода</button>
-        <button type="button" id="restore" class="paused" hidden>Восстановить карту</button>
+        <button type="button" id="kitopen" class="paused" data-t="menu.kit"></button>
+        <button type="button" data-page="controls" data-t="menu.controls"></button>
+        <button type="button" data-page="settings" data-t="menu.settings"></button>
+        <button type="button" data-page="envpage" class="paused" data-t="menu.env"></button>
+        <button type="button" id="siegebtn" class="paused" hidden></button>
+        <button type="button" id="restore" class="paused" data-t="menu.restore" hidden></button>
       </nav>
     </section>
 
     <section id="controls" class="stage page" hidden>
-      <header><button type="button" class="back" aria-label="Назад"></button><div class="tabs" id="keytabs" role="tablist"></div></header>
+      <header><button type="button" class="back" data-t-aria-label="menu.back"></button><div class="tabs" id="keytabs" role="tablist"></div></header>
       <div id="keyboard"></div>
       <div id="mousepad"></div>
       <div id="keyrow"></div>
@@ -47,33 +56,42 @@
 
     <section id="settings" class="stage page" hidden>
       <header>
-        <button type="button" class="back" aria-label="Назад"></button>
+        <button type="button" class="back" data-t-aria-label="menu.back"></button>
         <div class="tabs" id="settabs" role="tablist"></div>
       </header>
       <div class="tab" data-tab="gfx" id="gfx">
         <div class="cabinet" id="breakers"></div>
         <div class="side">
-          <div class="meter"><p class="digits" id="meterfps"><span>-</span><span>-</span><span>-</span></p><b>к/с</b><div class="disc"><i id="meterdisc"></i></div><p class="ms"><span id="meterms">кадр —</span><span>предел 15</span></p></div>
-          <label class="slide">Разрешение 3D <output></output><input type="range" name="scale" min="50" max="100" step="5" /></label>
+          <div class="meter"><p class="digits" id="meterfps"><span>-</span><span>-</span><span>-</span></p><b data-t="set.fps"></b><div class="disc"><i id="meterdisc"></i></div><p class="ms"><span id="meterms" data-t="set.noFrame"></span><span data-t="set.limit"></span></p></div>
+          <label class="slide"><span data-t="set.scale"></span><output></output><input type="range" name="scale" min="50" max="100" step="5" /></label>
           <div class="presets" id="gfxpresets"></div>
         </div>
       </div>
-      <div class="tab opts" data-tab="sound" hidden><label class="slide">Громкость <output></output><input type="range" name="volume" min="0" max="100" step="5" /></label></div>
+      <div class="tab opts" data-tab="sound" hidden><label class="slide"><span data-t="set.volume"></span><output></output><input type="range" name="volume" min="0" max="100" step="5" /></label></div>
       <div class="tab opts" data-tab="mouse" hidden>
-        <label class="slide">Чувствительность <output></output><input type="range" name="sens" min="20" max="300" step="5" /></label>
-        <label class="slide">Чувствительность в прицеле <output></output><input type="range" name="adsSens" min="20" max="300" step="5" /></label>
-        <label class="check"><input type="checkbox" name="invertY" /><i></i>Мышь вверх — взгляд вниз</label>
+        <label class="slide"><span data-t="set.sens"></span><output></output><input type="range" name="sens" min="20" max="300" step="5" /></label>
+        <label class="slide"><span data-t="set.adsSens"></span><output></output><input type="range" name="adsSens" min="20" max="300" step="5" /></label>
+        <label class="check"><input type="checkbox" name="invertY" /><i></i><span data-t="set.invertY"></span></label>
       </div>
       <div class="tab opts" data-tab="screen" hidden>
-        <label class="slide">Размер значков <output></output><input type="range" name="hud" min="80" max="160" step="10" /></label>
-        <label class="check"><input type="checkbox" name="minimap" /><i></i>Миникарта</label>
-        <label class="check"><input type="checkbox" name="perf" /><i></i>Кадры в секунду и пинг</label>
+        <label class="slide"><span data-t="set.hud"></span><output></output><input type="range" name="hud" min="80" max="160" step="10" /></label>
+        <label class="check"><input type="checkbox" name="minimap" /><i></i><span data-t="set.minimap"></span></label>
+        <label class="check"><input type="checkbox" name="perf" /><i></i><span data-t="set.perf"></span></label>
+      </div>
+      <div class="tab opts" data-tab="lang" id="setlangs" hidden></div>
+      <div class="tab opts" data-tab="profile" id="profile" hidden>
+        <h2 id="prname"></h2>
+        <p id="prnote"></p>
+        <dl id="prstats"></dl>
+        <div class="row"><button type="button" class="text signout" data-t="profile.signOut"></button><button type="button" class="text" id="forget" data-t="profile.forget"></button></div>
+        <p id="forgetplay" data-t="profile.forgetPlay"></p>
+        <div id="forgetask" hidden><p data-t="profile.forgetAsk"></p><div class="row"><button type="button" class="text" id="forgetno" data-t="profile.forgetNo"></button><button type="button" class="text bad" id="forgetyes" data-t="profile.forgetYes"></button></div></div>
       </div>
     </section>
 
     <section id="envpage" class="stage page clear" hidden>
-      <header><button type="button" class="back" aria-label="Назад"></button><h2>Время и погода</h2></header>
-      <label class="slide">Время суток <output id="envclock"></output><input type="range" id="envhour" min="0" max="23.75" step="0.25" /></label>
+      <header><button type="button" class="back" data-t-aria-label="menu.back"></button><h2 data-t="menu.env"></h2></header>
+      <label class="slide"><span data-t="env.hour"></span><output id="envclock"></output><input type="range" id="envhour" min="0" max="23.75" step="0.25" /></label>
       <div class="picks" id="envhours"></div>
       <div class="picks" id="envweather"></div>
       <p id="envnote"></p>
@@ -94,6 +112,14 @@
     <div id="air" hidden></div>
     <div id="boom" hidden></div>
     <div id="dead" hidden></div>
+    <div id="marks"></div>
+    <div id="quest"></div>
+    <div id="news"></div>
+    <div id="vote" hidden></div>
+    <div id="say" role="status"></div>
+    <div id="talk" hidden></div>
+    <div id="siege" hidden></div>
+    <div id="siegetitle" role="status"></div>
     <div id="feed"></div>
     <div id="body" role="img" hidden></div>
     <div id="slots"></div>

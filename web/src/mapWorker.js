@@ -1,5 +1,5 @@
 // Draws the world map (key M, worldMap.js) off the main thread: relief, contours, water, roads, buildings, names.
-// In: { op: 'init', reliefUrl, townUrl, houses, pond }, { op: 'draw', id, w, h, cx, cz, scale, zoom } (scale = px per
+// In: { op: 'init', reliefUrl, townUrl, houses (the rings), pond }, { op: 'names', houses, spots } (the texts, also after a change of the language), { op: 'draw', id, w, h, cx, cz, scale, zoom } (scale = px per
 // metre). Out: { op: 'image', id, cx, cz, scale, zoom, w, h, bitmap } or { op: 'error', error }.
 // The axes are those of the minimap: game +x to the right, +z down.
 
@@ -21,7 +21,7 @@ const ROADS = {
 
 let R = null;           // { x0, z0, cell, nx, nz, h: Int16Array (dm) }
 let relief = null;      // the coloured relief, 1 px for each node
-let town = null, features = null, houses = null, pond = null;
+let town = null, features = null, houses = null, pond = null, names = null;
 
 /** The box of a flat ring or line of town_meta.json (decimetres), in metres. */
 function box(p) {
@@ -252,7 +252,7 @@ function draw({ w, h, cx, cz, scale, zoom }) {
   g.fillStyle = '#4a4440';
   g.fill();
   g.beginPath();
-  for (const hs of houses) hs.rings.forEach(traceRing);
+  for (const rings of houses) rings.forEach(traceRing);
   g.fillStyle = '#b3261e';
   g.fill();
 
@@ -293,11 +293,11 @@ function draw({ w, h, cx, cz, scale, zoom }) {
     g.restore();
   };
   for (const p of town.places) if (inFence(p.x, p.z)) label(p.name, p.x, p.z, 'bold 13px system-ui', '#1d1a16');
-  for (const p of town.spots ?? []) label(p.name, p.x, p.z, 'bold 13px system-ui', '#8a4a12');
+  for (const [i, p] of (town.spots ?? []).entries()) label(names.spots[i], p.x, p.z, 'bold 13px system-ui', '#8a4a12');
   if (zoom >= 2) {
-    for (const hs of houses) {
-      const all = hs.rings.flat(), mid = (i) => (Math.min(...all.map((p) => p[i])) + Math.max(...all.map((p) => p[i]))) / 2;
-      label(hs.label, mid(0), mid(1), 'bold 12px system-ui', '#7d120c');
+    for (const [i, rings] of houses.entries()) {
+      const all = rings.flat(), mid = (i) => (Math.min(...all.map((p) => p[i])) + Math.max(...all.map((p) => p[i]))) / 2;
+      label(names.houses[i], mid(0), mid(1), 'bold 12px system-ui', '#7d120c');
     }
   }
   const wet = (x, z) => features.water.some((path) => g.isPointInPath(path, x, z));      // the transform is 1:1 here
@@ -314,6 +314,7 @@ onmessage = async ({ data }) => {
       await ready;
       return;
     }
+    if (data.op === 'names') { names = data; return; }
     await ready;
     const { id, w, h, cx, cz, scale, zoom } = data;
     const bitmap = draw(data);

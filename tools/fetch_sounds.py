@@ -7,6 +7,9 @@ folder lists the licence, the author and the source of each file. Output: mono O
 -3 dBFS, silence cut at both ends. A name that ends in `_loop` keeps its full length. index.json gives the number
 of takes of each sound to web/src/audio.js, which also needs a row for each name in its table `MIX`.
 
+The sounds of the siege (`z_*`, `boss_*`, `siege_*`) are mixes: a take is a list of layers (`layer`), each a part of a
+recording at another speed, with filters and distortion. `mix` adds them and gives all takes of a name one loudness.
+
 Needs `ffmpeg`, numpy and a `tar` that reads 7z (bsdtar, the `tar` of macOS). The downloads (about 230 MB) stay in
 ~/.cache/k16-sfx; set K16_SFX_CACHE for another folder.
 
@@ -265,6 +268,181 @@ FREESOUND = {
     90794: ('kMoon', 1437582, 'Water_Bubbles_Bassy.wav', 'by-3.0'),
     67884: ('Benboncan', 634166, 'Lake Waves 2.wav', 'by-4.0'),
     425141: ('gis_sweden', 1391542, 'Small Brook Loopable (field recording walk with daughter - rec 4).wav'),
+    # ---- the siege: the zombies, the bosses, the drones
+    555415: ('tonsil5', 8247784, 'Zombie Growl 2.wav'),
+    555416: ('tonsil5', 8247784, 'Zombie Growl 1.wav'),
+    555417: ('tonsil5', 8247784, 'Zombie Growl 5.wav'),
+    163446: ('Under7dude', 2943714, 'Zombie 3'),
+    634699: ('robert18productions', 5416081, 'Zombie Sound Effects (Raw).wav'),
+    196723: ('PaulMorek', 172194, 'SZ_Zombies_05.wav'),
+    196721: ('PaulMorek', 172194, 'SZ_Zombies_01.wav'),
+    347349: ('mvVoiceActing', 3298571, 'rpg - zombie girl battle sounds.wav'),
+    520274: ('hisoul', 1929421, 'Zisa, Pain to Death, Groan Long, Whisper, Hoarse, Bizarre_1.wav'),
+    560592: ('angelkunev', 245685, 'Z-Fem 02b - Grunt.wav'),
+    394941: ('giddster', 1738686, 'Zombie breathing'),
+    582433: ('gabrielrendon96', 13122346, 'wheezing.wav'),
+    396048: ('rezidentevil', 4530523, 'hard breath.wav'),
+    736663: ('kanyonwyvern', 15125504, 'Skeleton Gasp / Final Breath / Death Breath'),
+    514794: ('calmingcrunch', 11240973, 'Wheezing'),
+    653103: ('roisin.gleeson', 12896641, 'human-suffocating-breaths-male-01.WAV'),
+    163444: ('Under7dude', 2943714, 'Zombie 5'),
+    144001: ('ArriGD', 2589543, 'Zombie Roar 1'),
+    163440: ('Under7dude', 2943714, 'Zombie 1'),
+    560594: ('angelkunev', 245685, 'Z-Roar 04a.wav'),
+    555413: ('tonsil5', 8247784, 'Zombie Growl 4.wav'),
+    560587: ('angelkunev', 245685, 'Z-Attack 03a.wav'),
+    144003: ('ArriGD', 2589543, 'Zombie Roar 7'),
+    144004: ('ArriGD', 2589543, 'Zombie Roar 6'),
+    144005: ('ArriGD', 2589543, 'Zombie Roar 5'),
+    445983: ('Breviceps', 9159316, 'Zombie gargles'),
+    163445: ('Under7dude', 2943714, 'Zombie 4'),
+    213509: ('soykevin', 3997324, 'Zombie Attack'),
+    560590: ('angelkunev', 245685, 'Z-Fem 04b - Attack.wav'),
+    560591: ('angelkunev', 245685, 'Z-Fem 03 - Roar.wav'),
+    560585: ('angelkunev', 245685, 'Z-Fem 01 - Roar.wav'),
+    179345: ('lolamadeus', 544580, 'Monster Zombie Scream.wav'),
+    555420: ('tonsil5', 8247784, 'Zombie Hit 1.wav'),
+    555419: ('tonsil5', 8247784, 'Zombie Hit 2.wav'),
+    555425: ('tonsil5', 8247784, 'Zombie Pain 6.wav'),
+    555426: ('tonsil5', 8247784, 'Zombie Pain 5.wav'),
+    555423: ('tonsil5', 8247784, 'Zombie Pain 2.wav'),
+    163447: ('Under7dude', 2943714, 'Zombie Hit'),
+    555411: ('tonsil5', 8247784, 'Zombie Death 2.wav'),
+    163442: ('Under7dude', 2943714, 'Man Dying'),
+    851775: ('scorpion67890', 2389125, 'Decayed Zombie Death 3'),
+    151710: ('scorpion67890', 2389125, 'Rotten Zombie Death'),
+    534602: ('JollyGreenZ', 7178828, 'ZombieDeath.wav'),
+    476437: ('shelbyshark', 8644110, 'ThroatCutGurgle.mp3'),
+    516766: ('GentlemanWalrus', 3127488, 'Death Rattle.wav'),
+    338267: ('mazlyn', 5412363, 'FemaleZombie1.wav'),
+    505188: ('Darsycho', 2194110, 'ghoul-ish monster'),
+    560593: ('angelkunev', 245685, 'Z-Running 01.wav'),
+    319205: ('worthahep88', 3443504, 'Foot Drag Dirt 3.wav'),
+    319204: ('worthahep88', 3443504, 'Foot Drag Dirt 4.wav'),
+    319203: ('worthahep88', 3443504, 'Foot Drag Dirt 6.wav'),
+    478381: ('elonen', 45914, 'pine-forest--ww2-soldier--crawl--grass.wav'),
+    319210: ('worthahep88', 3443504, 'Foot Drags Dirt 2 .wav'),
+    653098: ('roisin.gleeson', 12896641, 'Human-suffocating-breaths-female-01.WAV'),
+    653100: ('roisin.gleeson', 12896641, 'human-laboured-suffocating-breathing-male.WAV'),
+    724988: ('kanaizo', 9673991, 'Loud Witch Scream'),
+    144002: ('ArriGD', 2589543, 'Zombie Roar 8'),
+    416053: ('giddster', 1738686, 'Monster scream 4'),
+    420682: ('SypherZent', 6544098, 'Monster / Banshee Scream'),
+    850699: ('IENBA', 9616576, 'Female Scream'),
+    439518: ('Volonda', 8053402, 'Girl_Screams_Raw_File_mp3_v1.mp3'),
+    845164: ('DanJFilms', 11030713, 'Woman Screaming'),
+    463721: ('EricsSoundschmiede', 1106446, 'Burp Monster Zombie groan moan'),
+    452377: ('Zeemilo', 9387410, 'Gurgling.wav'),
+    672941: ('rubberduck9999', 14687392, 'slimy burp'),
+    547026: ('Alejandrodiaz17', 11735858, 'Monster Belching'),
+    868793: ('Ben_0815', 9610226, 'Gargling Throat Cut'),
+    196720: ('PaulMorek', 172194, 'SZ_Zombies_02.wav'),
+    696405: ('SamanthaCastleberry', 15109036, 'Long intense stomach growl 10'),
+    494688: ('EricsSoundschmiede', 1106446, 'Gore Bursting horror body tear disrupt break'),
+    370710: ('Podsburgh', 4869300, 'Vomiting on the ground - Remixed'),
+    196725: ('PaulMorek', 172194, 'SZ_Squish_12.wav'),
+    338116: ('SpliceSound', 1480854, 'Vomit, puking spilling water onto grass splat.wav'),
+    631895: ('Duasun', 5503971, 'Gore sounds'),
+    448089: ('Breviceps', 9159316, 'Zombies eating'),
+    236331: ('Sclolex', 985466, 'ZombieEatingFlesh.wav'),
+    152949: ('satanicupsman', 1474788, 'wet smacking'),
+    339191: ('shillsuqat', 3286123, 'Chewing Zombie_wav.wav'),
+    655707: ('Zott820', 2558531, 'Wet Crunching 2'),
+    530995: ('surrogatemedia', 1552375, 'Bite into flesh'),
+    414505: ('renspiep', 5176501, 'Bone cracking(sound effect).wav'),
+    427979: ('Kinoton', 2247456, 'Short Whoosh, 13x'),
+    30931: ('aust_paul', 15696, 'rip_tear FLESH!.wav'),
+    757513: ('greenlinker', 6812548, 'Ripping a grapefruit'),
+    704771: ('Err0rC0de', 6012783, 'Tear/Skin Gore'),
+    385965: ('minituffy', 4705955, 'Long Wet Pepper Crunch with Rip.wav'),
+    875462: ('IENBA', 9616576, 'Whooshes'),
+    869107: ('Robo9418', 15176424, 'Bone Crack!'),
+    621977: ('rydra_wong', 13685159, 'Multiple Bones Cracking'),
+    757507: ('greenlinker', 6812548, 'Bell Pepper Rip'),
+    234235: ('ProductionNow', 3646900, 'Small Bones Breaking.wav'),
+    530919: ('magnuswaker', 11537497, 'Gut Rip (Unbladed)'),
+    147993: ('bewareofkites20', 2610233, 'Bone Cracking.wav'),
+    574752: ('ericnorcross81', 6970469, 'Bone Breaks (celery snaps)'),
+    207142: ('ahill86', 2568776, 'MudSquelch.wav'),
+    547446: ('tiddles451', 9912277, 'squelching.mp3'),
+    560953: ('Bricklover', 8919922, 'Water Squelch'),
+    345985: ('clif_creates', 3530854, 'Blood Gush / Spray'),
+    426618: ('mrh4hn', 8238671, 'Heavy Door Pounding.wav'),
+    444701: ('shelbyshark', 8644110, 'SeriesofDoorPounding.mp3'),
+    444700: ('shelbyshark', 8644110, 'DoorPoundOtherRoom.mp3'),
+    438311: ('craigsmith', 2524442, 'G24-11-Single Body Fall on Wood.wav'),
+    669457: ('EricsSoundschmiede', 1106446, 'SFX_wood_cracking.wav'),
+    550427: ('danielthebanana4', 12327975, 'Banging On Door'),
+    657774: ('Julibellule', 14184826, 'Door Knock Angry.mp3'),
+    587930: ('robotortoise', 2658913, 'Knocking and banging on my apartment door (No Reverb)'),
+    504626: ('leonelmail', 4437257, 'BODY FALL - V HVY - DIRT'),
+    569745: ('Sheyvan', 3248005, 'Gravel Stone Dirt Debris Falling Small 1 12'),
+    260130: ('SpliceSound', 1480854, 'Hand digging dirt, leaves crunch.wav'),
+    222521: ('uagadugu', 255863, 'Cracking Earthquake (cracking soil, cracking stone)'),
+    82722: ('prozaciswack', 122637, 'Digging.wav'),
+    353907: ('dr19', 5984825, 'Shovel_dirt.wav'),
+    382313: ('bottles', 460876, 'Sizzle / Acid Burn'),
+    676316: ('rubberduck9999', 14687392, 'gross monster spitting / belching effect 01'),
+    334676: ('Yoyodaman234', 2792951, 'Intense Sizzling 5'),
+    202094: ('spookymodem', 3756348, 'Acid Bubbling.wav'),
+    111044: ('GaryQ', 1931452, 'Zombie group 2 (small) .wav'),
+    669845: ('SnowFightStudios', 12064174, 'Horde of Dragonkin or Zombies'),
+    764250: ('ShangusBurger', 11744683, 'CREAHmn_Crowd Of Zombies Groaning, Increasing Intensity_ShaneVincent_GSC24_SpacedOmni-MK012.wav'),
+    616999: ('perrybassin', 11610942, 'zombies walking dead hoard'),
+    391552: ('gpag1', 3268195, 'Monster screams.wav'),
+    620563: ('JSilverSound', 6566796, 'Monster Roars, Snarls, Grunts & Breaths.wav'),
+    439280: ('schots', 954919, 'Angry tiger.wav'),
+    487513: ('NicknameLarry', 10418401, 'Monster Roar'),
+    339439: ('juansua990', 5037530, 'Monster Footsteps 01.wav'),
+    721601: ('DasWaff', 2617407, 'Giant step'),
+    479380: ('Breviceps', 9159316, 'Dragon: Several roars, growls and snarls'),
+    172738: ('AlucardsBride', 3223507, 'crying woman.wav'),
+    449439: ('purplereptar', 7769478, 'Woman Crying.wav'),
+    699908: ('doctorsex', 14248622, 'long scream.mp3'),
+    618111: ('NachtmahrTV', 5620304, 'Banshee Scream Monster 2'),
+    234046: ('RaspberryTickle', 3795287, 'Some Weird Screams'),
+    673427: ('courtneyeck', 13324371, 'Woman Scream Distorted'),
+    575806: ('junkyard_001', 4443949, 'Banshee scream'),
+    699909: ('doctorsex', 14248622, 'burstscream.mp3'),
+    218193: ('mvVoiceActing', 3298571, 'Witch Death'),
+    142932: ('Framefive', 707115, 'Burp_monster.wav'),
+    734900: ('DeqstersLab', 189858, 'Monster Guttural Growl, Dry'),
+    672378: ('KirbyTheSoundingMan', 14375924, 'vomit sound effect.wav'),
+    232540: ('arnaump', 3615882, 'vomit.wav'),
+    345731: ('noahpardo', 6246023, 'Deep Roar Burp.wav'),
+    77637: ('lendrick', 237568, 'growl6.wav'),
+    449820: ('DylanTheFish', 7482766, 'Monster Growl.wav'),
+    607382: ('JalynCatbtg', 13349052, 'Long Air Raid Siren.wav'),
+    382611: ('nooly', 1999691, 'Air raid siren (Prague)'),
+    244796: ('JarredGibb', 4056007, 'War of the worlds Horn 1.wav'),
+    347126: ('NovaSoundTechnology', 369949, 'Mystic Power Taiko Tiko Bass Kick Drum - Nova Sound'),
+    679472: ('Johnnie_Holiday', 4819210, 'FX War Horn (JH).wav'),
+    268084: ('LordHannes', 3812550, 'Bass Boom'),
+    512490: ('DeVern', 2866779, 'Distant War Horn.wav'),
+    827560: ('AudioPapkin', 8698658, 'Dark  Trailer Impact Sound Effect 002'),
+    814048: ('qubodup', 71257, 'Horror Surprise'),
+    329324: ('aoristos', 2060528, 'funeral bell-cloche funèbre.wav'),
+    345830: ('Vendarro', 4519159, 'Erebor-like Horns'),
+    636194: ('MathewHenry', 5544184, 'Piano Stinger 3a'),
+    871722: ('zawert', 413687, 'TRUBBLE - Horror Tension Drone'),
+    728465: ('MieliTietty', 10486071, 'dark drone'),
+    744080: ('Moulaythami', 10196790, 'Drone Horror, A'),
+    533273: ('michael_lester1', 11842520, 'Bowed music stand'),
+    577408: ('choomaque-crispydinner', 1939565, 'crdn_cinematic_heavy_drums - 14.wav'),
+    767590: ('WickedWeed', 15251838, 'young man screaming, pillow on face'),
+    640217: ('Hoxton_Freeman', 10879381, 'Zombie'),
+    257358: ('Kodack', 2276808, 'Male Aggressive Growls'),
+    173942: ('JohnsonBrandEditing', 3229685, 'human male scream small group torture panic.mp3'),
+    845162: ('JacobMatthews00', 14990797, 'ScreamingManSounds'),
+    325548: ('Archeos', 2826150, 'Man screaming.wav'),
+    530471: ('martian', 84709, 'male scream pain torture.wav'),
+    745201: ('Mastersoundboy2005', 13999124, 'Crowd screaming sound effect'),
+    863801: ('qubodup', 71257, 'Moaning Howling Cringe Stammering'),
+    333832: ('nick121087', 3840537, 'Demonic Woman Scream.wav'),
+    688735: ('Cloud-10', 10403690, 'Heartbeat 97 BPM'),
+    239498: ('mikewest', 109726, 'Hand cranked siren.wav'),
+    203255: ('metrostock99', 1256155, 'OLD ARMY RADIO STATIC.WAV'),
+    326071: ('deleted_user_2104797', 2104797, 'Megaphone feedback.wav'),
 }
 
 # key -> (author, page, licence key) of the files in data/sfx/<key>/. The Soundly Free library has no download URL:
@@ -276,6 +454,9 @@ LOCAL_SOURCES = {
 # Loops without the `_loop` suffix (the car, plan step 12).
 LOOPS = {'car_idle', 'car_low', 'car_rev', 'car_horn', 'car_skid'}
 
+# The length (s) of the mixed loops: a layer that goes on after the end adds to the start.
+MIX_LOOPS = {'z_eat_loop': 14, 'z_horde_loop': 32, 'boss_siren_weep_loop': 17, 'siege_tension_loop': 48, 'siege_battle_loop': 48}
+
 # The loops of the engine: the ignitions per second at the start and at the end of the take, and in the file. The speed
 # of an engine is never steady in a recording: a loop of it sounds like an automatic gearbox that shifts all the time.
 # `steady` plays the take faster and slower, so that the engine turns evenly. A 4-cylinder engine: rpm = 30 × this
@@ -284,11 +465,36 @@ FLAT = {'car_idle': (25.5, 25.6, 80 / 3), 'car_low': (82.0, 86.0, 80.0), 'car_re
 
 GUNS = 'Prepared SFX Library/'
 
+
+def layer(key, start=0, length=None, at=0, db=0, rate=1, member=None, **fx):
+    """A layer of a mixed take: `length` s of the source `key` from `start`, placed at `at` s of the take, `db` louder
+    than the other layers (the layers have one loudness before). `rate` = the speed: under 1 the voice is deeper, its
+    throat is larger and it takes longer; (a, b) glides from a to b. The key 'thud' is a made sine that falls from
+    `start` Hz to a half of it in `length` s. `fx`, see `process`:
+      stretch     the length x this, with the pitch kept (with `rate`: another throat, the same length)
+      lo, hi      high-pass and low-pass (Hz)
+      drive       distortion (1 = a little, 4 = much)
+      growl       (Hz, depth 0..1): the flutter of a torn throat
+      back        plays the layer backwards
+      fade        (s in, s out)"""
+    return {'key': key, 'start': start, 'length': length, 'at': at, 'db': db, 'rate': rate, 'member': member, **fx}
+
+
+L = layer
+
+
+def throats(*rows, **fx):
+    """Many voices of a horde: a layer for each row (source, start, length, at, db, rate, s in, s out), all with `fx`."""
+    return [layer(key, start, length, at, db, rate, fade=(a, b), **fx) for key, start, length, at, db, rate, a, b in rows]
+
+
+H = throats
+
 # Output name -> the takes of that sound. A take is (source, file in the archive, start, longest length, level): the
 # source is a key of PACKS or LOCAL_SOURCES or a Freesound id, the times are in seconds, the level is in dB over the
 # usual peak (a compressed recording is louder at the same peak than the other takes). The output files are
 # <name>_<n>.ogg; a name with one take has no number. A `_loop` name with a length crossfades its end into its
-# start (LOOP_FADE s).
+# start (LOOP_FADE s). A take that is a list is a mix of layers (`layer`).
 SOUNDS = {
     # ---- weapons: one shot each. Three layers that web/src/audio.js blends by the distance to the shooter: the shot
     # recorded near the shooter (also the own shot), the shot recorded in front of the shooter at mid distance
@@ -443,6 +649,215 @@ SOUNDS = {
     'car_fill_loop': [(382639, None, 10.0, 12.0)],
     'car_sink_loop': [(267223, None, 4.0, 7.5)],
     'air_up_loop': [(90794, None, 1.0, 3.9)],
+    # ---- the siege: the voices of the zombies. A walker: a man, deep and hoarse; `_f`: a woman; thin: a dry fast breath;
+    # fat: wet, from a large belly
+    'z_idle': [[L(555415, rate=0.94)], [L(555416, 0, 1.58, rate=0.88)], [L(555417, rate=0.82, growl=(31, 0.4))],
+               [L(163446, rate=0.92), L(634699, 27.98, 2.6, db=-9, rate=0.7)],
+               [L(634699, 42.95, 2.05, rate=0.88, drive=1)], [L(634699, 66.75, 1.6, rate=0.8, drive=1)],
+               [L(196723, 0.04, 3.45, rate=(1.08, 0.9), hi=6000)], [L(196721, rate=0.86, drive=1.5)]],
+    'z_idle_f': [[L(347349, 1.93, 1.05, rate=0.9, lo=150, drive=1.5, growl=(37, 0.4))], [L(347349, 3.69, 1.05, rate=0.82, lo=150, drive=1)],
+                 [L(520274, 0.1, 3.0, rate=0.95, growl=(29, 0.45))], [L(560592, stretch=1.7, rate=1.06)],
+                 [L(347349, 10.8, 0.95, stretch=1.5, rate=0.92, lo=150, drive=2)]],
+    'z_thin': [[L(394941, 3.75, 1.55, rate=1.25, lo=400)], [L(582433, 17.88, 1.2, rate=1.3, lo=500, growl=(43, 0.25))],
+               [L(396048, 0.33, 2.0, rate=1.45, lo=500)], [L(736663, 0.19, 2.0, rate=1.35, lo=600, growl=(27, 0.25))],
+               [L(514794, 1.9, 1.1, rate=1.1, lo=600), L(514794, 1.9, 1.1, at=1.0, db=-2, rate=1.3, lo=600)],
+               [L(653103, 31.5, 1.7, rate=1.3, lo=600)]],
+    'z_alert': [[L(634699, 9.15, 1.3, rate=0.9, drive=2)], [L(163444, rate=0.9)], [L(144001, rate=(0.85, 1.0))], [L(163440, rate=0.94)],
+                [L(560594)], [L(555413, 0, 1.9, rate=0.85, drive=1, fade=(0.004, 0.4)), L(555413, 0, 1.2, db=-8, rate=0.55)]],
+    'z_attack': [[L(560587)], [L(144003, rate=1.05)], [L(144004)], [L(144005, rate=0.95, drive=1)],
+                 [L(634699, 11.02, 1.3, rate=0.95, drive=2)], [L(445983), L(445983, db=-7, rate=0.7)],
+                 [L(163445, 0, 1.6, rate=1.1)], [L(213509, 3.5, 1.25, rate=0.95, fade=(0.004, 0.2))]],
+    'z_attack_f': [[L(560590)], [L(560591, rate=1.05)], [L(560585, rate=1.1)],
+                   [L(347349, 9.31, 0.8, lo=150, drive=2.5), L(179345, 0.94, 0.84, db=-5, rate=0.95)]],
+    'z_hurt': [[L(555420)], [L(555419, rate=0.95)], [L(555425)], [L(555426, rate=0.9)], [L(555423, 0, 0.75, rate=1.05)],
+               [L(163447, rate=0.8), L(163447, db=-6, rate=0.6)]],
+    'z_death': [[L(555411, stretch=1.3, rate=(1.0, 0.8))], [L(163442, rate=(1.0, 0.75))], [L(851775, rate=(1.0, 0.8))], [L(151710, rate=0.95)],
+                [L(534602, 0.28, 2.7, rate=(0.95, 0.6), drive=2), L(476437, 3.4, 1.4, at=1.4, db=-7, rate=0.8)],
+                [L(516766, 0, 1.05, stretch=1.2, rate=(0.85, 0.65), drive=1), L(476437, 3.4, 1.4, at=1.2, db=-9, rate=0.9)],
+                [L(634699, 55.9, 2.1, rate=(0.95, 0.7), drive=1), L(476437, 3.4, 1.4, at=1.3, db=-8)]],
+    'z_death_f': [[L(179345, 0.02, 0.86, rate=(1.05, 0.6)), L(476437, 3.4, 1.4, at=0.6, db=-8, rate=1.1)],
+                  [L(560585, stretch=1.4, rate=(1.15, 0.75))], [L(338267, 1.13, 0.85, stretch=1.5, rate=(1.1, 0.7), lo=120)],
+                  [L(347349, 6.94, 0.9, stretch=1.8, rate=(1.2, 0.75), lo=150, drive=2)]],
+    'z_run': [[L(213509, 5.54, 1.05, rate=1.1)], [L(505188, 12.05, 0.65, rate=1.15), L(505188, 13.29, 0.6, at=0.55, rate=1.1)],
+              [L(560593), L(560593, at=0.42, rate=0.88)], [L(634699, 16.93, 0.55, rate=1.05, drive=1.5), L(634699, 20.63, 0.4, at=0.5, drive=1.5)],
+              [L(505188, 14.52, 0.55, rate=1.05), L(394941, 5.45, 1.0, at=0.4, db=-5, rate=1.3, lo=300)]],
+    'z_crawl': [[L(319205, 10.15, 0.55, rate=0.8), L(582433, 13.42, 1.0, at=0.15, db=-1, rate=1.0)],
+                [L(319204, 9.29, 0.4, rate=0.7), L(319204, 3.96, 0.4, at=0.75, rate=0.75), L(582433, 19.73, 1.45, at=0.1, db=-2, rate=0.95, drive=1)],
+                [L(319203, 10.0, 0.45, rate=0.75), L(478381, 12.0, 1.4, db=-3), L(394941, 13.05, 1.8, at=0.15, lo=200)],
+                [L(319210, 11.53, 0.88, rate=0.8), L(394941, 14.96, 1.7, at=0.1, rate=0.9, lo=200, growl=(33, 0.3))]],
+    'z_lurk': [[L(394941, 7.34, 1.8, lo=800, hi=7000, fade=(0.25, 0.5))], [L(653098, 58.37, 2.2, lo=400, hi=5000, fade=(0.3, 0.5))],
+               [L(736663, 0.19, 2.0, rate=0.95, lo=900, hi=6000, fade=(0.3, 0.7))],
+               [L(653100, 18.9, 2.0, lo=700, hi=7000, fade=(0.2, 0.4)), L(394941, 11.74, 1.1, at=1.3, db=-5, rate=0.9, lo=800, hi=6000, fade=(0.3, 0.5))]],
+    'z_leap': [[L(724988, rate=(0.85, 1.05), drive=1.5, fade=(0.004, 0.25)), L(144002, db=-5)], [L(416053, 0.04, 1.1, rate=(0.8, 1.0), drive=2), L(560587, db=-3)],
+               [L(420682, 0.05, 1.25, rate=(1.0, 0.85), drive=1), L(505188, 17.46, 1.1, db=-2)]],
+    'z_scream': [[L(850699, 0.05, 2.65, rate=(1.0, 0.92), drive=1), L(850699, 0.05, 1.4, db=-9, rate=0.5, drive=2)],
+                 [L(439518, 47.15, 2.6, growl=(41, 0.35)), L(439518, 47.15, 1.95, db=-10, rate=0.75, drive=3)],
+                 [L(845164, 0.36, 2.75, rate=1.06, drive=2, growl=(55, 0.4)), L(179345, 0.02, 1.75, db=-7, rate=0.8)]],
+    'z_fat': [[L(463721, 0.15, 1.9, rate=0.72), L(452377, 6.0, 2.4, db=-8, rate=0.8, hi=3000)],
+              [L(672941, 0.2, 2.3, rate=0.85)], [L(547026, 0.22, 1.7, rate=0.72)],
+              [L(634699, 2.71, 0.7, stretch=1.6, rate=0.65, drive=1), L(868793, 14.1, 1.0, at=0.3, db=-3, rate=0.7)],
+              [L(196720, stretch=1.2, rate=0.68), L(696405, 1.0, 2.0, db=-6, rate=0.9)]],
+    'z_fat_burst': [[L(494688, 6.03, 1.5, rate=0.85), L('thud', 90, 0.5, db=2), L(370710, 2.55, 1.1, at=0.05, rate=0.8)],
+                    [L(494688, 40.53, 2.3, rate=0.95, db=-2), L(196725, 0, 1.0, db=3, rate=0.7), L('thud', 75, 0.6, db=2), L(338116, 21.49, 0.6, at=0.25, rate=0.8)],
+                    [L(494688, 26.13, 1.5, db=-2), L(631895, 11.55, 0.7, db=3, rate=0.7), L('thud', 100, 0.45, db=2), L(338116, 4.76, 0.65, at=0.2, rate=0.75)]],
+    # ---- what the zombies do: bites, claws, torn limbs, steps, doors, the ground
+    'z_eat_loop': [[L(631895, 2.7, 3.2, db=-2), L(448089, 0, 5.7, at=1.8, db=-5, rate=0.92), L(631895, 6.4, 3.6, at=4.0, db=-1),
+                    L(236331, 0, 4.5, at=7.2, db=-1, rate=0.9), L(152949, 11.6, 1.75, at=8.4), L(339191, 3.6, 1.9, at=11.0, rate=0.95),
+                    L(448089, 2.0, 3.7, at=11.2, db=-7, rate=0.8), L(152949, 22.18, 1.5, at=12.8, db=-2)]],
+    'z_bite': [[L(655707, 6.92, 0.6, db=1), L(505188, 14.52, 0.5, db=-3)], [L(655707, 0.19, 0.57), L(555420, db=-4, rate=0.9)],
+               [L(530995, 0.35, 0.8, lo=120), L(505188, 15.71, 0.5, db=-2, rate=0.9)],
+               [L(655707, 9.4, 0.6, rate=0.9), L(445983, 0, 0.6, db=-3, rate=1.15), L(414505, 3.91, 0.35, at=0.12, db=-4)]],
+    'z_claw': [[L(427979, 3.42, 0.25, db=-4, rate=0.85), L(399183, at=0.14), L(30931, 0, 0.4, at=0.15, db=-2, rate=1.1)],
+               [L(427979, 10.27, 0.26, db=-4, rate=0.8), L('k-impact', member='Audio/impactPunch_heavy_001.ogg', at=0.17),
+                L(757513, 10.46, 0.4, at=0.17, db=-1, rate=1.2)],
+               [L(427979, 11.45, 0.24, db=-4, rate=0.9), L('k-impact', member='Audio/impactSoft_heavy_000.ogg', at=0.13), L(704771, 0.3, 0.45, at=0.14, db=-1)],
+               [L(427979, 9.2, 0.24, db=-4, rate=0.75), L(631895, 11.59, 0.35, at=0.16, rate=1.1), L(399183, at=0.16, db=-2, rate=0.8)],
+               [L(427979, 12.48, 0.26, db=-4), L(276600, 0.15, 0.5, at=0.12, rate=0.85), L(385965, 0.6, 0.4, at=0.13, db=-1, rate=1.2)]],
+    'z_swing': [[L(427979, 0.2, 0.35, rate=0.7, lo=120)], [L(427979, 5.7, 0.35, rate=0.75, lo=200)], [L(427979, 13.5, 0.36, rate=0.8, lo=150)],
+                [L(875462, 2.05, 0.36, rate=0.85, lo=200)]],
+    'z_limb': [[L(30931, rate=0.8), L(869107, at=0.18, db=2, rate=0.8), L(196725, 0, 0.6, at=0.3, db=-3)],
+               [L(385965, 0, 1.0, rate=0.95), L(621977, 0.01, 0.56, at=0.15, db=2, rate=0.75)],
+               [L(757507, 12.18, 0.75, rate=0.8), L(234235, 3.58, 0.25, at=0.2, rate=0.7), L(530919, 0, 0.9, at=0.1, db=-5)],
+               [L(494688, 11.95, 1.1), L(147993, at=0.22, db=2, rate=0.8)],
+               [L(757513, 2.64, 0.95, rate=0.85), L(574752, 3.6, 0.52, at=0.12, db=1, rate=0.75), L(338116, 10.39, 0.4, at=0.5, db=-2)]],
+    'z_gore': [[L(196725, 0, 0.75)], [L(631895, 11.58, 0.6, rate=0.85), L(207142, 2.65, 0.35, at=0.1, db=-4)],
+               [L(338116, 21.49, 0.6, lo=100), L(547446, 6.6, 0.3, at=0.05)], [L(560953, 0.24, 0.35, lo=150), L(345985, 5.6, 0.4, at=0.08)],
+               [L(560953, 2.68, 0.55, lo=200, rate=0.9), L(631895, 13.45, 0.3, at=0.2, db=-2), L(547446, 3.5, 0.25, at=0.05)]],
+    'z_step': [[L(319210, 2.62, 0.7, rate=0.9)], [L(319205, 11.5, 0.5, rate=0.85), L(329600, 10.28, 0.4, at=0.1, db=-6)],
+               [L(319204, 7.33, 0.55, rate=0.9)], [L(319203, 4.9, 0.45, rate=0.85), L(329600, 15.7, 0.4, at=0.05, db=-7)],
+               [L(319205, 8.9, 0.45, rate=0.9)], [L(319204, 14.67, 0.55, rate=0.75), L(478381, 20.0, 0.5, at=0.05, db=-6)], [L(319210, 10.62, 0.45, rate=0.8),
+                                                                                                                             L(329600, 10.28, 0.4, at=0.12, db=-7, rate=0.9)]],
+    'z_door': [[L(426618, 0.05, 1.35, lo=70)], [L(444701, 0.62, 0.85, lo=110), L('thud', 80, 0.25, db=-5)],
+               [L(444700, 1.42, 0.55, lo=100), L(438311, 2.62, 0.55, db=-1, rate=0.9), L(669457, 0.3, 0.6, at=0.05, db=-7)],
+               [L(550427, 0.6, 0.45, lo=110), L(550427, 1.2, 0.55, at=0.42, lo=110)], [L(657774, 0.55, 0.85, rate=0.75, lo=90), L('thud', 85, 0.25, db=-5)],
+               [L(587930, 0.235, 0.7, rate=0.85, lo=90), L(444701, 5.08, 0.4, at=0.5, lo=110), L(669457, 1.4, 0.5, at=0.55, db=-8)]],
+    'z_dig': [[L(504626, 0.33, 0.95, rate=0.75), L(569745, 0.36, 2.0, at=0.1), L(260130, 8.99, 1.4, at=0.3, db=-3, rate=0.8), L(222521, 2.0, 1.8, db=1)],
+              [L(222521, 0.16, 1.8, db=1, lo=90, drive=1), L(82722, 1.0, 1.6, at=0.1, lo=90), L(569745, 0.36, 0.6, at=0.05, db=-3)],
+              [L(353907, 0.1, 0.6, rate=0.6), L(569745, 1.06, 1.9, at=0.15, rate=0.8), L(260130, 11.1, 1.2, at=0.4, rate=0.7), L(222521, 5.0, 2.0, db=2, rate=0.9)]],
+    'z_acid': [[L(338116, 4.76, 0.65), L(382313, 0.33, 1.9, at=0.08, db=3, lo=800, hi=9000, fade=(0.05, 1.2))],
+               [L(338116, 38.1, 0.55), L(382313, 28.12, 2.0, at=0.1, lo=600, hi=6500, fade=(0.05, 1.3))],
+               [L(676316, 0.13, 0.6, rate=1.2), L(334676, 0.3, 2.2, at=0.05, lo=600, fade=(0.05, 1.5)), L(202094, 0.17, 1.3, at=0.3, db=-6)]],
+    'z_horde_loop': [[L(111044, 4.0, 33.0, rate=0.94, lo=120, hi=2600, fade=(3, 3)), L(111044, 60.0, 30.0, at=14, rate=0.86, lo=120, hi=1800, fade=(3, 3)),
+                      L(669845, 0.3, 29.0, at=7, db=-4, rate=0.84, lo=120, hi=1500, fade=(3, 3)),
+                      L(764250, 11.5, 10.5, at=24, db=-2, rate=0.9, lo=120, hi=2200, fade=(2.5, 2.5)),
+                      L(764250, 12.5, 9.5, at=5, db=-3, rate=0.8, lo=120, hi=1800, fade=(2.5, 2.5)),
+                      L(616999, 4.2, 6.0, at=19, db=-3, rate=0.8, lo=120, hi=1600, fade=(1.5, 2))]],
+    # ---- the bosses. The brute: a beast larger than a bear; the siren: a woman under 2 more voices; the glutton: a belly
+    'boss_brute_roar': [[L(391552, 10.41, 4.0, rate=0.85, drive=1), L(620563, 3.63, 3.2, db=-5, rate=0.7), L('thud', 50, 1.6, at=0.2, db=-8)],
+                        [L(391552, 30.56, 3.6, rate=0.78, drive=1), L(439280, 20.0, 3.5, db=-6, rate=0.6)],
+                        [L(391552, 55.4, 4.6, rate=0.9, drive=1), L(487513, 0.05, 2.0, at=0.3, db=-4, rate=0.65)]],
+    'boss_brute_step': [[L(339439, 0.63, 0.7, rate=0.85), L('thud', 62, 0.45, db=3)], [L(339439, 1.93, 0.75, rate=0.8), L('thud', 55, 0.5, db=3),
+                                                                                       L(319203, 7.15, 0.4, db=-8)],
+                        [L(721601, 0.45, 0.85), L('thud', 68, 0.4, db=2)], [L(504626, 0.34, 0.8, rate=0.7), L('thud', 58, 0.5, db=3),
+                                                                            L(569745, 0.36, 0.5, at=0.1, db=-9)]],
+    'boss_brute_charge': [[L(620563, 7.29, 2.6, rate=(0.75, 1.0), lo=70, drive=2),
+                           *[L(339439, 0.63, 0.5, at=0.25 + 0.34 * i, db=-3, rate=0.9 + 0.05 * (i % 2)) for i in range(7)]],
+                          [L(479380, 36.8, 3.0, rate=(0.65, 0.85), drive=1.5),
+                           *[L(721601, 0.45, 0.6, at=0.2 + 0.31 * i, db=-3, rate=0.95 + 0.06 * (i % 2)) for i in range(9)]]],
+    'boss_brute_slam': [[L(721601, 0.45, 0.85, rate=0.7, db=2), L('thud', 65, 0.9, db=4), L(569745, 0.36, 2.0, at=0.08, db=-3, rate=0.85)],
+                        [L(504626, 0.34, 0.9, rate=0.6, db=2), L('thud', 55, 1.0, db=4), L(222521, 0.3, 1.8, at=0.03, db=-3)],
+                        [L(339439, 0.63, 0.8, rate=0.6, db=2), L('thud', 75, 0.8, db=4), L(569745, 1.06, 1.9, at=0.05, db=-3, rate=0.75),
+                         L(353907, 0.1, 0.4, db=-3, rate=0.6)]],
+    'boss_brute_hurt': [[L(391552, 42.96, 0.8, rate=0.9, lo=70, drive=1.5)], [L(620563, 40.08, 1.2, rate=0.8, lo=70, drive=1.5)],
+                        [L(620563, 46.04, 0.9, rate=0.8, lo=70, drive=2)], [L(391552, 69.14, 1.3, rate=(0.95, 0.75))]],
+    'boss_brute_death': [[L(391552, 46.96, 5.1, rate=(0.95, 0.5), drive=1), L(620563, 59.44, 5.5, at=0.4, db=-6, rate=(0.8, 0.5)),
+                          L(476437, 3.4, 1.6, at=5.3, db=-8, rate=0.5), L(721601, 0.45, 0.9, at=6.9, db=1, rate=0.7), L('thud', 60, 0.8, at=6.9, db=4),
+                          L(187136, at=7.0, db=-3, rate=0.7)]],
+    'boss_siren_weep_loop': [[L(172738, 7.0, 17.6, rate=0.86, lo=150, fade=(1, 1.5)),
+                              L(172738, 7.0, 17.6, at=0.06, db=-7, rate=0.8, lo=100, drive=2, growl=(23, 0.6), fade=(1.5, 2)),
+                              L(449439, 9.0, 9.0, at=5, db=-9, rate=0.72, lo=150, hi=3500, back=True, fade=(2, 2))]],
+    'boss_siren_scream': [[L(699908, 0.13, 3.6, rate=(0.95, 1.05), drive=1, fade=(0.004, 0.4)), L(618111, 0.16, 3.6, db=-4, fade=(0.004, 0.6)),
+                           L(699908, 0.13, 1.9, db=-8, rate=0.5, drive=2)],
+                          [L(234046, 3.61, 2.75, rate=(0.8, 0.95), drive=1.5), L(618111, 0.4, 3.0, db=-5, rate=1.12),
+                           L(234046, 3.61, 2.0, db=-7, rate=0.55, drive=2)],
+                          [L(439518, 17.44, 2.2, stretch=1.4, rate=(1.1, 0.9), growl=(47, 0.4)), L(673427, 0.95, 2.6, db=-4, rate=0.9, fade=(0.02, 0.6)),
+                           L(575806, 3.2, 3.0, db=-9, rate=0.7)]],
+    'boss_siren_hurt': [[L(439518, 16.2, 0.42, rate=0.9, drive=1.5), L(439518, 16.2, 0.42, db=-6, rate=0.5, drive=2)],
+                        [L(699909, 1.53, 0.85, rate=(1.1, 0.85), drive=1), L(560590, db=-5, rate=0.8)],
+                        [L(439518, 33.05, 0.8, rate=(0.95, 0.8), drive=2, growl=(39, 0.5)), L(439518, 33.05, 0.8, db=-7, rate=0.55)]],
+    'boss_siren_death': [[L(218193, 0.37, 4.6, rate=(1.0, 0.7), drive=1), L(618111, 0.16, 4.8, db=-6, rate=(1.1, 0.5)),
+                          L(218193, 0.37, 4.0, at=0.3, db=-7, rate=0.5, drive=2),
+                          L(172738, 23.3, 1.9, at=4.8, db=-6, rate=(0.8, 0.5))]],
+    'boss_glutton_idle': [[L(547026, 0.23, 1.6, rate=0.58), L(696405, 1.0, 2.6, db=-4, rate=0.75), L(476437, 3.4, 1.5, at=0.9, db=-3, rate=0.6)],
+                          [L(142932, 0.4, 1.6, rate=0.7), L(452377, 3.0, 2.4, db=-2, rate=0.7, hi=4000)],
+                          [L(734900, 0.55, 2.2, rate=0.75, drive=1.5, lo=50), L(696405, 6.0, 2.6, db=-3, rate=0.7)], [L(672941, 0.2, 2.4, rate=0.6),
+                                                                                                                      L(868793, 14.1, 2.3, at=0.8, db=-1, rate=0.7)]],
+    'boss_glutton_spit': [[L(672378, 4.25, 0.95, rate=0.62, drive=1), L(676316, 0.13, 0.8, at=0.7, db=1, rate=0.75)],
+                          [L(672378, 11.32, 1.0, rate=0.58, drive=1), L(370710, 2.55, 1.0, at=0.9, db=1, rate=0.7)],
+                          [L(232540, 4.66, 0.8, rate=0.65, drive=1), L(345731, 0.95, 0.8, db=-4, rate=0.8), L(338116, 21.49, 0.6, at=0.9, db=1, rate=0.65)]],
+    'boss_glutton_hurt': [[L(445983, rate=0.6, drive=1)], [L(463721, 0.15, 0.95, rate=0.58, drive=1), L(142932, 0.4, 0.6, db=-4, rate=0.8)],
+                          [L(77637, 0, 0.9, rate=0.65, lo=60, drive=1), L(452377, 9.0, 0.9, db=-3, rate=0.75)]],
+    'boss_glutton_death': [[L(547026, 2.55, 2.1, rate=(0.7, 0.45)), L(449820, 0.3, 3.4, db=-3, rate=(0.9, 0.55)), L(494688, 6.03, 1.5, at=4.2, db=4, rate=0.65),
+                            L('thud', 65, 0.9, at=4.3, db=3),
+                            L(345985, 0.17, 3.2, at=4.4, db=-2, rate=0.75), L(370710, 2.55, 1.2, at=4.35, db=2, rate=0.6),
+                            L(338116, 4.76, 0.65, at=5.4, db=-2, rate=0.6)]],
+    # ---- the siege: the siren of the town (2 of them, not in tune), the hits of the waves, the drones
+    'siege_start': [[L(607382, 1.6, 12.4, rate=1.1, drive=1, fade=(0.1, 2.0)),
+                     L(382611, 0, 8.7, at=1.6, db=-5, rate=(0.8, 0.94), lo=150, hi=3000, fade=(0.1, 3.0))]],
+    'siege_wave': [[L(244796, 0, 4.0, rate=0.85, fade=(0.01, 2.8)), L(347126, db=-2, rate=0.7)], [L(679472, 11.6, 4.6, fade=(0.01, 3)), L(268084, 0, 3.5, db=-3),
+                                                                                                  L(512490, 9.6, 4.5, at=0.2, db=-9, rate=0.7, hi=1800, fade=(0.3, 2.5))]],
+    'siege_boss': [[L(827560, 5.6, 10.5, fade=(1.0, 5)), L(814048, 0, 6.0, at=2.15, db=-3, rate=0.85, fade=(0.01, 4)), L(268084, 0, 4.0, at=2.15, db=-2)]],
+    'siege_win': [[L(329324, 0, 12.0, db=-3, fade=(0.01, 4)), L(345830, 0, 12.0, at=0.4, rate=0.94, hi=5000, fade=(0.2, 5))]],
+    'siege_lose': [[L(636194, 0, 10.0, rate=0.8, fade=(0.01, 5)), L(382611, 38.0, 11.0, at=0.3, db=-6, rate=(0.9, 0.7), hi=2200, fade=(1, 4)),
+                    L(268084, 0, 4.0, db=-4, rate=0.8)]],
+    'siege_tension_loop': [[L(871722, 14.0, 52.0, fade=(4, 4)), L(728465, 40.0, 52.0, db=-6, rate=1.0, lo=80, fade=(4, 4)),
+                            L(744080, 26.0, 26.0, at=11, db=-8, rate=0.75, fade=(6, 8)),
+                            L(533273, 2.0, 9.0, at=34, db=-15, rate=0.5, lo=150, hi=2500, fade=(3, 4))]],
+    # the end of the countdown: one throat far away, then the whole horde answers, a wall at 3-4 s, single cries at the end
+    'siege_howl': [
+        [*H((767590, 5.97, 4.65, 0, -7, (0.6, 0.72), 0.15, 1.5), (767590, 5.97, 2.4, 0.05, -11, (0.3, 0.38), 0.3, 1.5), hi=1500, growl=(19, 0.3)),
+         L(767590, 5.97, 4.0, at=0.5, db=-14, rate=(0.6, 0.72), hi=800, fade=(0.3, 2)),
+         *H((640217, 8.19, 2.6, 1.15, -8, 0.8, 0.4, 0.8), (534602, 0.28, 2.7, 1.4, -7, 0.85, 0.3, 0.6), (634699, 31.26, 3.4, 1.6, -7, 0.8, 0.5, 1),
+            (505188, 5.1, 1.95, 1.8, -5, 0.8, 0.3, 0.8), (257358, 39.33, 1.6, 2.05, -4, 0.75, 0.2, 0.5), hi=2800),
+         *H((173942, 0.5, 3.6, 2.4, -6, 0.58, 1.6, 2.2), (111044, 4, 5, 2, -5, 0.85, 2, 2.2), hi=4000, drive=1, growl=(29, 0.4)),
+         *H((845162, 9.3, 2.5, 2.95, 0, 0.7, 0.6, 0.9), (325548, 24.48, 2.4, 3.2, 0, 0.75, 0.3, 0.7), (391552, 10.41, 4.6, 2.35, 2, 0.85, 1.4, 1.2),
+            (530471, 22.83, 3.0, 2.75, -1, 0.7, 0.9, 1.2), (439280, 20.0, 3.0, 2.8, 0, 0.72, 0.7, 1.4), (850699, 0.05, 2.65, 3.15, 4, 0.88, 0.45, 0.8),
+            (620563, 3.63, 3.2, 2.75, 1, 0.75, 0.9, 1.4), (618111, 0.16, 4.0, 2.95, -5, 0.8, 0.75, 1.5), drive=1, hi=7000, growl=(37, 0.3)),
+         L(391552, 30.56, 2.3, at=2.1, db=-4, rate=0.45, hi=200, fade=(1.5, 2.5)), L('thud', 48, 2.2, at=3.1, db=3),
+         *H((767590, 2.88, 1.9, 5.2, -1, 0.78, 0.1, 0.8), (347349, 1.93, 1.05, 5.9, -4, 0.8, 0.05, 0.4), (640217, 4.12, 1.9, 5.9, -4, 0.72, 0.2, 1.2),
+            (555417, 0, 1.6, 6.4, -7, 0.8, 0.2, 1.2), hi=2800)],
+        [*H((745201, 1.07, 5.5, 0, -7, (0.72, 0.85), 0.2, 2), (745201, 1.07, 2.6, 0.05, -12, (0.36, 0.42), 0.3, 1.5), hi=1500, growl=(23, 0.35)),
+         *H((347349, 10.8, 0.95, 1.2, -9, 0.75, 0.1, 0.4), (640217, 0.7, 2.9, 1.3, -7, 0.75, 0.4, 0.8), (767590, 11.41, 2.6, 1.5, -7, 0.7, 0.4, 0.8),
+            (505188, 2.41, 2.1, 1.75, -5, 0.75, 0.4, 0.8), (520274, 0.1, 3.0, 1.9, -6, 0.8, 0.5, 1), hi=2800),
+         *H((173942, 4.8, 3.6, 2.7, -6, 0.52, 1.6, 2.2), (111044, 62, 5, 2.3, -5, 0.8, 2, 2.2), hi=4000, drive=1, growl=(29, 0.4)),
+         *H((325548, 1.07, 1.85, 3.35, 0, 0.7, 0.45, 0.6), (530471, 11.81, 3.2, 3.15, 0, 0.72, 0.9, 1), (391552, 55.4, 5.2, 2.65, 2, 0.88, 1.4, 1.4),
+            (257358, 18.19, 0.69, 4.05, 0, 0.6, 0.15, 0.4), (439518, 47.15, 2.6, 3.55, 4, 0.8, 0.6, 0.8), (699908, 0.13, 3.6, 3.45, 1, 0.75, 0.75, 1.5),
+            (479380, 36.77, 3.3, 3.05, 1, 0.75, 0.9, 1.2), (505188, 17.46, 1.2, 3.7, 0, 0.6, 0.3, 0.7), (845162, 0.31, 2.2, 3.85, 0, 0.7, 0.45, 0.8), drive=1, hi=7000, growl=(37, 0.3)),
+         L(391552, 46.96, 2.3, at=2.4, db=-4, rate=0.45, hi=200, fade=(1.5, 2.5)), L('thud', 45, 2.4, at=3.6, db=3),
+         *H((325548, 10.32, 1.7, 5.8, -3, 0.7, 0.1, 0.7), (767590, 0.01, 1.6, 6.5, -3, 0.68, 0.1, 0.9), (634699, 27.98, 2.0, 6.6, -6, 0.8, 0.3, 1.2), hi=2800)],
+        [*H((845162, 9.45, 2.35, 0, -7, (0.5, 0.62), 0.2, 1), (863801, 0, 4.9, 0.1, -9, (0.7, 0.9), 0.6, 1.5), hi=1600, growl=(27, 0.3)),
+         L(845162, 9.45, 2.35, at=0.55, db=-14, rate=(0.5, 0.62), hi=800, fade=(0.3, 2)),
+         *H((347349, 6.94, 0.9, 1.1, -9, 0.7, 0.05, 0.4), (257358, 29.97, 1.5, 1.35, -7, 0.7, 0.2, 0.5), (767590, 2.88, 1.96, 1.6, -7, 0.72, 0.2, 0.7),
+            (534602, 0.28, 2.7, 1.7, -6, 0.7, 0.5, 0.8), (640217, 4.12, 2.49, 1.95, -4, 0.85, 0.4, 0.8), hi=2800),
+         *H((173942, 2.4, 3.6, 2.4, -6, 0.64, 1.6, 2.2), (616999, 4.2, 5, 2, -5, 0.8, 2, 2.2), hi=4000, drive=1, growl=(29, 0.4)),
+         *H((325548, 19.17, 2.5, 3.05, 0, 0.72, 0.45, 0.8), (530471, 2.97, 2.2, 2.95, 0, 0.68, 0.6, 0.8), (391552, 30.56, 3.6, 2.45, 2, 0.8, 1.2, 1.4),
+            (845164, 0.36, 2.75, 3.25, 4, 0.78, 0.6, 0.8), (234046, 3.61, 2.75, 3.15, 1, 0.7, 0.6, 0.9), (620563, 7.29, 3.9, 2.55, 1, 0.8, 1.2, 1.4),
+            (487513, 0.05, 2.0, 3.55, 0, 0.8, 0.45, 0.8), (439280, 40.0, 3.0, 3.0, 0, 0.78, 0.7, 1.4), (257358, 10.31, 1.07, 3.85, -1, 0.65, 0.15, 0.5), drive=1, hi=7000, growl=(37, 0.3)),
+         L(391552, 10.41, 2.3, at=2.2, db=-4, rate=0.45, hi=200, fade=(1.5, 2.5)), L('thud', 50, 2.2, at=3.3, db=3),
+         *H((325548, 14.09, 2.2, 5.6, -3, 0.68, 0.1, 0.9), (640217, 8.19, 1.8, 6.0, -3, 0.72, 0.2, 1.2), (347349, 3.69, 1.05, 7.0, -6, 0.75, 0.05, 0.5), hi=2800)]],
+    'siege_howl_near': [
+        [*H((767590, 11.41, 2.6, 0, -4, 0.72, 0.05, 0.8), (640217, 8.19, 2.6, 0.4, -2, 0.88, 0.2, 0.5), (257358, 39.33, 1.6, 0.55, 0, 0.8, 0.1, 0.4), drive=1),
+         *H((325548, 24.48, 2.4, 0.75, 0, 0.8, 0.1, 0.6), (845162, 9.3, 2.5, 0.8, 0, 0.75, 0.3, 0.8), (530471, 22.83, 2.4, 0.7, -1, 0.75, 0.3, 0.8),
+            (391552, 30.56, 2.6, 0.45, 2, 0.95, 0.5, 0.8), (505188, 5.1, 1.95, 0.9, 1, 0.85, 0.2, 0.6), (850699, 0.05, 2.3, 1.0, -3, 0.9, 0.2, 0.8),
+            (333832, 0, 2.7, 0.8, -1, 0.95, 0.3, 1), (163445, 0, 2.0, 1.1, 0, 0.9, 0.1, 0.6), drive=2, growl=(41, 0.35)),
+         L(173942, 1.0, 2.2, at=0.6, db=-7, rate=0.66, drive=2, growl=(31, 0.5), fade=(0.6, 1.2)), L('thud', 60, 1.2, at=0.95, db=0), L(505188, 19.51, 1.6, at=2.2, db=-6, rate=0.8)],
+        [*H((845162, 0.31, 2.2, 0, -4, 0.72, 0.05, 0.6), (640217, 0.7, 2.9, 0.35, -2, 0.85, 0.2, 0.6), (534602, 0.28, 2.7, 0.5, -1, 0.9, 0.2, 0.6), drive=1),
+         *H((325548, 1.07, 1.85, 0.8, 0, 0.75, 0.1, 0.5), (767590, 0.01, 1.6, 0.9, -1, 0.75, 0.1, 0.6), (530471, 11.81, 2.6, 0.7, 0, 0.8, 0.3, 0.9),
+            (391552, 64.12, 2.25, 0.5, 2, 0.88, 0.4, 0.8), (257358, 25.5, 1.37, 1.1, 1, 0.75, 0.1, 0.5), (699908, 0.13, 2.2, 1.0, -4, 0.85, 0.2, 0.8),
+            (620563, 47.15, 2.2, 0.8, 1, 0.85, 0.3, 0.8), (333832, 0.8, 2.6, 0.9, -1, 0.8, 0.3, 1), drive=2, growl=(41, 0.35)),
+         L(173942, 6.0, 2.1, at=0.6, db=-7, rate=0.62, drive=2, growl=(35, 0.5), fade=(0.6, 1.2)), L('thud', 55, 1.3, at=1.0, db=0), L(634699, 11.02, 1.3, at=2.3, db=-6, rate=0.8, drive=1)]],
+    'siege_heart': [[L(688735, 1.24, 0.55, rate=0.8, drive=1), L('thud', 62, 0.3, db=5), L('thud', 52, 0.38, at=0.4, db=4)],
+                    [L(688735, 3.72, 0.55, rate=0.68, drive=2), L('thud', 56, 0.34, db=5), L('thud', 46, 0.42, at=0.465, db=4)]],
+    'siege_warn': [[L(239498, 3.6, 5.1, at=0.35, rate=0.95, lo=350, hi=2600, drive=2.5, fade=(0.1, 1.2)), L(203255, 4.0, 5.7, db=-11, lo=300, hi=3500, drive=1, fade=(0.02, 0.6)),
+                    L(326071, 2.45, 0.4, at=0.1, db=-10, rate=0.8), L(203255, 12.0, 0.12, db=-5, hi=2500), L(203255, 14.0, 0.09, at=0.2, db=-6, hi=2500)]],
+    # 80 beats per minute, 16 bars
+    'siege_battle_loop': [[L(728465, 60.0, 52.0, db=-5, fade=(4, 4)), L(871722, 20.0, 50.0, db=-4, hi=900, fade=(2, 2)),
+                           *[L(347126, 0, 3.0, at=3 * bar, db=4, rate=0.75, drive=0.6) for bar in range(16)],
+                           *[L(577408, at=3 * bar + 0.75 * beat, db=db, rate=rate) for bar in range(16)
+                             for beat, db, rate in ((1.5, 0, 1), (2, 3, 0.85), (3, 0, 1), *(((3.5, 1, 0.95),) if bar % 2 else ()),
+                                                    *(((2.5, -1, 1.1), (3.25, 0, 1.1), (3.75, 2, 0.8)) if bar % 4 == 3 else ()))],
+                           *[L(533273, 14.0, 4.0, at=12 * i + 7.5, db=-9, rate=0.5, lo=120, hi=3000, fade=(0.5, 2.5)) for i in range(4)],
+                           *[L(54850, 1.45, 1.0, at=6 * i + 4.5, db=-7, rate=0.5, lo=150, hi=4000) for i in range(8)]]],
     # ---- HUD
     'ui_hit': [('k-ui', 'Audio/tick_001.ogg')],
     'ui_kill': [('k-ui', 'Audio/confirmation_001.ogg')],
@@ -582,6 +997,177 @@ def steady(src, start, length, tmp, first, last, to):
     return tmp
 
 
+RATE = 44100
+# the highest peak of a mix (dBFS), the quality of the encoder, how far a louder take falls (dB, see `family`)
+CEILING, QUALITY, FALL = -3, 3, 3
+# the loudest sounds of the siege; many voices at one time need more bits
+LOUD = {'siege_howl': (-1.5, 6, 0), 'siege_howl_near': (-1.5, 6, 0)}
+
+
+def samples(src, start, length):
+    """`length` s of `src` from `start`: mono, RATE."""
+    cut = ['-ss', str(start)] + (['-t', str(length)] if length else [])
+    raw = subprocess.run(['ffmpeg', '-v', 'error', *cut, '-i', src, '-af', 'aformat=sample_fmts=flt:channel_layouts=mono',
+                          '-ar', str(RATE), '-f', 'f32le', '-'], check=True, capture_output=True).stdout
+    x = np.frombuffer(raw, np.float32).astype(float)
+    if not len(x):
+        raise SystemExit(f'{src}: no sound at {start} s')
+    return x
+
+
+def spectral(x, gain):
+    """`x` through a filter without a phase shift: `gain(f)` = the gain at the frequencies f (Hz)."""
+    n = len(x) + RATE // 10
+    return np.fft.irfft(np.fft.rfft(x, n) * gain(np.fft.rfftfreq(n, 1 / RATE)), n)[:len(x)]
+
+
+def k_weight(f):
+    """The gain of the K weighting of ITU-R BS.1770 (its 2 filters at 48 kHz)."""
+    z = np.exp(-2j * np.pi * f / 48000)
+    shelf = (1.53512485958697 - 2.69169618940638 * z + 1.19839281085285 * z * z) / (1 - 1.69065929318241 * z + 0.73248077421585 * z * z)
+    return np.abs(shelf * (1 - z) ** 2 / (1 - 1.99004745483398 * z + 0.99007225036621 * z * z))
+
+
+def loudness(x):
+    """The integrated loudness of `x` (LUFS). A sound shorter than one block (0.4 s) counts as one block."""
+    y = np.cumsum(np.pad(spectral(x, k_weight) ** 2, (1, max(0, int(0.4 * RATE) - len(x)))))
+    size = int(0.4 * RATE)
+    at = np.arange(0, len(y) - size, RATE // 10)
+    power = (y[at + size] - y[at]) / size if len(at) else np.array([y[-1] / size])
+    power = power[power > 10 ** ((-70 + 0.691) / 10)]
+    if not len(power):
+        return -70.0
+    return -0.691 + 10 * np.log10(power[power >= power.mean() / 10].mean())
+
+
+def stretched(x, factor):
+    """`x` with the length x `factor` and the same pitch: windows of 60 ms that overlap where they match best."""
+    size = int(0.06 * RATE)
+    hop, seek = size // 2, size // 4
+    x = np.pad(x, (seek, size + 2 * seek))
+    count = max(2, int((len(x) - size - 2 * seek) * factor / hop))
+    window = np.hanning(size + 1)[:-1]
+    out, pos = np.zeros((count + 1) * hop), seek
+    for i in range(count):
+        want = seek + int(i * hop / factor)
+        if i:
+            tail = x[pos + hop:pos + hop + hop]         # what would come next in the recording
+            near = x[want - seek:want + seek + hop]
+            fit = np.correlate(near, tail, 'valid') / np.sqrt(np.convolve(near ** 2, np.ones(hop), 'valid') + 1e-9)
+            pos = want - seek + int(np.argmax(fit))
+        out[i * hop:i * hop + size] += x[pos:pos + size] * window
+    return out
+
+
+def respeed(x, rate):
+    """`x` at another speed (cubic interpolation); a pair glides from the first speed to the second one."""
+    a, b = rate if isinstance(rate, tuple) else (rate, rate)
+    if max(a, b) > 1:
+        x = spectral(x, lambda f: 1 / np.sqrt(1 + (f * max(a, b) / 20000) ** 16))
+    n = int(len(x) * 2 / (a + b))
+    where = np.cumsum(np.linspace(a, b, n))
+    i = np.clip(where.astype(int), 1, len(x) - 3)
+    u = np.clip(where - i, 0, 1)
+    p, q, r, s = x[i - 1], x[i], x[i + 1], x[i + 2]
+    return q + 0.5 * u * (r - p + u * (2 * p - 5 * q + 4 * r - s + u * (3 * (q - r) + s - p)))
+
+
+def process(part):
+    """The samples of a layer (see `layer`) with a loudness of -20 LUFS + its `db`."""
+    if part['key'] == 'thud':
+        t = np.arange(int(part['length'] * RATE)) / RATE / part['length']
+        x = np.sin(2 * np.pi * part['start'] * part['length'] * (t - t * t / 4)) * (1 - t) ** 2 * np.minimum(1, t * part['length'] / 0.004)
+        return x * 10 ** ((part['db'] - 9) / 20)        # the ears hear little of it: the level is that of its peak
+    x = samples(source(part['key'], part['member']), part['start'], part['length'])
+    if part.get('back'):
+        x = x[::-1]
+    if 'stretch' in part:
+        x = stretched(x, part['stretch'])
+    if part['rate'] != 1:
+        x = respeed(x, part['rate'])
+    lo, hi = part.get('lo', 25), part.get('hi', 20000)
+    band = lambda f: 1 / np.sqrt((1 + (lo / np.maximum(f, 1)) ** 4) * (1 + (f / hi) ** 4))
+    x = spectral(x, band)
+    if drive := part.get('drive'):
+        x = spectral(np.tanh(x / np.sqrt(np.mean(x * x)) * drive * 0.6), band)
+    if growl := part.get('growl'):
+        t = np.arange(len(x)) / RATE
+        turn = growl[0] * (t + 0.02 * np.sin(2 * np.pi * 2.3 * t) + 0.007 * np.sin(2 * np.pi * 7.1 * t))
+        x = x * (1 - growl[1] * (0.5 + 0.5 * np.sin(2 * np.pi * turn)))
+    for end, s in enumerate(part.get('fade', (0.004, 0.05))):
+        n = min(len(x), int(s * RATE))
+        if n:
+            x[(slice(n), slice(-1, -n - 1, -1))[end]] *= np.sin(np.linspace(0, np.pi / 2, n))
+    # a click in a recording of small sounds: at most 20 dB over the loudness
+    return limited(x * 10 ** ((-20 - loudness(x)) / 20), 1.0) * 10 ** (part['db'] / 20)
+
+
+def limited(x, ceiling, loop=None):
+    """`x` with no peak over `ceiling`: the gain falls 4 ms before a peak and comes back after it."""
+    size = int(0.004 * RATE)
+    peaks = np.pad(np.abs(x), 2 * size, 'wrap' if loop else 'constant')
+    view = np.lib.stride_tricks.sliding_window_view(peaks, 2 * size + 1)
+    gain = np.minimum(1, ceiling / np.maximum(view.max(1), 1e-9))
+    window = np.hanning(2 * size + 3)[1:-1]
+    return x * np.convolve(gain, window / window.sum(), 'valid')
+
+
+def mix(parts, length=None):
+    """The sum of the layers `parts`. With `length` it is a loop: what goes on after its end adds to its start."""
+    sounds = [(int(p['at'] * RATE), process(p)) for p in parts]
+    n = max(at + len(x) for at, x in sounds)
+    if length:
+        size = round(length * RATE)
+        out = np.zeros(-(-n // size) * size)
+        for at, x in sounds:
+            out[at:at + len(x)] += x
+        out = out.reshape(-1, size).sum(0)
+        # the file starts at the quietest 10 ms: the encoder changes the samples at both ends a little
+        power = np.cumsum(np.pad(out * out, RATE // 200, 'wrap'))
+        return np.roll(out, -int(np.argmin(power[RATE // 100:] - power[:-(RATE // 100)])))
+    out = np.zeros(n)
+    for at, x in sounds:
+        out[at:at + len(x)] += x
+    # without the silence before and after the sound
+    loud = np.abs(out) / np.abs(out).max()
+    first = max(0, np.argmax(loud > 10 ** (-26 / 20)) - RATE // 100)
+    last = n - np.argmax(loud[::-1] > 10 ** (-42 / 20))
+    out = out[first:last]
+    a, b = RATE // 500, min(len(out) // 4, RATE // 20)
+    out[:a] *= np.linspace(0, 1, a)
+    out[-b:] *= np.linspace(1, 0, b)
+    return out
+
+
+def family(takes, loop, ceiling, fall):
+    """The mixes of the takes of one name at one loudness: the middle one of the takes that peak at `ceiling` (dBFS), but
+    at least -24 LUFS and at most 5.5 dB under the loudest take, which falls `fall` dB at most. The limiter holds the peaks of
+    the quieter takes."""
+    ceiling = 10 ** (ceiling / 20)
+    mixes = [mix(parts, loop) for parts in takes]
+    mixes = [x * ceiling / np.abs(x).max() for x in mixes]
+    loud = [loudness(x) for x in mixes]
+    goal = max(float(np.median(loud)), max(loud) - 5.5, -24)
+    done = []
+    for x in mixes:
+        y = x
+        for _ in range(6):
+            miss = goal - loudness(y)
+            if abs(miss) < 0.3:
+                break
+            x = x * 10 ** (miss / 20)
+            y = limited(x, ceiling, loop)
+        floor = ceiling * 10 ** (-fall / 20) / np.abs(y).max()
+        done.append(y * max(1, floor))
+    return done
+
+
+def save(x, dst, quality):
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(RATE), '-ac', '1', '-i', '-', '-c:a', 'libvorbis',
+                    '-q:a', str(quality), '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', dst],
+                   check=True, input=x.astype(np.float32).tobytes())
+
+
 def convert(src, dst, start, length, loop, level=0, flat=None):
     if flat:
         src, start, length = steady(src, start, length, dst + '.wav', *flat), 0, None
@@ -613,8 +1199,18 @@ def main(only=()):
     lines = []
     used = set()
     for name, takes in SOUNDS.items():
-        for n, (key, member, start, length, level) in enumerate(take + (None, 0, None, 0)[len(take) - 1:] for take in takes):
-            out = f'{name}_{n + 1}.ogg' if len(takes) > 1 else f'{name}.ogg'
+        files = [f'{name}_{n + 1}.ogg' if len(takes) > 1 else f'{name}.ogg' for n in range(len(takes))]
+        if isinstance(takes[0], list):
+            if not only or name in only:
+                ceiling, quality, fall = LOUD.get(name, (CEILING, QUALITY, FALL))
+                for out, x in zip(files, family(takes, MIX_LOOPS.get(name), ceiling, fall)):
+                    save(x, os.path.join(OUT, out), quality)
+            for out, parts in zip(files, takes):
+                for text, licence in dict.fromkeys(credit(p['key'], p['member']) for p in parts if p['key'] != 'thud'):
+                    lines.append(f'{out:24s}{LICENSES[licence][0]:14s}{text}')
+                    used.add(licence)
+            continue
+        for out, (key, member, start, length, level) in zip(files, (take + (None, 0, None, 0)[len(take) - 1:] for take in takes)):
             text, licence = credit(key, member)
             if not only or name in only:
                 convert(source(key, member), os.path.join(OUT, out), start, length, name.endswith('_loop') or name in LOOPS, level, FLAT.get(name))
@@ -622,11 +1218,12 @@ def main(only=()):
             used.add(licence)
     head = ''.join(f'{LICENSES[k][0]:14s}{LICENSES[k][1]}\n' for k in LICENSES if k in used)
     with open(os.path.join(OUT, 'LICENSE.txt'), 'w', encoding='utf-8') as fh:
-        fh.write('tools/fetch_sounds.py made the files of this folder from these sources (cut, mono, level).\n'
+        fh.write('tools/fetch_sounds.py made the files of this folder from these sources (cut, mono, level). A file with\n'
+                 'more than one line is a mix of these sources (cut, other speed, filters, distortion).\n'
                  'The game is non-commercial. The licences of the files:\n\n' + head + '\n' + '\n'.join(lines) + '\n')
     with open(os.path.join(OUT, 'index.json'), 'w', encoding='utf-8') as fh:
         json.dump({name: len(takes) for name, takes in SOUNDS.items()}, fh, separators=(',', ':'))
-    print(f'{len(lines)} files in {os.path.relpath(OUT, ROOT)}')
+    print(f'{sum(map(len, SOUNDS.values()))} files in {os.path.relpath(OUT, ROOT)}')
 
 
 if __name__ == '__main__':

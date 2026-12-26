@@ -2584,6 +2584,8 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
     wanted: (H) => H.waiting.length > 0 || waitingCraters.some(([x, , z]) => H === insts[0] || H === nearest(x, z)),
     /** Debug: the craters that wait for `markReady`. */
     get waitingCraters() { return waitingCraters; },
+    /** The ground shakes at the game point `p` (`power` as `addShake`). */
+    quake(p, power) { addShake(p, power); },
     /** Camera shake offset for this frame (metres). */
     shake(out) {
       return out.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(shake * 0.18);

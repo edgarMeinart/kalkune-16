@@ -110,6 +110,20 @@ const MIX = {
   flat_talk: [0.5, 1.5, 40], flat_laugh: [0.5, 1.5, 40], flat_argue: [0.6, 2, 45], flat_baby: [0.55, 2, 45],
   flat_dog: [0.6, 2, 50], flat_kids: [0.5, 2, 45], flat_dishes: [0.45, 1.5, 35], flat_flush: [0.45, 1.5, 30],
   flat_thump: [0.6, 2, 35], flat_cough: [0.45, 1.5, 35],
+  // the siege: the zombies (`_f` = a woman, thin and fat = the voices of these kinds), what they do, the bosses, the music
+  z_idle: [0.55, 3, 60], z_idle_f: [0.42, 3, 60], z_thin: [0.55, 2, 40], z_fat: [0.8, 3, 70], z_alert: [0.7, 5, 120],
+  z_attack: [0.7, 4, 80], z_attack_f: [0.95, 4, 80], z_hurt: [0.8, 3, 60], z_death: [0.8, 4, 90], z_death_f: [0.7, 4, 90],
+  z_run: [0.7, 4, 90], z_crawl: [0.7, 2, 35], z_lurk: [0.3, 1, 9], z_leap: [1, 5, 120], z_scream: [1, 10, 500],
+  z_fat_burst: [1, 8, 250], z_eat_loop: [0.8, 2, 30], z_bite: [0.9, 2, 40], z_claw: [0.9, 3, 45], z_swing: [0.5, 2, 25],
+  z_limb: [1, 4, 70], z_gore: [0.9, 3, 50], z_step: [0.35, 1.5, 25], z_door: [0.9, 6, 150], z_dig: [0.9, 5, 100],
+  z_acid: [0.9, 4, 70], z_horde_loop: [0.6, 60, 2000],
+  boss_brute_roar: [1, 14, 700], boss_brute_step: [1, 8, 200], boss_brute_charge: [1, 12, 400], boss_brute_slam: [1, 16, 700],
+  boss_brute_hurt: [0.7, 10, 250], boss_brute_death: [1, 14, 700],
+  boss_siren_weep_loop: [0.6, 8, 250], boss_siren_scream: [1, 14, 800], boss_siren_hurt: [0.8, 8, 250], boss_siren_death: [1, 12, 600],
+  boss_glutton_idle: [0.9, 8, 180], boss_glutton_spit: [1, 8, 180], boss_glutton_hurt: [0.8, 8, 200], boss_glutton_death: [1, 14, 600],
+  siege_start: [0.5, 0, 0], siege_wave: [0.6, 0, 0], siege_boss: [0.8, 0, 0], siege_win: [0.5, 0, 0], siege_lose: [0.6, 0, 0],
+  siege_tension_loop: [0.3, 0, 0], siege_battle_loop: [0.4, 0, 0],
+  siege_howl: [1, 90, 3000], siege_howl_near: [1, 25, 600], siege_heart: [0.8, 0, 0], siege_warn: [0.6, 0, 0],
 };
 const HRTF_RANGE = 40;      // m; a sound farther than this uses the cheap panner
 const SOUND_SPEED = 343;    // m/s; the delay of a sound, and a faster bullet cracks
@@ -202,6 +216,17 @@ export function setupAudio({ camera, doors }) {
   addEventListener('pointerdown', wake);
   addEventListener('keydown', wake);
 
+  // name -> number of takes. The sounds of the siege are 95 MB in the memory: they load when the first one starts.
+  let index = null, siege = null;
+  const SIEGE = /^(z|boss|siege)_/;
+  async function take(want) {
+    await Promise.all(Object.entries(await index).filter(([name]) => want(name)).map(async ([name, count]) => {
+      buffers.set(name, await Promise.all(Array.from({ length: count }, async (_, i) => {
+        const file = await fetch(asset(`sfx/${name}${count > 1 ? `_${i + 1}` : ''}.ogg`));
+        return ctx.decodeAudioData(await file.arrayBuffer());
+      })));
+    }));
+  }
   async function load() {
     ctx = new AudioContext({ latencyHint: 'interactive' });
     // many shots at one time must not clip
@@ -231,13 +256,8 @@ export function setupAudio({ camera, doors }) {
     outCut.connect(outGain).connect(master);
     outWet = new GainNode(ctx, { gain: 1 });
     outWet.connect(wetIn);
-    const index = await (await fetch(asset('sfx/index.json'))).json();      // name -> number of takes
-    await Promise.all(Object.entries(index).map(async ([name, count]) => {
-      buffers.set(name, await Promise.all(Array.from({ length: count }, async (_, i) => {
-        const file = await fetch(asset(`sfx/${name}${count > 1 ? `_${i + 1}` : ''}.ogg`));
-        return ctx.decodeAudioData(await file.arrayBuffer());
-      })));
-    }));
+    index = (await fetch(asset('sfx/index.json'))).json();
+    await take((name) => !SIEGE.test(name));
     rainFilter = new BiquadFilterNode(ctx, { type: 'lowpass' });
     rainGain = new GainNode(ctx, { gain: 0 });
     const rain = new AudioBufferSourceNode(ctx, { buffer: buffers.get('rain_loop')[0], loop: true });
@@ -767,6 +787,12 @@ export function setupAudio({ camera, doors }) {
 
   return {
     load, scan, update, play, loop, voice, shot, blast, foley, impact, flyby, ricochet, glance, walker, indoors,
+    /** The sounds of the siege (zombies.js). */
+    loadSiege: () => (siege ??= index ? take((name) => SIEGE.test(name)) : null) ?? Promise.resolve(),
+    /** The sound `name` is loaded. */
+    has: (name) => buffers.has(name),
+    /** A scream dulls the ears by `step` (0..1). */
+    deafen(step) { if (ctx) deafen(step, 0, 0.8); },
     /**
      * House 18 (`k18` of k16_meta.json): `boxes`, `loggias`, `roof`, `floors`. House 20: its frame (house20.js).
      * House 14 (`k14` of k16_meta.json): `boxes`, `roof`.

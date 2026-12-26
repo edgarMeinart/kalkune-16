@@ -51,7 +51,7 @@ function visibleIndex(g, hide) {
 
 // Hit capsules: from the head of bone `a` to the head of bone `b` (or `ext` metres past it along a→b), radius `r`.
 // `head` runs 0.22 m from the head bone in the direction neck → head.
-const BODY = [
+export const BODY = [
   { part: 'pelvis', a: 'pelvis', b: 'spine_01', r: 0.15, mass: 12 },
   { part: 'chest', a: 'spine_02', b: 'neck_01', r: 0.17, mass: 22 },
   { part: 'head', a: 'head', from: 'neck_01', len: 0.22, r: 0.10, mass: 5 },
@@ -64,6 +64,7 @@ const BODY = [
   { part: 'calf_l', a: 'calf_l', b: 'foot_l', r: 0.06, mass: 4.5 },
   { part: 'calf_r', a: 'calf_r', b: 'foot_r', r: 0.06, mass: 4.5 },
 ];
+const PLAYER = BODY;
 const PART_INDEX = Object.fromEntries(BODY.map((b, i) => [b.part, i]));
 // ragdoll: the body that moves each bone (fingers and toes keep their local pose)
 const BONE_BODY = {
@@ -1925,7 +1926,7 @@ function rotateBoneWorld(bone, q) {
 }
 
 /** Distance along the ray to a capsule (segment a-b, radius r), or -1. */
-function rayCapsule(ray, a, b, r) {
+export function rayCapsule(ray, a, b, r) {
   // closest approach between the ray and the segment, then a sphere test there
   const ba = _v.subVectors(b, a), oa = _w.subVectors(ray.origin, a);
   const d = ray.direction;
@@ -1995,8 +1996,9 @@ function paintWounds(rec, decals) {
 // ---------------------------------------------------------------- ragdoll
 const MUSCLE_S = 1.0;
 
-function makeRagdoll(actor, physics, hit) {
-  const R = physics.RAPIER, world = physics.world;
+/** `actor`: { bones, root, vel, yaw, capsule(p, a, b), body (its own capsules, in the order of `BODY`; else `BODY`) }. */
+export function makeRagdoll(actor, physics, hit) {
+  const R = physics.RAPIER, world = physics.world, BODY = actor.body ?? PLAYER;
   const bodies = [], parts = {};
   const groups = 0x00020011;      // membership: ragdoll, filter: static world and cars
   for (const p of BODY) {
@@ -2084,7 +2086,7 @@ function makeRagdoll(actor, physics, hit) {
 }
 
 const _bm = new THREE.Matrix4(), _pq = new THREE.Quaternion(), _pp = new THREE.Vector3(), _rq = new THREE.Quaternion();
-function stepRagdoll(physics, r, dt) {
+export function stepRagdoll(physics, r, dt) {
   // muscle tone: the death pose holds for a moment, then the body goes limp
   const k = Math.max(0, 1 - r.t / MUSCLE_S);
   if (k > 0) {

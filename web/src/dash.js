@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { onLang, t } from './i18n.js';
 
 /**
  * The instruments of the cars (vehicles.js): the pictures of the dash, the needles, the lamps and the clock.
@@ -81,8 +82,8 @@ function scales(g, cx, cy, dx, R) {
       const a = turn(v / SPEED_MAX), r = R * (v >= 100 ? 0.60 : 0.65);
       text(g, String(v), Math.sin(a) * r, -Math.cos(a) * r, 50, PALE);
     }
-    text(g, 'км/ч', 0, R * 0.64, 30, PALE);
-    text(g, 'АЗЛК', 0, R * 0.84, 17, DIM);
+    text(g, t('dash.kmh'), 0, R * 0.64, 30, PALE);
+    text(g, t('dash.maker'), 0, R * 0.84, 17, DIM);
     plate(g, -72, R * 0.30, 144, 36, '#0b0b0b', DIM, 4, 2);
     for (const [i, d] of [...'068836'].entries()) {
       plate(g, -69 + 23.3 * i, R * 0.30 + 3, 21, 30, i === 5 ? PALE : '#151515', null, 2);
@@ -96,10 +97,10 @@ function scales(g, cx, cy, dx, R) {
       const a = turn(v / RPM_MAX);
       text(g, String(v / 1000), Math.sin(a) * R * 0.66, -Math.cos(a) * R * 0.66, 62, v > RPM_RED ? RED : PALE);
     }
-    text(g, 'об/мин', 0, R * 0.30, 30, PALE);
+    text(g, t('dash.rpm'), 0, R * 0.30, 30, PALE);
     text(g, '×1000', 0, R * 0.46, 28, PALE);
     // fuel and temperature: the two sectors of the real dial, small
-    for (const [s, name, ends, part] of [[-1, 'БЕНЗ', ['0', '1'], 0.72], [1, 't°', ['50', '110'], 0.48]]) {
+    for (const [s, name, ends, part] of [[-1, t('dash.fuel'), ['0', '1'], 0.72], [1, 't°', ['50', '110'], 0.48]]) {
       const x = s * R * 0.24, y = R * 0.80, w = R * 0.36;
       text(g, name, x, y - 20, 15, PALE);
       plate(g, x - w / 2, y - 8, w, 12, PALE, null, 3);
@@ -195,24 +196,26 @@ export function setupDash(tpl) {
   const [fx, fy, fw, fh] = rects.cluster, k = fw / faceW, cx = fx + fw / 2, cy = fy + fh / 2;
   const fill = (g, name, colour) => { const [x, y, w, h] = rects[name]; g.fillStyle = colour; g.fillRect(x, y, w, h); };
 
-  const g = canvas(...SIZE);
-  g.fillStyle = BLACK;
-  g.fillRect(0, 0, ...SIZE);
-  fill(g, 'cluster', PANEL);
-  scales(g, cx, cy, dialX * k, dialR * k);
-  plates(g, rects);
-  fill(g, 'needle', '#ffb43c');
-  fill(g, 'plain', BLACK);
-  // with the lights on: the scales and the needles glow
-  const e = canvas(...SIZE);
-  e.fillStyle = '#000';
-  e.fillRect(0, 0, ...SIZE);
-  scales(e, cx, cy, dialX * k, dialR * k);
-  e.globalCompositeOperation = 'multiply';        // the dark grounds go to black
-  e.fillStyle = '#9fd8a8';
-  e.fillRect(fx, fy, fw, fh);
-  e.globalCompositeOperation = 'source-over';
-  fill(e, 'needle', '#ffb43c');
+  const g = canvas(...SIZE), e = canvas(...SIZE);
+  function paint() {
+    g.fillStyle = BLACK;
+    g.fillRect(0, 0, ...SIZE);
+    fill(g, 'cluster', PANEL);
+    scales(g, cx, cy, dialX * k, dialR * k);
+    plates(g, rects);
+    fill(g, 'needle', '#ffb43c');
+    fill(g, 'plain', BLACK);
+    // with the lights on: the scales and the needles glow
+    e.fillStyle = '#000';
+    e.fillRect(0, 0, ...SIZE);
+    scales(e, cx, cy, dialX * k, dialR * k);
+    e.globalCompositeOperation = 'multiply';        // the dark grounds go to black
+    e.fillStyle = '#9fd8a8';
+    e.fillRect(fx, fy, fw, fh);
+    e.globalCompositeOperation = 'source-over';
+    fill(e, 'needle', '#ffb43c');
+  }
+  paint();
 
   const day = face.material;
   day.color.set(0xffffff);
@@ -247,11 +250,11 @@ export function setupDash(tpl) {
       plate(l, x, y, 156, 84, on ? colour : '#0c0d0c', '#303230', 8, 4);
       text(l, s, x + 78, y + 45, px, on ? '#ffffff' : '#3b3d3a');
     };
-    lamp(0, state.lights, GREEN, 'СВЕТ', 38);
+    lamp(0, state.lights, GREEN, t('dash.lights'), 38);
     lamp(1, state.reverse, '#c9c9bf', 'R', 50);
     lamp(2, state.brake, RED, '( ! )', 50);
     lamp(3, state.lights, '#2c7be0', '≡D', 50);
-    lamp(4, state.off, RED, 'МАСЛО', 32);
+    lamp(4, state.off, RED, t('dash.oil'), 32);
     lamp(5, state.off, RED, '− +', 52);
     for (let i = 0; i < 6; i++) { l.beginPath(); l.arc(66 + i * 76, H * 0.545, 17, 0, 2 * Math.PI); l.fillStyle = '#060606'; l.fill(); l.strokeStyle = '#3a3b39'; l.lineWidth = 4; l.stroke(); }
     const y = H * 0.64, h = H * 0.31;
@@ -262,7 +265,12 @@ export function setupDash(tpl) {
     for (const f of [0.28, 0.64]) l.fillRect(249, dy + dh * f, 13, 13);
     lt.needsUpdate = true;
   }
-  const _q = new THREE.Quaternion(), _axis = new THREE.Vector3();
+  onLang(() => {
+    paint();
+    day.map.needsUpdate = night.emissiveMap.needsUpdate = true;
+    shown = '';
+  });
+  const _axis = new THREE.Vector3();
   return {
     /** The parts of one car (a clone of the model). */
     forCar(group) {
