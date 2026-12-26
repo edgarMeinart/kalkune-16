@@ -361,7 +361,7 @@ const WEATHER = {
   k16_dt_rd_winter: { macro: 0.2, wet: 0.8, leaves: 0.1, paint: 1 },
   k16_dt_st_shrub: { wet: 0.6, paint: 1 },
   k16_dt_ex_props: { wet: 0.7, paint: 1 },
-  k16_dt_rd_tar: { macro: 0.24, wet: 0.8, puddles: 0.9, small: 1, leaves: 0.25, paint: 1, dust: 1 },
+  k16_dt_rd_tar: { macro: 0.24, wet: 0.8, puddles: 0.9, small: 1, leaves: 0.25, paint: 1, dust: 1, tar: 1 },
   k16_dt_rd_paver: { macro: 0.16, wet: 1, puddles: 0.35, small: 1, leaves: 0.4, paint: 1, dust: 1 },
   k16_dt_rd_curb: { macro: 0.12, wet: 1, leaves: 0.2, paint: 1 },
   k16_dt_st_sign: { wet: 0.5, paint: 1 },
@@ -518,6 +518,81 @@ const DRIVE_WEAR = /* glsl */ `
   }
 `;
 
+// Old asphalt (detail_pave.py `worn`): blue below red = the wear. To 0.5 asphalt of one piece with cracks only, above it the
+// asphalt of many repairs: patches over patches in other greys, nets of cracks, seams closed with tar. Nothing repeats.
+const TAR_GLSL = /* glsl */ `
+vec2 k16hash22(vec2 p) { return vec2(k16hash2(p + 3.7), k16hash2(p.yx + 91.3)); }
+// the distance to the nearest border of the Voronoi cells of size 1
+float k16Cells(vec2 x) {
+  vec2 n = floor(x), f = x - n, mg = vec2(0.0), mr = vec2(0.0);
+  float md = 8.0;
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    vec2 g = vec2(float(i), float(j)), r = g + k16hash22(n + g) - f;
+    float d = dot(r, r);
+    if (d < md) { md = d; mr = r; mg = g; }
+  }
+  md = 8.0;
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+    vec2 g = mg + vec2(float(i), float(j)), r = g + k16hash22(n + g) - f, d = r - mr;
+    if (dot(d, d) > 0.0001) md = min(md, dot(0.5 * (mr + r), normalize(d)));
+  }
+  return md;
+}
+`;
+const OLD_TAR = /* glsl */ `
+      {
+        float wear = clamp(1.0 - vColor.b / max(vColor.r, 0.02), 0.0, 1.0);
+        vec2 p = mod(k16P.xz, 1024.0);
+        float px = max(length(fwidth(k16P.xz)) * 0.5, 0.0005);      // m of ground in half a pixel
+        if (wear > 0.03) {
+          float whole = 1.0, wob = k16noise(p * 3.1), fine = k16noise(p * 9.0), crumb = k16noise(p * 27.0);
+          float many = smoothstep(0.45, 0.95, wear);
+          // two sizes of patches, the small ones over the large ones; some holes are only filled with gravel
+          for (int l = 0; l < 2 && many > 0.0; l++) {
+            float size = l == 0 ? 5.2 : 2.1;
+            vec2 cell = floor(p / size);
+            for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+              vec2 c = cell + vec2(float(i), float(j)) + float(l) * 300.0, h = k16hash22(c), s = k16hash22(c + 41.0);
+              if (k16hash2(c + 17.0) > (l == 0 ? 0.62 : 0.55) * many) continue;
+              float a = 6.2832 * k16hash2(c + 29.0), t = k16hash2(c + 53.0);
+              vec2 half_ = l == 0 ? mix(vec2(1.1, 0.7), vec2(2.9, 1.5), s) : mix(vec2(0.16, 0.13), vec2(0.95, 0.60), s * s);
+              vec2 d = mat2(cos(a), -sin(a), sin(a), cos(a)) * (p - (c - float(l) * 300.0 + 0.15 + 0.7 * h) * size);
+              vec2 e = d / half_;
+              // m outside the edge, which is torn
+              float r = (pow(dot(e * e, e * e), 0.25) - 1.0) * min(half_.x, half_.y) + 0.22 * (wob - 0.5) + 0.10 * (fine - 0.5) + 0.03 * (crumb - 0.5), soft = 0.012 + px;
+              float in_ = 1.0 - smoothstep(-soft, soft, r);
+              if (l == 1 && t > 0.72) {
+                vec3 fill = vec3(0.250, 0.182, 0.118) * (0.62 + 0.75 * crumb);
+                diffuseColor.rgb = mix(diffuseColor.rgb, fill, in_ * (0.55 + 0.4 * fine));
+                diffuseColor.rgb *= 1.0 - 0.35 * (1.0 - smoothstep(0.0, 0.05 + px, abs(r + 0.02)));      // the shade of the rim
+              } else {
+                diffuseColor.rgb *= mix(1.0, t < 0.45 ? 0.66 + 0.40 * t : 1.04 + 0.30 * (t - 0.45), in_);
+                diffuseColor.rgb *= 1.0 - 0.28 * (0.4 + fine) * (1.0 - smoothstep(0.0, 0.012 + px, abs(r))) * min(1.0, 0.014 / px);      // its seam
+              }
+              whole = mix(whole, t < 0.45 ? 0.25 : 0.8, in_);
+            }
+          }
+          vec2 bent = p + 0.07 * vec2(wob, k16noise(p.yx * 3.1 + 5.0)) + 0.05 * vec2(fine, k16noise(p.yx * 9.0 + 9.0));
+          float net = smoothstep(0.0, 0.16, 0.55 * k16noise(p * 0.47 + 71.0) + 0.45 * k16noise(p * 1.6 + 13.0) - (0.98 - 0.46 * wear)) * whole;
+          if (net > 0.01) {
+            float e = k16Cells(bent * 8.5) / 8.5, w = 0.0015 + 0.0045 * crumb;
+            float line = (1.0 - smoothstep(w, w + 0.004 + px, e)) * min(1.0, (w + 0.003) / px) * smoothstep(0.15, 0.6, fine + 0.6 * net - 0.2);
+            diffuseColor.rgb *= 1.0 - net * (0.10 + 0.52 * line);
+            diffuseColor.rgb *= 1.0 + 0.14 * net * (k16hash2(floor(bent * 8.5)) - 0.5);
+          }
+          vec2 wide = p + 0.75 * vec2(k16noise(p * 0.9 + 3.0), k16noise(p.yx * 0.9 + 37.0)) + 0.16 * vec2(wob, k16noise(p.yx * 3.1 + 5.0)) + 0.07 * vec2(fine, crumb);
+          float e2 = k16Cells(wide * 0.33) / 0.33, on2 = smoothstep(0.0, 0.10, k16noise(p * 0.31 + 23.0) - (0.88 - 0.52 * wear)) * whole;
+          float w2 = 0.002 + 0.008 * wob * wob;
+          diffuseColor.rgb *= 1.0 - 0.62 * (1.0 - smoothstep(w2, w2 + 0.005 + px, e2)) * min(1.0, (w2 + 0.004) / px) * on2 * smoothstep(0.1, 0.45, k16noise(p * 1.9 + 7.0));
+          // a crack closed with tar, dull by now
+          float sealed = many * smoothstep(0.70, 0.76, k16noise(p * 0.17 + 59.0)) * (1.0 - smoothstep(0.022, 0.034 + px, e2 + 0.02 * (fine - 0.5))) * min(1.0, 0.04 / px);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.052, 0.048), 0.7 * sealed);
+          // the binder is gone: light stones stand out
+          float bare = many * smoothstep(0.52, 0.72, k16noise(p * 0.8 + 47.0)) * whole;
+          diffuseColor.rgb *= 1.0 + bare * (0.10 + 0.55 * (k16noise(mod(p, 89.0) * 43.0) - 0.45));
+        }
+      }`;
+
 const DUST = /* glsl */ `
       {
         float much = max(vColor.g - vColor.r, 0.0) / max(1.0 - vColor.r, 0.05);
@@ -568,8 +643,8 @@ function patchSurface(material, cfg, time, rain, wetAll) {
       '#include <project_vertex>',
       '#include <project_vertex>\nvK16Pos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvK16Nrm = normalize(mat3(modelMatrix) * objectNormal);',
     );
-    shader.fragmentShader = SURFACE_GLSL + shader.fragmentShader
-      .replace('#include <color_fragment>', edge ? '' : dust ? 'diffuseColor.rgb *= vec3(vColor.r, min(vColor.gb, vColor.rr));' : '#include <color_fragment>')
+    shader.fragmentShader = SURFACE_GLSL + (cfg.tar ? TAR_GLSL : '') + shader.fragmentShader
+      .replace('#include <color_fragment>', edge ? '' : cfg.tar ? 'diffuseColor.rgb *= vColor.r * vec3(1.0, min(vColor.g / max(vColor.r, 0.01), 1.0), 0.80);' : dust ? 'diffuseColor.rgb *= vec3(vColor.r, min(vColor.gb, vColor.rr));' : '#include <color_fragment>')
       .replace('#include <roughnessmap_fragment>', /* glsl */ `#include <roughnessmap_fragment>
       #ifdef K16_NR
       roughnessFactor = clamp(roughnessFactor * 2.0 * texture2D(normalMap, vNormalMapUv).b, 0.03, 1.0);
@@ -591,6 +666,7 @@ function patchSurface(material, cfg, time, rain, wetAll) {
         diffuseColor.rgb = mix(diffuseColor.rgb * vec3(0.74, 0.72, 0.46), vec3(0.20, 0.16, 0.055), smoothstep(0.32, 0.78, g) * 0.8);
       }
       float k16Sand = 0.0;
+      ${cfg.tar ? OLD_TAR : ''}
       ${dust ? DUST : ''}
       #ifdef USE_COLOR
       {
@@ -673,7 +749,7 @@ function patchSurface(material, cfg, time, rain, wetAll) {
       }
       #endif`);
   };
-  material.customProgramCacheKey = () => 'k16-autumn' + (drive ? '-drive' : edge ? '-edge' : dust ? '-dust' : '');
+  material.customProgramCacheKey = () => 'k16-autumn' + (drive ? '-drive' : edge ? '-edge' : cfg.tar ? '-tar' : dust ? '-dust' : '');
   material.needsUpdate = true;
 }
 

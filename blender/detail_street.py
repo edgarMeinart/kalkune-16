@@ -909,13 +909,13 @@ class Roads:
         """The potholes of a road: (s, offset, radius, depth, sharp edge)."""
         w.holes = []
         for k, g in enumerate(w.segs):
-            n = [0, 2, 5, 9][min(3, g['potholes'])] * (g['s1'] - g['s0']) / SEG
-            n = int(n + h01(w.id, k, 'n'))
             hard = g['surface'].startswith('asphalt')
+            n = ([0, 3, 7, 12] if hard else [0, 2, 5, 9])[min(3, g['potholes'])] * (g['s1'] - g['s0']) / SEG
+            n = int(n + h01(w.id, k, 'n') * (g['potholes'] > 0))
             for q in range(n):
                 for tri in range(6):
                     r = lambda *a: h01(w.id, k, q, tri, *a)
-                    rad = (0.24 + 0.42 * r('r')) * (1.0 if hard else 1.15)
+                    rad = 0.26 + 0.55 * r('r') ** 1.6 if hard else (0.24 + 0.42 * r('r')) * 1.15
                     s = g['s0'] + 0.8 + r('s') * (g['s1'] - g['s0'] - 1.6)
                     room = w.half - rad - (0.75 if g['broken'] else 0.45)
                     if g['s1'] - g['s0'] < 2 or room < 0:
@@ -925,7 +925,7 @@ class Roads:
                     if w.surface == 'asphalt' and w.half > 2.7 and hard:
                         o = (1 if r('l') < 0.5 else -1) * min(room, w.half / 2 + (1 if r('m') < 0.5 else -1) * 0.75)
                     if all(math.hypot(s - a, o - b) > rad + c + 0.5 for a, b, c, *_ in w.holes):
-                        w.holes.append((s, o, rad, (0.045 + 0.035 * r('d')) if hard else 0.04 + 0.04 * r('d'), hard, r('wet') < 0.33 * g['puddles']))
+                        w.holes.append((s, o, rad, (0.055 + 0.035 * r('d')) if hard else 0.04 + 0.04 * r('d'), hard, r('wet') < max(0.33 * g['puddles'], 0.45 if hard else 0.0)))
                         break
 
     def _plan_pools(self, w):
@@ -958,7 +958,8 @@ class Roads:
         out = []
         for q in range(n):
             a = 2 * math.pi * q / n
-            r = rad * f * (0.82 + 0.30 * float(noise(q * 0.9, seed=int(s * 100) & 0xffff)))
+            t = float(noise(q * (1.9 if hole[4] else 0.9), seed=int(s * 100) & 0xffff))
+            r = rad * f * (0.58 + 0.54 * t if hole[4] else 0.82 + 0.30 * t)      # asphalt breaks out in corners
             c, d = r * math.cos(a), r * 0.85 * math.sin(a)
             out.append((x + ux * c - uz * d, z + uz * c + ux * d))
         return out
