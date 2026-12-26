@@ -7,6 +7,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { ownWalls, thingMeshes, thingsOf } from './thingKinds.js';
 import OFF from './townOff.json';            // posts of the tiles that stand on a carriageway (tools/base_things.py)
 import { trisOf } from './cuts.js';
+import { borderOf, onBorder } from './border.js';
 import { cityOwns, fenceInRiver, hidesCity, nearCity, onBridge, withoutCity } from './citySide.js';
 
 const GLB_MAGIC = 0x46546c67, CHUNK_JSON = 0x4e4f534a, CHUNK_BIN = 0x004e4942;
@@ -477,6 +478,7 @@ function mergeWater(meshes, extras, file, size, msg) {
   meshes.push(...file.meshes);
   extras.trees = without(extras.trees, W.clear);
   extras.reeds = [...(extras.reeds ?? []), ...plants(W.reeds, msg.tile)];
+  extras.falls = W.falls;
   return { flow: W.flow ?? [] };
 }
 
@@ -561,6 +563,7 @@ async function load(msg) {
   if (nearCity([tile.x0, tile.z0])) {
     for (const [k, rows] of Object.entries(extras.inst ?? {})) extras.inst[k] = rows.filter((r) => { const [x, y, z] = r.map(Math.fround); return !cityOwns(x, z) && !onBridge(x, y, z); });      // as keepParts
   }
+  extras.fence = borderOf(extras.fence, tile, tile.size);
   const { mats, boxes } = instances(extras, hf, tile);
   const detail = more && mergeDetail(meshes, extras, more, size, msg);      // after the height field: the new roads have holes in the base ground
   if (boxes.length) meshes.push(fenceMesh(boxes));
@@ -582,6 +585,7 @@ async function load(msg) {
     const R = extras.reeds;                       // five numbers for each plant (`plants`)
     if (R) extras.reeds = R.filter((_, k) => !cityOwns(R[k - k % 5], R[k - k % 5 + 2]));
   }
+  if (extras.trees) extras.trees = extras.trees.filter((r) => !onBorder(r[1], r[3], 0.8));
   // [kind, x, y, z, yaw, scale, lean x, lean z, width, height]: the last four only for the measured trees of the yards
   const trees = new Float32Array((extras.trees ?? []).flatMap((r) => (r.length > 6 ? r : [...r, 0, 0, 1, 1])));
   const transfer = [hf.buffer, trees.buffer, ...Object.values(mats).map((m) => m.buffer), ...buffersOf(meshes, col)];

@@ -15,6 +15,7 @@ import numpy as np
 # name: (tile (m) along u and v or 'fit', roughness, metallic, size of the colour map, size of the normal map)
 MATS = {
     'ex_brick_red': ((1.56, 1.386), 0.88, 0, 512, 512),
+    'ex_brick_old': ((2.6, 2.08), 0.92, 0, 1024, 512),
     'ex_brick_silicate': ((1.04, 0.924), 0.88, 0, 512, 512),
     'ex_plaster': ((2.5, 2.5), 0.92, 0, 512, 256),
     'ex_plaster_worn': ((3.0, 3.0), 0.92, 0, 512, 256),
@@ -220,6 +221,34 @@ def _brick(seed, tone, mortar, courses=12, across=4, dark=0.0, S=1024):
     return c, k.height_to_normal(edge * 0.8 + 0.25 * g, 2.2)
 
 
+def _old_brick(S=1024):
+    """Hand-made bricks of about 1890, 2.6 x 2.08 m: no two have one tone (red, orange, burnt violet, grey-green glaze), the edges are
+    round and broken, the lime of the joints is washed out."""
+    rows, cols = 26, 10
+    yy, xx = np.mgrid[0:S, 0:S] / S
+    wob = [(k.fbm(S, S, 20, 4, seed=f'dt_old:{q}') - 0.5) for q in range(2)]
+    y, x = yy * rows + 0.16 * wob[0], xx * cols + 0.055 * wob[1]
+    r = np.floor(y).astype(int) % rows
+    x = x + 0.5 * (r % 2)
+    c = np.floor(x).astype(int) % cols
+    rng = k.rng_for('dt_old')
+    size = rng.uniform(0.0, 0.05, (rows, cols, 4))[r, c]
+    fx, fy = x % 1, y % 1
+    j = np.minimum(np.minimum(fx - size[..., 0], 1 - size[..., 1] - fx) * 0.26, np.minimum(fy - 1.6 * size[..., 2], 1 - 1.6 * size[..., 3] - fy) * 0.08)
+    f, g = k.fbm(S, S, 40, 4, seed='dt_old:2'), k.fbm(S, S, 9, 5, seed='dt_old:3')
+    edge = np.clip((j - 0.0045 - 0.004 * (f - 0.4)) / 0.005, 0, 1)
+    tones = np.array([k.rgb(q) for q in ('#ab6444', '#a55c3f', '#b26b49', '#a0573d', '#b47552', '#96503c', '#a86d53', '#a17a62', '#855345', '#b17e60')])
+    pick = rng.choice(len(tones), (rows, cols), p=(0.22, 0.20, 0.16, 0.14, 0.09, 0.06, 0.05, 0.02, 0.03, 0.03))[r, c]
+    tones = tones.mean(0) + 0.55 * (tones - tones.mean(0))            # from 20 m the wall has one colour
+    tone = tones[pick] * (0.93 + 0.13 * rng.random((rows, cols))[r, c])[..., None]
+    pits = np.clip((k.fbm(S, S, 90, 2, seed='dt_old:4') - 0.66) * 6, 0, 1)
+    b = tone * (0.90 + 0.20 * f)[..., None] * (1 - 0.30 * pits)[..., None]
+    lime = k.colorize(np.clip(0.6 * f + 0.4 * g, 0, 1), k.rgb('#8d7f6c'), k.rgb('#b9ab95'))
+    lime = lime * (0.66 + 0.40 * np.clip((g - 0.30) * 2.0, 0, 1))[..., None]                 # deep dark joints where the lime is gone
+    out = lime * (1 - edge[..., None]) + b * edge[..., None]
+    return np.clip(out, 0, 1), k.height_to_normal(edge * 0.9 + 0.22 * f - 0.4 * pits * edge, 3.0)
+
+
 def _tar(S=1024):
     """Worn asphalt, 2 m: stones of 4 to 12 mm in a dark binder. Nothing in it is larger than a hand, so it does not show
     where it repeats; cracks, patches and the tracks of the wheels are vertex colours and decals."""
@@ -343,6 +372,8 @@ def _textures(T):
     ph = lambda name, pid, mode='natural', turn=False, **kw: _put(T, name, *(_turn(*_photo(pid)) if turn else _photo(pid)), mode, nr=True, **kw)
     c, n = _brick('dt_red', ('#8a4430', '#bd6e50'), ('#b3aa9c', '#cfc7ba'), 18, 6, 0.06)
     _put(T, 'ex_brick_red', c, n)
+    c, n = _old_brick()
+    _put(T, 'ex_brick_old', c, n)
     c, n = _brick('dt_silicate', ('#c9c5b8', '#e6e2d6'), ('#9d998e', '#b3afa3'))
     _put(T, 'ex_brick_silicate', c, n)
     ph('ex_plaster', 'painted_plaster_wall', 'neutral', contrast=0.8)

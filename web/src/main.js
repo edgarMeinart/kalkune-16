@@ -28,6 +28,7 @@ import { createResolution } from './resolution.js';
 import { setupTrees } from './trees.js';
 import { createGrass } from './grass.js';
 import { createReeds } from './reeds.js';
+import { createFalls } from './falls.js';
 import { createVertexLight } from './vertexLight.js';
 import { addToCells, walkCells, segDist2, cellKey } from './grid2.js';
 import { setupOcclusion } from './occlusion.js';
@@ -393,6 +394,7 @@ let vertexLight = null;     // the light of the grass and of the trees (vertexLi
 let grass = null;           // the blades of grass round the camera (grass.js)
 let pond = null;            // the pond in the yard of house 16 and its willows (pond.js)
 let town = null;            // the territory round the site: streamed tiles, the far layer (town.js)
+let falls = null;           // the falls of the streams (falls.js)
 let reeds = null;           // the reeds round the lake Mičurinieša ezers (reeds.js)
 let vehicles = null;        // the cars: Moskvich-2140 in the yard of each house (vehicles.js)
 let kvartal = null;         // the quarter at Jubilejas iela: its buildings, rooms, roofs (kvartal.js)
@@ -670,12 +672,13 @@ async function buildWorld() {
   // the territory round the site: after the collision, the lights, the trees and the pond (its materials take their patches)
   reeds = createReeds({ renderer, scene, camera, autumn, lights });
   reeds.enabled = gfx.grass;
+  falls = createFalls({ scene, camera, light: autumn.light });
   things = createThings({ scene, renderer, physics, world, audio, fx, camera, grass });
   roadLamps = createRoadLamps({ camera, lights, autumn, things });
   if (Object.keys(catalog.tiles).length) {
     detail = await setupDetail({ scene, renderer, camera, partsFile, catalog, townHouses: townMeta.houses, fixtures: (await fixtures).scene, lights, destruction, physics, autumn, audio, fx, occlusion, things });
   }
-  town = await setupTown({ scene, renderer, camera, townMeta, gltfLoader, k16Root: gltf.scene, lights, autumn, destruction, physics, trees, pond, occlusion, grass, reeds, detail, things, waters: await watersReq, roadLamps, velocity: () => velocity, parts: townParts });
+  town = await setupTown({ scene, renderer, camera, townMeta, gltfLoader, k16Root: gltf.scene, lights, autumn, destruction, physics, trees, pond, occlusion, grass, reeds, falls, detail, things, waters: await watersReq, roadLamps, velocity: () => velocity, parts: townParts });
   if (siteRoads) town.addSite();
   ambience = createAmbience({ audio, camera, lights, doors, curtains, trees, townMeta, stream: town.stream, pond: meta.pond, root: gltf.scene });
   lods = createLods({ camera, zoom });
@@ -2348,6 +2351,7 @@ function advance(dt, now) {
     things.update(dt);
     roadLamps.update(dt);
     reeds.update(dt);
+    falls.update(dt);
     pond.update(dt);
     if (seat && !active) driveControls(false);
     physics.step(dt);
@@ -2451,6 +2455,7 @@ async function warmUp() {
     trees.warmEnd();
     town.warmEnd();
     reeds.warmEnd();
+    falls.warmEnd();
     placePlayer(meta.spawn.x, meta.spawn.y, meta.spawn.z, Math.PI);
     pitch = 0;
     canvas.style.visibility = '';
@@ -2467,6 +2472,7 @@ async function warmEffects() {
   trees.warm(at);
   town.warmStart(at);
   reeds.warm(at);
+  falls.warm(at);
   game.warmFrame();
   // the steps of a frame without its draw: the plants, the lamps and the levels of detail have their place
   advance(1 / 60, performance.now());
