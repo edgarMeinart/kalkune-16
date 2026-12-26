@@ -1,0 +1,798 @@
+"""The looks of the zombies: a dictionary (body, clothes, paint) and a function that wounds the body for each one."""
+import math
+
+import numpy as np
+
+from . import noise as N, quat as Q
+from .stage import BLOOD, DARK, WOUND, X, Y, Z
+
+FRONT, BACK, LEFT, RIGHT = -Y, Y, X, -X      # of the zombie
+MAN = dict(gender=1.0)
+# the body of each rig; `size` = height of the MPFB body before `bones` = {bone: (girth, length)}
+RIGS = {
+    'thin': dict(MAN, muscle=.22, weight=0.0, height=.5, size=1.77, r=.28,
+                 bones={'hand': (1.0, 1.06), 'neck_01': (.88, 1.06)}),
+    'avg': dict(MAN, muscle=.5, weight=.45, height=.5, size=1.77, r=.32),
+    'fat': dict(MAN, muscle=.35, weight=1.0, height=.45, size=1.76, r=.46),
+    'fem': dict(gender=0.0, muscle=.4, weight=.38, height=.45, size=1.67, r=.28),
+    'brute': dict(MAN, muscle=1.0, weight=.72, height=.6, size=2.52, r=.75,
+                  bones={'upperarm_r': (1.42, 1.16), 'lowerarm_r': (1.75, 1.22), 'hand_r': (1.62, 1.5), 'thumb_01_r': (1.6, 1.5),
+                         'thumb_02_r': (1.6, 1.5), 'thumb_03_r': (1.6, 1.5), **{f'{f}_0{i}_r': (1.6, 1.45) for f in
+                         ('index', 'middle', 'ring', 'pinky') for i in (1, 2, 3)}, 'clavicle_r': (1.35, 1.1),
+                         'upperarm_l': (1.12, 1.04), 'lowerarm_l': (1.15, 1.04), 'neck_01': (1.25, .62), 'head': (.8, .8),
+                         'spine_03': (1.1, 1.04), 'thigh': (1.05, .97), 'calf': (1.12, .95)}),
+    'siren': dict(gender=0.0, muscle=.2, weight=.0, height=.6, size=2.0, r=.4,
+                  bones={'upperarm': (.82, 1.22), 'lowerarm': (.78, 1.36), 'hand': (.95, 1.22), 'neck_01': (.82, 1.25),
+                         **{f'{f}_0{i}': (.82, 1.6) for f in ('index', 'middle', 'ring', 'pinky', 'thumb') for i in (1, 2, 3)},
+                         'spine_01': (.95, 1.08), 'spine_02': (.95, 1.08), 'thigh': (.92, 1.04), 'calf': (.92, 1.05)}),
+    'glutton': dict(MAN, muscle=.4, weight=1.0, height=.5, size=2.36, r=.85,
+                    bones={'head': (.62, .62), 'neck_01': (1.2, .5), 'upperarm': (1.35, .96), 'lowerarm': (1.3, .92),
+                           'hand': (1.25, 1.1), 'thigh': (1.28, .84), 'calf': (1.3, .84), 'foot': (1.15, 1.1),
+                           'spine_01': (1.1, 1.1), 'spine_02': (1.12, 1.06)}),
+}
+
+def both(name, w):
+    a, b = name.split('*')
+    return {f'{a}l-{b}': w, f'{a}r-{b}': w}
+
+
+GAUNT = {**both('cheek/*cheek-volume-decr', 1.0), **both('cheek/*cheek-inner-decr', .9), **both('cheek/*cheek-bones-incr', .8),
+         'head/head-fat-decr': 1.0, 'forehead/forehead-temple-decr': 1.0, **both('eyes/*eye-bag-incr', .8),
+         'stomach/stomach-tone-decr': .0, 'neck/neck-scale-horiz-decr': .4}
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# shapes that several looks use
+
+def bony(st, k=1.0):
+    """Limbs without flesh: thin shafts, thick joints."""
+    st.girth('upperarm', lambda t, a: 1 - .30 * k * np.sin(np.pi * np.clip(t * 1.05, 0, 1)) ** .8)
+    st.girth('lowerarm', lambda t, a: 1 - .27 * k * np.sin(np.pi * np.clip(t * .95 + .05, 0, 1)) ** .8)
+    st.girth('thigh', lambda t, a: 1 - .30 * k * np.sin(np.pi * np.clip(t * .85 + .12, 0, 1)) ** .8)
+    st.girth('calf', lambda t, a: 1 - .28 * k * np.sin(np.pi * np.clip(t, 0, 1)) ** .8)
+
+
+def hollow(st, k=1.0):
+    """The belly sinks in under the ribs, the hip bones stand out."""
+    c = (st.H['spine_01'] + st.H['spine_02']) / 2
+
+    def fn(co, part):
+        w = st.weight(part, 'spine', 'pelvis')
+        d = (co - c) / (.13, .14, .115)
+        g = np.exp(-(d[:, 0] ** 2 + d[:, 2] ** 2)) * (co[:, 1] < c[1]) * np.clip((c[1] - co[:, 1]) / .05, 0, 1)
+        co = co.copy()
+        co[:, 1] += .042 * k * g * w
+        side = np.exp(-(d[:, 2] * 1.1) ** 2) * w
+        co[:, 0] *= 1 - .13 * k * side
+        return co
+    st.shape(fn)
+
+
+def rib_relief(st, amp=.006, spine=.007):
+    """Ribs, collar bones and the spine show under the skin."""
+    co, nr = st.co['body'], st.nr['body']
+    s = st.S / 1.77
+    w = np.clip(st.weight('body', 'spine') - 1.4 * st.weight('body', 'upperarm'), 0, 1)
+    c = (st.H['spine_02'] + st.H['spine_03']) / 2
+    a = np.arctan2(co[:, 0], -(co[:, 1] - c[1]))
+    z0 = st.H['spine_03'][2] + .085 * s
+    drop = .055 * s * (np.cos(a) + 1) * .5
+    ph = (z0 - co[:, 2] - drop) / (.031 * s)
+    band = N.step(-.3, .8, ph) * N.step(8.2, 7.0, ph)
+    front = N.step(.10, .32, np.abs(a)) * N.step(3.0, 2.55, np.abs(a))
+    wave = np.cos(2 * np.pi * ph)
+    go = amp * s * (np.minimum(wave, .35) - .35) * band * front * w
+    back = np.exp(-(co[:, 0] / (.012 * s)) ** 2) * (co[:, 1] > c[1])
+    zz = (co[:, 2] - st.H['pelvis'][2]) / (.034 * s)
+    span = N.step(-1, 1, zz) * N.step(st.H['neck_01'][2] + .03, st.H['neck_01'][2] - .03, co[:, 2])
+    knob = spine * s * back * span * (.5 + .5 * np.cos(2 * np.pi * zz)) * (st.weight('body', 'spine', 'pelvis', 'neck') > .5)
+    st.co['body'] = co + nr * (go + knob)[:, None]
+    st.push('body')
+
+
+def swell(st, bone, k, sides='lr'):
+    st.girth(bone, lambda t, a: 1 + k * np.sin(np.pi * np.clip(t, .02, .98)) ** .7, sides)
+
+
+def rags(st, part, up=None, hem=None, sleeve=None, legs=None, holes=(), seed=1, rough=.05):
+    """Tears a suit. `up`: False takes the upper garment off, 'z' value cuts it off below; `hem`: the upper garment ends
+    here (part of the height); `sleeve` = (left, right): 0 .. 2, where the sleeve ends (1 = elbow); `legs` = (left,
+    right) the height where a trouser leg ends (part of the height); `holes` = [(point, radius)]."""
+    co, S = st.co[part], st.S
+    top = st.pieces(part)
+    n = N.fbm(co, 11 / st.S * 1.77, seed, 5)
+    fine = N.fbm(co, (60, 60, 14), seed + 3, 3) * .018
+    d = np.full(len(co), 1.0)
+    if up is False:
+        d = np.where(top, -1.0, d)
+    if hem is not None:
+        d = np.where(top, np.minimum(d, co[:, 2] - hem * S + rough * 1.2 * n + fine), d)
+    if sleeve:
+        for s, end in zip('lr', sleeve):
+            if end is None:
+                continue
+            b = f'upperarm_{s}' if end <= 1 else f'lowerarm_{s}'
+            a, e = st.H[b], st.end(b)
+            ax = Q.unit(e - a)
+            t = (co - a) @ ax - np.linalg.norm(e - a) * (end if end <= 1 else end - 1)
+            on = st.weight(part, 'upperarm_' + s, 'lowerarm_' + s, 'hand_' + s, 'clavicle_' + s) > .3
+            d = np.where(top & on, np.minimum(d, -t + rough * n + fine), d)
+    if legs:
+        for sg, end in zip((1, -1), legs):
+            if end is None:
+                continue
+            on = ~top & (co[:, 0] * sg > 0)
+            d = np.where(on, np.minimum(d, co[:, 2] - end * S + rough * 1.6 * n + fine), d)
+    for i, h in enumerate(holes):
+        c, r = np.array(h[0]), h[1]
+        e = np.linalg.norm((co - c) / (h[2] if len(h) > 2 else (1, 1, 1)), axis=1)
+        d = np.minimum(d, e - r * (1 + .5 * N.fbm(co, 1.6 / r, seed + 11 + i, 4)))
+    st.tear(part, d)
+
+
+def face_hole(st, c, r, seed=0, squash=(1, 1, 1), thick=.004):
+    """Opens the skin of the face round c, so that the teeth show."""
+    q = np.array(squash)
+    st.hole(lambda co: (np.linalg.norm((co - c) / q, axis=1) - r * (1 + .42 * N.fbm(co, 1.1 / r, seed, 4))) * (st.weight(
+        'body', 'head', 'neck') > .5) + 1.0 * (st.weight('body', 'head', 'neck') <= .5), thick=thick)
+    st.marks.append((np.array(c), FRONT, r, .8))
+    st.show['teeth'] = st.show['tongue'] = True
+
+
+def mouth(st):
+    """The middle of the lips."""
+    t = st.co['teeth'] if st.fine else None
+    y = t[:, 1].min()
+    return np.array([0, y, np.median(t[:, 2])])
+
+
+def bare_skull(st, c, n, r, seed=0):
+    """The scalp is torn off: bone with a bloody edge."""
+    k = st.crater(c, n, r, .004, seed, rough=.4, rim=.35)
+    st.m['body'][:, DARK] = np.where(k > .35, -N.step(.35, .7, k), st.m['body'][:, DARK])
+
+
+def guts(st, c, way, seed=0, coils=3, r=.017, drop=.25, spread=.07, weights=None, name='guts'):
+    """Loops of the bowel that hang out of a wound."""
+    rng = np.random.default_rng(seed)
+    side = Q.unit(np.cross(way, Z))
+    for i in range(coils):
+        n = 26
+        t = np.linspace(0, 1, n)
+        ph, k = rng.random() * 6, 2 + rng.random() * 2
+        ln = drop * (.45 + .55 * rng.random())
+        path = c + np.outer(np.sin(np.pi * np.minimum(t * 1.4, 1)) * .05 - .02, way) \
+            + np.outer(spread * np.sin(k * np.pi * t + ph) * (.3 + t) + (i - (coils - 1) / 2) * spread * .7, side) \
+            - np.outer(ln * np.sin(np.pi * t * .85) ** 1.2 + .01 * np.sin(20 * t + ph), Z)
+        rad = r * (1 + .22 * np.sin(np.arange(n) * 1.9 + ph)) * np.where(t > .93, .6, 1)
+        st.tube(name, 'flesh', path, rad, weights or 'skin', seed + i, 8, .12)
+
+
+def plate(st, c, n, w, h, seed=0, bones='skin', thick=.022, up=Z):
+    """A plate of bone that broke through the skin: a ragged shield."""
+    u = Q.unit(np.cross(up, n))
+    v = np.cross(n, u)
+    K, J = 7, 7
+    vs, fs = [], []
+    for side in (1, 0):
+        for i in range(K):
+            for j in range(J):
+                a, b = (j / (J - 1) - .5) * 2, (i / (K - 1) - .5) * 2
+                edge = max(abs(a), abs(b))
+                k = np.hypot(a, b) / max(edge, 1e-6) if edge > 0 else 1
+                a2, b2 = a / k, b / k
+                q = np.array([a2 * w, b2 * h, 0]) * .5
+                r = 1 + .28 * float(N.fbm(np.array([[a2, b2, seed]]), 2.1, seed, 3)[0]) * edge
+                p = c + (u * q[0] + v * q[1]) * r
+                dome = (1 - .8 * (a2 ** 2 + b2 ** 2))
+                p = p + n * (dome * .30 * min(w, h) * .5 + (thick if side else -.012) * (1 if edge < .99 or not side else .25))
+                vs.append(p)
+    I = lambda s, i, j: s * K * J + i * J + j
+    for i in range(K - 1):
+        for j in range(J - 1):
+            fs.append((I(0, i, j), I(0, i, j + 1), I(0, i + 1, j + 1), I(0, i + 1, j)))
+            fs.append((I(1, i, j), I(1, i + 1, j), I(1, i + 1, j + 1), I(1, i, j + 1)))
+    ring = [(0, j) for j in range(J)] + [(i, J - 1) for i in range(1, K)] + [(K - 1, j) for j in range(J - 2, -1, -1)] + [(i, 0) for i in range(K - 2, 0, -1)]
+    for (a, b), (d, e) in zip(ring, ring[1:] + ring[:1]):
+        fs.append((I(0, a, b), I(1, a, b), I(1, d, e), I(0, d, e)))
+    st.add('bone', 'bone', vs, fs, bones)
+
+
+def flay(st, test, seed=0, depth=.004):
+    """The skin is gone where test(co, normal) > 0 (0 .. 1): red muscle with long fibres."""
+    co, nr, m = st.co['body'], st.nr['body'], st.m['body']
+    k = np.clip(test(co, nr) + .45 * N.fbm(co, 8 / st.S * 1.77, seed, 4), 0, 1)
+    w = N.step(.48, .56, k)
+    st.co['body'] = co + nr * (-depth * w + depth * .9 * w * N.fbm(co, (60, 60, 12), seed + 1, 3))[:, None]
+    m[:, WOUND] = np.maximum(m[:, WOUND], w)
+    m[:, BLOOD] = np.maximum(m[:, BLOOD], N.step(.30, .5, k) * .8)
+    st.push('body')
+
+
+def gown_tears(st, hem, slits, holes, seed):
+    """A dress in rags: `hem` = the height of its end (part of the height), `slits` = (angle from the front, width)."""
+    co, S, s = st.co['gown'], st.S, st.S / 1.77
+    f = N.fbm(co, 7, seed, 5)
+    fine = N.fbm(co, (45, 45, 6), seed + 1, 3)
+    d = co[:, 2] - hem * S + .10 * f + .035 * fine
+    d = np.minimum(d, st.H['neck_01'][2] - .035 * s + .015 * f - co[:, 2])       # the neck
+    for ang, w in slits:
+        an = np.arctan2(co[:, 0], -(co[:, 1] - st.H['pelvis'][1]))
+        up = N.step(.55 * S, .20 * S, co[:, 2] + .04 * f)
+        gap = np.abs((an - ang + np.pi) % (2 * np.pi) - np.pi) * .2 - w * up * 2.2 * (1 + .6 * fine)
+        d = np.where(up > .02, np.minimum(d, gap), d)
+    for p, r in holes:
+        d = np.minimum(d, np.linalg.norm(co - p, axis=1) - r * (1 + .5 * f))
+    st.tear('gown', d)
+
+
+def scalp(st, front=.0, low=.0):
+    """Where hair grows: the head over the ears, behind the forehead."""
+    h, s = st.H['head'], st.S / 1.77
+
+    def fn(co, nr):
+        z, y = (co[:, 2] - h[2]) / s, (co[:, 1] - h[1]) / s
+        return (z > .115 - front + np.clip(-y, -.02, .2) * .55 + low) & (z > .03)
+    return fn
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# the looks
+
+LOOKS = {}
+
+
+def look(**kw):
+    def add(fn):
+        kw['wound'] = fn
+        kw['id'] = fn.__name__
+        kw.setdefault('seed', len(LOOKS) * 7 + 3)
+        LOOKS[fn.__name__] = kw
+        return fn
+    return add
+
+
+@look(rig='thin', kinds=['runner'], skin='middleage_caucasian_male', age=.62, clothes=['male_casualsuit04'],
+      targets={**GAUNT, 'nose/nose-hump-incr': .9, 'nose/nose-scale-vert-incr': .5, 'chin/chin-prominent-incr': .7,
+               'head/head-rectangular': .8, 'asym/asym-jaw-1-l': .9, 'ears/l-ear-wing-incr': .8},
+      budget=dict(body=9000, cloth=1500, locks=1000, teeth=800, tongue=60, bone=700),
+      paint=dict(tone='grey', veins=.8, sores=.6, peel=.5, sink=.7, sockets=1, dirt=.9,
+                 cloth=dict(legs=(.47, .44, .35), grime=.8, mud=.45), hair=dict(colour=(.13, .10, .075), thin=.55)))
+def thin_ribs(st):
+    """Bare chest, the ribs open on the left flank, no left cheek, torn trousers, barefoot."""
+    bony(st)
+    hollow(st, 1.2)
+    st.jaw(22, 3)
+    st.refine()
+    rib_relief(st, .0075)
+    st.keep_skin()
+    st.tufts(scalp(st), 110, .050, 7, .018)
+    c, n = st.at('spine_03', -.25, (.95, -.42, 0))
+    st.crater(c, n, .088, .030, 5, stretch=(Z, 1.25), limb='spine')
+    st.rib_cage(c, side=1, rows=range(1, 6), top=st.H['spine_03'][2] + .075, gap=.033)
+    m = mouth(st)
+    face_hole(st, m + (.036, .010, .004), .021, 4, (1, 1.3, 1))
+    c, n = st.at('upperarm_r', .45, (-.6, -.7, .3))
+    st.crater(c, n, .034, .013, 9, stretch=(st.T['upperarm_r'] - st.H['upperarm_r'], 1.5), limb='upperarm_r')
+    c, n = st.at('thigh_r', .55, (-.4, -.9, 0))
+    st.crater(c, n, .045, .014, 12, stretch=(Z, 1.6), limb='thigh_r')
+    k, _ = st.at('calf_l', .02, FRONT)
+    rags(st, 'male_casualsuit04', up=False, legs=(.27, .13), holes=[(c, .075), (k, .05)], seed=3, rough=.07)
+
+
+@look(rig='thin', kinds=['runner'], skin='old_caucasian_male', age=.8, clothes=['male_casualsuit02', 'shoes01'],
+      targets={**GAUNT, 'head/head-oval': .9, 'nose/nose-hump-decr': .7, 'nose/nose-width1-incr': .8, 'nose/nose-point-down': .8,
+               'chin/chin-prognathism-incr': .9, 'chin/chin-triangle': .8, 'eyebrows/eyebrows-angle-down': .7, 'asym/asym-nose-2-r': .9,
+               'mouth/mouth-scale-horiz-incr': .8},
+      budget=dict(socket=170, body=5600, cloth=3400, shoes=900, locks=1000, teeth=700, tongue=110, bone=300, flesh=300),
+      paint=dict(tone='purple', veins=.7, sores=.5, peel=.35, sink=.6, dirt=.8, sockets=.95,
+                 cloth=dict(top=(.40, .43, .36), legs=(.42, .40, .40), grime=.75, mud=.35, logo='tint', contrast=.4), hair=dict(colour=(.32, .30, .27), thin=.4)))
+def thin_jaw(st):
+    """A ragged jersey, the jaw hangs torn off on one side, the bones of the right forearm are bare."""
+    bony(st, .9)
+    hollow(st, .9)
+    st.jaw(30, 9, .008)
+    st.refine()
+    rib_relief(st, .0065)
+    st.keep_skin()
+    st.tufts(scalp(st), 130, .045, 15, .018)
+    st.eye_out(1, 15)
+    m = mouth(st)
+    face_hole(st, m + (-.040, .022, -.012), .024, 14, (1, 1.5, 1.2))
+    c, n = st.at('neck_01', .35, (.8, -.6, 0))
+    st.crater(c, n, .042, .016, 6, limb=('neck', 'spine_03', 'head'))
+    c, n = st.at('lowerarm_r', .5, (-.5, -.8, .2))
+    ax = Q.unit(st.H['hand_r'] - st.H['lowerarm_r'])
+    st.crater(c, n, .036, .019, 21, stretch=(ax, 2.4), limb='lowerarm_r')
+    for o, r in ((-.007, .0062), (.007, .0072)):
+        side = np.cross(ax, n)
+        pts = [st.H['lowerarm_r'] + ax * t + side * o - n * .001 for t in np.linspace(.02, np.linalg.norm(st.H['hand_r'] - st.H['lowerarm_r']) - .02, 9)]
+        st.tube('bone', 'bone', pts, r, {'lowerarm_r': 1.0}, 5, 6, .15)
+    c, n = st.at('spine_01', .5, (.5, -.85, 0))
+    st.crater(c, n, .055, .020, 23, limb=('spine', 'pelvis'))
+    rags(st, 'male_casualsuit02', hem=.60, sleeve=(1.25, .55), legs=(.10, .22), holes=[(c, .09), (st.at('spine_03', .2, (-.5, -.8, 0))[0], .045),
+         (st.at('thigh_l', .75, FRONT)[0], .05, (1, 1, 1.6)), (st.at('spine_03', .1, BACK)[0], .07, (1.5, 1, .8))], seed=8, rough=.07)
+    st.stain(m + (0, -.02, -.10), .10, 1.0)
+
+
+@look(rig='thin', kinds=['lurker'], skin='young_caucasian_male', age=.5, clothes=['male_casualsuit06'],
+      targets={**GAUNT, 'head/head-invertedtriangular': 1.0, 'head/head-back-scale-depth-incr': .9, 'eyes/l-eye-scale-incr': 1.0,
+               'eyes/r-eye-scale-incr': 1.0, 'nose/nose-volume-decr': 1.0, 'nose/nose-compression-compress': .9,
+               'ears/l-ear-shape-pointed': 1.0, 'ears/r-ear-shape-pointed': 1.0, 'ears/l-ear-scale-decr': .6, 'chin/chin-width-decr': .9,
+               **both('hands/*hand-fingers-length-incr', 1.0), 'mouth/mouth-scale-horiz-incr': 1.0},
+      budget=dict(body=9800, cloth=900, teeth=900, tongue=120),
+      paint=dict(tone='pale', veins=1.0, sores=.25, peel=.2, sink=.35, dirt=.55, sockets=1.0, eyes=dict(black=True),
+                 cloth=dict(legs=(.58, .54, .45), grime=1.0, mud=.5)))
+def thin_lurker(st):
+    """Bald and white, almost naked, black eyes, no lips, long fingers."""
+    bony(st, 1.15)
+    hollow(st, 1.5)
+    st.jaw(20)
+    st.refine()
+    rib_relief(st, .0085, .011)
+    st.keep_skin()
+    st.nose_out(31)
+    m = mouth(st)
+    face_hole(st, m + (0, .006, -.012), .030, 31, (1.35, 1.2, 1.0), .003)
+    c, n = st.at('spine_02', .6, (-.8, .5, 0))
+    st.crater(c, n, .045, .012, 32, limb='spine')
+    c, n = st.at('thigh_l', .35, (.8, -.5, 0))
+    st.crater(c, n, .040, .012, 33, stretch=(Z, 1.8), limb='thigh_l')
+    rags(st, 'male_casualsuit06', up=False, legs=(.40, .355), holes=[(st.at('pelvis', .2, (.9, -.5, 0))[0], .05)], seed=12, rough=.05)
+
+
+@look(rig='avg', kinds=['walker'], skin='middleage_caucasian_male', age=.7, clothes=['male_worksuit01', 'shoes03'],
+      targets={'head/head-square': 1.0, 'head/head-fat-incr': .5, 'nose/nose-width2-incr': .9, 'nose/nose-volume-incr': .9, 'chin/chin-width-incr': .8,
+               'eyebrows/eyebrows-trans-down': .8, **both('eyes/*eye-bag-incr', .9), 'asym/asym-brown-1-l': .9, 'forehead/forehead-nubian-incr': .7,
+               'mouth/mouth-angles-down': .8},
+      budget=dict(socket=170, body=4300, cloth=4600, shoes=800, locks=1000, teeth=800, tongue=60, flesh=700),
+      paint=dict(tone='green', veins=.5, sores=.5, peel=.3, sockets=.8,
+                 cloth=dict(tint=(.80, .88, 1.0), fade=.5, light=1.0, grime=.7, mud=.35), hair=dict(colour=(.20, .17, .13), thin=.35)))
+def avg_worker(st):
+    """Overalls of a worker, the belly is torn open."""
+    st.jaw(21, -4)
+    st.refine()
+    st.keep_skin()
+    st.tufts(scalp(st), 150, .055, 45, .020)
+    st.eye_out(-1, 46)
+    c, n = st.at('spine_01', .7, (.10, -1, 0))
+    st.crater(c, n, .085, .045, 41, stretch=(X, 1.3), limb=('spine', 'pelvis'))
+    guts(st, c + (0, .015, -.02), n, 4, 3, .0145, .20, .06)
+    f, n = st.at('head', .45, (-.75, -.7, .15), outside=True)
+    st.crater(f, n, .034, .010, 42, limb='head')
+    c2, n = st.at('upperarm_l', .7, (.5, -.8, .3))
+    st.crater(c2, n, .040, .014, 43, limb='upperarm_l')
+    rags(st, 'male_worksuit01', holes=[(c, .105, (1.35, 1, 1)), (st.at('calf_r', .02, FRONT)[0], .055), (st.at('spine_03', .1, (-.6, .8, 0))[0], .05),
+         (st.at('calf_l', .6, (.6, .6, 0))[0], .05, (1, 1, 2))], legs=(.09, .06), seed=17)
+    st.stain(mouth(st) + (0, -.01, -.13), .10, .9)
+
+
+@look(rig='avg', kinds=['walker'], skin='young_caucasian_male', age=.55, clothes=['male_casualsuit05', 'shoes02'],
+      targets={'head/head-rectangular': 1.0, 'nose/nose-scale-vert-incr': .9, 'nose/nose-hump-incr': .8, 'nose/nose-point-width-decr': .8,
+               **both('cheek/*cheek-bones-incr', .9), **both('cheek/*cheek-volume-decr', .8), 'asym/asym-eye-3-r': .8, 'eyebrows/eyebrows-angle-up': .8},
+      budget=dict(body=3600, cloth=4900, shoes=800, locks=1000, teeth=1000, tongue=300, flesh=900),
+      paint=dict(tone='grey', veins=.6, sores=.4, peel=.4, sockets=.9,
+                 cloth=dict(top=(.43, .335, .25), legs=(.42, .46, .54), grime=.6, mud=.3, contrast=.6), hair=dict(colour=(.10, .085, .07), thin=.2)))
+def avg_jacket(st):
+    """A man in a jacket: the lower jaw is gone, the tongue hangs on the throat."""
+    st.refine()
+    st.keep_skin()
+    st.tufts(scalp(st), 160, .070, 55, .022)
+    t = st.co['teeth']
+    m = mouth(st)
+    st.show['teeth'] = st.show['tongue'] = True
+    mid = m[2]
+
+    def gone(p):        # the lower face under the bite line, ahead of the ears
+        up = p[:, 2] - (mid - .002 + .018 * np.clip((p[:, 1] - m[1]) / .07, 0, 1))
+        down = (mid - .072) - p[:, 2]
+        rear = p[:, 1] - (m[1] + .072)
+        d = np.maximum(np.maximum(up, down), rear) + .011 * N.fbm(p, 40, 51, 4)
+        return np.where((np.abs(p[:, 0]) < .085) & (st.weight('body', 'head', 'neck') > .4), d, 1.0)
+    st.hole(gone, thick=.005)
+    st.cut('teeth', t[:, 2] > mid - .001)
+    st.push('teeth')
+    # the throat and the root of the tongue close the hole
+    a = np.arange(14) / 14 * 2 * np.pi
+    rows = [(-.020, .052), (-.034, .047), (-.050, .038), (-.060, .022)]
+    base = np.array([0, m[1] + .058, 0])
+    vs = [np.array([math.cos(w) * r * 1.0, base[1] + .012 + math.sin(w) * r * .82, mid + dz + .010 * math.sin(3 * w)]) for dz, r in rows for w in a]
+    vs = [v + .004 * N.fbm(np.array([v]), 60, 5, 3)[0] for v in vs] + [np.array([0, base[1] + .012, mid - .056])]
+    fs = [(i * 14 + j, i * 14 + (j + 1) % 14, (i + 1) * 14 + (j + 1) % 14, (i + 1) * 14 + j) for i in range(3) for j in range(14)]
+    fs += [(3 * 14 + j, 3 * 14 + (j + 1) % 14, len(vs) - 1) for j in range(14)]
+    st.add('flesh', 'flesh', vs, fs, {'head': .6, 'neck_01': .4})
+    p = [(0.0, .050, -.026), (.002, .022, -.030), (.006, .000, -.046), (.010, -.010, -.072), (.012, -.012, -.100), (.010, -.010, -.122)]
+    st.tube('flesh', 'flesh', [np.array([x, m[1] + y, mid + z]) for x, y, z in p], np.array([.017, .018, .017, .015, .012, .006]),
+            {'head': 1.0}, 52, 9, .12, .5)
+    st.show['tongue'] = False
+    for i in range(4):
+        w = (i - 1.5) / 1.5
+        p0 = np.array([.045 * w, m[1] + .030 + .03 * abs(w), mid - .030])
+        ln = .035 + .022 * ((i * 7) % 3)
+        st.tube('flesh', 'flesh', [p0 + np.array([.004 * math.sin(4 * x + i), -.010 * x, -ln * x]) for x in np.linspace(0, 1, 5)],
+                np.array([.015, .014, .011, .010, .005]), {'head': .7, 'neck_01': .3}, 60 + i, 6, .4, .35)
+    st.marks.append((np.array([0, m[1] + .03, mid - .05]), FRONT, .06, 1.0))
+    st.stain(np.array([0, m[1] + .02, mid - .20]), .13, 1.0)
+    c, n = st.at('spine_02', .3, (-.7, -.8, 0))
+    st.crater(c, n, .06, .02, 54, limb='spine')
+    rags(st, 'male_casualsuit05', sleeve=(None, 1.45), holes=[(c, .075), (st.at('calf_l', .02, FRONT)[0], .06), (st.at('spine_03', .3, (.4, 1, 0))[0], .06),
+         (st.at('thigh_r', .6, (-.4, -1, 0))[0], .05, (1, 1, 1.7))], legs=(.05, .12), seed=23)
+
+
+@look(rig='avg', kinds=['walker'], skin='middleage_caucasian_male', age=.6, clothes=['male_casualsuit06'],
+      targets={'head/head-round': 1.0, 'head/head-fat-incr': .3, 'nose/nose-curve-concave': 1.0, 'nose/nose-point-up': .8, 'nose/nose-scale-vert-decr': .7,
+               'chin/chin-prominent-decr': .9, 'chin/chin-height-decr': .6, 'eyes/l-eye-trans-down': .5, 'ears/r-ear-wing-incr': 1.0, 'ears/l-ear-wing-incr': 1.0,
+               'asym/asym-cheek-1-l': .8, 'mouth/mouth-lowerlip-volume-incr': .9},
+      budget=dict(body=7000, cloth=3200, locks=1000, teeth=800, tongue=60, bone=700),
+      paint=dict(tone='yellow', veins=.9, sores=.8, peel=.5, sockets=.9,
+                 cloth=dict(top=(.78, .71, .52), legs=(.47, .42, .34), grime=.7, mud=.35, logo='white'), hair=dict(colour=(.24, .20, .15), thin=.5)))
+def avg_vest(st):
+    """A torn white undershirt, the shoulder bitten to the bone, ribs on the right side, barefoot."""
+    st.jaw(25, 4)
+    st.refine()
+    rib_relief(st, .003, .003)
+    st.keep_skin()
+    st.tufts(scalp(st), 130, .035, 65, .018)
+    c, n = st.at('spine_02', .55, (-.95, -.45, 0))
+    st.crater(c, n, .080, .030, 61, stretch=(Z, 1.15), limb='spine')
+    st.rib_cage(c, side=-1, rows=range(2, 6), top=st.H['spine_03'][2] + .07, gap=.034, r=.0068)
+    s, n = st.at('upperarm_l', .08, (.45, -.35, .8))
+    st.crater(s, n, .058, .022, 62, limb=('upperarm_l', 'clavicle_l', 'spine_03'))
+    a, b = st.H['clavicle_l'] + (.03, -.012, .012), st.H['upperarm_l'] + (.01, -.012, .012)
+    st.tube('bone', 'bone', [a + (b - a) * t for t in np.linspace(0, 1.1, 7)], .0085, 'skin', 63, 7, .2)
+    f, n = st.at('head', .30, (.8, -.55, 0), outside=True)
+    st.crater(f, n, .028, .009, 64, limb='head')
+    m = mouth(st)
+    face_hole(st, m + (.034, .012, .006), .024, 66, (1, 1.4, 1.1))
+    rags(st, 'male_casualsuit06', hem=.565, sleeve=(.12, .16), holes=[(c, .10), (s, .085), (st.at('spine_01', .4, (.6, -.8, 0))[0], .045),
+         (st.at('calf_r', .05, FRONT)[0], .06), (st.at('spine_02', .3, BACK)[0], .06, (1, 1, 1.6))], legs=(.13, .06), seed=29, rough=.045)
+    st.stain(mouth(st) + (.01, -.01, -.12), .11, 1.0)
+
+
+@look(rig='avg', kinds=['walker'], skin='old_caucasian_male', age=.9, clothes=['male_elegantsuit01', 'shoes03'],
+      targets={'head/head-oval': 1.0, 'head/head-fat-decr': .8, 'nose/nose-hump-incr': 1.0, 'nose/nose-point-down': 1.0, **both('cheek/*cheek-volume-decr', 1.0),
+               'chin/chin-prominent-incr': .9, 'forehead/forehead-scale-vert-incr': .9, 'forehead/forehead-temple-decr': 1.0, **both('eyes/*eye-bag-incr', 1.0),
+               'asym/asym-mouth-1-r': 1.0},
+      budget=dict(body=3700, cloth=5000, shoes=700, locks=1000, teeth=900, tongue=80),
+      paint=dict(tone='purple', veins=.7, sores=.5, peel=.7, sink=.9, sockets=1.0,
+                 cloth=dict(top=(.50, .50, .53), legs=(.46, .46, .49), grime=.75, mud=.5, damp=.6, contrast=.45), hair=dict(colour=(.42, .41, .38), thin=.5)))
+def avg_suit(st):
+    """Buried in his suit: the skull is bare on one side, no lips, earth all over."""
+    st.jaw(18, -5)
+    st.refine()
+    st.keep_skin()
+    f, n = st.at('head', .72, (.75, -.45, .45), outside=True)
+    bare_skull(st, f, n, .062, 71)
+    st.tufts(scalp(st), 130, .060, 75, .020, bald=(f, .072))
+    st.nose_out(76)
+    m = mouth(st)
+    face_hole(st, m + (.016, .004, -.002), .025, 72, (1.35, 1.3, 1.0), .003)
+    c, n = st.at('spine_03', .1, (-.35, -.95, 0))
+    st.crater(c, n, .05, .02, 73, limb='spine')
+    rags(st, 'male_elegantsuit01', sleeve=(1.5, None), holes=[(c, .06), (st.at('calf_l', .0, FRONT)[0], .055), (st.at('spine_02', .5, (-.4, 1, 0))[0], .075, (1, 1, 1.5)),
+         (st.at('upperarm_r', .5, (-.4, -.9, 0))[0], .045)], legs=(.06, .10), seed=37)
+
+
+@look(rig='avg', kinds=['maimed'], skin='young_caucasian_male2', age=.6, clothes=['male_casualsuit03', 'shoes05'],
+      targets={'head/head-diamond': 1.0, 'nose/nose-width1-incr': 1.0, 'nose/nose-flaring-incr': .9, 'nose/nose-base-down': .7, 'chin/chin-cleft-incr': 1.0,
+               'chin/chin-height-incr': .8, 'eyes/l-eye-corner1-down': .9, 'asym/asym-jaw-2-r': 1.0, 'asym/asym-eye-5-l': .9, 'mouth/mouth-cupidsbow-incr': .8},
+      budget=dict(body=4600, cloth=4300, shoes=800, locks=1000, teeth=800, tongue=60, flesh=900, bone=260),
+      paint=dict(tone='grey', veins=.7, sores=.6, peel=.5, sockets=.85, fresh=.9,
+                 cloth=dict(tint=(1, .90, .80), fade=.35, light=1.55, legs=(.44, .48, .54), grime=.65, mud=.3), hair=dict(colour=(.23, .15, .085), thin=.35)))
+def avg_maimed(st):
+    """The left arm is torn off over the elbow."""
+    st.jaw(23, 6)
+    st.refine()
+    st.keep_skin()
+    st.tufts(scalp(st), 160, .080, 85, .022)
+    st.stump('upperarm_l', .62, 81, .055, 8, .11)
+    f, n = st.at('head', .40, (.7, -.7, 0), outside=True)
+    st.crater(f, n, .034, .016, 82, limb='head')
+    m = mouth(st)
+    face_hole(st, m + (.030, .010, .006), .020, 86, (1, 1.4, 1.1))
+    c, n = st.at('spine_02', .2, (.75, -.6, 0))
+    st.crater(c, n, .065, .024, 83, limb='spine')
+    rags(st, 'male_casualsuit03', sleeve=(None, 1.3), holes=[(c, .085), (st.at('thigh_r', .8, (-.3, -1, 0))[0], .06, (1, 1, 1.5)),
+         (st.at('spine_03', .0, BACK)[0], .055)], legs=(.12, .05), seed=43)
+    st.stain(st.H['upperarm_l'] + (0, 0, -.10), .20, 1.0)
+    st.stain(mouth(st) + (0, -.01, -.12), .08, .9)
+
+
+@look(rig='avg', kinds=['crawler'], skin='old_caucasian_male', age=.7, clothes=['male_casualsuit01'],
+      targets={'head/head-triangular': 1.0, 'nose/nose-greek-incr': 1.0, 'nose/nose-scale-horiz-incr': .9, 'chin/chin-width-incr': 1.0, 'chin/chin-jaw-drop-incr': .8,
+               **both('cheek/*cheek-volume-decr', .9), 'eyebrows/eyebrows-angle-down': 1.0, 'asym/asym-brown-2-r': 1.0, 'forehead/forehead-nubian-incr': 1.0,
+               'neck/neck-scale-horiz-decr': .6},
+      budget=dict(socket=170, body=4700, cloth=3300, locks=1000, teeth=900, tongue=100, flesh=1700, bone=420, guts=1300),
+      paint=dict(tone='green', veins=.7, sores=.8, peel=.6, sockets=1.0, fresh=.9, dirt=1.0,
+                 cloth=dict(top=(.52, .47, .30), legs=(.40, .38, .35), grime=.8, mud=.45), hair=dict(colour=(.12, .10, .08), thin=.45)))
+def avg_crawler(st):
+    """The legs are torn off, one in the thigh, one at the knee; the flesh and the bowels trail behind."""
+    st.jaw(20, -6)
+    st.refine()
+    st.keep_skin()
+    st.tufts(scalp(st), 140, .060, 96, .020)
+    st.eye_out(1, 97)
+    st.stump('thigh_r', .52, 91, .07, 9, .20)
+    st.stump('calf_l', .16, 92, .05, 8, .17, bones=2)
+    m = mouth(st)
+    face_hole(st, m + (-.034, .012, .004), .020, 93, (1, 1.4, 1))
+    c, n = st.at('pelvis', .7, (-.25, -1, 0))
+    st.crater(c, n, .075, .035, 94, stretch=(X, 1.4), limb=('spine', 'pelvis'))
+    guts(st, c + (0, .01, -.01), n, 7, 3, .0145, .46, .05, {'pelvis': 1.0})
+    c2, n = st.at('spine_03', .2, (.45, 1, 0))
+    st.crater(c2, n, .055, .016, 95, limb='spine')
+    rags(st, 'male_casualsuit01', hem=.55, sleeve=(1.2, 1.5), holes=[(c, .11, (1.3, 1, 1)), (c2, .075), (st.at('spine_02', .4, (-.7, .7, 0))[0], .05)], seed=47,
+         rough=.06)
+
+
+@look(rig='fem', kinds=['walker'], skin='middleage_caucasian_female', age=.6, clothes=['female_elegantsuit01', 'shoes04'],
+      targets={'head/head-oval': .9, 'nose/nose-curve-concave': .8, 'nose/nose-scale-vert-decr': .5, **both('cheek/*cheek-bones-incr', .9),
+               **both('cheek/*cheek-volume-decr', .8), 'mouth/mouth-scale-horiz-decr': .6, 'chin/chin-triangle': .7, 'asym/asym-eye-2-l': .9},
+      budget=dict(body=5300, cloth=3300, shoes=700, locks=1400, teeth=700, tongue=80, flesh=300),
+      paint=dict(tone='green', veins=.7, sores=.6, peel=.5, sockets=1.0, hair=dict(colour=(.20, .155, .10), rough=.55),
+                 cloth=dict(top=(.72, .60, .55), legs=(.42, .36, .40), grime=.6, mud=.3, contrast=.8)))
+def fem_blouse(st):
+    """A torn blouse and skirt, the cheek and the side of the neck are eaten away."""
+    st.jaw(22, 6)
+    st.refine()
+    st.keep_skin()
+    m = mouth(st)
+    st.locks(110, scalp(st, .01), .30, .026, 101, 6)
+    face_hole(st, m + (-.036, .014, .010), .026, 101, (1, 1.4, 1.2))
+    c, n = st.at('neck_01', .3, (-.8, -.5, 0))
+    st.crater(c, n, .042, .017, 102, limb=('neck', 'spine_03', 'head', 'clavicle'))
+    t, n = st.at('thigh_l', .62, (.3, -1, 0))
+    st.crater(t, n, .05, .018, 103, stretch=(Z, 1.6), limb='thigh_l')
+    b, n = st.at('spine_01', .6, (.3, -.9, 0))
+    st.crater(b, n, .05, .02, 104, limb=('spine', 'pelvis'))
+    rags(st, 'female_elegantsuit01', hem=.585, sleeve=(.7, 1.4), legs=(.30, .36), holes=[(b, .075), (c, .06), (t, .07, (1, 1, 1.6)),
+         (st.at('spine_03', .1, BACK)[0], .06, (1.4, 1, .8))], seed=53, rough=.055)
+    st.stain(m + (-.02, -.01, -.13), .11, 1.0)
+
+
+@look(rig='fem', kinds=['walker', 'runner'], skin='young_caucasian_female2', age=.45, clothes=['female_sportsuit01', 'shoes06'],
+      targets={'head/head-round': .8, 'nose/nose-hump-decr': .9, 'nose/nose-point-up': .9, 'nose/nose-width2-decr': .7, 'mouth/mouth-scale-horiz-incr': .7,
+               'chin/chin-prominent-decr': .7, 'eyes/l-eye-scale-incr': .8, 'eyes/r-eye-scale-incr': .8, 'forehead/forehead-scale-vert-incr': .8, 'asym/asym-jaw-1-r': 1.0},
+      budget=dict(body=6300, cloth=2600, shoes=800, locks=1200, teeth=800, tongue=60, bone=500),
+      paint=dict(tone='grey', veins=.8, sores=.4, peel=.4, sockets=.95, hair=dict(colour=(.045, .04, .04), rough=.5),
+                 cloth=dict(top=(.54, .24, .215), legs=(.38, .40, .45), contrast=.45, grime=.65, mud=.3, logo='tint', logo_z=.6)))
+def fem_sport(st):
+    """Sports clothes; ribs on the left side, a chewed forearm, half of the scalp is gone."""
+    st.jaw(20, -4)
+    st.refine()
+    rib_relief(st, .004, .004)
+    st.keep_skin()
+    f, n = st.at('head', .75, (-.75, -.15, .5), outside=True)
+    grow = scalp(st)
+    st.locks(95, lambda co, nr: grow(co, nr) & (np.linalg.norm(co - f, axis=1) > .075), .36, .022, 111, 6)
+    bare_skull(st, f, n, .060, 112)
+    c, n = st.at('spine_02', .35, (.9, -.55, 0))
+    st.crater(c, n, .068, .028, 113, limb='spine')
+    st.rib_cage(c, side=1, rows=range(3, 7), top=st.H['spine_03'][2] + .065, gap=.030, r=.0055)
+    a, n = st.at('lowerarm_l', .45, (.6, -.7, .2))
+    st.crater(a, n, .030, .012, 114, stretch=(st.H['hand_l'] - st.H['lowerarm_l'], 1.8), limb='lowerarm_l')
+    m = mouth(st)
+    face_hole(st, m + (.030, .010, .0), .020, 116, (1, 1.4, 1.1))
+    rags(st, 'female_sportsuit01', holes=[(st.at('thigh_r', .6, (-.4, -1, 0))[0], .07, (1, 1, 1.5)), (st.at('calf_l', .35, (.7, -.6, 0))[0], .05, (1, 1, 2)),
+         (st.at('spine_03', .2, (.7, .8, 0))[0], .05)], legs=(.12, .20), sleeve=(None, .25), seed=59)
+    st.stain(mouth(st) + (0, -.01, -.10), .09, 1.0)
+
+
+@look(rig='fem', kinds=['screamer'], skin='old_caucasian_female', age=.75, clothes=[], gown=True,
+      targets={**{k: v for k, v in GAUNT.items() if 'stomach' not in k}, 'head/head-scale-vert-incr': .9, 'nose/nose-volume-decr': .8, 'nose/nose-hump-incr': .6,
+               'eyes/l-eye-scale-incr': 1.0, 'eyes/r-eye-scale-incr': 1.0, 'mouth/mouth-scale-horiz-decr': .5, 'chin/chin-width-decr': 1.0},
+      budget=dict(body=7600, gown=2400, locks=1600, teeth=1300, tongue=200),
+      paint=dict(tone='pale', veins=1.0, sores=.4, peel=.35, sockets=1.0, sink=.7, eyes=dict(fog=.95, colour=(.80, .80, .74)), hair=dict(colour=(.36, .34, .30), rough=.6),
+                 gown=dict(colour=(.80, .76, .68), fade=.2, grime=.55, mud=.35, damp=.4)))
+def fem_scream(st):
+    """The jaw is torn wide open, the cheeks are split up to the ears; grey hair, thin arms."""
+    bony(st, .75)
+    hollow(st, .7)
+    st.jaw(43, 0, .016)
+    st.refine()
+    rib_relief(st, .005, .006)
+    st.keep_skin()
+    st.locks(110, scalp(st, .01), .42, .026, 121, 7)
+    m = mouth(st)
+    for s in (1, -1):
+        face_hole(st, m + (s * .036, .030, -.018), .024, 122 + s, (.8, 1.5, 1.35), .003)
+    c, n = st.at('neck_01', .2, (.2, -1, 0))
+    st.crater(c, n, .030, .010, 124, limb=('neck', 'spine_03'))
+    b, n = st.at('spine_01', .5, (-.6, -.7, 0))
+    st.crater(b, n, .05, .016, 125, limb=('spine', 'pelvis'))
+    gown_tears(st, .34, ((2.2, .030), (-.9, .034), (.9, .022)), ((b, .07), (st.at('spine_03', .25, (.35, -1, 0))[0], .05), (st.at('spine_02', .5, BACK)[0], .075)), 63)
+    st.stain(m + (0, -.01, -.16), .12, 1.0)
+
+
+@look(rig='fat', kinds=['fat'], skin='middleage_caucasian_male', age=.65, clothes=['male_casualsuit04', 'shoes02'],
+      targets={'head/head-fat-incr': 1.0, 'neck/neck-double-incr': 1.0, **both('cheek/*cheek-volume-incr', 1.0), 'nose/nose-volume-incr': 1.0,
+               'eyes/l-eye-scale-decr': .8, 'eyes/r-eye-scale-decr': .8, 'mouth/mouth-lowerlip-volume-incr': 1.0, 'asym/asym-cheek-2-r': 1.0},
+      budget=dict(socket=170, body=6200, cloth=3700, shoes=800, locks=1000, teeth=800, tongue=60, flesh=500),
+      paint=dict(tone='green', veins=1.0, sores=1.0, peel=.4, sockets=.8, sink=.8,
+                 cloth=dict(top=(.66, .60, .47), legs=(.38, .42, .50), grime=.75, mud=.3, logo='tint', contrast=.4), hair=dict(colour=(.16, .12, .08), thin=.45)))
+def fat_shirt(st):
+    """The shirt burst over the swollen belly."""
+    st.bloat(.365, .43, .36, .26)
+    swell(st, 'upperarm', .38)
+    swell(st, 'lowerarm', .20)
+    swell(st, 'thigh', .30)
+    swell(st, 'calf', .22)
+    st.jaw(22)
+    st.refine()
+    st.keep_skin()
+    st.tufts(scalp(st), 140, .045, 138, .020)
+    st.eye_out(-1, 139)
+    for i, (b, t, w, r) in enumerate((('spine_01', .4, (.45, -.9, 0), .050), ('spine_01', .0, (-.35, -1, 0), .038), ('spine_02', .4, (-.75, -.6, 0), .042),
+                                      ('pelvis', .5, (.1, -1, 0), .030), ('spine_01', .8, (-.05, -1, 0), .026))):
+        c, n = st.at(b, t, w)
+        st.crater(c, n, r, .012, 131 + i, rim=.45, limb=('spine', 'pelvis'))
+    f, n = st.at('head', .35, (.75, -.6, 0), outside=True)
+    st.crater(f, n, .036, .011, 137, limb='head')
+    rags(st, 'male_casualsuit04', hem=.690, sleeve=(.62, .45), holes=[(st.at('spine_03', .2, (.2, -1, 0))[0], .05), (st.at('spine_02', .5, (-.4, 1, 0))[0], .09, (1, 1, 1.4)),
+         (st.at('calf_r', .05, FRONT)[0], .07)], legs=(.09, .05), seed=67, rough=.075)
+    st.stain(mouth(st) + (0, -.02, -.16), .15, .9)
+
+
+@look(rig='fat', kinds=['fat'], skin='old_caucasian_male', age=.85, clothes=['male_casualsuit02'],
+      targets={'head/head-fat-incr': 1.0, 'head/head-square': 1.0, 'neck/neck-double-incr': 1.0, 'nose/nose-point-down': .9, 'nose/nose-width1-incr': 1.0,
+               **both('eyes/*eye-bag-incr', 1.0), 'chin/chin-prognathism-incr': .9, 'mouth/mouth-angles-down': 1.0, 'ears/l-ear-scale-incr': 1.0, 'ears/r-ear-scale-incr': 1.0},
+      budget=dict(body=9200, cloth=2100, teeth=800, tongue=80, flesh=800),
+      paint=dict(tone='yellow', veins=1.0, sores=1.0, peel=.7, sockets=.9, sink=1.0,
+                 cloth=dict(legs=(.50, .43, .33), grime=.8, mud=.45)))
+def fat_bare(st):
+    """Bald, bare to the belt: a marbled bloated body, a sore opened on the side."""
+    st.bloat(.40, .47, .38, .29, .03, .06)
+    swell(st, 'upperarm', .45)
+    swell(st, 'lowerarm', .25)
+    swell(st, 'thigh', .34)
+    swell(st, 'calf', .28)
+    st.jaw(22, 4)
+    st.refine()
+    st.keep_skin()
+    c, n = st.at('spine_01', .5, (.75, -.7, 0))
+    st.crater(c, n, .085, .040, 141, stretch=(Z, 1.3), limb=('spine', 'pelvis'), rim=.5)
+    guts(st, c, n, 9, 2, .017, .13, .05, name='flesh')
+    for i, (b, t, w, r) in enumerate((('spine_02', .6, (-.55, -.85, 0), .040), ('spine_01', .2, (-.3, -1, 0), .034), ('spine_03', .2, (.5, .9, 0), .045),
+                                      ('spine_02', .0, (-.9, .3, 0), .036))):
+        a, n = st.at(b, t, w)
+        st.crater(a, n, r, .011, 142 + i, rim=.5, limb=('spine', 'pelvis'))
+    f, n = st.at('head', .70, (-.6, -.6, .5), outside=True)
+    bare_skull(st, f, n, .042, 148)
+    m = mouth(st)
+    face_hole(st, m + (.006, .006, -.004), .026, 149, (1.4, 1.3, 1.0), .003)
+    rags(st, 'male_casualsuit02', up=False, legs=(.26, .10), holes=[(st.at('thigh_l', .5, (.5, -.9, 0))[0], .06, (1, 1, 1.5))], seed=71, rough=.07)
+    st.stain(mouth(st) + (0, -.02, -.15), .14, 1.0)
+
+
+@look(rig='brute', kinds=['brute'], skin='middleage_caucasian_male', age=.55, clothes=['male_casualsuit04'], res=2048, tris=(4200, 1300),
+      targets={'head/head-square': 1.0, 'chin/chin-width-incr': 1.0, 'chin/chin-prominent-incr': 1.0, 'chin/chin-bones-incr': 1.0, 'eyebrows/eyebrows-trans-down': 1.0,
+               'forehead/forehead-nubian-incr': 1.0, 'nose/nose-compression-compress': 1.0, 'nose/nose-volume-decr': .8, 'eyes/l-eye-scale-decr': 1.0,
+               'eyes/r-eye-scale-decr': .8, 'torso/torso-muscle-pectoral-incr': 1.0, 'torso/torso-muscle-dorsi-incr': 1.0, 'asym/asym-jaw-1-l': 1.0},
+      budget=dict(body=9000, cloth=2600, teeth=800, tongue=80, bone=1700, flesh=600),
+      paint=dict(tone='purple', veins=1.0, sores=.7, peel=.8, sockets=1.0, sink=.6, fresh=.9, bone_blood=.0,
+                 cloth=dict(top=(.55, .50, .42), legs=(.42, .45, .42), grime=.9, mud=.4, logo='tint', contrast=.5)))
+def brute(st):
+    """A mountain of muscle with one huge arm: the skin burst, bone plates grow through it."""
+    s = st.S / 1.77
+    swell(st, 'upperarm', .34, 'r')
+    swell(st, 'lowerarm', .22, 'r')
+    swell(st, 'upperarm', .20, 'l')
+    swell(st, 'thigh', .10)
+
+    def hump(co, part):         # the right shoulder and the neck swell
+        w = np.clip(st.weight(part, 'spine_03', 'clavicle', 'upperarm', 'neck'), 0, 1)
+        c = st.H['clavicle_r'] * .35 + st.H['upperarm_r'] * .65 + (0, .06, .04)
+        d = (co - c) / (np.array([.26, .24, .20]) * s)
+        g = np.exp(-(d ** 2).sum(1)) * w
+        return co + (co - c + (0, .02, .06)) * (g * .42)[:, None]
+    st.shape(hump)
+    st.jaw(12, 5)
+    st.refine()
+    st.keep_skin()
+
+    def raw(co, nr):            # the great arm, the chest on its side and the back have no skin
+        arm = st.weight('body', 'upperarm_r', 'lowerarm_r') * .62
+        c = st.H['upperarm_r'] * .6 + st.H['spine_03'] * .4
+        chest = np.exp(-(np.linalg.norm(co - c, axis=1) / (.26 * s)) ** 2) * .75
+        back = np.exp(-(np.linalg.norm((co - st.H['spine_02'] - np.array([.10, .12, .0]) * s) / (1, 1, 1.5), axis=1) / (.17 * s)) ** 2) * .6
+        return np.maximum(np.maximum(arm, chest), back)
+    flay(st, raw, 151, .007 * s)
+    m = mouth(st)
+    face_hole(st, m + (0, .008, .0), .026, 152, (1.6, 1.3, .9), .005)
+    c, n = st.at('spine_02', .4, (.8, -.6, 0))
+    st.crater(c, n, .075 * s, .035 * s, 153, limb='spine')
+    st.rib_cage(c, side=1, rows=range(2, 6), top=st.H['spine_03'][2] + .08 * s, gap=.040 * s, r=.0085 * s, inset=.012 * s)
+    tr = st.tree()
+    for i, (b, t, w, sz, bn) in enumerate((
+            ('upperarm_r', .05, (-.5, .1, 1), (.24, .22), 'skin'), ('upperarm_r', .42, (-.6, .2, .7), (.19, .17), {'upperarm_r': 1.0}),
+            ('lowerarm_r', .25, (-.4, .2, .8), (.17, .20), {'lowerarm_r': 1.0}), ('lowerarm_r', .62, (-.3, .1, .9), (.15, .19), {'lowerarm_r': 1.0}),
+            ('spine_03', .55, (-.35, 1, .0), (.17, .19), 'skin'), ('spine_03', .0, (.0, 1, 0), (.13, .16), 'skin'),
+            ('spine_02', .3, (.0, 1, 0), (.12, .14), 'skin'), ('upperarm_l', .05, (.5, .2, 1), (.15, .14), 'skin'))):
+        p, n = st.at(b, t, w, tree=tr)
+        st.crater(p, n, max(sz) * .62, .006, 160 + i, rim=1.0, limb=None)
+        plate(st, p - n * .004, n, sz[0], sz[1], 170 + i, bn, .030, Q.unit(st.end(b) - st.H[b]) if 'arm' in b else Z)
+    for i in range(4):          # spikes on the elbow side and the knuckles
+        k = ('index', 'middle', 'ring', 'pinky')[i]
+        p = st.H[f'{k}_01_r']
+        d = Q.unit(st.H[f'{k}_01_r'] - st.H['hand_r'])
+        o = Q.unit(np.cross(d, st.H['index_01_r'] - st.H['pinky_01_r']))
+        o = o if o[2] > 0 else -o
+        st.tube('bone', 'bone', [p - o * .01, p + o * .035 + d * .02, p + o * .07 + d * .055], np.array([.022, .016, .003]), {f'{k}_01_r': 1.0}, 180 + i, 6, .2)
+    rags(st, 'male_casualsuit04', hem=.64, legs=(.20, .11), sleeve=(.10, -.25), holes=[(st.at('thigh_l', .55, (.5, -1, 0))[0], .10, (1, 1, 1.6)),
+         (st.at('spine_01', .5, (.2, -1, 0))[0], .16), (st.at('thigh_r', .5, (-.4, .8, 0))[0], .09)], seed=79, rough=.10)
+    st.stain(m + (0, -.02, -.20), .20, 1.0)
+
+
+@look(rig='siren', kinds=['siren'], skin='young_caucasian_female', age=.6, clothes=[], gown=True, res=2048, tris=(4000, 1300),
+      targets={**{k: v for k, v in GAUNT.items() if 'stomach' not in k}, 'head/head-scale-vert-incr': 1.0, 'head/head-scale-horiz-decr': .8, 'nose/nose-volume-decr': .9,
+               'eyes/l-eye-scale-incr': 1.0, 'eyes/r-eye-scale-incr': 1.0, 'mouth/mouth-scale-horiz-incr': 1.0, 'eyes/l-eye-trans-down': .5, 'eyes/r-eye-trans-down': .5,
+               **both('hands/*hand-fingers-diameter-decr', .8)},
+      budget=dict(body=6200, gown=3000, locks=2900, locks_front=1300, teeth=900, tongue=120, bone=300),
+      paint=dict(tone='drowned', veins=1.0, sores=.3, peel=.55, sockets=1.0, sink=.6, dirt=.5, eyes=dict(fog=.98, colour=(.86, .87, .83)),
+                 hair=dict(colour=(.022, .022, .025), rough=.22),
+                 gown=dict(colour=(.62, .63, .62), fade=.2, grime=.6, mud=.3, damp=.8)))
+def siren(st):
+    """Drowned: very long arms and fingers, a torn grey dress, wet black hair over the face."""
+    bony(st, 1.05)
+    hollow(st, 1.0)
+    st.jaw(28, 0, .006)
+    st.refine()
+    rib_relief(st, .006, .009)
+    st.keep_skin()
+    grow = scalp(st, .035)
+    st.locks(150, grow, .85, .030, 191, 9, stick=.010)
+    h = st.H['head']
+    s = st.S / 1.77
+    edge = lambda co, nr: grow(co, nr) & (co[:, 1] < h[1] - .035 * s) & (co[:, 2] < h[2] + .19 * s)
+    st.locks(60, edge, .74, .026, 192, 10, start=(0, -1.6, .1), stick=.013, name='locks_front')
+    m = mouth(st)
+    face_hole(st, m + (0, .006, -.012), .026, 193, (1.2, 1.2, 1.2), .003)
+    c, n = st.at('spine_03', .0, (.45, -.9, 0))
+    st.crater(c, n, .06, .018, 194, limb='spine')
+    a, n = st.at('lowerarm_r', .3, (-.6, -.6, .3))
+    st.crater(a, n, .030, .010, 195, stretch=(st.H['hand_r'] - st.H['lowerarm_r'], 2.5), limb='lowerarm_r')
+    gown_tears(st, .13, ((-1.9, .030), (.5, .036), (2.5, .028), (-.7, .02)),
+               ((c, .075), (st.at('spine_01', .5, (-.7, -.6, 0))[0], .07), (st.at('spine_02', .5, BACK)[0], .10)), 83)
+    st.stain(m + (0, -.01, -.2), .15, .6)
+
+
+@look(rig='glutton', kinds=['glutton'], skin='old_caucasian_male', age=.7, clothes=['male_casualsuit04'], res=2048, tris=(4200, 1300),
+      targets={'head/head-fat-incr': 1.0, 'neck/neck-double-incr': 1.0, 'head/head-round': 1.0, 'eyes/l-eye-scale-decr': 1.0, 'eyes/r-eye-scale-decr': 1.0,
+               'nose/nose-compression-compress': 1.0, 'mouth/mouth-scale-horiz-incr': 1.0, **both('cheek/*cheek-volume-incr', 1.0), 'asym/asym-jaw-3-l': 1.0},
+      budget=dict(body=7800, cloth=1800, teeth=800, tongue=100, bone=900, guts=3000, flesh=700),
+      paint=dict(tone='yellow', veins=1.0, sores=1.0, peel=.6, sockets=.9, sink=1.0, fresh=1.0,
+                 cloth=dict(legs=(.46, .40, .32), grime=.9, mud=.4)))
+def glutton(st):
+    """A colossal belly that split from the chest to the groin: ribs like teeth, the bowels fall out."""
+    s = st.S / 1.77
+    st.bloat(.43, .52, .40, .31, .03, .06, .15)
+    swell(st, 'thigh', .12)
+    swell(st, 'upperarm', .25)
+    st.jaw(24, -5, .006)
+    st.refine()
+    st.keep_skin()
+    c, n = st.at('spine_01', .35, (.03, -1, 0))
+    st.crater(c, n, .165 * s, .16 * s, 201, rough=.28, stretch=(Z, 1.75), limb=('spine', 'pelvis'), rim=1.3)
+    tr = st.skin0
+    for sd in (1, -1):          # broken ribs along both edges
+        for i in range(6):
+            z = c[2] + (.24 - .085 * i) * s
+            w = .165 * s * math.sqrt(max(1 - ((z - c[2]) / (.165 * s * 1.75)) ** 2, .1)) * 1.02
+            hit = tr.ray_cast((sd * w + c[0], c[1] - 1, z), (0, 1, 0))
+            if hit[0] is None:
+                continue
+            p = np.array(hit[0])
+            inn = np.array([-sd, 0, -.12])
+            st.tube('bone', 'bone', [p + np.array([sd * .05, .07, .02]) * s, p + (0, .012 * s, 0), p + inn * .045 * s + np.array([0, -.035, 0]) * s,
+                                     p + inn * .10 * s + np.array([0, -.040, 0]) * s], np.array([.016, .015, .012, .003]) * s, 'skin', 210 + i, 7, .25)
+    guts(st, c + np.array([0, .05, -.02]) * s, n, 3, 6, .026 * s, .34 * s, .045 * s, {'spine_01': .6, 'pelvis': .4})
+    guts(st, c + np.array([0, .06, .13]) * s, n, 8, 3, .022 * s, .20 * s, .05 * s, {'spine_01': 1.0})
+    for i, (b, t, w, r) in enumerate((('spine_02', .5, (-.8, -.6, 0), .06), ('spine_02', .3, (.85, -.4, 0), .055), ('spine_03', .1, (.4, 1, 0), .07),
+                                      ('thigh_r', .3, (-.5, -.8, 0), .05), ('upperarm_l', .5, (.5, -.7, .4), .045))):
+        a, n = st.at(b, t, w)
+        st.crater(a, n, r * s, .014, 220 + i, rim=.5)
+    m = mouth(st)
+    face_hole(st, m + (.018, .008, 0), .022, 230, (1.3, 1.3, 1))
+    rags(st, 'male_casualsuit04', up=False, legs=(.22, .13), holes=[(c + (0, 0, -.30 * s), .20 * s), (st.at('thigh_l', .6, (.4, -1, 0))[0], .09)], seed=89, rough=.10)
+    st.stain(c + (0, -.05, -.25 * s), .30 * s, 1.0)
+    st.stain(m + (0, -.03, -.15), .2, 1.0)

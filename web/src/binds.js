@@ -5,7 +5,7 @@
 const STORE = 'k16.keys';
 export const SLOT_CODES = [
   'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'KeyC', 'ControlLeft', 'KeyZ', 'KeyE', 'KeyR', 'KeyB', 'KeyN', 'KeyF', 'KeyT',
-  'KeyI', 'KeyM', 'KeyP', 'KeyV', 'KeyQ', 'KeyX', 'KeyL', 'KeyH', 'KeyG', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5',
+  'KeyI', 'KeyM', 'KeyP', 'KeyV', 'KeyQ', 'KeyX', 'KeyL', 'KeyH', 'KeyG', 'KeyJ', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5',
 ];
 const SLOTS = new Set(SLOT_CODES);
 const FIXED = new Set(['Escape', 'F5', 'F11', 'F12', 'MetaLeft', 'MetaRight']);      // the browser and the pause take these

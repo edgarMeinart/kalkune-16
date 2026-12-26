@@ -19,10 +19,20 @@ WASD move, mouse look, Shift run, Space jump, C/Ctrl crouch, Z lie down and get 
 M map of the whole territory (1 relief, 2 crowds of players, mouse wheel zoom ×1–×8), in a house the plan of its floor. W/S on a ladder: look at the rungs and hold W to climb, W at the top steps off. Each stair hall of each house
 has a vertical ladder from its top landing through hatches up to the roof; E opens and closes a hatch lid (all players
 see the same lids).
-P opens the page `Время и погода` of the pause: a slider and 6 buttons (dawn, morning, day, sunset, evening, night)
+The game speaks English, Latvian and Russian: the first page asks for the language. A name with a code word is a profile: it
+keeps the look, the guns, the money and what the people of the yard know of the player. Without a code word he is a guest.
+
+The siege: at 22:00 of the game, or with the button in the pause, the dead come out of the fields: 10 waves, 10 kinds, 3 bosses.
+A timer runs before each wave and ends with their howl. The players share their lives and cannot hurt each other. Some hide,
+play dead or dig themselves out. N switches the lamp on the chest.
+
+Six people stand in the yard. E talks to them, 1 to 3 answer, Enter opens a line for own words. They give jobs; the server also
+starts events for all (J takes part). A language model writes them, the server checks and plays them (README of the server).
+
+P opens the page of the time and the weather of the pause: a slider and 6 buttons (dawn, morning, day, sunset, evening, night)
 for the time of day, and a button for each of the 7 kinds of weather. A living player sets them for all players.
 The time then runs to the chosen hour in a few seconds, and the weather changes as quickly.
-The player with the name `SuperEdgar` has the button `Восстановить карту` in the pause: it rebuilds the 3
+The player with the profile `SuperEdgar` has the button `Restore the map` in the pause: it rebuilds the 3
 houses and the yard for all players at once (no holes, craters, broken glass and lamps; new armor items).
 Weapons: a player carries 2 main weapons, a pistol, the RPG-7 and C4 (keys 1–5). I opens the inventory: 13 guns and
 their modules (sights, suppressor, compensator, grips, bipod, laser, light, extended magazine, rounds, paint), all free,

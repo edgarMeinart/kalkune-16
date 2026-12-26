@@ -1,0 +1,4 @@
+zombies_*.glb, zombies_meta.json: made for this game by blender/build_zombies.py. Sources, all CC0 1.0 (public domain):
+- bodies, skins, clothes, hair, teeth: MakeHuman system assets and MPFB2 (https://static.makehumancommunity.org),
+- motion capture: Quaternius, Universal Animation Library 1 and 2 Standard (https://quaternius.com).
+The wounds, the painted textures, the dress, the long hair and the key posed clips are made by the scripts of this repository.

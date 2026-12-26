@@ -1,5 +1,6 @@
 import { el, fill, glyph, gunIcon, icon, keycap, ring } from './glyphs.js';
 import { label } from './binds.js';
+import { number, onLang, t } from './i18n.js';
 
 // The HUD: pictograms in place of text (AGENTS.md, section 2t). Each part keeps the signature of what it shows and
 // touches the page only when it changes. Names of players go in as text nodes only.
@@ -72,6 +73,9 @@ export function createHud() {
   /** True when `value` is new for the part `key`. */
   const fresh = (key, value) => sig[key] !== value && ((sig[key] = value), true);
 
+  // the texts for the screen readers in the new language: each part draws again
+  onLang(() => { for (const key of Object.keys(sig)) delete sig[key]; });
+
   ui.body.innerHTML = '<span class="man"></span><b></b>';
   const man = ui.body.firstChild, life = ui.body.lastChild;
   const breath = ring('aim'), air = ring('lungs'), boom = ring('fire2', 'bad');
@@ -129,7 +133,7 @@ export function createHud() {
       ui.body.classList.toggle('prone', pose === 'prone');
       man.innerHTML = bodySvg(pose, hp, armor);
       life.textContent = hp;
-      ui.body.setAttribute('aria-label', `Здоровье ${hp}, броня ${armor}`);
+      ui.body.setAttribute('aria-label', t('hud.health', { hp, armor }));
     },
     /**
      * The gun in the hand: { w, n, max, mode, c4, fuse (s, 0 = radio), radio (own radio charges), legs, rest, device,
@@ -159,17 +163,17 @@ export function createHud() {
       }
       ui.gun.replaceChildren(gunIcon(g.w), row);
       ui.gun.classList.toggle('loading', g.reload != null);
-      ui.gun.setAttribute('aria-label', `Патроны ${g.n} из ${g.max}`);
+      ui.gun.setAttribute('aria-label', t('hud.ammo', { n: g.n, max: g.max }));
     },
     /** The grenades: `counts` of the 3 kinds, `k` = the one that key G throws; null = none in the hand (dead, in a car). */
     nades(counts, k) {
       if (!fresh('nades', counts && `${counts}|${k}|${label('KeyG')}`)) return;
       ui.nades.hidden = !counts;
-      if (counts) fill(ui.nades, [keycap(label('KeyG')), ...counts.flatMap((n, i) => (i === k || n ? [icon(`gr${i}`, i === k ? (n ? 'on' : 'dim') : 'dim'), ...(i === k ? [el('b', '', String(n))] : [])] : []))], `Гранаты: ${counts.join(', ')}`);
+      if (counts) fill(ui.nades, [keycap(label('KeyG')), ...counts.flatMap((n, i) => (i === k || n ? [icon(`gr${i}`, i === k ? (n ? 'on' : 'dim') : 'dim'), ...(i === k ? [el('b', '', String(n))] : [])] : []))], t('hud.nades', { list: counts.join(', ') }));
     },
     /** The money for some seconds, with its change `gain`. */
     purse(money, gain = 0) {
-      fill(ui.purse, [icon('money'), el('b', '', String(money)), ...(gain ? [el('span', gain > 0 ? 'good' : 'bad', `${gain > 0 ? '+' : '−'}${Math.abs(gain)}`)] : [])], `Деньги: ${money}`);
+      fill(ui.purse, [icon('money'), el('b', '', number(money)), ...(gain ? [el('span', gain > 0 ? 'good' : 'bad', `${gain > 0 ? '+' : '−'}${number(Math.abs(gain))}`)] : [])], t('hud.money', { n: number(money) }));
       ui.purse.classList.add('on');
       clearTimeout(purseTimer);
       purseTimer = setTimeout(() => ui.purse.classList.remove('on'), PURSE_S * 1000);
@@ -278,7 +282,7 @@ export function createHud() {
       ui.boom.hidden = boomS < 0;
       if (boomS >= 0) {
         boom.set(h.boom / 10);
-        fill(ui.boom, [boom, keycap(label('KeyE')), locked ? icon('closed', 'bad ban') : icon('exit')], `Взрыв через ${boomS} с`);
+        fill(ui.boom, [boom, keycap(label('KeyE')), locked ? icon('closed', 'bad ban') : icon('exit')], t('car.boom', { n: boomS }));
       }
     },
     /**
@@ -331,7 +335,7 @@ export function createHud() {
       ui.boom.hidden = boomS < 0;
       if (boomS >= 0) {
         boom.set(h.boom / 10);
-        fill(ui.boom, [boom, keycap(label('KeyE')), icon('exit')], `Взрыв через ${boomS} с`);
+        fill(ui.boom, [boom, keycap(label('KeyE')), icon('exit')], t('car.boom', { n: boomS }));
       }
     },
     /** The guns of the BTR: { x, y (−1..1: where the shots go now), on, blocked, zoom (0 = no sight, 1 = near, 2 = far) }; null = none. */

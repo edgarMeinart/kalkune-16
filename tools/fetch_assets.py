@@ -3,7 +3,7 @@
 data/polyhaven/: Poly Haven textures of the entrance and the site (1k JPG colour and OpenGL normal maps), models
 (1k glTF), and the textures of the vest (2k colour, normal, AO/roughness/metal).
 web/public/soil/: Poly Haven soil layers (1k JPG colour and OpenGL normal maps); the game loads them at run time.
-data/ual/: Quaternius Universal Animation Library (glTF), the character animations.
+data/ual/: Quaternius Universal Animation Library 1 and 2 (glTF), the character animations.
 data/mpfb/: the MPFB2 Blender extension and the MakeHuman system assets (characters, clothes); not in git.
 data/sketchfab/: the Sketchfab models of the weapons and the car (blender/weapons/sources.json,
 blender/vehicles/sources.json, CC BY); not in git. A download
@@ -95,6 +95,9 @@ SOIL_TEXTURES = {
 }
 UAL = 'https://raw.githubusercontent.com/J-Ponzo/gltf-universal-animation-library/main/glTF/'
 UAL_FILES = ('AnimationLibrary_Godot_Standard.gltf', 'AnimationLibrary_Godot_Standard.bin')
+# Universal Animation Library 2 Standard (the zombies): a mirror of the free pack of https://quaternius.itch.io
+UAL2 = ('https://github.com/Code430Packs/Art-Sources/releases/download/ual2-standard-v1/'
+        'universal-animation-library-2-standard.zip')
 MPFB = {
     'add-on-mpfb-v2.0.18.zip': [
         'https://extensions.blender.org/download/sha256:c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad'
@@ -236,9 +239,14 @@ def fetch():
     ual = os.path.join(ROOT, 'data', 'ual')
     for name in UAL_FILES:
         save(UAL + name, os.path.join(ual, name))
+    pack = os.path.join(ual, os.path.basename(UAL2))
+    save(UAL2, pack)
+    with zipfile.ZipFile(pack) as z:
+        z.extract('UAL2_Standard.glb', ual)
     with open(os.path.join(ual, 'LICENSE.txt'), 'w', encoding='utf-8') as fh:
         fh.write('Quaternius Universal Animation Library (https://quaternius.com), CC0 (public domain).\n'
-                 f'glTF conversion: {UAL}\n')
+                 f'glTF conversion: {UAL}\n'
+                 f'Quaternius Universal Animation Library 2 Standard, CC0 (public domain), mirror: {UAL2}\n')
 
     for name, urls in MPFB.items():
         path = os.path.join(ROOT, 'data', 'mpfb', name)

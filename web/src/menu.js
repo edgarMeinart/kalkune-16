@@ -2,6 +2,8 @@ import { el, fill, glyph, gunIcon, icon, keycap } from './glyphs.js';
 import { bind, canBind, keyFor, keyName, label, resetKeys, slot } from './binds.js';
 import { asset } from './assets.js';
 import { carried, loadKit } from './arsenal.js';
+import { named } from './names.js';
+import { LANGS, lang, onLang, say, setLang, t } from './i18n.js';
 
 // The menus: the door of a flat with the name of the player, the keys, the settings (the circuit breakers of a stair
 // panel), the time and the weather. Each is a stage of 1920 × 1080 px that `fit` scales to the window. main.js owns
@@ -19,44 +21,45 @@ try {
 } catch { /* a broken value: the defaults */ }
 
 // ---------------------------------------------------------------- the graphics options (`gfx` of main.js)
+// [option (its text: `gfx.<option>`), pictogram]
 const BREAKERS = [
-  ['aa', 'edge', 'Края MSAA'], ['fxaa', 'edge', 'Края FXAA'], ['dynres', 'gauge', 'Держать 60'], ['ao', 'ao', 'Тень в углах'], ['shadows', 'shadow', 'Живые тени'],
-  ['bump', 'bump', 'Рельеф стен'], ['lod', 'far', 'Проще вдали'], ['grass', 'grass', 'Трава'], ['trees3d', 'tree', 'Объёмные деревья'], ['ssr', 'puddle', 'Отражения в лужах'],
-  ['bloom', 'glow', 'Свечение'], ['rays', 'rays', 'Лучи света'], ['dof', 'blur', 'Размытие вне прицела'],
+  ['aa', 'edge'], ['fxaa', 'edge'], ['dynres', 'gauge'], ['ao', 'ao'], ['shadows', 'shadow'], ['bump', 'bump'], ['lod', 'far'],
+  ['grass', 'grass'], ['trees3d', 'tree'], ['ssr', 'puddle'], ['bloom', 'glow'], ['rays', 'rays'], ['dof', 'blur'],
 ];
 const LOW = { aa: false, fxaa: false, dynres: true, ao: false, shadows: false, bump: false, lod: true, grass: false, trees3d: false, ssr: false, bloom: false, rays: false, dof: false, scale: 70 };
 const HIGH = { ...Object.fromEntries(Object.keys(LOW).map((k) => [k, true])), fxaa: false, scale: 100 };
 const MS_MAX = 20;           // ms of a frame at the right end of the meter
 
 // ---------------------------------------------------------------- the keys: what each slot does
-const MOVE = { KeyW: ['up', 'Вперёд'], KeyS: ['down', 'Назад'], KeyA: ['left', 'Влево'], KeyD: ['right', 'Вправо'] };
-const COMMON = { KeyM: ['map', 'Карта'], KeyP: ['sun', 'Время и погода'] };
-const CROUCH = ['crouch', 'Присесть', 'crouchToggle'];
-// [pictogram or gun, name, the option `press in place of hold`]
+// the texts are `keys.<name>`
+const MOVE = { KeyW: ['up', 'up'], KeyS: ['down', 'down'], KeyA: ['left', 'left'], KeyD: ['right', 'right'] };
+const COMMON = { KeyM: ['map', 'map'], KeyP: ['sun', 'env'] };
+const CROUCH = ['crouch', 'crouch', 'crouchToggle'];
+// [pictogram or gun, text, the option `press in place of hold`]
 const TABS = [
-  { id: 'foot', icon: 'stand', name: 'Пешком', slots: () => {
+  { id: 'foot', icon: 'stand', key: 'keys.foot', slots: () => {
     const guns = carried(loadKit());
     return {
-      ...MOVE, ...COMMON, ShiftLeft: ['run', 'Бежать, в прицеле — не дышать'], Space: ['jump', 'Прыжок, у окна — выпрыгнуть'], KeyC: CROUCH, ControlLeft: CROUCH, KeyZ: ['prone', 'Лечь, встать'],
-      KeyE: ['door', 'Открыть, включить, сесть в машину'], KeyV: ['bipod', 'У окна: оружие на подоконник'], KeyQ: ['peekL', 'Держать: выглянуть влево'], KeyX: ['peekR', 'Держать: выглянуть вправо'], KeyR: ['reload', 'Перезарядить'], KeyB: ['mode', 'Режим огня'], KeyN: ['torch', 'Фонарь или лазер'], KeyI: ['bag', 'Снаряжение'], KeyG: ['gr0', 'Держать: выдернуть чеку, отпустить: бросить гранату'], KeyH: ['gr2', 'Следующая граната'],
-      Digit1: [guns[0], 'Основное оружие 1'], Digit2: [guns[1], 'Основное оружие 2'], Digit3: [guns[2], 'Пистолет'], Digit4: [guns[3], 'РПГ-7'], Digit5: [guns[4], 'C4'],
+      ...MOVE, ...COMMON, ShiftLeft: ['run', 'run'], Space: ['jump', 'jump'], KeyC: CROUCH, ControlLeft: CROUCH, KeyZ: ['prone', 'prone'],
+      KeyE: ['door', 'use'], KeyV: ['bipod', 'sill'], KeyQ: ['peekL', 'peekL'], KeyX: ['peekR', 'peekR'], KeyR: ['reload', 'reload'], KeyB: ['mode', 'mode'], KeyN: ['torch', 'torch'], KeyI: ['bag', 'kit'],
+      Digit1: [guns[0], 'main1'], Digit2: [guns[1], 'main2'], Digit3: [guns[2], 'pistol'], Digit4: [guns[3], 'rpg'], Digit5: [guns[4], 'c4'], KeyG: ['gr0', 'nade'], KeyH: ['gr2', 'nadeNext'], KeyJ: ['stand', 'part'],
     };
   } },
-  { id: 'car', icon: 'car', name: 'Машина', slots: () => ({
-    ...COMMON, KeyW: ['gas', 'Газ'], KeyS: ['brake', 'Тормоз, потом задний ход'], KeyA: ['wheel', 'Руль влево'], KeyD: ['wheel', 'Руль вправо'], Space: ['brake', 'Тормоз'],
-    ShiftLeft: ['park', 'Ручник'], KeyE: ['exit', 'Выйти'], KeyV: ['cam', 'Вид: глаза, сзади, дрон'], KeyQ: ['lean', 'Высунуться из окна'], KeyL: ['beam', 'Фары'], KeyH: ['horn', 'Гудок'],
-    KeyR: ['reload', 'Перезарядить'],
+  { id: 'car', icon: 'car', key: 'keys.car', slots: () => ({
+    ...COMMON, KeyW: ['gas', 'gas'], KeyS: ['brake', 'reverse'], KeyA: ['wheel', 'steerL'], KeyD: ['wheel', 'steerR'], Space: ['brake', 'brake'],
+    ShiftLeft: ['park', 'park'], KeyE: ['exit', 'exit'], KeyV: ['cam', 'cam'], KeyQ: ['lean', 'lean'], KeyL: ['beam', 'beam'], KeyH: ['horn', 'horn'],
+    KeyR: ['reload', 'reload'],
   }) },
-  { id: 'btr', icon: 'btr', name: 'БТР', slots: () => ({
-    ...COMMON, KeyW: ['gas', 'Газ, на воде — водомёт'], KeyS: ['brake', 'Тормоз, потом задний ход'], KeyA: ['wheel', 'Руль влево'], KeyD: ['wheel', 'Руль вправо'], Space: ['brake', 'Тормоз'],
-    ShiftLeft: ['park', 'Ручник'], KeyE: ['exit', 'Выйти'], KeyV: ['cam', 'Вид: изнутри, сзади, дрон'], KeyQ: ['eye', 'Наводчик: от прицела в башню'], KeyL: ['beam', 'Фары'], KeyH: ['horn', 'Гудок'],
-    KeyX: ['kpvt', 'КПВТ или ПКТ'], KeyR: ['reload', 'Новая лента'],
-    Digit1: ['wheel', 'Место водителя'], Digit2: ['eye', 'Место командира'], Digit3: ['aim', 'Место наводчика'], Digit4: ['people', 'В десант'], Digit5: ['people', 'В десант'],
+  { id: 'btr', icon: 'btr', key: 'keys.btr', slots: () => ({
+    ...COMMON, KeyW: ['gas', 'btrGas'], KeyS: ['brake', 'reverse'], KeyA: ['wheel', 'steerL'], KeyD: ['wheel', 'steerR'], Space: ['brake', 'brake'],
+    ShiftLeft: ['park', 'park'], KeyE: ['exit', 'exit'], KeyV: ['cam', 'btrCam'], KeyQ: ['eye', 'btrAim'], KeyL: ['beam', 'beam'], KeyH: ['horn', 'horn'],
+    KeyX: ['kpvt', 'btrGun'], KeyR: ['reload', 'btrBelt'],
+    Digit1: ['wheel', 'btrDriver'], Digit2: ['eye', 'btrCommander'], Digit3: ['aim', 'btrGunner'], Digit4: ['people', 'btrTroops'], Digit5: ['people', 'btrTroops'],
   }) },
-  { id: 'c4', icon: 'c4', name: 'C4', slots: () => ({ Digit5: ['c4', 'Взять заряд'], KeyT: ['timer', 'Таймер или радио'], KeyF: ['radio', 'Взорвать по радио'], KeyE: ['check', 'Обезвредить'] }) },
-  { id: 'water', icon: 'water', name: 'Вода', slots: () => ({ ...MOVE, Space: ['up', 'Всплыть'], KeyC: ['down', 'Нырнуть'], ControlLeft: ['down', 'Нырнуть'], ShiftLeft: ['run', 'Плыть быстрее'] }) },
+  { id: 'c4', icon: 'c4', key: 'keys.c4', slots: () => ({ Digit5: ['c4', 'charge'], KeyT: ['timer', 'timer'], KeyF: ['radio', 'radio'], KeyE: ['check', 'defuse'] }) },
+  { id: 'water', icon: 'water', key: 'keys.water', slots: () => ({ ...MOVE, Space: ['up', 'surface'], KeyC: ['down', 'dive'], ControlLeft: ['down', 'dive'], ShiftLeft: ['run', 'swim'] }) },
 ];
-const MOUSE = [['fire', 'Огонь, заложить C4'], ['aim', 'Прицелиться', 'aimToggle'], ['bag', 'Круг оружия; колесо — следующее оружие']];
+const MOUSE = [['fire', 'fire'], ['aim', 'aim', 'aimToggle'], ['bag', 'wheel']];
 const ROWS = [
   [['Escape'], ['Digit1'], ['Digit2'], ['Digit3'], ['Digit4'], ['Digit5'], ['Digit6'], ['Digit7'], ['Digit8'], ['Digit9'], ['Digit0'], ['Minus'], ['Equal']],
   [['Tab', 1.5], ['KeyQ'], ['KeyW'], ['KeyE'], ['KeyR'], ['KeyT'], ['KeyY'], ['KeyU'], ['KeyI'], ['KeyO'], ['KeyP'], ['BracketLeft'], ['BracketRight']],
@@ -72,24 +75,45 @@ const MOUSE_SVG = (b) => `<svg viewBox="0 0 42 54" aria-hidden="true"><rect x="3
 const mouse = (b, hold = false) => { const n = el('span', `mouse${hold ? ' hold' : ''}`); n.innerHTML = MOUSE_SVG(b); return n; };
 const key = (s, hold = false) => keycap(label(s), hold ? 'hold' : '');
 const then = () => el('i', 'then'), plus = () => el('i', 'plus', '+');
-// the steps of the combinations; a line under a key = hold it
+// the steps of the combinations and their text `combo.<name>`; a line under a key = hold it
 const COMBOS = {
   foot: () => [
-    [[mouse(2, true), plus(), key('ShiftLeft', true)], 'задержать дыхание'], [[mouse(1, true), then(), icon('right'), then(), mouse(1)], 'круг оружия'], [[key('KeyZ'), then(), icon('bipod')], 'пулемёт на сошки'], [[icon('eye'), plus(), key('KeyV'), then(), mouse(0)], 'с подоконника'], [[icon('eye'), plus(), key('Space')], 'выпрыгнуть из окна'],
-    [[key('ShiftLeft', true), plus(), key('KeyW', true)], 'бежать'], [[icon('ladder'), plus(), key('KeyW', true)], 'лезть по лестнице'], [[key('KeyQ', true), plus(), mouse(2, true), plus(), mouse(0)], 'стрелять из-за угла'], [[key('KeyG', true), plus(), mouse(2, true)], 'бросок снизу'], [[icon('shop'), plus(), key('KeyE')], 'купить оружие'], [[key('KeyM'), then(), key('Digit1'), key('Digit2')], 'слои карты'],
+    [[mouse(2, true), plus(), key('ShiftLeft', true)], 'breath'], [[mouse(1, true), then(), icon('right'), then(), mouse(1)], 'wheel'], [[key('KeyZ'), then(), icon('bipod')], 'bipod'], [[icon('eye'), plus(), key('KeyV'), then(), mouse(0)], 'sill'], [[icon('eye'), plus(), key('Space')], 'vault'],
+    [[key('ShiftLeft', true), plus(), key('KeyW', true)], 'run'], [[icon('ladder'), plus(), key('KeyW', true)], 'ladder'], [[key('KeyQ', true), plus(), mouse(2, true), plus(), mouse(0)], 'corner'], [[key('KeyG', true), plus(), mouse(2, true)], 'lob'], [[icon('shop'), plus(), key('KeyE')], 'buy'], [[key('KeyM'), then(), key('Digit1'), key('Digit2')], 'layers'],
   ],
   car: () => [
-    [[key('KeyE'), then(), key('Digit1'), icon('right'), key('Digit5')], 'выбрать место'], [[key('KeyQ'), then(), mouse(0)], 'стрелять из окна'], [[icon('brake'), then(), key('KeyS', true)], 'задний ход'],
-    [[key('KeyQ'), then(), key('Digit4'), then(), mouse(0)], 'РПГ из окна'],
+    [[key('KeyE'), then(), key('Digit1'), icon('right'), key('Digit5')], 'seat'], [[key('KeyQ'), then(), mouse(0)], 'window'], [[icon('brake'), then(), key('KeyS', true)], 'reverse'],
+    [[key('KeyQ'), then(), key('Digit4'), then(), mouse(0)], 'rpg'],
   ],
   btr: () => [
-    [[key('KeyE'), then(), key('Digit1'), icon('right'), key('Digit8')], 'сесть'], [[key('Digit3'), then(), mouse(0)], 'стрелять из башни'], [[mouse(2, true)], 'прицел ближе'], [[mouse(1)], 'КПВТ — ПКТ'],
+    [[key('KeyE'), then(), key('Digit1'), icon('right'), key('Digit8')], 'seat'], [[key('Digit3'), then(), mouse(0)], 'turret'], [[mouse(2, true)], 'zoom'], [[mouse(1)], 'guns'],
   ],
   c4: () => [
-    [[key('Digit5'), then(), mouse(0), then(), key('KeyF')], 'взорвать по радио'], [[key('Digit5'), then(), key('KeyT'), then(), mouse(0)], 'на таймер'], [[icon('eye'), plus(), key('KeyE')], 'обезвредить'],
+    [[key('Digit5'), then(), mouse(0), then(), key('KeyF')], 'radio'], [[key('Digit5'), then(), key('KeyT'), then(), mouse(0)], 'timer'], [[icon('eye'), plus(), key('KeyE')], 'defuse'],
   ],
-  water: () => [[[key('KeyW', true), plus(), icon('down')], 'нырнуть взглядом вниз'], [[key('Space', true)], 'к поверхности']],
+  water: () => [[[key('KeyW', true), plus(), icon('down')], 'dive'], [[key('Space', true)], 'surface']],
 };
+/** A new element with the text `k`; it follows the language. */
+function word(tag, cls, k) {
+  const n = el(tag, cls);
+  say(n, k);
+  return n;
+}
+/** A button for each language, each in its own language. `onPick` runs after the change. */
+function langButtons(box, cls, onPick) {
+  const nodes = LANGS.map(([id, name]) => {
+    const b = el('button', cls, name);
+    b.type = 'button';
+    b.lang = id;
+    b.addEventListener('click', () => { setLang(id); onPick?.(); });
+    box.append(b);
+    return b;
+  });
+  const mark = () => nodes.forEach((b) => { b.classList.toggle('on', b.lang === lang()); b.setAttribute('aria-pressed', String(b.lang === lang())); });
+  mark();
+  onLang(mark);
+  return nodes;
+}
 
 /**
  * @param {object} o
@@ -98,8 +122,9 @@ const COMBOS = {
  * @param {() => void} o.onGfx    an option changed: store and apply
  * @param {() => void} o.onOpts   `opts` changed: apply
  * @param {(id: string) => void} o.onPage   page `id` opens
+ * @param {() => void} o.onLook   the player took another look
  */
-export function createMenu({ gfx, defaults, onGfx, onOpts, onPage }) {
+export function createMenu({ gfx, defaults, onGfx, onOpts, onPage, onLook }) {
   const overlay = $('overlay'), stages = [...overlay.querySelectorAll('.stage')];
   let page = 'menu', opener = null;
 
@@ -121,6 +146,7 @@ export function createMenu({ gfx, defaults, onGfx, onOpts, onPage }) {
   const focusable = () => [...$(page).querySelectorAll('button, input')].filter((n) => !n.disabled && n.offsetParent !== null);
   function show(id, from = null) {
     if (id !== 'menu') opener = from;
+    if (from?.dataset.tab) setSetTab(from.dataset.tab);
     page = id;
     capture = null;
     for (const s of stages) s.hidden = s.id !== id;
@@ -135,7 +161,7 @@ export function createMenu({ gfx, defaults, onGfx, onOpts, onPage }) {
     if (b) show(b.dataset.page ?? 'menu', b.dataset.page ? b : null);
   });
   // one mark in the list: the mouse moves the focus
-  $('list').addEventListener('mouseover', (e) => { const b = e.target.closest('button:not(:disabled)'); if (b && document.activeElement !== $('name')) b.focus(); });
+  for (const id of ['list', 'langs']) $(id).addEventListener('mouseover', (e) => { const b = e.target.closest('button:not(:disabled)'); if (b && document.activeElement.tagName !== 'INPUT') b.focus(); });
   for (const b of overlay.querySelectorAll('.back')) b.innerHTML = glyph('left');
 
   // The arrows go to the nearest control in their direction; left and right move a slider or the text cursor.
@@ -166,7 +192,7 @@ export function createMenu({ gfx, defaults, onGfx, onOpts, onPage }) {
       $('keyrow').querySelector('button')?.focus();
       return;
     }
-    const n = e.target, range = n.type === 'range', text = n.type === 'text';
+    const n = e.target, range = n.type === 'range', text = n.type === 'text' || n.type === 'password';
     if (e.code === 'Escape' && page !== 'menu') { e.preventDefault(); show('menu'); return; }
     if (e.code === 'Enter' && n.type === 'checkbox') { e.preventDefault(); n.click(); return; }
     const to = ARROWS[e.code];
@@ -177,14 +203,14 @@ export function createMenu({ gfx, defaults, onGfx, onOpts, onPage }) {
 
   // ---- tabs
   function tabs(box, list, pick) {
-    const nodes = list.map((t) => {
+    const nodes = list.map((o) => {
       const b = el('button', '');
       b.type = 'button';
       b.setAttribute('role', 'tab');
-      if (t.icon) b.append(icon(t.icon));
-      b.append(t.name);
-      b.addEventListener('click', () => set(t.id));
-      return [t.id, b];
+      if (o.icon) b.append(icon(o.icon));
+      b.append(word('span', '', o.key));
+      b.addEventListener('click', () => set(o.id));
+      return [o.id, b];
     });
     const set = (id) => { for (const [i, b] of nodes) b.setAttribute('aria-selected', String(i === id)); pick(id); };
     box.append(...nodes.map(([, b]) => b));
@@ -194,19 +220,19 @@ export function createMenu({ gfx, defaults, onGfx, onOpts, onPage }) {
   // ---- the keys
   let tab = 'foot', selected = 'KeyE', capture = null, mouseAt = -1;
   function renderKeys() {
-    const T = TABS.find((t) => t.id === tab), acts = T.slots(), board = $('keyboard');
+    const T = TABS.find((o) => o.id === tab), acts = T.slots(), board = $('keyboard');
     if (mouseAt < 0 && !acts[selected]) selected = Object.keys(acts)[0];
     const focus = document.activeElement?.dataset?.code;
     board.replaceChildren();
     ROWS.forEach((row, y) => {
       let x = 0;
       for (const [code, w = 1] of row) {
-        const width = w * (KEY + GAP) - GAP, s = code && slot(code), act = code === 'Escape' ? ['pause', 'Пауза'] : s && acts[s];
+        const width = w * (KEY + GAP) - GAP, s = code && slot(code), act = code === 'Escape' ? ['pause', 'pause'] : s && acts[s];
         const b = el(act && code !== 'Escape' ? 'button' : 'div', `key${act ? ' used' : ''}${mouseAt < 0 && act && s === selected ? ' on' : ''}`);
         if (b.tagName === 'BUTTON') {
           b.type = 'button';
           b.dataset.code = code;
-          b.setAttribute('aria-label', `${keyName(code)}: ${act[1]}`);
+          b.setAttribute('aria-label', `${keyName(code)}: ${t(`keys.${act[1]}`)}`);
           b.addEventListener('click', () => {
             if (mouseAt < 0 && selected === s) capture = s;      // a second click: the new key
             selected = s;
@@ -224,15 +250,15 @@ export function createMenu({ gfx, defaults, onGfx, onOpts, onPage }) {
     if (focus) board.querySelector(`[data-code="${focus}"]`)?.focus();
     renderRow(acts);
     [...$('mousepad').querySelectorAll('button')].forEach((b, i) => b.classList.toggle('on', i === mouseAt));
-    $('combos').replaceChildren(...COMBOS[tab]().map(([parts, text]) => { const n = el('p'); n.append(...parts, el('span', '', text)); return n; }));
+    $('combos').replaceChildren(...COMBOS[tab]().map(([parts, text]) => { const n = el('p'); n.append(...parts, el('span', '', t(`combo.${text}`))); return n; }));
   }
   function renderRow(acts) {
     const row = $('keyrow'), act = mouseAt >= 0 ? MOUSE[mouseAt] : acts[selected];
-    const parts = [picture(act[0]), el('strong', '', act[1])];
+    const parts = [picture(act[0]), el('strong', '', t(`keys.${act[1]}`))];
     if (mouseAt >= 0) parts.push(mouse([0, 2, 1][mouseAt]));
-    else if (capture) parts.push(keycap('…', 'wait'), el('em', '', 'нажми новую клавишу, Esc — отмена'));
+    else if (capture) parts.push(keycap('…', 'wait'), el('em', '', t('keys.press')));
     else {
-      const change = el('button', 'text', 'сменить');
+      const change = el('button', 'text', t('keys.change'));
       change.type = 'button';
       change.addEventListener('click', () => { capture = selected; renderKeys(); });
       parts.push(keycap(label(selected)), change);
@@ -242,12 +268,12 @@ export function createMenu({ gfx, defaults, onGfx, onOpts, onPage }) {
       const l = el('label', 'swap'), box = el('input');
       box.type = 'checkbox';
       box.checked = opts[act[2]];
-      box.setAttribute('aria-label', 'Нажать вместо держать');
+      box.setAttribute('aria-label', t('keys.toggleLabel'));
       box.addEventListener('change', () => { opts[act[2]] = box.checked; storeOpts(); });
-      l.append(el('span', '', 'держать'), box, el('i'), el('span', '', 'нажать'));
+      l.append(el('span', '', t('keys.hold')), box, el('i'), el('span', '', t('keys.toggle')));
       end.append(l);
     }
-    const reset = el('button', 'text', 'сбросить всё');
+    const reset = el('button', 'text', t('keys.reset'));
     reset.type = 'button';
     reset.addEventListener('click', () => { resetKeys(); capture = null; renderKeys(); });
     end.append(reset);
@@ -258,26 +284,27 @@ export function createMenu({ gfx, defaults, onGfx, onOpts, onPage }) {
   MOUSE.forEach((m, i) => {
     const b = el('button', `m${i}`);
     b.type = 'button';
-    b.setAttribute('aria-label', m[1]);
+    b.setAttribute('data-t-aria-label', `keys.${m[1]}`);
     b.append(i === 2 ? gunIcon(carried(loadKit())[0]) : icon(m[0]));
     b.addEventListener('click', () => { mouseAt = i; capture = null; renderKeys(); });
     $('mousepad').append(b);
   });
   setKeyTab('foot');
+  onLang(() => { if (page === 'controls') renderKeys(); });
 
   // ---- the settings
   const breakers = $('breakers');
-  for (const [name, pic, text] of BREAKERS) {
+  for (const [name, pic] of BREAKERS) {
     const l = el('label', 'breaker'), box = el('input');
     box.type = 'checkbox';
     box.name = name;
     const plate = el('span', 'plate');
     plate.append(icon(pic), el('i'));
-    l.append(box, plate, el('span', 'name', text));
+    l.append(box, plate, word('span', 'name', `gfx.${name}`));
     breakers.append(l);
   }
-  const presetNodes = [['Слабый ПК', LOW], ['Средний', defaults], ['Всё', HIGH]].map(([text, set]) => {
-    const b = el('button', 'text', text);
+  const presetNodes = [['set.low', LOW], ['set.medium', defaults], ['set.high', HIGH]].map(([k, set]) => {
+    const b = word('button', 'text', k);
     b.type = 'button';
     b.addEventListener('click', () => { Object.assign(gfx, set); syncGfx(); onGfx(); });
     $('gfxpresets').append(b);
@@ -314,9 +341,11 @@ export function createMenu({ gfx, defaults, onGfx, onOpts, onPage }) {
       storeOpts();
     });
   }
-  tabs($('settabs'), [{ id: 'gfx', name: 'Графика' }, { id: 'sound', name: 'Звук' }, { id: 'mouse', name: 'Мышь' }, { id: 'screen', name: 'Экран' }], (id) => {
-    for (const t of document.querySelectorAll('#settings .tab')) t.hidden = t.dataset.tab !== id;
-  })('gfx');
+  const setSetTab = tabs($('settabs'), ['gfx', 'sound', 'mouse', 'screen', 'lang', 'profile'].map((id) => ({ id, key: { lang: 'menu.language', profile: 'profile.title' }[id] ?? `set.${id}` })), (id) => {
+    for (const box of document.querySelectorAll('#settings .tab')) box.hidden = box.dataset.tab !== id;
+  });
+  setSetTab('gfx');
+  langButtons($('setlangs'), 'text');
 
   // ---- the look behind the peephole
   let looks = [], look = 0;
@@ -324,11 +353,12 @@ export function createMenu({ gfx, defaults, onGfx, onOpts, onPage }) {
     if (!looks.length) return;
     look = (i + looks.length) % looks.length;
     $('face').src = asset(`ui/look_${look}.webp`);
-    $('face').alt = looks[look];
+    $('face').alt = named(looks[look]);
   }
   $('lookprev').innerHTML = $('looknext').innerHTML = '<svg viewBox="0 0 34 62" aria-hidden="true"><path d="M28 6L8 31l20 25"/></svg>';
-  $('lookprev').addEventListener('click', () => setLook(look - 1));
-  $('looknext').addEventListener('click', () => setLook(look + 1));
+  $('lookprev').addEventListener('click', () => { setLook(look - 1); onLook(); });
+  $('looknext').addEventListener('click', () => { setLook(look + 1); onLook(); });
+  onLang(() => setLook(look));
 
   // absolute: a url() in a custom property counts from the style sheet that uses it
   const picUrl = (name) => `url("${new URL(asset(name), document.baseURI).href}")`;
@@ -341,6 +371,25 @@ export function createMenu({ gfx, defaults, onGfx, onOpts, onPage }) {
     show, keydown, fit, applyOpts,
     get page() { return page; },
     get look() { return look; },
+    /** The first screen: the languages only, without the door and the list, until the player takes one. */
+    askLang() {
+      return new Promise((done) => {
+        overlay.classList.add('ask');
+        $('langs').hidden = false;
+        const nodes = langButtons($('langs'), '', () => {
+          overlay.classList.remove('ask');
+          $('langs').hidden = true;
+          done();
+        });
+        (nodes.find((b) => b.lang === lang()) ?? nodes[0]).focus();
+      });
+    },
+    /** The next first page opens with the focus on `node`. */
+    returnTo(node) {
+      opener = node;
+      if (page === 'menu') node.focus();
+    },
+    set look(i) { setLook(i); },
     /** The names of the looks (chars_meta.json) and the chosen one. */
     setLooks(names, i) { looks = names; setLook(names[i] ? i : 0); },
     /** `paused` = a game runs behind the menu: the list without the door. */
@@ -353,15 +402,16 @@ export function createMenu({ gfx, defaults, onGfx, onOpts, onPage }) {
       if (page !== 'settings') return;
       const text = fps === null ? '---' : String(Math.min(999, fps)).padStart(3, '0');
       [...$('meterfps').children].forEach((n, i) => { n.textContent = text[i]; });
-      $('meterms').textContent = ms === null ? 'кадр —' : `кадр ${Math.round(ms)} мс`;
+      if (ms === null) say($('meterms'), 'set.noFrame');
+      else say($('meterms'), 'set.frame', { n: Math.round(ms) });
       $('meterdisc').style.left = `${100 * Math.min(1, (ms ?? 0) / MS_MAX)}%`;
     },
-    /** Buttons with a pictogram: `list` = [{ icon, text, on() }]; returns them. */
+    /** Buttons with a pictogram: `list` = [{ icon, key (of its text), on() }]; returns them. */
     picks(box, list) {
       const nodes = list.map((p) => {
         const b = el('button');
         b.type = 'button';
-        fill(b, [icon(p.icon), p.text]);
+        fill(b, [icon(p.icon), word('span', '', p.key)]);
         b.addEventListener('click', p.on);
         return b;
       });

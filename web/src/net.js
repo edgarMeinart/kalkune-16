@@ -1,12 +1,13 @@
 // WebSocket link to the game server (repo kalkune-16-server).
 // Text frames carry JSON events. Binary frames (little endian, byte 0 = type): 1 = the own state (out), 2 = the
 // snapshot of the players that moved (in), 3 / 4 / 5 = `shot`, `land`, `rico` of the bullets of the other players (in),
-// 6 = the state of a car that this page drives (out, 36 B), 7 = the states of the cars that changed (in).
+// 6 = the state of a car that this page drives (out, 36 B), 7 = the states of the cars that changed (in),
+// 8 = the poses of the zombies (in), 9 = the poses of the zombies that this page moves (out, zombies.js).
 
 const PROD_URL = 'wss://k16.70-34-221-126.sslip.io/ws';
 const DEV_URL = 'ws://127.0.0.1:8787/ws';
 const TWO_PI = 2 * Math.PI;
-export const PROTO = 15;        // number of the wire format (PROTO of the server): `join` sends it
+export const PROTO = 16;        // number of the wire format (PROTO of the server): `join` sends it
 
 const v3 = (view, at) => [view.getFloat32(at, true), view.getFloat32(at + 4, true), view.getFloat32(at + 8, true)];
 function list(view, at, n) {
@@ -38,7 +39,7 @@ function bulletEvent(view) {
   return null;
 }
 
-export function createNet({ onOpen, onClose, onEvent, onSnapshot, onCars }) {
+export function createNet({ onOpen, onClose, onEvent, onSnapshot, onCars, onZombies }) {
   const url = new URLSearchParams(location.search).get('server') ?? (import.meta.env.DEV ? DEV_URL : PROD_URL);
   const state = new DataView(new ArrayBuffer(18));
   state.setUint8(0, 1);
@@ -89,6 +90,8 @@ export function createNet({ onOpen, onClose, onEvent, onSnapshot, onCars }) {
             if (view.byteLength >= 10) onSnapshot(view);
           } else if (type === 7) {
             if (view.byteLength >= 10) onCars?.(view);
+          } else if (type === 8) {
+            if (view.byteLength >= 10) onZombies?.(view);
           } else {
             const ev = bulletEvent(view);
             if (ev) onEvent(ev);
@@ -99,6 +102,8 @@ export function createNet({ onOpen, onClose, onEvent, onSnapshot, onCars }) {
     },
     close,
     send(obj) { if (isOpen()) ws.send(JSON.stringify(obj)); },
+    /** A binary frame that the caller packed. */
+    sendBytes(data) { if (isOpen()) ws.send(data); },
     /**
      * Feet position in metres, yaw and pitch in radians, flags bit0 = crouched, bit1 = leans out of a car window,
      * bit2 = lies, bit3 = the laser or the light of the gun is on, bit4 = the head is under water (the server counts the

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { house20 } from './house20.js';
 import { FX_LAYER } from './autumn.js';
 import { GUNS } from './arsenal.js';
+import { nameKey } from './names.js';
 
 // Lamps, wall switches and the electrical panels of the stair halls of the 4 houses.
 //
@@ -145,7 +146,8 @@ function hash(a, b = 0, c = 0) {
   return (h >>> 0) / 4294967296;
 }
 
-const roomType = (name) => (/^Комната/.test(name) ? 'room' : name === 'Кухня' ? 'kitchen' : /Прихожая|Коридор|Холл/.test(name) ? 'hall' : 'bath');
+const ROOM_TYPES = { 'name.room': 'room', 'name.rest': 'room', 'name.kitchen': 'kitchen', 'name.hall': 'hall', 'name.corridor': 'hall', 'name.lobby': 'hall' };
+const roomType = (name) => ROOM_TYPES[nameKey(name)] ?? 'bath';
 
 // Houses 16 and 20: level row of the grid for a point of the frame of the house, as `k16LCell` (GLSL) below.
 function gridRow(x, y, z) {
