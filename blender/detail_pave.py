@@ -35,7 +35,7 @@ MAT = {'asphalt': TAR, 'asphalt_patched': TAR, 'concrete_slab': RD + 'concrete_s
        'paver_red': RD + 'paver', 'flowerbed': RD + 'mud', 'dirt': RD + 'dirt', 'dirt_grass': RD + 'dirt', 'sett': RD + 'sett', 'grass': GRASS}
 # linear colours of the dry surfaces; autumn.js makes them darker in the wet
 TONE = {'asphalt': (0.158, 0.143, 0.114), 'asphalt_patched': (0.205, 0.185, 0.147), 'concrete_slab': (0.330, 0.315, 0.290), 'paver': (0.260, 0.250, 0.235), 'paver_red': (0.225, 0.088, 0.062), 'flowerbed': (0.060, 0.046, 0.032), 'gravel': ds.LOOSE['gravel'],
-        'dirt': ds.LOOSE['dirt'], 'dirt_grass': (0.300, 0.190, 0.105), 'sett': (0.215, 0.200, 0.182), 'curb': (0.400, 0.385, 0.355)}
+        'dirt': ds.LOOSE['dirt'], 'dirt_grass': (0.300, 0.190, 0.105), 'sett': (0.270, 0.218, 0.168), 'curb': (0.400, 0.385, 0.355)}
 DUST, SILT, MOSS = np.array((0.300, 0.240, 0.172)), np.array((0.100, 0.085, 0.066)), np.array((0.095, 0.100, 0.052))
 
 
@@ -501,15 +501,25 @@ class Pave:
 
     def dust(self, X):
         """(how much dust lies at the points X of paved ground, 0..1; its kind)."""
+        # the wheels throw earth and stones out of the holes
+        spill, H = np.zeros(len(X)), self._deep()
+        for x, z, rad in H[((H[:, :2] > X.min(0) - 2) & (H[:, :2] < X.max(0) + 2)).all(1)] if len(H) and len(X) else ():
+            spill = np.maximum(spill, 0.62 * np.clip(1 - (np.hypot(X[:, 0] - x, X[:, 1] - z) - 0.8 * rad) / 0.75, 0, 1))
         if not len(self.du):
-            return np.zeros(len(X)), np.zeros(len(X))
+            return spill, 1.0 * (spill > 0)
         d, k, t = closest(X, self.A[self.du], self.B[self.du], 1.6)
         q = np.maximum(k, 0)
         C = self.A[self.du[q]] + (self.B[self.du[q]] - self.A[self.du[q]]) * t[:, None]
         n = self.area_of(X)
         over = (n < 0) | ~np.array([a.surface in HARD for a in self.areas])[np.maximum(n, 0)]      # the broken edge beyond the line of the map
         much = np.where(over & (d < 0.6), 1.0, np.clip(1 - d / np.maximum(self._spread(C, self.duw[q]), 0.05), 0, 1))
-        return np.where(k >= 0, much, 0.0), np.where(k >= 0, self.duk[q], 0.0)
+        much = np.where(k >= 0, much, 0.0)
+        return np.maximum(much, spill), np.where(spill > much, 1.0, np.where(k >= 0, self.duk[q], 0.0))
+
+    def _deep(self):
+        if not hasattr(self, '_deep_'):
+            self._deep_ = np.array([(*w.at(h[0], h[1])[:2], h[2]) for w in self.ways for h in w.holes if h[4]]).reshape(-1, 3)
+        return self._deep_
 
     def hollow(self, X, n):
         """The dip of a bay of earth: cars turn there."""
@@ -560,14 +570,14 @@ class Pave:
             r = lambda *q: h01(a.id, 'piece', *q)
             size = abs(ds.area2(list(map(tuple, a.rings[0])))) / 2
             mine = []
-            for q in range(int(size / {0: 900, 1: 420, 2: 230, 3: 150}[wear] + r('n'))):
-                for turn in range(6):
-                    p = a.lo + (a.hi - a.lo) * (r(q, turn, 'x'), r(q, turn, 'z'))
+            for q in range(int(size / ({0: 600, 1: 200, 2: 75, 3: 45} if a.surface == 'asphalt_patched' else {0: 1500, 1: 900, 2: 600, 3: 400})[wear] + r('n'))):
+                for turn in range(14):
+                    p = np.array(w.at(r(q, turn, 'x') * w.L)[:2]) if len(a.ways) == 1 else a.lo + (a.hi - a.lo) * (r(q, turn, 'x'), r(q, turn, 'z'))
                     if self.area_of(p[None])[0] != n:
                         continue
                     if len(a.ways) == 1:                            # along the road: one lane or both
                         s = float(w.project(p[:1], p[1:])[1][0])
-                        L, side = 4 + 14 * r(q, 'l') ** 1.5, (1 if r(q, 'd') < 0.5 else -1)
+                        L, side = (2.5 + 24 * r(q, 'l') ** 2) * 0.86 ** turn, (1 if r(q, 'd') < 0.5 else -1)
                         o0, o1 = (-w.half + 0.35, w.half - 0.35) if r(q, 'w') < 0.25 else sorted((side * 0.04, side * (w.half - 0.35)))
                         S = np.arange(s, s + L + 0.01, L / max(1, round(L / 2)))
                         if S[-1] > w.L or S[0] < 0:
@@ -582,10 +592,10 @@ class Pave:
                     dense = np.concatenate([np.linspace(x, y, 6)[:-1] for x, y in zip(ring, np.roll(ring, -1, 0))])
                     if (self.area_of(dense) != n).any() or seg_dist(dense, self.A, self.B, 1.0).min() < 0.2:
                         continue
-                    if any(seg_dist(dense, *ds.ring_segs(o)).min() < 0.5 or in_poly(o.tolist(), *dense[:1].T)[0] or in_poly(ring.tolist(), *o[:1].T)[0] for o in mine):
+                    if any(seg_dist(dense, *ds.ring_segs(o)).min() < 0.25 or in_poly(o.tolist(), *dense[:1].T)[0] or in_poly(ring.tolist(), *o[:1].T)[0] for o in mine):
                         continue
                     mine.append(ring)
-                    self.pieces.append((ring, 0.72 + 0.10 * r(q, 'c') if r(q, 't') < 0.6 else 1.16 + 0.12 * r(q, 'c'), n))
+                    self.pieces.append((ring, 0.64 + 0.26 * r(q, 'c') if r(q, 't') < 0.6 else 1.08 + 0.20 * r(q, 'c'), n))
                     break
 
     def _segments(self, w, a, rows, base):
@@ -772,6 +782,9 @@ class Pave:
                 road[v] += R.relief(w, s, o) * on * left * edge
                 left *= 1 - on
         road += self.hollow(X, n)
+        # the edge of much repaired asphalt without a curb has sunk where the lorries go
+        weak = (n >= 0) & np.array([a.surface == 'asphalt_patched' and a.wear >= 2 for a in self.areas])[np.maximum(n, 0)]
+        road -= weak * 0.045 * smooth(1 - df / 1.1) * smooth((noise(X[:, 0] * 0.16, X[:, 1] * 0.16, 201) - 0.42) / 0.25) * smooth(dc / 1.5)
         up = np.minimum(self.raise_of(X, dc), RAMP * df)
         # a lawn in the middle of a junction is a low mound
         for a_n in self.isles:
@@ -902,7 +915,7 @@ class Pave:
                         lines.append((np.stack([x - uz * o, z + ux * o], 1), 0.012))
             for hole in w.holes:
                 if hole[4]:
-                    pits.append((hole, np.array(R.hole_ring(w, hole, 1.0)), np.array(R.hole_ring(w, hole, 0.74))))
+                    pits.append((hole, np.array(R.hole_ring(w, hole, 1.0)), np.array(R.hole_ring(w, hole, 0.80))))
             pools += [np.array(p) for p in w.pools]
         pools += self.bay_pools()
         # the paths and drives of the yards that come up to a road: their part on the ground beside it
@@ -1407,6 +1420,22 @@ class Pave:
 
     # ---- colours
 
+    def worn(self, a, X):
+        """The wear of the asphalt at the points X, 0..1, for the shader: up to 0.5 with cracks only, above it with repairs too.
+        It comes from the segments of the photos; round a hole the asphalt is broken."""
+        level = lambda surface, wear, pot: min(0.96, 0.52 + 0.13 * wear + 0.02 * pot) if surface == 'asphalt_patched' else 0.10 + 0.12 * wear
+        out, best = np.full(len(X), level(a.surface, min(3, a.wear), 0)), np.full(len(X), 1e9)
+        for w in a.ways:
+            o, s = w.project(X[:, 0], X[:, 1])
+            lv = np.array([level(a.surface, min(3, g['wear']), min(3, g['potholes'])) for g in w.segs])
+            m = np.abs(o) < best
+            out[m], best[m] = np.interp(s[m], [(g['s0'] + g['s1']) / 2 for g in w.segs], lv), np.abs(o)[m]
+            for h in w.holes:
+                x, z = w.at(h[0], h[1])[:2]
+                d = np.hypot(X[:, 0] - x, X[:, 1] - z) - h[2]
+                out = np.maximum(out, 0.98 * (d < 0.9) * smooth(1.2 - d / 1.1))
+        return out
+
     def tint(self, a, X):
         """The linear colour of the area `a` at its points."""
         x, z = X[:, 0], X[:, 1]
@@ -1543,7 +1572,7 @@ class Pave:
                         v = 0.86 + 0.18 * noise(Y[:, 0] * 0.35, Y[:, 2] * 0.35, 21) + 0.12 * noise(Y[:, 0] * 2.3, Y[:, 2] * 2.3, 22)
                         c = np.array({**ds.TONE, **ds.LOOSE, TAR.replace(RD, ''): TONE['asphalt_patched']}.get(name.replace(RD, ''), mean_of(name))) * v[:, None]
                     if g == 3:
-                        c = c * (0.62 if name == RD + 'gravel' else 0.70)
+                        c = np.array((0.400, 0.300, 0.205)) * (0.45 + 0.5 * noise(Y[:, 0] * 3.1, Y[:, 2] * 3.1, 211))[:, None] if name == RD + 'gravel' else c * 0.42      # earth and broken stone
                     if a >= 0 and self.areas[a].loose and len(shores):    # wet earth round a puddle
                         c = c * (1 - 0.5 * (1 - smooth(closest(Y[:, [0, 2]], *shores, 0.5)[0] / 0.45)))[:, None]
                     if name == RD + 'puddle':
@@ -1551,11 +1580,15 @@ class Pave:
                     if name == RD + 'mud':
                         c = c * 0.45
                     c = c / mean_of(name)
-                    if a >= 0 and self.areas[a].surface in HARD and g not in (3, 4):
+                    if name == TAR:                                  # blue below red = the wear (autumn.js draws it)
+                        fresh = piece >= 0 and self.pieces[piece][1] < 1
+                        c[:, 2] = c[:, 0] * (1 - (self.worn(self.areas[a], Y[:, [0, 2]]) * (0.35 if fresh else 1.0) if a >= 0 and self.areas[a].low else 0.12))
+                    if a >= 0 and self.areas[a].surface in HARD and name != RD + 'gravel' and g != 4:
                         # dust: green above red = how much, blue above red = its part of gravel (autumn.js draws it for each pixel)
                         much, sort = self.dust(Y[:, [0, 2]])
                         on_ = np.nonzero(much > 0.004)[0]
                         r = np.minimum(c[on_, 0], 0.85)
+                        c[on_, 2] *= r / np.maximum(c[on_, 0], 1e-6)
                         c[on_] = np.stack([r, r + (1 - r) * much[on_], np.where(sort[on_] > 0, r + (1 - r) * much[on_] * sort[on_], np.minimum(c[on_, 2], r))], 1)
                     if name == TAR and len(seam):
                         c = c * (OLD_ASPHALT + (1 - OLD_ASPHALT) * smooth(R._to(V, used, seam) / 2.5)[:, None])
@@ -1637,7 +1670,7 @@ class Pave:
                         x, z, ux, uz = p[0], p[1], u[0], u[1]
                 self._cell(D, x, z, ux, uz, 0.84 if t['kind'] == 'manhole' else 0.42, 0.84 if t['kind'] == 'manhole' else 0.42, 'manhole' if t['kind'] == 'manhole' else 'grate', hard, (0.82, 0.82, 0.82))
         for q, m in enumerate(self.marks):
-            wear, paint = int(m.get('wear') or 0), 0.86 - 0.07 * int(m.get('wear') or 0)
+            wear, paint = int(m.get('wear') or 0), 1.0 - 0.06 * int(m.get('wear') or 0)
             white = (paint, paint, paint * 0.95)
             on_ = surface([p for p in m.get('ring') or m.get('pts') or []])
             bar = lambda a, b, wd: self._bar(D, a, b, wd, white, on_)
@@ -1687,7 +1720,7 @@ class Pave:
                     size = 0.30 + 0.25 * h01(r)
                     x, z, ux, uz = w.at(s, -0.04 - size / 2)
                     self._cell(D, x, z, ux, uz, size * (2 + 2 * h01(r, 1)), size, 'leaves', hard, (0.8, 0.8, 0.8))
-        # the age of the asphalt: patches, cracks, oil
+        # the age of the asphalt: cracks, oil
         for a in self.areas:
             if not a.own or not a.surface.startswith('asphalt') or not a.low or not a.ways:
                 continue
@@ -1698,10 +1731,9 @@ class Pave:
             jobs = []
             worn = min(3, a.wear + (a.surface == 'asphalt_patched'))
             if worn >= 1:
-                jobs += [('patch', q) for q in range(count({1: 420, 2: 200, 3: 110}[worn] / (3 if a.surface == 'asphalt_patched' else 1), 'patch'))]
-                jobs += [('web', q) for q in range(count({1: 700, 2: 220, 3: 90}[worn], 'web'))]
-                jobs += [('crack', q) for q in range(count({1: 160, 2: 80, 3: 50}[worn], 'crack'))]
-            jobs += [('oil', q) for q in range(count(600, 'oil'))]
+                jobs += [('crack', q) for q in range(count({1: 260, 2: 200, 3: 160}[worn], 'crack'))]      # the nets and the patches: autumn.js, from `worn`
+            if a.kind == 'parking':                                      # on a road they look like holes
+                jobs += [('oil', q) for q in range(count(200, 'oil'))]
             for name, q in jobs:
                 for turn in range(5):
                     p = a.lo + (a.hi - a.lo) * (r(name, q, turn, 'x'), r(name, q, turn, 'z'))
@@ -1709,13 +1741,7 @@ class Pave:
                         continue
                     o, s = (float(v[0]) for v in w.project(p[:1], p[1:]))
                     _, _, ux, uz = w.at(s)
-                    if name == 'patch':
-                        done = self._cell(D, *p, ux, uz, 1.0 + 1.8 * r(q, 'w'), 0.8 + 0.9 * r(q, 'h'), 'patch_a' if r(q, 'k') < 0.5 else 'patch_b', tar, (1.0, 0.98, 0.94) if r(q, 'c') < 0.6 else (0.75, 0.74, 0.72))
-                    elif name == 'web':
-                        c = 1.0 + 1.1 * r(q, 's')
-                        t = 6.28 * r(q, 't')
-                        done = self._cell(D, *p, math.cos(t), math.sin(t), c, c, 'web' if r(q, 'k2') < 0.6 else 'star', tar, (1, 1, 1))
-                    elif name == 'oil':
+                    if name == 'oil':
                         done = self._cell(D, *p, ux, uz, 0.9, 0.8, 'oil', tar, (1, 1, 1))
                     else:
                         L, wd = 3 + 6 * r(q, 'l'), 0.62
