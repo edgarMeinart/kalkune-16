@@ -71,6 +71,54 @@
     "shoes05",
     "ponytail01"
    ]
+  },
+  {
+   "body": "f",
+   "name": "Бабушка · платок",
+   "own": true,
+   "meshes": [
+    "skin_e8",
+    "head_e8",
+    "cloth_e8",
+    "eyes_e8",
+    "short_e8"
+   ]
+  },
+  {
+   "body": "f",
+   "name": "Бабушка · пальто",
+   "own": true,
+   "meshes": [
+    "skin_e9",
+    "head_e9",
+    "cloth_e9",
+    "eyes_e9",
+    "short_e9"
+   ]
+  },
+  {
+   "body": "m",
+   "name": "Дед · ватник",
+   "own": true,
+   "meshes": [
+    "skin_e10",
+    "head_e10",
+    "cloth_e10",
+    "eyes_e10",
+    "short_e10"
+   ]
+  },
+  {
+   "body": "m",
+   "name": "Дед · борода",
+   "own": true,
+   "meshes": [
+    "skin_e11",
+    "head_e11",
+    "cloth_e11",
+    "eyes_e11",
+    "short_e11"
+   ]
   }
  ],
  "clips": {

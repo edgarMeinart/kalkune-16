@@ -206,6 +206,8 @@ export function createQuests(o) {
   addEventListener('keyup', (e) => { if (open && talk?.input) e.stopImmediatePropagation(); }, true);
 
   // ---------------------------------------------------------------- the quests
+  // the server writes `{use}` for the key that uses things: each player has his own
+  const keyed = (text) => text.replaceAll('{use}', label('KeyE'));
   const voting = () => [...quests.values()].find((x) => x.q.mine && !x.end && x.q.step.type === 'choose' && x.q.step.options?.length) ?? null;
   function drawVote() {
     const x = voting();
@@ -243,12 +245,12 @@ export function createQuests(o) {
     if (s.quiet) more.push(t('quest.quiet'));
     if (s.need > 1) more.push(`${s.have ?? 0} / ${s.need}`);
     if (s.carrier) more.push(s.carrier === me().id ? t('quest.you') : t('quest.other', { name: o.nameOf(s.carrier) }));
-    if (q.all && !q.mine) more.push(t('quest.join', { key: 'J' }));
+    if (q.all && !q.mine) more.push(t('quest.join', { key: label(JOIN) }));
     x.time = el('i', '', x.left === null ? '' : clock(Math.max(0, x.left)));
     const head = el('div', 'head');
     head.append(el('b', '', q.title), x.time);
     x.card.className = `card${q.all ? ' event' : ''}${q.mine ? ' mine' : ''}`;
-    x.card.replaceChildren(head, ...(x.news > now ? [el('p', 'story', q.text)] : []), el('p', '', q.mine || !q.all ? s.text : q.text), ...(more.length ? [el('small', '', more.join(' · '))] : []));
+    x.card.replaceChildren(head, ...(x.news > now ? [el('p', 'story', keyed(q.text))] : []), el('p', '', keyed(q.mine || !q.all ? s.text : q.text)), ...(more.length ? [el('small', '', more.join(' · '))] : []));
   }
   function endQuest(ev) {
     const x = quests.get(ev.id);
@@ -331,7 +333,7 @@ export function createQuests(o) {
   function speak(ev) {
     const n = people.get(ev.npc);
     if (!ev.radio && n && n.p.distanceTo(camera.position) > HEAR) return;
-    ui.say.replaceChildren(...(ev.radio ? [icon('radio')] : []), el('b', '', `${o.folk.name(ev.f) ?? n?.name ?? t('radio')}:`), el('span', '', ev.text));
+    ui.say.replaceChildren(...(ev.radio ? [icon('radio')] : []), el('b', '', `${o.folk.name(ev.f) ?? n?.name ?? t('radio')}:`), el('span', '', keyed(ev.text)));
     ui.say.classList.add('on');
     sayT = now + SAY_S + ev.text.length / 30;
     audio.play(ev.radio ? (audio.has('call_radio') ? 'call_radio' : 'light_click') : 'cloth', ev.radio ? null : n?.p);

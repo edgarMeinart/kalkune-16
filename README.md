@@ -22,12 +22,18 @@ see the same lids).
 The game speaks English, Latvian and Russian: the first page asks for the language. A name with a code word is a profile: it
 keeps the look, the guns, the money and what the people of the yard know of the player. Without a code word he is a guest.
 
-The siege: at 22:00 of the game, or with the button in the pause, the dead come out of the fields: 10 waves, 10 kinds, 3 bosses.
+The great siege: the button in the pause calls the dead to where the player stands: 10 waves, 10 kinds, 3 bosses.
 A timer runs before each wave and ends with their howl. The players share their lives and cannot hurt each other. Some hide,
 play dead or dig themselves out. N switches the lamp on the chest.
 
-Six people stand in the yard. E talks to them, 1 to 3 answer, Enter opens a line for own words. They give jobs; the server also
+Six people stand in the yard. F talks to them, 1 to 3 answer, Enter opens a line for own words. They give jobs; the server also
 starts events for all (J takes part). A language model writes them, the server checks and plays them (README of the server).
+
+On the way a bank of fog can close the road: breath, figures, a howl from one side and an answer from the other, then the dead.
+Turn back in time or fight. A horde comes where the players are, by day too: noise, bad places and a long stay call it, never
+the clock. All over the map people call for help on the radio and shoot red rockets: fight beside them, hold F to lift the
+wounded, take them along (F). The saved ones stand in the yard and shoot in the next horde. Other jobs send the player far
+away: to a granddaughter who does not answer the phone, for medicine, with a loaded car.
 
 P opens the page of the time and the weather of the pause: a slider and 6 buttons (dawn, morning, day, sunset, evening, night)
 for the time of day, and a button for each of the 7 kinds of weather. A living player sets them for all players.

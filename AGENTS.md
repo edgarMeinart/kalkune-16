@@ -181,6 +181,8 @@ These requirements come from the owner. Do not change them without an instructio
 96. The dead attack without a warning on the way: a local fog, a howl, silence, figures; the player has a chance to turn back (section 2ae; owner, 2026-12-26).
 97. In different parts of the map people call for help and shoot at the dead; a mark on the map, a signal rocket; the players save them (section 2ae; owner, 2026-12-26).
 98. There are old people among the characters (owner, 2026-12-26).
+99. A horde is unexpected: it does not change the time of day and can come anywhere, also because of a place (section 2ab; owner, 2026-12-26).
+100. Journeys: somebody asks to look after a relative far away, to fetch, to save; what is there is found on the spot (section 2ac; owner, 2026-12-26).
 
 ## 2a. Build decisions
 
@@ -850,7 +852,7 @@ Requirement 92. The numbers and the methods are agent decisions. The rules (hp, 
 3. `zombieKinds.js` has the kinds in the order of the server, `zombies_meta.json` the looks, clips and cut planes. A new kind or look needs both. `kill.w` is 230 + the kind, acid 240.
 4. Bodies. `blender/build_zombies.py` makes `zombies_<rig>.glb` (7 rigs), `zombies_gore.glb` and `zombies_meta.json`. `zombieActors.js` clones them, hides what is torn off and turns the dead into ragdolls (`makeRagdoll` of `actors.js`), at most a few at once.
 5. The files of the bodies and the sounds `z_*`, `boss_*`, `siege_*` load after the start (`audio.loadSiege`), not in the menu.
-6. In the siege the players do not hurt each other and share their lives. It starts at 22:00 of the game or with the button in the pause.
+6. In a siege the players within 250 m of its middle do not hurt each other and share their lives. The pressure director of the server starts a horde (3 to 5 waves) where the players are, the button in the pause the great one (10). Nothing changes the hour or the weather (owner, 2026-12-26).
 7. The lamp on the chest: key N when the gun has no light. The light stands 1.5 m before the eye or in front of the first body: farther away it would light only the back of who comes.
 8. Tests: `K16_SIEGE_WAVE=<n>` and `K16_SIEGE_FAST=1` of the server; `tools/zombie_bot.mjs` there is a second player; in the page `k16.game.zombies.stats()`, `k16.game.siege(true)`.
 
@@ -863,7 +865,8 @@ Requirement 93. The other decisions are agent decisions. The rules are in the RE
 3. All texts of the server are plain text: `textContent` only. They come in the language of the player.
 4. `raid` warns with a timer and ends with the howl, as a wave of the siege. `reveal` marks the hidden zombies. `title` is the second line over a player.
 5. The talk page says that a model plays the people and that nobody should write personal data there. Do not remove this line.
-6. Tests: `K16_DIRECTOR_FAST=1`, `K16_DIRECTOR_KIND=<kind>`, `tools/director_bot.mjs` of the server.
+6. Journeys (`kin`, `evac`, `medicine`, `silent`, `convoy`, `signal`, `last_stand`, `hunter`): the text of the quest changes when the truth is found, the card shows it for 14 s. A server text has `{use}` for the key of the player. A zombie with `deep` wakes only by the server.
+7. Tests: `K16_DIRECTOR_FAST=1`, `K16_DIRECTOR_KIND=<kind>`, `K16_TRIP_KIND=<kind>`, `K16_TRIP_TRUTH=<truth>`, `K16_PRESSURE_FAST=1`, `K16_PRESSURE_KIND=<ambush|raid|horde>`; `tools/director_bot.mjs`, `tools/call_bot.mjs` of the server.
 
 ## 2ad. The languages and the profile
 

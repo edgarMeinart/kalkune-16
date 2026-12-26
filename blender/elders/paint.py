@@ -148,7 +148,7 @@ def skin(t, name):
             t.c = N.mix(t.c, grey * .80, beard * dot * full * (1 - lips))
             # under the cards of the beard and the moustache the skin is grey too
             tash = head * (x < .031) * N.step(-.005, -.011, z - L['nose'] + .10 * x) * N.step(-.001, .004, z - L['lips'] + .18 * x) * (y < .02)
-            t.mix(grey * .72, np.maximum(tash * .75, beard * .7 * (I['id'] == 'e11')) * (1 - lips * .7))
+            t.mix(grey * .72, np.maximum(tash * .75, beard * .45 * (I['id'] == 'e11')) * (1 - lips * .7))
     # stockings of the women
     if not man:
         leg = p[:, 2] < t.H['calf_l'][2] + .22
