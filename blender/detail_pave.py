@@ -915,7 +915,7 @@ class Pave:
                         lines.append((np.stack([x - uz * o, z + ux * o], 1), 0.012))
             for hole in w.holes:
                 if hole[4]:
-                    pits.append((hole, np.array(R.hole_ring(w, hole, 1.0)), np.array(R.hole_ring(w, hole, 0.74))))
+                    pits.append((hole, np.array(R.hole_ring(w, hole, 1.0)), np.array(R.hole_ring(w, hole, 0.80))))
             pools += [np.array(p) for p in w.pools]
         pools += self.bay_pools()
         # the paths and drives of the yards that come up to a road: their part on the ground beside it
@@ -1572,7 +1572,7 @@ class Pave:
                         v = 0.86 + 0.18 * noise(Y[:, 0] * 0.35, Y[:, 2] * 0.35, 21) + 0.12 * noise(Y[:, 0] * 2.3, Y[:, 2] * 2.3, 22)
                         c = np.array({**ds.TONE, **ds.LOOSE, TAR.replace(RD, ''): TONE['asphalt_patched']}.get(name.replace(RD, ''), mean_of(name))) * v[:, None]
                     if g == 3:
-                        c = np.array(ds.LOOSE['gravel']) * (0.45 + 0.5 * noise(Y[:, 0] * 3.1, Y[:, 2] * 3.1, 211))[:, None] if name == RD + 'gravel' else c * 0.80      # earth and broken stone
+                        c = np.array(ds.LOOSE['gravel']) * (0.45 + 0.5 * noise(Y[:, 0] * 3.1, Y[:, 2] * 3.1, 211))[:, None] if name == RD + 'gravel' else c * 0.42      # earth and broken stone
                     if a >= 0 and self.areas[a].loose and len(shores):    # wet earth round a puddle
                         c = c * (1 - 0.5 * (1 - smooth(closest(Y[:, [0, 2]], *shores, 0.5)[0] / 0.45)))[:, None]
                     if name == RD + 'puddle':
@@ -1670,7 +1670,7 @@ class Pave:
                         x, z, ux, uz = p[0], p[1], u[0], u[1]
                 self._cell(D, x, z, ux, uz, 0.84 if t['kind'] == 'manhole' else 0.42, 0.84 if t['kind'] == 'manhole' else 0.42, 'manhole' if t['kind'] == 'manhole' else 'grate', hard, (0.82, 0.82, 0.82))
         for q, m in enumerate(self.marks):
-            wear, paint = int(m.get('wear') or 0), 0.86 - 0.07 * int(m.get('wear') or 0)
+            wear, paint = int(m.get('wear') or 0), 1.0 - 0.06 * int(m.get('wear') or 0)
             white = (paint, paint, paint * 0.95)
             on_ = surface([p for p in m.get('ring') or m.get('pts') or []])
             bar = lambda a, b, wd: self._bar(D, a, b, wd, white, on_)

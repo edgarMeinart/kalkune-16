@@ -353,8 +353,8 @@ const WEATHER = {
   k16_dt_rd_asphalt_old: { macro: 0.2, wet: 1, puddles: 1, small: 1, leaves: 0.3, paint: 1 },
   k16_dt_rd_concrete_slab: { macro: 0.2, wet: 1, puddles: 1, small: 1, leaves: 0.3, paint: 1, dust: 1 },
   k16_dt_rd_sett: { macro: 0.2, wet: 1, puddles: 0.35, small: 1, leaves: 0.3, paint: 1, dust: 1 },
-  k16_dt_rd_gravel: { macro: 0.2, wet: 0.7, puddles: 0.55, small: 1, leaves: 0.4, paint: 1 },
-  k16_dt_rd_dirt: { macro: 0.2, wet: 0.55, puddles: 0.65, small: 1, leaves: 0.4, paint: 1 },
+  k16_dt_rd_gravel: { macro: 0.2, wet: 0.7, puddles: 0.55, small: 1, leaves: 0.4, paint: 1, loose: 1 },
+  k16_dt_rd_dirt: { macro: 0.2, wet: 0.55, puddles: 0.65, small: 1, leaves: 0.4, paint: 1, loose: 0.55 },
   k16_dt_rd_mud: { macro: 0.2, wet: 1, puddles: 1, small: 1, leaves: 0.4, paint: 1 },
   k16_dt_rd_stubble: { macro: 0.2, wet: 0.8, leaves: 0.1, paint: 1 },
   k16_dt_rd_ploughed: { macro: 0.2, wet: 0.8, leaves: 0.1, paint: 1 },
@@ -593,6 +593,24 @@ const OLD_TAR = /* glsl */ `
         }
       }`;
 
+// gravel and earth: heaps of small stones, pale dry and dark damp patches, single pale stones that one sees from afar
+const LOOSE = /* glsl */ `
+      {
+        vec2 q = mod(k16P.xz, 89.0);
+        float px = length(fwidth(k16P.xz)) * 0.5, heap = 0.6 * k16noise(k16P.xz * 0.9 + 5.0) + 0.4 * k16noise(k16P.xz * 3.3 + 19.0);
+        diffuseColor.rgb *= 0.80 + 0.42 * heap;
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.66, 0.60, 0.54), smoothstep(0.60, 0.74, 0.7 * k16noise(k16P.xz * 0.55 + 83.0) + 0.3 * k16noise(k16P.xz * 2.7)));
+        for (int l = 0; l < 2; l++) {
+          float size = l == 0 ? 0.075 : 0.19;
+          vec2 c = floor(q / size), f = q / size - c, o = vec2(k16hash2(c + 2.0), k16hash2(c.yx + 57.0)) * 0.5 + 0.25;
+          float t = k16hash2(c + 23.0), rad = 0.14 + 0.20 * k16hash2(c + 71.0), on = step(1.0 - STONES * (l == 0 ? 0.62 : 0.16) * smoothstep(0.25, 0.65, heap), t);
+          float d = length((f - o) * vec2(1.0, 0.75 + 0.6 * t)), aa = px / size;
+          float s = on * (1.0 - smoothstep(rad - aa * 0.5, rad + aa, d)) * min(1.0, 1.3 * rad / max(aa, 0.001));
+          vec3 stone = mix(vec3(0.50, 0.40, 0.30), vec3(0.24, 0.19, 0.15), k16hash2(c + 37.0));
+          diffuseColor.rgb = mix(diffuseColor.rgb * (1.0 - 0.35 * on * (1.0 - smoothstep(rad, rad + 0.18, d)) * min(1.0, 0.3 / max(aa, 0.001))), stone, 0.85 * s);
+        }
+      }`;
+
 const DUST = /* glsl */ `
       {
         float much = max(vColor.g - vColor.r, 0.0) / max(1.0 - vColor.r, 0.05);
@@ -667,6 +685,7 @@ function patchSurface(material, cfg, time, rain, wetAll) {
       }
       float k16Sand = 0.0;
       ${cfg.tar ? OLD_TAR : ''}
+      ${cfg.loose ? LOOSE.replace('STONES', cfg.loose.toFixed(2)) : ''}
       ${dust ? DUST : ''}
       #ifdef USE_COLOR
       {
@@ -707,7 +726,7 @@ function patchSurface(material, cfg, time, rain, wetAll) {
         float damp = 1.0 - smoothstep(-0.9, 0.45, k16P.y);
         k16Wetness = uK16Wet * uK16WetAll * clamp(0.42 + 0.58 * k16Up + 0.55 * streak + 0.6 * damp, 0.0, 1.0);
         diffuseColor.rgb *= 1.0 - 0.36 * k16Wetness;
-        roughnessFactor = mix(roughnessFactor, roughnessFactor * 0.42, k16Wetness);
+        roughnessFactor = mix(roughnessFactor, roughnessFactor * ${cfg.loose ? '0.85' : '0.42'}, k16Wetness);      // wet earth and gravel do not shine: far away they looked like asphalt
         if (k16Sand > 0.4 && k16Up > 0.95) {      // the wheels left hollows in the sand
           float pn = 0.55 * k16noise(k16P.xz * 0.45) + 0.45 * k16noise(k16P.xz * 1.6 + 7.0);
           k16Puddle = smoothstep(0.66, 0.71, pn) * 0.7 * k16Sand * smoothstep(0.3, 0.8, uK16WetAll);
@@ -749,7 +768,7 @@ function patchSurface(material, cfg, time, rain, wetAll) {
       }
       #endif`);
   };
-  material.customProgramCacheKey = () => 'k16-autumn' + (drive ? '-drive' : edge ? '-edge' : cfg.tar ? '-tar' : dust ? '-dust' : '');
+  material.customProgramCacheKey = () => 'k16-autumn' + (drive ? '-drive' : edge ? '-edge' : cfg.tar ? '-tar' : cfg.loose ? `-loose${cfg.loose}` : dust ? '-dust' : '');
   material.needsUpdate = true;
 }
 
