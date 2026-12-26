@@ -130,7 +130,7 @@ def soft(seed, asphalt, earth):
         g = biggest(turn(turn(shapely.unary_union([g, near]).buffer(0.01), -TIP), TIP).intersection(asphalt).intersection(g.buffer(0.02)))
         if g is None or g.area < SMALLEST:
             return None
-        cut = [p for p in shapely.get_parts(asphalt.difference(g)).tolist() if p.area < SPLINTER and p.distance(g) < 0.1]
+        cut = [p for p in shapely.get_parts(asphalt.difference(g)).tolist() if 0.05 < p.area < SPLINTER and p.distance(g) < 0.1]
         if not cut:
             break
         seed = shapely.unary_union([g, *(p.buffer(0.05) for p in cut)])

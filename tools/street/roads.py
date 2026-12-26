@@ -172,11 +172,69 @@ def sources(m, photos):
     return out
 
 
+INNER, SHORT_LANE = 0.5, 25.0                    # share of the outline of a lane that lies against asphalt; m: so long at most
+
+
+def one_floor(m, src, photos):
+    """A short service lane inside or between paved places is a line in the map, no floor of its own: it goes into the largest place
+    beside it, unless a photo or a tag says what it is. The ground under a canopy goes to the forecourt around it."""
+    import shapely
+    with open(os.path.join(DETAIL, 'roads_hand.json'), encoding='utf-8') as f:
+        hand = json.load(f)
+    house = {b['id']: shapely.Polygon(b['pts']) for b in m.town['buildings']}
+    walls = shapely.unary_union([g.buffer(0.3, join_style='mitre') for n, g in house.items() if n not in hand['free_under'] and any(g.distance(house[k]) < 5 for k in hand['paved_under'])])
+    isles = shapely.unary_union([s.geom for s in src if s.kind in ('island', 'bed')])
+    for s in src:
+        if s.kind == 'junction':
+            for n in hand['paved_under']:
+                if s.geom.intersects(house[n]):
+                    s.geom = shapely.union_all([s.geom, house[n], *(shapely.Polygon(r) for p in shapely.get_parts(s.geom) for r in p.interiors if shapely.Polygon(r).intersects(house[n]))])
+                    s.geom = s.geom.difference(walls).difference(isles)
+    def loose(s):
+        l, d = s.data['link'], s.data
+        said = photos.surface(l.road['id'], *Writer.road_run(l, d['s0'], d['s1']))
+        kind, by = surface_of(l, *Writer.look_of(m, l, d['s0'], d['s1']), said)
+        return kind in LOOSE, by == 'photo' or l.tags.get('surface')
+    state = {id(s): loose(s) for s in src if s.kind == 'carriage'}
+    hard = [s for s in src if s.kind in ('carriage', 'junction') and s.geom is not None]
+    solid = {id(s) for s in hard if s.kind == 'carriage' and not state[id(s)][0]}
+    for s in hard:
+        if s.kind == 'junction':
+            arms = [a.link for a in s.data['junction']['arms']]
+            top = min((list(M.RULE).index(l.cls) for l in arms), default=None)
+            if any(id(c) in solid and c.data['link'] in arms and list(M.RULE).index(c.data['link'].cls) == top for c in hard if c.kind == 'carriage'):
+                solid.add(id(s))
+    lanes = [s for s in hard if s.kind == 'carriage' and not s.level and state[id(s)][0] and not state[id(s)][1]
+             and s.data['link'].cls == 'service' and length(s.data['link'].road['pts']) <= SHORT_LANE]
+    tree, gone, again = shapely.STRtree([s.geom for s in hard]), set(), True
+    while again:                                            # a lane between two of them follows them
+        again = False
+        for s in lanes:
+            if id(s) in gone:
+                continue
+            near = [q for q in (hard[k] for k in tree.query(s.geom.buffer(0.2), 'intersects')) if q is not s and id(q) not in gone and id(q) in solid]
+            line = s.geom.boundary
+            touch = [(line.intersection(q.geom.buffer(0.1)).length, q) for q in near if not q.level]
+            if touch and line.intersection(shapely.unary_union([q.geom.buffer(0.1) for _, q in touch])).length >= INNER * line.length:
+                q = max(touch, key=lambda v: v[0])[1]
+                q.geom = shapely.union_all([q.geom, s.geom.buffer(0.05, join_style='mitre')]).buffer(0)
+                gone.add(id(s))
+                again = True
+                tree = shapely.STRtree([q.geom for q in hard])
+                print(f'  {s.data["id"]} is a part of the paved place around it')
+    for s in src:                                           # no notches between what came together
+        if s.kind == 'junction':
+            for n in hand['paved_under']:
+                if s.geom.intersects(house[n]):
+                    s.geom = shapely.union_all([s.geom, s.geom.buffer(1.0).buffer(-1.0).intersection(house[n].buffer(8))]).difference(walls).difference(isles)
+    return [s for s in src if id(s) not in gone]
+
+
 def loose_bays(m, src, photos):
     """The bays of earth at junctions and before yards that the outlines of the asphalt took in, as sources that win over them."""
     import shapely
     from shapely.geometry import LineString
-    paved, lanes, arms, kinds = [], [], [], collections.defaultdict(set)
+    paved, lanes, half, arms, kinds = [], [], [], [], collections.defaultdict(set)
     solid = lambda s: s not in LOOSE and s != 'sett'
     for g, l, s0, s1 in m.bodies:
         if l.level:
@@ -187,6 +245,7 @@ def loose_bays(m, src, photos):
             L, Q = m.run(l)                                 # the whole link: the lanes go on into its junctions
             wide = float(np.median(np.hypot(*(L - Q).T)))
             lanes.append(LineString((L + Q) / 2).buffer(max(wide * 0.40, 3.3 if l.cls == 'main' else 1.8), cap_style='flat'))
+            half.append(max(0.0, wide * 0.10))              # from the lanes to the edge
             if l.cls != 'main':                             # a highway got new lanes after 2011: its own outline stays
                 paved.append(g)
         else:
@@ -197,11 +256,16 @@ def loose_bays(m, src, photos):
         if not any(l.level or l.ring for l in ends) and (any(True in kinds[l.n] for l in ends if list(M.RULE).index(l.cls) == top) or sum(True in kinds[l.n] for l in ends) > 1):
             paved.append(g)
     with open(os.path.join(DETAIL, 'roads_hand.json'), encoding='utf-8') as f:
-        seen = shapely.MultiPoint(json.load(f)['bays'])     # pavers and pale concrete have the echo of sand: a person looked at each on the pictures
+        hand = json.load(f)
+    seen = shapely.MultiPoint(hand['bays'])                 # pavers and pale concrete have the echo of sand: a person looked at each on the pictures
     earth, hard, out = shapely.STRtree([g for g, _ in arms]), shapely.STRtree(m.hard), []
-    for g in V.bays(m, paved, lanes, m.tiles):
-        if not g.intersects(seen):
-            continue
+    whole = []
+    for p in map(shapely.Point, hand['mouths']):            # earth from the end of the earth road to the edge of the street that passes
+        g = next((g for g in paved if g.contains(p)), None)
+        if g is not None:
+            street = shapely.unary_union([lanes[k].buffer(half[k], cap_style='flat') for k in shapely.STRtree(lanes).query(g, 'intersects')])
+            whole += [q for q in shapely.get_parts(minus(g, street)).tolist() if q.contains(p)]
+    for g in whole + [g for g in V.bays(m, paved, lanes, m.tiles) if g.intersects(seen) and not any(g.intersects(q) for q in whole)]:
         box = g.buffer(14)
         soil = shapely.unary_union([arms[k][0] for k in earth.query(box, 'intersects')])
         g = V.soft(g, shapely.unary_union([m.hard[k] for k in hard.query(box, 'intersects')]).difference(soil.buffer(0.02)).buffer(0), soil)
@@ -831,6 +895,7 @@ def main():
     photos = Photos()
     src = grounds(m, sources(m, photos), m.tiles, photos)
     src += loose_bays(m, src, photos)
+    src = one_floor(m, src, photos)
     for q in src:                                          # foot ways and parking places keep off the houses as the carriages do
         if q.kind in ('path', 'sidewalk', 'parking', 'apron') and not q.level:
             q.geom = m.clear(q.geom, every=True)

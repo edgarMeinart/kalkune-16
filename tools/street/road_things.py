@@ -370,13 +370,17 @@ class Things:
         """What survey_roads.py read from the photos, at the places that the scan gave it; the scan does not put them again."""
         self.said = [tuple(q) for q in self.photos.drop]
         lamps = collections.Counter()
+        with open(os.path.join(road_place.DETAIL, 'roads_hand.json'), encoding='utf-8') as f:
+            allow = {(a['photo'], a['code']) for a in json.load(f)['allow']}
         self.place = road_place.Place([b['pts'] for b in self.m.town['buildings']], road_place.fences(), self.w.solid(), [l.pts for l in self.m.links if l.cls != 'path'])
         for t in self.photos.things:
             at = self.beside(t['x'], t['z'], gap=0.6)
-            spot = at and self.place(t['kind'], *at, t['yaw'], t.get('code'), road=self.island(*at) is None)
+            free = (t.get('photos') or [''])[0], t.get('code')
+            code = None if free in allow else t.get('code')     # a person saw that it stands so: it may look away from the traffic of the map
+            spot = at and self.place(t['kind'], *at, t['yaw'], code, road=self.island(*at) is None)
             eye = self.photos.eyes.get(t['photos'][0]) if len(t.get('photos', [])) == 1 else None      # more photos: the scan gave the place
             if not spot and eye:
-                spot = self.place.along(eye, t['kind'], t['x'], t['z'], t['yaw'], t.get('code'))
+                spot = self.place.along(eye, t['kind'], t['x'], t['z'], t['yaw'], code)
                 if spot:
                     print(f'  {t["id"]} moved {math.dist(spot[:2], (t["x"], t["z"])):.1f} m along its line of sight')
             if not spot:
