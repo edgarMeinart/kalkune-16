@@ -23,10 +23,11 @@ export async function doubled(extra = null, gap = 0.0015) {
     #endif
     vec4 m = modelViewMatrix * p; vP = m.xyz; gl_Position = projectionMatrix * m; }`;
   const near = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader, fragmentShader: 'varying vec3 vP; void main() { gl_FragColor = vec4(length(vP), 0.0, 0.0, 1.0); }' });
+  // abs: 500 m away the depth buffer is 0.15 m coarse, the underside of a roof can win there against the sheet over it; that is no doubled face
   const same = new THREE.ShaderMaterial({
     side: THREE.DoubleSide, vertexShader, depthTest: false, depthWrite: false, transparent: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, blendEquation: THREE.AddEquation,
     uniforms: { tFirst: { value: first.texture }, uGap: { value: gap } },
-    fragmentShader: 'uniform sampler2D tFirst; uniform float uGap; varying vec3 vP; void main() { if (length(vP) - texelFetch(tFirst, ivec2(gl_FragCoord.xy), 0).r > uGap) discard; gl_FragColor = vec4(1.0); }',
+    fragmentShader: 'uniform sampler2D tFirst; uniform float uGap; varying vec3 vP; void main() { if (abs(length(vP) - texelFetch(tFirst, ivec2(gl_FragCoord.xy), 0).r) > uGap) discard; gl_FragColor = vec4(1.0); }',
   });
   // the houses and the street: not the panes, the backings (a shader hides them), the decals, the water, the wire mesh
   const set = new THREE.Scene(), moved = [];
