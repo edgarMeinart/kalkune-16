@@ -6,6 +6,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 - Fixed: the soot of a blast stayed in the air over the hole in a wall. It lies only on what is left of the wall now.
 - Fixed: the game stopped when a car or a BTR hit a tree. New keys: E looks round a corner to the right (Q to the left), F uses doors, switches, vehicles and dealers, X fires the radio charges; in a BTR E takes the other gun. Who changed these keys keeps his own.
+- The zombie siege of house 16: 10 waves with bosses, ambushes and a howl; six people who talk, give jobs and events that a language model writes; English, Latvian and Russian; a profile with a code word. [Details](changelog/2026-12-26-zombies.md)
 - Fixed: flat walls of far trees stood in the park and at house 16 until the tiles of the territory were loaded.
 - Trees bend, lean and fall: under a car or the BTR, by bullets and blasts. The mass and the speed of the vehicle and the thickness of the trunk decide. [Details](changelog/2026-12-26-trees-fall.md)
 - A BTR-80 to drive, with its cabin, crew seats, a 14.5 mm and a 7.62 mm gun; hand grenades and smoke; arms dealers and money (six guns cost money now); a new world map and minimap with a waypoint. [Details](changelog/2026-12-26-btr-map-shops.md)

@@ -2,6 +2,8 @@ import { asset } from './assets.js';
 import { label } from './binds.js';
 import { el, glyph, icon, keycap } from './glyphs.js';
 import { BOX16 } from './house20.js';
+import { number, onLang, say, t } from './i18n.js';
+import { named } from './names.js';
 
 // The world map under key M, outside the houses, over the whole window, and the ground of the minimap. mapWorker.js draws
 // the ground as tiles; this module keeps the tiles, moves the view, and draws all that has a constant size on the screen:
@@ -44,13 +46,13 @@ for (let i = 0; i < 256; i++) {
 
 const corners = ([x0, z0, x1, z1]) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-export const metres = (d) => (d < 995 ? `${Math.round(d < 100 ? d : Math.round(d / 5) * 5)} м` : `${(d / 1000).toFixed(1).replace('.', ',')} км`);
+export const metres = (d) => (d < 995 ? t('map.m', { n: Math.round(d < 100 ? d : Math.round(d / 5) * 5) }) : t('map.km', { n: number(d / 1000, 1) }));
 
-// kind of an icon -> [pictogram, its colour, the colour of its plate, name in the legend]
+// kind of an icon -> [pictogram, its colour, the colour of its plate, key of its name]
 const KINDS = {
-  shop: ['shop', '#fff6dc', '#2b6b45', 'Магазин оружия'],
-  btr: ['btr', '#fff6dc', '#9a3322', 'БТР'],
-  car: ['car', CREAM, '#33403a', 'Машина'],
+  shop: ['shop', '#fff6dc', '#2b6b45', 'map.dealer'],
+  btr: ['btr', '#fff6dc', '#9a3322', 'map.btr'],
+  car: ['car', CREAM, '#33403a', 'map.car'],
 };
 
 /**
@@ -61,14 +63,14 @@ export function createWorldMap({ meta, k20, wt, kvartal, shops = [] }) {
   const url = (file) => new URL(asset(file), document.baseURI).href;
   const tower = Array.from({ length: 12 }, (_, i) => [wt.x + 7 * Math.cos(i * Math.PI / 6), wt.z + 7 * Math.sin(i * Math.PI / 6)]);
   const houses = [
-    { label: '16', height: 15, rings: [corners(BOX16)] },
-    { label: '18', height: 9, rings: meta.k18.boxes.map(corners) },
-    { label: '20', height: 15, rings: [corners(BOX16).map(([x, z]) => k20.world(x, z))] },
-    { label: '14', height: 9, rings: meta.k14.boxes.map(corners) },
-    { label: '22', height: 9, rings: meta.k22.boxes.map(corners) },
-    { label: 'Гаражи', small: true, height: 3, rings: meta.gar.rows },
-    { label: 'Водонапорная башня', small: true, height: 28, rings: [tower] },
-    ...kvartal.rings.map((rings, i) => ({ label: kvartal.labels[kvartal.parts.filter((p) => p.rects.length)[i].id] ?? '', height: 9, rings })),
+    { label: () => '16', height: 15, rings: [corners(BOX16)] },
+    { label: () => '18', height: 9, rings: meta.k18.boxes.map(corners) },
+    { label: () => '20', height: 15, rings: [corners(BOX16).map(([x, z]) => k20.world(x, z))] },
+    { label: () => '14', height: 9, rings: meta.k14.boxes.map(corners) },
+    { label: () => '22', height: 9, rings: meta.k22.boxes.map(corners) },
+    { label: () => t('place.garages'), small: true, height: 3, rings: meta.gar.rows },
+    { label: () => t('map.tower'), small: true, height: 28, rings: [tower] },
+    ...kvartal.parts.filter((p) => p.rects.length).map((p, i) => ({ label: () => kvartal.label(p.id), height: 9, rings: kvartal.rings[i] })),
   ];
   for (const h of houses) {
     const all = h.rings.flat();
@@ -357,14 +359,14 @@ export function createWorldMap({ meta, k20, wt, kvartal, shops = [] }) {
       const size = 17, space = 2.2;
       if (w.room * s > 20 && free(toX(w.x), toY(w.z), widthOf(g, w.name, size, false, space), size + 4)) text(g, w.name, toX(w.x), toY(w.z), { size, space, colour: '#a9d6d2', halo: 2.5, edge: 'rgba(12,34,40,.7)', alpha: dim });
     }
-    for (const p of places.spots) if (s > 0.3 && free(toX(p.x), toY(p.z), widthOf(g, p.name, 17, true, 1), 22)) text(g, p.name, toX(p.x), toY(p.z), { size: 17, bold: true, space: 1, colour: '#e9c98a', alpha: dim });
+    for (const p of places.spots) if (s > 0.3 && free(toX(p.x), toY(p.z), widthOf(g, named(p.name), 17, true, 1), 22)) text(g, named(p.name), toX(p.x), toY(p.z), { size: 17, bold: true, space: 1, colour: '#e9c98a', alpha: dim });
     // the detailed houses: a number on a plate
     if (s > 0.62) {
       for (const h of houses) {
-        const x = toX(h.x);
+        const x = toX(h.x), name = h.label();
         let y = toY(h.z);
-        if (!h.label || (h.small && s < 1.5)) continue;
-        const size = h.small ? 16 : 18, w = widthOf(g, h.label, size, true) + 14;
+        if (!name || (h.small && s < 1.5)) continue;
+        const size = h.small ? 16 : 18, w = widthOf(g, name, size, true) + 14;
         const over = icons.find((b) => Math.abs(toX(b.x) - x) < w / 2 + 16 && Math.abs(toY(b.z) - y) < 27);
         if (over) y = toY(over.z) + (toY(over.z) > y ? -30 : 30);      // beside the icon of a car
         if (!free(x, y, w + 4, size + 10)) continue;
@@ -373,7 +375,7 @@ export function createWorldMap({ meta, k20, wt, kvartal, shops = [] }) {
         g.beginPath(); g.roundRect(x - w / 2, y - size / 2 - 3, w, size + 6, 4); g.fill();
         g.strokeStyle = BRASS; g.lineWidth = 1.2; g.stroke();
         g.globalAlpha = 1;
-        text(g, h.label, x, y + 1, { size, bold: true, halo: 0, colour: '#ffe9b8', alpha: dim });
+        text(g, name, x, y + 1, { size, bold: true, halo: 0, colour: '#ffe9b8', alpha: dim });
       }
     }
     if (s > 0.85) {
@@ -393,29 +395,32 @@ export function createWorldMap({ meta, k20, wt, kvartal, shops = [] }) {
   const root = el('div', 'wm'), tabs = el('div', 'wm-tabs'), legend = el('div', 'wm-legend'), scaleBar = el('div', 'wm-scale'), keys = el('div', 'wm-keys');
   const heatBar = el('div', 'wm-heat'), barLine = el('i'), barText = el('b');
   // north: the game +x has the bearing 162.4°
-  scaleBar.innerHTML = '<svg viewBox="-24 -24 48 48" aria-hidden="true"><circle r="21"/><g transform="rotate(-72.4)"><path class="n" d="M0-17L6 1H-6z"/><path class="s" d="M0 17L6 1H-6z"/></g><text x="-32" y="-8">С</text></svg>';
+  scaleBar.innerHTML = '<svg viewBox="-24 -24 48 48" aria-hidden="true"><circle r="21"/><g transform="rotate(-72.4)"><path class="n" d="M0-17L6 1H-6z"/><path class="s" d="M0 17L6 1H-6z"/></g><text x="-32" y="-8"></text></svg>';
   scaleBar.append(el('span', 'bar'));
   scaleBar.lastChild.append(barText, barLine);
-  heatBar.append(el('span', '', 'меньше'), el('i'), el('span', '', 'больше'));
+  say(scaleBar.querySelector('text'), 'map.north');
+  heatBar.append(el('span'), el('i'), el('span'));
+  say(heatBar.firstChild, 'map.less');
+  say(heatBar.lastChild, 'map.more');
   heatBar.children[1].style.background = `linear-gradient(90deg, ${HEAT.map(([t, c]) => `rgb(${c}) ${Math.round(100 * (t - HEAT[0][0]) / (1 - HEAT[0][0]))}%`)})`;
   root.append(tabs, legend, heatBar, scaleBar, keys);
   const ui = {
     root,
     bar: 0,
     refresh() {
-      const tab = (n, name) => { const t = el('span', layer === n ? 'on' : ''); t.append(keycap(label(`Digit${n}`)), name); return t; };
-      tabs.replaceChildren(tab(1, 'Местность'), tab(2, 'Скопления игроков'));
+      const tab = (n, name) => { const b = el('span', layer === n ? 'on' : ''); b.append(keycap(label(`Digit${n}`)), name); return b; };
+      tabs.replaceChildren(tab(1, t('map.terrain')), tab(2, t('map.crowds')));
       const row = (node, name) => { const r = el('p'); r.append(node, name); return r; };
       const shape = (html) => { const n = el('span', 'sign'); n.innerHTML = `<svg viewBox="-16 -16 32 32" aria-hidden="true">${html}</svg>`; return n; };
       const round = (kind) => { const [pic, colour, plateColour] = KINDS[kind], n = icon(pic, 'round'); n.style.color = colour; n.style.background = plateColour; return n; };
       legend.replaceChildren(
-        row(shape(`<path d="M0-13L9 11 0 6-9 11z" fill="${RED}" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>`), 'Вы'),
-        row(shape(`<path d="M0 15C-3 7-10 4-10-5a10 10 0 0 1 20 0C10 4 3 7 0 15z" fill="${BRASS}"/><circle cy="-5" r="4" fill="${DARK}"/>`), 'Метка'),
+        row(shape(`<path d="M0-13L9 11 0 6-9 11z" fill="${RED}" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/>`), t('map.you')),
+        row(shape(`<path d="M0 15C-3 7-10 4-10-5a10 10 0 0 1 20 0C10 4 3 7 0 15z" fill="${BRASS}"/><circle cy="-5" r="4" fill="${DARK}"/>`), t('map.way')),
         ...(layer === 1 ? [
-          ...Object.keys(KINDS).filter((k) => k !== 'shop' || shops.length).map((k) => row(round(k), KINDS[k][3])),
-          row(shape(`<rect x="-13" y="-9" width="26" height="18" rx="4" fill="${DARK}" stroke="${BRASS}" stroke-width="2"/><rect x="-6" y="-3" width="12" height="6" fill="#ffe9b8"/>`), 'Дом с квартирами'),
+          ...Object.keys(KINDS).filter((k) => k !== 'shop' || shops.length).map((k) => row(round(k), t(KINDS[k][3]))),
+          row(shape(`<rect x="-13" y="-9" width="26" height="18" rx="4" fill="${DARK}" stroke="${BRASS}" stroke-width="2"/><rect x="-6" y="-3" width="12" height="6" fill="#ffe9b8"/>`), t('map.flats')),
         ] : []),
-        row(shape('<path d="M-14 0H14" stroke="#d8492e" stroke-width="4"/>'), 'Ограда'),
+        row(shape('<path d="M-14 0H14" stroke="#d8492e" stroke-width="4"/>'), t('map.fence')),
       );
       const wheelPic = icon('mouse');
       wheelPic.append(el('i', 'mid'));
@@ -424,7 +429,7 @@ export function createWorldMap({ meta, k20, wt, kvartal, shops = [] }) {
       const right = icon('mouse');
       right.append(el('i', 'rmb'));
       const hint = (node, name) => { const r = el('span'); r.append(node, name); return r; };
-      keys.replaceChildren(hint(wheelPic, 'масштаб'), hint(left, 'двигать · метка'), hint(right, 'убрать метку'), hint(keycap(label('KeyF')), 'к себе'), hint(keycap(label('KeyM')), 'закрыть'));
+      keys.replaceChildren(hint(wheelPic, t('map.zoom')), hint(left, t('map.drag')), hint(right, t('map.clear')), hint(keycap(label('KeyF')), t('map.center')), hint(keycap(label('KeyM')), t('map.close')));
     },
     /** The scale bar: a round length near 150 px. */
     scale() {
@@ -432,9 +437,11 @@ export function createWorldMap({ meta, k20, wt, kvartal, shops = [] }) {
       if (w === ui.bar) return;
       ui.bar = w;
       barLine.style.width = `${w}px`;
-      barText.textContent = len >= 1000 ? `${len / 1000} км` : `${len} м`;
+      barText.textContent = len >= 1000 ? t('map.km', { n: len / 1000 }) : t('map.m', { n: len });
     },
   };
+
+  onLang(() => { ui.bar = 0; ui.refresh(); redraw(); });
 
   const marker = el('div', 'way');
   marker.innerHTML = `<svg viewBox="-16 -32 32 34" aria-hidden="true"><path d="M0 0C-3-9-11-11-11-20a11 11 0 0 1 22 0C11-11 3-9 0 0z"/><circle cy="-20" r="4.5"/></svg>`;
@@ -444,8 +451,8 @@ export function createWorldMap({ meta, k20, wt, kvartal, shops = [] }) {
   const list = [];         // the icons of the last picture: { kind, x, z, name }
   function blips(marks) {
     list.length = 0;
-    for (const m of marks) if (m.kind !== 'shop') list.push({ kind: m.kind, x: m.x, z: m.z, name: KINDS[m.kind][3] });
-    for (const p of [...shops, ...marks.filter((m) => m.kind === 'shop')]) list.push({ kind: 'shop', x: p.x, z: p.z, name: p.name ?? KINDS.shop[3] });
+    for (const m of marks) if (m.kind !== 'shop') list.push({ kind: m.kind, x: m.x, z: m.z, name: t(KINDS[m.kind][3]) });
+    for (const p of [...shops, ...marks.filter((m) => m.kind === 'shop')]) list.push({ kind: 'shop', x: p.x, z: p.z, name: p.name ? named(p.name) : t(KINDS.shop[3]) });
     return list;
   }
 
@@ -550,7 +557,7 @@ export function createWorldMap({ meta, k20, wt, kvartal, shops = [] }) {
       cone(ctx, mx, my, me.yaw, 62);
       const icons = calm ? [] : blips(marks);
       drawNames(ctx, calm, icons);
-      if (!places && !tiles.size) text(ctx, failed ? 'Карта недоступна' : 'Загрузка карты…', w / 2, h / 2, { size: 30, bold: true });
+      if (!places && !tiles.size) text(ctx, t(failed ? 'map.failed' : 'map.loading'), w / 2, h / 2, { size: 30, bold: true });
 
       // the icons, the largest thing last
       hover = null;
@@ -613,7 +620,7 @@ export function createWorldMap({ meta, k20, wt, kvartal, shops = [] }) {
       cone(ctx, R, R, player.yaw, 0.62 * R);
       // north on the rim
       const n = -162.4 * Math.PI / 180;
-      text(ctx, 'С', R + (R - 9 * u) * Math.cos(n), R + (R - 9 * u) * Math.sin(n), { size: 15 * u, bold: true, halo: 3 * u });
+      text(ctx, t('map.north'), R + (R - 9 * u) * Math.cos(n), R + (R - 9 * u) * Math.sin(n), { size: 15 * u, bold: true, halo: 3 * u });
       const edge = R - 14 * u;
       const at = (p) => { const dx = (p.x - player.x) * s, dz = (p.z - player.z) * s, d = Math.hypot(dx, dz), f = d > edge ? edge / d : 1; return [R + dx * f, R + dz * f, d > edge, Math.atan2(dz, dx)]; };
       const all = blips(marks);

@@ -15,8 +15,8 @@ const TRACER = 3;                        // each 3rd round is a tracer
 const row = (g) => ({ ...g, quiet: false, tracer: false, pierce: false, modes: ['auto'], auto: true });
 /** The numbers of the guns 100 and 101 as `effective` of arsenal.js gives them; `wid` = the hand gun whose wounds they make. */
 export const VGUNS = [
-  row({ w: 100, id: 'kpvt', name: 'КПВТ', wid: 'svd', dmg: 200, cd: 0.11, mag: 50, reload: 7, range: 2000, v0: 1000, k: 0.0004, keep: 0.85, spread: 0.0009, flight: 3.5, kick: 1 }),
-  row({ w: 101, id: 'pkt', name: 'ПКТ', wid: 'pkp', dmg: 34, cd: 0.08, mag: 250, reload: 6, range: 1000, v0: 850, k: 0.0007, keep: 0.8, spread: 0.0013, flight: 2.2, kick: 0.25 }),
+  row({ w: 100, id: 'kpvt', wid: 'svd', dmg: 200, cd: 0.11, mag: 50, reload: 7, range: 2000, v0: 1000, k: 0.0004, keep: 0.85, spread: 0.0009, flight: 3.5, kick: 1 }),
+  row({ w: 101, id: 'pkt', wid: 'pkp', dmg: 34, cd: 0.08, mag: 250, reload: 6, range: 1000, v0: 850, k: 0.0007, keep: 0.8, spread: 0.0013, flight: 2.2, kick: 0.25 }),
 ];
 export const isVgun = (w) => w === 100 || w === 101;
 export const vgun = (w) => VGUNS[w - 100];

@@ -174,6 +174,10 @@ These requirements come from the owner. Do not change them without an instructio
 89. There are hand grenades with an animation of the throw (owner, 2026-12-26).
 90. There is a BTR: its model, its inside, its weapons under the control of the driver or the crew, as in AAA games (owner, 2026-12-26).
 91. The trees bend and fall when a car or the BTR drives into them, and lean when somebody shoots at them, as in a war; a tree that leans goes lower when a vehicle drives over it. The size of the vehicle and the thickness of the tree count (owner, 2026-12-26).
+92. The zombie siege: waves come out of the fields to the houses of the site, many bodies (thin, fat, torn), sounds, clips, ambushes, bosses. A raid is announced, a timer runs, and at its end the dead howl (section 2ab).
+93. Quests, events and talks with the people of the yard that a language model writes, played by the server (section 2ac). The key is a secret of the server repository and never in the client.
+94. The languages English, Latvian and Russian, English first. The choice of the language is the first page, without flags (section 2ad).
+95. A player has a name and a code word; the browser remembers the sign-in (section 2ad).
 
 ## 2a. Build decisions
 
@@ -235,7 +239,7 @@ The agents made these decisions. The owner did not ask for them. Change a decisi
 54. Stair panels (owner request: open and close the panel, switch off one flat at its meter). The 2 leaves of each panel are the part `l_panel_door` of `lights.glb` (`lights.js` turns them −100° about the hinge). `build_lights.py` bakes the leaves open and exports them closed (`door_open`): leaves baked closed shade the meters, the breakers and their own inner face. The leaves have no static collision; `lights.collide` pushes the player out of an open leaf. A meter can be used (E) only when its panel is open. Meter n of panel p has the index 4p + n. Seen from the landing: upper left = east flat (R), upper right = west flat (L), lower left = middle flat (M), lower right = landing bulb. The server stores the open panels and the meters that are off (`panel`, `meter`, `welcome.panels`, `welcome.off`).
 55. Broken meters and lamps (owner request: "sparks, small lightnings and light effects"). A bullet breaks a meter also through closed leaves (the leaves are thin sheet steel). A broken meter loses its glass, arcs for 1.6 s and gives no power until the server mends it with the lamps (300 s, `relamp.m`). A lamp that shone arcs for 0.6 s when it breaks. The arcs are jagged lines of 8 stretched additive particles, renewed in bursts, with sparks, hot drops, smoke and a short light of the kind `arc` (`FLASHES`, `flare` in `lights.js`, 15 cm in front of the arc; it stays in the rooms of the arc).
 56. Blasts break lamps (owner request: "a rocket into a lit room turns the light off"). `blastHits` in `lights.js`: the lamps within the damage radius in sight of the blast, and the lamps of the rooms that the hole radius reaches (also through a wall or a slab, also the room of the next section); the meters within the radius in sight. The rocket owner sends them in `boom` (`l` at most 16, `m` at most 8); the server keeps them. C4: each client breaks them itself, as the glass; they stay broken until the rebuild.
-57. Restore the map (owner request). The block "Карта" of the pause panel has the button "Восстановить карту". Only the player with the name `SuperEdgar` sees it (`RESTORE_NAME` in `game.js` and in `src/game.rs` of the server). The client sends `restore`; the server checks the name and rebuilds at once (`rebuild` in `src/game.rs`): no holes, craters, broken glass, lamps or meters, open doors or panels (the tables), charges; new armor items. It sends `rebuild {h, items, by}` for each house; the kill feed shows who restored. The players in the house stay where they are. The name is not a password: each player who types this name can restore.
+57. Restore the map (owner request). The block "Карта" of the pause panel has the button "Восстановить карту". Only the player with the profile `SuperEdgar` sees it (`RESTORE_NAME` in `game.js` and in `src/game.rs` of the server). The client sends `restore`; the server checks the name and rebuilds at once (`rebuild` in `src/game.rs`): no holes, craters, broken glass, lamps or meters, open doors or panels (the tables), charges; new armor items. It sends `rebuild {h, items, by}` for each house; the kill feed shows who restored. The players in the house stay where they are. The name is not a password: each player who types this name can restore.
 58. Ricochets and near misses (owner request: "ricochets of bullets and rockets, with effects and sound; the sound of bullets that fly near, past, right, left"). The numbers are agent decisions.
    - Bullet. An own bullet that meets a surface at a low graze angle glances off (`RICOCHET` in `ballistics.js`: the largest angle and the part of the speed that stays, for each surface class of `fx.js`). The chance is 1 − (angle / largest angle)². Glass, players and a bullet slower than 80 m/s do not deflect. The new path is flatter and turned to the side by a random angle. After a ricochet the drag is 3 times larger (the bullet tumbles). At most 2 ricochets (`MAX_RICO` in the server). The client sends `rico {s, p, d, n, v}`; the server sends `rico` with `id` to the others, and each ricochet halves the damage (`RICO_DMG`). `land.o` is the last ricochet.
    - Rocket. A PG-7V that meets a surface at less than 8° glances off; from 8° to 18° with a falling chance; glass always fires the fuze. It keeps 70% of its speed, tumbles and does no damage until it explodes. At most 2 glances (`MAX_DEFLECT`). The owner sends `deflect {id, p, d, n}`; the server checks the point on the path and takes the new path for the check of `boom`. A remote rocket waits at the wall for 1 s for `boom` or `deflect`.
@@ -724,7 +728,7 @@ Requirement 75. The other decisions are agent decisions. The look comes from the
 
 1. Modules. `glyphs.js`: the pictograms (48 × 48, solid, `currentColor`) and the helpers. `hud.js`: the HUD. `menu.js`: the pages, their focus, the options `k16.opts`. `binds.js`: the keys. `style.css`: all styles. `start.js`: the start page and the graphics options; it loads `main.js` (with three.js and Rapier) with the first choice. Do not import a module of the game or three.js in `start.js`, `menu.js`, `glyphs.js`, `binds.js` or `arsenal.js`: the start page would load it.
 2. A new message of the game needs a pictogram: `toast(parts, text)`, `feed(parts, text)`, `hud.hint(slot, parts, text)`. `text` is the same in words, for a screen reader and for `k16.state().hint`. A text on the screen is only a name of a player, a number or the letter of a key. Never put a name into `innerHTML`: `fill` makes text nodes.
-3. Keys. All code uses slots: the default key of an action (`KeyW` = forward). Only the listeners of `main.js` turn a pressed key into its slot (`slot` of `binds.js`). A new key: add it to `SLOT_CODES` and to `TABS` of `menu.js`. A prompt shows `label(slot)`, never a fixed letter. The mouse buttons and Esc are fixed.
+3. Keys. All code uses slots: the default key of an action (`KeyW` = forward). Only the listeners of `main.js` turn a pressed key into its slot (`slot` of `binds.js`). A new key: add it to `SLOT_CODES`, to `TABS` of `menu.js` and its text to `lang/keys.js`. A prompt shows `label(slot)`, never a fixed letter. The mouse buttons and Esc are fixed.
 4. Silhouettes. `web/public/ui/guns.webp` has one row of 300 × 124 px for each gun in the order of `arsenal.json`, made from the icons of the inventory (`drawIcon` of `icons.js`) at a device pixel ratio of 2. A new gun needs its row and a new `GUN_ROWS` in `glyphs.js`.
 5. Pictures. `door.webp`, `wall.webp` and `look_0.webp`..`look_7.webp` in `web/public/ui/` are screenshots of the game: the landing of section B, floor 2, at 21:30 with its lamp, and the 8 looks in front of it. A new look needs its picture.
 6. Stages. Each page is 1920 × 1080 px and `fit` scales it. The start page covers the window from its bottom; the other pages fit into it. The HUD uses `zoom` with the factor `--hud` (window height × the option "Размер значков").
@@ -833,6 +837,40 @@ The owner asked for the requirement 90. The other decisions in this section are 
 5. Keys in a BTR: 1 to 3 = driver, commander, gunner; 4 and 5 = the next free troop seat; E = the other gun; F = out; R = a new belt; V = the view; right mouse button or Q = the sight.
 6. It has no dents, no glass and no lost doors, and it swims: the client sends no `flood` for it.
 7. The guns cannot aim lower than −4°, as the real ones: a near target is under the line of fire.
+
+## 2ab. The zombie siege
+
+Requirement 92. The numbers and the methods are agent decisions. The rules (hp, damage, waves, places) are in the README of the server ("The siege").
+
+1. Who does what. The server owns the waves, the hp, the damage and the lives; it does not know the walls. The page of the target of a zombie moves it (`own`) and sends frame 9; the others get frame 8. A zombie changes its page with its target.
+2. `zombies.js` moves the own zombies in steps of 1/30 s (far ones 1/10 s), draws all, and takes the events. `zombieNav.js` is one field of ways from the own player over cells of 0.5 m, made in small portions: it goes through doors, stairs and holes, up to 55 m of way. Farther zombies walk straight, go round what is in front and climb over fences. A new hole or crater must call `Z.worldChanged(p, r)`.
+3. `zombieKinds.js` has the kinds in the order of the server, `zombies_meta.json` the looks, clips and cut planes. A new kind or look needs both. `kill.w` is 230 + the kind, acid 240.
+4. Bodies. `blender/build_zombies.py` makes `zombies_<rig>.glb` (7 rigs), `zombies_gore.glb` and `zombies_meta.json`. `zombieActors.js` clones them, hides what is torn off and turns the dead into ragdolls (`makeRagdoll` of `actors.js`), at most a few at once.
+5. The files of the bodies and the sounds `z_*`, `boss_*`, `siege_*` load after the start (`audio.loadSiege`), not in the menu.
+6. In the siege the players do not hurt each other and share their lives. It starts at 22:00 of the game or with the button in the pause.
+7. The lamp on the chest: key N when the gun has no light. The light stands 1.5 m before the eye or in front of the first body: farther away it would light only the back of who comes.
+8. Tests: `K16_SIEGE_WAVE=<n>` and `K16_SIEGE_FAST=1` of the server; `tools/zombie_bot.mjs` there is a second player; in the page `k16.game.zombies.stats()`, `k16.game.siege(true)`.
+
+## 2ac. The people and the quests
+
+Requirement 93. The other decisions are agent decisions. The rules are in the README of the server ("The director").
+
+1. The model only writes and combines. The server checks each plan against the list of its steps, places and rewards, runs it and counts it. Without a key, after an error or over the limit of the day it takes authored plans: the client sees no difference.
+2. `quests.js` shows 6 people (their looks are those of the players), the talk (E, 1 to 3, Enter for own words), the cards of the quests at the left, the marks, the hidden things, the crates, the radio, the vote (7 to 9) and the newspaper. J takes part in an event or leaves it.
+3. All texts of the server are plain text: `textContent` only. They come in the language of the player.
+4. `raid` warns with a timer and ends with the howl, as a wave of the siege. `reveal` marks the hidden zombies. `title` is the second line over a player.
+5. The talk page says that a model plays the people and that nobody should write personal data there. Do not remove this line.
+6. Tests: `K16_DIRECTOR_FAST=1`, `K16_DIRECTOR_KIND=<kind>`, `tools/director_bot.mjs` of the server.
+
+## 2ad. The languages and the profile
+
+Requirements 94 and 95.
+
+1. `i18n.js`: `t(key, params)`, `plural`, `number`. The texts are in `src/lang/*.js`, one file for each area, with the same keys in `en`, `lv` and `ru`. No Russian text outside of them, not even in a table: `test/lang.test.mjs` finds it, and a key without a text too.
+2. Names in the data files (rooms, places, looks, guns) stay Russian: `named(name)` of `names.js` finds their text in `lang/names.js`. A new Russian name in a data file needs its row there.
+3. A text that stays on the screen follows a change of the language: `data-t` in `index.html`, else `onLang`.
+4. The choice is in `k16.lang`. The first start shows only the choice of the language, then the name, then the look.
+5. The profile (`profile.js`): `k16.profile` in the browser has the name and a token, never the code word. The server keeps its argon2 hash, the look, the guns, the money, the numbers. Without a code word the player is a guest. Only the profile `SuperEdgar` restores the map.
 
 ## 2bb. The trees that fall
 
@@ -1007,6 +1045,10 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`web/src/soot.js`|The soot of the blasts, cut to the surface that is left (section 2z, no. 10).|
 |`web/src/treeFall.js`|The trees that vehicles, bullets and blasts lean and fell (section 2bb).|
 |`web/src/btr.js`, `web/src/btrGuns.js`, `blender/build_btr.py`|The BTR-80 (section 2aa).|
+|`web/src/zombies.js`, `web/src/zombieNav.js`, `web/src/zombieActors.js`, `web/src/zombieKinds.js`, `web/src/siegeHud.js`|The siege: moves, ways, bodies, kinds, the timer and the bars (section 2ab).|
+|`blender/build_zombies.py`, `blender/zombies/`|The bodies, clips and torn parts of the zombies. Writes `web/public/zombies_*`.|
+|`web/src/quests.js`|The people of the yard, talks, quests, marks (section 2ac).|
+|`web/src/i18n.js`, `web/src/names.js`, `web/src/lang/`, `web/src/profile.js`|The languages and the profile (section 2ad).|
 |`web/src/shops.js`, `web/src/shops.json`, `web/src/shopView.js`|The arms dealers, their places, the page of their goods (section 2y).|
 |`web/src/grenades.js`, `web/src/grenadeFlight.js`, `web/src/throwView.js`|The hand grenades: the world, the flight, the first-person hands (section 2y).|
 |`blender/build_gear.py`|Builds the grenades and the tent of a dealer: `gear.glb`, `gear_meta.json`.|
@@ -1422,7 +1464,7 @@ The debug API is `window.k16`:
 | `k16.audio.state()` | Returns `context` (`running` only after a click or a key in the page), `sounds`, `floors`, `raining` and `played` (the number of started sounds of each name). |
 | `k16.audio.play(name, at)` | Plays a sound. `at` is a `THREE.Vector3`, or `null` for a sound of the own player. |
 | `k16.game.detonate()`, `k16.game.cycleFuse()` | Fires the own radio charges (key X). Selects the next C4 fuse (key T). |
-| `k16.game.restore()` | Restores the map (button "Восстановить карту"). Only with the name `SuperEdgar` (`k16.game.canRestore`). |
+| `k16.game.restore()` | Restores the map (button "Восстановить карту"). Only with the profile `SuperEdgar` (`k16.game.canRestore`). |
 | `k16.game.state()` | Also returns `charges`, `holes` (one entry for each house, 8), `reload` (`{w, left}` or `null`) and `wheel` (the selected sector, −1 = closed). `ammo[i]` = rounds in the magazine. |
 | `k16.game.reload()` | Reloads the weapon in the hands (key R). |
 | `k16.game.wheelDown()`, `wheelUp()`, `wheelMove(dx, dy)`, `wheelClose()`, `wheelOpen` | Press and release the middle mouse button, move the pointer of the weapon wheel, close it; `wheelOpen` is true while it is open. |

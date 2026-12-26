@@ -6,7 +6,7 @@
 const STORE = 'k16.keys2', OLD = 'k16.keys';      // OLD: the keys that a player changed when each slot was on its own key
 export const SLOT_CODES = [
   'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'KeyC', 'ControlLeft', 'KeyZ', 'KeyE', 'KeyR', 'KeyB', 'KeyN', 'KeyF', 'KeyT',
-  'KeyI', 'KeyM', 'KeyP', 'KeyV', 'KeyQ', 'KeyX', 'KeyL', 'KeyH', 'KeyG', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5',
+  'KeyI', 'KeyM', 'KeyP', 'KeyV', 'KeyQ', 'KeyX', 'KeyL', 'KeyH', 'KeyG', 'KeyJ', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5',
 ];
 const SLOTS = new Set(SLOT_CODES);
 // use, look round a corner to the right (the other gun in a BTR), the radio charges

@@ -81,13 +81,13 @@ export const WXU = { uK16Wx: { value: null }, uK16WxBox: { value: new THREE.Vect
 
 /** The kinds of weather; the index is `weather` of the server. `sun` and `hemi` are light intensities by day. */
 export const WEATHERS = [
-  { id: 'clear', ru: 'ясно', cover: 0.10, sun: 2.2, hemi: 0.75, fog: 0.0016, rain: 0, snow: 0, wet: 0.15, fogH: 120, scatter: 0.6 },
-  { id: 'cloudy', ru: 'облачно', cover: 0.50, sun: 1.6, hemi: 0.85, fog: 0.0022, rain: 0, snow: 0, wet: 0.20, fogH: 100, scatter: 0.4 },
-  { id: 'overcast', ru: 'пасмурно', cover: 0.92, sun: 1.1, hemi: 0.90, fog: 0.0034, rain: 0, snow: 0, wet: 0.35, fogH: 70, scatter: 0.15 },
-  { id: 'drizzle', ru: 'морось', cover: 0.92, sun: 1.1, hemi: 0.90, fog: 0.0055, rain: 0.35, snow: 0, wet: 1, fogH: 50, scatter: 0.1 },
-  { id: 'rain', ru: 'дождь', cover: 1.00, sun: 0.5, hemi: 0.75, fog: 0.0100, rain: 1, snow: 0, wet: 1, fogH: 40, scatter: 0.05 },
-  { id: 'fog', ru: 'туман', cover: 0.85, sun: 0.45, hemi: 0.85, fog: 0.0500, rain: 0, snow: 0, wet: 0.6, fogH: 14, scatter: 0.25 },
-  { id: 'sleet', ru: 'мокрый снег', cover: 1.00, sun: 0.6, hemi: 0.85, fog: 0.0120, rain: 0.25, snow: 1, wet: 1, fogH: 35, scatter: 0.05 },
+  { id: 'clear', cover: 0.10, sun: 2.2, hemi: 0.75, fog: 0.0016, rain: 0, snow: 0, wet: 0.15, fogH: 120, scatter: 0.6 },
+  { id: 'cloudy', cover: 0.50, sun: 1.6, hemi: 0.85, fog: 0.0022, rain: 0, snow: 0, wet: 0.20, fogH: 100, scatter: 0.4 },
+  { id: 'overcast', cover: 0.92, sun: 1.1, hemi: 0.90, fog: 0.0034, rain: 0, snow: 0, wet: 0.35, fogH: 70, scatter: 0.15 },
+  { id: 'drizzle', cover: 0.92, sun: 1.1, hemi: 0.90, fog: 0.0055, rain: 0.35, snow: 0, wet: 1, fogH: 50, scatter: 0.1 },
+  { id: 'rain', cover: 1.00, sun: 0.5, hemi: 0.75, fog: 0.0100, rain: 1, snow: 0, wet: 1, fogH: 40, scatter: 0.05 },
+  { id: 'fog', cover: 0.85, sun: 0.45, hemi: 0.85, fog: 0.0500, rain: 0, snow: 0, wet: 0.6, fogH: 14, scatter: 0.25 },
+  { id: 'sleet', cover: 1.00, sun: 0.6, hemi: 0.85, fog: 0.0120, rain: 0.25, snow: 1, wet: 1, fogH: 35, scatter: 0.05 },
 ];
 const FIELDS = ['cover', 'sun', 'hemi', 'fog', 'rain', 'snow', 'wet', 'fogH', 'scatter'];
 const START_HOUR = 14.5, DAY_RATE = 1 / 300, START_WEATHER = 3;    // as the server (src/game.rs)
@@ -998,7 +998,7 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
     const minute = Math.floor((((hour % 24) + 24) % 24) * 60);
     return `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
   };
-  const st = { abs: START_HOUR, goal: START_HOUR, goalClock: '', rushing: false, hour: START_HOUR, clock: '', weather: '', ru: '', day: 1, sunEl: 0, rain: 0, wet: 1 };
+  const st = { abs: START_HOUR, goal: START_HOUR, goalClock: '', rushing: false, hour: START_HOUR, clock: '', weather: '', day: 1, sunEl: 0, rain: 0, wet: 1 };
   let clockMinute = -1;
 
   const sunDir = new THREE.Vector3(), moonDir = new THREE.Vector3(), shadowDir = new THREE.Vector3();
@@ -1197,7 +1197,6 @@ export function setupAutumn(renderer, scene, camera, fpCamera, fpLayer) {
       st.clock = clockOf(hour);
     }
     st.weather = to.id;
-    st.ru = to.ru;
     st.day = dayF;
     st.sunEl = THREE.MathUtils.radToDeg(el);
     st.rain = W.rain;

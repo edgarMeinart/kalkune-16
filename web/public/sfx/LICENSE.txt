@@ -1,4 +1,5 @@
-tools/fetch_sounds.py made the files of this folder from these sources (cut, mono, level).
+tools/fetch_sounds.py made the files of this folder from these sources (cut, mono, level). A file with
+more than one line is a mix of these sources (cut, other speed, filters, distortion).
 The game is non-commercial. The licences of the files:
 
 CC0 1.0       https://creativecommons.org/publicdomain/zero/1.0/
@@ -424,6 +425,393 @@ car_wade_loop.ogg       CC0 1.0       kyles, "water waterfall small or pipe spra
 car_fill_loop.ogg       CC0 1.0       bbrocer, "Bathtub Water Run and Fill Up.wav", https://freesound.org/s/382639/
 car_sink_loop.ogg       CC BY 4.0     gkillhour, "Sinking_Submarine.wav", https://freesound.org/s/267223/
 air_up_loop.ogg         CC BY 3.0     kMoon, "Water_Bubbles_Bassy.wav", https://freesound.org/s/90794/
+z_idle_1.ogg            CC0 1.0       tonsil5, "Zombie Growl 2.wav", https://freesound.org/s/555415/
+z_idle_2.ogg            CC0 1.0       tonsil5, "Zombie Growl 1.wav", https://freesound.org/s/555416/
+z_idle_3.ogg            CC0 1.0       tonsil5, "Zombie Growl 5.wav", https://freesound.org/s/555417/
+z_idle_4.ogg            CC0 1.0       Under7dude, "Zombie 3", https://freesound.org/s/163446/
+z_idle_4.ogg            CC0 1.0       robert18productions, "Zombie Sound Effects (Raw).wav", https://freesound.org/s/634699/
+z_idle_5.ogg            CC0 1.0       robert18productions, "Zombie Sound Effects (Raw).wav", https://freesound.org/s/634699/
+z_idle_6.ogg            CC0 1.0       robert18productions, "Zombie Sound Effects (Raw).wav", https://freesound.org/s/634699/
+z_idle_7.ogg            CC0 1.0       PaulMorek, "SZ_Zombies_05.wav", https://freesound.org/s/196723/
+z_idle_8.ogg            CC0 1.0       PaulMorek, "SZ_Zombies_01.wav", https://freesound.org/s/196721/
+z_idle_f_1.ogg          CC0 1.0       mvVoiceActing, "rpg - zombie girl battle sounds.wav", https://freesound.org/s/347349/
+z_idle_f_2.ogg          CC0 1.0       mvVoiceActing, "rpg - zombie girl battle sounds.wav", https://freesound.org/s/347349/
+z_idle_f_3.ogg          CC0 1.0       hisoul, "Zisa, Pain to Death, Groan Long, Whisper, Hoarse, Bizarre_1.wav", https://freesound.org/s/520274/
+z_idle_f_4.ogg          CC0 1.0       angelkunev, "Z-Fem 02b - Grunt.wav", https://freesound.org/s/560592/
+z_idle_f_5.ogg          CC0 1.0       mvVoiceActing, "rpg - zombie girl battle sounds.wav", https://freesound.org/s/347349/
+z_thin_1.ogg            CC0 1.0       giddster, "Zombie breathing", https://freesound.org/s/394941/
+z_thin_2.ogg            CC0 1.0       gabrielrendon96, "wheezing.wav", https://freesound.org/s/582433/
+z_thin_3.ogg            CC0 1.0       rezidentevil, "hard breath.wav", https://freesound.org/s/396048/
+z_thin_4.ogg            CC0 1.0       kanyonwyvern, "Skeleton Gasp / Final Breath / Death Breath", https://freesound.org/s/736663/
+z_thin_5.ogg            CC0 1.0       calmingcrunch, "Wheezing", https://freesound.org/s/514794/
+z_thin_6.ogg            CC0 1.0       roisin.gleeson, "human-suffocating-breaths-male-01.WAV", https://freesound.org/s/653103/
+z_alert_1.ogg           CC0 1.0       robert18productions, "Zombie Sound Effects (Raw).wav", https://freesound.org/s/634699/
+z_alert_2.ogg           CC0 1.0       Under7dude, "Zombie 5", https://freesound.org/s/163444/
+z_alert_3.ogg           CC0 1.0       ArriGD, "Zombie Roar 1", https://freesound.org/s/144001/
+z_alert_4.ogg           CC0 1.0       Under7dude, "Zombie 1", https://freesound.org/s/163440/
+z_alert_5.ogg           CC0 1.0       angelkunev, "Z-Roar 04a.wav", https://freesound.org/s/560594/
+z_alert_6.ogg           CC0 1.0       tonsil5, "Zombie Growl 4.wav", https://freesound.org/s/555413/
+z_attack_1.ogg          CC0 1.0       angelkunev, "Z-Attack 03a.wav", https://freesound.org/s/560587/
+z_attack_2.ogg          CC0 1.0       ArriGD, "Zombie Roar 7", https://freesound.org/s/144003/
+z_attack_3.ogg          CC0 1.0       ArriGD, "Zombie Roar 6", https://freesound.org/s/144004/
+z_attack_4.ogg          CC0 1.0       ArriGD, "Zombie Roar 5", https://freesound.org/s/144005/
+z_attack_5.ogg          CC0 1.0       robert18productions, "Zombie Sound Effects (Raw).wav", https://freesound.org/s/634699/
+z_attack_6.ogg          CC0 1.0       Breviceps, "Zombie gargles", https://freesound.org/s/445983/
+z_attack_7.ogg          CC0 1.0       Under7dude, "Zombie 4", https://freesound.org/s/163445/
+z_attack_8.ogg          CC0 1.0       soykevin, "Zombie Attack", https://freesound.org/s/213509/
+z_attack_f_1.ogg        CC0 1.0       angelkunev, "Z-Fem 04b - Attack.wav", https://freesound.org/s/560590/
+z_attack_f_2.ogg        CC0 1.0       angelkunev, "Z-Fem 03 - Roar.wav", https://freesound.org/s/560591/
+z_attack_f_3.ogg        CC0 1.0       angelkunev, "Z-Fem 01 - Roar.wav", https://freesound.org/s/560585/
+z_attack_f_4.ogg        CC0 1.0       mvVoiceActing, "rpg - zombie girl battle sounds.wav", https://freesound.org/s/347349/
+z_attack_f_4.ogg        CC0 1.0       lolamadeus, "Monster Zombie Scream.wav", https://freesound.org/s/179345/
+z_hurt_1.ogg            CC0 1.0       tonsil5, "Zombie Hit 1.wav", https://freesound.org/s/555420/
+z_hurt_2.ogg            CC0 1.0       tonsil5, "Zombie Hit 2.wav", https://freesound.org/s/555419/
+z_hurt_3.ogg            CC0 1.0       tonsil5, "Zombie Pain 6.wav", https://freesound.org/s/555425/
+z_hurt_4.ogg            CC0 1.0       tonsil5, "Zombie Pain 5.wav", https://freesound.org/s/555426/
+z_hurt_5.ogg            CC0 1.0       tonsil5, "Zombie Pain 2.wav", https://freesound.org/s/555423/
+z_hurt_6.ogg            CC0 1.0       Under7dude, "Zombie Hit", https://freesound.org/s/163447/
+z_death_1.ogg           CC0 1.0       tonsil5, "Zombie Death 2.wav", https://freesound.org/s/555411/
+z_death_2.ogg           CC0 1.0       Under7dude, "Man Dying", https://freesound.org/s/163442/
+z_death_3.ogg           CC0 1.0       scorpion67890, "Decayed Zombie Death 3", https://freesound.org/s/851775/
+z_death_4.ogg           CC0 1.0       scorpion67890, "Rotten Zombie Death", https://freesound.org/s/151710/
+z_death_5.ogg           CC0 1.0       JollyGreenZ, "ZombieDeath.wav", https://freesound.org/s/534602/
+z_death_5.ogg           CC0 1.0       shelbyshark, "ThroatCutGurgle.mp3", https://freesound.org/s/476437/
+z_death_6.ogg           CC0 1.0       GentlemanWalrus, "Death Rattle.wav", https://freesound.org/s/516766/
+z_death_6.ogg           CC0 1.0       shelbyshark, "ThroatCutGurgle.mp3", https://freesound.org/s/476437/
+z_death_7.ogg           CC0 1.0       robert18productions, "Zombie Sound Effects (Raw).wav", https://freesound.org/s/634699/
+z_death_7.ogg           CC0 1.0       shelbyshark, "ThroatCutGurgle.mp3", https://freesound.org/s/476437/
+z_death_f_1.ogg         CC0 1.0       lolamadeus, "Monster Zombie Scream.wav", https://freesound.org/s/179345/
+z_death_f_1.ogg         CC0 1.0       shelbyshark, "ThroatCutGurgle.mp3", https://freesound.org/s/476437/
+z_death_f_2.ogg         CC0 1.0       angelkunev, "Z-Fem 01 - Roar.wav", https://freesound.org/s/560585/
+z_death_f_3.ogg         CC0 1.0       mazlyn, "FemaleZombie1.wav", https://freesound.org/s/338267/
+z_death_f_4.ogg         CC0 1.0       mvVoiceActing, "rpg - zombie girl battle sounds.wav", https://freesound.org/s/347349/
+z_run_1.ogg             CC0 1.0       soykevin, "Zombie Attack", https://freesound.org/s/213509/
+z_run_2.ogg             CC0 1.0       Darsycho, "ghoul-ish monster", https://freesound.org/s/505188/
+z_run_3.ogg             CC0 1.0       angelkunev, "Z-Running 01.wav", https://freesound.org/s/560593/
+z_run_4.ogg             CC0 1.0       robert18productions, "Zombie Sound Effects (Raw).wav", https://freesound.org/s/634699/
+z_run_5.ogg             CC0 1.0       Darsycho, "ghoul-ish monster", https://freesound.org/s/505188/
+z_run_5.ogg             CC0 1.0       giddster, "Zombie breathing", https://freesound.org/s/394941/
+z_crawl_1.ogg           CC0 1.0       worthahep88, "Foot Drag Dirt 3.wav", https://freesound.org/s/319205/
+z_crawl_1.ogg           CC0 1.0       gabrielrendon96, "wheezing.wav", https://freesound.org/s/582433/
+z_crawl_2.ogg           CC0 1.0       worthahep88, "Foot Drag Dirt 4.wav", https://freesound.org/s/319204/
+z_crawl_2.ogg           CC0 1.0       gabrielrendon96, "wheezing.wav", https://freesound.org/s/582433/
+z_crawl_3.ogg           CC0 1.0       worthahep88, "Foot Drag Dirt 6.wav", https://freesound.org/s/319203/
+z_crawl_3.ogg           CC0 1.0       elonen, "pine-forest--ww2-soldier--crawl--grass.wav", https://freesound.org/s/478381/
+z_crawl_3.ogg           CC0 1.0       giddster, "Zombie breathing", https://freesound.org/s/394941/
+z_crawl_4.ogg           CC0 1.0       worthahep88, "Foot Drags Dirt 2 .wav", https://freesound.org/s/319210/
+z_crawl_4.ogg           CC0 1.0       giddster, "Zombie breathing", https://freesound.org/s/394941/
+z_lurk_1.ogg            CC0 1.0       giddster, "Zombie breathing", https://freesound.org/s/394941/
+z_lurk_2.ogg            CC0 1.0       roisin.gleeson, "Human-suffocating-breaths-female-01.WAV", https://freesound.org/s/653098/
+z_lurk_3.ogg            CC0 1.0       kanyonwyvern, "Skeleton Gasp / Final Breath / Death Breath", https://freesound.org/s/736663/
+z_lurk_4.ogg            CC0 1.0       roisin.gleeson, "human-laboured-suffocating-breathing-male.WAV", https://freesound.org/s/653100/
+z_lurk_4.ogg            CC0 1.0       giddster, "Zombie breathing", https://freesound.org/s/394941/
+z_leap_1.ogg            CC0 1.0       kanaizo, "Loud Witch Scream", https://freesound.org/s/724988/
+z_leap_1.ogg            CC0 1.0       ArriGD, "Zombie Roar 8", https://freesound.org/s/144002/
+z_leap_2.ogg            CC0 1.0       giddster, "Monster scream 4", https://freesound.org/s/416053/
+z_leap_2.ogg            CC0 1.0       angelkunev, "Z-Attack 03a.wav", https://freesound.org/s/560587/
+z_leap_3.ogg            CC0 1.0       SypherZent, "Monster / Banshee Scream", https://freesound.org/s/420682/
+z_leap_3.ogg            CC0 1.0       Darsycho, "ghoul-ish monster", https://freesound.org/s/505188/
+z_scream_1.ogg          CC0 1.0       IENBA, "Female Scream", https://freesound.org/s/850699/
+z_scream_2.ogg          CC0 1.0       Volonda, "Girl_Screams_Raw_File_mp3_v1.mp3", https://freesound.org/s/439518/
+z_scream_3.ogg          CC0 1.0       DanJFilms, "Woman Screaming", https://freesound.org/s/845164/
+z_scream_3.ogg          CC0 1.0       lolamadeus, "Monster Zombie Scream.wav", https://freesound.org/s/179345/
+z_fat_1.ogg             CC0 1.0       EricsSoundschmiede, "Burp Monster Zombie groan moan", https://freesound.org/s/463721/
+z_fat_1.ogg             CC0 1.0       Zeemilo, "Gurgling.wav", https://freesound.org/s/452377/
+z_fat_2.ogg             CC0 1.0       rubberduck9999, "slimy burp", https://freesound.org/s/672941/
+z_fat_3.ogg             CC0 1.0       Alejandrodiaz17, "Monster Belching", https://freesound.org/s/547026/
+z_fat_4.ogg             CC0 1.0       robert18productions, "Zombie Sound Effects (Raw).wav", https://freesound.org/s/634699/
+z_fat_4.ogg             CC0 1.0       Ben_0815, "Gargling Throat Cut", https://freesound.org/s/868793/
+z_fat_5.ogg             CC0 1.0       PaulMorek, "SZ_Zombies_02.wav", https://freesound.org/s/196720/
+z_fat_5.ogg             CC0 1.0       SamanthaCastleberry, "Long intense stomach growl 10", https://freesound.org/s/696405/
+z_fat_burst_1.ogg       CC0 1.0       EricsSoundschmiede, "Gore Bursting horror body tear disrupt break", https://freesound.org/s/494688/
+z_fat_burst_1.ogg       CC0 1.0       Podsburgh, "Vomiting on the ground - Remixed", https://freesound.org/s/370710/
+z_fat_burst_2.ogg       CC0 1.0       EricsSoundschmiede, "Gore Bursting horror body tear disrupt break", https://freesound.org/s/494688/
+z_fat_burst_2.ogg       CC0 1.0       PaulMorek, "SZ_Squish_12.wav", https://freesound.org/s/196725/
+z_fat_burst_2.ogg       CC0 1.0       SpliceSound, "Vomit, puking spilling water onto grass splat.wav", https://freesound.org/s/338116/
+z_fat_burst_3.ogg       CC0 1.0       EricsSoundschmiede, "Gore Bursting horror body tear disrupt break", https://freesound.org/s/494688/
+z_fat_burst_3.ogg       CC0 1.0       Duasun, "Gore sounds", https://freesound.org/s/631895/
+z_fat_burst_3.ogg       CC0 1.0       SpliceSound, "Vomit, puking spilling water onto grass splat.wav", https://freesound.org/s/338116/
+z_eat_loop.ogg          CC0 1.0       Duasun, "Gore sounds", https://freesound.org/s/631895/
+z_eat_loop.ogg          CC0 1.0       Breviceps, "Zombies eating", https://freesound.org/s/448089/
+z_eat_loop.ogg          CC0 1.0       Sclolex, "ZombieEatingFlesh.wav", https://freesound.org/s/236331/
+z_eat_loop.ogg          CC0 1.0       satanicupsman, "wet smacking", https://freesound.org/s/152949/
+z_eat_loop.ogg          CC0 1.0       shillsuqat, "Chewing Zombie_wav.wav", https://freesound.org/s/339191/
+z_bite_1.ogg            CC0 1.0       Zott820, "Wet Crunching 2", https://freesound.org/s/655707/
+z_bite_1.ogg            CC0 1.0       Darsycho, "ghoul-ish monster", https://freesound.org/s/505188/
+z_bite_2.ogg            CC0 1.0       Zott820, "Wet Crunching 2", https://freesound.org/s/655707/
+z_bite_2.ogg            CC0 1.0       tonsil5, "Zombie Hit 1.wav", https://freesound.org/s/555420/
+z_bite_3.ogg            CC0 1.0       surrogatemedia, "Bite into flesh", https://freesound.org/s/530995/
+z_bite_3.ogg            CC0 1.0       Darsycho, "ghoul-ish monster", https://freesound.org/s/505188/
+z_bite_4.ogg            CC0 1.0       Zott820, "Wet Crunching 2", https://freesound.org/s/655707/
+z_bite_4.ogg            CC0 1.0       Breviceps, "Zombie gargles", https://freesound.org/s/445983/
+z_bite_4.ogg            CC0 1.0       renspiep, "Bone cracking(sound effect).wav", https://freesound.org/s/414505/
+z_claw_1.ogg            CC0 1.0       Kinoton, "Short Whoosh, 13x", https://freesound.org/s/427979/
+z_claw_1.ogg            CC0 1.0       janbezouska, "Major punch", https://freesound.org/s/399183/
+z_claw_1.ogg            CC0 1.0       aust_paul, "rip_tear FLESH!.wav", https://freesound.org/s/30931/
+z_claw_2.ogg            CC0 1.0       Kinoton, "Short Whoosh, 13x", https://freesound.org/s/427979/
+z_claw_2.ogg            CC0 1.0       Kenney, https://kenney.nl/assets/impact-sounds (impactPunch_heavy_001.ogg)
+z_claw_2.ogg            CC0 1.0       greenlinker, "Ripping a grapefruit", https://freesound.org/s/757513/
+z_claw_3.ogg            CC0 1.0       Kinoton, "Short Whoosh, 13x", https://freesound.org/s/427979/
+z_claw_3.ogg            CC0 1.0       Kenney, https://kenney.nl/assets/impact-sounds (impactSoft_heavy_000.ogg)
+z_claw_3.ogg            CC0 1.0       Err0rC0de, "Tear/Skin Gore", https://freesound.org/s/704771/
+z_claw_4.ogg            CC0 1.0       Kinoton, "Short Whoosh, 13x", https://freesound.org/s/427979/
+z_claw_4.ogg            CC0 1.0       Duasun, "Gore sounds", https://freesound.org/s/631895/
+z_claw_4.ogg            CC0 1.0       janbezouska, "Major punch", https://freesound.org/s/399183/
+z_claw_5.ogg            CC0 1.0       Kinoton, "Short Whoosh, 13x", https://freesound.org/s/427979/
+z_claw_5.ogg            CC0 1.0       insanity54, "body_hit.wav", https://freesound.org/s/276600/
+z_claw_5.ogg            CC0 1.0       minituffy, "Long Wet Pepper Crunch with Rip.wav", https://freesound.org/s/385965/
+z_swing_1.ogg           CC0 1.0       Kinoton, "Short Whoosh, 13x", https://freesound.org/s/427979/
+z_swing_2.ogg           CC0 1.0       Kinoton, "Short Whoosh, 13x", https://freesound.org/s/427979/
+z_swing_3.ogg           CC0 1.0       Kinoton, "Short Whoosh, 13x", https://freesound.org/s/427979/
+z_swing_4.ogg           CC0 1.0       IENBA, "Whooshes", https://freesound.org/s/875462/
+z_limb_1.ogg            CC0 1.0       aust_paul, "rip_tear FLESH!.wav", https://freesound.org/s/30931/
+z_limb_1.ogg            CC0 1.0       Robo9418, "Bone Crack!", https://freesound.org/s/869107/
+z_limb_1.ogg            CC0 1.0       PaulMorek, "SZ_Squish_12.wav", https://freesound.org/s/196725/
+z_limb_2.ogg            CC0 1.0       minituffy, "Long Wet Pepper Crunch with Rip.wav", https://freesound.org/s/385965/
+z_limb_2.ogg            CC0 1.0       rydra_wong, "Multiple Bones Cracking", https://freesound.org/s/621977/
+z_limb_3.ogg            CC0 1.0       greenlinker, "Bell Pepper Rip", https://freesound.org/s/757507/
+z_limb_3.ogg            CC0 1.0       ProductionNow, "Small Bones Breaking.wav", https://freesound.org/s/234235/
+z_limb_3.ogg            CC0 1.0       magnuswaker, "Gut Rip (Unbladed)", https://freesound.org/s/530919/
+z_limb_4.ogg            CC0 1.0       EricsSoundschmiede, "Gore Bursting horror body tear disrupt break", https://freesound.org/s/494688/
+z_limb_4.ogg            CC0 1.0       bewareofkites20, "Bone Cracking.wav", https://freesound.org/s/147993/
+z_limb_5.ogg            CC0 1.0       greenlinker, "Ripping a grapefruit", https://freesound.org/s/757513/
+z_limb_5.ogg            CC0 1.0       ericnorcross81, "Bone Breaks (celery snaps)", https://freesound.org/s/574752/
+z_limb_5.ogg            CC0 1.0       SpliceSound, "Vomit, puking spilling water onto grass splat.wav", https://freesound.org/s/338116/
+z_gore_1.ogg            CC0 1.0       PaulMorek, "SZ_Squish_12.wav", https://freesound.org/s/196725/
+z_gore_2.ogg            CC0 1.0       Duasun, "Gore sounds", https://freesound.org/s/631895/
+z_gore_2.ogg            CC0 1.0       ahill86, "MudSquelch.wav", https://freesound.org/s/207142/
+z_gore_3.ogg            CC0 1.0       SpliceSound, "Vomit, puking spilling water onto grass splat.wav", https://freesound.org/s/338116/
+z_gore_3.ogg            CC0 1.0       tiddles451, "squelching.mp3", https://freesound.org/s/547446/
+z_gore_4.ogg            CC0 1.0       Bricklover, "Water Squelch", https://freesound.org/s/560953/
+z_gore_4.ogg            CC0 1.0       clif_creates, "Blood Gush / Spray", https://freesound.org/s/345985/
+z_gore_5.ogg            CC0 1.0       Bricklover, "Water Squelch", https://freesound.org/s/560953/
+z_gore_5.ogg            CC0 1.0       Duasun, "Gore sounds", https://freesound.org/s/631895/
+z_gore_5.ogg            CC0 1.0       tiddles451, "squelching.mp3", https://freesound.org/s/547446/
+z_step_1.ogg            CC0 1.0       worthahep88, "Foot Drags Dirt 2 .wav", https://freesound.org/s/319210/
+z_step_2.ogg            CC0 1.0       worthahep88, "Foot Drag Dirt 3.wav", https://freesound.org/s/319205/
+z_step_2.ogg            CC BY 4.0     InspectorJ, "Footsteps, Dry Leaves, D.wav", https://freesound.org/s/329600/
+z_step_3.ogg            CC0 1.0       worthahep88, "Foot Drag Dirt 4.wav", https://freesound.org/s/319204/
+z_step_4.ogg            CC0 1.0       worthahep88, "Foot Drag Dirt 6.wav", https://freesound.org/s/319203/
+z_step_4.ogg            CC BY 4.0     InspectorJ, "Footsteps, Dry Leaves, D.wav", https://freesound.org/s/329600/
+z_step_5.ogg            CC0 1.0       worthahep88, "Foot Drag Dirt 3.wav", https://freesound.org/s/319205/
+z_step_6.ogg            CC0 1.0       worthahep88, "Foot Drag Dirt 4.wav", https://freesound.org/s/319204/
+z_step_6.ogg            CC0 1.0       elonen, "pine-forest--ww2-soldier--crawl--grass.wav", https://freesound.org/s/478381/
+z_step_7.ogg            CC0 1.0       worthahep88, "Foot Drags Dirt 2 .wav", https://freesound.org/s/319210/
+z_step_7.ogg            CC BY 4.0     InspectorJ, "Footsteps, Dry Leaves, D.wav", https://freesound.org/s/329600/
+z_door_1.ogg            CC0 1.0       mrh4hn, "Heavy Door Pounding.wav", https://freesound.org/s/426618/
+z_door_2.ogg            CC0 1.0       shelbyshark, "SeriesofDoorPounding.mp3", https://freesound.org/s/444701/
+z_door_3.ogg            CC0 1.0       shelbyshark, "DoorPoundOtherRoom.mp3", https://freesound.org/s/444700/
+z_door_3.ogg            CC0 1.0       craigsmith, "G24-11-Single Body Fall on Wood.wav", https://freesound.org/s/438311/
+z_door_3.ogg            CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+z_door_4.ogg            CC0 1.0       danielthebanana4, "Banging On Door", https://freesound.org/s/550427/
+z_door_5.ogg            CC0 1.0       Julibellule, "Door Knock Angry.mp3", https://freesound.org/s/657774/
+z_door_6.ogg            CC0 1.0       robotortoise, "Knocking and banging on my apartment door (No Reverb)", https://freesound.org/s/587930/
+z_door_6.ogg            CC0 1.0       shelbyshark, "SeriesofDoorPounding.mp3", https://freesound.org/s/444701/
+z_door_6.ogg            CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+z_dig_1.ogg             CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+z_dig_1.ogg             CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+z_dig_1.ogg             CC0 1.0       SpliceSound, "Hand digging dirt, leaves crunch.wav", https://freesound.org/s/260130/
+z_dig_1.ogg             CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+z_dig_2.ogg             CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+z_dig_2.ogg             CC0 1.0       prozaciswack, "Digging.wav", https://freesound.org/s/82722/
+z_dig_2.ogg             CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+z_dig_3.ogg             CC0 1.0       dr19, "Shovel_dirt.wav", https://freesound.org/s/353907/
+z_dig_3.ogg             CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+z_dig_3.ogg             CC0 1.0       SpliceSound, "Hand digging dirt, leaves crunch.wav", https://freesound.org/s/260130/
+z_dig_3.ogg             CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+z_acid_1.ogg            CC0 1.0       SpliceSound, "Vomit, puking spilling water onto grass splat.wav", https://freesound.org/s/338116/
+z_acid_1.ogg            CC0 1.0       bottles, "Sizzle / Acid Burn", https://freesound.org/s/382313/
+z_acid_2.ogg            CC0 1.0       SpliceSound, "Vomit, puking spilling water onto grass splat.wav", https://freesound.org/s/338116/
+z_acid_2.ogg            CC0 1.0       bottles, "Sizzle / Acid Burn", https://freesound.org/s/382313/
+z_acid_3.ogg            CC0 1.0       rubberduck9999, "gross monster spitting / belching effect 01", https://freesound.org/s/676316/
+z_acid_3.ogg            CC0 1.0       Yoyodaman234, "Intense Sizzling 5", https://freesound.org/s/334676/
+z_acid_3.ogg            CC0 1.0       spookymodem, "Acid Bubbling.wav", https://freesound.org/s/202094/
+z_horde_loop.ogg        CC0 1.0       GaryQ, "Zombie group 2 (small) .wav", https://freesound.org/s/111044/
+z_horde_loop.ogg        CC0 1.0       SnowFightStudios, "Horde of Dragonkin or Zombies", https://freesound.org/s/669845/
+z_horde_loop.ogg        CC0 1.0       ShangusBurger, "CREAHmn_Crowd Of Zombies Groaning, Increasing Intensity_ShaneVincent_GSC24_SpacedOmni-MK012.wav", https://freesound.org/s/764250/
+z_horde_loop.ogg        CC0 1.0       perrybassin, "zombies walking dead hoard", https://freesound.org/s/616999/
+boss_brute_roar_1.ogg   CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
+boss_brute_roar_1.ogg   CC0 1.0       JSilverSound, "Monster Roars, Snarls, Grunts & Breaths.wav", https://freesound.org/s/620563/
+boss_brute_roar_2.ogg   CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
+boss_brute_roar_2.ogg   CC0 1.0       schots, "Angry tiger.wav", https://freesound.org/s/439280/
+boss_brute_roar_3.ogg   CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
+boss_brute_roar_3.ogg   CC0 1.0       NicknameLarry, "Monster Roar", https://freesound.org/s/487513/
+boss_brute_step_1.ogg   CC0 1.0       juansua990, "Monster Footsteps 01.wav", https://freesound.org/s/339439/
+boss_brute_step_2.ogg   CC0 1.0       juansua990, "Monster Footsteps 01.wav", https://freesound.org/s/339439/
+boss_brute_step_2.ogg   CC0 1.0       worthahep88, "Foot Drag Dirt 6.wav", https://freesound.org/s/319203/
+boss_brute_step_3.ogg   CC0 1.0       DasWaff, "Giant step", https://freesound.org/s/721601/
+boss_brute_step_4.ogg   CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+boss_brute_step_4.ogg   CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+boss_brute_charge_1.ogg CC0 1.0       JSilverSound, "Monster Roars, Snarls, Grunts & Breaths.wav", https://freesound.org/s/620563/
+boss_brute_charge_1.ogg CC0 1.0       juansua990, "Monster Footsteps 01.wav", https://freesound.org/s/339439/
+boss_brute_charge_2.ogg CC0 1.0       Breviceps, "Dragon: Several roars, growls and snarls", https://freesound.org/s/479380/
+boss_brute_charge_2.ogg CC0 1.0       DasWaff, "Giant step", https://freesound.org/s/721601/
+boss_brute_slam_1.ogg   CC0 1.0       DasWaff, "Giant step", https://freesound.org/s/721601/
+boss_brute_slam_1.ogg   CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+boss_brute_slam_2.ogg   CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+boss_brute_slam_2.ogg   CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+boss_brute_slam_3.ogg   CC0 1.0       juansua990, "Monster Footsteps 01.wav", https://freesound.org/s/339439/
+boss_brute_slam_3.ogg   CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+boss_brute_slam_3.ogg   CC0 1.0       dr19, "Shovel_dirt.wav", https://freesound.org/s/353907/
+boss_brute_hurt_1.ogg   CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
+boss_brute_hurt_2.ogg   CC0 1.0       JSilverSound, "Monster Roars, Snarls, Grunts & Breaths.wav", https://freesound.org/s/620563/
+boss_brute_hurt_3.ogg   CC0 1.0       JSilverSound, "Monster Roars, Snarls, Grunts & Breaths.wav", https://freesound.org/s/620563/
+boss_brute_hurt_4.ogg   CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
+boss_brute_death.ogg    CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
+boss_brute_death.ogg    CC0 1.0       JSilverSound, "Monster Roars, Snarls, Grunts & Breaths.wav", https://freesound.org/s/620563/
+boss_brute_death.ogg    CC0 1.0       shelbyshark, "ThroatCutGurgle.mp3", https://freesound.org/s/476437/
+boss_brute_death.ogg    CC0 1.0       DasWaff, "Giant step", https://freesound.org/s/721601/
+boss_brute_death.ogg    CC0 1.0       000600, "BodyFall.wav", https://freesound.org/s/187136/
+boss_siren_weep_loop.oggCC0 1.0       AlucardsBride, "crying woman.wav", https://freesound.org/s/172738/
+boss_siren_weep_loop.oggCC0 1.0       purplereptar, "Woman Crying.wav", https://freesound.org/s/449439/
+boss_siren_scream_1.ogg CC0 1.0       doctorsex, "long scream.mp3", https://freesound.org/s/699908/
+boss_siren_scream_1.ogg CC0 1.0       NachtmahrTV, "Banshee Scream Monster 2", https://freesound.org/s/618111/
+boss_siren_scream_2.ogg CC0 1.0       RaspberryTickle, "Some Weird Screams", https://freesound.org/s/234046/
+boss_siren_scream_2.ogg CC0 1.0       NachtmahrTV, "Banshee Scream Monster 2", https://freesound.org/s/618111/
+boss_siren_scream_3.ogg CC0 1.0       Volonda, "Girl_Screams_Raw_File_mp3_v1.mp3", https://freesound.org/s/439518/
+boss_siren_scream_3.ogg CC0 1.0       courtneyeck, "Woman Scream Distorted", https://freesound.org/s/673427/
+boss_siren_scream_3.ogg CC0 1.0       junkyard_001, "Banshee scream", https://freesound.org/s/575806/
+boss_siren_hurt_1.ogg   CC0 1.0       Volonda, "Girl_Screams_Raw_File_mp3_v1.mp3", https://freesound.org/s/439518/
+boss_siren_hurt_2.ogg   CC0 1.0       doctorsex, "burstscream.mp3", https://freesound.org/s/699909/
+boss_siren_hurt_2.ogg   CC0 1.0       angelkunev, "Z-Fem 04b - Attack.wav", https://freesound.org/s/560590/
+boss_siren_hurt_3.ogg   CC0 1.0       Volonda, "Girl_Screams_Raw_File_mp3_v1.mp3", https://freesound.org/s/439518/
+boss_siren_death.ogg    CC0 1.0       mvVoiceActing, "Witch Death", https://freesound.org/s/218193/
+boss_siren_death.ogg    CC0 1.0       NachtmahrTV, "Banshee Scream Monster 2", https://freesound.org/s/618111/
+boss_siren_death.ogg    CC0 1.0       AlucardsBride, "crying woman.wav", https://freesound.org/s/172738/
+boss_glutton_idle_1.ogg CC0 1.0       Alejandrodiaz17, "Monster Belching", https://freesound.org/s/547026/
+boss_glutton_idle_1.ogg CC0 1.0       SamanthaCastleberry, "Long intense stomach growl 10", https://freesound.org/s/696405/
+boss_glutton_idle_1.ogg CC0 1.0       shelbyshark, "ThroatCutGurgle.mp3", https://freesound.org/s/476437/
+boss_glutton_idle_2.ogg CC0 1.0       Framefive, "Burp_monster.wav", https://freesound.org/s/142932/
+boss_glutton_idle_2.ogg CC0 1.0       Zeemilo, "Gurgling.wav", https://freesound.org/s/452377/
+boss_glutton_idle_3.ogg CC0 1.0       DeqstersLab, "Monster Guttural Growl, Dry", https://freesound.org/s/734900/
+boss_glutton_idle_3.ogg CC0 1.0       SamanthaCastleberry, "Long intense stomach growl 10", https://freesound.org/s/696405/
+boss_glutton_idle_4.ogg CC0 1.0       rubberduck9999, "slimy burp", https://freesound.org/s/672941/
+boss_glutton_idle_4.ogg CC0 1.0       Ben_0815, "Gargling Throat Cut", https://freesound.org/s/868793/
+boss_glutton_spit_1.ogg CC0 1.0       KirbyTheSoundingMan, "vomit sound effect.wav", https://freesound.org/s/672378/
+boss_glutton_spit_1.ogg CC0 1.0       rubberduck9999, "gross monster spitting / belching effect 01", https://freesound.org/s/676316/
+boss_glutton_spit_2.ogg CC0 1.0       KirbyTheSoundingMan, "vomit sound effect.wav", https://freesound.org/s/672378/
+boss_glutton_spit_2.ogg CC0 1.0       Podsburgh, "Vomiting on the ground - Remixed", https://freesound.org/s/370710/
+boss_glutton_spit_3.ogg CC0 1.0       arnaump, "vomit.wav", https://freesound.org/s/232540/
+boss_glutton_spit_3.ogg CC0 1.0       noahpardo, "Deep Roar Burp.wav", https://freesound.org/s/345731/
+boss_glutton_spit_3.ogg CC0 1.0       SpliceSound, "Vomit, puking spilling water onto grass splat.wav", https://freesound.org/s/338116/
+boss_glutton_hurt_1.ogg CC0 1.0       Breviceps, "Zombie gargles", https://freesound.org/s/445983/
+boss_glutton_hurt_2.ogg CC0 1.0       EricsSoundschmiede, "Burp Monster Zombie groan moan", https://freesound.org/s/463721/
+boss_glutton_hurt_2.ogg CC0 1.0       Framefive, "Burp_monster.wav", https://freesound.org/s/142932/
+boss_glutton_hurt_3.ogg CC0 1.0       lendrick, "growl6.wav", https://freesound.org/s/77637/
+boss_glutton_hurt_3.ogg CC0 1.0       Zeemilo, "Gurgling.wav", https://freesound.org/s/452377/
+boss_glutton_death.ogg  CC0 1.0       Alejandrodiaz17, "Monster Belching", https://freesound.org/s/547026/
+boss_glutton_death.ogg  CC0 1.0       DylanTheFish, "Monster Growl.wav", https://freesound.org/s/449820/
+boss_glutton_death.ogg  CC0 1.0       EricsSoundschmiede, "Gore Bursting horror body tear disrupt break", https://freesound.org/s/494688/
+boss_glutton_death.ogg  CC0 1.0       clif_creates, "Blood Gush / Spray", https://freesound.org/s/345985/
+boss_glutton_death.ogg  CC0 1.0       Podsburgh, "Vomiting on the ground - Remixed", https://freesound.org/s/370710/
+boss_glutton_death.ogg  CC0 1.0       SpliceSound, "Vomit, puking spilling water onto grass splat.wav", https://freesound.org/s/338116/
+siege_start.ogg         CC0 1.0       JalynCatbtg, "Long Air Raid Siren.wav", https://freesound.org/s/607382/
+siege_start.ogg         CC0 1.0       nooly, "Air raid siren (Prague)", https://freesound.org/s/382611/
+siege_wave_1.ogg        CC0 1.0       JarredGibb, "War of the worlds Horn 1.wav", https://freesound.org/s/244796/
+siege_wave_1.ogg        CC0 1.0       NovaSoundTechnology, "Mystic Power Taiko Tiko Bass Kick Drum - Nova Sound", https://freesound.org/s/347126/
+siege_wave_2.ogg        CC0 1.0       Johnnie_Holiday, "FX War Horn (JH).wav", https://freesound.org/s/679472/
+siege_wave_2.ogg        CC0 1.0       LordHannes, "Bass Boom", https://freesound.org/s/268084/
+siege_wave_2.ogg        CC0 1.0       DeVern, "Distant War Horn.wav", https://freesound.org/s/512490/
+siege_boss.ogg          CC0 1.0       AudioPapkin, "Dark  Trailer Impact Sound Effect 002", https://freesound.org/s/827560/
+siege_boss.ogg          CC0 1.0       qubodup, "Horror Surprise", https://freesound.org/s/814048/
+siege_boss.ogg          CC0 1.0       LordHannes, "Bass Boom", https://freesound.org/s/268084/
+siege_win.ogg           CC0 1.0       aoristos, "funeral bell-cloche funèbre.wav", https://freesound.org/s/329324/
+siege_win.ogg           CC0 1.0       Vendarro, "Erebor-like Horns", https://freesound.org/s/345830/
+siege_lose.ogg          CC0 1.0       MathewHenry, "Piano Stinger 3a", https://freesound.org/s/636194/
+siege_lose.ogg          CC0 1.0       nooly, "Air raid siren (Prague)", https://freesound.org/s/382611/
+siege_lose.ogg          CC0 1.0       LordHannes, "Bass Boom", https://freesound.org/s/268084/
+siege_tension_loop.ogg  CC0 1.0       zawert, "TRUBBLE - Horror Tension Drone", https://freesound.org/s/871722/
+siege_tension_loop.ogg  CC0 1.0       MieliTietty, "dark drone", https://freesound.org/s/728465/
+siege_tension_loop.ogg  CC0 1.0       Moulaythami, "Drone Horror, A", https://freesound.org/s/744080/
+siege_tension_loop.ogg  CC0 1.0       michael_lester1, "Bowed music stand", https://freesound.org/s/533273/
+siege_howl_1.ogg        CC0 1.0       WickedWeed, "young man screaming, pillow on face", https://freesound.org/s/767590/
+siege_howl_1.ogg        CC0 1.0       Hoxton_Freeman, "Zombie", https://freesound.org/s/640217/
+siege_howl_1.ogg        CC0 1.0       JollyGreenZ, "ZombieDeath.wav", https://freesound.org/s/534602/
+siege_howl_1.ogg        CC0 1.0       robert18productions, "Zombie Sound Effects (Raw).wav", https://freesound.org/s/634699/
+siege_howl_1.ogg        CC0 1.0       Darsycho, "ghoul-ish monster", https://freesound.org/s/505188/
+siege_howl_1.ogg        CC0 1.0       Kodack, "Male Aggressive Growls", https://freesound.org/s/257358/
+siege_howl_1.ogg        CC0 1.0       JohnsonBrandEditing, "human male scream small group torture panic.mp3", https://freesound.org/s/173942/
+siege_howl_1.ogg        CC0 1.0       GaryQ, "Zombie group 2 (small) .wav", https://freesound.org/s/111044/
+siege_howl_1.ogg        CC0 1.0       JacobMatthews00, "ScreamingManSounds", https://freesound.org/s/845162/
+siege_howl_1.ogg        CC0 1.0       Archeos, "Man screaming.wav", https://freesound.org/s/325548/
+siege_howl_1.ogg        CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
+siege_howl_1.ogg        CC0 1.0       martian, "male scream pain torture.wav", https://freesound.org/s/530471/
+siege_howl_1.ogg        CC0 1.0       schots, "Angry tiger.wav", https://freesound.org/s/439280/
+siege_howl_1.ogg        CC0 1.0       IENBA, "Female Scream", https://freesound.org/s/850699/
+siege_howl_1.ogg        CC0 1.0       JSilverSound, "Monster Roars, Snarls, Grunts & Breaths.wav", https://freesound.org/s/620563/
+siege_howl_1.ogg        CC0 1.0       NachtmahrTV, "Banshee Scream Monster 2", https://freesound.org/s/618111/
+siege_howl_1.ogg        CC0 1.0       mvVoiceActing, "rpg - zombie girl battle sounds.wav", https://freesound.org/s/347349/
+siege_howl_1.ogg        CC0 1.0       tonsil5, "Zombie Growl 5.wav", https://freesound.org/s/555417/
+siege_howl_2.ogg        CC0 1.0       Mastersoundboy2005, "Crowd screaming sound effect", https://freesound.org/s/745201/
+siege_howl_2.ogg        CC0 1.0       mvVoiceActing, "rpg - zombie girl battle sounds.wav", https://freesound.org/s/347349/
+siege_howl_2.ogg        CC0 1.0       Hoxton_Freeman, "Zombie", https://freesound.org/s/640217/
+siege_howl_2.ogg        CC0 1.0       WickedWeed, "young man screaming, pillow on face", https://freesound.org/s/767590/
+siege_howl_2.ogg        CC0 1.0       Darsycho, "ghoul-ish monster", https://freesound.org/s/505188/
+siege_howl_2.ogg        CC0 1.0       hisoul, "Zisa, Pain to Death, Groan Long, Whisper, Hoarse, Bizarre_1.wav", https://freesound.org/s/520274/
+siege_howl_2.ogg        CC0 1.0       JohnsonBrandEditing, "human male scream small group torture panic.mp3", https://freesound.org/s/173942/
+siege_howl_2.ogg        CC0 1.0       GaryQ, "Zombie group 2 (small) .wav", https://freesound.org/s/111044/
+siege_howl_2.ogg        CC0 1.0       Archeos, "Man screaming.wav", https://freesound.org/s/325548/
+siege_howl_2.ogg        CC0 1.0       martian, "male scream pain torture.wav", https://freesound.org/s/530471/
+siege_howl_2.ogg        CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
+siege_howl_2.ogg        CC0 1.0       Kodack, "Male Aggressive Growls", https://freesound.org/s/257358/
+siege_howl_2.ogg        CC0 1.0       Volonda, "Girl_Screams_Raw_File_mp3_v1.mp3", https://freesound.org/s/439518/
+siege_howl_2.ogg        CC0 1.0       doctorsex, "long scream.mp3", https://freesound.org/s/699908/
+siege_howl_2.ogg        CC0 1.0       Breviceps, "Dragon: Several roars, growls and snarls", https://freesound.org/s/479380/
+siege_howl_2.ogg        CC0 1.0       JacobMatthews00, "ScreamingManSounds", https://freesound.org/s/845162/
+siege_howl_2.ogg        CC0 1.0       robert18productions, "Zombie Sound Effects (Raw).wav", https://freesound.org/s/634699/
+siege_howl_3.ogg        CC0 1.0       JacobMatthews00, "ScreamingManSounds", https://freesound.org/s/845162/
+siege_howl_3.ogg        CC0 1.0       qubodup, "Moaning Howling Cringe Stammering", https://freesound.org/s/863801/
+siege_howl_3.ogg        CC0 1.0       mvVoiceActing, "rpg - zombie girl battle sounds.wav", https://freesound.org/s/347349/
+siege_howl_3.ogg        CC0 1.0       Kodack, "Male Aggressive Growls", https://freesound.org/s/257358/
+siege_howl_3.ogg        CC0 1.0       WickedWeed, "young man screaming, pillow on face", https://freesound.org/s/767590/
+siege_howl_3.ogg        CC0 1.0       JollyGreenZ, "ZombieDeath.wav", https://freesound.org/s/534602/
+siege_howl_3.ogg        CC0 1.0       Hoxton_Freeman, "Zombie", https://freesound.org/s/640217/
+siege_howl_3.ogg        CC0 1.0       JohnsonBrandEditing, "human male scream small group torture panic.mp3", https://freesound.org/s/173942/
+siege_howl_3.ogg        CC0 1.0       perrybassin, "zombies walking dead hoard", https://freesound.org/s/616999/
+siege_howl_3.ogg        CC0 1.0       Archeos, "Man screaming.wav", https://freesound.org/s/325548/
+siege_howl_3.ogg        CC0 1.0       martian, "male scream pain torture.wav", https://freesound.org/s/530471/
+siege_howl_3.ogg        CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
+siege_howl_3.ogg        CC0 1.0       DanJFilms, "Woman Screaming", https://freesound.org/s/845164/
+siege_howl_3.ogg        CC0 1.0       RaspberryTickle, "Some Weird Screams", https://freesound.org/s/234046/
+siege_howl_3.ogg        CC0 1.0       JSilverSound, "Monster Roars, Snarls, Grunts & Breaths.wav", https://freesound.org/s/620563/
+siege_howl_3.ogg        CC0 1.0       NicknameLarry, "Monster Roar", https://freesound.org/s/487513/
+siege_howl_3.ogg        CC0 1.0       schots, "Angry tiger.wav", https://freesound.org/s/439280/
+siege_howl_near_1.ogg   CC0 1.0       WickedWeed, "young man screaming, pillow on face", https://freesound.org/s/767590/
+siege_howl_near_1.ogg   CC0 1.0       Hoxton_Freeman, "Zombie", https://freesound.org/s/640217/
+siege_howl_near_1.ogg   CC0 1.0       Kodack, "Male Aggressive Growls", https://freesound.org/s/257358/
+siege_howl_near_1.ogg   CC0 1.0       Archeos, "Man screaming.wav", https://freesound.org/s/325548/
+siege_howl_near_1.ogg   CC0 1.0       JacobMatthews00, "ScreamingManSounds", https://freesound.org/s/845162/
+siege_howl_near_1.ogg   CC0 1.0       martian, "male scream pain torture.wav", https://freesound.org/s/530471/
+siege_howl_near_1.ogg   CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
+siege_howl_near_1.ogg   CC0 1.0       Darsycho, "ghoul-ish monster", https://freesound.org/s/505188/
+siege_howl_near_1.ogg   CC0 1.0       IENBA, "Female Scream", https://freesound.org/s/850699/
+siege_howl_near_1.ogg   CC0 1.0       nick121087, "Demonic Woman Scream.wav", https://freesound.org/s/333832/
+siege_howl_near_1.ogg   CC0 1.0       Under7dude, "Zombie 4", https://freesound.org/s/163445/
+siege_howl_near_1.ogg   CC0 1.0       JohnsonBrandEditing, "human male scream small group torture panic.mp3", https://freesound.org/s/173942/
+siege_howl_near_2.ogg   CC0 1.0       JacobMatthews00, "ScreamingManSounds", https://freesound.org/s/845162/
+siege_howl_near_2.ogg   CC0 1.0       Hoxton_Freeman, "Zombie", https://freesound.org/s/640217/
+siege_howl_near_2.ogg   CC0 1.0       JollyGreenZ, "ZombieDeath.wav", https://freesound.org/s/534602/
+siege_howl_near_2.ogg   CC0 1.0       Archeos, "Man screaming.wav", https://freesound.org/s/325548/
+siege_howl_near_2.ogg   CC0 1.0       WickedWeed, "young man screaming, pillow on face", https://freesound.org/s/767590/
+siege_howl_near_2.ogg   CC0 1.0       martian, "male scream pain torture.wav", https://freesound.org/s/530471/
+siege_howl_near_2.ogg   CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
+siege_howl_near_2.ogg   CC0 1.0       Kodack, "Male Aggressive Growls", https://freesound.org/s/257358/
+siege_howl_near_2.ogg   CC0 1.0       doctorsex, "long scream.mp3", https://freesound.org/s/699908/
+siege_howl_near_2.ogg   CC0 1.0       JSilverSound, "Monster Roars, Snarls, Grunts & Breaths.wav", https://freesound.org/s/620563/
+siege_howl_near_2.ogg   CC0 1.0       nick121087, "Demonic Woman Scream.wav", https://freesound.org/s/333832/
+siege_howl_near_2.ogg   CC0 1.0       JohnsonBrandEditing, "human male scream small group torture panic.mp3", https://freesound.org/s/173942/
+siege_howl_near_2.ogg   CC0 1.0       robert18productions, "Zombie Sound Effects (Raw).wav", https://freesound.org/s/634699/
+siege_heart_1.ogg       CC0 1.0       Cloud-10, "Heartbeat 97 BPM", https://freesound.org/s/688735/
+siege_heart_2.ogg       CC0 1.0       Cloud-10, "Heartbeat 97 BPM", https://freesound.org/s/688735/
+siege_warn.ogg          CC0 1.0       mikewest, "Hand cranked siren.wav", https://freesound.org/s/239498/
+siege_warn.ogg          CC0 1.0       metrostock99, "OLD ARMY RADIO STATIC.WAV", https://freesound.org/s/203255/
+siege_warn.ogg          CC0 1.0       deleted_user_2104797, "Megaphone feedback.wav", https://freesound.org/s/326071/
+siege_battle_loop.ogg   CC0 1.0       MieliTietty, "dark drone", https://freesound.org/s/728465/
+siege_battle_loop.ogg   CC0 1.0       zawert, "TRUBBLE - Horror Tension Drone", https://freesound.org/s/871722/
+siege_battle_loop.ogg   CC0 1.0       NovaSoundTechnology, "Mystic Power Taiko Tiko Bass Kick Drum - Nova Sound", https://freesound.org/s/347126/
+siege_battle_loop.ogg   CC0 1.0       choomaque-crispydinner, "crdn_cinematic_heavy_drums - 14.wav", https://freesound.org/s/577408/
+siege_battle_loop.ogg   CC0 1.0       michael_lester1, "Bowed music stand", https://freesound.org/s/533273/
+siege_battle_loop.ogg   CC0 1.0       qubodup, "Rubber Metal Wood Impact Collision Bang", https://freesound.org/s/54850/
 ui_hit.ogg              CC0 1.0       Kenney, https://kenney.nl/assets/interface-sounds (tick_001.ogg)
 ui_kill.ogg             CC0 1.0       Kenney, https://kenney.nl/assets/interface-sounds (confirmation_001.ogg)
 ui_click.ogg            CC0 1.0       Kenney, https://kenney.nl/assets/interface-sounds (click_001.ogg)

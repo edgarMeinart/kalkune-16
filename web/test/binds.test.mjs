@@ -15,8 +15,8 @@ test('Q and E lean, F uses, X fires the radio charges; each key has one action',
 });
 
 test('old saved keys: a change of other keys stays, with the new defaults', async () => {
-  const b = await binds({ 'k16.keys': '{"KeyG":"KeyJ"}' });
-  expect(b.keyFor('KeyG')).toBe('KeyJ');
+  const b = await binds({ 'k16.keys': '{"KeyG":"KeyO"}' });
+  expect(b.keyFor('KeyG')).toBe('KeyO');
   expect(b.keyFor('KeyE')).toBe('KeyF');
 });
 

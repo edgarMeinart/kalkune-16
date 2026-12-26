@@ -7,9 +7,9 @@ import { SOFT, stepFlight } from './grenadeFlight.js';
 // start and follow his bounces (grenadeFlight.js). The hands and the arms are throwView.js, the rules game/grenades.rs of the server.
 
 export const KINDS = [
-  { id: 'f1', name: 'Ф-1', node: 'gr_f1', r: 0.028, radius: 14, spin: 9, hard: 0.36 },
-  { id: 'rgd5', name: 'РГД-5', node: 'gr_rgd5', r: 0.028, radius: 9, spin: 10, hard: 0.4 },
-  { id: 'rdg2', name: 'РДГ-2', node: 'gr_rdg2', r: 0.023, radius: 0, spin: 6, hard: 0.25 },
+  { id: 'f1', node: 'gr_f1', r: 0.028, radius: 14, spin: 9, hard: 0.36 },
+  { id: 'rgd5', node: 'gr_rgd5', r: 0.028, radius: 9, spin: 10, hard: 0.4 },
+  { id: 'rdg2', node: 'gr_rdg2', r: 0.023, radius: 0, spin: 6, hard: 0.25 },
 ];
 export const SMOKE = 2;
 /** `kill.w` of the server: 210 F-1, 211 RGD-5. */

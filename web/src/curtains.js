@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { setCell } from './destruction.js';
 import { asset } from './assets.js';
+import { t } from './i18n.js';
 
 // Curtains at the windows of the four houses, as in Soviet flats of the 1970s and 1980s.
 //
@@ -40,11 +41,6 @@ const REACH_PAD = 0.03;                  // a curtain is this much wider for the
 const TULLE_SHOWS = 0.14;                // the open tulle is this much wider than the open drape in front of it (m)
 const DRAPE_SHOWS = 0.13;                // an open drape covers this much of the opening: it shows in the facade (m)
 const INTERIOR_ENV = 0.35;               // as the interior materials of the building (autumn.js)
-const HINT = {
-  tulle: ['отодвинуть тюль', 'задёрнуть тюль'],
-  drape: ['раздвинуть шторы', 'задёрнуть шторы'],
-  kitchen: ['открыть занавески', 'закрыть занавески'],
-};
 
 // stable random numbers from a text (FNV-1a) and from a seed (mulberry32)
 function hash(text) {
@@ -464,7 +460,7 @@ export function setupCurtains({ renderer, meta, houses, destruction, world, ligh
     _aim.dist = dist;
     _aim.kind = best.kind;
     _aim.open = best.a === 1;
-    _aim.hint = HINT[best.kind][best.a];
+    _aim.hint = t(`curtain.${best.kind}.${best.a ? 'close' : 'open'}`);
     return _aim;
   }
 

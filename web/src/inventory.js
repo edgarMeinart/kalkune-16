@@ -1,29 +1,31 @@
 import * as THREE from 'three';
 import {
   GUNS, MODS, SLOTS, SIGHT, MUZZLE, UNDER, SIDE, MAG, AMMO, SKIN, C4,
-  carried, defaultMods, effective, effectTexts, owns, isBullet, isHeld, isPistol, options, presets,
+  carried, defaultMods, effective, effectTexts, gunName, owns, isBullet, isHeld, isPistol, options, presets, price,
 } from './arsenal.js';
 import { findNode } from './attachments.js';
+import { label } from './binds.js';
+import { onLang, t } from './i18n.js';
+import { named } from './names.js';
 
 // The inventory (key I): the 5 carried weapons and the arsenal on the left, the gun with its modules in the middle, the
 // modules of each slot and the numbers of the gun on the right, 3 stored kits below. It is a DOM panel over the live
 // picture: the gun in the middle is a fitted clone (actors.js `fitted`) on the first-person layer, a child of the
 // camera. The game goes on. A change applies at once (`setKit` of game.js).
 
-const SLOT_NAMES = { sight: 'Прицел', muzzle: 'Дуло', under: 'Под стволом', side: 'Сбоку', mag: 'Магазин', ammo: 'Патроны', skin: 'Окраска' };
-const GROUPS = [['pistol', 'Пистолеты'], ['rifle', 'Автоматы и винтовки'], ['heavy', 'Тяжёлые']];
-const CARRY_NAMES = ['Основное 1', 'Основное 2', 'Пистолет', 'Всегда', 'Всегда'];
+const GROUPS = [['pistol', 'kit.pistols'], ['rifle', 'kit.rifles'], ['heavy', 'kit.heavy']];
+const CARRY = [['kit.main', { n: 1 }], ['kit.main', { n: 2 }], ['kit.pistol'], ['kit.always'], ['kit.always']];
 const SKIN_COLORS = { stock: 'linear-gradient(135deg, #5b5148, #2b2b2c)', black: '#16181a', sand: '#b99f74', olive: '#5b6440', winter: '#dfe5e8', gold: '#d9a526' };
-// the numbers of a gun: [text, value 0..1 of a bar, shown value, true = more is better]
+// the numbers of a gun: [key of the text, value 0..1 of a bar, shown value, true = more is better]
 const BARS = [
-  ['Урон', (e) => e.dmg / 90, (e) => String(e.dmg), true],
-  ['Точность', (e) => 1 - e.ads / 0.0036, (e) => `${(e.ads * 1000).toFixed(1)} мрад`, true],
-  ['От бедра', (e) => 1 - e.hip / 0.1, (e) => `${(e.hip * 1000).toFixed(0)} мрад`, true],
-  ['Отдача', (e) => e.kick[0] / 0.062, (e) => (e.kick[0] * 1000).toFixed(0), false],
-  ['Прицеливание', (e) => e.adsTime / 0.65, (e) => `${e.adsTime.toFixed(2)} с`, false],
-  ['Магазин', (e) => Math.sqrt(e.mag / 200), (e) => String(e.mag), true],
-  ['Перезарядка', (e) => e.reload / 7.4, (e) => `${e.reload.toFixed(1)} с`, false],
-  ['Заметность', (e, m) => noise(e, m), (e, m) => `${Math.round(noise(e, m) * 100)} %`, false],
+  ['stat.dmg', (e) => e.dmg / 90, (e) => String(e.dmg), true],
+  ['stat.ads', (e) => 1 - e.ads / 0.0036, (e) => t('unit.mrad', { n: (e.ads * 1000).toFixed(1) }), true],
+  ['stat.hip', (e) => 1 - e.hip / 0.1, (e) => t('unit.mrad', { n: (e.hip * 1000).toFixed(0) }), true],
+  ['stat.kick', (e) => e.kick[0] / 0.062, (e) => (e.kick[0] * 1000).toFixed(0), false],
+  ['stat.adsTime', (e) => e.adsTime / 0.65, (e) => t('unit.s', { n: e.adsTime.toFixed(2) }), false],
+  ['stat.mag', (e) => Math.sqrt(e.mag / 200), (e) => String(e.mag), true],
+  ['stat.reload', (e) => e.reload / 7.4, (e) => t('unit.s', { n: e.reload.toFixed(1) }), false],
+  ['stat.noise', (e, m) => noise(e, m), (e, m) => `${Math.round(noise(e, m) * 100)} %`, false],
 ];
 const noise = (e, m) => Math.min(1, (e.quiet ? 0.12 : 0.45 + e.flash) + (m[SIDE] === 1 ? 0.08 : m[SIDE] === 2 ? 0.2 : 0) + (e.tracer ? 0.12 : 0) + (e.v0 > 343 ? 0.08 : 0));
 
@@ -103,35 +105,35 @@ export function createInventory({ game, actors, lights, audio, camera, fpLayer, 
 
   function renderLeft() {
     left.textContent = '';
-    left.append(el('h2', '', 'С собой'));
+    left.append(el('h2', '', t('kit.carried')));
     const row = el('div', 'inv-carry');
     carried(kit()).forEach((w, i) => {
-      const b = button(`inv-slot${w === shown ? ' on' : ''}`, () => show(w), el('span', 'key', String(i + 1)), icon(w), el('span', 'name', GUNS[w].name), el('span', 'note', CARRY_NAMES[i]));
+      const b = button(`inv-slot${w === shown ? ' on' : ''}`, () => show(w), el('span', 'key', String(i + 1)), icon(w), el('span', 'name', gunName(w)), el('span', 'note', t(...CARRY[i])));
       b.disabled = w === C4;
       row.append(b);
     });
-    left.append(row, el('h2', '', 'Арсенал'));
+    left.append(row, el('h2', '', t('kit.arsenal')));
     const arsenal = el('div', 'inv-arsenal');
     for (const [cls, title] of GROUPS) {
-      arsenal.append(el('h3', '', title));
+      arsenal.append(el('h3', '', t(title)));
       const grid = el('div', 'inv-grid');
       GUNS.forEach((g, w) => {
         if (g.cls !== cls) return;
         const has = kit().k.includes(w), mine = owns(game.purse.own, w);
-        grid.append(button(`inv-gun${w === shown ? ' on' : ''}${has ? ' has' : ''}${mine ? '' : ' shut'}`, () => show(w), icon(w), el('span', 'name', mine ? g.name : `${g.price} Ls`)));
+        grid.append(button(`inv-gun${w === shown ? ' on' : ''}${has ? ' has' : ''}${mine ? '' : ' shut'}`, () => show(w), icon(w), el('span', 'name', mine ? gunName(w) : price(g.price))));
       });
       arsenal.append(grid);
     }
     left.append(arsenal);
     const take = el('div', 'inv-take');
-    if (!owns(game.purse.own, shown)) take.append(el('span', 'note', `Продаётся у торговца: ${GUNS[shown].price} Ls`));
+    if (!owns(game.purse.own, shown)) take.append(el('span', 'note', t('kit.sold', { price: price(GUNS[shown].price) })));
     else if (isBullet(shown)) {
       for (const i of isPistol(shown) ? [2] : [0, 1]) {
-        const b = button('', () => carry(i, shown), i === 2 ? 'Взять пистолет' : `Взять в слот ${i + 1}`);
+        const b = button('', () => carry(i, shown), i === 2 ? t('kit.takePistol') : t('kit.take', { n: i + 1 }));
         b.disabled = kit().k[i] === shown;
         take.append(b);
       }
-    } else take.append(el('span', 'note', 'Всегда с собой'));
+    } else take.append(el('span', 'note', t('kit.alwaysCarried')));
     left.append(take);
   }
 
@@ -139,21 +141,21 @@ export function createInventory({ game, actors, lights, audio, camera, fpLayer, 
   function renderRight() {
     right.textContent = '';
     const G = GUNS[shown], m = modsOf(shown);
-    right.append(el('h2', '', G.name));
+    right.append(el('h2', '', gunName(shown)));
     const list = el('div', 'inv-slots');
     SLOTS.forEach((id, s) => {
       const opts = options(shown, s), built = G.built?.[id];
       if (opts.length < 2 && !built) return;
       const cur = MODS[id][m[s]];
-      const head = button(`inv-mod${s === slotOpen ? ' on' : ''}`, () => { slotOpen = s; renderRight(); }, el('span', 'what', SLOT_NAMES[id]),
-        el('span', 'name', built && m[s] === 0 ? `${MODS[id].find((x) => x.id === built).name} · встроено` : cur.name));
+      const head = button(`inv-mod${s === slotOpen ? ' on' : ''}`, () => { slotOpen = s; renderRight(); }, el('span', 'what', t(`slot.${id}`)),
+        el('span', 'name', built && m[s] === 0 ? t('kit.isBuiltIn', { name: named(MODS[id].find((x) => x.id === built).name) }) : named(cur.name)));
       head.dataset.slot = s;
       list.append(head);
       if (s !== slotOpen) return;
       const vals = el('div', id === 'skin' ? 'inv-skins' : 'inv-vals');
       for (const v of opts) {
         const M = MODS[id][v];
-        const b = button(m[s] === v ? 'on' : '', () => setModule(shown, s, v), el('span', 'name', built && v === 0 ? 'Встроенный' : M.name));
+        const b = button(m[s] === v ? 'on' : '', () => setModule(shown, s, v), el('span', 'name', built && v === 0 ? t('kit.builtIn') : named(M.name)));
         if (id === 'skin') { const sw = el('i'); sw.style.background = SKIN_COLORS[M.id]; b.prepend(sw); }
         const fx = el('span', 'fx');
         for (const { text, good } of effectTexts(shown, s, v)) fx.append(el('span', good ? 'good' : 'bad', text));
@@ -168,10 +170,10 @@ export function createInventory({ game, actors, lights, audio, camera, fpLayer, 
     bars.length = 0;
     if (isBullet(shown)) {
       const box = el('div', 'inv-bars');
-      for (const [name] of BARS) {
+      for (const [key] of BARS) {
         const row = el('div', 'inv-bar'), track = el('div', 'track'), fill = el('div', 'fill'), diff = el('div', 'diff'), val = el('span', 'val');
         track.append(fill, diff);
-        row.append(el('span', '', name), track, val);
+        row.append(el('span', '', t(key)), track, val);
         box.append(row);
         bars.push({ fill, diff, val });
       }
@@ -202,15 +204,15 @@ export function createInventory({ game, actors, lights, audio, camera, fpLayer, 
     bottom.textContent = '';
     presets.load().forEach((p, i) => {
       const box = el('div', 'inv-set');
-      const load = button('', () => change((k) => Object.assign(k, structuredClone(p))), `Набор ${i + 1}`);
+      const load = button('', () => change((k) => Object.assign(k, structuredClone(p))), t('kit.preset', { n: i + 1 }));
       load.disabled = !p;
-      box.append(load, button('small', () => { presets.save(i, kit()); audio.play('ui_click'); renderBottom(); }, 'Сохранить'));
+      box.append(load, button('small', () => { presets.save(i, kit()); audio.play('ui_click'); renderBottom(); }, t('kit.save')));
       bottom.append(box);
     });
     bottom.append(
-      button('', () => randomize(shown), 'Случайная сборка'),
-      button('', () => change((k) => { k.m[shown] = defaultMods(shown); }), 'Сбросить'),
-      button('main', () => close(true), 'Готово (I)'),
+      button('', () => randomize(shown), t('kit.random')),
+      button('', () => change((k) => { k.m[shown] = defaultMods(shown); }), t('kit.reset')),
+      button('main', () => close(true), t('kit.done', { key: label('KeyI') })),
     );
   }
 
@@ -246,7 +248,7 @@ export function createInventory({ game, actors, lights, audio, camera, fpLayer, 
     const add = (s, at) => {
       if (!at || options(shown, s).length < 2) return;
       const btn = button('inv-point', () => { slotOpen = s; renderRight(); }), line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      btn.title = SLOT_NAMES[SLOTS[s]];
+      btn.title = t(`slot.${SLOTS[s]}`);
       stage.append(btn);
       svg.append(line);
       points.push({ s, at: at.clone(), btn, line });
@@ -313,6 +315,7 @@ export function createInventory({ game, actors, lights, audio, camera, fpLayer, 
     idle = 0;
   }, { passive: true });
   addEventListener('keydown', (e) => { if (open && e.code === 'Escape') close(false); });
+  onLang(render);
 
   function start() {
     if (open || !canOpen()) return false;

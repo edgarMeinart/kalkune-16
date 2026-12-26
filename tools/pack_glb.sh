@@ -39,6 +39,9 @@ pack chars_f.glb -tu normal,attrib -ac -af 30 -ar 16
 # the clips of the other actions (tools/build_anims.mjs): bones and tracks only
 pack anims_m.glb -ac -af 30 -ar 16
 pack anims_f.glb -ac -af 30 -ar 16
+# zombies (blender/build_zombies.py): UASTC only for the normal maps, the clips at 30 frames per second
+for rig in thin avg fat fem brute siren glutton; do pack zombies_$rig.glb -tu normal -tq normal 6 -ac -af 30 -ar 14; done
+pack zombies_gore.glb -tu normal -tq normal 6
 # the city on the other bank (tools/build_city.py): no textures, the normals and the colours in 8 bits
 if [ ${#ONLY[@]} -eq 0 ] || [[ " ${ONLY[*]} " == *" city.glb "* ]]; then
   "$GLTFPACK" -i "$RAW/city.glb" -o "$PUB/city.glb" -kn -km -ke -kv -cc -ce ext -vpf -vtf -vn 8

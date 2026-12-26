@@ -1,20 +1,20 @@
 import { slot } from './binds.js';
-import { GEAR, GUNS, defaultMods, effective, isBullet, isPistol, owns } from './arsenal.js';
+import { GEAR, GUNS, defaultMods, effective, gunName, isBullet, isPistol, owns, price } from './arsenal.js';
 import { el, fill, gunIcon, icon } from './glyphs.js';
+import { onLang, t } from './i18n.js';
+import { named } from './names.js';
 
 // The counter of an arms dealer (key E at him, shops.js): his guns, grenades and vests with their prices, the purse of
 // the player, what a gun does against the one in the hand. A DOM panel over the live picture, as the inventory; the
 // server sells (`buy`, game/shop.rs) and answers with the new purse.
 
-const GROUPS = [['pistol', 'Пистолеты'], ['rifle', 'Автоматы'], ['heavy', 'Пулемёты']];
+const GROUPS = [['pistol', 'kit.pistols'], ['rifle', 'shop.rifles'], ['heavy', 'shop.machineGuns']];
 const GEAR_ICONS = { f1: 'gr0', rgd5: 'gr1', rdg2: 'gr2', vest: 'vest' };
-const GEAR_NOTES = { f1: 'осколки до 14 м, бросай из укрытия', rgd5: 'осколки до 9 м, для атаки', rdg2: 'дымовая завеса на 40 с', vest: 'броня 100' };
 const NADES = ['f1', 'rgd5', 'rdg2'];
 const BARS = [
-  ['Урон', (e) => e.dmg / 90], ['Темп', (e) => 0.067 / e.cd], ['Точность', (e) => 1 - e.ads / 0.0036], ['Дальность', (e) => e.range / 400], ['Магазин', (e) => Math.sqrt(e.mag / 200)],
+  ['stat.dmg', (e) => e.dmg / 90], ['shop.rate', (e) => 0.067 / e.cd], ['stat.ads', (e) => 1 - e.ads / 0.0036], ['shop.range', (e) => e.range / 400], ['stat.mag', (e) => Math.sqrt(e.mag / 200)],
 ];
-const WHY = { money: 'Не хватает денег', full: 'Больше не унести', far: 'Подойди к прилавку' };
-export const sum = (n) => `${String(n).replace(/\B(?=(\d{3})+$)/g, ' ')} Ls`;
+const WHY = { money: 'shop.money', full: 'shop.full', far: 'shop.far' };
 
 export function createShopView({ game, audio, canOpen, onOpen, onClose }) {
   const root = document.getElementById('shop');
@@ -24,7 +24,7 @@ export function createShopView({ game, audio, canOpen, onOpen, onClose }) {
 
   const itemOf = (id) => {
     const w = GUNS.findIndex((g) => g.id === id);
-    return w >= 0 ? { id, w, name: GUNS[w].name, price: GUNS[w].price } : { ...GEAR.find((g) => g.id === id), w: -1 };
+    return { ...(GUNS[w] ?? GEAR.find((g) => g.id === id)), w };
   };
   /** What stops the player from buying `it`: null, 'full' or 'money'. */
   function stop(it) {
@@ -43,53 +43,55 @@ export function createShopView({ game, audio, canOpen, onOpen, onClose }) {
     const it = itemOf(id), why = stop(it), n = NADES.indexOf(id);
     const state = it.w >= 0 && why === 'full' ? icon('check') : n >= 0 ? el('span', 'count', `${game.purse.gren[n]}/${it.max}`) : id === 'vest' && why === 'full' ? icon('check') : '';
     return button(`shop-item${id === picked ? ' on' : ''}${why ? ` ${why}` : ''}`, () => { picked = id; render(); audio.play('ui_click'); },
-      it.w >= 0 ? gunIcon(it.w) : icon(GEAR_ICONS[id]), el('span', 'name', it.name), el('b', 'price', sum(it.price)), state);
+      it.w >= 0 ? gunIcon(it.w) : icon(GEAR_ICONS[id]), el('span', 'name', named(it.name)), el('b', 'price', price(it.price)), state);
   }
   function renderCard() {
     const it = itemOf(picked), why = stop(it);
-    card.replaceChildren(el('div', 'pic'), el('h3', '', it.name));
+    card.replaceChildren(el('div', 'pic'), el('h3', '', named(it.name)));
     card.firstChild.append(it.w >= 0 ? gunIcon(it.w) : icon(GEAR_ICONS[it.id]));
     if (it.w >= 0) {
       const e = effective(it.w, defaultMods(it.w)), slot = isPistol(it.w) ? game.kit.k[2] : isPistol(game.inHand) || !isBullet(game.inHand) ? game.kit.k[0] : game.inHand;
       const old = effective(slot, defaultMods(slot));
       const box = el('div', 'bars');
-      for (const [name, f] of BARS) {
+      for (const [key, f] of BARS) {
         const clamp = (x) => Math.max(0.03, Math.min(1, x)), a = clamp(f(old)), b = clamp(f(e));
         const track = el('i'), fillBar = el('i', 'fill'), diff = el('i', b >= a ? 'good' : 'bad');
         fillBar.style.width = `${100 * Math.min(a, b)}%`;
         diff.style.left = `${100 * Math.min(a, b)}%`;
         diff.style.width = `${100 * Math.abs(b - a)}%`;
         track.append(fillBar, diff);
-        box.append(el('span', '', name), track);
+        box.append(el('span', '', t(key)), track);
       }
-      card.append(box, el('p', 'note', `сравнение: ${GUNS[slot].name}`));
-    } else card.append(el('p', 'note', GEAR_NOTES[it.id]));
+      card.append(box, el('p', 'note', t('shop.compare', { name: gunName(slot) })));
+    } else card.append(el('p', 'note', t(`shop.${it.id}`)));
     const has = it.w >= 0 && why === 'full';
-    const b = button('buy', () => (has ? take(it.w) : buy(it.id)), has ? 'Взять в руки' : `Купить · ${sum(it.price)}`);
+    const b = button('buy', () => (has ? take(it.w) : buy(it.id)), has ? t('shop.take') : t('shop.buy', { price: price(it.price) }));
     b.disabled = has ? game.kit.k.includes(it.w) : !!why;
-    card.append(b, el('p', 'why', has ? '' : why ? WHY[why] : ''));
+    card.append(b, el('p', 'why', !has && why ? t(WHY[why]) : ''));
   }
   function render() {
     if (!shop) return;
-    fill(head, [icon('shop'), el('h2', '', shop.name), el('span', 'purse', sum(game.purse.money))]);
+    fill(head, [icon('shop'), el('h2', '', named(shop.name)), el('span', 'purse', price(game.purse.money))]);
     const at = goods.scrollTop;
     goods.replaceChildren();
     for (const [cls, title] of GROUPS) {
       const row = GUNS.filter((g) => g.price && g.cls === cls);
       if (!row.length) continue;
-      goods.append(el('h3', '', title));
+      goods.append(el('h3', '', t(title)));
       const grid = el('div', 'grid');
       grid.append(...row.map((g) => tile(g.id)));
       goods.append(grid);
     }
-    goods.append(el('h3', '', 'Гранаты и броня'));
+    goods.append(el('h3', '', t('shop.gear')));
     const grid = el('div', 'grid extras');
     grid.append(...GEAR.map((g) => tile(g.id)));
     goods.append(grid);
     goods.scrollTop = at;
     renderCard();
-    foot.replaceChildren(button('', () => close(true), 'Уйти'));
+    foot.replaceChildren(button('', () => close(true), t('shop.leave')));
   }
+
+  onLang(render);
 
   const buy = (id) => { if (!stop(itemOf(id))) game.buy(shop.i, id); };
   /** The bought gun goes into the kit: the pistol slot, or the main slot that is in the hand. */
@@ -134,7 +136,7 @@ export function createShopView({ game, audio, canOpen, onOpen, onClose }) {
       if (shop && w >= 0) take(w);
       else render();
     },
-    refused(why) { game.toast([icon('money', 'ban')], WHY[why] ?? ''); render(); },
+    refused(why) { game.toast([icon('money', 'ban')], WHY[why] ? t(WHY[why]) : ''); render(); },
     update() { if (shop && game.mode === 'play' && !game.alive) close(true); },
     state: () => ({ open: shop?.id ?? null, picked }),
     pick: (id) => { picked = id; render(); },
