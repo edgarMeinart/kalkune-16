@@ -36,7 +36,7 @@ RD, ST, DECAL = 'k16_dt_rd_', 'k16_dt_st_', 'k16_dt_decal'
 # metres per repeat of the texture of a material
 TILE_M = {'st_film': 1.0, 'asphalt': 2.1, 'asphalt_old': 2.5, 'gravel': 2.0, 'dirt': 3.0, 'mud': 2.0, 'concrete_slab': 2.0, 'sett': 1.5, 'puddle': 4.0, 'paver': 1.6, 'curb': 1.0, 'tar': 2.0,
           'st_wood': 1.0, 'st_metal': 1.0, 'st_concrete': 2.0, 'st_brick': 1.0, 'st_mesh': 0.5, 'st_wire': 1.0,
-          'st_hay': 1.0, 'st_rust': 1.0, 'st_sign': 1.0, 'st_lamp': 1.0, 'stubble': 1.5, 'ploughed': 1.4, 'winter': 1.5,
+          'k16_dt_ex_brick_old': 1.0, 'k16_dt_ex_boards_v': 1.2, 'k16_dt_ex_metal': 1.5, 'st_hay': 1.0, 'st_rust': 1.0, 'st_sign': 1.0, 'st_lamp': 1.0, 'stubble': 1.5, 'ploughed': 1.4, 'winter': 1.5,
           GRASS: 2.5, ASPHALT: 2.1, DIRT: 3.0, 'k16_town_pavement': 1.0, 'k16_town_ballast': 1.5, 'k16_town_curb': 2.5,
           'k16_sands_road': 2.6, 'k16_sands_turf': 3.0, 'k16_sands_cliff': 2.6, 'k16_sands_sand': 4.2}
 PRIORITY = {'main': 4, 'street': 3, 'service': 2, 'track': 1, 'path': 0}

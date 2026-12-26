@@ -14,6 +14,7 @@ import os
 
 import numpy as np
 
+import detail_mill as mill
 import detail_street as ds
 import detail_yard_props as props
 from detail_pave import measured
@@ -123,6 +124,8 @@ def land():
     if not _LAND:
         path = os.path.join(DETAIL, 'plots.json')
         d = json.load(open(path, encoding='utf-8')) if os.path.exists(path) else dict(plots={}, borders=[])
+        more = json.load(open(os.path.join(DETAIL, 'plots_hand.json'), encoding='utf-8'))          # land that plots.py does not write: the yard of the mill
+        d = dict(plots={**d['plots'], **more['plots']}, borders=d['borders'] + more['borders'])
         _LAND.update(plots=d['plots'], borders={b['id']: b for b in d['borders']}, yards={})
         for p in sorted(glob.glob(os.path.join(os.environ.get('K16_YARDS') or os.path.join(DETAIL, 'yards'), '*.json'))):          # K16_YARDS: test data
             y = json.load(open(p, encoding='utf-8'))
@@ -1024,6 +1027,7 @@ class Yards:
             P = np.array([[t[1], t[3]] for t in base])
             for x, z in P[self.zone(P)].tolist():
                 clear.append([round(x - 0.1, 2), round(z - 0.1, 2), round(x + 0.1, 2), round(z + 0.1, 2)])
+        clear += [[round(x - 0.1, 2), round(z - 0.1, 2), round(x + 0.1, 2), round(z + 0.1, 2)] for _, x, z in mill.felled(base, self.kinds)]
         L = [ln for ln in keep.lines]
         lines = (np.array([ln[0] for ln in L]).reshape(-1, 2), np.array([ln[1] for ln in L]).reshape(-1, 2))
         self.ways_in = list(self.roads_in)
@@ -1037,9 +1041,10 @@ class Yards:
             named += [(t['x'], t['z'], t['h'], t['r'], t['kind']) for t in y.get('trees') or []]
             drop += y.get('drop') or []
             self.hedges = getattr(self, 'hedges', []) + [dict(line=[np.array(p, np.float64) for p in h['line']], h=h['h'], w=h['w'], kind=h['kind']) for h in y.get('hedges') or []]
+        named += mill.instead(base, self.kinds, self.meta)
         g = self.green or dict(trees=[], shrubs=[], hedges=[])
         self.hedges = getattr(self, 'hedges', []) + [dict(line=[np.array(p, np.float64) for p in h['line']], h=h['h'], w=h['w'], kind=None) for h in g['hedges']]
-        scan = [(*t[:4], None, 0) for t in g['trees']] + [(*t[:4], None, 1) for t in g['shrubs']]
+        scan = mill.wood([(*t[:4], None, 0) for t in g['trees']] + [(*t[:4], None, 1) for t in g['shrubs']])
         rows = [(*t, 0) for t in named if self.mine(t[:2])] + [t for t in scan if self.mine(t[:2])]
         if not rows and not self.hedges:
             return

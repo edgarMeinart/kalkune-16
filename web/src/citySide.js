@@ -1,6 +1,8 @@
 // What the tiles of the territory leave to the city (city.js): the other bank of the Daugava, the wood outside the fence
 // that would hide it, and the two bridges, which are models of their own. No three.js: the tile worker uses it too.
 
+import { borderGone } from './border.js';
+
 // the middle of the river, upstream first (RIVER of tools/build_city.py), closed over the city
 const RIVER = [[300, -4150], [-250, -3780], [-726, -3324], [-1100, -2830], [-1489, -2369], [-1738, -2081], [-1985, -1870], [-2380, -1735], [-2935, -1802],
   [-3315, -1725], [-3644, -1499], [-3894, -1230], [-4113, -793], [-4300, -200]];
@@ -45,7 +47,7 @@ export function withoutCity(pos, idx, what = '') {
   for (let t = 0; t < idx.length; t += 3) {
     const a = 3 * idx[t], b = 3 * idx[t + 1], c = 3 * idx[t + 2];
     const x = (pos[a] + pos[b] + pos[c]) / 3, y = (pos[a + 1] + pos[b + 1] + pos[c + 1]) / 3, z = (pos[a + 2] + pos[b + 2] + pos[c + 2]) / 3;
-    if (cityOwns(x, z) || onBridge(x, y, z) || (what === 'wood' && hidesCity(x, z)) || (what === 'fence' && fenceInRiver(x, y - 1.3, z))) continue;
+    if (cityOwns(x, z) || onBridge(x, y, z) || (what === 'wood' && hidesCity(x, z)) || (what === 'fence' && (fenceInRiver(x, y - 1.3, z) || borderGone(x, z)))) continue;
     out[n++] = idx[t]; out[n++] = idx[t + 1]; out[n++] = idx[t + 2];
   }
   return n === idx.length ? idx : out.slice(0, n);

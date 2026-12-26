@@ -58,6 +58,7 @@ vec3 k16TownGlow(float h2) { return mix(vec3(1.0, 0.82, 0.54), vec3(0.87, 0.91, 
  * @param {object} o.occlusion         occlusion.js: hold
  * @param {object} o.grass             grass.js: addTile, removeTile
  * @param {object} o.reeds             reeds.js: addTile, removeTile
+ * @param {object} o.falls             falls.js: addTile, removeTile
  * @param {object | null} o.detail     detail.js: the detailed houses
  * @param {object} o.roadLamps         roadLamps.js: the light of the lamps at the measured roads
  * @param {object} o.things            things.js: the fences, gates, posts and signs that fall
@@ -65,7 +66,7 @@ vec3 k16TownGlow(float h2) { return mix(vec3(1.0, 0.82, 0.54), vec3(0.87, 0.91, 
  *   places in `water` of town_meta.json that they replace
  * @param {() => THREE.Vector3} o.velocity   the velocity of the player (the look-ahead of the loading)
  */
-export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader, k16Root, lights, autumn, destruction, physics, trees, pond, occlusion, grass, reeds, detail, things, waters: real, roadLamps, velocity, parts }) {
+export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader, k16Root, lights, autumn, destruction, physics, trees, pond, occlusion, grass, reeds, falls, detail, things, waters: real, roadLamps, velocity, parts }) {
   const M = townMeta;
   const T = M.tiles, SITE = M.site;
   const houseOf = new Map([...M.houses].reverse().map((h) => [h.i, h]));      // the id in the tiles -> the house
@@ -385,6 +386,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
     tile.trees = rows.length;
     trees.addSet(key, rows);
     reeds.addTile(key, d.extras.reeds);
+    falls.addTile(key, d.extras.falls);
     // the ground for the base height, the collision
     tile.grid = { x0: r[0], z0: r[1], cell: T.size / 128, nx: 129, nz: 129, h: d.hf, unit: 'm' };
     terrain.addGrid(tile.grid);
@@ -445,6 +447,7 @@ export async function setupTown({ scene, renderer, camera, townMeta, gltfLoader,
     for (const im of tile.inst) im.dispose();
     trees.removeSet(tile.key);
     reeds.removeTile(tile.key);
+    falls.removeTile(tile.key);
     terrain.removeGrid(tile.grid);
     collision.remove(tile.key);
     showFar(tile.key, true);

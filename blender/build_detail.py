@@ -48,6 +48,7 @@ import detail_forms as forms  # noqa: E402
 import detail_furn as furn  # noqa: E402
 import detail_plans as plans  # noqa: E402
 import detail_loggia as loggia  # noqa: E402
+import detail_mill as mill  # noqa: E402
 import detail_parts as parts
 import detail_sheds as sheds  # noqa: E402
 import detail_tex as tex  # noqa: E402
@@ -60,7 +61,7 @@ h01 = furn.h01
 TOWN = json.load(open(os.path.join(ROOT, 'data', 'town', 'town.json'), encoding='utf-8'))
 TX0, TZ0, TILE = TOWN['tiles']['x0'], TOWN['tiles']['z0'], TOWN['tiles']['size']
 # in the map, but not there in 2011 (`gone` of town.json says why): only the box in the base tile must go, nothing keeps away from it
-GONE = frozenset(b['id'] for b in TOWN['buildings'] if b.get('gone'))
+GONE = frozenset(b['id'] for b in TOWN['buildings'] if b.get('gone')) | mill.HAND      # mill.HAND: detail_mill.py makes them another way
 CENTRES = np.array([b['rect'][:2] if b.get('rect') and b['id'] not in GONE else (1e9, 1e9) for b in TOWN['buildings']])
 STREET = os.path.join(os.path.dirname(ROOT), '.street')
 SPEC_DIRS = [os.path.join(ROOT, 'data', 'detail', 'spec')]
@@ -747,6 +748,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         for fl in (self.plan.floors if self.plan else []):
             self._floor(fl)
         self._features(holes)
+        mill.trim(self)
         return self._cleaned()
 
     def _blind_doors(self, plan):
@@ -1011,7 +1013,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
     def _pitched(self, rect, planes, roof):
         rs = self.spec['roof']
         mat = A('ex_roof_' + (rs['mat'] if rs['mat'] != 'felt' or roof is None else 'metal'), rs['colour'])
-        o = roof['out'] if roof else dict.fromkeys(SIDES, EAVE_OUT)
+        o = roof['out'] if roof else mill.roof_out(self.bid, dict.fromkeys(SIDES, EAVE_OUT))
         u0, v0, u1, v1 = rect
         R = [(u0 - o['left'], v0 - o['street']), (u1 + o['right'], v0 - o['street']), (u1 + o['right'], v1 + o['back']), (u0 - o['left'], v1 + o['back'])]
         cuts = [(b['side'], b['a0'], b['a1']) for b in self.bays if b['n'] == self.storeys and b['side'] in self.main_planes] + self.dormers if roof is None else ()
@@ -1033,7 +1035,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
             m = v0 + self.run_of('street') if self.ridge_along else u0 + self.run_of('left')
             q = (lambda a, x: (a, x)) if self.ridge_along else (lambda a, x: (x, a))
             full = self._under(planes[:2], *q((a0 + a1) / 2, m))
-            step, b0, b1 = 0.05, a0 - EAVE_OUT - 0.02, a1 + EAVE_OUT + 0.02
+            over = mill.roof_out(self.bid, dict(left=EAVE_OUT))['left']
+            step, b0, b1 = 0.05, a0 - over - 0.02, a1 + over + 0.02
             while b0 < b1 and self._under(planes, *q(b0, m)) < full - 0.02:
                 b0 += step
             while b1 > b0 and self._under(planes, *q(b1, m)) < full - 0.02:
@@ -1506,6 +1509,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
     # ---- the rooms
     def _finish(self, r):
         """(lower wall material, upper wall material or None, height of the change, floor, ceiling)."""
+        if self.bid == mill.STORE:
+            return mill.finish(r, A)
         key = (self.bid, r.flat if self.kind == 'flats' else 0, r.name)
         pick = lambda what, seq: seq[int(h01(*key, what) * len(seq)) % len(seq)]
         white = A('in_whitewash', '#e2dfd5')
@@ -1625,6 +1630,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         room.update(lamp=(u, v, y + hc), k=kinds.get(r.kind, 'plafond' if r.kind == 'corridor' else 'bulb_ceiling'), sky=round(min(0.6, max(0.08, 1.6 * win / area)), 3), sides=sides, y=y, h=hc)
         if any(d.kind == 'inner' and 'loggia' in (fl.rooms[d.room_a].kind, fl.rooms[d.room_b].kind) for d in self._room_doors(fl, i)):
             room['sky'] = max(room['sky'], 0.22)                # the day comes through the glazed door of the loggia
+        if self.bid == mill.STORE:
+            room['sky'] = mill.SKY
         room['sw'] = self._switch(fl, i, r, sides)
         return room
 
@@ -1869,7 +1876,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         for g in (G['deco'], G['col']):
             g.part, g.keep = self.rid[(fl.level, i)], 0
             g.map = furn.palette(self.bid, r.flat, self.style)
-        room['pieces'] = furn.furnish(LOCAL, R, r.kind, self.style, G['deco'], G['col']) if r.kind != 'loggia' else []
+        room['pieces'] = furn.furnish(LOCAL, R, r.kind, self.style, G['deco'], G['col']) if r.kind != 'loggia' and not (self.bid == mill.STORE and r.kind in ('store', 'workshop')) else []
         room['furn'] = R
         for g in (G['deco'], G['col']):
             g.map = {}
@@ -2194,7 +2201,7 @@ class Mesh:
             self.F.append(tuple(b + i for i in f))
             mat, col = tex.COLOURS[m]
             self.M.append(mat)
-            self.C.extend([col] * len(f))
+            self.C.extend(mill.tones(h, [g.V[i] for i in f], col) if h and h.bid == mill.STORE and mat == 'dt_ex_brick_old' else [col] * len(f))
             self.A.extend([(bid, part + 1024 * keep)] * len(f))
         self.UV.extend(g.UV)
 

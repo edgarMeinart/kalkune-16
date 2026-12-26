@@ -324,6 +324,7 @@ const WEATHER = {
   k16_town_sign: { wet: 0.6 },
   // the detailed houses and streets of the territory (detail.js); their rooms have no row: they stay dry
   k16_dt_ex_brick_red: { macro: 0.16, wet: 0.8, paint: 1 },
+  k16_dt_ex_brick_old: { macro: 0.10, wet: 0.8, paint: 1 },
   k16_dt_ex_brick_silicate: { macro: 0.16, wet: 0.8, paint: 1 },
   k16_dt_ex_plaster: { macro: 0.16, wet: 0.8, paint: 1 },
   k16_dt_ex_plaster_worn: { macro: 0.16, wet: 0.8, paint: 1 },

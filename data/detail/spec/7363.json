@@ -1,0 +1,130 @@
+{
+ "id": 7363,
+ "addr": null,
+ "inferred": false,
+ "road": 746168891,
+ "street_normal": [
+  -0.9916,
+  -0.1295
+ ],
+ "length": 9.07,
+ "width": 10.22,
+ "visible": true,
+ "confidence": 1.0,
+ "attic": false,
+ "gable": {
+  "mat": "brick_red",
+  "colour": "#c0a088"
+ },
+ "parts": [],
+ "bare": [],
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.38,
+   "w": 2.4,
+   "colour": "#3a2a24"
+  }
+ ],
+ "fence": null,
+ "plants": [],
+ "entrances": 1,
+ "photos": [],
+ "notes": [
+  "by hand from the photos of 2011 and the laser scan"
+ ],
+ "bays": [],
+ "kind": "house",
+ "storeys": 1,
+ "wall": {
+  "mat": "brick_red",
+  "colour": "#b98f7a",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.15,
+ "roof": {
+  "shape": "gable",
+  "mat": "metal",
+  "colour": "#4b2f28",
+  "ridge": "along",
+  "peak": 0.42,
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick_pipe",
+   "colour": "#b08a76"
+  }
+ },
+ "frame_colour": "#5a4030",
+ "facades": [
+  {
+   "side": "street",
+   "win": [],
+   "door": {
+    "u": 0.84,
+    "style": "panel",
+    "canopy": false,
+    "colour": "#3d2a22"
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.33,
+     "floor": 0,
+     "w": 0.95,
+     "h": 0.5,
+     "sill": 1.55,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.62,
+     "floor": 0,
+     "w": 0.95,
+     "h": 0.5,
+     "sill": 1.55,
+     "type": "one_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "right",
+   "win": [],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.1,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.1,
+     "sill": 0.9,
+     "type": "one_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ]
+}
