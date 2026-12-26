@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { asset } from './assets.js';
 import { FX_LAYER, SOFT, FOG } from './autumn.js';
 import { GUN } from './arsenal.js';
+import { createPits } from './pits.js';
 
 // Shot effects: bullet holes and stains (decals), dust, chips, sparks, blood, muzzle flashes, rocket trails,
 // electric arcs.
@@ -642,10 +643,10 @@ export function createFx({ scene, octree, world, light, ambient }) {
   }
 
   /**
-   * A blast: scorch on the surface it hit and chips of that surface (fire and smoke: destruction.js). `jet` = the
+   * A blast: scorch (not with `scorch` = false) on the surface it hit and chips of that surface (fire and smoke: destruction.js). `jet` = the
    * flight direction of a rocket with a shaped charge: sparks.
    */
-  function blast(point, normal, surface, jet = null) {
+  function blast(point, normal, surface, jet = null, scorch = true) {
     let p = point;
     if (!normal) {
       const s = nearestSurface(point, 1.5);
@@ -658,11 +659,13 @@ export function createFx({ scene, octree, world, light, ambient }) {
       surface ??= s.surface;
     }
     surface ??= 'plaster';
-    decal(p, normal, TILE.scorch, 2.2);
+    if (scorch) decal(p, normal, TILE.scorch, 2.2);
     const q = _back.copy(p).addScaledVector(normal, 0.05);
     particles({ n: 30, p: q, dir: normal, cone: 1.2, speed: [3, 9], tiles: CHIPS, color: CHIP[surface] ?? CHIP.plaster, size: 0.03, life: 1.4, gravity: 1, drag: 0.3, spin: 12, hold: true, sizeJitter: 0.6 });
     if (jet) heatJet(q, normal, jet);
   }
+
+  const pits = createPits({ scene, world, light });
 
   // ---------------------------------------------------------------- electric arcs
   // A zap crackles for `life` seconds: in short bursts, 1..4 jagged arcs on the surface around its point, a blue
@@ -798,6 +801,8 @@ export function createFx({ scene, octree, world, light, ambient }) {
     blood,
     armorHit,
     blast,
+    /** The pit of a blast in a wall, a slab or a roof that stands: `size` = its radius. Returns false when the surface has none. */
+    pit: pits.add,
     trail,
     ignite,
     muzzle,
@@ -813,11 +818,13 @@ export function createFx({ scene, octree, world, light, ambient }) {
       while (doorRing.length) freeDoorSlot(doorRing[0]);
       normal.n = additive.n = 0;
       zaps.length = 0;
+      pits.clear();
     },
     update(dt) {
       updateZaps(dt);
       normal.update(dt);
       additive.update(dt);
+      pits.update();
       // a blast hole takes the decals on its wall with it: 128 decals per frame, one sweep after each change of holes
       if (world.holeGen !== sweepGen) { sweepGen = world.holeGen; sweepLeft = decals.count; }
       for (let k = 0; k < 128 && sweepLeft > 0 && decalCount; k++, sweepLeft--) {
@@ -830,6 +837,7 @@ export function createFx({ scene, octree, world, light, ambient }) {
     wipe(test) {
       for (let i = 0; i < decals.count && decalCount; i++) if (decalLive[i] && test(decalPos[i * 3], decalPos[i * 3 + 1], decalPos[i * 3 + 2])) killDecal(i);
     },
+    pits,
     stats: () => ({ decals: decalCount + doorRing.length, particles: normal.n + additive.n }),
   };
 }

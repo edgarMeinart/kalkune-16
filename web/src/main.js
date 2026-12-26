@@ -13,6 +13,7 @@ import { setupAudio } from './audio.js';
 import { createAmbience } from './ambience.js';
 import { createPhysics, GROUP_STATIC } from './physics.js';
 import { createFx, surfaceOf } from './fx.js';
+import { groundOf, SITE_RECT } from './ground.js';
 import { createGlass } from './glass.js';
 import { createWindows } from './windows.js';
 import { loadActors, fetchActorFiles } from './actors.js';
@@ -617,7 +618,7 @@ async function buildWorld() {
       node.traverse((o) => { if (o.isMesh) list.push({ pos: o.geometry.attributes.position.array, idx: o.geometry.index.array }); });
       yield* list;
     }
-  }(), townMeta.site));
+  }(), townMeta.site), true);
   physics.setFilter(world.staticParts, world.soilParts);
   autumn.setGround(destruction.terrain.surfaceY);
   garages = createGarages({ meta, doors, lights, physics, group: GROUP_STATIC, camera, turn: turnDoor, audio, holes: destruction.house(6), ground: destruction.terrain.surfaceY,
@@ -725,7 +726,7 @@ async function buildOctree(root) {
       const v = index.getX(k);
       return verts[v] ??= new THREE.Vector3().fromBufferAttribute(pos, v).applyMatrix4(obj.matrixWorld);
     };
-    const surface = surfaceOf(obj.material.name);
+    const surface = surfaceOf(obj.material.name), ground = groundOf(obj.material.name);
     const k16h = obj.userData.k16h ?? SITE, see = !!obj.material.userData.seeThrough;
     const n = index ? index.count : pos.count;
     for (let i = 0; i < n; i += 3) {
@@ -736,6 +737,7 @@ async function buildOctree(root) {
       const tri = new THREE.Triangle(corner(i), corner(i + 1), corner(i + 2));
       tri.surface = surface;
       tri.k16h = k16h;
+      if (ground !== undefined) tri.k16g = ground;
       if (see) tri.seeThrough = true;
       octree.addTriangle(tri);
     }
@@ -2092,7 +2094,6 @@ function drawPlan(ctx, plans, z, cx, cz, scale, w, h, light, turn = 0) {
 
 // The territory on the maps (town_meta.json): roads, railways, water, the rings of the placeholder houses and the
 // fence, in the view box round (cx, cz). The ctx is in game metres × scale, +z down (drawPlan).
-const SITE_RECT = [-240, -240, 304, 240];
 const GARAGES = [-120, -240, 50, -70];      // the garages and 20 m round them
 let townDraw = null;
 // The houses of the site and of the quarter as plain shapes: the minimap in the open air. Built once, in game metres.
