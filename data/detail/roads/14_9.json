@@ -13,5 +13,5 @@
 
 ],
 "quality":[
-{"road":207329983,"s0":250.0,"s1":275.0,"measured":true,"photo":true,"photos":["r207329983_10f_2011-09.webp","r207329983_10b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":0,"puddles":0,"shoulder":"grass","loose_stone":0}
+{"road":207329983,"s0":250.0,"s1":275.0,"measured":true,"photo":true,"photos":["r207329983_10f_2011-09.webp","r207329983_10b_2011-09.webp"],"surface":"asphalt_patched","wear":2,"potholes":0,"puddles":0,"shoulder":"grass","loose_stone":0,"verges":["grass","grass"]}
 ]}

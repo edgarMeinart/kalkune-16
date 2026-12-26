@@ -15,8 +15,8 @@
  "storeys": 1,
  "attic": true,
  "wall": {
-  "mat": "sheet",
-  "colour": "#e3dcc0",
+  "mat": "plaster",
+  "colour": "#d2cdbf",
   "colour2": null,
   "wear": 1
  },
@@ -26,7 +26,8 @@
   "mat": "metal",
   "colour": "#7a2a3a",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "peak": 0.24
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -35,6 +36,50 @@
    "kind": "woodpile",
    "side": "left",
    "u": 0.3
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.14,
+   "w": 2.4,
+   "colour": "#2f2925"
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.25
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.55
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.82
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.14,
+   "w": 2.4,
+   "colour": "#2f2925"
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.25
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.55
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.82
   }
  ],
  "fence": {
@@ -70,43 +115,23 @@
    "side": "street",
    "win": [
     {
-     "u": 0.3,
+     "u": 0.45,
      "floor": 0,
-     "w": 1.0,
+     "w": 1.2,
      "h": 1.3,
-     "sill": 0.9,
-     "type": "plastic"
+     "sill": 0.85,
+     "type": "two_sash"
     },
     {
-     "u": 0.15,
-     "floor": 1,
-     "w": 0.8,
-     "h": 0.8,
-     "sill": 0.5,
-     "type": "attic"
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.8,
-     "h": 0.8,
-     "sill": 0.5,
-     "type": "attic"
-    },
-    {
-     "u": 0.85,
-     "floor": 1,
-     "w": 0.8,
-     "h": 0.8,
-     "sill": 0.5,
-     "type": "attic"
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.5,
-    "style": "glazed",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -114,57 +139,37 @@
    "side": "left",
    "win": [
     {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "plastic",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "plastic",
-     "u": 0.75,
-     "floor": 0
-    },
-    {
      "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
    "win": [
     {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "plastic",
-     "u": 0.75,
-     "floor": 0
-    },
-    {
      "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.3,
+    "style": "board",
+    "canopy": false
+   },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -231,5 +236,8 @@
    "dist": 31.6
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

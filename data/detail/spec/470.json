@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.4,
  "roof": {
-  "shape": "gable",
+  "shape": "hip",
   "mat": "slate",
   "colour": "#4a4a40",
   "ridge": "along",
@@ -203,5 +203,8 @@
  "notes": [
   "door on the left side: no photo shows one",
   "left: window at u 0.75, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

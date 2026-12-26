@@ -25,8 +25,9 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#7d7d74",
-  "ridge": "across",
-  "chimneys": 1
+  "ridge": "along",
+  "chimneys": 1,
+  "peak": 0.31
  },
  "frame_colour": "#f2f2ee",
  "nalichnik": false,
@@ -69,35 +70,27 @@
    "side": "street",
    "win": [
     {
-     "u": 0.12,
+     "u": 0.3,
      "floor": 0,
-     "w": 0.8,
+     "w": 1.2,
      "h": 1.3,
-     "sill": 0.9,
+     "sill": 0.85,
      "type": "two_sash"
     },
     {
-     "u": 0.4,
+     "u": 0.56,
      "floor": 0,
-     "w": 0.9,
-     "h": 1.4,
-     "sill": 0.9,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
      "type": "two_sash"
     },
     {
-     "u": 0.65,
+     "u": 0.83,
      "floor": 0,
-     "w": 1.1,
-     "h": 1.4,
-     "sill": 0.9,
-     "type": "two_sash"
-    },
-    {
-     "u": 0.9,
-     "floor": 0,
-     "w": 1.0,
-     "h": 1.4,
-     "sill": 0.9,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
      "type": "two_sash"
     }
    ],
@@ -109,53 +102,44 @@
    "side": "left",
    "win": [
     {
-     "u": 0.55,
+     "u": 0.25,
      "floor": 0,
      "w": 1.2,
-     "h": 1.4,
-     "sill": 0.9,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
      "type": "two_sash"
     },
     {
      "u": 0.5,
      "floor": 1,
-     "w": 0.7,
-     "h": 0.9,
-     "sill": 0.5,
+     "w": 0.6,
+     "h": 0.6,
+     "sill": 0.8,
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.3,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
   {
    "side": "right",
-   "win": [
-    {
-     "w": 1.0,
-     "h": 1.4,
-     "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 0
-    },
-    {
-     "w": 1.0,
-     "h": 1.4,
-     "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 0
-    }
-   ],
-   "door": null,
+   "win": [],
+   "door": {
+    "u": 0.3,
+    "style": "board",
+    "canopy": false
+   },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -222,5 +206,32 @@
    "dist": 11.9
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#2f6b4a"
+ },
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.5,
+   "w": 12.3,
+   "d": 7.2,
+   "h": 1.8,
+   "inside": true,
+   "open": false,
+   "roof": {
+    "shape": "none",
+    "ridge": "out"
+   },
+   "wall": null,
+   "face": "out",
+   "win": [],
+   "door": null
+  }
+ ],
+ "bare": [
+  "back",
+  "right"
+ ]
 }

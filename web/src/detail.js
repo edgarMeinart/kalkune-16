@@ -83,6 +83,8 @@ export function tuneMaterial(m, aniso) {
   m.vertexColors = true;
   if (m.name === 'k16_dt_decal') Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   if (m.name === 'k16_dt_rd_dirt') m.normalScale.set(0.45, 0.45);      // trodden earth: the wet light made waves of the gravel in the picture
+  if (/^k16_dt_rd_(dirt|gravel|mud)$/.test(m.name)) Object.assign(m, { roughnessMap: null, roughness: 1 });      // dry sand has no blue shine of the sky far away
+  if (m.name === 'k16_dt_rd_puddle') m.color.setRGB(4.6, 3.6, 2.6, THREE.LinearSRGBColorSpace);      // muddy water: the picture is that of a black hole
   if (m.name === 'k16_dt_glass') Object.assign(m, { transparent: true, depthWrite: false, side: THREE.DoubleSide });
   if (m.name === 'k16_dt_st_film') Object.assign(m, { transparent: true, depthWrite: false, forceSinglePass: true, side: THREE.DoubleSide });
   if (m.name === 'k16_dt_st_mesh') {

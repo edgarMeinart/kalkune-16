@@ -15,7 +15,7 @@ import argparse, json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path[:0] = [HERE, os.path.join(ROOT, 'tools')]
-import api, route, schema  # noqa: E402
+import api, route, schema, survey  # noqa: E402
 from geo import Frame  # noqa: E402
 
 SPECS = os.path.join(ROOT, 'data', 'detail', 'spec')
@@ -28,11 +28,17 @@ SYSTEM = """You compare a render of a 3D model with a street photo of the same r
 The model shows the late autumn of 2011. These differences are right and cost nothing: season, light, weather, people, cars, other houses, later insulation or fences in a newer photo, simple vegetation, the panels of the map program.
 
 Go through this checklist: shape and pitch of the roof; storeys; number, size and rhythm of the windows on the visible side; the door; wall material; wall colour; roof colour; chimneys; porch, veranda, annexes; fence; trims.
+What the spec can say beside its plain fields:
+""" + survey.WORDS + """- When the spec has no `gable`, the program chose the wall of the gable itself: write one, or null for "like the wall". When it has no `parts` or `bare`, add to `/parts/-`, `/bare/-`.
 - `defects`: only differences that you can point at in BOTH pictures. Say what the photo shows and what the render shows at that place. A thing that trees or a fence hide in the photo is no defect.
 - Do not report: thin eaves, clean walls, repeated or simple textures, dark bands of shadow, an antenna without a mount, the exact shade of grey, vegetation, light, the empty horizon. They are the style of the game.
 - `model_error` only for a clear fault: a hole, a part in the air, parts inside each other, a black face.
 - `weight`: be strict, but honest. `visible` = a neighbour would notice it from the road.
-- `fixes`: JSON pointers into the spec that cure the defect. Do not change what you cannot see. An empty list of defects is a good answer."""
+- `fixes`: JSON pointers into the spec that cure the defect; an item of a list is written whole. Examples:
+  add /parts/- {"side":"left","u":0.5,"w":4,"d":2.5,"h":2.3,"inside":false,"open":false,"roof":{"shape":"shed","ridge":"along"},"wall":{"mat":"boards_v","colour":"#6b5a48"},"face":"street","win":[],"door":null}
+  replace /facades/0/door null; add /gable {"mat":"boards_v","colour":"#7a4a35"}; add /roof/chimney {"kind":"pipe","colour":"#8b8d8c"}
+  add /features/- {"kind":"stair_door","side":"right","u":0.5,"colour":"#8a3a2a"}; replace /roof/ridge "across"
+  Do not change what you cannot see. An empty list of defects is a good answer."""
 
 
 def cameras(block, views):
@@ -69,6 +75,8 @@ def patch(spec, fixes):
         try:
             if keys[0] in LOCKED:
                 raise ValueError('measured')
+            if keys[0] in ('parts', 'bare', 'bays') and len(keys) > 1:
+                trial.setdefault(keys[0], [])
             node = trial
             for k in keys[:-1]:
                 node = node[int(k) if isinstance(node, list) else k]
@@ -77,16 +85,18 @@ def patch(spec, fixes):
                 if isinstance(node, list):
                     node.pop(int(last))
                 else:
-                    node[last] = None
+                    node.pop(last, None) if last in ('low', 'fall', 'peak', 'top', 'chimney') else node.__setitem__(last, None)
             else:
                 value = json.loads(f['value'])
-                old = node[last] if isinstance(node, dict) else None
+                old = node.get(last) if isinstance(node, dict) else None
                 if isinstance(value, str) and isinstance(old, (int, float)):
                     value = json.loads(value)           # a number in quotes
                 if isinstance(node, list):
                     node.insert(len(node) if last == '-' else int(last), value) if f['op'] == 'add' else node.__setitem__(int(last), value)
                 else:
                     node[last] = value
+            if keys[0] == 'facades' and len(keys) > 2:
+                trial['facades'][int(keys[1])]['inferred'] = False       # the photo shows this side
             if bad := schema.errors(trial, schema.SPEC):
                 raise ValueError(bad[0])
             spec = trial
@@ -131,19 +141,18 @@ def main():
             continue
         r = schema.clamp(r, schema.REVIEW_ANSWER)
         was = state.get(str(bid), {'round': 0})
-        refused, left = [], []
+        refused, left, changed = [], [], False
         for d in r['defects']:
             if d['weight'] == 'minor':
                 continue
             spec2, bad = patch(spec, d['fixes'])
             refused += bad
-            if d['fixes'] and len(bad) < len(d['fixes']):
-                spec = spec2
-                left.append(d)
-            elif d['weight'] == 'blocker':
-                left.append(d)                  # a person must see what the spec cannot say
+            d['cured'] = bool(d['fixes']) and len(bad) < len(d['fixes'])
+            if d['cured']:
+                spec, changed = spec2, True
+            left.append(d)                      # also what the spec cannot say: the house is not like the photo
         good = not left
-        now = {'round': was['round'] + 1, 'score': r['score'], 'defects': r['defects'], 'good': good}
+        now = {'round': was['round'] + 1, 'score': r['score'], 'defects': r['defects'], 'good': good, 'changed': changed}
         state[str(bid)] = now
         if good:
             spec.pop('needs_review', None)

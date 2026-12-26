@@ -236,6 +236,10 @@ def leaves_of(o, h):
         x0, y0, z0 = d['at']
         pts = [(x0 + a * w * c, y0 + b * ht, z0 - a * w * s) for a, b in ((-0.2, -0.05), (1.2, -0.05), (1.2, 1.05), (-0.2, 1.05))]
         out.poly([local(h, p) for p in pts], 'dt_ex_trim')
+    for q in getattr(o, 'holes', None) or ():               # the open side of a loggia
+        if q.get('type') == 'loggia':
+            sd = bd.Side(q['side'], o.rect)
+            out.poly([local(h, o.world(sd.P(a, 0.1, y))) for a, y in ((q['a0'] - 0.02, q['y0'] - 0.02), (q['a1'] + 0.02, q['y0'] - 0.02), (q['a1'] + 0.02, q['y1'] + 0.02), (q['a0'] - 0.02, q['y1'] + 0.02))], 'dt_ex_trim')
     return out
 
 
@@ -419,6 +423,8 @@ def rooms(h):
             continue
         if not q.get('lamp'):
             out.append(f'house {h.bid}: room {i} {q["name"]} has no lamp')
+        if q.get('sw') and any(p.get('sw') and math.dist(p['sw'][0], q['sw'][0]) < 0.12 and p['sw'][1] == q['sw'][1] for p in h.rooms[:i]):
+            out.append(f'house {h.bid}: the switch of room {i} {q["name"]} lies on another one')
         if not q.get('sw'):
             out.append(f'house {h.bid}: room {i} {q["name"]} has no switch')
         R = q['furn']

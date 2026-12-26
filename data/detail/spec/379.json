@@ -28,7 +28,7 @@
   "ridge": "along",
   "chimneys": 0
  },
- "frame_colour": "#f2f2f0",
+ "frame_colour": "#5a3a2a",
  "nalichnik": false,
  "features": [
   {
@@ -74,7 +74,7 @@
    "side": "street",
    "win": [
     {
-     "u": 0.22,
+     "u": 0.25,
      "floor": 0,
      "w": 0.6,
      "h": 1.2,
@@ -199,5 +199,8 @@
    "dist": 24.3
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

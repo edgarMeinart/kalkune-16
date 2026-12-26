@@ -28,20 +28,14 @@
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#e8e8e4",
+ "frame_colour": "#5a2a28",
  "nalichnik": false,
  "features": [
   {
    "kind": "dormer",
    "side": "street",
    "u": 0.5,
-   "w": 3.0
-  },
-  {
-   "kind": "lean_to",
-   "side": "street",
-   "u": 0.2,
-   "w": 1.5
+   "w": 5.0
   }
  ],
  "fence": {
@@ -191,5 +185,8 @@
    "dist": 25.5
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

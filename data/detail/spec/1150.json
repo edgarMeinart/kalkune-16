@@ -135,11 +135,7 @@
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.3,
-    "style": "panel",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -182,5 +178,8 @@
    "dist": 11.9
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

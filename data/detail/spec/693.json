@@ -26,7 +26,8 @@
   "mat": "metal",
   "colour": "#6b2e25",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "peak": 0.35
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,
@@ -45,7 +46,7 @@
  "fence": {
   "type": "picket",
   "h": 1.6,
-  "colour": "#5a3a2a",
+  "colour": "#4a2a25",
   "setback": 3,
   "gate_u": 0.5
  },
@@ -228,5 +229,8 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

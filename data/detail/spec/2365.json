@@ -12,11 +12,11 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d2c4",
+  "colour": "#b9ad9a",
   "colour2": null,
   "wear": 1
  },
@@ -39,8 +39,8 @@
   {
    "kind": "dormer",
    "side": "left",
-   "u": 0.5,
-   "w": 0.8
+   "u": 0.8,
+   "w": 2.5
   }
  ],
  "fence": {
@@ -187,5 +187,8 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

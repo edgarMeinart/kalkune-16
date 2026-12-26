@@ -12,11 +12,11 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#b9b6ad",
+  "colour": "#a8a49a",
   "colour2": null,
   "wear": 2
  },
@@ -167,5 +167,8 @@
   "street: window at u 0.30, floor 1 left out (no room)",
   "street: window at u 0.78, floor 1 left out (no room)",
   "left: window at u 0.75, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

@@ -32,11 +32,6 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "lean_to",
-   "side": "street",
-   "u": 0.05
-  },
-  {
    "kind": "downpipe",
    "side": "street",
    "u": 0.1
@@ -80,7 +75,7 @@
    "side": "street",
    "win": [
     {
-     "u": 0.3,
+     "u": 0.2,
      "floor": 0,
      "w": 1.2,
      "h": 1.4,
@@ -88,7 +83,15 @@
      "type": "two_sash"
     },
     {
-     "u": 0.8,
+     "u": 0.55,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.9,
      "floor": 0,
      "w": 1.2,
      "h": 1.4,
@@ -120,11 +123,7 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.27,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": true
   },
@@ -214,5 +213,8 @@
  "notes": [
   "door on the left side: no photo shows one",
   "left: window at u 0.17, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

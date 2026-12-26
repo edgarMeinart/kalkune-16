@@ -26,7 +26,8 @@
   "mat": "tile",
   "colour": "#3a3a3a",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 1,
+  "peak": 0.37
  },
  "frame_colour": "#f4f4f2",
  "nalichnik": false,
@@ -80,39 +81,42 @@
    "side": "street",
    "win": [
     {
-     "u": 0.78,
+     "u": 0.72,
      "floor": 0,
-     "w": 1.4,
-     "h": 1.4,
-     "sill": 0.9,
+     "w": 1.6,
+     "h": 1.3,
+     "sill": 0.85,
      "type": "two_sash"
     },
     {
-     "u": 0.4,
+     "u": 0.3,
      "floor": 1,
      "w": 1.4,
-     "h": 1.4,
-     "sill": 0.9,
+     "h": 1.3,
+     "sill": 0.85,
      "type": "two_sash"
     },
     {
-     "u": 0.6,
+     "u": 0.7,
      "floor": 1,
-     "w": 1.0,
-     "h": 1.4,
-     "sill": 0.9,
-     "type": "plastic"
+     "w": 1.6,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
     }
    ],
    "door": {
     "u": 0.22,
-    "style": "board",
-    "canopy": true
+    "style": "panel",
+    "canopy": true,
+    "colour": "#3a2326"
    },
    "balcony": [
     {
-     "u": 0.6,
-     "floor": 1
+     "u": 0.7,
+     "floor": 1,
+     "w": 4.6,
+     "rail": "bars"
     }
    ],
    "inferred": false
@@ -242,5 +246,8 @@
  ],
  "notes": [
   "street: window at u 0.25, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

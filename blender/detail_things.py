@@ -93,9 +93,9 @@ def lamp(post, arms, head):
             for y in (0.7, 1.6):
                 g.box(-0.13, y, -0.315, 0.13, y + 0.04, 0.128, METAL, DARK)
             for y, x in ((H + 0.05, 0.16), (H - 0.25, 0.16)):
-                g.box(-x, y - 0.02, -0.02, x, y + 0.02, 0.02, METAL, DARK)
+                g.box(-0.02, y - 0.02, -x, 0.02, y + 0.02, x, METAL, DARK)
                 for q in (-x + 0.02, x - 0.02):
-                    g.tube(q, 0, y + 0.02, y + 0.13, 0.035, 0.022, METAL, WHITE, n=6)
+                    g.tube(0, q, y + 0.02, y + 0.13, 0.035, 0.022, METAL, WHITE, n=6)
             r, start, mat, tint = 0.024, H - 1.0, METAL, DARK
         for k in ((1,) if arms == 1 else (1, -1)):
             if post == 'wood':
@@ -127,7 +127,7 @@ def pole(kind):
 
 
 POLE_WIRES = [(-0.64, 8.95), (0.64, 8.95), (-0.39, 8.35), (0.39, 8.35)]          # (x, y) of the insulators
-LAMP_WIRES = {'concrete': [(0.0, 8.45), (0.0, 8.15)], 'steel': [], 'wood': [(-0.14, 8.18), (0.14, 8.18)]}
+LAMP_WIRES = {'concrete': [(0.0, 8.45), (0.0, 8.15)], 'steel': [], 'wood': [(0.0, 8.18, 0.14), (0.0, 7.88, -0.14)]}      # (x, y, z): its bars lie across the road, one wire on each
 
 
 def _outline(shape):
@@ -407,7 +407,7 @@ def post_of(t):
         return 'concrete' if t.get('post') == 'concrete' else 'wood', 1.0, POLE_WIRES
     post = t.get('post') if t.get('post') in HEIGHT else 'concrete'
     h = float(np.clip(t.get('h') or HEIGHT[post], 4.0, 12.0)) / HEIGHT[post]
-    return post, h, [(a, b * h) for a, b in LAMP_WIRES[post]]
+    return post, h, [(a[0], a[1] * h, *a[2:]) for a in LAMP_WIRES[post]]
 
 
 def cell_of(x, z):
@@ -496,6 +496,7 @@ def base_height(cell, x, z):
 
 def place(R, F, keep, inst, deco, col, extras):
     """Puts the things of the file on the final ground F: rows of `inst`, the wires into `deco`."""
+    from detail_pave import SITE
     P = R.pave
     x0, z0, x1, z1 = R.rect
     at, spans, missing = {}, [], []
@@ -521,6 +522,8 @@ def place(R, F, keep, inst, deco, col, extras):
     for t in P.things:
         kind, yaw = t['kind'], math.radians(t.get('yaw') or 0.0)
         x, z = t.get('x'), t.get('z')
+        if x is not None and R.tile != SITE and cell_of(x, z) == SITE:
+            continue                                                 # on the ground of the site: site_roads.glb has it
         if kind in ('lamp', 'pole', 'sign', 'signal') and P.near(np.array([[x, z]]), 0.0, low=True)[0]:
             x, z = _beside(P, x, z)
             if x is None:
@@ -548,10 +551,12 @@ def place(R, F, keep, inst, deco, col, extras):
             heads = str(t.get('heads') or 'car')
             put('tl_both' if 'walk' in heads and 'car' in heads or heads.isdigit() and int(heads) > 1 else 'tl_walk' if 'walk' in heads or 'ped' in heads else 'tl_car', x, z, yaw)
         elif kind in ('guardrail', 'railing'):
-            _run(P, F, t, 'beam' if kind == 'guardrail' else 'railing', put)
+            _run(P, keep, F, t, 'beam' if kind == 'guardrail' else 'railing', put)
         elif kind == 'bus_shelter':
             put('shelter', x, z, yaw, r=1.8)
         elif kind in ('bin', 'bench'):
+            if keep.house(np.array([[x, z]]), 0.45).any():           # in a wall or on the steps of a door
+                continue
             inst.setdefault(kind, []).append([round(x, 3), round(float(F.height([x], [z])[0]), 3), round(z, 3), round(yaw, 4), 1.0])
             keep.points.append((x, z, 0.4))
         elif kind in ('bollard', 'cabinet', 'hydrant', 'advert'):
@@ -609,8 +614,8 @@ def place(R, F, keep, inst, deco, col, extras):
     return missing
 
 
-def _run(pave, F, t, part, put):
-    """The panels along a line: whole ones, a little longer or shorter so that they end where the line ends. None on a carriageway."""
+def _run(pave, keep, F, t, part, put):
+    """The panels along a line: whole ones, a little longer or shorter so that they end where the line ends. None on a carriageway or in a house."""
     L = RAIL_L if part == 'railing' else BEAM_L
     P = np.asarray(t['pts'], np.float64)
     for a, b in zip(P, P[1:]):
@@ -622,7 +627,7 @@ def _run(pave, F, t, part, put):
         for q in range(n):
             p, e = a + (b - a) * q / n, a + (b - a) * (q + 1) / n
             y = F.height([p[0], e[0]], [p[1], e[1]])
-            if np.isnan(y).any() or pave.near(np.linspace(p, e, 5), 0.0, low=True).any():
+            if np.isnan(y).any() or pave.near(np.linspace(p, e, 5), 0.0, low=True).any() or keep.house(np.linspace(p, e, 5), 0.1).any():
                 continue
             s = ln / n / L
             put(part, float(p[0]), float(p[1]), yaw, y=float(y[0]), scale=(s, 1.0, 1.0), rise=float(y[1] - y[0]) / (ln / n) if abs(y[1] - y[0]) > 0.01 else 0.0, r=0.1)
@@ -646,7 +651,7 @@ def _beside(P, x, z):
 def _wires(deco, a, wa, b, wb):
     def points(row, w):
         c, n = math.cos(row[3]), math.sin(row[3])
-        return [np.array((row[0] + c * x, row[1] + y, row[2] - n * x)) for x, y in w]
+        return [np.array((row[0] + c * x + n * z, row[1] + y, row[2] - n * x + c * z)) for x, y, z in ((*q, 0.0)[:3] for q in w)]
     A, B = points(a, wa), points(b, wb)
     n = min(len(A), len(B))
     if not n:

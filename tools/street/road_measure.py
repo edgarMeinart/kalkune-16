@@ -371,6 +371,14 @@ def measure(chain, looks, blind, half=None):
     small = np.maximum(0, lo - edge['l'] + edge['r']) / 2
     out.c, out.t, out.dir, out.norm = P, t, T, N
     out.l, out.r = edge['l'] + small, edge['r'] - small
+    calm = np.array([any(k.tags.get('calm') and s_of[k.n][0] - 1e-6 <= s <= s_of[k.n][1] + 1e-6 for k, _ in chain) for s in t])
+    if calm.any():                                          # the crowns hide its edges: the places between them give one width and a slow line
+        sure = np.clip((np.minimum(np.nan_to_num(seen['l']), np.nan_to_num(seen['r'])) - 0.3) / 0.4, 0, 1) * calm + 0.01
+        order = np.argsort((out.l - out.r)[calm])
+        wide = float((out.l - out.r)[calm][order][np.searchsorted(np.cumsum(sure[calm][order]), sure[calm].sum() / 2)])
+        middle = smooth((out.l + out.r) / 2, 40.0, sure)
+        k = smooth(calm.astype(float), 6.0)
+        out.l, out.r = out.l * (1 - k) + (middle + wide / 2) * k, out.r * (1 - k) + (middle - wide / 2) * k
     out.con = seen
     out.step = step
     out.core, out.want, out.chain, out.span, out.cls = core, want, chain, s_of, cls

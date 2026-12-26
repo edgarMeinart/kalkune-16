@@ -92,20 +92,12 @@
    "side": "left",
    "win": [
     {
+     "u": 0.7,
+     "floor": 0,
      "w": 1.2,
      "h": 1.3,
-     "sill": 0.8,
-     "type": "two_sash",
-     "u": 0.75,
-     "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "sill": 0.85,
+     "type": "two_sash"
     }
    ],
    "door": {
@@ -114,39 +106,31 @@
     "canopy": true
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
    "win": [
     {
+     "u": 0.32,
+     "floor": 0,
      "w": 1.2,
      "h": 1.3,
-     "sill": 0.8,
-     "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
+     "sill": 0.85,
+     "type": "two_sash"
     },
     {
-     "w": 1.2,
-     "h": 1.3,
-     "sill": 0.8,
-     "type": "two_sash",
      "u": 0.75,
-     "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -199,5 +183,11 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#3f5a45"
+ },
+ "parts": [],
+ "bare": []
 }

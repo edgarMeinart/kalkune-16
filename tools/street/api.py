@@ -192,10 +192,12 @@ class Api:
         text = ''.join(b.text for b in m.content if b.type == 'text')
         return json.loads(text) if 'format' in params.get('output_config', {}) else text
 
-    def batch(self, requests, block, task, poll=20):
+    def batch(self, requests, block, task, poll=20, patience=None):
         """{custom id: params} through the Batch API (half price). Returns {custom id: answer or an Exception}.
 
-        The id of a batch that waits is in `.street/batches/`: a second run with the same requests takes it up again."""
+        The id of a batch that waits is in `.street/batches/`: a second run with the same requests takes it up again.
+        `patience` (s, or K16_PATIENCE): a batch that is older is cancelled (what it did not answer costs nothing) and the rest
+        is asked directly, at the full price; each such answer is kept beside the note, so no crash pays for it twice."""
         import anthropic, hashlib
         if not requests:
             return {}
@@ -214,13 +216,20 @@ class Api:
                 raise
             job = {'batch': b.id, 'hold': hold, 'block': block, 'task': task, 'ids': list(requests)}
             json.dump(job, open(note, 'w', encoding='utf-8'))
-        while self.client.messages.batches.retrieve(job['batch']).processing_status != 'ended':
+        patience = patience if patience is not None else float(os.environ.get('K16_PATIENCE') or 0)
+        while (b := self.client.messages.batches.retrieve(job['batch'])).processing_status != 'ended':
+            if patience and b.processing_status == 'in_progress' and time.time() - b.created_at.timestamp() > patience:
+                print(f'the batch is older than {patience / 3600:.1f} h: cancelled, the rest is asked directly', flush=True)
+                self.client.messages.batches.cancel(job['batch'])
             time.sleep(poll)
         with self._open() as (_, rows):
             booked = {r['msg'] for r in rows if r['type'] == 'call'}
             released = any(r['type'] == 'release' and r['hold'] == job['hold'] for r in rows)
-        out = {}
+        out, late = {}, []
         for r in self.client.messages.batches.results(job['batch']):
+            if r.result.type in ('canceled', 'expired') and patience:
+                late.append(r.custom_id)
+                continue
             if r.result.type != 'succeeded':
                 out[r.custom_id] = Refused(str(getattr(r.result, 'error', r.result.type))[:400])
                 continue
@@ -233,6 +242,20 @@ class Api:
                 out[r.custom_id] = e
         if not released:
             self._release(job['hold'])
+        if late:
+            kept = note[:-5] + '.direct.json'
+            have = json.load(open(kept, encoding='utf-8')) if os.path.exists(kept) else {}
+            for k in late:
+                if k not in have:
+                    try:
+                        have[k] = self.ask(requests[k], block, task)
+                    except (Refused, ValueError) as e:
+                        out[k] = e
+                        continue
+                    with open(kept + '.new', 'w', encoding='utf-8') as f:
+                        json.dump(have, f, ensure_ascii=False)
+                    os.replace(kept + '.new', kept)
+                out[k] = have[k]
         return out
 
 

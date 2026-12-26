@@ -1,0 +1,179 @@
+{
+ "plot": "05000134612",
+ "fences": [
+  {
+   "id": 3317,
+   "type": "picket",
+   "h": 1.2,
+   "colour": "#3f7a4c",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 3318,
+   "type": "chainlink",
+   "h": 1.4,
+   "colour": "#8c949a",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 3319,
+   "type": "chainlink",
+   "h": 1.4,
+   "colour": "#8c949a",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 3320,
+   "type": "chainlink",
+   "h": 1.4,
+   "colour": "#8c949a",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  }
+ ],
+ "areas": [
+  {
+   "kind": "vegetables",
+   "ring": [
+    [
+     -1418.27,
+     -1046.02
+    ],
+    [
+     -1415.83,
+     -1045.33
+    ],
+    [
+     -1414.23,
+     -1052.51
+    ],
+    [
+     -1416.44,
+     -1053.08
+    ]
+   ]
+  },
+  {
+   "kind": "vegetables",
+   "ring": [
+    [
+     -1412.44,
+     -1059.97
+    ],
+    [
+     -1410.21,
+     -1069.98
+    ],
+    [
+     -1415.46,
+     -1071.38
+    ],
+    [
+     -1418.1,
+     -1061.68
+    ]
+   ]
+  }
+ ],
+ "lines": [],
+ "things": [
+  {
+   "kind": "barrel",
+   "x": -1411.95,
+   "z": -1075.53,
+   "yaw": 2.888,
+   "l": 0.6,
+   "w": 0.6,
+   "colour": "#3a5a8a",
+   "inferred": true
+  }
+ ],
+ "trees": [
+  {
+   "x": -1421.2,
+   "z": -1081.2,
+   "h": 5.4,
+   "r": 2.2,
+   "kind": "broadleaf"
+  },
+  {
+   "x": -1416.8,
+   "z": -1079.2,
+   "h": 2.9,
+   "r": 1.8,
+   "kind": "broadleaf"
+  },
+  {
+   "x": -1426.8,
+   "z": -1069.8,
+   "h": 3.2,
+   "r": 0.8,
+   "kind": "shrub"
+  },
+  {
+   "x": -1413.4,
+   "z": -1060.3,
+   "h": 1.2,
+   "r": 0.8,
+   "kind": "shrub"
+  },
+  {
+   "x": -1419.3,
+   "z": -1054.9,
+   "h": 1.9,
+   "r": 1.2,
+   "kind": "currant"
+  },
+  {
+   "x": -1418.9,
+   "z": -1056.9,
+   "h": 1.9,
+   "r": 1.1,
+   "kind": "currant"
+  },
+  {
+   "x": -1418.1,
+   "z": -1059.0,
+   "h": 1.8,
+   "r": 1.3,
+   "kind": "currant"
+  },
+  {
+   "x": -1417.5,
+   "z": -1057.5,
+   "h": 1.4,
+   "r": 0.4,
+   "kind": "currant"
+  }
+ ],
+ "hedges": [],
+ "drop": [
+  [
+   -1424.2,
+   -1066.8
+  ]
+ ],
+ "photos": [
+  "399_w1_2011-09.webp",
+  "2397_w1_2011-09.webp",
+  "210_w1_2011-09.webp",
+  "2053_w1_2011-09.webp",
+  "399_w2_2011-09.webp",
+  "2397_w2_2011-09.webp",
+  "r39066572_4b_2011-09.webp",
+  "r39066572_2f_2011-09.webp",
+  "r39066572_5b_2011-09.webp"
+ ],
+ "inferred": false
+}

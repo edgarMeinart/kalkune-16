@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#c9c2b0",
+  "colour": "#b0a58f",
   "colour2": "#7a3b2e",
   "wear": 1
  },
@@ -46,7 +46,7 @@
   "type": "picket",
   "h": 1.6,
   "colour": "#2e7d5b",
-  "setback": 3,
+  "setback": 1,
   "gate_u": 0.6
  },
  "plants": [
@@ -135,6 +135,14 @@
      "type": "one_sash",
      "u": 0.875,
      "floor": 0
+    },
+    {
+     "u": 0.8,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -238,5 +246,9 @@
    "dist": 18.5
   }
  ],
- "notes": []
+ "notes": [],
+ "needs_review": true,
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

@@ -44,8 +44,8 @@
  ],
  "fence": {
   "type": "brick_posts",
-  "h": 1.0,
-  "colour": "#8a4a3a",
+  "h": 0.8,
+  "colour": "#8a8a80",
   "setback": 2.0,
   "gate_u": 0.95
  },
@@ -170,5 +170,8 @@
  "notes": [
   "door on the left side: no photo shows one",
   "left: window at u 0.25, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

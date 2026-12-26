@@ -46,6 +46,25 @@ class Budget(unittest.TestCase):
         self.assertEqual(self.wire.sent, 0)
         self.assertEqual(pathlib.Path(self.ledger).read_text(), before)
 
+    def test_a_stuck_batch_is_cancelled_and_asked_directly_once(self):
+        import datetime
+        a, log = self.api(), []
+        state = types.SimpleNamespace(processing_status='in_progress', created_at=datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=3))
+        good = types.SimpleNamespace(id='b1', usage=types.SimpleNamespace(input_tokens=1000, output_tokens=100, cache_creation_input_tokens=0, cache_read_input_tokens=0), stop_reason='end_turn', content=[types.SimpleNamespace(type='text', text='from the batch')])
+        rows = [types.SimpleNamespace(custom_id='a', result=types.SimpleNamespace(type='succeeded', message=good)), types.SimpleNamespace(custom_id='b', result=types.SimpleNamespace(type='canceled'))]
+        def cancel(_):
+            log.append('cancel')
+            state.processing_status = 'ended'
+        self.wire.batches = types.SimpleNamespace(create=lambda **_: types.SimpleNamespace(id='x'), retrieve=lambda _: state, cancel=cancel, results=lambda _: rows)
+        asks = {'a': self.ask(), 'b': self.ask()}
+        want = {'a': 'from the batch', 'b': 'ok'}
+        self.assertEqual(a.batch(asks, 'z1-h01', 'review', poll=0, patience=7200), want)
+        self.assertEqual((log, self.wire.sent), (['cancel'], 1))
+        self.assertEqual(a.batch(asks, 'z1-h01', 'review', poll=0, patience=7200), want)        # the board was started again
+        self.assertEqual(self.wire.sent, 1)
+        rows_ = [json.loads(r) for r in pathlib.Path(self.ledger).read_text().splitlines()]
+        self.assertEqual({r['id'] for r in rows_ if r['type'] == 'hold'}, {r['hold'] for r in rows_ if r['type'] == 'release'})
+
     def test_total(self):
         self.refused(self.api({'type': 'call', 'block': 'old', 'task': 't', 'usd': 329.99}), 'new')
 

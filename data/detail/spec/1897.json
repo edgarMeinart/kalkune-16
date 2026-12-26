@@ -17,7 +17,7 @@
  "wall": {
   "mat": "plaster",
   "colour": "#9a9a96",
-  "colour2": null,
+  "colour2": "#1f4a3e",
   "wear": 2
  },
  "plinth_h": 0.3,
@@ -25,18 +25,13 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#3a3a3a",
-  "ridge": "along",
-  "chimneys": 1
+  "ridge": "across",
+  "chimneys": 1,
+  "peak": 0.47
  },
  "frame_colour": "#ffffff",
  "nalichnik": false,
  "features": [
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.5,
-   "colour": "#1f4d3a"
-  },
   {
    "kind": "downpipe",
    "side": "street",
@@ -81,27 +76,27 @@
    "side": "street",
    "win": [
     {
-     "u": 0.3,
+     "u": 0.42,
      "floor": 0,
-     "w": 0.9,
-     "h": 1.2,
-     "sill": 0.8,
-     "type": "small_panes"
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
     },
     {
-     "u": 0.7,
+     "u": 0.75,
      "floor": 0,
-     "w": 0.9,
-     "h": 1.2,
-     "sill": 0.8,
-     "type": "one_sash"
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.85,
+     "type": "two_sash"
     },
     {
      "u": 0.5,
      "floor": 1,
-     "w": 0.6,
-     "h": 0.9,
-     "sill": 0.6,
+     "w": 0.9,
+     "h": 1.1,
+     "sill": 0.8,
      "type": "attic"
     }
    ],
@@ -215,5 +210,29 @@
  "notes": [
   "door on the right side: no photo shows one",
   "right: window at u 0.60, floor 0 left out (no room)"
- ]
+ ],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#2a5248"
+ },
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.32,
+   "w": 5.8,
+   "d": 3.1,
+   "h": 2.45,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "out"
+   },
+   "wall": null,
+   "face": "out",
+   "win": [],
+   "door": null
+  }
+ ],
+ "bare": []
 }

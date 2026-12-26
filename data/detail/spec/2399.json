@@ -24,8 +24,8 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#3d4a3f",
-  "ridge": "across",
+  "colour": "#2f3a32",
+  "ridge": "along",
   "chimneys": 0
  },
  "frame_colour": "#e8e8e8",
@@ -106,11 +106,7 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.43,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": true
   },
@@ -223,5 +219,8 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

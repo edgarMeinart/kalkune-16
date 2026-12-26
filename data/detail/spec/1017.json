@@ -18,7 +18,7 @@
   "mat": "boards_h",
   "colour": "#f2f2ee",
   "colour2": null,
-  "wear": 1
+  "wear": 0
  },
  "plinth_h": 0.3,
  "roof": {
@@ -231,5 +231,8 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

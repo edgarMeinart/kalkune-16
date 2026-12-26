@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "brick_red",
-  "colour": "#a9503a",
+  "colour": "#8f4a38",
   "colour2": null,
   "wear": 2
  },
@@ -28,8 +28,8 @@
   "ridge": "along",
   "chimneys": 0
  },
- "frame_colour": "#7a4a2a",
- "nalichnik": false,
+ "frame_colour": "#5a3a22",
+ "nalichnik": true,
  "features": [
   {
    "kind": "gas_pipe",
@@ -130,11 +130,7 @@
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.7,
-    "style": "panel",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -243,5 +239,9 @@
    "dist": 43.8
   }
  ],
- "notes": []
+ "notes": [],
+ "needs_review": true,
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

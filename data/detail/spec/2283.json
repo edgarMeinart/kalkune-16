@@ -198,7 +198,7 @@
    ],
    "door": {
     "u": 0.72,
-    "style": "panel",
+    "style": "glazed",
     "canopy": false
    },
    "balcony": [],
@@ -505,5 +505,8 @@
    "dist": 36.3
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

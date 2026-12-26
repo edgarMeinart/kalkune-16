@@ -24,9 +24,10 @@
  "roof": {
   "shape": "shed",
   "mat": "slate",
-  "colour": "#6a6a64",
-  "ridge": "along",
-  "chimneys": 1
+  "colour": "#5a5a55",
+  "ridge": "across",
+  "chimneys": 1,
+  "fall": "left"
  },
  "frame_colour": "#2f5a3a",
  "nalichnik": false,
@@ -35,6 +36,20 @@
    "kind": "antenna",
    "side": "street",
    "u": 0.2
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.6,
+   "w": 2.2,
+   "colour": "#5b7186"
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.6,
+   "w": 2.2,
+   "colour": "#5b7186"
   }
  ],
  "fence": {
@@ -62,63 +77,33 @@
  "facades": [
   {
    "side": "street",
-   "win": [
-    {
-     "w": 0.9,
-     "h": 1.2,
-     "sill": 1.0,
-     "type": "small_panes",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 0.9,
-     "h": 1.2,
-     "sill": 1.0,
-     "type": "small_panes",
-     "u": 0.75,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",
    "win": [
     {
-     "u": 0.5,
+     "u": 0.4,
      "floor": 0,
-     "w": 0.9,
-     "h": 1.2,
-     "sill": 1.0,
-     "type": "small_panes"
+     "w": 0.8,
+     "h": 0.7,
+     "sill": 1.2,
+     "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.2,
-    "style": "board",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
   {
    "side": "right",
-   "win": [
-    {
-     "w": 0.9,
-     "h": 1.2,
-     "sill": 1.0,
-     "type": "small_panes",
-     "u": 0.5,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -132,9 +117,13 @@
      "floor": 0
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.5,
+    "style": "board",
+    "canopy": false
+   },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   }
  ],
  "photos": [
@@ -157,5 +146,8 @@
    "dist": 30.8
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

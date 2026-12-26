@@ -12,11 +12,11 @@
  "visible": true,
  "confidence": 0.55,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#c9c1ae",
+  "colour": "#b3a78f",
   "colour2": null,
   "wear": 1
  },
@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#6b6e70",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 1
  },
  "frame_colour": "#f0f0ee",
@@ -40,7 +40,7 @@
  "fence": {
   "type": "picket",
   "h": 1.5,
-  "colour": "#8a3b2a",
+  "colour": "#b5502f",
   "setback": 4,
   "gate_u": 1.2
  },
@@ -169,5 +169,8 @@
  ],
  "notes": [
   "door on the right side: no photo shows one"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

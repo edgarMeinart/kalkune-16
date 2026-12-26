@@ -1,0 +1,75 @@
+{
+ "plot": "44600042347",
+ "fences": [
+  {
+   "id": 1992,
+   "type": "none",
+   "h": 0,
+   "colour": "#808080",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 1993,
+   "type": "none",
+   "h": 0,
+   "colour": "#808080",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 1994,
+   "type": "none",
+   "h": 0,
+   "colour": "#808080",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 1995,
+   "type": "none",
+   "h": 0,
+   "colour": "#808080",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  }
+ ],
+ "areas": [],
+ "lines": [],
+ "things": [],
+ "trees": [
+  {
+   "x": -7.2,
+   "z": -477.2,
+   "h": 4.6,
+   "r": 1.7,
+   "kind": "broadleaf"
+  }
+ ],
+ "hedges": [],
+ "drop": [
+  [
+   -19.2,
+   -477.8
+  ],
+  [
+   -18.2,
+   -474.8
+  ]
+ ],
+ "photos": [
+  "5278_0_2011-09.webp",
+  "5278_1_2011-09.webp",
+  "5278_2_2011-09.webp",
+  "r168019414_20f_2011-09.webp"
+ ],
+ "inferred": false
+}

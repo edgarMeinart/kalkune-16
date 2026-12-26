@@ -16,17 +16,18 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#c8b9b3",
+  "colour": "#b3a49c",
   "colour2": null,
-  "wear": 2
+  "wear": 3
  },
  "plinth_h": 0.4,
  "roof": {
   "shape": "gable",
   "mat": "slate",
   "colour": "#5a5f63",
-  "ridge": "along",
-  "chimneys": 1
+  "ridge": "across",
+  "chimneys": 1,
+  "peak": 0.7
  },
  "frame_colour": "#3f6b48",
  "nalichnik": false,
@@ -98,14 +99,6 @@
      "type": "two_sash",
      "u": 0.25,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -130,14 +123,6 @@
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -154,6 +139,14 @@
      "type": "two_sash",
      "u": 0.25,
      "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -181,5 +174,10 @@
    "dist": 21.9
   }
  ],
- "notes": []
+ "notes": [
+  "ridge along -> across: the scan"
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

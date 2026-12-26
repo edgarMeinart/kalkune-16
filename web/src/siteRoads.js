@@ -34,6 +34,42 @@ function piece(src, idx, like) {
   return geo;
 }
 
+/** (x, z) => true over a triangle of the old ground that goes. */
+function groundOver(cuts) {
+  const cell = 4, grid = new Map(), v = new THREE.Vector3();
+  for (const [mesh, cut] of cuts) {
+    const idx = mesh.geometry.index.array, pos = mesh.geometry.attributes.position;
+    for (const t of trisOf(cut)) {
+      const q = [];
+      for (let k = 0; k < 3; k++) { v.fromBufferAttribute(pos, idx[t * 3 + k]).applyMatrix4(mesh.matrixWorld); q.push(v.x, v.z); }
+      const [ax, az, bx, bz, cx, cz] = q;
+      for (let i = Math.floor(Math.min(ax, bx, cx) / cell); i <= Math.floor(Math.max(ax, bx, cx) / cell); i++) {
+        for (let j = Math.floor(Math.min(az, bz, cz) / cell); j <= Math.floor(Math.max(az, bz, cz) / cell); j++) {
+          const key = `${i},${j}`;
+          if (!grid.has(key)) grid.set(key, []);
+          grid.get(key).push(q);
+        }
+      }
+    }
+  }
+  const side = (ax, az, bx, bz, x, z) => (bx - ax) * (z - az) - (bz - az) * (x - ax);
+  return (x, z) => (grid.get(`${Math.floor(x / cell)},${Math.floor(z / cell)}`) ?? []).some(([ax, az, bx, bz, cx, cz]) => {
+    const a = side(ax, az, bx, bz, x, z), b = side(bx, bz, cx, cz, x, z), c = side(cx, cz, ax, az, x, z);
+    return (a >= 0 && b >= 0 && c >= 0) || (a <= 0 && b <= 0 && c <= 0);
+  });
+}
+
+/** Takes away the triangles of `mesh` (stones that lie on the old ground) whose middle is `over` the new roads. */
+function cutOver(mesh, over) {
+  const idx = mesh.geometry.index.array, pos = mesh.geometry.attributes.position, v = new THREE.Vector3(), keep = [];
+  for (let i = 0; i < idx.length; i += 3) {
+    let x = 0, z = 0;
+    for (let k = 0; k < 3; k++) { v.fromBufferAttribute(pos, idx[i + k]).applyMatrix4(mesh.matrixWorld); x += v.x / 3; z += v.z / 3; }
+    if (!over(x, z)) keep.push(idx[i], idx[i + 1], idx[i + 2]);
+  }
+  mesh.geometry.setIndex(new THREE.BufferAttribute(idx.constructor.from(keep), 1));
+}
+
 /** The mesh of `root` with that node name and material. */
 function meshOf(root, name, material) {
   let found = null;
@@ -53,6 +89,9 @@ export async function laySiteRoads({ root, gltfLoader, parts, aniso }) {
   const cuts = Object.entries(D.gcut).map(([key, cut]) => [meshOf(root, ...key.split('|')), cut]);
   if (D.ccut) cuts.push([meshOf(root, 'solid__K0_curbs'), D.ccut]);
   if (cuts.some(([mesh, cut]) => mesh?.geometry.index.count !== cut.n)) { console.warn('siteRoads: site_roads.glb is not of this k16.glb'); return null; }
+  root.updateMatrixWorld(true);
+  const over = groundOver(cuts);
+  root.traverse((o) => { if (o.isMesh && o.material.name === 'k16_kv_track') cutOver(o, over); });
   for (const [mesh, cut] of cuts) {
     const gone = trisOf(cut), idx = mesh.geometry.index.array;
     mesh.geometry.setIndex(new THREE.BufferAttribute(idx.filter((_, k) => !gone.has(Math.floor(k / 3))), 1));

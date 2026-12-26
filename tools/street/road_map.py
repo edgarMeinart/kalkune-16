@@ -23,19 +23,22 @@ def load():
     town = json.load(open(os.path.join(ROOT, 'data', 'town', 'town.json'), encoding='utf-8'))
     raw = json.load(open(os.path.join(ROOT, 'data', 'town', 'osm.json'), encoding='utf-8'))['elements']
     tags = {e['id']: e.get('tags', {}) for e in raw if e['type'] == 'way'}
-    path, town['past'] = os.path.join(ROOT, 'data', 'detail', 'road_axes.json'), []
+    path, town['past'], town['works'] = os.path.join(ROOT, 'data', 'detail', 'road_axes.json'), [], []
     if os.path.exists(path):
         with open(path, encoding='utf-8') as f:
             true = json.load(f)
         town['roads'] = [dict(r, pts=pts) for r in town['roads'] for pts in true['roads'].get(str(r['id']), [r['pts']])]
         for k, w in true['width'].items():
             tags[int(k)] = dict(tags.get(int(k), {}), width=str(w))
+        for k in true['calm']:
+            tags[k] = {**tags.get(k, {}), 'calm': 'yes'}
         for k, kind in true['surface'].items():
             tags[int(k)] = {**tags.get(int(k), {}), 'surface:2011': kind}
         from shapely import box
         from shapely.geometry import LineString
-        town['past'] = [box(*b) for b in true['past']['boxes']] + [LineString(r['pts']).buffer(true['past']['roads'][str(r['id'])], cap_style='flat')
+        town['works'] = [LineString(r['pts']).buffer(true['past']['roads'][str(r['id'])], cap_style='flat')
                                                                    for r in town['roads'] if str(r['id']) in true['past']['roads']]
+        town['past'] = [box(*b) for b in true['past']['boxes']] + town['works']
     return town, tags
 
 
@@ -267,7 +270,7 @@ class Map:
         self.of, t0, n = {}, time.time(), 0                 # link number -> (Measured, first station, last station, turned)
         for chain in chains:
             for part in self.parts(chain):
-                k = tuple((l.road['id'], l.a, l.b, t, zlib.crc32(repr((l.pts, l.width())).encode())) for l, t in part)
+                k = tuple((l.road['id'], l.a, l.b, t, zlib.crc32(repr((l.pts, l.width(), l.tags.get('calm'))).encode())) for l, t in part)
                 m = known.get(k)
                 if m is None:
                     m = known[k] = self.strand(part)

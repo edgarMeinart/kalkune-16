@@ -15,8 +15,8 @@
  "storeys": 1,
  "attic": true,
  "wall": {
-  "mat": "brick_red",
-  "colour": "#a8502f",
+  "mat": "plaster",
+  "colour": "#c2a47a",
   "colour2": null,
   "wear": 1
  },
@@ -206,5 +206,9 @@
  ],
  "notes": [
   "door on the right side: no photo shows one"
- ]
+ ],
+ "needs_review": true,
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

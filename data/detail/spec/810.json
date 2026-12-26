@@ -26,7 +26,8 @@
   "mat": "slate",
   "colour": "#83847f",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "peak": 0.68
  },
  "frame_colour": "#e8e6df",
  "nalichnik": false,
@@ -183,5 +184,8 @@
   "storeys 2 -> 1: the scan gives 5.08 m",
   "door on the street side: no photo shows one",
   "street: window at u 0.62, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8cfc0",
+  "colour": "#c4b8a2",
   "colour2": null,
   "wear": 1
  },
@@ -144,6 +144,14 @@
      "type": "two_sash",
      "u": 0.875,
      "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.7,
+     "h": 1.0,
+     "sill": 1.0,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -235,5 +243,8 @@
    "dist": 37.3
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

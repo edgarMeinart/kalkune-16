@@ -26,9 +26,10 @@
   "mat": "slate",
   "colour": "#4a4a48",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "peak": 0.31
  },
- "frame_colour": "#f2f2f0",
+ "frame_colour": "#5a3a2a",
  "nalichnik": false,
  "features": [
   {
@@ -44,7 +45,7 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.2,
+  "h": 1.0,
   "colour": "#7a5a3a",
   "setback": 2.5,
   "gate_u": 0.9
@@ -125,37 +126,17 @@
    "side": "right",
    "win": [
     {
-     "w": 1.0,
+     "u": 0.4,
+     "floor": 0,
+     "w": 1.2,
      "h": 1.3,
-     "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "sill": 0.85,
+     "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.64,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -177,9 +158,13 @@
      "floor": 0
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.5,
+    "style": "board",
+    "canopy": false
+   },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   }
  ],
  "photos": [
@@ -204,5 +189,8 @@
  ],
  "notes": [
   "door on the right side: no photo shows one"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

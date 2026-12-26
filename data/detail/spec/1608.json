@@ -17,7 +17,7 @@
  "wall": {
   "mat": "plaster",
   "colour": "#c8d0d0",
-  "colour2": "#c9a46a",
+  "colour2": "#2f4a35",
   "wear": 1
  },
  "plinth_h": 0.4,
@@ -31,12 +31,6 @@
  "frame_colour": "#e8ecea",
  "nalichnik": true,
  "features": [
-  {
-   "kind": "dormer",
-   "side": "left",
-   "u": 0.6,
-   "w": 1.6
-  },
   {
    "kind": "downpipe",
    "side": "street",
@@ -123,11 +117,7 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.39,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -233,5 +223,8 @@
  "notes": [
   "door on the left side: no photo shows one",
   "left: window at u 0.30, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

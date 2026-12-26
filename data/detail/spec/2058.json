@@ -26,7 +26,8 @@
   "mat": "slate",
   "colour": "#4a5248",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "peak": 0.3
  },
  "frame_colour": "#f0f0ec",
  "nalichnik": false,
@@ -188,5 +189,8 @@
   "street: window at u 0.18, floor 1 left out (no room)",
   "street: window at u 0.68, floor 1 left out (no room)",
   "right: window at u 0.75, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

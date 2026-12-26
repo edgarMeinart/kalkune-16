@@ -1,0 +1,81 @@
+{
+ "plot": "44600030571",
+ "fences": [
+  {
+   "id": 2818,
+   "type": "none",
+   "h": 0,
+   "colour": "#808080",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 3013,
+   "type": "none",
+   "h": 0,
+   "colour": "#808080",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 3014,
+   "type": "none",
+   "h": 0,
+   "colour": "#808080",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 3015,
+   "type": "none",
+   "h": 0,
+   "colour": "#808080",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": false
+  }
+ ],
+ "areas": [
+  {
+   "kind": "concrete",
+   "ring": [
+    [
+     -1045.3,
+     1112.26
+    ],
+    [
+     -1044.8,
+     1112.71
+    ],
+    [
+     -1042.36,
+     1110.02
+    ],
+    [
+     -1042.9,
+     1109.53
+    ]
+   ]
+  }
+ ],
+ "lines": [],
+ "things": [],
+ "trees": [],
+ "hedges": [],
+ "drop": [],
+ "photos": [
+  "6822_w1_2011-09.webp",
+  "6822_w2_2011-09.webp",
+  "6822_0_2011-09.webp",
+  "r1302507742_5f_2011-09.webp",
+  "r1075665209_5f_2011-09.webp"
+ ],
+ "inferred": false
+}

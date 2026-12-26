@@ -26,10 +26,11 @@
   "mat": "slate",
   "colour": "#6b6b64",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 1,
+  "peak": 0.35
  },
  "frame_colour": "#f4f4f2",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "veranda",
@@ -213,5 +214,8 @@
  ],
  "notes": [
   "street: window at u 0.85, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

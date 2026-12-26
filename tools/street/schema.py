@@ -19,7 +19,10 @@ KINDS = ['house', 'flats', 'public', 'industrial']
 WINDOWS = ['one_sash', 'two_sash', 'three_sash', 'small_panes', 'plastic', 'attic', 'shop', 'glass_block', 'balcony_door']
 DOORS = ['board', 'panel', 'padded', 'glazed', 'metal']
 FEATURES = ['porch', 'veranda', 'dormer', 'lean_to', 'antenna', 'gas_pipe', 'meter_box', 'downpipe', 'number_plate',
-            'woodpile', 'bench', 'letterbox', 'ladder', 'rain_barrel', 'shutters', 'steps']
+            'woodpile', 'bench', 'letterbox', 'ladder', 'rain_barrel', 'shutters', 'steps', 'gate', 'stair_door', 'skylight']
+PART_ROOFS = ['shed', 'gable', 'hip', 'flat', 'none']
+CHIMNEYS = ['brick', 'plaster', 'pipe', 'brick_pipe']
+RAILS = ['sheet', 'bars', 'wood']
 FENCES = ['picket', 'sheet', 'chainlink', 'concrete', 'brick_posts']
 PLANTS = ['lilac', 'rowan', 'shrub', 'hedge', 'fir', 'pine', 'birch', 'apple', 'flowers', 'vine']
 SURFACES = ['asphalt', 'asphalt_patched', 'concrete_slab', 'gravel', 'dirt', 'dirt_grass', 'sett']
@@ -65,9 +68,13 @@ UNIT = num(0, 1, 'centre along the facade seen from outside, 0 = left end, 1 = r
 WINDOW = obj({'u': UNIT, 'floor': whole(0, 9, '0 = ground storey; the attic is the number above the last storey'),
               'w': num(0.3, 6, 'width, m'), 'h': num(0.3, 3.5, 'height, m'),
               'sill': num(0, 2.2, 'sill above the floor of its storey, m'), 'type': one(WINDOWS)})
-DOOR = obj({'u': UNIT, 'style': one(DOORS), 'canopy': YES})
+PAINT = {**HEX, 'description': 'its paint, sRGB "#rrggbb"'}
+DOOR = obj({'u': UNIT, 'style': one(DOORS), 'canopy': YES, 'colour': PAINT}, optional=('colour',))
+COVER = obj({'mat': one(WALLS), 'colour': HEX})
 FACADE = {'side': one(SIDES), 'win': many(WINDOW, 400), 'door': maybe(DOOR),
-          'balcony': many(obj({'u': UNIT, 'floor': whole(0, 9)}), 200)}
+          'balcony': many(obj({'u': UNIT, 'floor': whole(0, 9), 'w': num(1, 9, 'width, m'), 'rail': one(RAILS, 'sheet = closed, bars = open ironwork'),
+                                       'inside': {**YES, 'description': 'true: a loggia, an open room behind the wall line; nothing stands out from the wall'},
+                                       'arches': whole(0, 6, 'only a loggia: arches over its opening, 0 = straight')}, optional=('w', 'rail', 'inside', 'arches')), 200)}
 FENCE = obj({'type': one(FENCES), 'h': num(0.5, 2.6, 'height, m'), 'colour': HEX,
              'setback': num(0, 25, 'distance from the edge of the carriageway, m'),
              'gate_u': num(-1, 2, 'centre of the gate along the street facade; outside 0..1 = beside the house')})
@@ -75,16 +82,34 @@ PLANT = obj({'kind': one(PLANTS), 'u': num(-0.5, 1.5, 'along the street facade')
              'h': num(0.2, 20, 'height, m')})
 BAY = obj({'side': one(SIDES), 'u': UNIT, 'w': num(1.6, 6.5, 'outer width along the facade, m'), 'd': num(0.5, 3.2, 'how far it stands out, m'),
            'chamfer': num(0, 1.5, 'cut corners at 45 degrees, m along the facade; 0 = square'), 'storeys': whole(1, 9, 'from the ground')})
+PART = obj({
+    'side': one(SIDES, 'the facade of the main body that it stands at'), 'u': num(0, 1, 'its centre along that facade, 0 = left end seen from outside'),
+    'w': num(1.2, 30, 'width along that facade, m'), 'd': num(0.8, 20, 'how far it stands out from that facade, m'), 'h': num(1.8, 12, 'height of its lowest eave above the floor of the house, m'),
+    'inside': {**YES, 'description': 'true: it is a lower part WITHIN the measured rectangle; the main body gets shorter by `d` on that side, and `u` of the facades counts along the main body'},
+    'open': {**YES, 'description': 'a roof on posts without walls'},
+    'roof': obj({'shape': one(PART_ROOFS, 'shed = one slope away from the house; none = with `inside`: nothing stands on this part of the measured rectangle'), 'ridge': one(['out', 'along'], 'gable: out = its gable looks away from the house (a cross gable or a wing); along = parallel to the facade')}),
+    'wall': maybe({**COVER, 'description': 'null = as the main wall'}), 'face': one(['out', 'street'], 'where its windows and its door are: out = the face away from the house; street = the face to the street of a part at the left or the right side'),
+    'win': many(WINDOW, 12, 'on that face; `u` along it'),
+    'door': maybe(obj({'u': UNIT, 'style': one(DOORS + ['gate'], 'gate = the two leaves of a garage'), 'colour': PAINT}))})
 HOUSE = {
     'visible': YES, 'confidence': num(0, 1), 'kind': one(KINDS), 'storeys': whole(1, 9, 'full storeys, without the attic'), 'attic': YES,
-    'wall': obj({'mat': one(WALLS), 'colour': HEX, 'colour2': maybe(HEX), 'wear': whole(0, 3)}),
+    'wall': obj({'mat': one(WALLS), 'colour': HEX, 'colour2': maybe(HEX), 'wear': whole(0, 3),
+                 'low': {**obj({'h': num(0.3, 9, 'up to this height above the floor, m'), 'mat': one(WALLS), 'colour': HEX}), 'description': 'only when the lower wall is of another material or colour'}}, optional=('low',)),
+    'gable': maybe({**COVER, 'description': 'the wall under the roof at the ends of the house, when it is of another material or colour than the wall below; null = as the wall'}),
     'plinth_h': num(0, 1.6, 'visible height of the plinth, m'),
     'roof': obj({'shape': one(ROOFS), 'mat': one(ROOF_MATS), 'colour': HEX,
-                 'ridge': maybe(one(['along', 'across'], 'along = parallel to the street facade')), 'chimneys': whole(0, 6)}),
+                 'ridge': maybe(one(['along', 'across'], 'along = parallel to the street facade')), 'chimneys': whole(0, 6),
+                 'fall': one(SIDES, 'only a shed roof: the side with the low eave'),
+                 'peak': num(0.2, 0.8, 'only a gable or a half hip with a ridge out of the middle: its place across the house, 0 = at the street or the left wall, 1 = at the back or the right wall'),
+                 'top': num(2.5, 25, 'only when the scanned height is wrong (a tree, an antenna): the ridge above the floor of the house, m'),
+                 'chimney': obj({'kind': one(CHIMNEYS, 'pipe = a metal pipe alone, brick_pipe = brick with a metal pipe on top'), 'colour': HEX})}, optional=('fall', 'peak', 'top', 'chimney')),
+    'parts': many(PART, 4, 'annexes, wings, verandas, garages and lower parts that the photos show'),
+    'bare': many(one(SIDES), 4, 'sides where the photos show clearly that nothing is built against the house'),
     'frame_colour': HEX, 'nalichnik': YES,
     'features': many(obj({'kind': one(FEATURES), 'side': one(SIDES), 'u': UNIT,
-                          'w': num(0.8, 8, 'only a dormer: its width, m; from 2 m on its wall stands on the wall of the facade'),
-                          'colour': {**HEX, 'description': 'only shutters: their paint, sRGB "#rrggbb"'}}, optional=('w', 'colour')), 16),
+                          'w': num(0.8, 8, 'a dormer (from 2 m on its wall stands on the wall of the facade) or a gate: width, m'),
+                          'roof': one(['shed', 'gable'], 'only a dormer'),
+                          'colour': {**HEX, 'description': 'shutters, gate, stair_door: their paint, sRGB "#rrggbb"'}}, optional=('w', 'roof', 'colour')), 16),
     'fence': maybe(FENCE), 'plants': many(PLANT, 16), 'entrances': whole(1, 12, 'street doors of stair halls; 1 for a house'),
 }
 HOUSE_ANSWER = obj({**HOUSE, 'facades': many(obj(FACADE), 4, 'only the facades that the photos show')})
@@ -110,7 +135,7 @@ SPEC = obj({
     'photos': many(PHOTO, 12), 'notes': many(TEXT, 20, 'what the code changed against the answer'),
     'bays': many(BAY, 4, 'parts of a facade that stand out with windows and a roof of their own; the windows of `facades` in their width belong to them'),
     'needs_review': YES, 'layout': {**LAYOUT, 'description': 'hero.py: explicit rooms, passes detail_plans.validate'},
-}, optional=('bays', 'needs_review', 'layout'))
+}, optional=('bays', 'needs_review', 'layout', 'gable', 'parts', 'bare'))
 
 ROAD = {
     'surface': maybe(one(SURFACES)), 'width': maybe(num(1.5, 16, 'carriageway, m')), 'wear': maybe(whole(0, 3)),
@@ -209,13 +234,16 @@ ROAD_THING = obj({
     optional=('photos', 'post', 'arms', 'reach', 'head', 'lit', 'wires', 'code', 'dir', 'text', 'second', 'heads', 'arm', 'pts', 'colour', 'name', 'l', 'w'))
 ROAD_QUALITY = obj({
     'id': TEXT, 'at': XZ, 'road': {'type': 'integer'}, 's0': num(0, 99999, 'arc length along the road, m'), 's1': num(0, 99999), 'measured': YES, 'photo': YES, 'why': TEXT, 'photos': FILES,
-    'surface': one(SURFACES), **{k: ROAD[k]['anyOf'][0] for k in ('wear', 'potholes', 'ruts', 'puddles', 'shoulder', 'loose_stone')}},
-    optional=('id', 'at', 'road', 's0', 's1', 'why', 'photos', 'surface', 'wear', 'potholes', 'ruts', 'puddles', 'shoulder', 'loose_stone'))
+    'surface': one(SURFACES), **{k: ROAD[k]['anyOf'][0] for k in ('wear', 'potholes', 'ruts', 'puddles', 'shoulder', 'loose_stone')},
+    'verges': many(one(SHOULDERS), 2, 'beside the asphalt, left and right of the direction of the road; `shoulder` is their common word, else grass', least=2)},
+    optional=('verges', 'id', 'at', 'road', 's0', 's1', 'why', 'photos', 'surface', 'wear', 'potholes', 'ruts', 'puddles', 'shoulder', 'loose_stone'))
 SIDEWALK = maybe(one(['none', 'asphalt', 'paver', 'gravel', 'dirt']))
 ROADS_PHOTO = obj({
     'tile': many(whole(0, 99), 2, least=2),
     'segments': many(obj({'id': {'type': 'integer', 'description': 'id of the road in town.json'}, 's0': num(0, 99999), 's1': num(0, 99999), 'road': obj(ROAD),
-                          'curb': maybe(one(['high', 'low', 'none'])), 'rail': maybe(one(['none', 'left', 'right', 'both'])), 'left': SIDEWALK, 'right': SIDEWALK, 'photos': many(PHOTO, 4)}), 900),
+                          'centre': maybe(one(['none', 'dashed', 'solid'], 'the painted line in the middle')), 'edges': maybe(one(['none', 'left', 'right', 'both'], 'the painted lines at the edges')),
+                          'curb': maybe(one(['high', 'low', 'none'])), 'rail': maybe(one(['none', 'left', 'right', 'both'])), 'left': SIDEWALK, 'right': SIDEWALK, 'photos': many(PHOTO, 4)},
+                         optional=('centre', 'edges')), 900),
     'junctions': many(obj({'id': TEXT, 'at': XZ, 'marks': many(TEXT, 7), 'photos': FILES}), 200),
     'things': many(ROAD_THING, 900), 'drop': many(XZ, 900, 'places of the scan where the photo shows a tree or nothing')})
 ROADS = obj({'tile': many(whole(0, 99), 2, least=2), 'areas': many(ROAD_AREA, 900), 'edges': many(ROAD_EDGE, 6000), 'marks': many(ROAD_MARK, 900),
@@ -252,6 +280,21 @@ def for_api(s):
     if not isinstance(s, dict):
         return s
     return {k: ({n: for_api(p) for n, p in v.items()} if k == 'properties' else for_api(v)) for k, v in s.items() if k not in DROP}
+
+
+UNIONS, OPTIONS = 16, 24                    # what the API takes in one schema: values of more than one type, properties that may be missing
+
+
+def load(s):
+    """(values of more than one type, properties that may be missing) of a schema."""
+    if isinstance(s, list):
+        rows = [load(v) for v in s]
+    elif isinstance(s, dict):
+        rows = [load(v) for v in s.values()]
+        rows.append((int('anyOf' in s or isinstance(s.get('type'), list)), len(s['properties']) - len(s.get('required', [])) if isinstance(s.get('properties'), dict) else 0))
+    else:
+        return 0, 0
+    return sum(a for a, _ in rows), sum(b for _, b in rows)
 
 
 def clamp(value, s):

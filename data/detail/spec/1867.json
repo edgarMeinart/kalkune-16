@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "silicate",
@@ -25,11 +25,11 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#4a4a48",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#e8e8e4",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "antenna",
@@ -115,11 +115,7 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.41,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": true
   },
@@ -192,5 +188,8 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

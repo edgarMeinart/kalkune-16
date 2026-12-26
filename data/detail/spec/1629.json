@@ -16,13 +16,13 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#d9d3c1",
-  "colour2": "#9a4a33",
+  "colour": "#b9553f",
+  "colour2": "#d9d3c1",
   "wear": 1
  },
  "plinth_h": 0.4,
  "roof": {
-  "shape": "gable",
+  "shape": "shed",
   "mat": "slate",
   "colour": "#3b3d40",
   "ridge": "across",
@@ -40,6 +40,13 @@
    "kind": "downpipe",
    "side": "street",
    "u": 0.02
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.25,
+   "w": 2.8,
+   "colour": "#2f5a4a"
   }
  ],
  "fence": null,
@@ -110,8 +117,12 @@
    },
    "balcony": [
     {
-     "u": 0.5,
-     "floor": 1
+     "u": 0.27,
+     "floor": 1,
+     "w": 5.0,
+     "rail": "sheet",
+     "inside": true,
+     "arches": 0
     }
    ],
    "inferred": false
@@ -283,5 +294,9 @@
    "dist": 42.5
   }
  ],
- "notes": []
+ "notes": [],
+ "needs_review": true,
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

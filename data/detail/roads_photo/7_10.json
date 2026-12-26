@@ -1,0 +1,75 @@
+{
+ "tile": [
+  7,
+  10
+ ],
+ "segments": [
+  {
+   "id": 369032313,
+   "s0": 250.0,
+   "s1": 275.0,
+   "road": {
+    "surface": null,
+    "width": null,
+    "wear": 1,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "centre": "none",
+   "edges": "none",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r369032313_10f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "Ax--3jUFKtp0UZvaKe8srg",
+     "dist": 7.1
+    },
+    {
+     "file": "r369032313_10b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "Ax--3jUFKtp0UZvaKe8srg",
+     "dist": 7.1
+    }
+   ]
+  }
+ ],
+ "junctions": [
+  {
+   "id": "jct:-2330_494",
+   "at": [
+    -2330.48,
+    493.97
+   ],
+   "marks": [],
+   "photos": [
+    "j-2330_494_a1_2011-09.webp",
+    "j-2330_494_m0_2011-09.webp",
+    "r1285653060_0b_2011-09.webp",
+    "r1285653060_0f_2011-09.webp"
+   ]
+  }
+ ],
+ "things": [
+  {
+   "id": "cabinet:-2328_502",
+   "kind": "cabinet",
+   "x": -2327.82,
+   "z": 501.81,
+   "yaw": 170.9,
+   "h": 1.4,
+   "source": "photo",
+   "photos": [
+    "j-2330_494_m0_2011-09.webp"
+   ]
+  }
+ ],
+ "drop": []
+}

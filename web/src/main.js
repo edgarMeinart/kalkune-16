@@ -38,6 +38,7 @@ import { setupDetail } from './detail.js';
 import { createThings } from './things.js';
 import { createRoadLamps } from './roadLamps.js';
 import { laySiteRoads } from './siteRoads.js';
+import { siteGrid } from './siteGrid.js';
 import { createWorldMap, MAP_W, MAP_H } from './worldMap.js';
 import { createGarages } from './garages.js';
 import { createSigns } from './signs.js';
@@ -607,6 +608,14 @@ async function buildWorld() {
   physics = await createPhysics(octree);
   destruction = setupDestruction({ renderer, scene, camera, root: gltf.scene, octree, meta, houses, audio, physics, light: lights, ambient: autumn.light });
   world = destruction.world;
+  // before batchCells: the nodes of the ground are in the scene
+  destruction.terrain.addGrid(siteGrid(function* ground() {
+    for (const node of gltf.scene.children) if (/^solid__K0_-?\d+_-?\d+$/.test(node.name)) {
+      const list = [];
+      node.traverse((o) => { if (o.isMesh) list.push({ pos: o.geometry.attributes.position.array, idx: o.geometry.index.array }); });
+      yield* list;
+    }
+  }(), townMeta.site));
   physics.setFilter(world.staticParts, world.soilParts);
   autumn.setGround(destruction.terrain.surfaceY);
   garages = createGarages({ meta, doors, lights, physics, group: GROUP_STATIC, camera, turn: turnDoor, audio, holes: destruction.house(6), ground: destruction.terrain.surfaceY,

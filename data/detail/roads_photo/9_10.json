@@ -1,0 +1,60 @@
+{
+ "tile": [
+  9,
+  10
+ ],
+ "segments": [
+  {
+   "id": 694308220,
+   "s0": 800.0,
+   "s1": 825.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": null,
+    "wear": 2,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "gravel",
+    "loose_stone": 0,
+    "marking": "centre_solid"
+   },
+   "centre": "solid",
+   "edges": "both",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r694308220_32f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "Pty_nSXCzwW_GHq2AYDjBw",
+     "dist": 3.8
+    },
+    {
+     "file": "r694308220_32b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "Pty_nSXCzwW_GHq2AYDjBw",
+     "dist": 3.8
+    }
+   ]
+  }
+ ],
+ "junctions": [],
+ "things": [
+  {
+   "id": "advert:-2041_471",
+   "kind": "advert",
+   "x": -2041.03,
+   "z": 471.47,
+   "yaw": 357.4,
+   "h": 3.0,
+   "source": "photo",
+   "photos": [
+    "r694308220_32f_2011-09.webp"
+   ]
+  }
+ ],
+ "drop": []
+}

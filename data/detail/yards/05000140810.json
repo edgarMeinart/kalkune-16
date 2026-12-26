@@ -1,0 +1,153 @@
+{
+ "plot": "05000140810",
+ "fences": [
+  {
+   "id": 672,
+   "type": "picket",
+   "h": 1.5,
+   "colour": "#7a6a55",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 1369,
+   "type": "picket",
+   "h": 1.4,
+   "colour": "#7a6a55",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 1497,
+   "type": "picket",
+   "h": 1.4,
+   "colour": "#7a6a55",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  },
+  {
+   "id": 1521,
+   "type": "picket",
+   "h": 1.9,
+   "colour": "#8a3a2a",
+   "gate": null,
+   "wicket": 0,
+   "gap": null,
+   "inferred": false
+  },
+  {
+   "id": 1522,
+   "type": "chainlink",
+   "h": 1.4,
+   "colour": "#8a8a80",
+   "gate": null,
+   "wicket": null,
+   "gap": null,
+   "inferred": true
+  }
+ ],
+ "areas": [
+  {
+   "kind": "vegetables",
+   "ring": [
+    [
+     -606.92,
+     -653.86
+    ],
+    [
+     -614.09,
+     -650.96
+    ],
+    [
+     -610.13,
+     -641.99
+    ],
+    [
+     -601.69,
+     -642.34
+    ],
+    [
+     -605.26,
+     -648.09
+    ]
+   ]
+  }
+ ],
+ "lines": [],
+ "things": [],
+ "trees": [
+  {
+   "x": -596.8,
+   "z": -630.8,
+   "h": 3.6,
+   "r": 3.6,
+   "kind": "apple"
+  },
+  {
+   "x": -594.8,
+   "z": -626.8,
+   "h": 9.2,
+   "r": 2.0,
+   "kind": "linden"
+  },
+  {
+   "x": -595.7,
+   "z": -634.2,
+   "h": 1.5,
+   "r": 0.7,
+   "kind": "currant"
+  },
+  {
+   "x": -605.1,
+   "z": -631.9,
+   "h": 2.0,
+   "r": 1.1,
+   "kind": "shrub"
+  },
+  {
+   "x": -603.9,
+   "z": -633.1,
+   "h": 0.8,
+   "r": 0.5,
+   "kind": "flowers"
+  },
+  {
+   "x": -592.9,
+   "z": -628.9,
+   "h": 3.3,
+   "r": 1.2,
+   "kind": "lilac"
+  },
+  {
+   "x": -593.6,
+   "z": -629.6,
+   "h": 2.9,
+   "r": 0.6,
+   "kind": "lilac"
+  }
+ ],
+ "hedges": [],
+ "drop": [
+  [
+   -610.7,
+   -650.2
+  ]
+ ],
+ "photos": [
+  "2815_w1_2011-09.webp",
+  "2658_w1_2011-09.webp",
+  "3131_w1_2011-09.webp",
+  "2815_w2_2011-09.webp",
+  "2658_w2_2011-09.webp",
+  "3131_w2_2019-08.webp",
+  "r107216421_31b_2011-09.webp",
+  "r107216421_29f_2011-09.webp"
+ ],
+ "inferred": false
+}

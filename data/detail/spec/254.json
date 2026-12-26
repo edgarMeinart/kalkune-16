@@ -15,7 +15,7 @@
  "storeys": 1,
  "attic": true,
  "wall": {
-  "mat": "silicate",
+  "mat": "plaster",
   "colour": "#e8e8e4",
   "colour2": null,
   "wear": 1
@@ -200,5 +200,8 @@
  ],
  "notes": [
   "door on the right side: no photo shows one"
- ]
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

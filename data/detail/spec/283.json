@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#d9dcc4",
+  "colour": "#e0d8b8",
   "colour2": null,
   "wear": 1
  },
@@ -24,9 +24,10 @@
  "roof": {
   "shape": "gable",
   "mat": "metal",
-  "colour": "#6b6e70",
-  "ridge": "along",
-  "chimneys": 1
+  "colour": "#7a2e24",
+  "ridge": "across",
+  "chimneys": 1,
+  "peak": 0.35
  },
  "frame_colour": "#f0f0ea",
  "nalichnik": false,
@@ -80,11 +81,7 @@
      "type": "one_sash"
     }
    ],
-   "door": {
-    "u": 0.5,
-    "style": "panel",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -201,5 +198,8 @@
    "dist": 19.2
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

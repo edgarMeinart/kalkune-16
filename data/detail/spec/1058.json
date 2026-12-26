@@ -24,8 +24,8 @@
  "roof": {
   "shape": "gable",
   "mat": "metal",
-  "colour": "#6b3b2e",
-  "ridge": "across",
+  "colour": "#5a2e26",
+  "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#f2f2f2",
@@ -35,17 +35,12 @@
    "kind": "number_plate",
    "side": "street",
    "u": 0.7
-  },
-  {
-   "kind": "meter_box",
-   "side": "street",
-   "u": 0.3
   }
  ],
  "fence": {
   "type": "brick_posts",
   "h": 1.9,
-  "colour": "#d8c9a8",
+  "colour": "#6b2e2e",
   "setback": 3,
   "gate_u": -0.2
  },
@@ -96,11 +91,7 @@
      "type": "one_sash"
     }
    ],
-   "door": {
-    "u": 0.55,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -203,5 +194,9 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "needs_review": true,
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

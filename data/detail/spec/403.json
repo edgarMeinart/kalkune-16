@@ -12,8 +12,8 @@
  "visible": true,
  "confidence": 0.7,
  "kind": "house",
- "storeys": 1,
- "attic": false,
+ "storeys": 2,
+ "attic": true,
  "wall": {
   "mat": "silicate",
   "colour": "#c9c0b4",
@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#4a4a45",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#f2f2f0",
@@ -101,6 +101,14 @@
      "floor": 0,
      "w": 1.4,
      "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.35,
+     "floor": 1,
+     "w": 1.1,
+     "h": 1.4,
      "sill": 0.9,
      "type": "two_sash"
     }
@@ -217,6 +225,10 @@
   "door on the right side: no photo shows one",
   "street: window at u 0.30, floor 1 left out (no room)",
   "street: window at u 0.80, floor 1 left out (no room)",
-  "right: window at u 0.75, floor 0 left out (no room)"
- ]
+  "right: window at u 0.75, floor 0 left out (no room)",
+  "ridge across -> along: the scan"
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
 }

@@ -410,7 +410,7 @@ def _textures(T):
     # --- roads and the street
     ph('rd_asphalt', 'asphalt_01')
     ph('rd_asphalt_old', 'asphalt_02', 'neutral')
-    ph('rd_gravel', 'stony_dirt_path', 'neutral', contrast=0.45, top=1.15)
+    ph('rd_gravel', 'stony_dirt_path', 'neutral', contrast=0.24, top=1.15)          # sand with small stones, not a heap of them
     ph('rd_dirt', 'gravel_road', 'neutral')
     ph('rd_mud', 'gravel_road', 'neutral', contrast=1.3, top=0.5)
     ph('rd_concrete_slab', 'concrete_floor_worn_001', 'neutral')
