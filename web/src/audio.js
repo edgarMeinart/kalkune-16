@@ -124,6 +124,7 @@ const MIX = {
   bipod: [0.5, 1.5, 20], light_click: [0.4, 1, 12],
   dry_fire: [0.5, 1, 10], shell: [0.25, 1, 10], weapon_pickup: [0.6, 2, 15], weapon_switch: [0.45, 1.5, 12], armor_pickup: [0.6, 2, 15],
   hit_flesh: [0.8, 3, 40], hit_armor: [0.8, 3, 40], hit_wall: [0.7, 3, 50], wall_debris: [0.4, 2, 25], hit_wood: [0.7, 3, 50],
+  tree_crack: [1, 8, 160], tree_fall: [1, 9, 180], tree_snap: [0.7, 4, 70],
   hit_glass: [0.7, 3, 50], glass_break: [0.9, 5, 70], glass_shards: [0.6, 3, 40], glass_crunch: [0.4, 1.5, 12],
   hit_metal: [0.7, 4, 60], ricochet: [0.55, 4, 70], bullet_whiz: [0.8, 1, 12], bullet_crack: [0.9, 1.5, 40],
   rocket_glance: [1, 8, 150], scrape: [0.7, 4, 60],
