@@ -1,0 +1,237 @@
+{
+ "id": 7184,
+ "addr": null,
+ "inferred": false,
+ "road": 746168891,
+ "street_normal": [
+  -0.9893,
+  -0.1457
+ ],
+ "length": 10.66,
+ "width": 6.65,
+ "visible": true,
+ "confidence": 1.0,
+ "attic": true,
+ "gable": null,
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.79,
+   "w": 2.5,
+   "d": 1.45,
+   "h": 2.35,
+   "inside": false,
+   "open": true,
+   "roof": {
+    "shape": "hip",
+    "ridge": "out"
+   },
+   "wall": null,
+   "face": "out",
+   "win": [],
+   "door": null
+  }
+ ],
+ "bare": [],
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "downpipe",
+   "side": "street",
+   "u": 0.97
+  },
+  {
+   "kind": "antenna",
+   "side": "back",
+   "u": 0.5
+  }
+ ],
+ "fence": null,
+ "plants": [],
+ "entrances": 1,
+ "photos": [],
+ "notes": [
+  "by hand from the photos of 2011 and the laser scan"
+ ],
+ "bays": [],
+ "kind": "house",
+ "storeys": 2,
+ "wall": {
+  "mat": "brick_red",
+  "colour": "#9d7059",
+  "colour2": null,
+  "wear": 1
+ },
+ "plinth_h": 0.35,
+ "roof": {
+  "shape": "gable",
+  "mat": "metal",
+  "colour": "#33373c",
+  "ridge": "along",
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#7c3b2c"
+  }
+ },
+ "frame_colour": "#4a352a",
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.17,
+     "floor": 0,
+     "w": 0.95,
+     "h": 1.35,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.47,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.35,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.17,
+     "floor": 1,
+     "w": 0.85,
+     "h": 1.35,
+     "sill": 0.75,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.47,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.35,
+     "sill": 0.75,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.79,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.35,
+     "sill": 0.75,
+     "type": "one_sash"
+    }
+   ],
+   "door": {
+    "u": 0.79,
+    "style": "panel",
+    "canopy": false,
+    "colour": "#2d211c"
+   },
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 2,
+     "w": 0.75,
+     "h": 1.2,
+     "sill": 0.7,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.72,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.3,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.75,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.72,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.75,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 2,
+     "w": 0.75,
+     "h": 1.2,
+     "sill": 0.7,
+     "type": "attic"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "u": 0.2,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.75,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.2,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.75,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.75,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.75,
+     "type": "one_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ]
+}

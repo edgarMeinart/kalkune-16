@@ -29,6 +29,8 @@ ROOT = os.path.dirname(HERE)
 STREET = os.path.join(os.path.dirname(ROOT), '.street')
 if HERE not in sys.path:
     sys.path[:0] = [HERE, os.path.join(ROOT, 'tools')]
+import detail_mill as mill  # noqa: E402
+
 DATA = os.path.join(ROOT, 'data', 'detail', 'water.json')
 GRASS, DIRT = 'k16_town_grass', ('k16_town_dirt', 'k16_lake_gravel')        # near the lake its gravel (LAKE.BOX of build_town.py)
 ROADS = DIRT + ('k16_town_asphalt', 'k16_town_pavement')
@@ -225,6 +227,7 @@ class Waters:
     def __init__(self, rect, pad=30.0):
         if Waters.data is None:
             Waters.data = json.load(open(DATA, encoding='utf-8'))
+            Waters.data['courses'] = [mill.course(c) for c in Waters.data['courses']]
             Waters.courses = {c['id']: Course(c) for c in Waters.data['courses']}
             Waters.bodies = [Body(b, Waters.courses) for b in Waters.data['bodies']]
         hit = lambda b: b[0] < rect[2] + pad and b[2] > rect[0] - pad and b[1] < rect[3] + pad and b[3] > rect[1] - pad
@@ -280,6 +283,8 @@ class Waters:
             sd, level, depth, flow = b.at(P[m])
             full = lambda v, a=99.0: _spread(n, m, v, a)
             put(m, full(sd), b.kind, full(level), full(depth), full(np.full(len(m), 9.0)), full(flow, 0.0), True, full(np.zeros(len(m))), -2)
+        if mill.touches(self.rect, 30):
+            mill.near(P, out)
         return out
 
     def along(self, P):
@@ -679,7 +684,7 @@ class Tile:
             for q in c.culverts:
                 if q['shape'] == 'planks':
                     continue
-                for e in (0, 1):
+                for e in (0,) if q.get('bare') else (0, 1):              # bare: its other end is in a wall of detail_mill.py
                     s = q['s1'] if e else q['s0']
                     x, z = c.point(s)
                     u = c.dir(s)
@@ -723,6 +728,7 @@ class Tile:
             split += list(zip(chain, chain[1:] + [b]))
         fixed = len(V)
         X = np.concatenate([V, np.array(more).reshape(-1, 2)])
+        hand, more_p, more_e = [], [], []                                # those of the ruin (detail_mill.py)
         # the lines of the head walls: low in front, the bank of the road behind
         walls = self.portals()
         lines = []
@@ -744,7 +750,13 @@ class Tile:
                         continue
                     row.append(p)
                 lines.append(row)
+        if mill.touches(self.rect):
+            more_p, more_e = mill.net()
+            t = self.G.locate(*np.array(more_p).T)[0]
+            hand = [a >= 0 and cut[a] and not near_edge(p) and x0 + 0.1 < p[0] < x1 - 0.1 and z0 + 0.1 < p[1] < z1 - 0.1 for p, a in zip(more_p, t)]
         extra = [p for row in lines for p in row if p]
+        first = len(extra)
+        extra += [p for p, ok in zip(more_p, hand) if ok]
         if extra:
             Q = np.array(extra)
             d = np.min([np.hypot(*(P - q).T) for q in Q], 0)
@@ -762,6 +774,8 @@ class Tile:
                     split.append((prev, k))
                 prev = k
                 k += 1
+        num = np.cumsum([0, *hand]) + n1 + first
+        split += [(int(num[a]), int(num[b])) for a, b in more_e if hand[a] and hand[b]]
         Vo, F, old = cdt(X, split)
         # a vertex of the border stays what it is
         back = np.full(len(Vo), -1)
@@ -811,6 +825,8 @@ class Tile:
                 at, o = d @ q['f'], np.abs(d @ np.array(q['r']))
                 low = float(q['c'].val(q['c'].level, q['s'])) - 0.05 + 0.5 * np.maximum(at - 0.6, 0)
                 Y = np.where((at > -0.05) & (at < 2.0) & (o < q['half'] + 0.06), np.minimum(Y, low), Y)
+        if mill.touches(self.rect):
+            Y = mill.ground(XZ, Y, y0, self.W, rim)
         Y = np.where((back >= 0) & ~on, y0, Y)
         # a vertex on the back line of a wall stands on the road bank
         self.V, self.F, self.w, self.y0 = np.stack([XZ[:, 0], Y, XZ[:, 1]], 1), F, w, y0
@@ -824,6 +840,12 @@ class Tile:
             d = C - (q['x'], q['z'])
             a, o = d @ q['f'], d @ np.array(q['r'])
             gone |= (a < 0) & (a > -WALL) & (np.abs(o) < q['half'])
+        self.free = 0.0                                                  # m2 without ground at the ruin
+        if mill.touches(self.rect):
+            m = mill.opened(C) & ~gone
+            p, q = (XZ[F[m, e]] - XZ[F[m, 0]] for e in (1, 2))
+            self.free = float(np.abs(p[:, 0] * q[:, 1] - p[:, 1] * q[:, 0]).sum() / 2)
+            gone |= m
         self.F = F[~gone]
         self.finish()
         return self
@@ -941,6 +963,7 @@ class Tile:
         self.passages(solid, water)
         self.planks(solid, deco)
         self.abutments(solid)
+        mill.build(self, solid, deco, water, _boulder)
         stones = self.stones(solid, deco)
         self.branches(deco)
         solid.emit(f'solid__wts_{i}_{j}', add)
@@ -1341,6 +1364,8 @@ class Tile:
                 part = np.unique(np.r_[part[::3], part[-1]])
                 v = SPEED[c.kind] * np.clip(0.6 + 14 * -np.gradient(c.level, c.S), 0.4, 1.8)
                 out['flow'].append(dict(kind=c.kind, name=c.name, p=[round(float(q), 2) for a in part for q in (*c.P[a], c.level[a], v[a])]))
+        if x0 <= mill.at(16, 4)[0] < x1 and z0 <= mill.at(16, 4)[1] < z1:
+            out['flow'].append(mill.flow())
         return out
 
 
@@ -1373,7 +1398,7 @@ def check(T):
         bad.append(f'{int((cr > 0).sum())} triangles look down')
     a, b, c = (G.V[G.T[T.cut, q]][:, [0, 2]] for q in range(3))
     want = np.abs((b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (c[:, 0] - a[:, 0]) * (b[:, 1] - a[:, 1])).sum() / 2
-    hole = sum(2 * w['half'] * WALL for w in T.walls if w['mine'])
+    hole = sum(2 * w['half'] * WALL for w in T.walls if w['mine']) + T.free
     got = np.abs(cr).sum() / 2
     if abs(got + hole - want) > 0.02 + 2e-4 * want + 0.25 * hole:
         bad.append(f'the new ground has {got:.2f} m2, the ground it replaces {want:.2f} m2, the openings {hole:.2f} m2')
@@ -1395,6 +1420,7 @@ def check(T):
             over &= np.abs(P[:, k] - v) > 0.01
         for w in T.walls:                                      # it goes on in the pipe
             over &= np.hypot(P[:, 0] - w['x'], P[:, 2] - w['z']) > w['wing'] + 0.5
+        over &= ~mill.hidden(P[:, [0, 2]])
         # beside a road, a house plot or a made shore the bed ends: the rim is base ground there
         T.report['open'] = [int(over.sum()), round(float(deep[over].max(initial=0)), 2)]
         if (deep[over] > 0.05).any():

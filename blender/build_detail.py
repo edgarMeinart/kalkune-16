@@ -48,6 +48,7 @@ import detail_forms as forms  # noqa: E402
 import detail_furn as furn  # noqa: E402
 import detail_plans as plans  # noqa: E402
 import detail_loggia as loggia  # noqa: E402
+import detail_mill as mill  # noqa: E402
 import detail_parts as parts
 import detail_sheds as sheds  # noqa: E402
 import detail_tex as tex  # noqa: E402
@@ -747,6 +748,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         for fl in (self.plan.floors if self.plan else []):
             self._floor(fl)
         self._features(holes)
+        mill.trim(self)
         return self._cleaned()
 
     def _blind_doors(self, plan):
@@ -1011,7 +1013,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
     def _pitched(self, rect, planes, roof):
         rs = self.spec['roof']
         mat = A('ex_roof_' + (rs['mat'] if rs['mat'] != 'felt' or roof is None else 'metal'), rs['colour'])
-        o = roof['out'] if roof else dict.fromkeys(SIDES, EAVE_OUT)
+        o = roof['out'] if roof else mill.roof_out(self.bid, dict.fromkeys(SIDES, EAVE_OUT))
         u0, v0, u1, v1 = rect
         R = [(u0 - o['left'], v0 - o['street']), (u1 + o['right'], v0 - o['street']), (u1 + o['right'], v1 + o['back']), (u0 - o['left'], v1 + o['back'])]
         cuts = [(b['side'], b['a0'], b['a1']) for b in self.bays if b['n'] == self.storeys and b['side'] in self.main_planes] + self.dormers if roof is None else ()
@@ -1033,7 +1035,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
             m = v0 + self.run_of('street') if self.ridge_along else u0 + self.run_of('left')
             q = (lambda a, x: (a, x)) if self.ridge_along else (lambda a, x: (x, a))
             full = self._under(planes[:2], *q((a0 + a1) / 2, m))
-            step, b0, b1 = 0.05, a0 - EAVE_OUT - 0.02, a1 + EAVE_OUT + 0.02
+            over = mill.roof_out(self.bid, dict(left=EAVE_OUT))['left']
+            step, b0, b1 = 0.05, a0 - over - 0.02, a1 + over + 0.02
             while b0 < b1 and self._under(planes, *q(b0, m)) < full - 0.02:
                 b0 += step
             while b1 > b0 and self._under(planes, *q(b1, m)) < full - 0.02:
