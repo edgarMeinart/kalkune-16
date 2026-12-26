@@ -127,6 +127,9 @@ export const FLASHES = {
   headlight: { color: 0xfff0d0, power: 30, range: 16, hold: true },
   torch: { color: 0xfff1d6, power: 26, range: 14, hold: true },                 // the light of a gun (devices.js)
   inspect: { color: 0xffffff, power: 16, range: 4, hold: true },                  // the gun in the inventory (inventory.js)
+  frag: { color: 0xffe6b8, power: 260, range: 20, life: 0.07, tail: { color: 0xff8a3a, power: 30, life: 0.25 } },      // a hand grenade
+  shoplamp: { color: 0xffb060, power: 9, range: 9, flicker: 0.06, hold: true },   // the lamp of a dealer (shops.js)
+  kpvt: { color: 0xffc27a, power: 34, range: 18, life: 0.07 },                   // the 14.5 mm gun of a BTR (btrGuns.js)
   carfire: { color: 0xff7a2a, power: 60, range: 14, flicker: 0.5, hold: true },  // a burning car
 };
 const flashLife = (d) => Math.max(d.life ?? 0, d.tail?.life ?? 0);

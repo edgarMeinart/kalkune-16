@@ -20,6 +20,7 @@ const FLY_MAX = 32, FLY_S = 7;           // bodies at one time; s: a body leaves
 const FLY_GROUP = 0x00080080;            // physics.js: it falls on the world, not on the other things or the cars
 const THICK = 0.08;                      // m: the least half thickness of a box: a slow car stops in front of a thin panel
 const CAR = { x: 0.84, z: 2.14, y0: 0.1, y1: 1.45 };      // the half size of a car, the height of what it hits
+const BTR = { x: 1.5, z: 3.9, y0: 0.35, y1: 2.0 };
 const CAR_MIN = 0.4;                     // m/s: a slower car fells nothing
 const DIRS = 64, LIST = 48;              // as the server
 const WITNESS = [0.4, 1.4];              // s: a page near a blast of another player tells the server what still stands
@@ -58,15 +59,15 @@ function solid(k) {
 
 /**
  * How deep a turned box (`s`) and the box of a car lie in each other, seen from above: null = apart, else the direction from the
- * car to the thing in which they touch. `car` = { x, z, ux, uz } (its place, its side axis).
+ * car to the thing in which they touch. `car` = { x, z, ux, uz } (its place, its side axis), `size` = its half size.
  */
-export function meet(car, s) {
+export function meet(car, s, size = CAR) {
   _u.set(1, 0, 0).applyQuaternion(s.q);
   const l = Math.hypot(_u.x, _u.z) || 1, ax = _u.x / l, az = _u.z / l;
   const dx = s.c.x - car.x, dz = s.c.z - car.z;
   let best = Infinity, nx = 0, nz = 0;
   for (const [x, z] of [[car.ux, car.uz], [-car.uz, car.ux], [ax, az], [-az, ax]]) {
-    const reach = CAR.x * Math.abs(x * car.ux + z * car.uz) + CAR.z * Math.abs(z * car.ux - x * car.uz)
+    const reach = size.x * Math.abs(x * car.ux + z * car.uz) + size.z * Math.abs(z * car.ux - x * car.uz)
       + s.half.x * Math.abs(x * ax + z * az) + s.half.z * Math.abs(z * ax - x * az);
     const d = dx * x + dz * z, over = reach - Math.abs(d);
     if (over <= 0) return null;
@@ -521,11 +522,12 @@ export function createThings({ scene, renderer, physics, world, audio, fx, camer
       const l = Math.hypot(_v.x, _v.z);
       if (l < 0.3) continue;                  // it lies on its side
       const car = { x: p.x + v.x * dt * 1.5, z: p.z + v.z * dt * 1.5, ux: _v.x / l, uz: _v.z / l };
-      for (const t of near(car.x, car.z, 2.6)) {
+      const size = C.kind ? BTR : CAR;
+      for (const t of near(car.x, car.z, size.z + 0.46)) {
         if (t.down) continue;
         for (const s of ready(t).solids) {
-          if (s.c.y - s.half.y > p.y + CAR.y1 || s.c.y + s.half.y < p.y + CAR.y0) continue;
-          const n = meet(car, s);
+          if (s.c.y - s.half.y > p.y + size.y1 || s.c.y + s.half.y < p.y + size.y0) continue;
+          const n = meet(car, s, size);
           const vn = n ? v.x * n.x + v.z * n.z : 0;
           if (vn < CAR_MIN) continue;
           const left = through(t.c, mass, vn);

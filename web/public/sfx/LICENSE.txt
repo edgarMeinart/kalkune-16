@@ -122,6 +122,75 @@ weapon_pickup.ogg       CC0 1.0       pcmac, "Gun_Pickup.wav", https://freesound
 weapon_switch.ogg       CC0 1.0       nebulasnails, "Pistol Cock.wav", https://freesound.org/s/405538/
 armor_pickup_1.ogg      CC0 1.0       alec_mackay, "buckles straps velcro.wav", https://freesound.org/s/463643/
 armor_pickup_2.ogg      CC0 1.0       Rudmer_Rotteveel, "Velcro Pull 01", https://freesound.org/s/536231/
+nade_grab_1.ogg         CC0 1.0       loganzsound, "Grenade with Pin Handling", https://freesound.org/s/876008/
+nade_grab_2.ogg         CC0 1.0       loganzsound, "Grenade with Pin Handling", https://freesound.org/s/876008/
+nade_pin_1.ogg          CC0 1.0       loganzsound, "Grenade with Pin Handling", https://freesound.org/s/876008/
+nade_pin_2.ogg          CC0 1.0       loganzsound, "Grenade with Pin Handling", https://freesound.org/s/876008/
+nade_pin_3.ogg          CC0 1.0       loganzsound, "Grenade with Pin Handling", https://freesound.org/s/876008/
+nade_lever_1.ogg        CC0 1.0       nicktermer, "small metal object fall", https://freesound.org/s/259553/
+nade_lever_2.ogg        CC0 1.0       nicktermer, "small metal object fall", https://freesound.org/s/259553/
+nade_throw_1.ogg        CC0 1.0       Nox_Sound, "Foley_Clothes_Jacket_Whoosh_Sequence_Stereo.wav", https://freesound.org/s/495390/
+nade_throw_2.ogg        CC0 1.0       Nox_Sound, "Foley_Clothes_Jacket_Whoosh_Sequence_Stereo.wav", https://freesound.org/s/495390/
+nade_throw_3.ogg        CC0 1.0       Nox_Sound, "Foley_Clothes_Jacket_Whoosh_Sequence_Stereo.wav", https://freesound.org/s/495390/
+nade_throw_4.ogg        CC0 1.0       Nox_Sound, "Foley_Clothes_Jacket_Whoosh_Sequence_Stereo.wav", https://freesound.org/s/495390/
+nade_bounce_hard_1.ogg  CC0 1.0       deleted_user_7146007, "Dropping Metal on Concrete", https://freesound.org/s/383458/
+nade_bounce_hard_2.ogg  CC0 1.0       deleted_user_7146007, "Dropping Metal on Concrete", https://freesound.org/s/383458/
+nade_bounce_hard_3.ogg  CC0 1.0       Mihacappy, "pipewrenchdrop.wav", https://freesound.org/s/835169/
+nade_bounce_hard_4.ogg  CC0 1.0       Mihacappy, "pipewrenchdrop.wav", https://freesound.org/s/835169/
+nade_bounce_soft_1.ogg  CC0 1.0       F3ather, "object falling on grass", https://freesound.org/s/711443/
+nade_bounce_soft_2.ogg  CC0 1.0       dichardson, "Stone Drop on Grass 3.wav", https://freesound.org/s/570976/
+nade_bounce_soft_3.ogg  CC0 1.0       worthahep88, "Single Rock hit dirt 2.wav", https://freesound.org/s/319229/
+nade_blast_1.ogg        CC BY 4.0     YleArkisto, "Räjähdys, käsikranaatti / Explosion, hand grenade, an echoing explosion, exterior", https://freesound.org/s/256300/
+nade_blast_2.ogg        CC0 1.0       craigsmith, "S16-24 Hand grenade; 3 explosions.wav", https://freesound.org/s/674893/
+nade_blast_3.ogg        CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+nade_blast_far_1.ogg    CC BY 4.0     tosha73, "Explosive works.wav", https://freesound.org/s/584594/
+nade_blast_far_2.ogg    CC0 1.0       felix.blume, "Dynamite explosion in the mountain", https://freesound.org/s/251401/
+nade_blast_far_3.ogg    CC0 1.0       qubodup, "Explosion and Shockwave 2", https://freesound.org/s/855247/
+dirt_rain_1.ogg         CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dirt_rain_2.ogg         CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+dirt_rain_3.ogg         CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+smoke_start.ogg         CC BY 4.0     wchrapcynski, "Road flare - lighting1", https://freesound.org/s/317833/
+smoke_loop.ogg          CC BY 4.0     wchrapcynski, "Road Flare1", https://freesound.org/s/317834/
+kpvt_1.ogg              CC0 1.0       qubodup, "50 Cal MG", https://freesound.org/s/239138/
+kpvt_2.ogg              CC0 1.0       qubodup, "50 Cal MG", https://freesound.org/s/239138/
+kpvt_3.ogg              CC0 1.0       qubodup, "50 Cal MG", https://freesound.org/s/239138/
+kpvt_mid_1.ogg          CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+kpvt_mid_2.ogg          CC BY 3.0     Threetails, "50BMG.wav", https://freesound.org/s/82459/
+kpvt_far_1.ogg          CC BY 3.0     CosmicEmbers, "Distent gunshot", https://freesound.org/s/387477/
+kpvt_far_2.ogg          CC0 1.0       Resaural, "Distant Gunshot", https://freesound.org/s/541164/
+kpvt_far_3.ogg          CC0 1.0       moosegravy, "Medium distance rifle shot with echo.wav", https://freesound.org/s/431826/
+kpvt_belt_1.ogg         CC0 1.0       serøutōnin--deprivəd, "An M60 machine gun being fully reloaded with the chain being replaced and top clamped shut // one take", https://freesound.org/s/881369/
+kpvt_belt_2.ogg         CC0 1.0       serøutōnin--deprivəd, "An M60 machine gun being fully reloaded with the chain being replaced and top clamped shut // one take", https://freesound.org/s/881369/
+kpvt_cover_1.ogg        CC0 1.0       serøutōnin--deprivəd, "An M60 machine gun being fully reloaded with the chain being replaced and top clamped shut // one take", https://freesound.org/s/881369/
+kpvt_cover_2.ogg        CC0 1.0       serøutōnin--deprivəd, "An M60 machine gun being fully reloaded with the chain being replaced and top clamped shut // one take", https://freesound.org/s/881369/
+kpvt_bolt.ogg           CC0 1.0       qubodup, "Pulling and Releasing Barrett M82A1 Charging Handle to Load Round 1", https://freesound.org/s/855598/
+kpvt_dry.ogg            CC0 1.0       qubodup, "Pulling and Releasing Barrett M82A1 Charging Handle to Load Round 1", https://freesound.org/s/855598/
+turret_loop.ogg         CC0 1.0       mpuffenbarger, "SFX Electric ACtuator Under Load 1.mp3", https://freesound.org/s/683806/
+turret_stop.ogg         CC0 1.0       mpuffenbarger, "SFX Electric ACtuator Under Load 1.mp3", https://freesound.org/s/683806/
+heavy_hit_metal_1.ogg   CC0 1.0       ronnyver, "Hard metal impact", https://freesound.org/s/488589/
+heavy_hit_metal_2.ogg   CC BY-NC 3.0  ForTheHorde68, "FX_Metallic_hit.wav", https://freesound.org/s/407349/
+heavy_hit_metal_3.ogg   CC BY-NC 3.0  ForTheHorde68, "FX_Metallic_hit.wav", https://freesound.org/s/407349/
+heavy_hit_earth_1.ogg   CC0 1.0       craigsmith, "S20-47 50 cal Browning machine gun bullet impacts.wav", https://freesound.org/s/675944/
+heavy_hit_earth_2.ogg   CC0 1.0       craigsmith, "S20-47 50 cal Browning machine gun bullet impacts.wav", https://freesound.org/s/675944/
+heavy_hit_earth_3.ogg   CC0 1.0       craigsmith, "S20-47 50 cal Browning machine gun bullet impacts.wav", https://freesound.org/s/675944/
+heavy_hit_earth_4.ogg   CC0 1.0       craigsmith, "S20-47 50 cal Browning machine gun bullet impacts.wav", https://freesound.org/s/675944/
+armor_hit_1.ogg         CC BY 4.0     magedu, "hammer_on_metal_plate_02.wav", https://freesound.org/s/273975/
+armor_hit_2.ogg         CC BY 4.0     magedu, "hammer_on_metal_plate_02.wav", https://freesound.org/s/273975/
+armor_hit_3.ogg         CC BY 4.0     magedu, "hammer_on_metal_plate_02.wav", https://freesound.org/s/273975/
+armor_hit_4.ogg         CC BY 4.0     magedu, "hammer_on_metal_plate_02.wav", https://freesound.org/s/273975/
+btr_idle.ogg            CC BY-NC 4.0  vanishing_points, "Diesel V8 Engine Start.wav", https://freesound.org/s/276477/
+btr_low.ogg             CC0 1.0       kyles, "truck big diesel engine work up a hill sustained rev and pass by2.flac", https://freesound.org/s/637914/
+btr_high.ogg            CC BY 4.0     nicStage, "Abbot Tank driving", https://freesound.org/s/368672/
+btr_start.ogg           CC BY-NC 4.0  vanishing_points, "Diesel V8 Engine Start.wav", https://freesound.org/s/276477/
+btr_stop.ogg            CC BY-NC 4.0  vanishing_points, "Diesel V8 Engine Start.wav", https://freesound.org/s/276477/
+btr_roll_loop.ogg       CC BY 4.0     klankbeeld, "inside car 50 km asphalt electric most 190710_0056.wav", https://freesound.org/s/477825/
+btr_inside_loop.ogg     CC0 1.0       qubodup, "Humvee - Truck Driving Inside Convoy Assault Ops (P1U5o3hkt1o)", https://freesound.org/s/160357/
+hatch_open_1.ogg        CC0 1.0       craigsmith, "G45-30-Submarine Hatch Opening.wav", https://freesound.org/s/438732/
+hatch_open_2.ogg        CC0 1.0       kyles, "metal heavy dungeon prison door unlatch open close thud rattle and hatch open close slide squeak various ext perspective on offmic +bg hostel kitchen sounds2.wav", https://freesound.org/s/407323/
+hatch_close_1.ogg       CC0 1.0       kyles, "door metal big heavy close kinda slam thud echo offmic.wav", https://freesound.org/s/406197/
+hatch_close_2.ogg       CC0 1.0       Sandermotions, "Heavy steal door closing and locking.WAV", https://freesound.org/s/275441/
+shop_buy.ogg            CC BY 4.0     kiddpark, "Cash Register", https://freesound.org/s/201159/
+shop_no.ogg             CC0 1.0       eldiariosonoro_, "Cajon_Trabado_G5  Locked_Drawer", https://freesound.org/s/540372/
 hit_flesh_1.ogg         CC0 1.0       qubodup, https://opengameart.org/content/impact (qubodupImpactMeat01.flac)
 hit_flesh_2.ogg         CC0 1.0       qubodup, https://opengameart.org/content/impact (qubodupImpactMeat02.flac)
 hit_flesh_3.ogg         CC0 1.0       JustInvoke, "Bullet Blood 3", https://freesound.org/s/138480/

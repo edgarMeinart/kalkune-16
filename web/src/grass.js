@@ -375,7 +375,8 @@ export function createGrass({ renderer, scene, camera, root, houses, meta, terra
     uniforms.uCars.value.forEach((v, i) => {
       const c = _near[i];
       if (!c) { v.set(1e6, 1e6, 1, 0); return; }
-      _nose.set(0, 0, -1).applyQuaternion(c.quat).setY(0).normalize();
+      // the shader has the size of a car: a shorter axis makes it larger (a BTR)
+      _nose.set(0, 0, -1).applyQuaternion(c.quat).setY(0).normalize().multiplyScalar(c.kind ? 0.6 : 1);
       v.set(c.pos.x, c.pos.z, _nose.x, _nose.z);
     });
   }

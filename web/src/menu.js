@@ -38,7 +38,7 @@ const TABS = [
     const guns = carried(loadKit());
     return {
       ...MOVE, ...COMMON, ShiftLeft: ['run', 'Бежать, в прицеле — не дышать'], Space: ['jump', 'Прыжок, у окна — выпрыгнуть'], KeyC: CROUCH, ControlLeft: CROUCH, KeyZ: ['prone', 'Лечь, встать'],
-      KeyE: ['door', 'Открыть, включить, сесть в машину'], KeyV: ['bipod', 'У окна: оружие на подоконник'], KeyQ: ['peekL', 'Держать: выглянуть влево'], KeyX: ['peekR', 'Держать: выглянуть вправо'], KeyR: ['reload', 'Перезарядить'], KeyB: ['mode', 'Режим огня'], KeyN: ['torch', 'Фонарь или лазер'], KeyI: ['bag', 'Снаряжение'],
+      KeyE: ['door', 'Открыть, включить, сесть в машину'], KeyV: ['bipod', 'У окна: оружие на подоконник'], KeyQ: ['peekL', 'Держать: выглянуть влево'], KeyX: ['peekR', 'Держать: выглянуть вправо'], KeyR: ['reload', 'Перезарядить'], KeyB: ['mode', 'Режим огня'], KeyN: ['torch', 'Фонарь или лазер'], KeyI: ['bag', 'Снаряжение'], KeyG: ['gr0', 'Держать: выдернуть чеку, отпустить: бросить гранату'], KeyH: ['gr2', 'Следующая граната'],
       Digit1: [guns[0], 'Основное оружие 1'], Digit2: [guns[1], 'Основное оружие 2'], Digit3: [guns[2], 'Пистолет'], Digit4: [guns[3], 'РПГ-7'], Digit5: [guns[4], 'C4'],
     };
   } },
@@ -46,6 +46,12 @@ const TABS = [
     ...COMMON, KeyW: ['gas', 'Газ'], KeyS: ['brake', 'Тормоз, потом задний ход'], KeyA: ['wheel', 'Руль влево'], KeyD: ['wheel', 'Руль вправо'], Space: ['brake', 'Тормоз'],
     ShiftLeft: ['park', 'Ручник'], KeyE: ['exit', 'Выйти'], KeyV: ['cam', 'Вид: глаза, сзади, дрон'], KeyQ: ['lean', 'Высунуться из окна'], KeyL: ['beam', 'Фары'], KeyH: ['horn', 'Гудок'],
     KeyR: ['reload', 'Перезарядить'],
+  }) },
+  { id: 'btr', icon: 'btr', name: 'БТР', slots: () => ({
+    ...COMMON, KeyW: ['gas', 'Газ, на воде — водомёт'], KeyS: ['brake', 'Тормоз, потом задний ход'], KeyA: ['wheel', 'Руль влево'], KeyD: ['wheel', 'Руль вправо'], Space: ['brake', 'Тормоз'],
+    ShiftLeft: ['park', 'Ручник'], KeyE: ['exit', 'Выйти'], KeyV: ['cam', 'Вид: изнутри, сзади, дрон'], KeyQ: ['eye', 'Наводчик: от прицела в башню'], KeyL: ['beam', 'Фары'], KeyH: ['horn', 'Гудок'],
+    KeyX: ['kpvt', 'КПВТ или ПКТ'], KeyR: ['reload', 'Новая лента'],
+    Digit1: ['wheel', 'Место водителя'], Digit2: ['eye', 'Место командира'], Digit3: ['aim', 'Место наводчика'], Digit4: ['people', 'В десант'], Digit5: ['people', 'В десант'],
   }) },
   { id: 'c4', icon: 'c4', name: 'C4', slots: () => ({ Digit5: ['c4', 'Взять заряд'], KeyT: ['timer', 'Таймер или радио'], KeyF: ['radio', 'Взорвать по радио'], KeyE: ['check', 'Обезвредить'] }) },
   { id: 'water', icon: 'water', name: 'Вода', slots: () => ({ ...MOVE, Space: ['up', 'Всплыть'], KeyC: ['down', 'Нырнуть'], ControlLeft: ['down', 'Нырнуть'], ShiftLeft: ['run', 'Плыть быстрее'] }) },
@@ -70,11 +76,14 @@ const then = () => el('i', 'then'), plus = () => el('i', 'plus', '+');
 const COMBOS = {
   foot: () => [
     [[mouse(2, true), plus(), key('ShiftLeft', true)], 'задержать дыхание'], [[mouse(1, true), then(), icon('right'), then(), mouse(1)], 'круг оружия'], [[key('KeyZ'), then(), icon('bipod')], 'пулемёт на сошки'], [[icon('eye'), plus(), key('KeyV'), then(), mouse(0)], 'с подоконника'], [[icon('eye'), plus(), key('Space')], 'выпрыгнуть из окна'],
-    [[key('ShiftLeft', true), plus(), key('KeyW', true)], 'бежать'], [[icon('ladder'), plus(), key('KeyW', true)], 'лезть по лестнице'], [[key('KeyQ', true), plus(), mouse(2, true), plus(), mouse(0)], 'стрелять из-за угла'], [[key('KeyM'), then(), key('Digit1'), key('Digit2')], 'слои карты'],
+    [[key('ShiftLeft', true), plus(), key('KeyW', true)], 'бежать'], [[icon('ladder'), plus(), key('KeyW', true)], 'лезть по лестнице'], [[key('KeyQ', true), plus(), mouse(2, true), plus(), mouse(0)], 'стрелять из-за угла'], [[key('KeyG', true), plus(), mouse(2, true)], 'бросок снизу'], [[icon('shop'), plus(), key('KeyE')], 'купить оружие'], [[key('KeyM'), then(), key('Digit1'), key('Digit2')], 'слои карты'],
   ],
   car: () => [
     [[key('KeyE'), then(), key('Digit1'), icon('right'), key('Digit5')], 'выбрать место'], [[key('KeyQ'), then(), mouse(0)], 'стрелять из окна'], [[icon('brake'), then(), key('KeyS', true)], 'задний ход'],
     [[key('KeyQ'), then(), key('Digit4'), then(), mouse(0)], 'РПГ из окна'],
+  ],
+  btr: () => [
+    [[key('KeyE'), then(), key('Digit1'), icon('right'), key('Digit8')], 'сесть'], [[key('Digit3'), then(), mouse(0)], 'стрелять из башни'], [[mouse(2, true)], 'прицел ближе'], [[mouse(1)], 'КПВТ — ПКТ'],
   ],
   c4: () => [
     [[key('Digit5'), then(), mouse(0), then(), key('KeyF')], 'взорвать по радио'], [[key('Digit5'), then(), key('KeyT'), then(), mouse(0)], 'на таймер'], [[icon('eye'), plus(), key('KeyE')], 'обезвредить'],
