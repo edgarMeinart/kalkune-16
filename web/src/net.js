@@ -6,7 +6,7 @@
 const PROD_URL = 'wss://k16.70-34-221-126.sslip.io/ws';
 const DEV_URL = 'ws://127.0.0.1:8787/ws';
 const TWO_PI = 2 * Math.PI;
-export const PROTO = 14;        // number of the wire format (PROTO of the server): `join` sends it
+export const PROTO = 15;        // number of the wire format (PROTO of the server): `join` sends it
 
 const v3 = (view, at) => [view.getFloat32(at, true), view.getFloat32(at + 4, true), view.getFloat32(at + 8, true)];
 function list(view, at, n) {

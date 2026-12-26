@@ -168,6 +168,10 @@ These requirements come from the owner. Do not change them without an instructio
 83. No square patch on the ground that looks like a puddle (owner, 2026-12-24).
 84. A player can look round a corner as in other shooters, with an animation (owner, 2026-12-24).
 85. The fences, lamp posts and signs can be knocked down, and the gates and wickets open (owner, 2026-12-24), the same for all players.
+86. The world map looks as the map of an AAA game, not as a geographic map; its heat map stays (owner, 2026-12-26). This replaces "Key 1: the relief" of requirement 53.
+87. There are places where a player buys weapons (owner, 2026-12-26). This replaces "all weapons are free" of requirement 60 for the guns with a `price` in `arsenal.json`; the modules stay free.
+88. There are hand grenades with an animation of the throw (owner, 2026-12-26).
+89. There is a BTR: its model, its inside, its weapons under the control of the driver or the crew, as in AAA games (owner, 2026-12-26).
 
 ## 2a. Build decisions
 
@@ -566,9 +570,16 @@ The owner asked for requirement 52. The other decisions in this section are agen
 The owner asked for the requirements 53 and 54. The other decisions in this section are agent decisions.
 
 1. `web/public/town_relief.bin` (in git) has the relief: the mean height of each 8 × 8 m of `data/town/ground.bin`, written by `tools/extract_map.py`. Run it again after `tools/extract_town_ground.py`.
-2. `web/src/mapWorker.js` draws the picture of the map in a worker (relief with a hillshade from the north-west, contours, water, railways, roads, buildings, names, spot heights). `web/src/worldMap.js` keeps the picture of zoom 1 and one picture of a larger zoom, moves them with the player and draws the heat, the arrow, the scale bar and the texts on them. The axes are those of the minimap (not north up).
-3. The zoom is ×1 (the whole territory), ×2, ×4, ×8, by the mouse wheel. While the world map is open, the keys 1 and 2 and the wheel do not change the weapon; the keys 3 to 5 do.
-4. A crowd is 3 or more living players within 60 m (`CROWD_MIN`, `CROWD_R`): one player with 2 others in this distance, and all players in this distance of such a player. Without a crowd the heat map has no colour and no legend. No layer shows single players or names. Spectators and dead players do not count (`game.crowd`).
+2. Modules. The world map covers the whole window; it is a drawn picture, not a survey map (owner request of 2026-12-26: a map as in AAA games, with the heat map kept). Do not add contour lines or spot heights again.
+   - `web/src/mapWorker.js` draws the ground in a worker, as square tiles of 512 px: soft relief with the light from the top left, fields, woods, water, roads, railways, houses with shadows, the fence, the fog outside it. Tile level L has 2^L px for a metre, L = −2..4. The thinnest lines have a constant width in CSS px (`ratio`).
+   - `web/src/worldMap.js` keeps the tiles, moves the view and draws all that has a constant size on the screen: names, icons, the waypoint, the arrow, the crowds. The panels (tabs, legend, scale bar, keys) are DOM: `ui`, the class `.wm` of `style.css`. The axes are those of the minimap (not north up).
+   - `web/public/town_cover.json` (in git, 202 KB) has the fields, woods, scrub, streams, tree rows and street names from `data/town/osm.json` and `data/town/town.json` (OpenStreetMap, ODbL). `python3 tools/extract_cover.py` writes it. Run it again after `tools/extract_town.py` or `tools/town_meta_2011.py`. Without this file the map shows "Карта недоступна".
+   - Memory. A tile is 1 MB. The map keeps 90 tiles at most, and the minimap 24 from 5 s after the map closes. The tiles of level −2 (the whole territory) always stay. The worker has 4 tiles to draw at a time.
+   - Frame time of `draw()` (JavaScript only, 1920 × 1080, integrated AMD GPU, 2026-12-26): 0.1 ms when nothing moves (it draws nothing), a median of 1.0 ms while the map moves, 2.0 ms with the heat, single frames to 9 ms; the minimap 0.05 ms. `frame()` in `main.js` draws no 3D picture under the open world map.
+3. Input. `updateMaps` in `main.js` sets `worldShown`; then the map takes the mouse, the view stands and the gun does not fire. The mouse moves a cursor, and at the edge of the window the map moves. The wheel zooms at the cursor, from the whole territory to 6 px for a metre. The left button moves the map; a click (less than 6 px) sets the waypoint, or removes it when the cursor is at it. The right button removes the waypoint. The slot `KeyF` goes back to the player and does not detonate the C4. The keys 1 and 2 select the layer; the other weapon keys work as before.
+   - Waypoint. `worldMap.waypoint` = `{ x, z, name }` or null; only the own page knows it. The map shows it with its distance, the minimap shows it at its rim, and a marker stands over the live picture (`guide`). It goes away when the camera is within 9 m (`ARRIVED`).
+   - Icons. `mapShops()` gives the shops of `shops.js`. `mapMarks()` gives the BTRs and the cars, but no wreck and no vehicle with another player in it: its icon would show a single player.
+4. Heat map (layer 2). A crowd is 3 or more living players within 60 m (`CROWD_MIN`, `CROWD_R`): one player with 2 others in this distance, and all players in this distance of such a player. Without a crowd the heat map has no colour and no legend. No layer shows single other players or names. Spectators and dead players do not count (`game.crowd`). The ground is dark and almost without colour, and the icons of shops and vehicles are hidden. The colours go from blue through cyan, green and yellow to red (`HEAT`): 3 players side by side are at the middle of the scale, about 7 at its end.
 5. `houseAt` in `main.js` selects the plan of house 16, 18, 20 or 14 (loggias and balconies too). A roof, house 22 and the water tower have the world map.
 6. The signs (`web/src/signs.js`) stand where the roads of `town_meta.json` cross the border of the site: 15 signs, a constant table of places. The board is 3.0 × 1.5 m. They collide, break nothing and have no holes. After a change of the roads or of the yard trees at the border, look at each sign again: it must not stand on a road or behind a tree.
 
@@ -715,7 +726,7 @@ Requirement 75. The other decisions are agent decisions. The look comes from the
 4. Silhouettes. `web/public/ui/guns.webp` has one row of 300 × 124 px for each gun in the order of `arsenal.json`, made from the icons of the inventory (`drawIcon` of `icons.js`) at a device pixel ratio of 2. A new gun needs its row and a new `GUN_ROWS` in `glyphs.js`.
 5. Pictures. `door.webp`, `wall.webp` and `look_0.webp`..`look_7.webp` in `web/public/ui/` are screenshots of the game: the landing of section B, floor 2, at 21:30 with its lamp, and the 8 looks in front of it. A new look needs its picture.
 6. Stages. Each page is 1920 × 1080 px and `fit` scales it. The start page covers the window from its bottom; the other pages fit into it. The HUD uses `zoom` with the factor `--hud` (window height × the option "Размер значков").
-7. The minimap shows the rooms (11 m to each side) in a house, else the houses and the roads (30 m to each side).
+7. The minimap shows the rooms (11 m to each side) in a house. Outside it shows the ground of the world map (section 2l) with the shops, the vehicles and the waypoint: 60 m to each side on foot (`MINI_M`), 130 m in a vehicle (`MINI_CAR_M`). The nearest shop and the nearest BTR stay on its rim up to 600 m, the waypoint at each distance.
 8. The font is Fira Sans Extra Condensed (OFL, `web/src/font/`), Latin, Latin Extended and Cyrillic. Do not use Sofia Sans: its Cyrillic has the Bulgarian letter forms.
 9. A headless Chromium draws 1 frame in a second in a tab that is not in front, and refuses the mouse lock there: call `page.bringToFront()` before a check.
 
@@ -782,6 +793,30 @@ GitHub Pages allows 1 GB for a site. The owner asked to move the tiles to the ho
 7. The host does not answer. A tile that fails is asked again after 5 s, 10 s, 20 s … 2 min; a load that gets nothing for 15 s is a fault. Without its detail file a tile stands with the simple houses, without its base tile the far layer shows. The first answer ends all waits (`Backoff.retryNow`), and a tile with simple houses is replaced in one frame. `k16.town.state()`: `failed`, `simple`.
 8. Dev server. It serves the files of `web/public/`; a file that is not there comes from the host (a redirect to the version of the index). `?tiles=<address>` takes all of them from another store.
 9. A test store: `K16_ROOT=/opt/k16/<name>-test K16_TILES=<address>/files tools/tiles.py push`. The firewall of the host refuses the 6th new ssh connection in 30 s: the tool uses one.
+
+## 2y. Dealers, money, grenades
+
+The owner asked for the requirements 87 and 88. The other decisions in this section are agent decisions. The rules are in the README of the server ("Hand grenades", "Money and arms dealers").
+
+1. Dealers. `web/src/shops.json` has their places (`x`, `z`, `yaw`; the customer stands on the −z side of the tent). `shops.js` puts the tent, real guns on the rack and the counter, and the dealer there; the height comes from a ray when the ground is loaded. After a change run `tools/points.py` of the server: it checks the distance to the same places. A place needs 6 × 7 m of level ground without trees.
+2. The page of the goods is `shopView.js` (key E at the counter). A bought gun goes into the hand at once. The inventory shows the price of a gun that the player does not own. Free: ПМ, ТТ, АК-74М, АКС-74У, СВД, MP5, the RPG-7 and C4. The currency is the lats (Ls) of 2011.
+3. Prices are in `arsenal.json` (`price` of a gun, the list `gear`). The server has a copy: `tools/points.py`, then deploy both.
+4. Grenades. Key G down: the pin; up: the throw; with the right mouse button from below; key H: the next kind; a number key puts it back. `throwView.js` moves the first-person hands, `actors.js` (`throwStart`, `throwRelease`, `throwCancel`) those of the others through the actions `Pin0`..`Unpin` of `ACTS`. `grenadeFlight.js` is the flight (pure functions, tests), `grenades.js` the grenades in the world with the blast and the smoke.
+5. The page of the thrower owns the way: bounces go to the others with `gmove`, the end with `gboom`. A grenade breaks glass, lamps and tyres; it makes no hole and no crater.
+6. Models: `blender/build_gear.py` makes `gear.glb` and `gear_meta.json` (the grenades, the tent with its collision boxes) and packs them. The page loads them after the start (`loadGear` in `main.js`).
+7. Debug: `k16.game.grip(true|false)`, `k16.game.nextNade()`, `k16.game.grenades.blast(kind, point)`, `.addCloud(point, s)`, `k16.shops.state()`, `k16.shopView.open(k16.shops.list[i])`. Without a server the shop gives everything for nothing.
+
+## 2z. The BTR-80
+
+The owner asked for the requirement 89. The other decisions in this section are agent decisions. The rules are in the README of the server ("The BTR-80").
+
+1. Model. `blender/build_btr.py` makes `data/glb/btr.glb` and `web/public/btr_meta.json`; then `tools/pack_glb.sh btr.glb`. No outside model or texture. The meta has the seats, eyes, exits, hinges, axles, limits of the guns and the convex pieces of the collision in the frame of the vehicle (forward −Z). Its vertex colours carry the hue, the dirt and the rust: a material without them looks pale.
+2. Client. `vehicles.js` has one table of kinds: 0 = Moskvich, 1 = BTR-80 (`btr.js`: numbers, gears, turret, crew). Do not write a number of one kind into the common code. `btrGuns.js` has the KPVT and the PKT.
+3. Homes: `btrs` of `web/public/cars.json` (`x`, `y`, `z`, `yaw`). The ground grid of the server does not reach all of them, so `y` is in the file. After a change run `tools/points.py` of the server.
+4. The operator of the guns = the gunner, or the driver while nobody is the gunner. All pages turn the turret at the same limited rate to the view of the operator, which each snapshot has.
+5. Keys in a BTR: 1 to 3 = driver, commander, gunner; 4 and 5 = the next free troop seat; X = the other gun; R = a new belt; V = the view; right mouse button or Q = the sight.
+6. It has no dents, no glass and no lost doors, and it swims: the client sends no `flood` for it.
+7. The guns cannot aim lower than −4°, as the real ones: a near target is under the line of fire.
 
 ## 3. Directions
 
@@ -910,7 +945,9 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`web/public/town_far.glb`, `town_parts.glb`|The far layer and the parts (fence panel, pillar, sleeper, pole, sign, barrier, the warm-up quads) with the materials of the territory.|
 |`web/src/town.js`|The territory in the game: the materials, the far layer, the streaming of the tiles, the lit windows, the HUD texts, the warm-up. Debug: `k16.town.state()`.|
 |`tools/extract_map.py`|Writes `web/public/town_relief.bin`, the relief of the world map (section 2l). Run it with the Python of Blender.|
-|`web/src/worldMap.js`, `web/src/mapWorker.js`|The world map under key M (section 2l). Debug: `k16.worldMap.state()`, `.layer`, `.zoomBy(dir)`.|
+|`tools/extract_cover.py`|Writes `web/public/town_cover.json`, the fields, woods, streams and street names of the world map (section 2l). The system Python is enough.|
+|`web/src/worldMap.js`|The world map under key M: view, tiles in the memory, names, icons, waypoint, heat, panels; the ground of the minimap (section 2l). Debug: `k16.worldMap.state()`, `.layer`, `.zoomBy(dir)`, `.center()`, `.waypoint`.|
+|`web/src/mapWorker.js`|The worker that draws the tiles of the ground for `worldMap.js` (section 2l).|
 |`web/src/signs.js`|The signs at the roads that leave the site (section 2l).|
 |`web/src/townWorker.js`|Decodes a tile GLB off the main thread: meshes, collision columns, height field, part instances, trees.|
 |`web/src/townCollide.js`|`TileCollision`, `TownCollision`: the collision of the loaded tiles for `destruction.world` and `physics.js`.|
@@ -938,6 +975,10 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`web/src/inventory.js`|The inventory (key I). Debug: `k16.inv.open()`, `.close()`, `.state()`, `.set(gun, slot, id)`, `.carry(slot, gun)`, `.select(gun)`.|
 |`blender/build_attachments.py`|The models of the modules. Writes `data/glb/attachments.glb`.|
 |`web/src/hud.js`, `web/src/glyphs.js`|The HUD and its pictograms (section 2t).|
+|`web/src/btr.js`, `web/src/btrGuns.js`, `blender/build_btr.py`|The BTR-80 (section 2z).|
+|`web/src/shops.js`, `web/src/shops.json`, `web/src/shopView.js`|The arms dealers, their places, the page of their goods (section 2y).|
+|`web/src/grenades.js`, `web/src/grenadeFlight.js`, `web/src/throwView.js`|The hand grenades: the world, the flight, the first-person hands (section 2y).|
+|`blender/build_gear.py`|Builds the grenades and the tent of a dealer: `gear.glb`, `gear_meta.json`.|
 |`web/src/start.js`|The entry of the page: the start page, the graphics options, the loading of `main.js` (section 2t).|
 |`web/src/menu.js`, `web/src/binds.js`|The menus with the options of the player, and the keys (section 2t).|
 |`web/public/ui/`, `web/src/font/`|The pictures of the menus, the silhouettes of the guns, the font (section 2t).|

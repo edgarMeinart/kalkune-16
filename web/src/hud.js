@@ -8,6 +8,7 @@ const $ = (id) => document.getElementById(id);
 const LOW_HP = 30;            // the figure and its number are red
 const TICKS_MAX = 45;         // a larger magazine: tens and the rest
 const SLOTS_S = 1.2;          // s: the 5 weapons after a change
+const PURSE_S = 4;            // s: the money after a change
 const NOTE_S = 2;             // s: a note under the crosshair
 const FEED_S = 6, FEED_MAX = 5;
 const HURT_S = 1.4;           // s: the arc toward the shooter
@@ -47,10 +48,24 @@ const CAR_SVG = `<svg viewBox="-14 0 158 250" aria-hidden="true">
   <rect class="seat" x="34" y="98" width="27" height="27" rx="5"/><rect class="seat" x="69" y="98" width="27" height="27" rx="5"/>
   <rect class="seat" x="27" y="150" width="22" height="27" rx="5"/><rect class="seat" x="54" y="150" width="22" height="27" rx="5"/><rect class="seat" x="81" y="150" width="22" height="27" rx="5"/></svg>`;
 
+// The BTR from above, the front up: the hull, the 8 wheels, the seats, the turret (it turns).
+const BTR_Y = [44, 82, 128, 166], BTR_SEATS = [[46, 50], [84, 50], [65, 84], [53, 122], [77, 122], [53, 144], [77, 144], [53, 166]];
+const BTR_SVG = `<svg viewBox="-14 -44 158 290" aria-hidden="true">
+  ${BTR_Y.flatMap((y) => [6, 110]).map((x, i) => `<rect class="tyre" x="${x}" y="${BTR_Y[i >> 1]}" width="14" height="31" rx="4"/>`).join('')}
+  <path class="shell" d="M47 12h36l17 24v178l-10 16H40l-10-16V36z"/><path class="line" d="M32 38h66"/>
+  ${BTR_SEATS.map(([x, y]) => `<circle class="seat" cx="${x}" cy="${y}" r="7"/>`).join('')}
+  <path class="look" d="M65 84L43 -36A124 124 0 0 1 87 -36z"/>
+  <g class="turret"><circle cx="65" cy="84" r="22"/><path d="M62.500 62V-8h5v70zM72 63V26h3v38z"/></g></svg>`;
+// The sight of the gunner (1PZ-2): the chevron of the aim point, the lead marks beside it, the ladder below it.
+const SIGHT_SVG = `<svg viewBox="-500 -500 1000 1000" aria-hidden="true">
+  <g class="ret"><path d="M-14 22L0 0l14 22"/><path d="M0 60v44M0 128v26M0 180v16M0 224v10M-9 60h18M-15 104h30M-9 154h18M-15 196h30"/>
+  ${[1, 2, 3, 4].map((i) => [-1, 1].map((s) => `<path d="M${s * i * 62} ${i % 2 ? -11 : -20}v${i % 2 ? 22 : 40}"/>`).join('')).join('')}
+  <path d="M-430 0h130M300 0h130M0 -430v110"/></g></svg>`;
+
 export function createHud() {
   const ui = {
     hud: $('hud'), body: $('body'), gun: $('gun'), slots: $('slots'), car: $('car'), feed: $('feed'), note: $('toast'), hint: $('hint'), dead: $('dead'),
-    acts: $('acts'), dirs: $('dirs'), breath: $('breath'), air: $('air'), boom: $('boom'),
+    nades: $('nades'), purse: $('purse'), acts: $('acts'), dirs: $('dirs'), breath: $('breath'), air: $('air'), boom: $('boom'),
   };
   const flash = $('flash');
   const sig = {};
@@ -62,7 +77,7 @@ export function createHud() {
   const breath = ring('aim'), air = ring('lungs'), boom = ring('fire2', 'bad');
   ui.breath.append(breath);
   ui.air.append(air);
-  let noteTimer = 0, slotsTimer = 0;
+  let noteTimer = 0, slotsTimer = 0, purseTimer = 0;
 
   // ---- the car
   const lamps = icon('beam'), park = icon('park'), foot = icon('brake'), stall = icon('gauge', 'bad ban'), flood = el('span', 'flood');
@@ -72,6 +87,34 @@ export function createHud() {
   ui.car.append(carKeys, dash);
   const tyres = [...plan.querySelectorAll('.tyre')], seats = [...plan.querySelectorAll('.seat')], engine = plan.querySelector('.engine');
   let seatKey = '', keysUntil = 0;
+
+  // ---- the BTR
+  const btr = el('div'), sight = el('div'), mark = el('div');
+  btr.id = 'btr';
+  sight.id = 'sight';
+  mark.id = 'gunmark';
+  sight.innerHTML = SIGHT_SVG;
+  btr.hidden = sight.hidden = mark.hidden = true;
+  ui.hud.prepend(sight);
+  ui.hud.append(mark, btr);
+  const bPlan = el('span', 'plan'), bKeys = el('div', 'carkeys'), bGuns = el('div', 'belts'), bDash = el('div', 'dash'), bNum = el('div', 'num');
+  const bLamps = icon('beam'), bPark = icon('park'), bFoot = icon('brake'), bWater = icon('water'), bKmh = el('b', 'kmh'), bGear = el('b', 'gear'), bLife = el('b', 'life');
+  bPlan.innerHTML = BTR_SVG;
+  bNum.append(bGuns);
+  const bRow = el('div', 'row');
+  bRow.append(bWater, bLamps, bFoot, bPark, bKmh, bGear);
+  bNum.append(bRow);
+  bDash.append(bNum, bPlan);
+  btr.append(bKeys, bDash);
+  bPlan.append(bLife);
+  const bTyres = [...bPlan.querySelectorAll('.tyre')], bSeats = [...bPlan.querySelectorAll('.seat')], bTurret = bPlan.querySelector('.turret'), bLook = bPlan.querySelector('.look'), bShell = bPlan.querySelector('.shell');
+  const belts = ['kpvt', 'pkt'].map((name) => {
+    const n = el('div', 'belt'), r = ring(name), t = el('b');
+    n.append(t, r);
+    bGuns.append(n);
+    return { n, r, t };
+  });
+  let crewKey = '';
 
   let want = { key: null, parts: null, text: '' };
   const arcs = [];       // { node, yaw (rad, the way to the shooter), until }
@@ -117,6 +160,19 @@ export function createHud() {
       ui.gun.replaceChildren(gunIcon(g.w), row);
       ui.gun.classList.toggle('loading', g.reload != null);
       ui.gun.setAttribute('aria-label', `Патроны ${g.n} из ${g.max}`);
+    },
+    /** The grenades: `counts` of the 3 kinds, `k` = the one that key G throws; null = none in the hand (dead, in a car). */
+    nades(counts, k) {
+      if (!fresh('nades', counts && `${counts}|${k}|${label('KeyG')}`)) return;
+      ui.nades.hidden = !counts;
+      if (counts) fill(ui.nades, [keycap(label('KeyG')), ...counts.flatMap((n, i) => (i === k || n ? [icon(`gr${i}`, i === k ? (n ? 'on' : 'dim') : 'dim'), ...(i === k ? [el('b', '', String(n))] : [])] : []))], `Гранаты: ${counts.join(', ')}`);
+    },
+    /** The money for some seconds, with its change `gain`. */
+    purse(money, gain = 0) {
+      fill(ui.purse, [icon('money'), el('b', '', String(money)), ...(gain ? [el('span', gain > 0 ? 'good' : 'bad', `${gain > 0 ? '+' : '−'}${Math.abs(gain)}`)] : [])], `Деньги: ${money}`);
+      ui.purse.classList.add('on');
+      clearTimeout(purseTimer);
+      purseTimer = setTimeout(() => ui.purse.classList.remove('on'), PURSE_S * 1000);
     },
     /** The carried weapons for a moment, `w` = the one in the hand. */
     slots(list, w) {
@@ -224,6 +280,68 @@ export function createHud() {
         boom.set(h.boom / 10);
         fill(ui.boom, [boom, keycap(label('KeyE')), locked ? icon('closed', 'bad ban') : icon('exit')], `Взрыв через ${boomS} с`);
       }
+    },
+    /**
+     * The own BTR: `h` = vehicles.hud and { id, s (the seat), ids (who sits where), lights, turret, look (rad against the
+     * hull), fires (he works the guns), gun (0, 1), belts ([{ n, max, part }]), swims }; null = not in one.
+     */
+    crew(h) {
+      if (!h) {
+        if (fresh('btr', null)) { btr.hidden = ui.boom.hidden = true; ui.hud.classList.remove('crew'); crewKey = ''; }
+        return;
+      }
+      ui.hud.classList.add('drives', 'crew');
+      const now = performance.now(), key = `${h.id}|${h.s}|${h.fires}`;
+      if (crewKey !== key) {
+        crewKey = key;
+        keysUntil = now + CAR_KEYS_S * 1000;
+        const keys = [['KeyE', 'exit'], ['KeyV', 'cam']];
+        if (h.fires) keys.push(['KeyX', 'kpvt'], ['KeyR', 'reload']);
+        if (h.s === 2) keys.push(['KeyQ', 'eye']);
+        if (h.s === 0) keys.push(['KeyL', 'beam']);
+        fill(bKeys, [keycap('1–5'), icon('people'), ...keys.flatMap(([k, g]) => [keycap(label(k)), icon(g)])]);
+      }
+      if (fresh('btrkeys', now < keysUntil)) bKeys.classList.toggle('on', now < keysUntil);
+      const deg = (a) => (-a * 180 / Math.PI).toFixed(1);
+      if (fresh('btrturret', deg(h.turret))) bTurret.style.transform = `rotate(${deg(h.turret)}deg)`;
+      if (fresh('btrlook', deg(h.look))) bLook.style.transform = `rotate(${deg(h.look)}deg)`;
+      const boomS = h.boom === null ? -1 : Math.ceil(h.boom), v = Math.round(h.kmh);
+      if (!fresh('btr', [v, h.gear, h.engine, h.flat, h.handbrake, h.braking, h.lights, h.swims, boomS, h.s, h.ids.map(Boolean), h.fires, h.gun, h.belts.map((b) => `${b.n}/${b.part === null ? '' : Math.round(b.part * 40)}`)].join('|'))) return;
+      btr.hidden = false;
+      bKmh.textContent = v;
+      bGear.textContent = h.gear;
+      bLife.textContent = h.engine;
+      bPlan.classList.toggle('bad', h.engine < 35);
+      bShell.style.fill = `color-mix(in srgb, rgba(16, 19, 24, .6) ${h.engine}%, rgba(200, 40, 30, .75))`;
+      bLamps.classList.toggle('off', !h.lights);
+      bPark.classList.toggle('off', !h.handbrake);
+      bFoot.classList.toggle('off', !h.braking);
+      bWater.hidden = !h.swims;
+      bGuns.hidden = !h.fires;
+      bTyres.forEach((t, i) => t.classList.toggle('bad', !!((h.flat >> i) & 1)));
+      bSeats.forEach((t, i) => { t.classList.toggle('taken', !!h.ids[i]); t.classList.toggle('own', i === h.s); });
+      belts.forEach(({ n, r, t }, i) => {
+        const b = h.belts[i];
+        n.classList.toggle('on', h.gun === i && h.fires);
+        n.classList.toggle('loading', b.part !== null);
+        n.classList.toggle('bad', b.part === null && b.n <= b.max * 0.2);
+        t.textContent = b.part === null ? b.n : '';
+        r.set(b.part === null ? b.n / b.max : b.part);
+      });
+      ui.boom.hidden = boomS < 0;
+      if (boomS >= 0) {
+        boom.set(h.boom / 10);
+        fill(ui.boom, [boom, keycap(label('KeyE')), icon('exit')], `Взрыв через ${boomS} с`);
+      }
+    },
+    /** The guns of the BTR: { x, y (−1..1: where the shots go now), on, blocked, zoom (0 = no sight, 1 = near, 2 = far) }; null = none. */
+    sight(g) {
+      const zoom = g?.zoom ?? 0;
+      if (fresh('sight', zoom)) { sight.hidden = !zoom; ui.hud.classList.toggle('sighted', !!zoom); sight.classList.toggle('far', zoom > 1); }
+      if (fresh('markon', !!g?.on)) mark.hidden = !g?.on;
+      if (!g?.on) return;
+      if (fresh('markbad', g.blocked)) mark.classList.toggle('bad', g.blocked);
+      mark.style.transform = `translate(${(g.x * innerWidth / 2).toFixed(1)}px, ${(-g.y * innerHeight / 2).toFixed(1)}px)`;
     },
     /** The picture after the own death: without colour (`gray` 0..1), the light of a cut (`white` 0..1). */
     grade(gray, white) {

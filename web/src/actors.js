@@ -25,7 +25,15 @@ const LOOPS = ['Idle', 'Walk', 'Jog', 'Sprint', 'CrouchIdle', 'CrouchWalk', 'Jum
 const SILLS = ['Sill0', 'Sill1', 'Sill2', 'Sill3', 'Sill4', 'Sill5'];      // the heights: `sills` of anims_meta.json
 const MORE = ['SwimIdle', ...SILLS, 'StepL', 'StepR', 'JumpStart', 'JumpLand', 'TurnL', 'TurnR'];
 /** The actions that a client tells the others (`act {a}`: the index): a clip once, over the pose of the moment. */
-export const ACTS = ['Vault', 'Use', 'Take'];
+// (from `Pin0` on: the throw of a grenade, `throwAct`)
+export const ACTS = ['Vault', 'Use', 'Take', 'Pin0', 'Pin1', 'Pin2', 'Over', 'Under', 'Unpin'];
+/** The action `name` of ACTS on `actor`. */
+export function doAct(actor, name) {
+  if (name.startsWith('Pin')) actor.throwStart(+name[3]);
+  else if (name === 'Unpin') actor.throwCancel();
+  else if (name === 'Over' || name === 'Under') actor.throwRelease(name === 'Under');
+  else actor.playAct(name);
+}
 const LOWER_BONES = /^(pelvis|thigh_[lr]|calf_[lr]|foot_[lr]|ball_[lr]|Root)$/;
 const SPINE = ['spine_01', 'spine_02', 'spine_03'];
 const UP = new THREE.Vector3(0, 1, 0);
@@ -99,6 +107,7 @@ const _e = new THREE.Euler(), _q3 = new THREE.Quaternion(), _hipPos = new THREE.
 // (empty `eye`); lens = the eye lens of a scope (empty `lens`: x, y, z, extra r). `fit` of attachments.js gives the line
 // of the sight that is on the weapon in the hand.
 const LEGS_TIME = 0.25;                 // s: the legs of a bipod open or fold
+const CROUCH_UP = 0.45;                 // rad: the chest of a crouched player who throws a grenade
 const PRONE_TIME = 0.25;                // s: the upper body goes into the prone aim pose
 const CARRY_TIME = 0.22;                // s: the gun goes down for a sprint, or up
 const AIR_MIN = 0.07;                   // s: shorter than this is a step of a stair
@@ -110,6 +119,8 @@ const SWIM_HIPS = 1.06, SWIM_UP = 0.34; // m: the hips in SwimFwd; the body high
 const wrap = (a) => a - 2 * Math.PI * Math.round(a / (2 * Math.PI)), frac = (x) => x - Math.floor(x);
 const over = (k) => (k > 0.9999 ? 1e4 : k / (1 - k));      // the mixer weight for the part `k` of the pose
 const HOLD_MAX = 4, HOLD_TIRED = 3;     // s: breath held at most; s of heavier sway after it
+
+const THROW_CLIPS = ['ThrowReady', 'ThrowOver', 'ThrowUnder'];      // each also with `Low`: of a player who lies
 
 // ---------------------------------------------------------------- materials
 const ACTOR_VERTEX = `
@@ -498,6 +509,7 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
   // graphics option: the characters of the other players and their guns cast shadows (the own arms never do)
   let castShadows = false;
   let charge = null;          // the model of the charge (setCharge)
+  let grenades = null;        // the models of the grenades: f1, rgd5, rdg2 (setGrenades)
   const all = new Set();      // living Actor objects
   const setCast = (root, on) => root.traverse((o) => { if (o.isMesh) o.castShadow = on; });
   const lookGeo = new Map();  // mask (bit of the look, or with the bit of the first person) -> mesh of a file -> its levels (first person: its geometry)
@@ -662,6 +674,9 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
       this.held = null;               // the charge (C4) in the right hand: { obj, arm (the clip of the arm) }
       this.heldK = 0;                 // 0 .. 1: the arm holds it up
       this.heldAway = 0;              // s: the hand is empty (the charge is on the wall)
+      this.throwing = null;           // a grenade in the left hand (throwStart)
+      /** `onThrow(kind, p)`: the grenade leaves the hand at the world point `p`. */
+      this.onThrow = null;
       this.sill = null;               // the second clip of the pose at a sill (setSill)
       this.sillK = 0;                 // its part
       this.springs = new Map();       // bone -> { ax, w }
@@ -720,6 +735,7 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
       this.weaponKey = key;
       this.unpose();
       this.dropHeld();
+      this.endThrow();
       this.over.use(null);
       if (this.weaponObj) this.weaponObj.removeFromParent();
       this.weaponObj = this.S = null;
@@ -807,6 +823,80 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
       this.held.arm.setEffectiveWeight(over(0.999 * this.heldK * this.heldK * (3 - 2 * this.heldK)));
     }
 
+    // ---- a grenade
+    /** The left hand takes grenade `kind` (0 F-1, 1 RGD-5, 2 RDG-2b), pulls the pin and waits behind the ear. */
+    throwStart(kind) {
+      const src = grenades?.[kind];
+      if (!src || !this.alive || this.seated) return;
+      this.endThrow();
+      const at = more.throw[this.L.body].hold[kind === 2 ? 'stick' : 'egg'], obj = src.obj.clone();
+      obj.position.fromArray(at.p);
+      obj.quaternion.fromArray(at.q).multiply(_q.setFromAxisAngle(UP, src.turn));
+      obj.visible = false;
+      setCast(obj, castShadows);
+      if (this.shadowOnly) obj.traverse((o) => o.layers.set(SHADOW_LAYER));
+      this.bones.hand_l.add(obj);
+      const pin = obj.getObjectByName(src.pin);
+      const acts = THROW_CLIPS.map((n) => [n, `${n}Low`].map((c) => {
+        const a = this.mixer.clipAction(this.B.clips[c]).reset().setEffectiveWeight(0).play();
+        a.timeScale = 0;      // stepThrow sets its time
+        return a;
+      }));
+      this.throwing = { kind, obj, pin, acts, i: 0, t: 0, k: 0, want: null, low: this.crouched ? 1 : 0 };
+    }
+
+    /** The throw: over the arm, or `soft` from below. During the pin: when it is out. */
+    throwRelease(soft = false) {
+      if (this.throwing?.i === 0) this.throwing.want = soft ? 2 : 1;
+    }
+
+    /** The grenade goes back to the vest. */
+    throwCancel() {
+      const T = this.throwing;
+      if (!T || T.out) return;
+      T.out = true;
+      T.obj.visible = false;
+    }
+
+    endThrow() {
+      const T = this.throwing;
+      if (!T) return;
+      T.obj.removeFromParent();
+      for (const a of T.acts.flat()) a.stop();
+      this.throwing = null;
+    }
+
+    /** The clock of the throw (also of a player out of the view); the weights of its clips. */
+    stepThrow(dt) {
+      const T = this.throwing, M = more.throw;
+      if (!T) return;
+      // the others see a throw that is on its way at once: a late pin goes at twice its speed
+      T.t += T.i === 0 && T.want !== null ? 2 * dt : dt;
+      if (T.i === 0) {
+        if (!T.out) T.obj.visible = T.t >= M.grab;
+        if (T.pin && T.t >= M.pin) T.pin.visible = false;
+        if (T.want !== null && T.t >= M.ready) { T.i = T.want; T.t = 0; }
+      }
+      const info = T.i === 0 ? null : T.i === 1 ? M.over : M.under;
+      if (info && T.obj.visible && T.t >= info.release) {
+        this.group.updateMatrixWorld(true);
+        T.obj.getWorldPosition(_a);
+        T.obj.visible = false;
+        this.onThrow?.(T.kind, _a);
+      }
+      const dur = info ? info.dur : M.ready;
+      if (T.out || (info && T.t > dur - 0.22)) T.k -= dt / 0.22;
+      else T.k = Math.min(1, T.k + dt / 0.1);
+      // the hips of a crouch lean ahead: the chest goes back up, else the gun in the one hand touches the ground
+      T.low = THREE.MathUtils.clamp(T.low + (this.crouched && !this.lay ? dt : -dt) / 0.2, 0, 1);
+      if (T.k <= 0 && (T.out || info)) { this.endThrow(); return; }
+      const k = T.k * T.k * (3 - 2 * T.k), p = this.proneT * this.proneT * (3 - 2 * this.proneT);
+      T.acts.forEach((two, i) => two.forEach((a, low) => {
+        a.setEffectiveWeight(i === T.i ? over(k) * (low ? p : 1 - p) : 0);
+        a.time = Math.min(1, T.t / dur) * a.getClip().duration;
+      }));
+    }
+
     /**
      * The legs at a sill `h` m above the feet (null: he is not at one): the base is the clip of the height below it;
      * returns its name. The clip of the height above it gets its part here.
@@ -880,6 +970,7 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
       const name = st.seat === 'drive' ? 'Drive' : 'Sit';
       this.setSill(dt, null);
       this.stepHeld(dt, false);
+      this.endThrow();
       this.riding = !!st.ride;
       this.feetK = 1;
       if (st.ride) {
@@ -1040,10 +1131,12 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
       this.swimTilt(dt, st, full && st.swims, s);
       name = this.setSill(dt, name === SILLS[0] ? st.sill ?? SILL_USUAL : null) ?? name;
       this.stepHeld(dt, !st.swims && !st.ladder && !st.thrown && !prone);
+      if (full || st.thrown) this.throwCancel();
+      this.stepThrow(dt);
       this.setBase(name, scale, full);
       // the hands and the feet stay on the rungs: the time of the clip is the height
       if (st.ladder) this.base.time = frac(st.ladder.h / (2 * more.rung)) * this.base.getClip().duration;
-      const carries = name === 'Sprint' && scale > 0 && this.carry && this.busy === 0 && !this.over.shot;
+      const carries = name === 'Sprint' && scale > 0 && this.carry && this.busy === 0 && !this.over.shot && !this.throwing;
       this.carryT = THREE.MathUtils.clamp(this.carryT + (carries ? dt : -dt) / CARRY_TIME, 0, 1);
       // an armed player who walks: the chest turns against the hips
       this.swing = armed && !full && (name === 'Walk' || name === 'Jog' || name === 'CrouchWalk') ? Math.min(1, s / 2) : 0;
@@ -1197,7 +1290,7 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
       // the up axis of the actor: the car can tilt
       const up = this.seated ? _up.copy(UP).applyQuaternion(this.group.quaternion) : UP;
       // the yaw turn, then the pitch turn of each spine bone: one world turn qPitch · qYaw
-      const pitch = this.pitch * (1 - 0.5 * this.proneT);
+      const T = this.throwing, pitch = this.pitch * (1 - 0.5 * this.proneT) + (T ? CROUCH_UP * T.k * T.low : 0);
       for (const name of SPINE) this.turn(bones[name], _q.setFromAxisAngle(right, pitch / 3).multiply(_qy.setFromAxisAngle(up, this.twist / 3)));
       if (this.swing && !this.seated && this.base) {
         const a = this.base.time / this.base.getClip().duration * 2 * Math.PI, k = this.swing * (1 - this.carryT);
@@ -1452,6 +1545,7 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
     die(hit = {}) {
       if (!this.alive) return;
       this.alive = false;
+      this.endThrow();
       this.springs.clear();
       this.mixer.stopAllAction();
       this.group.visible = true;
@@ -1536,6 +1630,7 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
       this.unpose();
       this.over.use(null);
       this.dropHeld();
+      this.endThrow();
       this.sill = this.sillName = null;
       this.sillK = 0;
       this.riding = false;
@@ -1758,8 +1853,9 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
       } else this.held = 0;
       this.hold += (hold - this.hold) * Math.min(1, dt * 5);
       const S = this.S;
-      if (S.legs) this.legsT = moveLegs(S, this.legsT, !!move.legs, dt);
-      const A = S.sway * (move.sway ?? (move.crouched ? 0.6 : 1)) * (1 + move.speed / 1.5) * this.hold;
+      // no gun: empty hands that throw a grenade (throwView.js)
+      if (S?.legs) this.legsT = moveLegs(S, this.legsT, !!move.legs, dt);
+      const A = (S?.sway ?? 0) * (move.sway ?? (move.crouched ? 0.6 : 1)) * (1 + move.speed / 1.5) * this.hold;
       const t = this.t;
       const breathYaw = A * (0.6 * Math.sin(1.3 * t) + 0.4 * Math.sin(0.7 * t + 1));
       const breathPitch = 0.8 * A * (0.6 * Math.sin(1.9 * t + 0.5) + 0.4 * Math.sin(0.9 * t));
@@ -1860,6 +1956,20 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
     vestItem: () => vest?.clone() ?? null,
     /** The model that a player with C4 has in the hand. */
     setCharge(model) { charge = model; },
+    /** The grenades in the hands of the others: { f1, rgd5, rdg2 } as `setModels` of throwView.js. */
+    setGrenades(set) {
+      grenades = ['f1', 'rgd5', 'rdg2'].map((n) => {
+        const obj = set[n].clone(), part = (what) => { let r = null; obj.traverse((o) => { if (o.name.endsWith(`_${what}`)) r ??= o; }); return r; };
+        obj.position.set(0, 0, 0);
+        obj.quaternion.identity();
+        obj.updateMatrixWorld(true);
+        // the lever lies under the thumb
+        const lever = part('lever'), at = lever && _box.setFromObject(lever).getCenter(_a);
+        return { obj, pin: (part('cap') ?? part('pin'))?.name, turn: at ? Math.atan2(at.z, at.x) : 0 };
+      });
+    },
+    /** `throw` of anims_meta.json: the numbers of the hands for throwView.js. */
+    throwData: more.throw,
     pg7v: () => weapons.pg7v.clone(),
     /** Once per frame before the actors update: view frustum for their culling. */
     beginFrame(cam) {
@@ -1882,6 +1992,7 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
         for (const o of a.meshes) o.castShadow = on;
         if (a.weaponObj) setCast(a.weaponObj, on);
         if (a.held) setCast(a.held.obj, on);
+        if (a.throwing) setCast(a.throwing.obj, on);
       }
     },
   };

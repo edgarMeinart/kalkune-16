@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-26
 
+- A BTR-80 to drive, with its cabin, crew seats, a 14.5 mm and a 7.62 mm gun; hand grenades and smoke; arms dealers and money (six guns cost money now); a new world map and minimap with a waypoint. [Details](changelog/2026-12-26-btr-map-shops.md)
 - The water mill "Laucesas dzirnavas" stands as in 2011: the ruin over the stream with its fall and wet stone chambers, the brick store with the old machines inside, the yard, the garden with the red wagon. The fence of the territory goes round it. [Details](changelog/2026-12-26-mill.md)
 
 ## 2026-12-25
