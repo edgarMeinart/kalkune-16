@@ -275,7 +275,7 @@
    "s0": 275.0,
    "s1": 300.0,
    "road": {
-    "surface": "sett",
+    "surface": "dirt",
     "width": null,
     "wear": 3,
     "potholes": 1,
@@ -315,7 +315,7 @@
    "s0": 300.0,
    "s1": 325.0,
    "road": {
-    "surface": "sett",
+    "surface": "dirt",
     "width": null,
     "wear": 3,
     "potholes": 1,
