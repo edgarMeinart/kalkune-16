@@ -180,3 +180,18 @@ test('a player stands on the roof and not in the hull', async () => {
   expect(at(1.6, 0, 1).normal.x).toBeGreaterThan(0.9);
   expect(at(2.2, 0, 1)).toBe(false);
 }, SLOW);
+
+test('what it hit can go before the next step: the crash is still counted, the game goes on', async () => {
+  const g = await drive(), { world, RAPIER } = g.physics, crashes = [];
+  g.V.onCrash = (e) => crashes.push(e);
+  const post = world.createCollider(RAPIER.ColliderDesc.cylinder(2, 0.35).setTranslation(0, 1.5, g.C.pos.z - 9).setCollisionGroups(g.physics.GROUP_STATIC));
+  g.C.body.setLinvel({ x: 0, y: 0, z: -9 }, true);
+  let gone = false;
+  g.run(0, 3, {}, () => {
+    if (gone || g.C.body.linvel().z < -5) return;
+    world.removeCollider(post, false);      // a tree that falls: between two steps
+    gone = true;
+  });
+  expect(gone).toBe(true);
+  expect(crashes.length).toBe(1);
+}, SLOW);

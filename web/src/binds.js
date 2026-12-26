@@ -1,13 +1,17 @@
-// The keys of the player. The game knows only slots: a slot is the default key of an action (`KeyW` = forward). This
-// table turns the key that was pressed into its slot, so a new key needs no change of the game code. One slot can do
+// The keys of the player. The game knows only slots: a slot has the name of the first default key of its action (`KeyW` =
+// forward; `MOVED` = the slots with another default key today: E and Q lean, F uses). This table turns the key that was
+// pressed into its slot, so a new key needs no change of the game code. One slot can do
 // different things on foot, in a car and in the water (menu.js, TABS), as before.
 
-const STORE = 'k16.keys';
+const STORE = 'k16.keys2', OLD = 'k16.keys';      // OLD: the keys that a player changed when each slot was on its own key
 export const SLOT_CODES = [
   'KeyW', 'KeyA', 'KeyS', 'KeyD', 'Space', 'ShiftLeft', 'KeyC', 'ControlLeft', 'KeyZ', 'KeyE', 'KeyR', 'KeyB', 'KeyN', 'KeyF', 'KeyT',
   'KeyI', 'KeyM', 'KeyP', 'KeyV', 'KeyQ', 'KeyX', 'KeyL', 'KeyH', 'KeyG', 'KeyJ', 'Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5',
 ];
 const SLOTS = new Set(SLOT_CODES);
+// use, look round a corner to the right (the other gun in a BTR), the radio charges
+const MOVED = { KeyE: 'KeyF', KeyX: 'KeyE', KeyF: 'KeyX' };
+const defaults = () => new Map(SLOT_CODES.map((s) => [s, MOVED[s] ?? s]));
 const FIXED = new Set(['Escape', 'F5', 'F11', 'F12', 'MetaLeft', 'MetaRight']);      // the browser and the pause take these
 
 const NAMES = {
@@ -19,13 +23,15 @@ const NAMES = {
 export const keyName = (code) => NAMES[code] ?? code.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num ');
 
 function read() {
-  const map = new Map(SLOT_CODES.map((s) => [s, s]));
+  let map = defaults();
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE) || '{}');
+    const now = localStorage.getItem(STORE), saved = JSON.parse(now ?? localStorage.getItem(OLD) ?? '{}');
+    // old keys: the new defaults only where the player changed none of the 3 slots and uses none of their keys
+    if (now === null && Object.entries(saved).some((e) => e.some((k) => k in MOVED))) map = new Map(SLOT_CODES.map((s) => [s, s]));
     for (const [slot, code] of Object.entries(saved)) if (SLOTS.has(slot) && typeof code === 'string' && !FIXED.has(code)) map.set(slot, code);
   } catch { /* a broken value: the defaults */ }
   // two slots on one key cannot come from `set`: a value like this is broken
-  return new Set(map.values()).size === map.size ? map : new Map(SLOT_CODES.map((s) => [s, s]));
+  return new Set(map.values()).size === map.size ? map : defaults();
 }
 let keyOf = read();
 let slotOf = new Map();
@@ -34,7 +40,7 @@ index();
 function save() {
   index();
   try {
-    localStorage.setItem(STORE, JSON.stringify(Object.fromEntries([...keyOf].filter(([slot, code]) => slot !== code))));
+    localStorage.setItem(STORE, JSON.stringify(Object.fromEntries(keyOf)));
   } catch { /* no storage: the keys last for this page */ }
 }
 
@@ -54,6 +60,6 @@ export function bind(s, code) {
   return true;
 }
 export function resetKeys() {
-  keyOf = new Map(SLOT_CODES.map((s) => [s, s]));
+  keyOf = defaults();
   save();
 }

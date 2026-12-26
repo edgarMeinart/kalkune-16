@@ -721,7 +721,7 @@ export async function setupVehicles({ scene, physics, world, fx, audio, lights, 
   function touch(C, H) {
     for (const col of C.colliders) {
       const near = [];
-      physics.world.contactPairsWith(col, (c2) => { near.push(c2); });
+      physics.world.contactPairsWith(col, (c2) => { if (c2) near.push(c2); });      // null = removed since the last step (a tree, a fence, a cell of the ground)
       for (const c2 of near) {
         const body = c2.parent();
         const D = body && V.cars.find((o) => o.body?.handle === body.handle);
