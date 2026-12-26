@@ -1,6 +1,6 @@
 # Earth beside the roads, lines and signs from the photos, houses with their own gables
 
-Date: 2026-12-25. Pull request: PR_LINK. The server does not change.
+Date: 2026-12-25. Pull request: https://github.com/edgarMeinart/kalkune-16/pull/81. The server does not change.
 
 ## What changes for the player
 
