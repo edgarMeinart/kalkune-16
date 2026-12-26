@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2026-12-25
+
+- Worn earth and gravel lie beside the roads, dirt streets look like earth, the main roads have their lines, signs and bus stops stand where the photos of 2011 show them. The houses have their own gables, roofs of each part, annexes and loggias. [Details](changelog/2026-12-25-roads-houses.md)
+
 ## 2026-12-24
 
 - The tiles of the detailed streets and the waters come from the game host, not from GitHub Pages: the site has 140 MB in place of 540 MB. When the host does not answer, the simple houses stand there until it is back. [Details](changelog/2026-12-24-tiles-on-the-host.md)
