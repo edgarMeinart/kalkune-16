@@ -108,11 +108,11 @@ export function createZombies(o) {
     if (all.has(e.id)) return;
     const K = KINDS[e.k], pos = new THREE.Vector3().fromArray(e.p);
     const z = {
-      id: e.id, k: e.k, K, v: e.v, pos, draw: pos.clone(), yaw: e.yaw, hp: e.hp, max: e.max, lost: e.lost ?? 0, own: e.own, how: e.how,
-      mode: e.how === HOW.dead ? MODE.dead : e.how === HOW.hide ? MODE.hidden : e.how === HOW.dig ? MODE.rise : MODE.walk,
+      id: e.id, k: e.k, K, v: e.v, name: e.name ?? '', tag: null, deep: !!e.deep, pos, draw: pos.clone(), yaw: e.yaw, hp: e.hp, max: e.max, lost: e.lost ?? 0, own: e.own, tgt: e.tgt ?? 0, how: e.how,
+      mode: e.how === HOW.dead ? MODE.dead : e.how === HOW.hide || e.how === HOW.stand ? MODE.hidden : e.how === HOW.dig ? MODE.rise : MODE.walk,
       actor: null, track: new Track(), vel: new THREE.Vector3(), t: 0, acc: Math.random() * STEP, vy: 0, cd: rand(0, 0.5), atk: null, sees: false, seeT: Math.random() * 0.2,
       stuck: { x: pos.x, z: pos.z, t: 0 }, side: 0, sideT: 0, bash: 0, bashT: 0, door: null, hop: null, dir: new THREE.Vector3(), voiceT: rand(0.5, 6), stepM: 0,
-      walk: pick(K.walk), pace: rand(0.88, 1.12), rage: false, special: rand(3, 7), roll: null, fresh: true, woke: false, limp: 0,
+      walk: pick(K.walk), pace: rand(0.88, 1.12), landed: false, landT: 0, rage: false, special: rand(3, 7), roll: null, fresh: true, woke: false, limp: 0,
     };
     z.track.reset(pos.x, pos.y, pos.z, e.yaw);
     all.set(z.id, z);
@@ -136,6 +136,7 @@ export function createZombies(o) {
     fx.particles({ n: 10, p, jitter: 0.5, spread: 0.8, tile: P.smoke, color: 0x5a4a38, alpha: 0.5, size: [0.3, 1.4], life: 1.6, drag: 2 });
   }
   function drop(z) {
+    if (z.tag) { o.scene.remove(z.tag); z.tag.material.map.dispose(); z.tag.material.dispose(); }
     all.delete(z.id);
     weep.get(z.id)?.stop(0.5);
     weep.delete(z.id);
@@ -145,8 +146,11 @@ export function createZombies(o) {
   // ---------------------------------------------------------------- one step of an own zombie
   const _goal = new THREE.Vector3(), _face = new THREE.Vector3();
   function think(z, h) {
+    if (!z.landed) fall(z, h);
     const M = me(), K = z.K;
-    const at = M.alive && z.own === M.id ? M.feet : null;
+    // his victim: a survivor (folk.js), or the player of this page
+    const other = z.tgt ? o.folk.at(z.tgt) : null;
+    const at = other ?? (M.alive && z.own === M.id && !z.tgt ? M.feet : null);
     z.cd -= h;
     z.special -= h;
     z.t -= h;
@@ -160,13 +164,17 @@ export function createZombies(o) {
         z.sees = d < SIGHT && sight(z, at);
       }
     } else z.sees = false;
-    const flat = Math.abs(dy) < 1.1;
+    const flat = Math.abs(dy) < (other ? 1.8 : 1.1);
 
     switch (z.mode) {
       case MODE.hidden:
+        if (z.deep) { if (z.woke) wake(z); return; }        // asleep in a nest: the server knows what wakes it
+        // those who stand in the fog: the woman lets him come near, the others see him early
+        if (z.how === HOW.stand) { if (z.woke || d < (z.k === 6 ? 6.8 : 13)) wake(z); return; }
         if (z.woke || (d < 6.5 && Math.abs(dy) < 1.6 && z.sees) || (d < 2.2 && flat)) wake(z);
         return;
       case MODE.dead: {
+        if (z.deep && !z.woke) return;
         // it waits until the player turned away, or stands over it
         const behind = at && Math.cos(M.yaw - Math.atan2(M.feet.x - z.pos.x, M.feet.z - z.pos.z)) < 0.55;
         if (z.woke || (flat && (d < 1.9 || (d < 5.5 && behind)))) wake(z);
@@ -208,7 +216,7 @@ export function createZombies(o) {
     // far away in the fields they hurry: the first contact comes in about 30 s
     if (d > 32 && !K.run && !K.boss) speed *= crawls(z) ? 2 : 2.1;
     if (z.sees && d < 7 && Math.abs(dy) < 0.8) to = _goal;
-    else if (nav.next(z.pos.x, z.pos.y, z.pos.z, _next)) {
+    else if (!other && nav.next(z.pos.x, z.pos.y, z.pos.z, _next)) {
       if (_next.door && shut(_next.door) && beat(z, h, _next.door)) return;
       to = _d.set(_next.x, _next.y, _next.z);
     }
@@ -237,7 +245,7 @@ export function createZombies(o) {
   }
 
   function sight(z, at) {
-    const M = me(), top = M.prone ? 0.3 : M.crouched ? 0.8 : 1.4;
+    const M = me(), top = z.tgt ? (o.folk.low(z.tgt) ? 0.3 : 1.3) : M.prone ? 0.3 : M.crouched ? 0.8 : 1.4;
     _b.set(z.pos.x, z.pos.y + (crawls(z) ? 0.4 : z.K.h * 0.85), z.pos.z);
     _d.set(at.x, at.y + top, at.z).sub(_b);
     const len = _d.length();
@@ -304,8 +312,17 @@ export function createZombies(o) {
     fall(z, h);
   }
   function fall(z, h) {
-    const p = z.pos, f = floor(p.x, p.y, p.z, STEP_UP, 6);
-    if (f === null) return;
+    const p = z.pos;
+    let f = floor(p.x, p.y, p.z, STEP_UP, 6);
+    // away from its ground grid the server knows only the height of a player: find the ground above or far below
+    if (f === null || !z.landed) {
+      if (clock < z.landT) return;
+      z.landT = clock + 0.5;
+      for (const up of [1, 5, 14]) if ((f = floor(p.x, p.y, p.z, up, up + 25)) !== null) break;
+      if (f === null) return;
+      if (!z.landed) p.y = f;
+      z.landed = true;
+    }
     if (f > p.y - 0.45 && z.vy <= 0) {
       p.y += THREE.MathUtils.clamp(f - p.y, -5 * h, 4 * h);
       z.vy = 0;
@@ -360,7 +377,7 @@ export function createZombies(o) {
     z.pos.y += 4 * j.up * k * (1 - k);
     if (!j.hit && at && d < 1.25 && Math.abs(at.y - z.pos.y) < 1.4) {
       j.hit = true;
-      net.send({ t: 'zhit', z: z.id, id: z.own, a: ATTACK.Leap });
+      net.send({ t: 'zhit', z: z.id, id: z.tgt || z.own, a: ATTACK.Leap });
     }
     if (k < 1) return;
     z.hop = null;
@@ -420,7 +437,7 @@ export function createZombies(o) {
       if (at && A.a !== ATTACK.Scream && A.a !== ATTACK.Roar && A.a !== ATTACK.Spit) {
         const front = Math.cos(z.yaw - Math.atan2(-(at.x - z.pos.x), -(at.z - z.pos.z)));
         const wide = A.a === ATTACK.Slam;       // the ground shakes: the slam reaches all round
-        if (d < z.K.reach + (wide ? 1.2 : 0.15) && Math.abs(dy) < (wide ? 1.2 : 1.6) && (wide || front > 0.45) && sight(z, at)) net.send({ t: 'zhit', z: z.id, id: z.own, a: A.a });
+        if (d < z.K.reach + (wide ? 1.2 : 0.15) && Math.abs(dy) < (wide ? 1.2 : 1.6) && (wide || front > 0.45) && sight(z, at)) net.send({ t: 'zhit', z: z.id, id: z.tgt || z.own, a: A.a });
       }
       if (A.a === ATTACK.Spit && at) spit(z, at);
     }
@@ -453,13 +470,14 @@ export function createZombies(o) {
   }
 
   // ---------------------------------------------------------------- the bosses
+  const victim = (z) => (z.tgt && o.folk.at(z.tgt)) || me().feet;
   function boss(z, at, d, flat) {
     if (z.special > 0) return false;
     if (z.k === 7 && z.sees && d > 6 && d < 26 && Math.abs(at.y - z.pos.y) < 2.5) {       // «Громила»: the roar, then straight on
       z.special = rand(8, 12);
       attack(z, 'Roar');
       z.atk.then = () => {
-        const p = me().feet;
+        const p = victim(z);
         ram(z, _d.set(p.x - z.pos.x, 0, p.z - z.pos.z).normalize(), 2.6);
       };
       return true;
@@ -504,7 +522,7 @@ export function createZombies(o) {
     z.vel.copy(z.dir).multiplyScalar(z.K.charge);
     if (at && !z.hitOne && d < 1.9 && Math.abs(at.y - p.y) < 1.8) {
       z.hitOne = true;
-      net.send({ t: 'zhit', z: z.id, id: z.own, a: ATTACK.Slam });
+      net.send({ t: 'zhit', z: z.id, id: z.tgt || z.own, a: ATTACK.Slam });
     }
     _b.set(p.x, p.y + 1.2, p.z);
     const wall = ray(_b, z.dir, 1.4, _n);
@@ -631,7 +649,7 @@ export function createZombies(o) {
     };
     if (z.shown !== z.mode) enter(z, A);
     switch (z.mode) {
-      case MODE.hidden: A.loop(A.has('Hide') ? 'Hide' : 'Idle1'); break;
+      case MODE.hidden: A.loop(z.how === HOW.stand ? (z.k === 6 && A.has('Weep') ? 'Weep' : 'Idle1') : A.has('Hide') ? 'Hide' : 'Idle1'); break;
       case MODE.dead: A.loop('LieBack', 1, 0); break;
       case MODE.bash: A.loop('Bash'); break;
       case MODE.air: A.loop('Leap', 1, 0.08); break;
@@ -779,15 +797,16 @@ export function createZombies(o) {
     drop(z);
   }
 
+  const atMe = () => !state.at || Math.hypot(state.at[0] - o.camera.position.x, state.at[2] - o.camera.position.z) < (state.r ?? 250);
   function onSiege(ev, first = false) {
     const was = state;
     state = ev;
     hud.show(ev, KINDS, (id) => all.get(id));
-    if (was.st === ev.st && was.wave === ev.wave || first) return;
+    if (was.st === ev.st && was.wave === ev.wave || first || !atMe()) return;
     if (ev.st !== 'idle') bodies.load().catch((e) => console.error('zombies', e));
     if (ev.st === 'prep') {
       kills = heads = 0;
-      setTimeout(() => o.lamp?.(), 5000);      // the clock of the siege runs to the night first
+      o.lamp?.();
       hud.title(t('siege.warn'), 'bad', t('siege.warnSub'));
       audio.loadSiege().then(() => { if (state.st === 'prep') { audio.play('siege_warn'); audio.play('siege_start', null, 1, 3); } }, (e) => console.error('sounds of the siege', e));
     } else if (ev.st === 'wave') {
@@ -817,7 +836,11 @@ export function createZombies(o) {
   return {
     get state() { return state; },
     get count() { return all.size; },
-    nav, bodies, all,
+    nav, bodies, all, title: hud.title,
+    /** The woman in the fog still weeps. */
+    /** The horde of the siege is here, not at others far away. */
+    here: () => atMe(),
+    lured: () => [...all.values()].some((z) => z.k === 6 && z.mode === MODE.hidden),
     /** `welcome`: the siege as the server has it. */
     welcome(ev) {
       this.clear();
@@ -843,8 +866,9 @@ export function createZombies(o) {
         case 'raid':
           audio.loadSiege().catch((e) => console.error('sounds of the siege', e));
           bodies.load().catch((e) => console.error('zombies', e));
-          if (ev.left > 0) { hud.raid(ev); hud.title(t('siege.raid'), 'bad', t('siege.raidSub')); audio.play('siege_warn'); o.lamp?.(); }
-          else { hud.raid(null); howl([ev.p], true); }
+          hud.raid(ev);
+          if (ev.left > 0) { hud.title(t('siege.raid'), 'bad', t('siege.raidSub')); audio.play('siege_warn'); o.lamp?.(); }
+          else howl([ev.p], true);
           return true;
         case 'zspawn': for (const e of ev.z) add(e); return true;
         case 'zown':
@@ -857,6 +881,7 @@ export function createZombies(o) {
             x.own = own;
           }
           return true;
+        case 'ztgt': for (const [id, to] of ev.z) { const x = all.get(id); if (x) { x.tgt = to; x.seeT = 0; x.sideT = 0; } } return true;
         case 'zgone': for (const id of ev.z) { const x = all.get(id); if (x) { x.actor?.dispose(); drop(x); } } return true;
         case 'zatk': if (z && !mine(z)) show(z, ev.a); return true;
         case 'zwake': if (z) { z.woke = true; } return true;
@@ -931,7 +956,7 @@ export function createZombies(o) {
       const M = me();
       ambience();
       feast(dt);
-      hud.tick(dt, (id) => all.get(id), M.feet, M.yaw);
+      hud.tick(dt, (id) => all.get(id), M.feet, M.yaw, atMe());
       if (!all.size && !acids.length && !pools.length) { bodies.begin(dt); return; }
       if (M.alive && all.size) nav.update(M.feet.x, M.feet.y, M.feet.z, NAV_MS);
       bodies.begin(dt);
@@ -950,6 +975,12 @@ export function createZombies(o) {
         // at most one new body in a frame: a wave does not stall the game
         if (!z.actor && bodies.ready && built < 1) { body(z); built++; }
         animate(z, dt);
+        // one with a name: somebody knew him
+        if (z.name) {
+          if (!z.tag) o.scene.add(z.tag = o.nameSprite(z.name));
+          z.tag.visible = z.mode !== MODE.hidden && z.draw.distanceToSquared(o.camera.position) < 200;
+          z.tag.position.set(z.draw.x, z.draw.y + z.K.h + 0.3, z.draw.z);
+        }
       }
       moveAcid(dt);
       if (net.connected && now - lastSend >= SEND_DT) {

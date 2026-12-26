@@ -22,12 +22,18 @@ see the same lids).
 The game speaks English, Latvian and Russian: the first page asks for the language. A name with a code word is a profile: it
 keeps the look, the guns, the money and what the people of the yard know of the player. Without a code word he is a guest.
 
-The siege: at 22:00 of the game, or with the button in the pause, the dead come out of the fields: 10 waves, 10 kinds, 3 bosses.
+The great siege: the button in the pause calls the dead to where the player stands: 10 waves, 10 kinds, 3 bosses.
 A timer runs before each wave and ends with their howl. The players share their lives and cannot hurt each other. Some hide,
 play dead or dig themselves out. N switches the lamp on the chest.
 
-Six people stand in the yard. E talks to them, 1 to 3 answer, Enter opens a line for own words. They give jobs; the server also
+Six people stand in the yard. F talks to them, 1 to 3 answer, Enter opens a line for own words. They give jobs; the server also
 starts events for all (J takes part). A language model writes them, the server checks and plays them (README of the server).
+
+On the way a bank of fog can close the road: breath, figures, a howl from one side and an answer from the other, then the dead.
+Turn back in time or fight. A horde comes where the players are, by day too: noise, bad places and a long stay call it, never
+the clock. All over the map people call for help on the radio and shoot red rockets: fight beside them, hold F to lift the
+wounded, take them along (F). The saved ones stand in the yard and shoot in the next horde. Other jobs send the player far
+away: to a granddaughter who does not answer the phone, for medicine, with a loaded car.
 
 P opens the page of the time and the weather of the pause: a slider and 6 buttons (dawn, morning, day, sunset, evening, night)
 for the time of day, and a button for each of the 7 kinds of weather. A living player sets them for all players.
@@ -210,7 +216,7 @@ module models are made by `blender/build_attachments.py`; `web/src/attachments.j
 The weapons are Sketchfab models (CC BY, `web/public/LICENSE_weapons.txt`) of the Makarov PM, the AK-74M, the SVD (with
 the PSO-1 scope) and the RPG-7 (PG-7V grenade), at real size, with one baked texture set each and a moving magazine and
 bolt (`blender/weapons/`, `blender/build_props.py`); the armor is an olive plate carrier. The players are MPFB2 humans
-(MakeHuman, CC0) in 8 looks, animated by retargeted mocap (Quaternius Universal Animation Library, CC0): idle, walk, jog,
+(MakeHuman, CC0) in 12 looks (4 of them old people, `blender/build_elders.py`), animated by retargeted mocap (Quaternius Universal Animation Library, CC0): idle, walk, jog,
 sprint, crouch, jump, an aim pose per weapon, the upper body follows the look pitch (`blender/build_chars.py`,
 `web/src/actors.js`). Swimming, ladders, the jump through a window, lying down and getting up, steps aside, turns, the gun
 carried in a sprint a hand that opens a door, the way into a car seat and a reload on the floor come from `tools/build_anims.mjs`. The first-person clips of the Sketchfab weapon packs (idle, shot, reload, reload of an empty

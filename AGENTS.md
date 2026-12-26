@@ -178,6 +178,11 @@ These requirements come from the owner. Do not change them without an instructio
 93. Quests, events and talks with the people of the yard that a language model writes, played by the server (section 2ac). The key is a secret of the server repository and never in the client.
 94. The languages English, Latvian and Russian, English first. The choice of the language is the first page, without flags (section 2ad).
 95. A player has a name and a code word; the browser remembers the sign-in (section 2ad).
+96. The dead attack without a warning on the way: a local fog, a howl, silence, figures; the player has a chance to turn back (section 2ae; owner, 2026-12-26).
+97. In different parts of the map people call for help and shoot at the dead; a mark on the map, a signal rocket; the players save them (section 2ae; owner, 2026-12-26).
+98. There are old people among the characters (owner, 2026-12-26).
+99. A horde is unexpected: it does not change the time of day and can come anywhere, also because of a place (section 2ab; owner, 2026-12-26).
+100. Journeys: somebody asks to look after a relative far away, to fetch, to save; what is there is found on the spot (section 2ac; owner, 2026-12-26).
 
 ## 2a. Build decisions
 
@@ -207,7 +212,7 @@ The agents made these decisions. The owner did not ask for them. Change a decisi
 22. A player starts and respawns at a random point of the yard (`YARD` in `src/game.rs` of the server, a 3 m grid): on the drive and the grass in front, behind and at the ends of the house. The points keep clear of the porches and the benches. A new player looks at the house.
 23. The server tells which player a bullet hit (`hit` in `shot`), not the surface. The client finds the surface at the end of the shot in its own model (`reachInfo` in `game.js`), for the bullet hole and the sound.
 24. The weapon prototypes are the Makarov PM (pistol), the AK-74M (assault rifle), the SVD with the PSO-1 scope (rifle) and the RPG-7 with the PG-7V grenade (bazooka). The armor is an olive plate carrier. The weapon models are Sketchfab models (decision 83); `blender/build_props.py` bakes their textures (`web/public/weapons.glb`).
-25. The characters are MPFB2 humans (MakeHuman, CC0) with the `game_engine` rig, animated by the Quaternius Universal Animation Library (CC0), retargeted in `blender/build_chars.py`. There are 8 looks (`chars_meta.json`): the player selects one on the start panel, and `join` sends it to the server (`look`, 0–7).
+25. The characters are MPFB2 humans (MakeHuman, CC0) with the `game_engine` rig, animated by the Quaternius Universal Animation Library (CC0), retargeted in `blender/build_chars.py`. There are 12 looks (`chars_meta.json`): the player selects one on the start panel, and `join` sends it to the server (`look`, 0–11). The looks 8–11 are old people (`blender/build_elders.py`): 8 a woman with a headscarf and an apron, 9 a woman with a grey bun, glasses and a coat, 10 a man with a flat cap and a quilted jacket, 11 a man with a grey beard and a knitted hat. Each has a skin, eyes and clothes of its own on the same skeleton (`own` in the meta: the shared `body` and `eyes` do not show), so the clips, the aim poses, the vest and the weapons are the same.
 26. The server stores the broken glass panes (`glass` in `welcome`) and mends each pane after 300 s (`mend`). The glass of a C4 blast breaks on each client only (the server has no pane positions).
 27. Glass shards, ragdolls and dropped weapons use Rapier (`@dimforge/rapier3d-compat`, `web/src/physics.js`). Static colliders come from the collision octree, in 4 m cells, only near the moving bodies.
 28. Wounds are painted by the client into a canvas texture per character mesh (`actors.js`). The other clients paint the same wound from the `shot` event (`hit`).
@@ -730,7 +735,7 @@ Requirement 75. The other decisions are agent decisions. The look comes from the
 2. A new message of the game needs a pictogram: `toast(parts, text)`, `feed(parts, text)`, `hud.hint(slot, parts, text)`. `text` is the same in words, for a screen reader and for `k16.state().hint`. A text on the screen is only a name of a player, a number or the letter of a key. Never put a name into `innerHTML`: `fill` makes text nodes.
 3. Keys. All code uses slots: the default key of an action (`KeyW` = forward). Only the listeners of `main.js` turn a pressed key into its slot (`slot` of `binds.js`). A new key: add it to `SLOT_CODES`, to `TABS` of `menu.js` and its text to `lang/keys.js`. A prompt shows `label(slot)`, never a fixed letter. The mouse buttons and Esc are fixed.
 4. Silhouettes. `web/public/ui/guns.webp` has one row of 300 × 124 px for each gun in the order of `arsenal.json`, made from the icons of the inventory (`drawIcon` of `icons.js`) at a device pixel ratio of 2. A new gun needs its row and a new `GUN_ROWS` in `glyphs.js`.
-5. Pictures. `door.webp`, `wall.webp` and `look_0.webp`..`look_7.webp` in `web/public/ui/` are screenshots of the game: the landing of section B, floor 2, at 21:30 with its lamp, and the 8 looks in front of it. A new look needs its picture.
+5. Pictures. `door.webp`, `wall.webp` and `look_0.webp`..`look_11.webp` in `web/public/ui/` are screenshots of the game: the landing of section B, floor 2, at 21:30 with its lamp, and the 12 looks in front of it. A new look needs its picture.
 6. Stages. Each page is 1920 × 1080 px and `fit` scales it. The start page covers the window from its bottom; the other pages fit into it. The HUD uses `zoom` with the factor `--hud` (window height × the option "Размер значков").
 7. The minimap shows the rooms (11 m to each side) in a house. Outside it shows the ground of the world map (section 2l) with the shops, the vehicles and the waypoint: 60 m to each side on foot (`MINI_M`), 130 m in a vehicle (`MINI_CAR_M`). The nearest shop and the nearest BTR stay on its rim up to 600 m, the waypoint at each distance.
 8. The font is Fira Sans Extra Condensed (OFL, `web/src/font/`), Latin, Latin Extended and Cyrillic. Do not use Sofia Sans: its Cyrillic has the Bulgarian letter forms.
@@ -847,7 +852,7 @@ Requirement 92. The numbers and the methods are agent decisions. The rules (hp, 
 3. `zombieKinds.js` has the kinds in the order of the server, `zombies_meta.json` the looks, clips and cut planes. A new kind or look needs both. `kill.w` is 230 + the kind, acid 240.
 4. Bodies. `blender/build_zombies.py` makes `zombies_<rig>.glb` (7 rigs), `zombies_gore.glb` and `zombies_meta.json`. `zombieActors.js` clones them, hides what is torn off and turns the dead into ragdolls (`makeRagdoll` of `actors.js`), at most a few at once.
 5. The files of the bodies and the sounds `z_*`, `boss_*`, `siege_*` load after the start (`audio.loadSiege`), not in the menu.
-6. In the siege the players do not hurt each other and share their lives. It starts at 22:00 of the game or with the button in the pause.
+6. In a siege the players within 250 m of its middle do not hurt each other and share their lives. The pressure director of the server starts a horde (3 to 5 waves) where the players are, the button in the pause the great one (10). Nothing changes the hour or the weather (owner, 2026-12-26).
 7. The lamp on the chest: key N when the gun has no light. The light stands 1.5 m before the eye or in front of the first body: farther away it would light only the back of who comes.
 8. Tests: `K16_SIEGE_WAVE=<n>` and `K16_SIEGE_FAST=1` of the server; `tools/zombie_bot.mjs` there is a second player; in the page `k16.game.zombies.stats()`, `k16.game.siege(true)`.
 
@@ -860,7 +865,8 @@ Requirement 93. The other decisions are agent decisions. The rules are in the RE
 3. All texts of the server are plain text: `textContent` only. They come in the language of the player.
 4. `raid` warns with a timer and ends with the howl, as a wave of the siege. `reveal` marks the hidden zombies. `title` is the second line over a player.
 5. The talk page says that a model plays the people and that nobody should write personal data there. Do not remove this line.
-6. Tests: `K16_DIRECTOR_FAST=1`, `K16_DIRECTOR_KIND=<kind>`, `tools/director_bot.mjs` of the server.
+6. Journeys (`kin`, `evac`, `medicine`, `silent`, `convoy`, `signal`, `last_stand`, `hunter`): the text of the quest changes when the truth is found, the card shows it for 14 s. A server text has `{use}` for the key of the player. A zombie with `deep` wakes only by the server.
+7. Tests: `K16_DIRECTOR_FAST=1`, `K16_DIRECTOR_KIND=<kind>`, `K16_TRIP_KIND=<kind>`, `K16_TRIP_TRUTH=<truth>`, `K16_PRESSURE_FAST=1`, `K16_PRESSURE_KIND=<ambush|raid|horde>`; `tools/director_bot.mjs`, `tools/call_bot.mjs` of the server.
 
 ## 2ad. The languages and the profile
 
@@ -871,6 +877,18 @@ Requirements 94 and 95.
 3. A text that stays on the screen follows a change of the language: `data-t` in `index.html`, else `onLang`.
 4. The choice is in `k16.lang`. The first start shows only the choice of the language, then the name, then the look.
 5. The profile (`profile.js`): `k16.profile` in the browser has the name and a token, never the code word. The server keeps its argon2 hash, the look, the guns, the money, the numbers. Without a code word the player is a guest. Only the profile `SuperEdgar` restores the map.
+
+## 2ae. Ambushes on the road and calls for help
+
+Requirements 96 and 97. The numbers and the methods are agent decisions. The rules are in the README of the server.
+
+1. The server decides where, when and what comes (`ambush`, the quest kind `rescue`, `folk`). It owns the hp, the shots and the ways of the survivors: one who goes along follows the trail of his player, so nobody needs the walls.
+2. The bank of fog is in the fog chunk of all materials (`BANK_GLSL` in `autumn.js`, uniforms `k16FogL`, `k16FogLc` of `FOG`), and in the sky. A material with its own fog code needs `BANK` too. There is one bank at a time on a page: the nearest.
+3. `ambush.js`: the phases (omen, howl, fight, end), the sounds round the ears, the figures (bodies of `zombieActors.js` without a zombie, gone at 12 m), the engine that misses (`chokes`).
+4. `folk.js`: bodies of `actors.js`, a round is `fshot`, a wounded one lies (`down`), key E holds 4 s to lift him. A saved one stands at house 16 and shoots in the next siege.
+5. A zombie with `tgt` goes for a survivor: straight on, without the field of ways, so calls are in open places only.
+6. The maps take the points from `game.signals()`; the kinds `sos` and `fog` are in `KINDS` of `worldMap.js`.
+7. Tests: `K16_AMBUSH_FAST=1`, `K16_AMBUSH_KIND=<k>`, `K16_CALL_FAST=1`, `K16_CALL_PLACE=<id>`, `K16_CALL_END=<hold|escort|supply>` of the server.
 
 ## 2bb. The trees that fall
 
@@ -1047,6 +1065,7 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`web/src/btr.js`, `web/src/btrGuns.js`, `blender/build_btr.py`|The BTR-80 (section 2aa).|
 |`web/src/zombies.js`, `web/src/zombieNav.js`, `web/src/zombieActors.js`, `web/src/zombieKinds.js`, `web/src/siegeHud.js`|The siege: moves, ways, bodies, kinds, the timer and the bars (section 2ab).|
 |`blender/build_zombies.py`, `blender/zombies/`|The bodies, clips and torn parts of the zombies. Writes `web/public/zombies_*`.|
+|`web/src/ambush.js`, `web/src/folk.js`|The ambushes in the fog, the survivors and the signal rockets (section 2ae).|
 |`web/src/quests.js`|The people of the yard, talks, quests, marks (section 2ac).|
 |`web/src/i18n.js`, `web/src/names.js`, `web/src/lang/`, `web/src/profile.js`|The languages and the profile (section 2ad).|
 |`web/src/shops.js`, `web/src/shops.json`, `web/src/shopView.js`|The arms dealers, their places, the page of their goods (section 2y).|
@@ -1095,6 +1114,7 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`blender/build_lights.py`|Models the 9 lamp kinds, the wall switch and the panel, bakes their textures. Writes `web/public/lights.glb` and `blender/previews/lights_*.png`. `LIGHTS_FAST=1` = small textures, `LIGHTS_ONLY=<kind,…>` = some models and no GLB.|
 |`blender/ref/lights/`|The owner's photos of the lamps and of the panel.|
 |`blender/build_chars.py`|Builds the characters (MPFB2), the vest, the retargeted clips and the aim poses. Writes `web/public/chars_m.glb`, `chars_f.glb`, `chars_meta.json`.|
+|`blender/build_elders.py`, `blender/elders/`|Builds the 4 old people (looks 8–11) and adds them to `chars_m.glb` and `chars_f.glb`; the data of the other looks and of the clips does not change (`elders/merge.py`). A look has 2 atlases, the head and the clothes: the build keeps 256 px of each (decision 97). `elders/paint.py` paints them without Blender.|
 |`web/src/ride.js`|The way of a body to the door and into a car seat, and out of it (decision 96). `web/test/ride.test.mjs` checks it.|
 |`tools/build_anims.mjs`, `tools/anim_lib.mjs`|The clips of the other actions (decision 96), and the skeleton, IK, retarget and GLB code for them. Write `data/glb/anims_{m,f}.glb` and `web/public/anims_meta.json`; `web/test/anims.test.mjs` checks the packed clips.|
 |`tools/setup_mpfb.sh`, `tools/mpfb_assets.py`|Install MPFB2 and the MakeHuman assets into the project Blender profile `.blender-user/`.|
@@ -1151,6 +1171,8 @@ tools/setup_mpfb.sh                    # MPFB2 into .blender-user/ (first time)
 /Applications/Blender.app/Contents/MacOS/Blender -b -P blender/build_props.py
 /Applications/Blender.app/Contents/MacOS/Blender -b -P blender/build_lights.py
 BLENDER_USER_RESOURCES=$PWD/.blender-user /Applications/Blender.app/Contents/MacOS/Blender -b -P blender/build_chars.py
+tools/pack_glb.sh chars_m.glb chars_f.glb
+BLENDER_USER_RESOURCES=$PWD/.blender-user /Applications/Blender.app/Contents/MacOS/Blender -b -P blender/build_elders.py   # after each new chars_*.glb
 ```
 
 Build the weapons first: `build_chars.py` reads the grips from `web/public/weapons.glb`. Every Blender run that uses MPFB2 must set `BLENDER_USER_RESOURCES` (section 8: do not change the Blender profile of the owner).

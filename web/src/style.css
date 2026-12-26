@@ -543,6 +543,7 @@ body:has(#sheet.world:not([hidden])) :is(#btr, #gunmark, #sight) { visibility: h
 #quest i { font-style: normal; font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
 #quest i.last { color: #ff5a3d; }
 #quest p { margin: 4px 0; }
+#quest .story { font-style: italic; color: #f0e4bd; }
 #quest small { font-size: 20px; opacity: .85; }
 #talk { position: absolute; left: 50%; bottom: 150px; width: 900px; margin-left: -450px; box-sizing: border-box; padding: 24px 32px; background: rgba(16, 20, 17, .88); border-top: 5px solid #e8d9ae; font-size: 27px; line-height: 1.35; zoom: var(--hud); }
 #talk[hidden], #talk [hidden], #vote[hidden] { display: none; }

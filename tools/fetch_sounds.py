@@ -7,7 +7,7 @@ folder lists the licence, the author and the source of each file. Output: mono O
 -3 dBFS, silence cut at both ends. A name that ends in `_loop` keeps its full length. index.json gives the number
 of takes of each sound to web/src/audio.js, which also needs a row for each name in its table `MIX`.
 
-The sounds of the siege (`z_*`, `boss_*`, `siege_*`) are mixes: a take is a list of layers (`layer`), each a part of a
+The sounds of the dead (`z_*`, `boss_*`, `siege_*`, `amb_*`, `call_*`) are mixes: a take is a list of layers (`layer`), each a part of a
 recording at another speed, with filters and distortion. `mix` adds them and gives all takes of a name one loudness.
 
 Needs `ffmpeg`, numpy and a `tar` that reads 7z (bsdtar, the `tar` of macOS). The downloads (about 230 MB) stay in
@@ -428,7 +428,6 @@ FREESOUND = {
     827560: ('AudioPapkin', 8698658, 'Dark  Trailer Impact Sound Effect 002'),
     814048: ('qubodup', 71257, 'Horror Surprise'),
     329324: ('aoristos', 2060528, 'funeral bell-cloche funèbre.wav'),
-    345830: ('Vendarro', 4519159, 'Erebor-like Horns'),
     636194: ('MathewHenry', 5544184, 'Piano Stinger 3a'),
     871722: ('zawert', 413687, 'TRUBBLE - Horror Tension Drone'),
     728465: ('MieliTietty', 10486071, 'dark drone'),
@@ -492,6 +491,72 @@ FREESOUND = {
     # ---- the shop
     201159: ('kiddpark', 3659362, 'Cash Register', 'by-4.0'),
     540372: ('eldiariosonoro_', 11961848, 'Cajon_Trabado_G5  Locked_Drawer'),
+    # ---- the ambushes and the calls for help
+    815100: ('Kinoton', 2247456, 'Low Wind Howling Indoor'),
+    384979: ('chiu29', 7004598, 'WIND LOW.mp3'),
+    796396: ('richwise', 1481531, 'Whistling wind at marina'),
+    172407: ('EagleStealthTeam', 2915633, 'Creaking Metal - With Metallic Reverb'),
+    166125: ('deleted_user_2104797', 2104797, 'Breathing_scared.wav'),
+    554307: ('casiba842', 10081166, 'Scared Male Heavy Breathing'),
+    572452: ('Vanalosswen', 11954823, 'Female Heavy Breathing - In Pain.wav'),
+    419095: ('mmasonghi', 5501856, 'Scared Breath'),
+    316797: ('dimbark1', 2814648, 'Ghostly Whispers'),
+    730965: ('SoundBiterSFX', 15857333, 'Whisper Evil Little Nothings to Me'),
+    194628: ('qubodup', 71257, 'Ghostly Whispering'),
+    656439: ('IENBA', 9616576, 'Ghost Whispers'),
+    763612: ('Joshua_van_Zyl', 16528747, 'WOODBrk-Int_Twig Snap high Freq_JvZ_OwSFX'),
+    552006: ('ZoshP', 11786132, 'Twig being snapped (multiple takes)'),
+    389519: ('APallot', 6088041, 'Snapping.wav'),
+    367076: ('edzie777', 6709183, 'TWIG BREAKING.WAV'),
+    452570: ('kyles', 612689, 'branch breaking forest twig snap crunch.wav'),
+    164477: ('deleted_user_2104797', 2104797, 'Birds_flapping 1.wav'),
+    386768: ('ken788', 5768130, 'Crows.wav'),
+    515290: ('Breviceps', 9159316, 'Crows and other birds'),
+    596521: ('EugeneEverett', 10974703, 'Wings flapping.wav'),
+    680728: ('mnop-8', 14831089, 'Crows.m4a'),
+    319341: ('monosfera', 3625175, 'jeczenie - groan 01.wav'),
+    238250: ('LittleFinny', 4308579, 'women cry.wav'),
+    556976: ('marc3122', 12497831, 'Male Screams [1]'),
+    610998: ('unfa', 1038806, 'Medium Male Pain Grunts'),
+    567310: ('magnuswaker', 11537497, 'Metal Suspense'),
+    833487: ('SamsterBirdies', 5487341, 'Warm synth piano build up'),
+    216531: ('Moondogg', 4042640, 'Car Not Starting'),
+    218184: ('mvVoiceActing', 3298571, 'Girl Crying'),
+    524205: ('JovianSounds', 9561949, 'Radio Sign Off / Squelch'),
+    524204: ('JovianSounds', 9561949, 'Radio Static'),
+    760245: ('LukaCafuka', 16236894, 'Walkie-talkie end of transmission'),
+    154654: ('crcavol', 2592500, 'Walkie_Talkie_Static.aif'),
+    47646: ('ReadeOnly', 545448, 'End radio transmission'),
+    760335: ('LukaCafuka', 16236894, 'Radio static'),
+    701326: ('SEF7', 15203576, 'Walkie Talkie famous beep'),
+    675636: ('craigsmith', 2524442, 'S31-28 Flares gun fires; shells fall to floor.wav'),
+    695731: ('Bryce835', 8779949, 'Bottle Rocket Launch #2.wav'),
+    348767: ('frankelmedico', 299928, 'road flare ignite burns.wav'),
+    348766: ('frankelmedico', 299928, 'ROAD FLARE.wav'),
+    438572: ('craigsmith', 2524442, 'G35-08-Rifle Shots in Distance.wav'),
+    431828: ('moosegravy', 6138164, 'Very distant shot.wav'),
+    675658: ('craigsmith', 2524442, 'S05-19 Distant rifle shot with long reverb.wav'),
+    345431: ('Artmasterrich', 4038846, 'Male_Heyyy_01'),
+    557375: ('ValentinPetiteau', 10443988, 'Voice_Man_hey_calling_far_away_shout.wav'),
+    634720: ('Mafon2', 1196472, 'Hey hey hey hey hey hey hey'),
+    543778: ('bandooga', 2348457, 'Whoa! selection.aif'),
+    737957: ('qubodup', 71257, 'Yaaaaah'),
+    509882: ('slamaxu', 9238038, 'female_shout_01.wav'),
+    464674: ('BranndyBottle', 7358035, 'FemaleGrunt2.wav'),
+    536750: ('egomassive', 1415754, 'GruntF.ogg'),
+    103072: ('iggy1345', 1045209, 'groans.wav'),
+    344680: ('kentspublicdomain', 5583936, 'Pain part 3: groan, torture, suffering, despair, man, male'),
+    203976: ('thatbennyguy', 2394085, 'female_hurt.wav'),
+    849642: ('iamthecomet', 18664272, 'sobbing _042742586'),
+    591527: ('Rudmer_Rotteveel', 4921277, 'Cloth Rip Even Long'),
+    119081: ('domrodrig', 1550701, 'Duct tape; ripping_1-2.aif'),
+    415202: ('Yin_Yang_Jake007', 7919598, 'Cloth Tearing.mp3'),
+    390322: ('Lightnessko', 4551270, 'Duct tape unsticking'),
+    389998: ('morganveilleux', 6987210, 'male long sigh- close'),
+    171943: ('esperar', 377731, 'Phews.wav'),
+    377736: ('BlueSiren', 6769439, 'Girl sighs'),
+    318089: ('Drkvixn91', 5057106, 'Sigh_3_Female'),
+    361684: ('TaranP', 6629901, 'horncall_strauss1_Eflatmajor.wav'),
 }
 
 # key -> (author, page, licence key) of the files in data/sfx/<key>/. The Soundly Free library has no download URL:
@@ -504,7 +569,8 @@ LOCAL_SOURCES = {
 LOOPS = {'car_idle', 'car_low', 'car_rev', 'car_horn', 'car_skid', 'btr_idle', 'btr_low', 'btr_high'}
 
 # The length (s) of the mixed loops: a layer that goes on after the end adds to the start.
-MIX_LOOPS = {'z_eat_loop': 14, 'z_horde_loop': 32, 'boss_siren_weep_loop': 17, 'siege_tension_loop': 48, 'siege_battle_loop': 48}
+MIX_LOOPS = {'z_eat_loop': 14, 'z_horde_loop': 32, 'boss_siren_weep_loop': 17, 'siege_tension_loop': 48, 'siege_battle_loop': 48,
+             'amb_fog_loop': 26, 'amb_lure_loop': 16.5, 'call_radio_loop': 8, 'call_flare_loop': 6}
 
 # The loops of the engine: the ignitions per second at the start and at the end of the take, and in the file. The speed
 # of an engine is never steady in a recording: a loop of it sounds like an automatic gearbox that shifts all the time.
@@ -891,7 +957,7 @@ SOUNDS = {
     'siege_wave': [[L(244796, 0, 4.0, rate=0.85, fade=(0.01, 2.8)), L(347126, db=-2, rate=0.7)], [L(679472, 11.6, 4.6, fade=(0.01, 3)), L(268084, 0, 3.5, db=-3),
                                                                                                   L(512490, 9.6, 4.5, at=0.2, db=-9, rate=0.7, hi=1800, fade=(0.3, 2.5))]],
     'siege_boss': [[L(827560, 5.6, 10.5, fade=(1.0, 5)), L(814048, 0, 6.0, at=2.15, db=-3, rate=0.85, fade=(0.01, 4)), L(268084, 0, 4.0, at=2.15, db=-2)]],
-    'siege_win': [[L(329324, 0, 12.0, db=-3, fade=(0.01, 4)), L(345830, 0, 12.0, at=0.4, rate=0.94, hi=5000, fade=(0.2, 5))]],
+    'siege_win': [[L(329324, 0, 6.0, db=-6, fade=(0.01, 4)), L(361684, 3.65, 7.2, at=0.6, rate=0.88, lo=60, hi=4000, fade=(0.03, 1.5)), L(329324, 0, 5.5, at=7.6, db=-7, fade=(0.01, 4))]],
     'siege_lose': [[L(636194, 0, 10.0, rate=0.8, fade=(0.01, 5)), L(382611, 38.0, 11.0, at=0.3, db=-6, rate=(0.9, 0.7), hi=2200, fade=(1, 4)),
                     L(268084, 0, 4.0, db=-4, rate=0.8)]],
     'siege_tension_loop': [[L(871722, 14.0, 52.0, fade=(4, 4)), L(728465, 40.0, 52.0, db=-6, rate=1.0, lo=80, fade=(4, 4)),
@@ -952,6 +1018,63 @@ SOUNDS = {
                                                     *(((2.5, -1, 1.1), (3.25, 0, 1.1), (3.75, 2, 0.8)) if bar % 4 == 3 else ()))],
                            *[L(533273, 14.0, 4.0, at=12 * i + 7.5, db=-9, rate=0.5, lo=120, hi=3000, fade=(0.5, 2.5)) for i in range(4)],
                            *[L(54850, 1.45, 1.0, at=6 * i + 4.5, db=-7, rate=0.5, lo=150, hi=4000) for i in range(8)]]],
+    # ---- an ambush on the road (`amb_*`): the omen in the fog, the lure, the attack, the relief
+    'amb_fog_loop': [[L(815100, 6.0, 28.0, rate=0.9, hi=700, fade=(3, 3)), L(384979, 13.3, 3.7, at=5, db=-9, stretch=1.8, rate=0.7, hi=900, fade=(1.5, 2.5)),
+                      L(796396, 8.0, 20.0, at=9, db=-13, rate=0.7, lo=300, hi=1500, fade=(4, 5)), L(172407, 0.2, 5.0, at=11, db=-14, rate=0.45, lo=120, hi=1200, fade=(1.5, 5)),
+                      L(533273, 2.0, 4.0, at=19.5, db=-17, rate=0.4, lo=120, hi=1000, fade=(2, 4)), L(54850, 1.45, 1.0, at=3.2, db=-17, rate=0.4, lo=100, hi=800, fade=(0.02, 1.5))]],
+    'amb_breath': [[L(166125, 11.42, 1.3, lo=150, fade=(0.05, 0.2))], [L(554307, 9.8, 2.5, rate=0.95, lo=150, fade=(0.1, 0.3))],
+                   [L(572452, 11.1, 1.45, rate=0.9, lo=150, fade=(0.05, 0.25))], [L(166125, 7.55, 1.0, rate=0.85, lo=150, fade=(0.05, 0.2)), L(419095, 0.1, 2.2, at=1.1, db=-6, lo=150, fade=(0.05, 0.4))]],
+    # played backwards: no word of any language is left
+    'amb_whisper': [[L(316797, 2.0, 2.2, rate=0.9, lo=400, back=True, fade=(0.3, 0.5))], [L(730965, 8.0, 2.4, rate=0.9, lo=400, back=True, fade=(0.3, 0.5))],
+                    [L(194628, 20.0, 2.0, rate=0.95, lo=400, back=True, fade=(0.3, 0.5)), L(194628, 41.0, 2.0, at=0.3, db=-5, rate=0.75, lo=400, back=True, fade=(0.4, 0.5))],
+                    [L(656439, 20.0, 2.1, rate=0.85, lo=400, back=True, fade=(0.3, 0.5)), L(316797, 9.0, 1.8, at=0.4, db=-6, rate=0.8, lo=400, back=True, fade=(0.4, 0.5))]],
+    'amb_twig': [[L(854489, 11.8, 0.5, db=-5), L(763612, 2.05, 0.45, at=0.18, db=2)], [L(329600, 10.28, 0.45, db=-6), L(552006, 0.18, 0.45, at=0.2, db=2)],
+                 [L(854489, 7.34, 0.5, rate=0.9, db=-5), L(389519, 20.7, 0.5, at=0.14, db=2), L(367076, 5.2, 0.7, at=0.4, db=-3)], [L(329600, 15.7, 0.45, db=-6), L(452570, at=0.16, db=2), L(854489, 9.5, 0.4, at=0.5, db=-7)]],
+    'amb_crows': [[*[L(164477, 0.5, 1.9, at=0.17 * i, db=-3 - i, rate=r, lo=120, fade=(0.02, 0.6)) for i, r in enumerate((1, 1.16, 0.88, 1.08))],
+                   L(386768, 20.0, 3.6, at=0.1, db=1, lo=250, fade=(0.05, 1.8)), L(515290, 2.3, 3.4, at=0.35, db=-1, lo=250, rate=1.05, fade=(0.1, 1.8))],
+                  [*[L(596521, 0, 1.6, at=0.2 * i, db=-3 - i, rate=r, lo=120, fade=(0.02, 0.6)) for i, r in enumerate((1.1, 0.95, 1.25, 1.02))],
+                   L(386768, 60.0, 3.8, db=1, lo=250, fade=(0.05, 2)), L(680728, 6.0, 3.2, at=0.4, db=-2, lo=250, fade=(0.1, 1.8))]],
+    # one voice far away, one more answers from another side
+    'amb_howl': [[L(319341, 5.27, 3.3, rate=(0.72, 0.8), lo=120, hi=1700, drive=1, growl=(21, 0.3), fade=(0.3, 1.2)), L(319341, 5.27, 3.3, at=0.4, db=-10, rate=(0.72, 0.8), hi=700, fade=(0.4, 1.8)),
+                  L(238250, 0.7, 2.2, at=4.2, db=-6, rate=0.62, lo=150, hi=1500, drive=1, fade=(0.3, 1.2))],
+                 [L(556976, 4.05, 2.2, stretch=1.4, rate=(0.62, 0.7), lo=120, hi=1700, growl=(25, 0.35), fade=(0.25, 1)), L(556976, 4.05, 2.2, at=0.4, db=-10, stretch=1.4, rate=(0.62, 0.7), hi=700, fade=(0.4, 1.8)),
+                  L(319341, 1.68, 1.75, at=4.4, db=-6, stretch=1.5, rate=0.85, lo=150, hi=1400, drive=1, fade=(0.3, 1))],
+                 [L(610998, 16.17, 1.2, stretch=2.2, rate=(0.6, 0.72), lo=120, hi=1700, drive=1, growl=(18, 0.35), fade=(0.25, 0.9)), L(610998, 16.17, 1.2, at=0.4, db=-10, stretch=2.2, rate=(0.6, 0.72), hi=700, fade=(0.4, 1.6)),
+                  L(556976, 0.65, 2.3, at=4.0, db=-6, stretch=1.3, rate=0.6, lo=150, hi=1400, growl=(29, 0.3), fade=(0.3, 1.2))]],
+    'amb_sting': [[L(567310, 0.2, 1.6, db=-5, rate=1.1, back=True, fade=(0.5, 0.01)), L(268084, 0, 3.0, at=1.42, db=2, fade=(0.003, 1.8)), L(814048, 0, 2.8, at=1.42, rate=0.9, lo=120, fade=(0.003, 2)),
+                   L(850699, 0.3, 2.0, at=1.45, db=-7, rate=0.6, drive=2, hi=4000, fade=(0.01, 1.8)), L('thud', 70, 0.8, at=1.42, db=3)],
+                  [L(172407, 1.0, 1.4, db=-7, back=True, lo=200, fade=(0.6, 0.01)), L(347126, at=1.37, db=2, rate=0.8), L(567310, 0.2, 3.0, at=1.37, rate=0.85, fade=(0.003, 2)),
+                   L(618111, 0.4, 2.2, at=1.4, db=-7, rate=0.7, drive=2, hi=4000, fade=(0.01, 1.8)), L('thud', 62, 0.9, at=1.37, db=3)]],
+    'amb_lift': [[L(384979, 0.8, 5.5, db=-4, rate=0.95, hi=3000, fade=(0.5, 3.5)), L(833487, 30.0, 6.5, db=-1, rate=0.9, hi=3000, fade=(1.8, 3.5)),
+                  L(329324, 0, 5.0, at=1.3, db=-8, hi=2500, fade=(0.01, 3.5))]],
+    # the idle of our car (`car_idle`) loses ignitions, a bang in the exhaust, it catches itself or not
+    'amb_engine': [[L(141240, 26.9, 0.9, rate=(1.05, 0.7), growl=(9, 0.95)), L(243375, 0, 0.4, at=1.0, db=-1, rate=0.6, hi=2500), L(141240, 27.6, 0.45, at=1.12, db=-2, rate=0.75, growl=(6, 0.95)),
+                    L(243375, 0, 0.4, at=1.62, db=-4, rate=0.5, hi=2000), L(141240, 27.0, 1.3, at=1.75, rate=(0.7, 1.1), growl=(5, 0.7), fade=(0.05, 0.3))],
+                   [L(141240, 27.2, 0.6, rate=(1, 0.8), growl=(12, 0.95)), L(141240, 27.9, 0.35, at=0.85, rate=0.7, growl=(7, 0.95)), L(243375, 0, 0.4, at=1.2, rate=0.55, hi=2500),
+                    L(141240, 28.2, 1.2, at=1.35, rate=(0.8, 0.4), growl=(8, 0.95), fade=(0.03, 0.4)), L(216531, 1.5, 1.1, at=2.5, db=-4, fade=(0.05, 0.1))]],
+    'amb_lure_loop': [[L(218184, 0, 7.3, rate=0.93, lo=120, fade=(0.4, 0.4)), L(218184, 16.7, 8.7, at=7.4, rate=0.93, lo=120, fade=(0.4, 0.4))]],
+    # ---- a call for help (`call_*`): the radio, the signal rocket, the fight far away, the people
+    'call_radio': [[L(524205, 0, 0.25), L(524204, 0.5, 0.7, at=0.12, db=-4, lo=300, hi=3400, fade=(0.01, 0.25))],
+                   [L(760245), L(154654, 0.98, 0.9, at=0.1, db=-3, lo=300, hi=3400, fade=(0.02, 0.3))],
+                   [L(47646), L(760335, 4.0, 0.9, at=0.1, db=-1, lo=300, hi=3400, fade=(0.02, 0.2)), L(701326, 0, 0.42, at=0.55, db=-7, lo=300, hi=3400)]],
+    'call_radio_loop': [[L(760335, 0.5, 9.0, lo=300, hi=3400, fade=(1, 1)), L(203255, 4.0, 9.0, db=-8, lo=300, hi=3400, fade=(1, 1))]],
+    'call_flare': [[L(675636, 3.45, 0.6, db=-1, rate=0.8, hi=3500), L(695731, 0.07, 2.35, at=0.1, lo=300, fade=(0.02, 0.8)), L(243375, 0, 0.5, at=2.6, db=1, rate=0.7, hi=5000), L(348767, 0.6, 2.0, at=2.65, db=-7, fade=(0.02, 1.6))],
+                   [L(675636, 3.45, 0.6, db=-1, rate=0.7, hi=3000), L(695731, 0.07, 2.35, at=0.08, rate=(1.0, 0.72), lo=250, hi=6000, fade=(0.02, 0.9)), L(695731, 2.85, 0.3, at=2.9, db=2, rate=0.6),
+                    L(348766, 2.6, 2.2, at=2.95, db=-7, fade=(0.02, 1.8))]],
+    'call_flare_loop': [[L(348767, 0.4, 5.6, hi=6000, fade=(0.6, 0.6)), L(348766, 2.5, 4.4, at=2.9, db=-3, hi=6000, fade=(0.6, 0.6))]],
+    # single shots of rifles, 600-1000 m away: no high tones, a long echo
+    'call_fight_far': [[*[L(876006, 0, 2.2, at=t, db=db, rate=r, hi=1600, fade=(0.004, 1)) for t, db, r in ((0, 0, 1), (2.1, -2, 0.92))], L(438572, 11.1, 1.9, at=0.7, db=-3, hi=1500),
+                        L(431828, 1.38, 1.6, at=1.0, db=-3, rate=1.05, hi=1400), L(675658, 0.12, 2.5, at=2.5, db=-5, hi=1300, fade=(0.004, 1))],
+                       [*[L(438572, s, 1.9, at=t, db=db, rate=r, hi=1500) for s, t, db, r in ((5.0, 0, 0, 0.85), (8.08, 1.3, -4, 0.95), (20.74, 1.62, -2, 0.85), (5.0, 3.1, -3, 0.8))], L(431828, 1.38, 1.6, at=2.35, db=-4, hi=1300)],
+                       [*[L(876004, 0, 2.2, at=t, db=db, rate=r, hi=1500, fade=(0.004, 1)) for t, db, r in ((0, 0, 0.95), (1.7, -3, 1.05))], L(675658, 0.12, 2.5, at=0.55, db=-3, rate=0.9, hi=1300, fade=(0.004, 1)),
+                        L(384716, at=1.15, db=-4, hi=1400), L(384715, at=2.7, db=-2, rate=0.9, hi=1500)]],
+    'call_shout_m': [[L(345431)], [L(557375, 4.1, 0.9, rate=1.03, drive=0.6)], [L(634720, 4.52, 0.45), L(634720, 21.7, 0.45, at=0.62)], [L(543778, 11.9, 0.65, rate=0.93)]],
+    'call_shout_f': [[L(737957)], [L(509882, 0, 0.6)], [L(464674)], [L(536750, 0.34, 0.7)]],
+    'call_pain_m': [[L(103072, 0.92, 1.05)], [L(344680, 4.32, 1.25)]],
+    'call_pain_f': [[L(203976)], [L(849642, 9.0, 0.9)]],
+    'call_bandage': [[L(591527, 0.1, 1.5, fade=(0.01, 0.2)), L(119081, 0.8, 0.35, at=1.65)], [L(415202, 1.1, 0.35), L(390322, 9.5, 0.7, at=0.45), L(390322, 11.8, 0.35, at=1.25)]],
+    'call_relief_m': [[L(389998, 0.3, 2.2, lo=150, fade=(0.02, 0.8))], [L(171943, 4.8, 0.6, lo=100)]],
+    'call_relief_f': [[L(377736, 0.88, 0.9, lo=150, fade=(0.02, 0.4))], [L(318089, 0.05, 1.2, lo=150, fade=(0.02, 0.5))]],
     # ---- HUD
     'ui_hit': [('k-ui', 'Audio/tick_001.ogg')],
     'ui_kill': [('k-ui', 'Audio/confirmation_001.ogg')],

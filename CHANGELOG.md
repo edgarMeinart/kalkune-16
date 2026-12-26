@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-26
 
+- Ambushes in a local fog, survivors who call for help and shoot back, a horde that comes anywhere and at any hour, journeys whose truth is found on the spot, four old people. [Details](changelog/2026-12-26-ambush.md)
 - Fixed: the soot of a blast stayed in the air over the hole in a wall. It lies only on what is left of the wall now.
 - Fixed: the game stopped when a car or a BTR hit a tree. New keys: E looks round a corner to the right (Q to the left), F uses doors, switches, vehicles and dealers, X fires the radio charges; in a BTR E takes the other gun. Who changed these keys keeps his own.
 - The zombie siege of house 16: 10 waves with bosses, ambushes and a howl; six people who talk, give jobs and events that a language model writes; English, Latvian and Russian; a profile with a code word. [Details](changelog/2026-12-26-zombies.md)

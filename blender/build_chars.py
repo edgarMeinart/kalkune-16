@@ -47,7 +47,7 @@ PKG = 'bl_ext.user_default.mpfb'
 FPS = 30
 FPBIT = 15
 
-# Wire `look` index -> body and assets (plan step 5). Labels go to the start panel.
+# Wire `look` index -> body and assets (plan step 5). Labels go to the start panel. The looks 8 .. 11: build_elders.py.
 LOOKS = [
     ('m', 'Мужчина · куртка', 'male_casualsuit05', 'shoes03', 'short02'),
     ('m', 'Мужчина · рубашка', 'male_casualsuit03', 'shoes02', 'short04'),
@@ -2047,6 +2047,7 @@ def main():
         old = json.load(open(meta_path))
         for k in ('clips', 'eye', 'prone_eye', 'aim'):
             meta[k] = old.get(k, {})
+        meta['looks'] += [lk for lk in old['looks'] if lk.get('own')]       # the old people of build_elders.py
     for body in bodies:
         clear_scene()
         grips, roots = load_weapons()

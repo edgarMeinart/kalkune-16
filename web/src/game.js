@@ -30,6 +30,8 @@ import { profile } from './profile.js';
 import { BODY_ID, createZombies } from './zombies.js';
 import { killName } from './zombieKinds.js';
 import { createQuests } from './quests.js';
+import { createAmbush } from './ambush.js';
+import { createFolk } from './folk.js';
 
 // Multiplayer layer: the other players, weapons, armor, items, rockets, C4 charges and the combat HUD.
 // The server (repo kalkune-16-server) owns HP, armor, the magazines, items, deaths, respawns, charges, wall holes and
@@ -484,6 +486,16 @@ export function setupGame(ctx) {
     if (!pl) return;
     dropTag(pl);
     scene.add(pl.tag = nameSprite(pl.name, title));
+  }
+
+  // Away from its ground grid the server has only the height of a mate: the ground of this page, if it is loaded there
+  const _gr = new THREE.Vector3();
+  function groundY([x, y, z]) {
+    for (const up of [1, 4, 12]) {
+      const f = fx.floorUnder(_gr.set(x, y + up, z), up + 14);
+      if (f > -1e8) return Math.abs(f - y) < 0.3 ? y : f;
+    }
+    return y;
   }
 
   /** The player stands at this place (a spawn, a dummy): no walk from the last place. */
@@ -1889,6 +1901,8 @@ export function setupGame(ctx) {
     playout.reset();
     Z.clear();
     quests.clear();
+    folk.clear();
+    ambush.clear();
     devices.clear();
     device = torch = false;
     wheel?.hide();
@@ -1960,7 +1974,7 @@ export function setupGame(ctx) {
   ctx.things.onGate = (i, open) => { if (mode === 'play') net.send({ t: 'tset', k: 'gate', i, v: open }); };
 
   function onEvent(ev) {
-    if (Z.onEvent(ev) || quests.onEvent(ev)) return;
+    if (Z.onEvent(ev) || quests.onEvent(ev) || folk.onEvent(ev) || ambush.onEvent(ev)) return;
     switch (ev.t) {
       case 'welcome': {
         if (!ev.tables) {       // a server before protocol 2 that does not check the version
@@ -2012,6 +2026,8 @@ export function setupGame(ctx) {
         for (const c of ev.charges) addCharge(c, now);
         Z.welcome(ev);
         quests.welcome(ev);
+        folk.welcome(ev.folk);
+        ambush.welcome(ev.ambush);
         for (const s of ev.smokes ?? []) grenades.addCloud(new THREE.Vector3().fromArray(s.p), s.left);
         showStats();
         showOnline();
@@ -2164,7 +2180,7 @@ export function setupGame(ctx) {
       }
       case 'spawn': {
         if (ev.id === myId) {
-          ctx.place(ev.p[0], ev.p[1], ev.p[2], ev.yaw);
+          ctx.place(ev.p[0], groundY(ev.p), ev.p[2], ev.yaw);
           alive = true;
           deadUntil = 0;
           endDeath();
@@ -2183,7 +2199,7 @@ export function setupGame(ctx) {
         break;
       }
       case 'next':           // the place where the own dead player comes back
-        death?.flight.aim(ev.p, ev.yaw);
+        death?.flight.aim([ev.p[0], groundY(ev.p), ev.p[2]], ev.yaw);
         break;
       case 'inv': {
         if (ev.ammo[C4] < ammo[C4] && cur === C4) toast([icon('c4'), icon('check')], t('c4.planted'));
@@ -2604,7 +2620,10 @@ export function setupGame(ctx) {
   // ---------------------------------------------------------------- the zombies (zombies.js)
   const _me = { id: 0, alive: false, feet: null, yaw: 0, prone: false, crouched: false, seat: null };
   let daze = 0;           // 0..1: a scream blurs the view
+  const lampOn = () => { if (!torch && !device && ctx.autumn.state().day < 0.35) { torch = true; audio.play('light_click'); } };
+  const folk = createFolk({ ...ctx, net, hud, icon, zombie: (id) => Z.all.get(id) ?? null, leads: (id) => quests.leads(id), needsBag: (id) => quests.needsBag(id), seated: (st, seat) => seatFields(st, seat, V ? V.yaw(seat.c) + V.facing(seat.c, seat.s) : 0, false) });
   const Z = createZombies({
+    folk, nameSprite,
     ...ctx, net,
     me: () => {
       const v = ctx.view();
@@ -2630,14 +2649,17 @@ export function setupGame(ctx) {
     },
     lastBlast: () => lastBlast && { p: lastBlast.p, age: clock() - lastBlast.t },
     /** The horde comes in the dark: the lamp goes on by itself. */
-    lamp() { if (!torch && !device && ctx.autumn.state().day < 0.35) { torch = true; audio.play('light_click'); } },
+    lamp: lampOn,
     daze: (k) => { daze = Math.min(1, Math.max(daze, k)); },
   });
+
+  // ---------------------------------------------------------------- the ambushes on the road, the survivors (ambush.js, folk.js)
+  const ambush = createAmbush({ ...ctx, Z, me: () => _me, title: Z.title, lamp: () => lampOn(), lit: () => torch || device, daze: (k) => { daze = Math.min(1, Math.max(daze, k)); } });
 
   // ---------------------------------------------------------------- the people and the quests (quests.js)
   const quests = createQuests({
     ...ctx, net, me: () => Object.assign(_me, { id: myId, alive: mode === 'play' && alive, feet: ctx.feet(), yaw: ctx.view().yaw, seat: ctx.seatState() }),
-    playerAt: (id) => players.get(id)?.pos ?? null, nameOf, siege: () => Z.state.st, lurkers: () => Z.lurkers(),
+    playerAt: (id) => players.get(id)?.pos ?? null, nameOf, siege: () => (Z.here() ? Z.state.st : 'idle'), lurkers: () => Z.lurkers(), folk, carAt: (c) => V?.cars[c]?.pos ?? null,
   });
 
   // ---------------------------------------------------------------- cars: the hooks of vehicles.js
@@ -3391,6 +3413,9 @@ export function setupGame(ctx) {
     setGear,
     grenades,
     get throwView() { return throwView; },
+    ambush, folk,
+    /** The points of ambushes and calls for help for the maps: { kind, x, z }. */
+    signals: () => [...ambush.marks(), ...quests.calls()],
     /** { money, own, gren }: the purse as the server told it. */
     get purse() { return purse; },
     get armor() { return armor; },
@@ -3529,8 +3554,10 @@ export function setupGame(ctx) {
       updateAim(dt, motion);
       movePlayers(now, dt);
       Z.update(dt, now, playout.peek(now));
-      if (quests.people.size && !players.size) actors.beginFrame(camera);
+      if ((quests.people.size || folk.all.size) && !players.size) actors.beginFrame(camera);
       quests.update(dt, now);
+      folk.update(dt);
+      ambush.update(dt);
       if (daze > 0) {
         daze = Math.max(0, daze - dt / 2.5);
         punch.pitch += Math.sin(now * 23) * 0.004 * daze;
@@ -3609,7 +3636,7 @@ export function setupGame(ctx) {
       if (mode === 'play' && !alive && !welcomed) hud.dead(() => [icon('net')], 0, 0, t('net.connecting'));
       else if (mode === 'play' && !alive && deadUntil) {
         const own = killer === myId || killerW === DROWNED;
-        const who = killName(killerW) ?? nameOf(killer), out = Z.state.lives === 0 && deadUntil <= now && ['wave', 'prep'].includes(Z.state.st);
+        const who = killName(killerW) ?? nameOf(killer), out = Z.here() && Z.state.lives === 0 && deadUntil <= now && ['wave', 'prep'].includes(Z.state.st);
         // no lives left in the siege: he waits for the rest
         if (out) hud.dead(() => [icon('skull'), t('siege.noLives')], 0, 0, t('siege.noLives'));
         else hud.dead(() => [icon('skull'), ...(own ? [] : [who]), ...(killName(killerW) ? [] : [causeIcon(killerW)])], Math.max(1, Math.ceil(deadUntil - now)), RESPAWN,

@@ -13,6 +13,7 @@ const TALK = 3.2, USE = 2.2, HEAR = 45;
 const VOTE_KEYS = ['Digit7', 'Digit8', 'Digit9'], JOIN = 'KeyJ';
 const LETTERS = 55;              // letters of a line in a second
 const NEWS_S = 16, SAY_S = 6.5, END_S = 6;
+const STORY_S = 14;                   // the story of a journey stays on its card
 const el = (tag, cls = '', text = '') => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -91,8 +92,11 @@ export function createQuests(o) {
   }
   function put(g, p, turn = 0) {
     g.position.fromArray(p);
-    const f = fx.floorUnder(_p.fromArray(p).setY(p[1] + 1), 3);
-    if (f > -1e8) g.position.y = f;
+    // (away from its ground grid the server knows the height of a player near it only)
+    for (const up of [1, 5, 14]) {
+      const f = fx.floorUnder(_p.fromArray(p).setY(p[1] + up), up + 14);
+      if (f > -1e8) { g.position.y = f; break; }
+    }
     g.rotation.y = turn;
     g.updateMatrixWorld(true);
   }
@@ -107,7 +111,7 @@ export function createQuests(o) {
     }
     if (talk) drawTalk();
   }
-  const hidden = () => o.siege() === 'wave';
+  const hidden = () => o.siege() === 'wave';        // the people of the yard go in while a horde is at them
   function movePeople(dt) {
     const M = me(), away = hidden();
     for (const n of people.values()) {
@@ -202,6 +206,8 @@ export function createQuests(o) {
   addEventListener('keyup', (e) => { if (open && talk?.input) e.stopImmediatePropagation(); }, true);
 
   // ---------------------------------------------------------------- the quests
+  // the server writes `{use}` for the key that uses things: each player has his own
+  const keyed = (text) => text.replaceAll('{use}', label('KeyE'));
   const voting = () => [...quests.values()].find((x) => x.q.mine && !x.end && x.q.step.type === 'choose' && x.q.step.options?.length) ?? null;
   function drawVote() {
     const x = voting();
@@ -224,6 +230,8 @@ export function createQuests(o) {
       audio.play('light_click');
     }
     if (!fresh && x.q.at !== q.at) { audio.play('ui_kill'); x.voted = -1; hold = 0; }
+    // the truth of a journey is found: its story goes on
+    if (!fresh && x.q.text !== q.text) { x.news = now + STORY_S; audio.play('ui_kill'); }
     x.q = q;
     x.left = q.step.left ?? null;
     const s = q.step, kind = s.type === 'bring' || s.type === 'tag' ? (s.carrier === 0 ? s.type : '') : s.type === 'find' || s.type === 'defuse' ? s.type : '';
@@ -234,14 +242,15 @@ export function createQuests(o) {
   }
   function drawCard(x) {
     const { q } = x, s = q.step, more = [];
+    if (s.quiet) more.push(t('quest.quiet'));
     if (s.need > 1) more.push(`${s.have ?? 0} / ${s.need}`);
     if (s.carrier) more.push(s.carrier === me().id ? t('quest.you') : t('quest.other', { name: o.nameOf(s.carrier) }));
-    if (q.all && !q.mine) more.push(t('quest.join', { key: 'J' }));
+    if (q.all && !q.mine) more.push(t('quest.join', { key: label(JOIN) }));
     x.time = el('i', '', x.left === null ? '' : clock(Math.max(0, x.left)));
     const head = el('div', 'head');
     head.append(el('b', '', q.title), x.time);
     x.card.className = `card${q.all ? ' event' : ''}${q.mine ? ' mine' : ''}`;
-    x.card.replaceChildren(head, el('p', '', q.mine || !q.all ? s.text : q.text), ...(more.length ? [el('small', '', more.join(' · '))] : []));
+    x.card.replaceChildren(head, ...(x.news > now ? [el('p', 'story', keyed(q.text))] : []), el('p', '', keyed(q.mine || !q.all ? s.text : q.text)), ...(more.length ? [el('small', '', more.join(' · '))] : []));
   }
   function endQuest(ev) {
     const x = quests.get(ev.id);
@@ -265,6 +274,7 @@ export function createQuests(o) {
       const { q } = x, s = q.step;
       if (x.end) continue;
       if (s.type === 'find' && s.thing && near(s.thing, USE)) return { key: `q${q.id}`, text: t('quest.find'), hold: s.hold ?? 1, run: () => net.send({ t: 'use', q: q.id }) };
+      if (s.type === 'knock' && s.p && near(s.p, 2.2)) return { key: `q${q.id}k`, text: t(q.kind === 'signal' ? 'quest.use' : 'quest.knock'), hold: s.hold ?? 3, knock: q.kind === 'signal' ? null : s.p, run: () => net.send({ t: 'use', q: q.id }) };
       if (s.type === 'defuse' && s.p && near(s.p, USE)) return { key: `q${q.id}`, text: t('quest.defuse'), hold: s.hold ?? 3, run: () => net.send({ t: 'use', q: q.id }) };
       if ((s.type === 'bring' || s.type === 'tag') && s.carrier === 0 && s.p && near(s.p, USE)) return { key: `q${q.id}t`, text: t('quest.take'), hold: 0, run: () => net.send({ t: 'use', q: q.id }) };
       if (s.type === 'bring' && s.carrier === M.id && s.p && near(s.p, s.npc ? TALK : 3)) return { key: `q${q.id}g`, text: t('quest.give'), hold: 0, run: () => net.send({ t: 'use', q: q.id }) };
@@ -274,6 +284,8 @@ export function createQuests(o) {
       }
     }
     for (const c of crates.values()) if (near(c.p, USE)) return { key: `c${c.id}`, text: t('crate.open'), hold: 0, run: () => net.send({ t: 'crateuse', id: c.id }) };
+    const f = talk ? null : o.folk.usable(M);
+    if (f) return f;
     const n = talk ? null : nearPerson();
     if (n) return { key: `n${n.id}`, text: t('talk.start', { name: n.name }), hold: 0, icon: 'person', run: () => startTalk(n) };
     return null;
@@ -282,6 +294,7 @@ export function createQuests(o) {
   // ---------------------------------------------------------------- the marks on the screen
   function where(x) {
     const s = x.q.step;
+    if (s.car !== undefined) { const p = o.carAt(s.car); if (p && (!s.p || p.distanceTo(me().feet) > 6)) return _p.copy(p).setY(p.y + 1.8); }
     if (s.carrier && s.type === 'tag' && s.carrier !== me().id) { const p = o.playerAt(s.carrier); return p ? _p.copy(p).setY(p.y + 2) : null; }
     if (s.type === 'talk' && s.npc && people.has(s.npc)) return _p.copy(people.get(s.npc).p).setY(people.get(s.npc).p.y + 2.1);
     return s.p ? _p.fromArray(s.p).setY(s.p[1] + 1.4) : null;
@@ -307,7 +320,8 @@ export function createQuests(o) {
   function moveMarks() {
     const M = me();
     for (const x of quests.values()) pin(x, x.end || !M.alive || (!x.q.mine && !x.q.all) ? null : where(x));
-    const list = now < revealT && M.alive ? o.lurkers() : [];
+    // the wounded survivors have the same mark
+    const list = M.alive ? [...(now < revealT ? o.lurkers() : []), ...o.folk.wounded()] : [];
     while (lurkers.length < list.length) {
       const x = { mark: el('div', 'mark lurk') };
       ui.marks.append(x.mark);
@@ -319,10 +333,10 @@ export function createQuests(o) {
   function speak(ev) {
     const n = people.get(ev.npc);
     if (!ev.radio && n && n.p.distanceTo(camera.position) > HEAR) return;
-    ui.say.replaceChildren(...(ev.radio ? [icon('radio')] : []), el('b', '', `${n?.name ?? t('radio')}:`), el('span', '', ev.text));
+    ui.say.replaceChildren(...(ev.radio ? [icon('radio')] : []), el('b', '', `${o.folk.name(ev.f) ?? n?.name ?? t('radio')}:`), el('span', '', keyed(ev.text)));
     ui.say.classList.add('on');
     sayT = now + SAY_S + ev.text.length / 30;
-    audio.play(ev.radio ? 'light_click' : 'cloth', ev.radio ? null : n?.p);
+    audio.play(ev.radio ? (audio.has('call_radio') ? 'call_radio' : 'light_click') : 'cloth', ev.radio ? null : n?.p);
   }
   function news(ev) {
     if (!ev.items?.length) return;
@@ -392,6 +406,12 @@ export function createQuests(o) {
       const k = holdFor === u.key && hold > 0 ? ` ${Math.round(100 * hold / u.hold)}%` : '';
       return { parts: () => [el('span', '', u.text + k)], text: u.text + k };
     },
+    /** Quest `id` is at the step that takes its people along. */
+    leads: (id) => ['lead', 'board'].includes(quests.get(id)?.q.step.type),
+    /** The wounded of quest `id` need the bag, not only a bandage. */
+    needsBag: (id) => quests.get(id)?.q.kind === 'medicine',
+    /** The calls for help for the maps. */
+    calls: () => [...quests.values()].filter((x) => !x.end && x.q.step.p && (x.q.mine || x.q.all)).map((x) => ({ kind: x.q.step.folk?.length ? 'sos' : 'goal', x: x.q.step.p[0], z: x.q.step.p[2], name: x.q.title })),
     samples: () => Object.values(M).map((m) => new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), m)),
     clear() {
       open = false;
@@ -416,6 +436,8 @@ export function createQuests(o) {
       // key E held at a hidden thing or a bomb
       const u = holdFor && M.alive ? usable() : null;
       if (u && u.key === holdFor && o.keyDown('KeyE')) {
+        // three blows on the door while the key is down
+        if (u.knock && Math.floor(hold / 0.55) !== Math.floor((hold + dt) / 0.55) && hold < 1.6) audio.play('hit_wood', _p.fromArray(u.knock), 1.4);
         hold += dt;
         if (hold >= u.hold && now - sent > 0.5) { sent = now; hold = 0; holdFor = null; u.run(); }
       } else { hold = 0; holdFor = null; }
@@ -429,6 +451,7 @@ export function createQuests(o) {
       }
       for (const [id, x] of quests) {
         if (x.end) { if (now > x.end) { x.card.remove(); quests.delete(id); } continue; }
+        if (x.news && now > x.news) { x.news = 0; drawCard(x); }
         if (x.left !== null) {
           const was = Math.ceil(x.left);
           x.left = Math.max(0, x.left - dt);

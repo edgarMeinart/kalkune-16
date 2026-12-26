@@ -716,7 +716,7 @@ siege_boss.ogg          CC0 1.0       AudioPapkin, "Dark  Trailer Impact Sound E
 siege_boss.ogg          CC0 1.0       qubodup, "Horror Surprise", https://freesound.org/s/814048/
 siege_boss.ogg          CC0 1.0       LordHannes, "Bass Boom", https://freesound.org/s/268084/
 siege_win.ogg           CC0 1.0       aoristos, "funeral bell-cloche funèbre.wav", https://freesound.org/s/329324/
-siege_win.ogg           CC0 1.0       Vendarro, "Erebor-like Horns", https://freesound.org/s/345830/
+siege_win.ogg           CC0 1.0       TaranP, "horncall_strauss1_Eflatmajor.wav", https://freesound.org/s/361684/
 siege_lose.ogg          CC0 1.0       MathewHenry, "Piano Stinger 3a", https://freesound.org/s/636194/
 siege_lose.ogg          CC0 1.0       nooly, "Air raid siren (Prague)", https://freesound.org/s/382611/
 siege_lose.ogg          CC0 1.0       LordHannes, "Bass Boom", https://freesound.org/s/268084/
@@ -812,6 +812,109 @@ siege_battle_loop.ogg   CC0 1.0       NovaSoundTechnology, "Mystic Power Taiko T
 siege_battle_loop.ogg   CC0 1.0       choomaque-crispydinner, "crdn_cinematic_heavy_drums - 14.wav", https://freesound.org/s/577408/
 siege_battle_loop.ogg   CC0 1.0       michael_lester1, "Bowed music stand", https://freesound.org/s/533273/
 siege_battle_loop.ogg   CC0 1.0       qubodup, "Rubber Metal Wood Impact Collision Bang", https://freesound.org/s/54850/
+amb_fog_loop.ogg        CC0 1.0       Kinoton, "Low Wind Howling Indoor", https://freesound.org/s/815100/
+amb_fog_loop.ogg        CC0 1.0       chiu29, "WIND LOW.mp3", https://freesound.org/s/384979/
+amb_fog_loop.ogg        CC0 1.0       richwise, "Whistling wind at marina", https://freesound.org/s/796396/
+amb_fog_loop.ogg        CC0 1.0       EagleStealthTeam, "Creaking Metal - With Metallic Reverb", https://freesound.org/s/172407/
+amb_fog_loop.ogg        CC0 1.0       michael_lester1, "Bowed music stand", https://freesound.org/s/533273/
+amb_fog_loop.ogg        CC0 1.0       qubodup, "Rubber Metal Wood Impact Collision Bang", https://freesound.org/s/54850/
+amb_breath_1.ogg        CC0 1.0       deleted_user_2104797, "Breathing_scared.wav", https://freesound.org/s/166125/
+amb_breath_2.ogg        CC0 1.0       casiba842, "Scared Male Heavy Breathing", https://freesound.org/s/554307/
+amb_breath_3.ogg        CC0 1.0       Vanalosswen, "Female Heavy Breathing - In Pain.wav", https://freesound.org/s/572452/
+amb_breath_4.ogg        CC0 1.0       deleted_user_2104797, "Breathing_scared.wav", https://freesound.org/s/166125/
+amb_breath_4.ogg        CC0 1.0       mmasonghi, "Scared Breath", https://freesound.org/s/419095/
+amb_whisper_1.ogg       CC0 1.0       dimbark1, "Ghostly Whispers", https://freesound.org/s/316797/
+amb_whisper_2.ogg       CC0 1.0       SoundBiterSFX, "Whisper Evil Little Nothings to Me", https://freesound.org/s/730965/
+amb_whisper_3.ogg       CC0 1.0       qubodup, "Ghostly Whispering", https://freesound.org/s/194628/
+amb_whisper_4.ogg       CC0 1.0       IENBA, "Ghost Whispers", https://freesound.org/s/656439/
+amb_whisper_4.ogg       CC0 1.0       dimbark1, "Ghostly Whispers", https://freesound.org/s/316797/
+amb_twig_1.ogg          CC0 1.0       serøutōnin--deprivəd, "Isolated footstep sounds on extremely wet grass // Walking on wet grass w/ extremely wet rustling sounds", https://freesound.org/s/854489/
+amb_twig_1.ogg          CC0 1.0       Joshua_van_Zyl, "WOODBrk-Int_Twig Snap high Freq_JvZ_OwSFX", https://freesound.org/s/763612/
+amb_twig_2.ogg          CC BY 4.0     InspectorJ, "Footsteps, Dry Leaves, D.wav", https://freesound.org/s/329600/
+amb_twig_2.ogg          CC0 1.0       ZoshP, "Twig being snapped (multiple takes)", https://freesound.org/s/552006/
+amb_twig_3.ogg          CC0 1.0       serøutōnin--deprivəd, "Isolated footstep sounds on extremely wet grass // Walking on wet grass w/ extremely wet rustling sounds", https://freesound.org/s/854489/
+amb_twig_3.ogg          CC0 1.0       APallot, "Snapping.wav", https://freesound.org/s/389519/
+amb_twig_3.ogg          CC0 1.0       edzie777, "TWIG BREAKING.WAV", https://freesound.org/s/367076/
+amb_twig_4.ogg          CC BY 4.0     InspectorJ, "Footsteps, Dry Leaves, D.wav", https://freesound.org/s/329600/
+amb_twig_4.ogg          CC0 1.0       kyles, "branch breaking forest twig snap crunch.wav", https://freesound.org/s/452570/
+amb_twig_4.ogg          CC0 1.0       serøutōnin--deprivəd, "Isolated footstep sounds on extremely wet grass // Walking on wet grass w/ extremely wet rustling sounds", https://freesound.org/s/854489/
+amb_crows_1.ogg         CC0 1.0       deleted_user_2104797, "Birds_flapping 1.wav", https://freesound.org/s/164477/
+amb_crows_1.ogg         CC0 1.0       ken788, "Crows.wav", https://freesound.org/s/386768/
+amb_crows_1.ogg         CC0 1.0       Breviceps, "Crows and other birds", https://freesound.org/s/515290/
+amb_crows_2.ogg         CC0 1.0       EugeneEverett, "Wings flapping.wav", https://freesound.org/s/596521/
+amb_crows_2.ogg         CC0 1.0       ken788, "Crows.wav", https://freesound.org/s/386768/
+amb_crows_2.ogg         CC0 1.0       mnop-8, "Crows.m4a", https://freesound.org/s/680728/
+amb_howl_1.ogg          CC0 1.0       monosfera, "jeczenie - groan 01.wav", https://freesound.org/s/319341/
+amb_howl_1.ogg          CC0 1.0       LittleFinny, "women cry.wav", https://freesound.org/s/238250/
+amb_howl_2.ogg          CC0 1.0       marc3122, "Male Screams [1]", https://freesound.org/s/556976/
+amb_howl_2.ogg          CC0 1.0       monosfera, "jeczenie - groan 01.wav", https://freesound.org/s/319341/
+amb_howl_3.ogg          CC0 1.0       unfa, "Medium Male Pain Grunts", https://freesound.org/s/610998/
+amb_howl_3.ogg          CC0 1.0       marc3122, "Male Screams [1]", https://freesound.org/s/556976/
+amb_sting_1.ogg         CC0 1.0       magnuswaker, "Metal Suspense", https://freesound.org/s/567310/
+amb_sting_1.ogg         CC0 1.0       LordHannes, "Bass Boom", https://freesound.org/s/268084/
+amb_sting_1.ogg         CC0 1.0       qubodup, "Horror Surprise", https://freesound.org/s/814048/
+amb_sting_1.ogg         CC0 1.0       IENBA, "Female Scream", https://freesound.org/s/850699/
+amb_sting_2.ogg         CC0 1.0       EagleStealthTeam, "Creaking Metal - With Metallic Reverb", https://freesound.org/s/172407/
+amb_sting_2.ogg         CC0 1.0       NovaSoundTechnology, "Mystic Power Taiko Tiko Bass Kick Drum - Nova Sound", https://freesound.org/s/347126/
+amb_sting_2.ogg         CC0 1.0       magnuswaker, "Metal Suspense", https://freesound.org/s/567310/
+amb_sting_2.ogg         CC0 1.0       NachtmahrTV, "Banshee Scream Monster 2", https://freesound.org/s/618111/
+amb_lift.ogg            CC0 1.0       chiu29, "WIND LOW.mp3", https://freesound.org/s/384979/
+amb_lift.ogg            CC0 1.0       SamsterBirdies, "Warm synth piano build up", https://freesound.org/s/833487/
+amb_lift.ogg            CC0 1.0       aoristos, "funeral bell-cloche funèbre.wav", https://freesound.org/s/329324/
+amb_engine_1.ogg        CC0 1.0       lovretta, "Renault 19 underhood acceleration", https://freesound.org/s/141240/
+amb_engine_1.ogg        CC0 1.0       JohnsonBrandEditing, "Tire Puncture Pop Hit Punch", https://freesound.org/s/243375/
+amb_engine_2.ogg        CC0 1.0       lovretta, "Renault 19 underhood acceleration", https://freesound.org/s/141240/
+amb_engine_2.ogg        CC0 1.0       JohnsonBrandEditing, "Tire Puncture Pop Hit Punch", https://freesound.org/s/243375/
+amb_engine_2.ogg        CC0 1.0       Moondogg, "Car Not Starting", https://freesound.org/s/216531/
+amb_lure_loop.ogg       CC0 1.0       mvVoiceActing, "Girl Crying", https://freesound.org/s/218184/
+call_radio_1.ogg        CC0 1.0       JovianSounds, "Radio Sign Off / Squelch", https://freesound.org/s/524205/
+call_radio_1.ogg        CC0 1.0       JovianSounds, "Radio Static", https://freesound.org/s/524204/
+call_radio_2.ogg        CC0 1.0       LukaCafuka, "Walkie-talkie end of transmission", https://freesound.org/s/760245/
+call_radio_2.ogg        CC0 1.0       crcavol, "Walkie_Talkie_Static.aif", https://freesound.org/s/154654/
+call_radio_3.ogg        CC0 1.0       ReadeOnly, "End radio transmission", https://freesound.org/s/47646/
+call_radio_3.ogg        CC0 1.0       LukaCafuka, "Radio static", https://freesound.org/s/760335/
+call_radio_3.ogg        CC0 1.0       SEF7, "Walkie Talkie famous beep", https://freesound.org/s/701326/
+call_radio_loop.ogg     CC0 1.0       LukaCafuka, "Radio static", https://freesound.org/s/760335/
+call_radio_loop.ogg     CC0 1.0       metrostock99, "OLD ARMY RADIO STATIC.WAV", https://freesound.org/s/203255/
+call_flare_1.ogg        CC0 1.0       craigsmith, "S31-28 Flares gun fires; shells fall to floor.wav", https://freesound.org/s/675636/
+call_flare_1.ogg        CC0 1.0       Bryce835, "Bottle Rocket Launch #2.wav", https://freesound.org/s/695731/
+call_flare_1.ogg        CC0 1.0       JohnsonBrandEditing, "Tire Puncture Pop Hit Punch", https://freesound.org/s/243375/
+call_flare_1.ogg        CC0 1.0       frankelmedico, "road flare ignite burns.wav", https://freesound.org/s/348767/
+call_flare_2.ogg        CC0 1.0       craigsmith, "S31-28 Flares gun fires; shells fall to floor.wav", https://freesound.org/s/675636/
+call_flare_2.ogg        CC0 1.0       Bryce835, "Bottle Rocket Launch #2.wav", https://freesound.org/s/695731/
+call_flare_2.ogg        CC0 1.0       frankelmedico, "ROAD FLARE.wav", https://freesound.org/s/348766/
+call_flare_loop.ogg     CC0 1.0       frankelmedico, "road flare ignite burns.wav", https://freesound.org/s/348767/
+call_flare_loop.ogg     CC0 1.0       frankelmedico, "ROAD FLARE.wav", https://freesound.org/s/348766/
+call_fight_far_1.ogg    CC0 1.0       SignatureSoundsOrg, "Gun_Shot_87", https://freesound.org/s/876006/
+call_fight_far_1.ogg    CC0 1.0       craigsmith, "G35-08-Rifle Shots in Distance.wav", https://freesound.org/s/438572/
+call_fight_far_1.ogg    CC0 1.0       moosegravy, "Very distant shot.wav", https://freesound.org/s/431828/
+call_fight_far_1.ogg    CC0 1.0       craigsmith, "S05-19 Distant rifle shot with long reverb.wav", https://freesound.org/s/675658/
+call_fight_far_2.ogg    CC0 1.0       craigsmith, "G35-08-Rifle Shots in Distance.wav", https://freesound.org/s/438572/
+call_fight_far_2.ogg    CC0 1.0       moosegravy, "Very distant shot.wav", https://freesound.org/s/431828/
+call_fight_far_3.ogg    CC0 1.0       SignatureSoundsOrg, "Gun_Shot_85", https://freesound.org/s/876004/
+call_fight_far_3.ogg    CC0 1.0       craigsmith, "S05-19 Distant rifle shot with long reverb.wav", https://freesound.org/s/675658/
+call_fight_far_3.ogg    CC0 1.0       morganpurkis, "Distant Gunshot 2 (Mono).wav", https://freesound.org/s/384716/
+call_fight_far_3.ogg    CC0 1.0       morganpurkis, "Distant Gunshot 3.wav", https://freesound.org/s/384715/
+call_shout_m_1.ogg      CC0 1.0       Artmasterrich, "Male_Heyyy_01", https://freesound.org/s/345431/
+call_shout_m_2.ogg      CC0 1.0       ValentinPetiteau, "Voice_Man_hey_calling_far_away_shout.wav", https://freesound.org/s/557375/
+call_shout_m_3.ogg      CC0 1.0       Mafon2, "Hey hey hey hey hey hey hey", https://freesound.org/s/634720/
+call_shout_m_4.ogg      CC0 1.0       bandooga, "Whoa! selection.aif", https://freesound.org/s/543778/
+call_shout_f_1.ogg      CC0 1.0       qubodup, "Yaaaaah", https://freesound.org/s/737957/
+call_shout_f_2.ogg      CC0 1.0       slamaxu, "female_shout_01.wav", https://freesound.org/s/509882/
+call_shout_f_3.ogg      CC0 1.0       BranndyBottle, "FemaleGrunt2.wav", https://freesound.org/s/464674/
+call_shout_f_4.ogg      CC0 1.0       egomassive, "GruntF.ogg", https://freesound.org/s/536750/
+call_pain_m_1.ogg       CC0 1.0       iggy1345, "groans.wav", https://freesound.org/s/103072/
+call_pain_m_2.ogg       CC0 1.0       kentspublicdomain, "Pain part 3: groan, torture, suffering, despair, man, male", https://freesound.org/s/344680/
+call_pain_f_1.ogg       CC0 1.0       thatbennyguy, "female_hurt.wav", https://freesound.org/s/203976/
+call_pain_f_2.ogg       CC0 1.0       iamthecomet, "sobbing _042742586", https://freesound.org/s/849642/
+call_bandage_1.ogg      CC0 1.0       Rudmer_Rotteveel, "Cloth Rip Even Long", https://freesound.org/s/591527/
+call_bandage_1.ogg      CC0 1.0       domrodrig, "Duct tape; ripping_1-2.aif", https://freesound.org/s/119081/
+call_bandage_2.ogg      CC0 1.0       Yin_Yang_Jake007, "Cloth Tearing.mp3", https://freesound.org/s/415202/
+call_bandage_2.ogg      CC0 1.0       Lightnessko, "Duct tape unsticking", https://freesound.org/s/390322/
+call_relief_m_1.ogg     CC0 1.0       morganveilleux, "male long sigh- close", https://freesound.org/s/389998/
+call_relief_m_2.ogg     CC0 1.0       esperar, "Phews.wav", https://freesound.org/s/171943/
+call_relief_f_1.ogg     CC0 1.0       BlueSiren, "Girl sighs", https://freesound.org/s/377736/
+call_relief_f_2.ogg     CC0 1.0       Drkvixn91, "Sigh_3_Female", https://freesound.org/s/318089/
 ui_hit.ogg              CC0 1.0       Kenney, https://kenney.nl/assets/interface-sounds (tick_001.ogg)
 ui_kill.ogg             CC0 1.0       Kenney, https://kenney.nl/assets/interface-sounds (confirmation_001.ogg)
 ui_click.ogg            CC0 1.0       Kenney, https://kenney.nl/assets/interface-sounds (click_001.ogg)
