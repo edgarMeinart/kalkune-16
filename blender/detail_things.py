@@ -209,15 +209,16 @@ def _board(g, text, low=1.7, h=0.25, z=0.045):
     W = max(1.7, max(sum(w for _, w in run(a + '   ' + b)) for a, b in rows) + 0.36)
     y1, zf = low + h * len(rows) + 0.16, z + 0.010
     s = [(G[' '][0] + G[' '][2]) / 2, (G[' '][1] + G[' '][3]) / 2]
-    g.box(-W / 2, low, z - 0.004, W / 2, y1, zf - 0.004, METAL, ZINC)
+    g.box(-W / 2, low, z - 0.004, W / 2, y1, zf, METAL, ZINC, skip='Z')
     rim = 0.028
-    g.quad([(-W / 2, low, zf - 0.002), (W / 2, low, zf - 0.002), (W / 2, y1, zf - 0.002), (-W / 2, y1, zf - 0.002)], METAL, (1.9, 1.9, 1.9))
+    g.quad([(-W / 2, low, zf), (W / 2, low, zf), (W / 2, y1, zf), (-W / 2, y1, zf)], METAL, (1.9, 1.9, 1.9))
+    zf += 0.006                                                  # 6 mm from plane to plane: nothing flickers
     g.quad([(-W / 2 + rim, low + rim, zf), (W / 2 - rim, low + rim, zf), (W / 2 - rim, y1 - rim, zf), (-W / 2 + rim, y1 - rim, zf)], SIGN, (1, 1, 1), uv=[s] * 4)
     for q, (a, b) in enumerate(rows):
         lo = y1 - 0.08 - h * (q + 1) + (h - ink) / 2
         for t, x in ((a, -W / 2 + 0.15), (b, W / 2 - 0.15 - sum(w for _, w in run(b)))):
             for (u0, v0, u1, v1, _), w in run(t):
-                g.quad([(x, lo, zf + 0.002), (x + w, lo, zf + 0.002), (x + w, lo + ink, zf + 0.002), (x, lo + ink, zf + 0.002)], SIGN, (1, 1, 1), uv=[(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
+                g.quad([(x, lo, zf + 0.006), (x + w, lo, zf + 0.006), (x + w, lo + ink, zf + 0.006), (x, lo + ink, zf + 0.006)], SIGN, (1, 1, 1), uv=[(u0, v0), (u1, v0), (u1, v1), (u0, v1)])
                 x += w
     for x in (-W * 0.34, W * 0.34):
         g.tube(x, 0, -0.4, y1 - 0.06, 0.035, 0.035, METAL, ZINC, n=8)
@@ -228,16 +229,16 @@ def _cross(g, y=2.75, z=0.05):
     for k, sg in enumerate((1, -1)):
         u = np.array([math.cos(math.radians(27)), sg * math.sin(math.radians(27))])
         v = np.array([-u[1], u[0]])
-        for half, wide, tint, dz in ((0.60, 0.075, (1.35, 0.16, 0.14), 0.0), (0.565, 0.042, (1.9, 1.9, 1.9), 0.0025)):
+        for half, wide, tint, dz in ((0.60, 0.075, (1.35, 0.16, 0.14), 0.0), (0.565, 0.042, (1.9, 1.9, 1.9), 0.006)):
             P = [u * a * half + v * b * wide for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-            zz = z + 0.006 * k + dz
+            zz = z + 0.022 * k + dz
             g.quad([(p[0], y + p[1], zz) for p in P], METAL, tint)
             if not dz:
-                g.quad([(p[0], y + p[1], zz - 0.003) for p in P[::-1]], METAL, ZINC)
-    g.box(-0.34, y - 0.47, 0.03, 0.34, y - 0.43, 0.06, METAL, GREY)
+                g.quad([(p[0], y + p[1], zz - 0.006) for p in P[::-1]], METAL, ZINC)
+    g.box(-0.34, y - 0.47, 0.02, 0.34, y - 0.43, 0.052, METAL, GREY)
     for x in (-0.24, 0.24):
         g.box(x - 0.15, y - 0.60, 0.06, x + 0.15, y - 0.30, 0.075, METAL, (0.10, 0.10, 0.11))
-        g.box(x - 0.09, y - 0.54, 0.075, x + 0.09, y - 0.36, 0.15, METAL, (0.16, 0.07, 0.07))
+        g.box(x - 0.09, y - 0.54, 0.075, x + 0.09, y - 0.36, 0.15, METAL, (0.16, 0.07, 0.07), skip='z')
     g.tube(0, 0, -0.4, y + 0.12, 0.045, 0.040, METAL, ZINC, n=8)
 
 
@@ -396,7 +397,9 @@ def codes_of(t):
             out.append('n:' + text)
         elif c in ('519', '520', '521', '522', '555', '556') and text:
             out.append('t:' + text)
-        elif c == '701':                                            # a direction board stands alone
+        elif c == '803' and text:                                    # a small white plate
+            out.append('t:' + text)
+        elif c in ('701', '706'):                                            # a direction board stands alone
             return ['b:' + (text or '')]
         elif c == '134':
             return ['x:134']
