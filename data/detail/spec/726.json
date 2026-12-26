@@ -138,7 +138,7 @@
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -245,8 +245,8 @@
    "inside": true,
    "open": false,
    "roof": {
-    "shape": "flat",
-    "ridge": "out"
+    "shape": "gable",
+    "ridge": "along"
    },
    "wall": null,
    "face": "out",
@@ -263,5 +263,6 @@
    "door": null
   }
  ],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

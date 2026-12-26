@@ -1,0 +1,113 @@
+{
+ "tile": [
+  7,
+  0
+ ],
+ "segments": [
+  {
+   "id": 233109383,
+   "s0": 0.0,
+   "s1": 25.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": null,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "curb",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "centre": "none",
+   "edges": "none",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r233109383_0f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "3wtvz8iMmvttG9l9N8EGOQ",
+     "dist": 5
+    },
+    {
+     "file": "r233109383_0b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "3wtvz8iMmvttG9l9N8EGOQ",
+     "dist": 5
+    }
+   ]
+  },
+  {
+   "id": 233109383,
+   "s0": 25.0,
+   "s1": 50.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": null,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "curb",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "centre": "none",
+   "edges": "none",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r233109383_1f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "1ROLkiBzE1Tm-rv2W1p00w",
+     "dist": 1.3
+    },
+    {
+     "file": "r233109383_1b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "1ROLkiBzE1Tm-rv2W1p00w",
+     "dist": 1.3
+    }
+   ]
+  },
+  {
+   "id": 233109383,
+   "s0": 50.0,
+   "s1": 75.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": null,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "curb",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "centre": "none",
+   "edges": "none",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r233109383_2b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "SXZmH4PSBO1187Lea62XKQ",
+     "dist": 5.3
+    }
+   ]
+  }
+ ],
+ "junctions": [],
+ "things": [],
+ "drop": []
+}

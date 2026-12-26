@@ -5,6 +5,27 @@
  ],
  "segments": [
   {
+   "id": 39066581,
+   "s0": 650.0,
+   "s1": 675.0,
+   "road": {
+    "surface": "dirt",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": []
+  },
+  {
    "id": 39066583,
    "s0": 1050.0,
    "s1": 1075.0,
@@ -435,6 +456,48 @@
      "dist": 4.8
     }
    ]
+  },
+  {
+   "id": 716932493,
+   "s0": 250.0,
+   "s1": 275.0,
+   "road": {
+    "surface": "concrete_slab",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": []
+  },
+  {
+   "id": 716932493,
+   "s0": 275.0,
+   "s1": 300.0,
+   "road": {
+    "surface": "concrete_slab",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": []
   },
   {
    "id": 1062854269,

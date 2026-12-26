@@ -197,10 +197,14 @@
   "door on the left side: no photo shows one",
   "left: window at u 0.62, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#3a2a26"
+ },
  "parts": [],
  "bare": [
   "left",
   "right"
- ]
+ ],
+ "needs_review": true
 }

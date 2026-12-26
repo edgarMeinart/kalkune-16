@@ -285,6 +285,27 @@
    ]
   },
   {
+   "id": 107216421,
+   "s0": 625.0,
+   "s1": 650.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": []
+  },
+  {
    "id": 1062854269,
    "s0": 25.0,
    "s1": 50.0,

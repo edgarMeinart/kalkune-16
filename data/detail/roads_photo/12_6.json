@@ -5,11 +5,32 @@
  ],
  "segments": [
   {
+   "id": 107216411,
+   "s0": 0.0,
+   "s1": 25.0,
+   "road": {
+    "surface": "dirt",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": []
+  },
+  {
    "id": 1419325793,
    "s0": 0.0,
    "s1": 25.0,
    "road": {
-    "surface": "asphalt_patched",
+    "surface": "dirt",
     "width": null,
     "wear": 2,
     "potholes": 1,
@@ -45,7 +66,7 @@
    "s0": 25.0,
    "s1": 48.38,
    "road": {
-    "surface": "asphalt_patched",
+    "surface": "dirt",
     "width": null,
     "wear": 2,
     "potholes": 1,

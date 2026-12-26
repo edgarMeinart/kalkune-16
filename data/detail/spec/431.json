@@ -232,7 +232,11 @@
  "notes": [
   "street: window at u 0.85, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#6b3a28"
+ },
  "parts": [],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }
