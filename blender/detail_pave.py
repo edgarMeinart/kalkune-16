@@ -1876,9 +1876,13 @@ class Pave:
                 err.append(f'a tree on a road at {at((t[1], t[3]))}')
         # a sign looks at the drivers on its side of the road
         right = R.town['right']
+        with open(os.path.join(ds.ROOT, 'data', 'detail', 'roads_hand.json'), encoding='utf-8') as f:
+            allow = {(a['photo'], a['code']) for a in json.load(f)['allow']}
         for t in self.things:
             if t['kind'] != 'sign' or not str(t.get('code'))[:1] in '1235' or str(t.get('code'))[:3] in ('535', '536'):
                 continue
+            if ((t.get('photos') or [''])[0], str(t.get('code'))) in allow:
+                continue                                            # a person saw on the photo that it stands so
             x, z, yaw = t['x'], t['z'], math.radians(t.get('yaw') or 0)
             near = [(*(float(v[0]) for v in w.project(np.array([x]), np.array([z]))), w) for w in self.ways if w.cls != 'path']
             best = min((abs(o) for o, _, _ in near), default=99)

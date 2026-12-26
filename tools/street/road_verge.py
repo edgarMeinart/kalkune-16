@@ -39,6 +39,20 @@ def green(m, link, s0, s1):
     return out
 
 
+def highway(photos, link):
+    """True for a main road with painted edges: outside the line it has a strip of gravel that no scan needs to find."""
+    n = collections.Counter(r['edges'] for r in photos.rows.get(link.road['id'], {}).values() if r.get('edges'))
+    return link.cls == 'main' and n['both'] > n['none']
+
+
+def verges(veg, said, kind, main=False):
+    """The words for (left, right)."""
+    two = [verge(v, said, kind) for v in veg]
+    if main and said != 'curb':
+        return ['gravel', 'gravel']
+    return ['grass', 'grass'] if said == 'grass' and 'grass' not in two and all(two) else two       # one word of the photo for both sides: grass was there
+
+
 def verge(veg, said, kind):
     """The word for one side. said: what a photo said about the road there, kind: gravel or dirt, what is bare here."""
     if said == 'curb' or veg is None:
@@ -53,6 +67,17 @@ def bare_kind(photos, link):
     n = collections.Counter(r['road'].get('shoulder') for r in photos.rows.get(link.road['id'], {}).values())
     a, b = n['dirt'], n['gravel']
     return 'dirt' if a > b else 'gravel' if b > a else 'gravel' if link.cls == 'main' else 'dirt'
+
+
+def echo(m, g):
+    """The median strength of the echo in a polygon, 0 when nothing is known."""
+    import shapely
+    x0, z0, x1, z1 = g.bounds
+    X, Z = np.meshgrid(np.arange(x0, x1, 0.5), np.arange(z0, z1, 0.5))
+    on = shapely.contains_xy(g, X.ravel(), Z.ravel())
+    v = m.looks.at(X.ravel()[on], Z.ravel()[on])['it'] if on.any() else np.zeros(0)
+    v = v[~np.isnan(v)]
+    return float(np.median(v)) if len(v) else 0.0
 
 
 def level(v, reach):
@@ -130,7 +155,7 @@ def soft(seed, asphalt, earth):
         g = biggest(turn(turn(shapely.unary_union([g, near]).buffer(0.01), -TIP), TIP).intersection(asphalt).intersection(g.buffer(0.02)))
         if g is None or g.area < SMALLEST:
             return None
-        cut = [p for p in shapely.get_parts(asphalt.difference(g)).tolist() if p.area < SPLINTER and p.distance(g) < 0.1]
+        cut = [p for p in shapely.get_parts(asphalt.difference(g)).tolist() if 0.05 < p.area < SPLINTER and p.distance(g) < 0.1]
         if not cut:
             break
         seed = shapely.unary_union([g, *(p.buffer(0.05) for p in cut)])

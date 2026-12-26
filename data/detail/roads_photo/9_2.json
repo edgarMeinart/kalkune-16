@@ -5,6 +5,40 @@
  ],
  "segments": [
   {
+   "id": 39066567,
+   "s0": 450.0,
+   "s1": 465.82,
+   "road": {
+    "surface": "dirt",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r39066567_18f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "GbYD13GoX3fqsv2GMDTpfg",
+     "dist": 4.7
+    },
+    {
+     "file": "r39066567_18b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "GbYD13GoX3fqsv2GMDTpfg",
+     "dist": 4.7
+    }
+   ]
+  },
+  {
    "id": 196145758,
    "s0": 25.0,
    "s1": 50.0,

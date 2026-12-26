@@ -169,6 +169,21 @@
    ]
   }
  ],
- "things": [],
+ "things": [
+  {
+   "id": "pole:-764_-880",
+   "kind": "pole",
+   "x": -764.18,
+   "z": -879.91,
+   "yaw": 18.1,
+   "h": 8,
+   "source": "photo",
+   "photos": [
+    "r107180808_12f_2011-09.webp"
+   ],
+   "post": "wood",
+   "wires": []
+  }
+ ],
  "drop": []
 }

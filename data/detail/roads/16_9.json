@@ -33,7 +33,7 @@
 "things":[
 {"id":"pole:-106_42","kind":"pole","x":-106.12,"z":41.61,"yaw":79.5,"h":10.2,"source":"lidar","post":"wood","wires":[]},
 {"id":"pole:-149_65","kind":"pole","x":-148.81,"z":64.55,"yaw":168.1,"h":10.9,"source":"lidar","post":"wood","wires":["pole:-190_53"]},
-{"id":"pole:-190_53","kind":"pole","x":-189.67,"z":53.37,"yaw":185.1,"h":9.2,"source":"lidar","post":"concrete","wires":["pole:-149_65"]}
+{"id":"pole:-190_53","kind":"pole","x":-189.67,"z":53.37,"yaw":185.1,"h":9.2,"source":"lidar","post":"wood","wires":["pole:-149_65"]}
 ],
 "quality":[
 {"road":716932385,"s0":75.0,"s1":100.0,"measured":true,"photo":false},

@@ -550,6 +550,20 @@
    ],
    "post": "wood",
    "wires": []
+  },
+  {
+   "id": "pole:-81_-165",
+   "kind": "pole",
+   "x": -81.22,
+   "z": -165.39,
+   "yaw": 114.4,
+   "h": 8,
+   "source": "photo",
+   "photos": [
+    "r616594068_9b_2011-09.webp"
+   ],
+   "post": "wood",
+   "wires": []
   }
  ],
  "drop": [

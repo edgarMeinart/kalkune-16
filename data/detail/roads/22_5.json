@@ -16,7 +16,7 @@
 
 ],
 "things":[
-{"id":"pole:1289_-869","kind":"pole","x":1289.05,"z":-869.21,"yaw":351.7,"h":7.7,"source":"lidar","post":"concrete","wires":[]}
+{"id":"pole:1289_-869","kind":"pole","x":1289.05,"z":-869.21,"yaw":351.7,"h":7.7,"source":"lidar","post":"wood","wires":[]}
 ],
 "quality":[
 {"road":531511656,"s0":400.0,"s1":425.0,"measured":true,"photo":false},

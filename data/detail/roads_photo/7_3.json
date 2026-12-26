@@ -5,6 +5,108 @@
  ],
  "segments": [
   {
+   "id": 39066554,
+   "s0": 300.0,
+   "s1": 325,
+   "road": {
+    "surface": "gravel",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r39066554_12f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "YozQAYuEcLHqivDvO8tCkw",
+     "dist": 8.1
+    },
+    {
+     "file": "r39066554_12b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "YozQAYuEcLHqivDvO8tCkw",
+     "dist": 8.1
+    }
+   ]
+  },
+  {
+   "id": 39066554,
+   "s0": 325.0,
+   "s1": 350,
+   "road": {
+    "surface": "gravel",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r39066554_13f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "AWlfRbO_UsOy8uXp9sqmXQ",
+     "dist": 3.2
+    },
+    {
+     "file": "r39066554_13b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "AWlfRbO_UsOy8uXp9sqmXQ",
+     "dist": 3.2
+    }
+   ]
+  },
+  {
+   "id": 39066554,
+   "s0": 350.0,
+   "s1": 363.67,
+   "road": {
+    "surface": "gravel",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r39066554_14f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "XEwAtKxvJXVlx2A1-jV99g",
+     "dist": 2.5
+    },
+    {
+     "file": "r39066554_14b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "XEwAtKxvJXVlx2A1-jV99g",
+     "dist": 2.5
+    }
+   ]
+  },
+  {
    "id": 694354733,
    "s0": 25.0,
    "s1": 50.0,
