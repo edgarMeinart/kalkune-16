@@ -841,7 +841,7 @@ export function setupGame(ctx) {
     const e = isVgun(w) ? roundOf(w, s) : effective(w, mods);
     const b = {
       own, s, id, w, skip, o: o.clone(), p: o.clone(), prev: new THREE.Vector3(), v: d.clone().normalize().multiplyScalar(e.v0), k: e.k, e,
-      t: 0, flown: 0, rico: 0, leg: 0, g: [], l: [], m: [], th: [], town: { g: [], l: [] }, cg: [], cp: [],
+      t: 0, flown: 0, rico: 0, leg: 0, g: [], l: [], m: [], th: [], tr: [], town: { g: [], l: [] }, cg: [], cp: [],
       line: streak(), whizzed: false, from, stopped: false,
     };
     b.line.material = e.tracer ? brightMat : tracerMat;
@@ -939,6 +939,7 @@ export function setupGame(ctx) {
     }
     // the fences: a bullet flies through wire, mesh and rails, and wears them; the other ones stop it (landOwn)
     ctx.things.thru(prev, d, Math.min(tr.dist, tr.carStop), b.th);
+    ctx.treeFall.thru(prev, d, Math.min(tr.dist, tr.carStop, len), b.e.dmg, b.tr);
     // the cars: the panes break, a panel lets the bullet through (slower), a wheel or the engine or the tank stops it
     for (const h of tr.car) {
       if (h.kind !== 'pane' || h.t > tr.dist) continue;
@@ -1044,6 +1045,7 @@ export function setupGame(ctx) {
       const thing = res.car || target ? null : res.tr?.info.thing, hp = thing ? ctx.things.strength(thing) : 0;
       if (hp && !b.th.some(([i]) => i === thing.id)) b.th.push([thing.id, hp]);
       if (b.th.length) ev.th = b.th.slice(-3);      // as the server
+      if (b.tr.length) ev.tr = b.tr.slice(0, 3);
       net.send(ev);
       sendBroken(b.town);
     }
@@ -1499,6 +1501,8 @@ export function setupGame(ctx) {
           _o.copy(r.o).addScaledVector(r.d, r.s);
           const h = firstLiving(_o, r.d, end - r.s);
           if (h) at = r.s + h.h.dist;
+          const trunk = r.s + ctx.treeFall.wall(_o, r.d, end - r.s);
+          if (trunk < end && !(at >= 0 && at < trunk)) at = Math.max(r.s, trunk - 0.05);
         }
         if (at < 0 && s >= r.reach) {
           if (glanceRocket(rid, r, now)) continue;
@@ -1662,6 +1666,7 @@ export function setupGame(ctx) {
     for (const i of ev.l ?? []) ctx.lights.breakLamp(i, null);
     for (const i of ev.m ?? []) ctx.lights.breakMeter(i, null);
     ctx.things.blast(p, 2.5, ev.by === myId);
+    ctx.treeFall.blast(p, 2.5, ev.by === myId);
     lastBlast = { p, t: clock() };
     // the blast shakes the view of a player near it
     const d = p.distanceTo(camera.position);
@@ -1949,6 +1954,7 @@ export function setupGame(ctx) {
 
   // the things of the streets: this page tells what its car or its rocket felled, and which gate its player used
   ctx.things.onFell = (f, v) => { if (mode === 'play') net.send({ t: 'tfell', f, v }); };
+  ctx.treeFall.onLean = (f, v) => { if (mode === 'play') net.send({ t: 'trees', f, v }); };
   ctx.things.onGate = (i, open) => { if (mode === 'play') net.send({ t: 'tset', k: 'gate', i, v: open }); };
 
   function onEvent(ev) {
@@ -1988,6 +1994,7 @@ export function setupGame(ctx) {
         ctx.curtains.setServer(tb.curtain);
         ctx.detail?.setServer(ev.town);
         ctx.things.setServer(ev.town);
+        ctx.treeFall.setServer(ev.town);
         // the cars as the server has them: places, seats, authority, damage
         if (V) {
           V.me = myId;
@@ -2101,6 +2108,7 @@ export function setupGame(ctx) {
         V?.boom(ev.c, ev.p);
         V?.push(ev.p, 'car');
         ctx.things.blast(p, CAR_BLAST, ev.by === myId);
+        ctx.treeFall.blast(p, CAR_BLAST, ev.by === myId);
         lastBlast = { p, t: clock() };
         { const kind = V?.cars[ev.c]?.kind ?? 0; feed([...(ev.by ? [nameOf(ev.by)] : []), icon('boom'), icon(CAR_ICONS[kind])], t('car.exploded', { car: t(CAR_NAMES[kind]) })); }
         break;
@@ -2260,6 +2268,7 @@ export function setupGame(ctx) {
         if (ev.crater) V?.tracks.cut(ev.p[0], ev.p[2], ev.crater);
         if (hole > 0) ctx.garages.wreck(p, hole);
         ctx.things.blast(p, rocketRule.radius, r?.owner === myId);
+        ctx.treeFall.blast(p, rocketRule.radius, r?.owner === myId);
         blastMark(p, jet, 'heat', true, ground, 0.62);
         for (const i of ev.g ?? []) glass.breakPane(i, null, null, 3, p);
         if (ev.g?.length) glassSound(p);
@@ -2287,6 +2296,7 @@ export function setupGame(ctx) {
         Z.worldChanged(p, 6);
         if (ev.hole > 0) ctx.garages.wreck(p, ev.hole);
         ctx.things.blast(p, GUNS[C4].range, c?.by === myId);
+        ctx.treeFall.blast(p, GUNS[C4].range, c?.by === myId);
         blastMark(p, into, 'c4', false, ground, 1.35);
         // the server keeps only the panes, lamps and meters of shots and rockets: those of a C4 blast break on each
         // client
@@ -2367,6 +2377,12 @@ export function setupGame(ctx) {
       case 'tstand':
         ctx.things.raise(ev.i);
         break;
+      case 'trees':         // trees lean or fall: by the vehicle, the blast or the bullets of a player
+        ctx.treeFall.lean(ev.f, ev.v);
+        break;
+      case 'treeset':
+        ctx.treeFall.set(ev.f);
+        break;
       case 'tmend':
         ctx.detail?.mendParts(ev);
         break;
@@ -2376,6 +2392,7 @@ export function setupGame(ctx) {
       case 'treset':
         ctx.detail?.reset();
         ctx.things.reset();
+        ctx.treeFall.reset();
         break;
       case 'relamp':
         ctx.lights.mend(ev.i ?? []);

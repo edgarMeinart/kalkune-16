@@ -173,10 +173,11 @@ These requirements come from the owner. Do not change them without an instructio
 88. There are places where a player buys weapons (owner, 2026-12-26). This replaces "all weapons are free" of requirement 60 for the guns with a `price` in `arsenal.json`; the modules stay free.
 89. There are hand grenades with an animation of the throw (owner, 2026-12-26).
 90. There is a BTR: its model, its inside, its weapons under the control of the driver or the crew, as in AAA games (owner, 2026-12-26).
-91. The zombie siege: waves come out of the fields to the houses of the site, many bodies (thin, fat, torn), sounds, clips, ambushes, bosses. A raid is announced, a timer runs, and at its end the dead howl (section 2ab).
-92. Quests, events and talks with the people of the yard that a language model writes, played by the server (section 2ac). The key is a secret of the server repository and never in the client.
-93. The languages English, Latvian and Russian, English first. The choice of the language is the first page, without flags (section 2ad).
-94. A player has a name and a code word; the browser remembers the sign-in (section 2ad).
+91. The trees bend and fall when a car or the BTR drives into them, and lean when somebody shoots at them, as in a war; a tree that leans goes lower when a vehicle drives over it. The size of the vehicle and the thickness of the tree count (owner, 2026-12-26).
+92. The zombie siege: waves come out of the fields to the houses of the site, many bodies (thin, fat, torn), sounds, clips, ambushes, bosses. A raid is announced, a timer runs, and at its end the dead howl (section 2ab).
+93. Quests, events and talks with the people of the yard that a language model writes, played by the server (section 2ac). The key is a secret of the server repository and never in the client.
+94. The languages English, Latvian and Russian, English first. The choice of the language is the first page, without flags (section 2ad).
+95. A player has a name and a code word; the browser remembers the sign-in (section 2ad).
 
 ## 2a. Build decisions
 
@@ -838,7 +839,7 @@ The owner asked for the requirement 90. The other decisions in this section are 
 
 ## 2ab. The zombie siege
 
-Requirement 91. The numbers and the methods are agent decisions. The rules (hp, damage, waves, places) are in the README of the server ("The siege").
+Requirement 92. The numbers and the methods are agent decisions. The rules (hp, damage, waves, places) are in the README of the server ("The siege").
 
 1. Who does what. The server owns the waves, the hp, the damage and the lives; it does not know the walls. The page of the target of a zombie moves it (`own`) and sends frame 9; the others get frame 8. A zombie changes its page with its target.
 2. `zombies.js` moves the own zombies in steps of 1/30 s (far ones 1/10 s), draws all, and takes the events. `zombieNav.js` is one field of ways from the own player over cells of 0.5 m, made in small portions: it goes through doors, stairs and holes, up to 55 m of way. Farther zombies walk straight, go round what is in front and climb over fences. A new hole or crater must call `Z.worldChanged(p, r)`.
@@ -851,7 +852,7 @@ Requirement 91. The numbers and the methods are agent decisions. The rules (hp, 
 
 ## 2ac. The people and the quests
 
-Requirement 92. The other decisions are agent decisions. The rules are in the README of the server ("The director").
+Requirement 93. The other decisions are agent decisions. The rules are in the README of the server ("The director").
 
 1. The model only writes and combines. The server checks each plan against the list of its steps, places and rewards, runs it and counts it. Without a key, after an error or over the limit of the day it takes authored plans: the client sees no difference.
 2. `quests.js` shows 6 people (their looks are those of the players), the talk (E, 1 to 3, Enter for own words), the cards of the quests at the left, the marks, the hidden things, the crates, the radio, the vote (7 to 9) and the newspaper. J takes part in an event or leaves it.
@@ -862,13 +863,26 @@ Requirement 92. The other decisions are agent decisions. The rules are in the RE
 
 ## 2ad. The languages and the profile
 
-Requirements 93 and 94.
+Requirements 94 and 95.
 
 1. `i18n.js`: `t(key, params)`, `plural`, `number`. The texts are in `src/lang/*.js`, one file for each area, with the same keys in `en`, `lv` and `ru`. No Russian text outside of them, not even in a table: `test/lang.test.mjs` finds it, and a key without a text too.
 2. Names in the data files (rooms, places, looks, guns) stay Russian: `named(name)` of `names.js` finds their text in `lang/names.js`. A new Russian name in a data file needs its row there.
 3. A text that stays on the screen follows a change of the language: `data-t` in `index.html`, else `onLang`.
 4. The choice is in `k16.lang`. The first start shows only the choice of the language, then the name, then the look.
 5. The profile (`profile.js`): `k16.profile` in the browser has the name and a token, never the code word. The server keeps its argon2 hash, the look, the guns, the money, the numbers. Without a code word the player is a guest. Only the profile `SuperEdgar` restores the map.
+
+## 2bb. The trees that fall
+
+The owner asked for requirement 91. The numbers and the methods are agent decisions.
+
+1. State. A tree has an angle (steps of 1.5°), a direction and the height where the trunk bends. 1–17 = it leans, to 30 after rams, 58 = it lies on its crown, 63 = a vehicle pressed the crown flat. The angle only grows. The server keeps at most 2048 trees (`game/trees.rs`; the number of a tree = its place, as for the things of section 2v) until the map is restored. The motion is each page's own.
+2. Drawing (`trees.js`, `aFall`). The shaders turn all of the tree above a height, spread over a length of the trunk: short = it broke, long = it bows. `trunkPoint` (`treeFall.js`) is the same rule in JavaScript: change both. The far card turns as one piece.
+3. Vehicles (`ram`). The energy that a trunk takes grows with the cube of its diameter. A Moskvich stops at a birch of 25 cm at 25 km/h and leans it; a BTR breaks it at 5 km/h and needs about 20 km/h for a spruce of 40 cm. A vehicle that hardly moves pushes over what its engine can push: 11 cm and 36 cm. A tree that holds is weaker after each ram. A stem below 6 cm only bows and comes up again, not all the way.
+4. Bullets (`thru`). They go through the trunk and wear it: `6000 × D²` damage fells it (D in m). It leans away from the shooter and breaks at the height of the hit. A rocket explodes at a trunk.
+5. Blasts (`blown`): thin and near trunks break, the others lean away. A wall protects a tree. A tree that lies stays when a crater takes its foot; an upright one goes, as before.
+6. A tree that falls stops at the ground, or against a wall (rays along the trunk). A log on the ground is a bump for vehicles; players walk through it. It hurts nobody.
+7. The willows of the pond (`build_pond.py`), the hedges and the far tree lines are other models: they stand.
+8. Test: `web/test/treeFall.test.mjs`; in the page `k16.treeFall.lean([id, angle, direction, height], 6)`, `k16.trees.near(x, z, r, fn)`, `k16.treeFall.reset()`.
 
 ## 3. Directions
 
@@ -1027,6 +1041,7 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`web/src/inventory.js`|The inventory (key I). Debug: `k16.inv.open()`, `.close()`, `.state()`, `.set(gun, slot, id)`, `.carry(slot, gun)`, `.select(gun)`.|
 |`blender/build_attachments.py`|The models of the modules. Writes `data/glb/attachments.glb`.|
 |`web/src/hud.js`, `web/src/glyphs.js`|The HUD and its pictograms (section 2t).|
+|`web/src/treeFall.js`|The trees that vehicles, bullets and blasts lean and fell (section 2bb).|
 |`web/src/btr.js`, `web/src/btrGuns.js`, `blender/build_btr.py`|The BTR-80 (section 2aa).|
 |`web/src/zombies.js`, `web/src/zombieNav.js`, `web/src/zombieActors.js`, `web/src/zombieKinds.js`, `web/src/siegeHud.js`|The siege: moves, ways, bodies, kinds, the timer and the bars (section 2ab).|
 |`blender/build_zombies.py`, `blender/zombies/`|The bodies, clips and torn parts of the zombies. Writes `web/public/zombies_*`.|

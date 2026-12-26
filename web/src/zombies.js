@@ -843,7 +843,7 @@ export function createZombies(o) {
         case 'raid':
           audio.loadSiege().catch((e) => console.error('sounds of the siege', e));
           bodies.load().catch((e) => console.error('zombies', e));
-          if (ev.left > 0) { hud.raid(ev); hud.title(t('siege.raid'), 'bad', t('siege.raidSub')); audio.play('siege_warn'); }
+          if (ev.left > 0) { hud.raid(ev); hud.title(t('siege.raid'), 'bad', t('siege.raidSub')); audio.play('siege_warn'); o.lamp?.(); }
           else { hud.raid(null); howl([ev.p], true); }
           return true;
         case 'zspawn': for (const e of ev.z) add(e); return true;

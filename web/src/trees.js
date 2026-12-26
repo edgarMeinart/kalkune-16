@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { asset, bytes } from './assets.js';
 import { loadModel } from './gltf.js';
+import { thingId } from './thingKinds.js';
+import { trunkPoint } from './treeFall.js';
 
 // The trees of the site (k16_meta.json `trees`, blender/build_site.py `place_trees`) and of the tiles of the territory
 // (town.js `addSet`), in the manner of SpeedTree. The models come from blender/build_trees.py (public/trees.glb: the
@@ -18,9 +20,12 @@ import { loadModel } from './gltf.js';
 // The impostors are static instances in chunks, on the GPU for good. The near parts are filled in each frame
 // (`place`). Only the impostors cast shadows, turned to the light: the shadow map does not change with the camera.
 //
-// A tree in a crater is gone (terrain.dugAt at its foot), and comes back when the ground is rebuilt. Bullets go
-// through the trees (no collision triangles: a crater would leave an invisible collider); the player collides with the
-// trunks only (`collide`).
+// A tree in a crater is gone (terrain.dugAt at its foot), and comes back when the ground is rebuilt; a tree that lies
+// stays, with its foot in the crater. Bullets go through the trees (no collision triangles: a crater would leave an
+// invisible collider), but wear their trunks (`thru`); the player collides with the trunks only (`collide`).
+//
+// A tree leans, bends and lies by `fall` (`bend`): a turn of all above the height y0, spread over the length L of the
+// trunk. A small L is a trunk that broke, a large one a young tree that bows. treeFall.js says when and how far.
 
 const TICK = 0.5;              // seconds between 2 checks of the craters
 const CELL = 8;                // m: the cells of the trunk grid
@@ -43,6 +48,8 @@ const IMP_COLS = 16, IMP_ROWS = 8, VIEWS = 8, VARIANTS = 4, LEAF_COLS = 8, BARK_
 const CONIFER = new Set(['spruce', 'pine', 'pinelet']);
 const f = (v) => { const s = String(+(+v).toFixed(6)); return /[.e]/.test(s) ? s : `${s}.0`; };
 const _v = new THREE.Vector3();
+const UPRIGHT = [0, 0, 0, 1];
+
 
 // The dither of the change-over, the alpha rule of the mip levels, the output with and without alpha to coverage
 const FRAGMENT_COMMON = /* glsl */ `
@@ -114,7 +121,25 @@ uniform vec2 uSwap;
 const float H[${NK}] = ${array('float', (k) => f(k.h))};
 const float R[${NK}] = ${array('float', (k) => f(k.crown.r))};
 const float TRANS[${NK}] = ${array('float', (k) => (CONIFER.has(k.name) ? '0.3' : '1.0'))};
+attribute vec4 aFall;       // the turn (rad) towards world x and z, the height where it begins, the length of the bow (m)
 ${light.glsl}
+// trunkPoint (JavaScript) is the same rule
+vec3 turned(vec3 v, float a) {
+  float full = length(aFall.xy);
+  if (full < 1e-4) return v;
+  vec2 d = aFall.xy / full;
+  float q = dot(v.xz, d), c = cos(a) - 1.0, s = sin(a);
+  return v + vec3(d.x, 0.0, d.y) * (q * c + v.y * s) + vec3(0.0, v.y * c - q * s, 0.0);
+}
+float turnAt(float y) { return length(aFall.xy) * clamp((y - aFall.z) / max(aFall.w, 0.01), 0.0, 1.0); }
+vec3 bent(vec3 p) {
+  float full = length(aFall.xy);
+  if (full < 1e-4 || p.y <= aFall.z) return p;
+  vec2 d = aFall.xy / full;
+  float L = max(aFall.w, 0.01), k = full / L, a = turnAt(p.y), over = max(p.y - aFall.z - L, 0.0), q = dot(p.xz, d);
+  float along = (1.0 - cos(a)) / k + over * sin(a) + q * cos(a), up = aFall.z + sin(a) / k + over * cos(a) - q * sin(a);
+  return vec3(p.x + d.x * (along - q), up, p.z + d.y * (along - q));
+}
 vec3 spin(vec3 p) { return vec3(p.x * aSpin.x + p.z * aSpin.y, p.y, p.z * aSpin.x - p.x * aSpin.y); }
 // A shear retains a vertical root while its crown leans. The same transform is used by near bark, cards and impostors.
 vec3 shapeVector(vec3 p) {
@@ -128,7 +153,7 @@ vec3 shapeNormal(vec3 n) {
 // the whole tree in the wind; y = the height above the foot, h = the height of the tree
 vec2 sway(float y, float h) {
   float t = max(y, 0.0) / h;
-  return uWind.xy * uWind.z * 0.25 * t * t * sin(uTime * 0.8 + 6.283 * aSpin.z);
+  return uWind.xy * uWind.z * 0.25 * t * t * max(0.0, 1.0 - length(aFall.xy)) * sin(uTime * 0.8 + 6.283 * aSpin.z);
 }
 vec3 lampLight(vec3 p) {      // the lamps of the yard, with the cap of lights.js for a middle albedo
   vec3 lamp = k16YardLight(p) / 3.14159;
@@ -182,7 +207,8 @@ void main() {
   float grow = clamp((1.15 * k - rank) / (0.15 * k), 0.0, 1.0);
   if (grow <= 0.0) return;
   float s = aTree.w, h = H[kind] * s * aShape.w, size = aCentre.w * s * grow * min(1.6, inversesqrt(k));
-  vec3 local = shapeVector(spin(aCentre.xyz)) * s, centre = aTree.xyz + local;
+  vec3 local = shapeVector(spin(aCentre.xyz)) * s, centre = aTree.xyz + bent(local);
+  float turn = turnAt(local.y);
   centre.xz += sway(local.y, h);
   vec3 toEye = normalize(uEye - centre);      // the place of the eye, not its direction: a turn of the head moves no leaf
   vec3 rb = vec3(toEye.z, 0.0, -toEye.x);
@@ -190,7 +216,7 @@ void main() {
   rb = flat2 > 1e-4 ? rb * inversesqrt(flat2) : uSide;
   vec3 ub = HANG[kind] > 0.5 ? vec3(0.0, -1.0, 0.0) : cross(toEye, rb);
   float cr = cos(aU.w), sr = sin(aU.w), phase = 6.283 * fract(rank * 97.0 + aSpin.z);
-  vec3 right = axis(spin(aU.xyz), rb * cr + ub * sr, aV.w), up = axis(spin(aV.xyz), ub * cr - rb * sr, aV.w);
+  vec3 right = axis(turned(spin(aU.xyz), turn), rb * cr + ub * sr, aV.w), up = axis(turned(spin(aV.xyz), turn), ub * cr - rb * sr, aV.w);
   // the wind: the card rocks in its plane and turns a little about its axis
   float rock = uWind.z * 0.10 * sin(uTime * 1.7 + phase), c2 = cos(rock), s2 = sin(rock);
   vec3 r2 = right * c2 + up * s2;
@@ -199,7 +225,7 @@ void main() {
   int id = gl_VertexID & 3;
   vec2 corner = vec2(id == 1 || id == 2 ? 0.5 : -0.5, id > 1 ? 0.5 : -0.5);
   vec3 pos = centre + shapeVector(right * corner.x + up * corner.y) * size;
-  vec3 n = shapeNormal(spin(aN.xyz) + ${f(2 * CURVE)} * (right * corner.x + up * corner.y));
+  vec3 n = shapeNormal(turned(spin(aN.xyz), turn) + ${f(2 * CURVE)} * (right * corner.x + up * corner.y));
   vUv = vec2((float(kind % ${LEAF_COLS}) + corner.x + 0.5) / ${f(LEAF_COLS)}, (float(kind / ${LEAF_COLS} * ${VARIANTS}) + mod(code, ${f(VARIANTS)}) + 0.5 - corner.y) / ${f(VARIANTS * Math.ceil(NK / LEAF_COLS))});
   // the light
   float trans = TRANS[kind], sh = k16SunShadow(centre + 0.5 * uSunDir);
@@ -238,10 +264,11 @@ const vec3 TINT[${NK}] = ${array('vec3', (k) => `vec3(${k.tint.map(f).join(', ')
 void main() {
   int kind = int(aMore.y);
   float s = aTree.w;
-  vec3 local = shapeVector(spin(position3)) * s, pos = aTree.xyz + local;
+  vec3 local = shapeVector(spin(position3)) * s, pos = aTree.xyz + bent(local);
+  float turn = turnAt(local.y);
   pos.xz += sway(local.y, H[kind] * s * aShape.w);
-  vN = shapeNormal(spin(aNor));
-  vT = shapeVector(spin(aDir));
+  vN = turned(shapeNormal(spin(aNor)), turn);
+  vT = turned(shapeVector(spin(aDir)), turn);
   vUv = vec2((aMore.y * ${f(BARK_W)} + ${f(GUTTER)} + aTex.x * ${f(BARK_W - 2 * GUTTER)}) / ${f(BARK_W * NK)}, -aTex.y);
   vFade = clamp((aSpin.w - uSwap.x) / (uSwap.y - uSwap.x), 0.0, 1.0);
   vec4 fog = fogOf(pos);
@@ -286,7 +313,7 @@ void main() {
   gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
   int kind = int(aSpin.w);
   float s = aTree.w, h = H[kind] * s * aShape.w;
-  vec3 mid = aTree.xyz + vec3(0.5 * h * aShape.x, 0.5 * h, 0.5 * h * aShape.y), toEye;
+  vec3 mid = aTree.xyz + bent(vec3(0.5 * h * aShape.x, 0.5 * h, 0.5 * h * aShape.y)), toEye;
 #ifdef SHADOW
   vFade = 1.0;
   toEye = isOrthographic ? vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]) : normalize(cameraPosition - mid);
@@ -299,14 +326,20 @@ void main() {
   vFade = clamp((d - uSwap.x) / (uSwap.y - uSwap.x), 0.0, 1.0);
 #endif
   if (s <= 0.0 || vFade <= 0.0) return;
-  vec2 flat2 = toEye.xz;
+  // the card stands in the frame of the tree, then it leans with it
+  float full = length(aFall.xy);
+  vec3 eye = turned(toEye, -full);
+  vec2 flat2 = eye.xz;
   float len = length(flat2);
   flat2 = len > 1e-3 ? flat2 / len : vec2(0.0, 1.0);
-  vec3 right = vec3(flat2.y, 0.0, -flat2.x), up = normalize(vec3(0.0, 1.0, 0.0) - 0.6 * toEye.y * toEye);
+  vec3 right = vec3(flat2.y, 0.0, -flat2.x), up = normalize(vec3(0.0, 1.0, 0.0) - 0.6 * eye.y * eye);
   vec2 at = vec2((gl_VertexID & 1) == 1 ? 1.0 : 0.0, float(gl_VertexID >> 1) * 0.5);
   float b = B[kind] * s;
-  vec3 pos = aTree.xyz + right * (at.x - 0.5) * b * aShape.z + up * (at.y * 2.0 * b - FOOT[kind] * s) * aShape.w;
-  pos.xz += aShape.xy * (pos.y - aTree.y);
+  vec3 pos = right * (at.x - 0.5) * b * aShape.z + up * (at.y * 2.0 * b - FOOT[kind] * s) * aShape.w;
+  pos.xz += aShape.xy * pos.y;
+  // the card turns as one piece: with 3 rows of corners a bow would twist its picture
+  vec3 pivot = vec3(0.0, 0.5 * aFall.z + 0.25 * aFall.w, 0.0);
+  pos = aTree.xyz + pivot + turned(pos - pivot, full);
   vIn = vec2(at.x, 1.0 - at.y);
   // the 2 nearest of the pictures, by the direction to the eye in the frame of the tree
   float a = atan(flat2.x * aSpin.x - flat2.y * aSpin.y, flat2.x * aSpin.y + flat2.y * aSpin.x) / 6.2831853 * ${f(VIEWS)};
@@ -316,9 +349,9 @@ void main() {
 #ifndef SHADOW
   pos.xz += sway(at.y * 2.0 * b * aShape.w, h);
   float trans = TRANS[kind];
-  vR = right;
-  vU = up;
-  vE = normalize(cross(right, up));
+  vR = turned(right, full);
+  vU = turned(up, full);
+  vE = normalize(cross(vR, vU));
   vSky = skyAt() + lampLight(mid);
   vTone = toneOf(trans) * uLift * TONE[kind];
   vBack = through(toEye, trans);
@@ -402,7 +435,7 @@ void main() {
         rest[2 * i] = 1 - 0.38 * THREE.MathUtils.smoothstep(bark[12 * i + 1], 0.8 * base, base);
         rest[2 * i + 1] = k;
       }
-      const inst = { count: 0, cap: 0, tree: null, spin: null, shape: null };
+      const inst = { count: 0, cap: 0, tree: null, spin: null, shape: null, fall: null };
       const meshes = [];
       const make = (part, setup, mat, tris) => {
         const geo = new THREE.InstancedBufferGeometry();
@@ -441,40 +474,45 @@ void main() {
   });
   function reserve(inst, n) {
     if (n <= inst.cap) return;
-    const old = inst.tree, was = inst.spin, hadShape = inst.shape, count = inst.count;
+    const old = inst.tree, was = inst.spin, hadShape = inst.shape, hadFall = inst.fall, count = inst.count;
     while (inst.cap < n) inst.cap = inst.cap ? 2 * inst.cap : 128;
     inst.tree = new THREE.InstancedBufferAttribute(new Float32Array(inst.cap * 4), 4).setUsage(THREE.DynamicDrawUsage);
     inst.spin = new THREE.InstancedBufferAttribute(new Float32Array(inst.cap * 4), 4).setUsage(THREE.DynamicDrawUsage);
     inst.shape = new THREE.InstancedBufferAttribute(new Float32Array(inst.cap * 4), 4).setUsage(THREE.DynamicDrawUsage);
+    inst.fall = new THREE.InstancedBufferAttribute(new Float32Array(inst.cap * 4), 4).setUsage(THREE.DynamicDrawUsage);
     if (old) {
       inst.tree.array.set(old.array.subarray(0, 4 * count));
       inst.spin.array.set(was.array.subarray(0, 4 * count));
       inst.shape.array.set(hadShape.array.subarray(0, 4 * count));
+      inst.fall.array.set(hadFall.array.subarray(0, 4 * count));
     }
     for (const { geometry } of inst.meshes) {
       geometry.dispose();
       geometry.setAttribute('aTree', inst.tree);
       geometry.setAttribute('aSpin', inst.spin);
       geometry.setAttribute('aShape', inst.shape);
+      geometry.setAttribute('aFall', inst.fall);
     }
   }
   for (const levels of near) for (const inst of levels) reserve(inst, 1);
 
   // ---------------------------------------------------------------- the impostors: a mesh for each chunk
-  const middle = (t, out) => out.set(t.x + 0.5 * t.h * (t.leanX ?? 0), t.y + 0.5 * t.h, t.z + 0.5 * t.h * (t.leanZ ?? 0));
+  const middle = (t, out) => trunkPoint(t, 0.5 * t.h, out);
   function makeChunk(name, list) {
-    const n = list.length, tree = new Float32Array(4 * n), own = new Float32Array(4 * n), shape = new Float32Array(4 * n), box = new THREE.Box3();
+    const n = list.length, tree = new Float32Array(4 * n), own = new Float32Array(4 * n), shape = new Float32Array(4 * n), fall = new Float32Array(4 * n), box = new THREE.Box3();
     list.forEach((t, i) => {
       tree.set([t.x, t.y, t.z, t.s], 4 * i);
       own.set([Math.cos(t.yaw), Math.sin(t.yaw), t.hash, t.kind], 4 * i);
       shape.set([t.leanX, t.leanZ, t.width, t.height], 4 * i);
-      box.expandByPoint(middle(t, _v));
+      fall.set(t.fall, 4 * i);
+      box.expandByPoint(_v.set(t.x, t.y + 0.5 * t.h, t.z));
       t.slot = i;
     });
     const geo = new THREE.InstancedBufferGeometry();
     geo.setAttribute('aTree', new THREE.InstancedBufferAttribute(tree, 4));
     geo.setAttribute('aSpin', new THREE.InstancedBufferAttribute(own, 4));
     geo.setAttribute('aShape', new THREE.InstancedBufferAttribute(shape, 4));
+    geo.setAttribute('aFall', new THREE.InstancedBufferAttribute(fall, 4));
     geo.setIndex([0, 1, 3, 0, 3, 2, 2, 3, 5, 2, 5, 4]);
     geo.instanceCount = n;
     geo.boundingSphere = box.getBoundingSphere(new THREE.Sphere());
@@ -496,16 +534,17 @@ void main() {
   const ground = meta.ground;
   const inYard = (x, z) => x >= ground.x0 && x <= ground.x0 + (ground.nx - 1) * ground.cell
     && z >= ground.z0 && z <= ground.z0 + (ground.nz - 1) * ground.cell;
-  const grid = new Map();
+  const grid = new Map(), byId = new Map();
   const key = (i, k) => (i + 32768) * 65536 + (k + 32768);
   const cellOf = (t) => key(Math.floor(t.x / CELL), Math.floor(t.z / CELL));
   function record([kind, x, y, z, yaw, s, leanX = 0, leanZ = 0, width = 1, height = 1], yard) {
     const a = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453;
-    const t = { kind, x, y, z, yaw, s, leanX, leanZ, width, height, h: kinds[kind].h * s * height, r: kinds[kind].trunk * s * width, hash: a - Math.floor(a), yard, shown: true, d: 0, chunk: null, slot: 0 };
+    const t = { id: thingId(x, z), kind, x, y, z, foot: y, fall: [0, 0, 0, 1], down: false, yaw, s, leanX, leanZ, width, height, h: kinds[kind].h * s * height, r: kinds[kind].trunk * s * width, hash: a - Math.floor(a), yard, shown: true, d: 0, chunk: null, slot: 0 };
     const cell = cellOf(t);
     let c = grid.get(cell);
     if (!c) grid.set(cell, c = []);
     c.push(t);
+    byId.set(t.id, t);
     return t;
   }
   const trees = meta.trees.list.map((row) => record(row, inYard(row[1], row[3])));
@@ -527,6 +566,7 @@ void main() {
     const own = rows.map((row) => record(row, false));
     sets.set(name, { mesh: makeChunk(`trees_${name}`, own), trees: own });
     gen = -1;      // the craters under them
+    api.onSet?.(own);
   }
   function* dugTrees() {
     yield* yardTrees;
@@ -542,6 +582,7 @@ void main() {
       const id = cellOf(t), c = grid.get(id), i = c ? c.indexOf(t) : -1;
       if (i >= 0) c.splice(i, 1);
       if (c && !c.length) grid.delete(id);
+      if (byId.get(t.id) === t) byId.delete(t.id);
     }
   }
   function eachNear(x, z, r, fn) {
@@ -584,6 +625,7 @@ void main() {
     const a = inst.tree.array, b = inst.spin.array, c = inst.shape.array, i = 4 * inst.count++;
     a[i] = t.x; a[i + 1] = t.y; a[i + 2] = t.z; a[i + 3] = t.s;
     b[i] = Math.cos(t.yaw); b[i + 1] = Math.sin(t.yaw); b[i + 2] = t.hash; b[i + 3] = d;
+    inst.fall.array.set(t.fall ?? UPRIGHT, i);
     c[i] = t.leanX ?? 0; c[i + 1] = t.leanZ ?? 0; c[i + 2] = t.width ?? 1; c[i + 3] = t.height ?? 1;
   }
   /** Once in a frame, with the final camera of the frame, after vertexLight.update. */
@@ -613,7 +655,7 @@ void main() {
           mesh.geometry.instanceCount = inst.count;
         }
         if (!inst.count) continue;
-        for (const a of [inst.tree, inst.spin, inst.shape]) {
+        for (const a of [inst.tree, inst.spin, inst.shape, inst.fall]) {
           a.clearUpdateRanges();
           a.addUpdateRange(0, 4 * inst.count);
           a.needsUpdate = true;
@@ -622,8 +664,20 @@ void main() {
     }
   }
 
-  const _push = { normal: new THREE.Vector3(), depth: 0 }, _c = new THREE.Vector3();
-  return {
+  const _push = { normal: new THREE.Vector3(), depth: 0 }, _c = new THREE.Vector3(), _at = new THREE.Vector3();
+  /** The place where the trunk of `t` is at the height `y` over its foot, for a tree that stands or leans. */
+  function trunkOver(t, y, out) {
+    const [fx, fz, y0, L] = t.fall, full = Math.hypot(fx, fz);
+    if (full < 1e-4 || y <= y0) return out.set(t.x + t.leanX * y, t.y + y, t.z + t.leanZ * y);
+    const s = Math.max(0, y - y0 - 0.5 * L) * Math.tan(Math.min(full, 1.3)) / full;      // the bow ends about in its middle
+    return out.set(t.x + t.leanX * y + fx * s, t.y + y, t.z + t.leanZ * y + fz * s);
+  }
+  const write = (t, name, i, v) => {
+    const a = t.chunk.geometry.attributes[name];
+    a.array[4 * t.slot + i] = v;
+    a.needsUpdate = true;
+  };
+  const api = {
     addSet,
     removeSet,
     place,
@@ -638,12 +692,12 @@ void main() {
       gen = terrain.gen;
       let changed = false;
       for (const t of dugTrees()) {
-        const shown = !terrain.dugAt(t.x, t.z);
-        if (shown === t.shown) continue;
+        const dug = terrain.dugAt(t.x, t.z), shown = !dug || t.down, y = dug && t.down ? terrain.surfaceY(t.x, t.z) : t.foot;
+        if (shown === t.shown && y === t.y) continue;
         t.shown = shown;
-        const a = t.chunk.geometry.attributes.aTree;
-        a.array[4 * t.slot + 3] = shown ? t.s : 0;
-        a.needsUpdate = true;
+        t.y = y;
+        write(t, 'aTree', 1, y);
+        write(t, 'aTree', 3, shown ? t.s : 0);
         changed = true;
       }
       if (changed) renderer.shadowMap.needsUpdate = true;
@@ -664,12 +718,12 @@ void main() {
           const c = grid.get(key(i, k));
           if (!c) continue;
           for (const t of c) {
-            if (!t.shown) continue;
+            if (!t.shown || t.down) continue;
             for (const at of [0, 0.5, 1]) {
               _c.lerpVectors(cap.start, cap.end, at);
               if (_c.y < t.y - cap.radius || _c.y > t.y + TRUNK_H + cap.radius) continue;
-              const y = Math.max(0, _c.y - t.y);
-              const dx = _c.x - (t.x + t.leanX * y), dz = _c.z - (t.z + t.leanZ * y), d = Math.hypot(dx, dz), depth = cap.radius + t.r - d;
+              trunkOver(t, Math.max(0, _c.y - t.y), _at);
+              const dx = _c.x - _at.x, dz = _c.z - _at.z, d = Math.hypot(dx, dz), depth = cap.radius + t.r - d;
               if (d === 0 || depth <= _push.depth) continue;
               _push.depth = depth;
               _push.normal.set(dx / d, 0, dz / d);
@@ -679,6 +733,39 @@ void main() {
         }
       }
       return found ? _push : null;
+    },
+    trunkOver,
+    /** treeFall.js: the trees of a tile are there; the tree with the number `id`; all trees that are loaded. */
+    onSet: null,
+    get: (id) => byId.get(id) ?? null,
+    all: () => byId.values(),
+    /** Tree `t` turns by the vector (x, z) (rad), above y0 (m) over the length L (m). */
+    bend(t, x, z, y0, L) {
+      [x, z, y0, L].forEach((v, i) => { t.fall[i] = v; write(t, 'aFall', i, v); });
+    },
+    /** A tree fell or stands again: the test of the craters runs again. */
+    recheck() { gen = -1; },
+    crown: (t) => ({ y: kinds[t.kind].crown.y * t.s * t.height, r: kinds[t.kind].crown.r * t.s * t.width }),
+    conifer: (t) => CONIFER.has(kinds[t.kind].name),
+    /** The trunks that the segment (o, d, len) goes through, the nearest first: [{ t, s (m), y (height, m), r }, ...]. */
+    thru(o, d, len, out = []) {
+      out.length = 0;
+      const flat = d.x * d.x + d.z * d.z;
+      if (flat < 1e-4) return out;
+      eachNear(o.x + 0.5 * len * d.x, o.z + 0.5 * len * d.z, 0.5 * len * Math.sqrt(flat) + 4, (t) => {
+        if (t.down) return;
+        let s = ((t.x - o.x) * d.x + (t.z - o.z) * d.z) / flat, y = o.y + d.y * s - t.y;
+        if (y > 0 && (t.leanX || t.leanZ || t.fall[0] || t.fall[1])) {      // it leans: once more, at the height of the hit
+          trunkOver(t, y, _at);
+          s = ((_at.x - o.x) * d.x + (_at.z - o.z) * d.z) / flat;
+          y = o.y + d.y * s - t.y;
+        }
+        if (s < 0 || s > len || y < 0 || y > 0.75 * t.h) return;
+        trunkOver(t, y, _at);
+        const r = Math.max(0.015, t.r * (1 - 0.8 * y / t.h));
+        if (Math.hypot(o.x + d.x * s - _at.x, o.z + d.z * s - _at.z) < r) out.push({ t, s, y, r });
+      });
+      return out.sort((a, b) => a.s - b.s);
     },
     /** The warm-up (main.js): a tree of each kind stands 6 m from `at` in each near form, so their programs compile. */
     warm(at) {
@@ -737,4 +824,5 @@ void main() {
       }
     },
   };
+  return api;
 }
