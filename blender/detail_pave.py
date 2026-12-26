@@ -35,7 +35,7 @@ MAT = {'asphalt': TAR, 'asphalt_patched': TAR, 'concrete_slab': RD + 'concrete_s
        'paver_red': RD + 'paver', 'flowerbed': RD + 'mud', 'dirt': RD + 'dirt', 'dirt_grass': RD + 'dirt', 'sett': RD + 'sett', 'grass': GRASS}
 # linear colours of the dry surfaces; autumn.js makes them darker in the wet
 TONE = {'asphalt': (0.158, 0.143, 0.114), 'asphalt_patched': (0.205, 0.185, 0.147), 'concrete_slab': (0.330, 0.315, 0.290), 'paver': (0.260, 0.250, 0.235), 'paver_red': (0.225, 0.088, 0.062), 'flowerbed': (0.060, 0.046, 0.032), 'gravel': ds.LOOSE['gravel'],
-        'dirt': ds.LOOSE['dirt'], 'dirt_grass': (0.300, 0.190, 0.105), 'sett': (0.215, 0.200, 0.182), 'curb': (0.400, 0.385, 0.355)}
+        'dirt': ds.LOOSE['dirt'], 'dirt_grass': (0.300, 0.190, 0.105), 'sett': (0.270, 0.218, 0.168), 'curb': (0.400, 0.385, 0.355)}
 DUST, SILT, MOSS = np.array((0.300, 0.240, 0.172)), np.array((0.100, 0.085, 0.066)), np.array((0.095, 0.100, 0.052))
 
 
@@ -504,9 +504,9 @@ class Pave:
         # the wheels throw earth and stones out of the holes
         spill, H = np.zeros(len(X)), self._deep()
         for x, z, rad in H[((H[:, :2] > X.min(0) - 2) & (H[:, :2] < X.max(0) + 2)).all(1)] if len(H) and len(X) else ():
-            spill = np.maximum(spill, 0.72 * np.clip(1 - (np.hypot(X[:, 0] - x, X[:, 1] - z) - 0.8 * rad) / 0.75, 0, 1))
+            spill = np.maximum(spill, 0.62 * np.clip(1 - (np.hypot(X[:, 0] - x, X[:, 1] - z) - 0.8 * rad) / 0.75, 0, 1))
         if not len(self.du):
-            return spill, 0.5 * (spill > 0)
+            return spill, 1.0 * (spill > 0)
         d, k, t = closest(X, self.A[self.du], self.B[self.du], 1.6)
         q = np.maximum(k, 0)
         C = self.A[self.du[q]] + (self.B[self.du[q]] - self.A[self.du[q]]) * t[:, None]
@@ -514,7 +514,7 @@ class Pave:
         over = (n < 0) | ~np.array([a.surface in HARD for a in self.areas])[np.maximum(n, 0)]      # the broken edge beyond the line of the map
         much = np.where(over & (d < 0.6), 1.0, np.clip(1 - d / np.maximum(self._spread(C, self.duw[q]), 0.05), 0, 1))
         much = np.where(k >= 0, much, 0.0)
-        return np.maximum(much, spill), np.where(spill > much, 0.5, np.where(k >= 0, self.duk[q], 0.0))
+        return np.maximum(much, spill), np.where(spill > much, 1.0, np.where(k >= 0, self.duk[q], 0.0))
 
     def _deep(self):
         if not hasattr(self, '_deep_'):
@@ -1572,7 +1572,7 @@ class Pave:
                         v = 0.86 + 0.18 * noise(Y[:, 0] * 0.35, Y[:, 2] * 0.35, 21) + 0.12 * noise(Y[:, 0] * 2.3, Y[:, 2] * 2.3, 22)
                         c = np.array({**ds.TONE, **ds.LOOSE, TAR.replace(RD, ''): TONE['asphalt_patched']}.get(name.replace(RD, ''), mean_of(name))) * v[:, None]
                     if g == 3:
-                        c = np.array(ds.LOOSE['gravel']) * (0.45 + 0.5 * noise(Y[:, 0] * 3.1, Y[:, 2] * 3.1, 211))[:, None] if name == RD + 'gravel' else c * 0.42      # earth and broken stone
+                        c = np.array((0.400, 0.300, 0.205)) * (0.45 + 0.5 * noise(Y[:, 0] * 3.1, Y[:, 2] * 3.1, 211))[:, None] if name == RD + 'gravel' else c * 0.42      # earth and broken stone
                     if a >= 0 and self.areas[a].loose and len(shores):    # wet earth round a puddle
                         c = c * (1 - 0.5 * (1 - smooth(closest(Y[:, [0, 2]], *shores, 0.5)[0] / 0.45)))[:, None]
                     if name == RD + 'puddle':

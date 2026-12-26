@@ -601,10 +601,12 @@ const LOOSE = /* glsl */ `
         diffuseColor.rgb *= 0.80 + 0.42 * heap;
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.66, 0.60, 0.54), smoothstep(0.60, 0.74, 0.7 * k16noise(k16P.xz * 0.55 + 83.0) + 0.3 * k16noise(k16P.xz * 2.7)));
         for (int l = 0; l < 2; l++) {
-          float size = l == 0 ? 0.075 : 0.19;
+          float size = l == 0 ? 0.048 : 0.125;
           vec2 c = floor(q / size), f = q / size - c, o = vec2(k16hash2(c + 2.0), k16hash2(c.yx + 57.0)) * 0.5 + 0.25;
           float t = k16hash2(c + 23.0), rad = 0.14 + 0.20 * k16hash2(c + 71.0), on = step(1.0 - STONES * (l == 0 ? 0.62 : 0.16) * smoothstep(0.25, 0.65, heap), t);
-          float d = length((f - o) * vec2(1.0, 0.75 + 0.6 * t)), aa = px / size;
+          float turn = 6.2832 * k16hash2(c + 11.0), aa = px / size;
+          vec2 e = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * (f - o) * vec2(0.85, 1.35);
+          float d = 0.6 * length(e) + 0.5 * max(abs(e.x), abs(e.y)) + 0.10 * (k16noise(q / size * 3.0) - 0.5);      // broken stone, not coins
           float s = on * (1.0 - smoothstep(rad - aa * 0.5, rad + aa, d)) * min(1.0, 1.3 * rad / max(aa, 0.001));
           vec3 stone = mix(vec3(0.50, 0.40, 0.30), vec3(0.24, 0.19, 0.15), k16hash2(c + 37.0));
           diffuseColor.rgb = mix(diffuseColor.rgb * (1.0 - 0.35 * on * (1.0 - smoothstep(rad, rad + 0.18, d)) * min(1.0, 0.3 / max(aa, 0.001))), stone, 0.85 * s);
