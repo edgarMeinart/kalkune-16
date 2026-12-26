@@ -32,12 +32,6 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.9,
-   "w": 0.8
-  },
-  {
    "kind": "downpipe",
    "side": "street",
    "u": 0.97
@@ -50,7 +44,7 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.2,
+  "h": 1.0,
   "colour": "#8a7a60",
   "setback": 3,
   "gate_u": 0.5

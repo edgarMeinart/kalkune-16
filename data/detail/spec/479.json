@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.7,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "plaster",
@@ -206,6 +206,27 @@
   "door on the right side: no photo shows one"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.1,
+   "w": 4,
+   "d": 3,
+   "h": 2.6,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#c98a80"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

@@ -25,9 +25,13 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#3a3f3c",
-  "ridge": "along",
-  "chimneys": 0,
-  "peak": 0.4
+  "ridge": "across",
+  "chimneys": 1,
+  "peak": 0.4,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#6b4a3a"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,

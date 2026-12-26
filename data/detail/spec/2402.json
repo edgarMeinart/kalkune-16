@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.35,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": false,
  "wall": {
   "mat": "boards_h",
@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#6b3a2e",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 0,
   "peak": 0.28
  },
@@ -163,6 +163,27 @@
   "ridge along -> across: the scan"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.2,
+   "w": 6,
+   "d": 6,
+   "h": 3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "gable",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_h",
+    "colour": "#ebe3c8"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

@@ -12,11 +12,11 @@
  "visible": true,
  "confidence": 0.7,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#e6e8d2",
+  "colour": "#e3e0b8",
   "colour2": null,
   "wear": 1
  },
@@ -27,9 +27,9 @@
   "colour": "#4a4a44",
   "ridge": "along",
   "chimneys": 1,
-  "peak": 0.35
+  "peak": 0.6
  },
- "frame_colour": "#e8e8e0",
+ "frame_colour": "#d9b8a8",
  "nalichnik": false,
  "features": [
   {

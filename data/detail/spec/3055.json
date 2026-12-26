@@ -166,5 +166,36 @@
    "dist": 11.7
   }
  ],
- "notes": []
+ "notes": [],
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.5,
+   "w": 4,
+   "d": 3,
+   "h": 2.3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_h",
+    "colour": "#7d8a86"
+   },
+   "face": "street",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 0.8,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null
+  }
+ ]
 }

@@ -15,9 +15,9 @@
  "storeys": 2,
  "attic": true,
  "wall": {
-  "mat": "silicate",
-  "colour": "#e8ddc8",
-  "colour2": null,
+  "mat": "plaster",
+  "colour": "#e6d6b8",
+  "colour2": "#e0d2b0",
   "wear": 1
  },
  "plinth_h": 0.3,
@@ -45,7 +45,7 @@
  "fence": {
   "type": "sheet",
   "h": 1.9,
-  "colour": "#7a2e22",
+  "colour": "#8a2e26",
   "setback": 2.5,
   "gate_u": 0.6
  },
@@ -75,14 +75,6 @@
      "floor": 0,
      "w": 0.8,
      "h": 1.3,
-     "sill": 0.8,
-     "type": "plastic"
-    },
-    {
-     "u": 0.3,
-     "floor": 1,
-     "w": 0.6,
-     "h": 0.9,
      "sill": 0.8,
      "type": "plastic"
     }

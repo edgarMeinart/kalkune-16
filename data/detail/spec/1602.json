@@ -126,13 +126,9 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.62,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -197,6 +193,27 @@
   "ridge across -> along: the scan"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.5,
+   "w": 5,
+   "d": 6,
+   "h": 2.6,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#cdb9a0"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

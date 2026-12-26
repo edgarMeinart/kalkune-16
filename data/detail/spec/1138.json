@@ -227,6 +227,28 @@
  ],
  "notes": [],
  "gable": null,
- "parts": [],
- "bare": []
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.5,
+   "w": 6,
+   "d": 6,
+   "h": 6,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#d8d2c4"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
+ "bare": [],
+ "needs_review": true
 }

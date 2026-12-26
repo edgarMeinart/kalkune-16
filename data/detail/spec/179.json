@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8cfc0",
+  "colour": "#c9bba0",
   "colour2": null,
   "wear": 1
  },
@@ -47,7 +47,7 @@
  "fence": {
   "type": "sheet",
   "h": 1.6,
-  "colour": "#2a6e3a",
+  "colour": "#2a5ea8",
   "setback": 1.0,
   "gate_u": 0.25
  },
@@ -143,13 +143,9 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.51,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

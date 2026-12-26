@@ -40,7 +40,7 @@
  "fence": {
   "type": "sheet",
   "h": 1.8,
-  "colour": "#5a3a30",
+  "colour": "#5a2a2c",
   "setback": 3,
   "gate_u": 0.75
  },

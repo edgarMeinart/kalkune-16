@@ -16,9 +16,9 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#a98f7a",
+  "colour": "#8a5a45",
   "colour2": null,
-  "wear": 1
+  "wear": 3
  },
  "plinth_h": 0.3,
  "roof": {
@@ -32,12 +32,6 @@
  "frame_colour": "#3a3a3a",
  "nalichnik": false,
  "features": [
-  {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.5,
-   "w": 1.0
-  },
   {
    "kind": "meter_box",
    "side": "street",
@@ -71,7 +65,7 @@
    "side": "street",
    "win": [
     {
-     "u": 0.2,
+     "u": 0.15,
      "floor": 0,
      "w": 1.4,
      "h": 1.4,
@@ -79,9 +73,17 @@
      "type": "one_sash"
     },
     {
-     "u": 0.55,
+     "u": 0.5,
      "floor": 0,
      "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.85,
+     "floor": 0,
+     "w": 1.2,
      "h": 1.4,
      "sill": 0.9,
      "type": "one_sash"
@@ -143,13 +145,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.33,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

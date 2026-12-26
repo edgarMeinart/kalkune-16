@@ -99,9 +99,13 @@
      "floor": 0
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.5,
+    "style": "metal",
+    "canopy": false
+   },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

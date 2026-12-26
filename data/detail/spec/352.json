@@ -147,7 +147,7 @@
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   }
  ],
  "photos": [
@@ -180,7 +180,10 @@
   "door on the left side: no photo shows one",
   "left: window at u 0.75, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "plaster",
+  "colour": "#c8b89a"
+ },
  "parts": [],
  "bare": []
 }

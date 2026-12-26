@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.4,
  "roof": {
-  "shape": "half_hip",
+  "shape": "gable",
   "mat": "slate",
   "colour": "#4a4a48",
   "ridge": "along",
@@ -215,7 +215,10 @@
   }
  ],
  "notes": [],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#4a3228"
+ },
  "parts": [],
  "bare": []
 }

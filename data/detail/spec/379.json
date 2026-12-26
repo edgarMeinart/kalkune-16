@@ -74,17 +74,17 @@
    "side": "street",
    "win": [
     {
-     "u": 0.25,
+     "u": 0.2,
      "floor": 0,
-     "w": 0.6,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "one_sash"
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash"
     },
     {
-     "u": 0.6,
+     "u": 0.75,
      "floor": 0,
-     "w": 0.8,
+     "w": 0.9,
      "h": 1.3,
      "sill": 0.8,
      "type": "two_sash"
@@ -200,7 +200,10 @@
   }
  ],
  "notes": [],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#5a2f25"
+ },
  "parts": [],
  "bare": []
 }

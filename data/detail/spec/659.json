@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d0c0",
+  "colour": "#c9b49a",
   "colour2": null,
   "wear": 1
  },
@@ -32,12 +32,6 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.5,
-   "w": 0.8
-  },
-  {
    "kind": "antenna",
    "side": "left",
    "u": 0.45
@@ -49,9 +43,9 @@
   }
  ],
  "fence": {
-  "type": "picket",
-  "h": 1.2,
-  "colour": "#c8c8c4",
+  "type": "concrete",
+  "h": 1.0,
+  "colour": "#d8d8d4",
   "setback": 4,
   "gate_u": 0.15
  },

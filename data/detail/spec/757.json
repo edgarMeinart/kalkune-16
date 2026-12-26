@@ -33,24 +33,6 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.2,
-   "colour": "#5a3a2a"
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.5,
-   "colour": "#5a3a2a"
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.8,
-   "colour": "#5a3a2a"
-  },
-  {
    "kind": "number_plate",
    "side": "street",
    "u": 0.37

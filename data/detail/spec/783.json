@@ -51,6 +51,12 @@
    "kind": "steps",
    "side": "right",
    "u": 0.5
+  },
+  {
+   "kind": "stair_door",
+   "side": "right",
+   "u": 0.5,
+   "colour": "#2f5a50"
   }
  ],
  "fence": {

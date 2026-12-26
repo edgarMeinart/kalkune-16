@@ -35,7 +35,8 @@
    "kind": "dormer",
    "side": "street",
    "u": 0.25,
-   "w": 1.6
+   "w": 1.6,
+   "roof": "gable"
   },
   {
    "kind": "dormer",
@@ -252,5 +253,7 @@
  ],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [
+  "right"
+ ]
 }

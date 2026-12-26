@@ -1,7 +1,7 @@
 {
  "id": 5789,
  "addr": null,
- "inferred": false,
+ "inferred": true,
  "road": 716932489,
  "street_normal": [
   -0.9229,
@@ -9,55 +9,30 @@
  ],
  "length": 6.0,
  "width": 7.71,
- "visible": true,
- "confidence": 0.4,
+ "visible": false,
+ "confidence": 0.2,
  "kind": "house",
  "storeys": 1,
  "attic": false,
  "wall": {
-  "mat": "silicate",
-  "colour": "#c9c6bb",
+  "mat": "plaster",
+  "colour": "#b9b09c",
   "colour2": null,
   "wear": 2
  },
- "plinth_h": 0.5,
+ "plinth_h": 0.4,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#4a4a46",
+  "colour": "#83847f",
   "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#ffffff",
+ "frame_colour": "#e8e6df",
  "nalichnik": false,
- "features": [
-  {
-   "kind": "downpipe",
-   "side": "left",
-   "u": 0.5
-  }
- ],
- "fence": {
-  "type": "sheet",
-  "h": 2.0,
-  "colour": "#3b2a25",
-  "setback": 4,
-  "gate_u": 0.5
- },
- "plants": [
-  {
-   "kind": "shrub",
-   "u": 0.7,
-   "dist": 5,
-   "h": 3
-  },
-  {
-   "kind": "vine",
-   "u": 1.1,
-   "dist": 3,
-   "h": 2
-  }
- ],
+ "features": [],
+ "fence": null,
+ "plants": [],
  "entrances": 1,
  "facades": [
   {
@@ -142,27 +117,10 @@
    "date": "2011-09",
    "pano": "qWp_kzCF7JPg0qmAkT28ow",
    "dist": 37.1
-  },
-  {
-   "file": "5789_w1_2011-09.webp",
-   "date": "2011-09",
-   "pano": "qWp_kzCF7JPg0qmAkT28ow",
-   "dist": 40.4
-  },
-  {
-   "file": "5789_w2_2011-09.webp",
-   "date": "2011-09",
-   "pano": "QrBbxOdq9kWL0v_TbKHJ7A",
-   "dist": 34.2
-  },
-  {
-   "file": "5789_w3_2011-09.webp",
-   "date": "2011-09",
-   "pano": "VDoLtFKiC6pwgifmz9HgSQ",
-   "dist": 38.1
   }
  ],
  "notes": [
+  "the photos do not show the house",
   "door on the street side: no photo shows one"
  ]
 }

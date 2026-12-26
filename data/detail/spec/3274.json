@@ -32,12 +32,6 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "lean_to",
-   "side": "street",
-   "u": 0.15,
-   "colour": "#5a6a3a"
-  },
-  {
    "kind": "antenna",
    "side": "street",
    "u": 0.6
@@ -97,11 +91,7 @@
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.2,
-    "style": "board",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

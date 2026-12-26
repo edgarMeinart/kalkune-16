@@ -16,8 +16,8 @@
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#7a2e2e",
-  "colour2": "#3f8a5a",
+  "colour": "#3f8a5a",
+  "colour2": "#f2f2f2",
   "wear": 2
  },
  "plinth_h": 0.5,
@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#77777a",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 0
  },
  "frame_colour": "#f2f2f2",
@@ -194,5 +194,28 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
+ ],
+ "gable": null,
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.5,
+   "w": 5,
+   "d": 2.5,
+   "h": 2.6,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_h",
+    "colour": "#7a2e2e"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
  ]
 }

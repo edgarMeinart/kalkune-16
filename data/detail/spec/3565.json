@@ -183,5 +183,27 @@
  ],
  "notes": [
   "door on the street side: no photo shows one"
+ ],
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.9,
+   "w": 3,
+   "d": 2.5,
+   "h": 2.6,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "brick_red",
+    "colour": "#6a3a2e"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
  ]
 }

@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#c9a06a",
+  "colour": "#c9a878",
   "colour2": null,
   "wear": 1
  },
@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#4a4f4c",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 0
  },
  "frame_colour": "#f2f2f2",
@@ -55,7 +55,7 @@
  "fence": {
   "type": "sheet",
   "h": 1.8,
-  "colour": "#4a3a32",
+  "colour": "#4a3030",
   "setback": 3,
   "gate_u": -0.2
  },

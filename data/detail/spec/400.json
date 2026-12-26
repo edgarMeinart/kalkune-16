@@ -252,7 +252,31 @@
   "door on the right side: no photo shows one",
   "ridge across -> along: the scan"
  ],
- "gable": null,
- "parts": [],
+ "gable": {
+  "mat": "sheet",
+  "colour": "#6f7a7c"
+ },
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.5,
+   "w": 5,
+   "d": 3,
+   "h": 3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#d9c9a8"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

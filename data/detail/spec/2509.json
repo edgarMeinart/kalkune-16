@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "boards_h",
@@ -228,5 +228,6 @@
    "door": null
   }
  ],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

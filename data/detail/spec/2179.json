@@ -43,7 +43,7 @@
   }
  ],
  "fence": {
-  "type": "picket",
+  "type": "concrete",
   "h": 1.6,
   "colour": "#f2f0ee",
   "setback": 1.5,

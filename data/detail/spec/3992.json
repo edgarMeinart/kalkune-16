@@ -24,7 +24,7 @@
  "roof": {
   "shape": "half_hip",
   "mat": "slate",
-  "colour": "#5e3a30",
+  "colour": "#4a3030",
   "ridge": "along",
   "chimneys": 2
  },
@@ -278,6 +278,27 @@
  ],
  "notes": [],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.5,
+   "w": 4,
+   "d": 3,
+   "h": 2.3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_v",
+    "colour": "#6b6a60"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

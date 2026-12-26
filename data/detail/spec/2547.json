@@ -24,12 +24,12 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#6b6a5a",
+  "colour": "#4f4d44",
   "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#7a2e2e",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "number_plate",

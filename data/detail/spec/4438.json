@@ -26,7 +26,11 @@
   "mat": "felt",
   "colour": "#3a3a3a",
   "ridge": null,
-  "chimneys": 0
+  "chimneys": 0,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#6b4a3a"
+  }
  },
  "frame_colour": "#3a3a3a",
  "nalichnik": false,
@@ -40,6 +44,16 @@
    "kind": "downpipe",
    "side": "street",
    "u": 0.5
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.35
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.7
   }
  ],
  "fence": {
@@ -67,87 +81,24 @@
  "facades": [
   {
    "side": "street",
-   "win": [
-    {
-     "u": 0.2,
-     "floor": 0,
-     "w": 1.5,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "small_panes"
-    }
-   ],
-   "door": {
-    "u": 0.55,
-    "style": "metal",
-    "canopy": false
-   },
+   "win": [],
+   "door": null,
    "balcony": [],
    "inferred": false
   },
   {
    "side": "left",
-   "win": [
-    {
-     "w": 1.5,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "small_panes",
-     "u": 0.167,
-     "floor": 0
-    },
-    {
-     "w": 1.5,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "small_panes",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.5,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "small_panes",
-     "u": 0.833,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
-   "win": [
-    {
-     "w": 1.5,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "small_panes",
-     "u": 0.167,
-     "floor": 0
-    },
-    {
-     "w": 1.5,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "small_panes",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.5,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "small_panes",
-     "u": 0.833,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

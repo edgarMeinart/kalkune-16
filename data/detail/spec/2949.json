@@ -185,5 +185,27 @@
  "notes": [
   "door on the left side: no photo shows one",
   "left: window at u 0.62, floor 0 left out (no room)"
+ ],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.5,
+   "w": 5,
+   "d": 4,
+   "h": 2.6,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_v",
+    "colour": "#6b5a48"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
  ]
 }

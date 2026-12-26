@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#4a4f4a",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#f2f2f0",
@@ -45,11 +45,6 @@
   },
   {
    "kind": "antenna",
-   "side": "street",
-   "u": 0.5
-  },
-  {
-   "kind": "steps",
    "side": "street",
    "u": 0.5
   }

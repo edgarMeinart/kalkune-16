@@ -16,8 +16,8 @@
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#e8d8c0",
-  "colour2": null,
+  "colour": "#e6d2b0",
+  "colour2": "#9a7a62",
   "wear": 1
  },
  "plinth_h": 0.3,
@@ -45,7 +45,7 @@
  "fence": {
   "type": "picket",
   "h": 1.6,
-  "colour": "#3b3530",
+  "colour": "#3a2e2a",
   "setback": 3,
   "gate_u": 0.7
  },
@@ -200,5 +200,7 @@
  ],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [
+  "left"
+ ]
 }

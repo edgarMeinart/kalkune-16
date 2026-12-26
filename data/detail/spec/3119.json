@@ -211,5 +211,9 @@
    "dist": 9.4
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#5a6a55"
+ }
 }

@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#b98a6a",
+  "colour": "#b39a72",
   "colour2": null,
   "wear": 1
  },
@@ -97,7 +97,7 @@
      "h": 1.3,
      "sill": 0.8,
      "type": "two_sash",
-     "u": 0.75,
+     "u": 0.3,
      "floor": 0
     },
     {
@@ -115,7 +115,7 @@
     "canopy": true
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

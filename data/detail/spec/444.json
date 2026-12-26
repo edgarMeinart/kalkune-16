@@ -35,24 +35,31 @@
   {
    "kind": "dormer",
    "side": "street",
-   "u": 0.3,
-   "w": 0.8
-  },
-  {
-   "kind": "dormer",
-   "side": "street",
    "u": 0.7,
    "w": 0.8
-  },
-  {
-   "kind": "antenna",
-   "side": "right",
-   "u": 0.9
   },
   {
    "kind": "downpipe",
    "side": "street",
    "u": 0.97
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.3,
+   "w": 0.8
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.7,
+   "w": 0.8
+  },
+  {
+   "kind": "stair_door",
+   "side": "right",
+   "u": 0.3,
+   "colour": "#5a3a2a"
   }
  ],
  "fence": {
@@ -152,11 +159,7 @@
      "type": "plastic"
     }
    ],
-   "door": {
-    "u": 0.72,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

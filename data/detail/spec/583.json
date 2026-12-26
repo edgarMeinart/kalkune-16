@@ -16,8 +16,8 @@
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#e6ebe8",
-  "colour2": null,
+  "colour": "#7be05a",
+  "colour2": "#d8c3b0",
   "wear": 1
  },
  "plinth_h": 0.3,
@@ -31,14 +31,7 @@
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,
- "features": [
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.25,
-   "colour": "#2e5e3a"
-  }
- ],
+ "features": [],
  "fence": {
   "type": "sheet",
   "h": 2.0,
@@ -84,11 +77,7 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.55,
-    "style": "glazed",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -175,7 +164,10 @@
  "notes": [
   "ridge along -> across: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#eef0ee"
+ },
  "parts": [],
  "bare": []
 }

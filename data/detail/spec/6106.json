@@ -26,7 +26,11 @@
   "mat": "metal",
   "colour": "#6a2a2e",
   "ridge": "across",
-  "chimneys": 0
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#4a3a34"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,

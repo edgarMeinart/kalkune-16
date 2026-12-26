@@ -22,13 +22,13 @@
  },
  "plinth_h": 0.9,
  "roof": {
-  "shape": "gable",
+  "shape": "hip",
   "mat": "slate",
   "colour": "#4a4a48",
   "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#7a5a3a",
+ "frame_colour": "#e8e8e4",
  "nalichnik": false,
  "features": [
   {
@@ -248,7 +248,10 @@
   }
  ],
  "notes": [],
- "gable": null,
+ "gable": {
+  "mat": "plaster",
+  "colour": "#b89478"
+ },
  "parts": [],
  "bare": []
 }

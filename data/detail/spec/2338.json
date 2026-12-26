@@ -24,19 +24,17 @@
  "roof": {
   "shape": "gable",
   "mat": "tile",
-  "colour": "#8a3a2a",
+  "colour": "#7a3a2a",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#6b5f55"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
  "features": [
-  {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.75,
-   "w": 1.2
-  },
   {
    "kind": "antenna",
    "side": "street",

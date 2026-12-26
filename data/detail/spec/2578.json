@@ -17,7 +17,7 @@
  "wall": {
   "mat": "silicate",
   "colour": "#d9d2cc",
-  "colour2": "#8b3a2a",
+  "colour2": "#9a4a3a",
   "wear": 2
  },
  "plinth_h": 0.5,
@@ -183,5 +183,6 @@
    "dist": 35.4
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null
 }

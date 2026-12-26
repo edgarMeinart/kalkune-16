@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.4,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "silicate",
@@ -189,7 +189,10 @@
   "door on the right side: no photo shows one",
   "right: window at u 0.25, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#2f6b45"
+ },
  "parts": [],
  "bare": []
 }

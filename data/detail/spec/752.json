@@ -44,18 +44,9 @@
  "facades": [
   {
    "side": "street",
-   "win": [
-    {
-     "u": 0.3,
-     "floor": 0,
-     "w": 1.2,
-     "h": 0.7,
-     "sill": 1.0,
-     "type": "one_sash"
-    }
-   ],
+   "win": [],
    "door": {
-    "u": 0.6,
+    "u": 0.7,
     "style": "metal",
     "canopy": false
    },
@@ -64,59 +55,24 @@
   },
   {
    "side": "left",
-   "win": [
-    {
-     "w": 1.2,
-     "h": 0.7,
-     "sill": 1.0,
-     "type": "one_sash",
-     "u": 0.25,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
-   "win": [
-    {
-     "w": 1.2,
-     "h": 0.7,
-     "sill": 1.0,
-     "type": "one_sash",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 1.2,
-     "h": 0.7,
-     "sill": 1.0,
-     "type": "one_sash",
-     "u": 0.75,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
-   "win": [
-    {
-     "w": 1.2,
-     "h": 0.7,
-     "sill": 1.0,
-     "type": "one_sash",
-     "u": 0.25,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   }
  ],
  "photos": [

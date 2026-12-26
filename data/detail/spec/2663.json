@@ -165,5 +165,9 @@
   "door on the right side: no photo shows one",
   "right: window at u 0.38, floor 0 left out (no room)",
   "right: window at u 0.62, floor 0 left out (no room)"
- ]
+ ],
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#e8e8e6"
+ }
 }

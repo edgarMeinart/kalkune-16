@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#b5654a",
+  "colour": "#b9806a",
   "colour2": null,
   "wear": 1
  },
@@ -45,6 +45,16 @@
    "kind": "number_plate",
    "side": "street",
    "u": 0.5
+  },
+  {
+   "kind": "skylight",
+   "side": "right",
+   "u": 0.3
+  },
+  {
+   "kind": "skylight",
+   "side": "right",
+   "u": 0.7
   }
  ],
  "fence": {
@@ -130,13 +140,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.61,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

@@ -76,6 +76,22 @@
    "side": "left",
    "win": [
     {
+     "u": 0.25,
+     "floor": 0,
+     "w": 0.8,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 0.8,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
      "u": 0.5,
      "floor": 1,
      "w": 0.9,
@@ -84,13 +100,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.69,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

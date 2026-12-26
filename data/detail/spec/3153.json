@@ -120,19 +120,11 @@
      "type": "one_sash",
      "u": 0.75,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -189,5 +181,9 @@
    "dist": 19
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#3f7a45"
+ }
 }

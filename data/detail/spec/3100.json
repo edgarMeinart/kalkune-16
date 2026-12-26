@@ -120,12 +120,12 @@
     }
    ],
    "door": {
-    "u": 0.53,
+    "u": 0.1,
     "style": "board",
-    "canopy": true
+    "canopy": false
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -192,5 +192,9 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#cbbfa5"
+ }
 }

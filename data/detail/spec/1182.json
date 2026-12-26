@@ -93,9 +93,9 @@
     {
      "u": 0.5,
      "floor": 1,
-     "w": 0.9,
-     "h": 1.2,
-     "sill": 0.9,
+     "w": 1.0,
+     "h": 1.4,
+     "sill": 0.8,
      "type": "attic"
     }
    ],
@@ -131,13 +131,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.5,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -215,7 +211,10 @@
  "notes": [
   "door on the left side: no photo shows one"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#3f7a3a"
+ },
  "parts": [],
  "bare": []
 }

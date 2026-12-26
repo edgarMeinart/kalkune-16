@@ -12,11 +12,11 @@
  "visible": true,
  "confidence": 0.75,
  "kind": "house",
- "storeys": 2,
+ "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d0c0",
+  "colour": "#c4b8a2",
   "colour2": null,
   "wear": 1
  },
@@ -96,7 +96,7 @@
      "w": 1.0,
      "h": 1.6,
      "sill": 0.2,
-     "type": "one_sash"
+     "type": "attic"
     }
    ],
    "door": null,

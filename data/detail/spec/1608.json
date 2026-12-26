@@ -123,35 +123,10 @@
   },
   {
    "side": "right",
-   "win": [
-    {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.8,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 0
-    },
-    {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.8,
-     "type": "two_sash",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.8,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -222,5 +197,6 @@
   "colour": "#24332b"
  },
  "parts": [],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

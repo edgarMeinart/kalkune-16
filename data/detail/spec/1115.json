@@ -75,6 +75,14 @@
      "h": 1.2,
      "sill": 0.9,
      "type": "attic"
+    },
+    {
+     "u": 0.1,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "one_sash"
     }
    ],
    "door": {

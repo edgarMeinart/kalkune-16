@@ -252,7 +252,10 @@
  "notes": [
   "ridge along -> across: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#4f6b3a"
+ },
  "parts": [],
  "bare": []
 }

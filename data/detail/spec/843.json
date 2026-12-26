@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8cfc4",
+  "colour": "#c9b79c",
   "colour2": null,
   "wear": 1
  },
@@ -27,7 +27,11 @@
   "colour": "#3a3a3a",
   "ridge": "along",
   "chimneys": 2,
-  "peak": 0.35
+  "peak": 0.35,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#9a4a3a"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -89,13 +93,17 @@
      "h": 1.2,
      "sill": 0.9,
      "type": "one_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "one_sash"
     }
    ],
-   "door": {
-    "u": 0.5,
-    "style": "glazed",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -185,7 +193,10 @@
  "notes": [
   "street: window at u 0.62, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#4a2e22"
+ },
  "parts": [],
  "bare": []
 }

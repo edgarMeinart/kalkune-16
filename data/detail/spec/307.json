@@ -263,5 +263,7 @@
  ],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [
+  "left"
+ ]
 }

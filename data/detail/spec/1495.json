@@ -57,19 +57,27 @@
    "side": "street",
    "win": [
     {
-     "u": 0.2,
+     "u": 0.15,
      "floor": 0,
      "w": 1.1,
-     "h": 1.3,
-     "sill": 0.8,
+     "h": 1.5,
+     "sill": 0.9,
      "type": "two_sash"
     },
     {
-     "u": 0.8,
+     "u": 0.5,
      "floor": 0,
      "w": 1.1,
-     "h": 1.3,
-     "sill": 0.8,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.85,
+     "floor": 0,
+     "w": 1.1,
+     "h": 1.5,
+     "sill": 0.9,
      "type": "two_sash"
     }
    ],
@@ -196,5 +204,6 @@
  ],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

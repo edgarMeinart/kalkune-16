@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "panel",
-  "colour": "#d8c060",
+  "colour": "#e4e2da",
   "colour2": "#e8e6d8",
   "wear": 2
  },
@@ -24,12 +24,16 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#4a4f52",
-  "ridge": "across",
+  "colour": "#7a3a30",
+  "ridge": "along",
   "chimneys": 0,
-  "peak": 0.28
+  "peak": 0.28,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#a8503c"
+  }
  },
- "frame_colour": "#d8c060",
+ "frame_colour": "#e4e2da",
  "nalichnik": false,
  "features": [],
  "fence": null,

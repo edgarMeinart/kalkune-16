@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8c8b8",
+  "colour": "#b8a890",
   "colour2": null,
   "wear": 1
  },
@@ -27,7 +27,7 @@
   "colour": "#4a4f52",
   "ridge": "across",
   "chimneys": 0,
-  "peak": 0.68
+  "peak": 0.45
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,

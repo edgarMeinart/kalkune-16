@@ -12,11 +12,11 @@
  "visible": true,
  "confidence": 0.5,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#c99a6b",
+  "colour": "#c9a878",
   "colour2": null,
   "wear": 2
  },
@@ -240,6 +240,27 @@
   "door on the left side: no photo shows one"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.5,
+   "w": 7,
+   "d": 3,
+   "h": 3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "flat",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "brick_red",
+    "colour": "#c99a6b"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

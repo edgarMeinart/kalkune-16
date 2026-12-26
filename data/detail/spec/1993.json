@@ -13,7 +13,7 @@
  "confidence": 0.6,
  "kind": "house",
  "storeys": 2,
- "attic": false,
+ "attic": true,
  "wall": {
   "mat": "silicate",
   "colour": "#d8c28a",
@@ -126,11 +126,7 @@
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.66,
-    "style": "panel",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

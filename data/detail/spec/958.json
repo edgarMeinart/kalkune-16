@@ -93,7 +93,11 @@
      "type": "attic"
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.3,
+    "style": "board",
+    "canopy": false
+   },
    "balcony": [],
    "inferred": false
   },
@@ -196,7 +200,12 @@
   "door on the right side: no photo shows one",
   "ridge along -> across: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#3f8fa0"
+ },
  "parts": [],
- "bare": []
+ "bare": [
+  "left"
+ ]
 }

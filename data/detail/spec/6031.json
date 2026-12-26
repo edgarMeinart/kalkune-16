@@ -1,7 +1,7 @@
 {
  "id": 6031,
  "addr": "Strādnieku iela 13, Randene",
- "inferred": false,
+ "inferred": true,
  "road": 207329982,
  "street_normal": [
   -0.9552,
@@ -9,138 +9,85 @@
  ],
  "length": 11.93,
  "width": 5.86,
- "visible": true,
- "confidence": 0.6,
+ "visible": false,
+ "confidence": 0.2,
  "kind": "house",
  "storeys": 1,
- "attic": true,
+ "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#c9bfae",
-  "colour2": "#6b5a45",
-  "wear": 2
+  "colour": "#bdb8ab",
+  "colour2": null,
+  "wear": 1
  },
  "plinth_h": 0.4,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#5e5850",
-  "ridge": "across",
+  "colour": "#83847f",
+  "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#f0f0f0",
+ "frame_colour": "#e8e6df",
  "nalichnik": false,
- "features": [
-  {
-   "kind": "antenna",
-   "side": "street",
-   "u": 0.5
-  },
-  {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.5,
-   "w": 1.2
-  }
- ],
- "fence": {
-  "type": "picket",
-  "h": 1.1,
-  "colour": "#8a5a2b",
-  "setback": 6,
-  "gate_u": 0.3
- },
- "plants": [
-  {
-   "kind": "shrub",
-   "u": 0.2,
-   "dist": 6,
-   "h": 2.5
-  },
-  {
-   "kind": "birch",
-   "u": -0.2,
-   "dist": 8,
-   "h": 9
-  },
-  {
-   "kind": "apple",
-   "u": 0.8,
-   "dist": 5,
-   "h": 3.5
-  }
- ],
+ "features": [],
+ "fence": null,
+ "plants": [],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "u": 0.12,
-     "floor": 0,
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "two_sash"
-    },
-    {
-     "u": 0.62,
-     "floor": 0,
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "two_sash"
-    },
-    {
-     "u": 0.92,
-     "floor": 0,
-     "w": 0.9,
+     "w": 1.3,
      "h": 1.4,
-     "sill": 0.9,
-     "type": "two_sash"
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
     }
    ],
    "door": {
-    "u": 0.4,
+    "u": 0.43,
     "style": "board",
-    "canopy": false
+    "canopy": true
    },
    "balcony": [],
-   "inferred": false
+   "inferred": true
   },
   {
    "side": "left",
    "win": [
     {
-     "u": 0.3,
-     "floor": 0,
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "two_sash"
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.8,
-     "h": 1.2,
-     "sill": 0.3,
-     "type": "attic"
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": false
+   "inferred": true
   },
   {
    "side": "right",
    "win": [
     {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
      "type": "two_sash",
-     "u": 0.5,
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.75,
      "floor": 0
     }
    ],
@@ -152,36 +99,28 @@
    "side": "back",
    "win": [
     {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
      "type": "two_sash",
      "u": 0.167,
      "floor": 0
     },
     {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
      "type": "two_sash",
      "u": 0.5,
      "floor": 0
     },
     {
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
      "type": "two_sash",
      "u": 0.833,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -189,19 +128,9 @@
    "inferred": true
   }
  ],
- "photos": [
-  {
-   "file": "6031_w1_2011-09.webp",
-   "date": "2011-09",
-   "pano": "BJ8EIFSsKzDgzb2a61bGcg",
-   "dist": 43.5
-  },
-  {
-   "file": "6031_w2_2011-09.webp",
-   "date": "2011-09",
-   "pano": "hSj79celONQTeR0osx81Rg",
-   "dist": 44.9
-  }
- ],
- "notes": []
+ "photos": [],
+ "notes": [
+  "another house stands in front",
+  "door on the street side: no photo shows one"
+ ]
 }

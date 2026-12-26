@@ -22,10 +22,10 @@
  },
  "plinth_h": 0.2,
  "roof": {
-  "shape": "flat",
+  "shape": "gable",
   "mat": "felt",
-  "colour": "#2f2f2f",
-  "ridge": null,
+  "colour": "#3a3d44",
+  "ridge": "across",
   "chimneys": 0
  },
  "frame_colour": "#5a3a30",
@@ -37,7 +37,16 @@
  "facades": [
   {
    "side": "street",
-   "win": [],
+   "win": [
+    {
+     "w": 1.8,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.2,
+     "floor": 0
+    }
+   ],
    "door": {
     "u": 0.5,
     "style": "metal",

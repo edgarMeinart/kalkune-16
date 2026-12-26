@@ -16,9 +16,9 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#c8ccc8",
+  "colour": "#a8aba8",
   "colour2": null,
-  "wear": 2
+  "wear": 3
  },
  "plinth_h": 0.6,
  "roof": {
@@ -125,11 +125,7 @@
      "type": "one_sash"
     }
    ],
-   "door": {
-    "u": 0.8,
-    "style": "metal",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

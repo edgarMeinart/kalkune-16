@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d2c0",
+  "colour": "#cfc3a4",
   "colour2": "#b5532f",
   "wear": 2
  },
@@ -30,7 +30,14 @@
  },
  "frame_colour": "#7f9bb5",
  "nalichnik": false,
- "features": [],
+ "features": [
+  {
+   "kind": "gate",
+   "side": "left",
+   "u": 0.65,
+   "colour": "#8fa6c0"
+  }
+ ],
  "fence": null,
  "plants": [
   {

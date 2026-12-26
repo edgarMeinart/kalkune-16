@@ -44,7 +44,7 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.6,
+  "h": 1.9,
   "colour": "#2f6b35",
   "setback": 2.5,
   "gate_u": 0.35
@@ -131,15 +131,19 @@
      "type": "two_sash",
      "u": 0.25,
      "floor": 0
+    },
+    {
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
     }
    ],
-   "door": {
-    "u": 0.61,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

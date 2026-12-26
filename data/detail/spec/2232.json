@@ -16,9 +16,9 @@
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#e8ecee",
+  "colour": "#f0f2f2",
   "colour2": null,
-  "wear": 1
+  "wear": 0
  },
  "plinth_h": 0.3,
  "roof": {
@@ -86,11 +86,7 @@
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.8,
-    "style": "glazed",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

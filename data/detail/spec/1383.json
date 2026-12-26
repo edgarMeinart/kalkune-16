@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.4,
  "roof": {
-  "shape": "half_hip",
+  "shape": "hip",
   "mat": "metal",
   "colour": "#3f6b3a",
   "ridge": "along",
@@ -52,7 +52,7 @@
     {
      "u": 0.2,
      "floor": 0,
-     "w": 1.2,
+     "w": 1.4,
      "h": 1.3,
      "sill": 0.9,
      "type": "shop"
@@ -212,7 +212,31 @@
   }
  ],
  "notes": [],
- "gable": null,
- "parts": [],
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#e6dcc0"
+ },
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.6,
+   "w": 6,
+   "d": 6,
+   "h": 3.2,
+   "inside": true,
+   "open": false,
+   "roof": {
+    "shape": "hip",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#d9bc7e"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

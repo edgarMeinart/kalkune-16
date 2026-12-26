@@ -22,11 +22,15 @@
  },
  "plinth_h": 0.8,
  "roof": {
-  "shape": "flat",
-  "mat": "felt",
-  "colour": "#5a5a5a",
-  "ridge": null,
-  "chimneys": 0
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#4a4a4a",
+  "ridge": "along",
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#b4a592"
+  }
  },
  "frame_colour": "#e8e8e8",
  "nalichnik": false,

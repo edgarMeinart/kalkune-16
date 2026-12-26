@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": false,
  "wall": {
   "mat": "silicate",
@@ -27,7 +27,7 @@
   "colour": "#4a4a4e",
   "ridge": "along",
   "chimneys": 1,
-  "peak": 0.33
+  "peak": 0.2
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,

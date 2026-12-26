@@ -27,7 +27,7 @@
   "colour": "#3d3d3d",
   "ridge": "across",
   "chimneys": 1,
-  "peak": 0.35
+  "peak": 0.2
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -212,7 +212,11 @@
   "right: window at u 0.25, floor 0 left out (no room)",
   "ridge along -> across: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#4a4a44"
+ },
  "parts": [],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

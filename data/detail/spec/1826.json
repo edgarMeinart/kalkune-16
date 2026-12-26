@@ -15,16 +15,16 @@
  "storeys": 1,
  "attic": false,
  "wall": {
-  "mat": "silicate",
+  "mat": "boards_h",
   "colour": "#c9c5b8",
   "colour2": "#9a4a3a",
   "wear": 2
  },
  "plinth_h": 0.5,
  "roof": {
-  "shape": "hip",
-  "mat": "metal",
-  "colour": "#7d8a88",
+  "shape": "gable",
+  "mat": "tile",
+  "colour": "#4a3436",
   "ridge": "along",
   "chimneys": 1
  },

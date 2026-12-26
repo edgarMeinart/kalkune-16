@@ -24,9 +24,9 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#5f6f5f",
+  "colour": "#7a7d7a",
   "ridge": "across",
-  "chimneys": 0
+  "chimneys": 2
  },
  "frame_colour": "#7a2a24",
  "nalichnik": true,
@@ -213,5 +213,27 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
+ ],
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.5,
+   "w": 4,
+   "d": 3,
+   "h": 2.4,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#c9a77a"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
  ]
 }

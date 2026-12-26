@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#b9d0b5",
+  "colour": "#e8e6e0",
   "colour2": "#b9d0b5",
   "wear": 1
  },
@@ -253,7 +253,10 @@
   "door on the right side: no photo shows one",
   "right: window at u 0.55, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#b9d0b5"
+ },
  "parts": [],
  "bare": []
 }

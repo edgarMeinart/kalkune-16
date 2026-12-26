@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d9c9a8",
+  "colour": "#c4a888",
   "colour2": "#ece8dc",
   "wear": 2
  },
@@ -51,6 +51,12 @@
    "kind": "number_plate",
    "side": "street",
    "u": 0.22
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.8,
+   "colour": "#6a2a2a"
   }
  ],
  "fence": {
@@ -110,11 +116,7 @@
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.85,
-    "style": "metal",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

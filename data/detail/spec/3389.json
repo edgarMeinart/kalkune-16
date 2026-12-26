@@ -45,6 +45,12 @@
    "kind": "meter_box",
    "side": "street",
    "u": 1
+  },
+  {
+   "kind": "dormer",
+   "side": "right",
+   "u": 0.5,
+   "roof": "gable"
   }
  ],
  "fence": {
@@ -132,13 +138,9 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.42,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

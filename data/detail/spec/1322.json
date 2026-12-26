@@ -16,8 +16,8 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d8d0",
-  "colour2": "#c9a46a",
+  "colour": "#b5b5b0",
+  "colour2": null,
   "wear": 1
  },
  "plinth_h": 0.3,
@@ -40,12 +40,6 @@
    "kind": "steps",
    "side": "street",
    "u": 0.5
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.1,
-   "colour": "#8a6a4a"
   }
  ],
  "fence": {
@@ -99,11 +93,7 @@
      "type": "plastic"
     }
    ],
-   "door": {
-    "u": 0.5,
-    "style": "panel",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

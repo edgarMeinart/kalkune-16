@@ -32,12 +32,6 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.55,
-   "w": 1.6
-  },
-  {
    "kind": "letterbox",
    "side": "street",
    "u": 0.97
@@ -46,6 +40,12 @@
    "kind": "meter_box",
    "side": "street",
    "u": 0.9
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.6,
+   "w": 1.4
   }
  ],
  "fence": {

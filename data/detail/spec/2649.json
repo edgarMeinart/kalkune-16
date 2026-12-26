@@ -17,7 +17,7 @@
  "wall": {
   "mat": "silicate",
   "colour": "#cfc3b2",
-  "colour2": "#b9654f",
+  "colour2": null,
   "wear": 1
  },
  "plinth_h": 0.6,
@@ -196,5 +196,6 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "gable": null
 }

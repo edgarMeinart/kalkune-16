@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#cfc8b8",
+  "colour": "#c4b8a2",
   "colour2": "#5a3a28",
   "wear": 2
  },
@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#4a4a46",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 2
  },
  "frame_colour": "#e8e4da",
@@ -118,8 +118,8 @@
    "win": [],
    "door": {
     "u": 0.54,
-    "style": "board",
-    "canopy": true
+    "style": "glazed",
+    "canopy": false
    },
    "balcony": [],
    "inferred": false

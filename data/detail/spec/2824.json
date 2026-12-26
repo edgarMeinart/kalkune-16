@@ -32,14 +32,19 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "meter_box",
-   "side": "street",
-   "u": 0.9
-  },
-  {
    "kind": "downpipe",
    "side": "street",
    "u": 0.97
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.35
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.75
   }
  ],
  "fence": {

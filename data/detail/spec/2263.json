@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8cfc0",
+  "colour": "#b9a98e",
   "colour2": null,
   "wear": 1
  },
@@ -35,12 +35,6 @@
    "kind": "gas_pipe",
    "side": "street",
    "u": 0.05
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.9,
-   "colour": "#7a8a5a"
   }
  ],
  "fence": {
@@ -88,11 +82,7 @@
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.5,
-    "style": "glazed",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -232,7 +222,10 @@
  "notes": [
   "ridge across -> along: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#a9783a"
+ },
  "parts": [],
  "bare": []
 }

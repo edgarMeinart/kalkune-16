@@ -12,11 +12,11 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d0bf",
+  "colour": "#c4b09c",
   "colour2": null,
   "wear": 1
  },
@@ -40,6 +40,12 @@
    "kind": "downpipe",
    "side": "street",
    "u": 0.98
+  },
+  {
+   "kind": "dormer",
+   "side": "street",
+   "u": 0.6,
+   "roof": "shed"
   }
  ],
  "fence": {
@@ -199,7 +205,10 @@
  "notes": [
   "door on the right side: no photo shows one"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#d49a3a"
+ },
  "parts": [],
  "bare": []
 }
