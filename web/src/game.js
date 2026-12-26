@@ -23,6 +23,7 @@ import {
 } from './arsenal.js';
 import { createDevices } from './devices.js';
 import { VGUNS, createVehicleGuns, isVgun, roundOf, vgun } from './btrGuns.js';
+import { CHIPPED, GROUNDS, THROWN } from './ground.js';
 import { pause } from './pause.js';
 
 // Multiplayer layer: the other players, weapons, armor, items, rockets, C4 charges and the combat HUD.
@@ -1347,11 +1348,26 @@ export function setupGame(ctx) {
    * light of the blast (`kind` of FLASHES in lights.js): in front of the surface, and in the room behind it.
    * `heat` = a shaped charge: sparks back and along `d`.
    */
-  function blastMark(p, d, kind, heat = false) {
+  const SKY = new THREE.Vector3(0, 1, 0);
+  // what a blast at `p` meets along `d`, before it breaks
+  const blastHit = (p, d) => reachInfo(_o.copy(p).addScaledVector(d, -0.3), d, 0.8);
+  /**
+   * The marks of a blast. `ground` = the kind of the ground that it dug (null = none): the pit has its own look. A wall, a slab
+   * or a roof that still stands there gets a pit of `size` m.
+   */
+  function blastMark(p, d, kind, heat, ground, size) {
     ctx.lights.flash(kind, _o.copy(p).addScaledVector(d, -0.25), [_a.copy(p).addScaledVector(d, 0.7)]);
     _o.copy(p).addScaledVector(d, -0.3);
     const info = reachInfo(_o, d, 0.8);
-    fx.blast(p, info.surface ? info.normal : null, info.surface, heat ? d : null);
+    if (ground !== null) {
+      fx.sparks(_a.copy(p).setY(p.y + 0.1), SKY, THROWN[ground].sparks * (heat ? 1 : 2), [6, 16], 0.03);
+      if (GROUNDS[ground]?.hard) audio.play('wall_debris', p, 1, 0.3);
+      if (heat) fx.blast(p, SKY, 'grass', d, false);
+      return;
+    }
+    const stands = info.surface && !info.door && !info.car && !info.thing && Math.abs(info.dist - 0.3) < 0.25;
+    if (stands) fx.sparks(info.point, info.normal, (CHIPPED[info.surface] ?? CHIPPED.plaster).sparks, [5, 14], 0.03);
+    fx.blast(p, info.surface ? info.normal : null, info.surface, heat ? d : null, !(stands && fx.pit(info.point, info.normal, info.surface, size)));
   }
 
   /** Glass panes in sight of a blast. */
@@ -1391,7 +1407,9 @@ export function setupGame(ctx) {
     if (alive && exposed(_a, _p, ctx.feet(), ctx.view().crouched, ctx.view().prone)) v.push(myId);
     const g = blastGlass(point(_a), rocketRule.radius);
     const { lamps: l, meters: m } = ctx.lights.blastHits(_a, rocketRule.radius, rocketRule.hole);
-    net.send({ t: 'boom', id: rid, p: point(_p), v, g, l, m });
+    // the server knows the ground of the site only: `d` = at the ground of the territory
+    const d = destruction.terrain.digs(..._p.toArray(), rocketRule.hole);
+    net.send({ t: 'boom', id: rid, p: point(_p), v, g, l, m, d });
     if (ctx.detail) {
       const parts = ctx.detail.blastParts(_a, rocketRule.radius, rocketRule.hole);
       ctx.detail.breakParts(parts);
@@ -2190,11 +2208,11 @@ export function setupGame(ctx) {
         removeRocket(ev.rid);
         const jet = r ? r.d : new THREE.Vector3(0, -1, 0);      // the PG-7V is a shaped charge: its jet goes on along the flight
         const hole = holeOf(ev);
-        destruction.blast(ev.p, 1, hole, ev.crater ?? 0, jet);
+        const ground = destruction.blast(ev.p, 1, hole, ev.crater ?? 0, jet, blastHit(p, jet));
         if (ev.crater) V?.tracks.cut(ev.p[0], ev.p[2], ev.crater);
         if (hole > 0) ctx.garages.wreck(p, hole);
         ctx.things.blast(p, rocketRule.radius, r?.owner === myId);
-        blastMark(p, jet, 'heat', true);
+        blastMark(p, jet, 'heat', true, ground, 0.62);
         for (const i of ev.g ?? []) glass.breakPane(i, null, null, 3, p);
         if (ev.g?.length) glassSound(p);
         for (const i of ev.l ?? []) ctx.lights.breakLamp(i, null);
@@ -2215,12 +2233,12 @@ export function setupGame(ctx) {
         const c = charges.get(ev.id);
         removeCharge(ev.id);
         const hole = holeOf(ev);
-        destruction.blast(ev.p, 3, hole, ev.crater ?? 0);
+        const p = new THREE.Vector3().fromArray(ev.p), into = c ? new THREE.Vector3().fromArray(c.n).negate() : new THREE.Vector3(0, -1, 0);
+        const ground = destruction.blast(ev.p, 3, hole, ev.crater ?? 0, null, blastHit(p, into));
         if (ev.crater) V?.tracks.cut(ev.p[0], ev.p[2], ev.crater);
-        const p = new THREE.Vector3().fromArray(ev.p);
         if (ev.hole > 0) ctx.garages.wreck(p, ev.hole);
         ctx.things.blast(p, GUNS[C4].range, c?.by === myId);
-        blastMark(p, c ? _n.fromArray(c.n).negate() : _n.set(0, -1, 0), 'c4');
+        blastMark(p, into, 'c4', false, ground, 1.35);
         // the server keeps only the panes, lamps and meters of shots and rockets: those of a C4 blast break on each
         // client
         const panes = blastGlass(ev.p, c4Rule.hole);
@@ -2816,11 +2834,11 @@ export function setupGame(ctx) {
       setPose(pl, false, true, pl.weapon === NO_WEAPON ? NO_WEAPON : pl.weapon, pl.armored);
       pl.alive = true;
     },
-    /** A rocket blast at a point, the rocket flew along (dx, dy, dz): effects, light, glass and the push of ragdolls; no hole, no damage. */
-    blast(x, y, z, dx = 0, dy = -1, dz = 0) {
+    /** A rocket blast at a point, the rocket flew along (dx, dy, dz): effects, light, glass and the push of ragdolls, no damage; `c4` = a charge on a surface; `hole`, `crater` = as the server sends them. Local only. */
+    blast(x, y, z, dx = 0, dy = -1, dz = 0, { c4 = false, hole = 0, crater = 0 } = {}) {
       const p = new THREE.Vector3(x, y, z), jet = new THREE.Vector3(dx, dy, dz).normalize();
-      destruction.blast([x, y, z], 1, 0, 0, jet);
-      blastMark(p, jet, 'heat', true);
+      const ground = destruction.blast([x, y, z], c4 ? 3 : 1, hole, crater, c4 ? null : jet, blastHit(p, jet));
+      blastMark(p, jet, c4 ? 'c4' : 'heat', !c4, ground, c4 ? 1.35 : 0.62);
       for (const i of glass.panesNear(p, 5)) glass.breakPane(i, null, null, 3, p);
       lastBlast = { p, t: clock() };
     },

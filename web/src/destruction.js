@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { NOISE_GLSL, jag, rng } from './noise.js';
-import { createTerrain, TERRAIN_GLSL, LOW_UP } from './terrain.js';
+import { CHIPPED, PIT, SITE_RECT, THROWN } from './ground.js';
+import { createRubble } from './rubble.js';
+import { createTerrain, TERRAIN_GLSL, LOW_UP, toneOf } from './terrain.js';
 import { plan14, plan16, plan18, plan22, planWT, planG, planKV, planGlsl } from './plans.js';
 import { Capsule } from 'three/addons/math/Capsule.js';
 import { FX_LAYER, SOFT, FOG } from './autumn.js';
@@ -234,7 +236,7 @@ vec3 k16tP = k16dGame(vK16dRest);
 if (k16tP.y < k16tTop && k16tOutside(vK16dRest)) {
   vec4 k16tT = k16tAt(k16tP.xz);
   if (k16tP.y < k16tT.a + ${LOW_UP.toFixed(3)}) {
-    if (k16tT.g > 0.5) discard;
+    if (k16tGone(k16tT, k16tP.xz)) discard;
     if (vK16dNy > 0.5) k16tCover = k16tClods(k16tP, k16tT.b);
   }
 }
@@ -364,6 +366,11 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
       return { x: h.x, y: h.y, z: h.z, cos: h.cos, sin: h.sin, turned: h.group !== root, group: h.group, out: plan.out, ground: plan.ground, footing: plan.footing, drive: plan.drive };
     }),
   });
+  // the garages and the buildings of the quarter
+  terrain.addBlocks([...meta.gar.rows.map((r) => r.flat()), ...meta.kv.parts.flatMap(({ x, z, yaw, rects }) => {
+    const c = Math.cos(yaw), t = -Math.sin(yaw);
+    return rects.map(([x0, y0, x1, y1]) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]].flatMap(([a, b]) => [x + a * c - b * t, z + a * t + b * c]));
+  })]);
   const lowTop = { value: terrain.top + LOW_UP };      // uniform k16tTop
   // the Poly Haven props on the ground (manholes, plants): a crater under them blows them away
   const props = [];
@@ -391,7 +398,8 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
     return false;
   }
   // a low site face outside its house (grass, asphalt, curb, porch, bench): it goes where the ground changed
-  const groundGone = (t, x, z) => terrain.dugAt(x, z) && insts[t.k16h & 7].lowSite(t);
+  // (on a tile of the territory: its ground, below a deck)
+  const groundGone = (t, x, z) => terrain.dugAt(x, z) && (t.k16tile ? t.k16g !== undefined && Math.min(t.a.y, t.b.y, t.c.y) < terrain.groundAt(x, z) + LOW_UP : insts[t.k16h & 7].lowSite(t));
   let detail = null;      // the holes and the broken panes of the detailed houses (detail.js), set by setDetail
   let town = null;        // the collision of the streamed tiles of the territory (townCollide.js), set by setTown
   const SOIL = { surface: 'grass' };     // `hit.tri` of a ray that hits the soil
@@ -562,7 +570,16 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
     },
     /** Rigid-body physics: the soil faces (changed ground, earth behind the basement walls) inside the cell `box`. */
     soilParts: (box, out) => terrain.staticParts(box, out),
+    /** The same for a ground triangle of a tile (townCollide.js): its pieces without the changed ground; false = nothing changed near it. */
+    groundParts(t, box, out) {
+      if (!terrain.near(box.min.x - 0.5, box.min.z - 0.5, box.max.x + 0.5, box.max.z + 0.5)) return false;
+      const x = (t.a.x + t.b.x + t.c.x) / 3, z = (t.a.z + t.b.z + t.c.z) / 3;
+      if (Math.min(t.a.y, t.b.y, t.c.y) > terrain.groundAt(x, z) + LOW_UP) return false;      // the slab of a bridge
+      splitGround(t.a.clone(), t.b.clone(), t.c.clone(), box, out, 0);
+      return true;
+    },
   };
+  terrain.setTriangles(world.sphereTriangles);
   const NO_HOLES = [];
   const _sb = new THREE.Box3(), _sc = new THREE.Box3();
 
@@ -835,23 +852,32 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
     g.computeVertexNormals();
     return g;
   })();
+  // a slab, a sett, a splinter
+  const slabGeo = rockGeo.clone().scale(1.15, 0.26, 0.95), settGeo = new THREE.BoxGeometry(1.15, 0.95, 1.1).toNonIndexed(), splinterGeo = new THREE.BoxGeometry(0.16, 0.1, 1.9).toNonIndexed();
+  slabGeo.computeVertexNormals();
   const DEBRIS_CAP = 1600;
   const soilChunkMat = new THREE.MeshStandardMaterial({ name: 'k16_soil_clod', color: 0x3a2a1d, roughness: 0.95 });
-  const debrisSets = [brickMat, concreteMat, soilChunkMat].map((src) => {
+  const plain = (name, color, roughness = 0.9) => new THREE.MeshStandardMaterial({ name: `k16_piece_${name}`, color, roughness });
+  // the kinds of the pieces (ground.js `pieces`)
+  const debris = Object.fromEntries([['brick', brickMat, rockGeo], ['concrete', concreteMat, rockGeo], ['soil', soilChunkMat, rockGeo], ['asphalt', plain('asphalt', 0x2e2d2c), slabGeo],
+    ['sett', plain('sett', 0x857c72, 0.8), settGeo], ['paver', plain('paver', 0x9b958a), slabGeo], ['gravel', plain('gravel', 0x8b8377), rockGeo],
+    ['sand', plain('sand', 0xa88f68), rockGeo], ['wood', plain('wood', 0x8d6d4a), splinterGeo]].map(([name, src, geo]) => {
     const m = src.clone();
     m.onBeforeCompile = () => {};
     m.customProgramCacheKey = () => 'k16-debris';
     m.userData = {};
     light.patch(m);
-    const mesh = new THREE.InstancedMesh(rockGeo, m, DEBRIS_CAP);
+    const mesh = new THREE.InstancedMesh(geo, m, DEBRIS_CAP);
     mesh.count = 0;
     mesh.frustumCulled = false;
     mesh.castShadow = false;
     mesh.receiveShadow = true;
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     scene.add(mesh);
-    return { mesh, next: 0, chunks: [] };
-  });
+    return [name, { mesh, next: 0, chunks: [] }];
+  }));
+  const debrisSets = Object.values(debris);
+  const rubble = createRubble({ scene, terrain, sets: debris });
   const _m = new THREE.Matrix4(), _qt = new THREE.Quaternion(), _s = new THREE.Vector3(), _e = new THREE.Euler();
   const _dsph = new THREE.Sphere();
 
@@ -1139,7 +1165,10 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
   // the hit, a puff back along the flight and smoke behind the wall. No ball of fire: the charge is small, its force
   // goes into the jet (the jet and the sparks: `blast` in fx.js).
   const _jx = new THREE.Vector3(), _jy = new THREE.Vector3();
-  function heat(p, jet) {
+  const _dust0 = new THREE.Color(), _dust1 = new THREE.Color();
+  // (`dust`: the 2 colours of what it hit: most of the ring and of the puff is that, not soot)
+  function heat(p, jet, dust) {
+    const soft = (soot, i) => (dust ? soot.clone().lerp(_dust0.set(dust[i]), 0.75) : soot), ring0 = soft(SOOT0, 0), ring1 = soft(SOOT1, 1), puff1 = soft(SMOKE1, 1);
     _jx.set(0, 1, 0);
     if (Math.abs(jet.y) > 0.9) _jx.set(1, 0, 0);
     _jx.cross(jet).normalize();
@@ -1150,11 +1179,11 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
       const a = (i + Math.random()) / 26 * Math.PI * 2;
       _w.copy(_jx).multiplyScalar(Math.cos(a)).addScaledVector(_jy, Math.sin(a)).multiplyScalar(6 + Math.random() * 7)
         .addScaledVector(jet, -1 - Math.random() * 2);
-      smoke.add(_v.copy(p).addScaledVector(jet, -0.15), _w, 1.8 + Math.random() * 2.2, 0.45, 1.6 + Math.random() * 1.0, SOOT0, SOOT1, 0.5, 4.5, 0.25, 0.5, PUFF, 0.35);
+      smoke.add(_v.copy(p).addScaledVector(jet, -0.15), _w, 1.8 + Math.random() * 2.2, 0.45, 1.6 + Math.random() * 1.0, ring0, ring1, 0.5, 4.5, 0.25, 0.5, PUFF, 0.35);
     }
-    for (let i = 0; i < 9; i++) {       // the puff back
+    for (let i = 0; i < (dust ? 5 : 9); i++) {       // the puff back
       randDir(_w).multiplyScalar(1.2).addScaledVector(jet, -(3 + Math.random() * 6));
-      smoke.add(_v.copy(p).addScaledVector(jet, -0.2), _w, 2.2 + Math.random() * 2.5, 0.5, 1.9 + Math.random() * 1.3, SOOT0, SMOKE1, 0.55, 3, 0.4, 0.5, PUFF, 0.25);
+      smoke.add(_v.copy(p).addScaledVector(jet, -0.2), _w, 2.2 + Math.random() * 2.5, 0.5, 1.9 + Math.random() * 1.3, ring0, puff1, 0.55, 3, 0.4, 0.5, PUFF, 0.25);
     }
     for (let i = 0; i < 8; i++) {       // behind the wall: the jet throws smoke and dust into the room
       randDir(_w).multiplyScalar(1.5).addScaledVector(jet, 4 + Math.random() * 8);
@@ -1164,27 +1193,40 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
 
   /**
    * Fire, smoke, dust, debris and camera shake of one blast at the game point `p`. `power` 1 = rocket, 3 = C4;
-   * `soil` > 0: a new crater; `jet` = the flight direction of a rocket with a shaped charge (no ball of fire);
+   * `soil` > 0: a new crater in the ground `kind` (ground.js); `surface` = what the blast hit (`surfaceOf`); `jet` = the flight direction of a rocket with a shaped charge (no ball of fire);
    * `owner` = the house of the wall chunks.
    */
-  function explosion(p, power, hole, soil = 0, jet = null, owner = null) {
-    if (soil > 0) {
-      // a fountain of earth: brown dust and clods
-      for (let i = 0; i < 20 * power; i++) {
+  // what flies out of the ground or of a wall that stands: a cloud and pieces of its material. `reach` = the radius of the
+  // place that breaks, `n` = the way out of the surface
+  const UP = new THREE.Vector3(0, 1, 0);
+  function eject(spec, p, power, reach, n) {
+    const root = Math.sqrt(power);
+    _dust0.set(spec.dust[0]); _dust1.set(spec.dust[1]);
+    for (let i = 0; i < 20 * power * spec.cloud; i++) {
+      randDir(_w);
+      if (_w.dot(n) < 0) _w.reflect(n);
+      _w.addScaledVector(n, 0.8 * spec.up + 0.5);
+      smoke.add(_v.copy(p).addScaledVector(_w, 0.2), _w.multiplyScalar((1.5 + Math.random() * 4.5) * root * Math.min(1.2, spec.up + 0.2)), 2.5 + Math.random() * 3.5,
+        0.6 * power, (1.9 + Math.random() * 1.8) * power * Math.sqrt(spec.cloud), _dust0.clone(), _dust1.clone(), 0.75, 1.5, -0.5, 0.5, DUST);
+    }
+    for (const [name, count, s0, s1] of spec.pieces) {
+      for (let i = 0; i < count * power; i++) {
         randDir(_w);
-        _w.y = Math.abs(_w.y) * 1.8 + 0.5;
-        smoke.add(_v.copy(p).addScaledVector(_w, 0.2), _w.multiplyScalar((1.5 + Math.random() * 4.5) * Math.sqrt(power)), 2.5 + Math.random() * 3.5,
-          0.6 * power, (1.9 + Math.random() * 1.8) * power, SOIL0, SOIL1, 0.75, 1.5, -0.5, 0.5, DUST);
-      }
-      for (let i = 0; i < 36 * power; i++) {
-        randDir(_w);
-        _v.copy(p).addScaledVector(_w.setY(0), Math.random() * soil * 0.5);
-        _v.y = Math.max(_v.y, p.y) + 0.1;
-        _w.multiplyScalar(2 + Math.random() * 4).setY((4 + Math.random() * 8) * Math.sqrt(power));
-        spawnChunk(debrisSets[2], _v, _w, 0.03 + Math.random() ** 2 * 0.14 * Math.sqrt(power), true, owner);
+        _w.addScaledVector(n, -_w.dot(n));      // along the surface
+        _v.copy(p).addScaledVector(_w, Math.random() * reach * 0.5).addScaledVector(n, 0.1);
+        _w.multiplyScalar(2 + Math.random() * 4).addScaledVector(n, (3 + Math.random() * 8) * root * (0.35 + 0.65 * spec.up));
+        if (n.y < 0.5) _w.y += 1 + Math.random() * 2;
+        const setts = name === 'sett';      // each one is whole
+        spawnChunk(debris[name], _v, _w, s0 + (s1 - s0) * (setts ? Math.random() : Math.random() ** 2 * Math.min(1.3, root)), true, null);
       }
     }
-    if (jet) heat(p, jet);
+  }
+
+  function explosion(p, power, hole, soil = 0, jet = null, owner = null, kind = 0, surface = null, normal = null) {
+    if (soil > 0) eject(THROWN[kind], p, power, soil, UP);
+    else if (!(hole > 0) && surface) eject(CHIPPED[surface] ?? CHIPPED.plaster, p, power, 0.4 * power, normal ?? UP);
+    const of = soil > 0 ? THROWN[kind] : CHIPPED[surface];
+    if (jet) heat(p, jet, of?.dust);
     else {
       // a short hot flash (2 to 3 frames), a few large fireballs that burn out into black soot (the flipbook), then
       // the soot that stays
@@ -1203,14 +1245,15 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
       for (let i = 0; i < 12 * power; i++) {
         randDir(_w);
         smoke.add(_v.copy(p).addScaledVector(_w, 0.3 * power), _w.multiplyScalar((1 + Math.random() * 3) * power), 3 + Math.random() * 4,
-          0.9 * power, (2.6 + Math.random() * 2) * power, BLACK0, BLACK1, 0.75, 1.2, 0.35, 0.5, PUFF);
+          0.9 * power, (2.6 + Math.random() * 2) * power, ...(of && i % 2 ? [C(of.dust[0], 0.6), C(of.dust[1], 0.8)] : [BLACK0, BLACK1]), 0.75, 1.2, 0.35, 0.5, PUFF);
       }
     }
     if (hole > 0) {
+      const d0 = of ? C(of.dust[0]) : DUST0, d1 = of ? C(of.dust[1]) : DUST1;
       for (let i = 0; i < 12 * power; i++) {
         randDir(_w);
         smoke.add(_v.copy(p).addScaledVector(_w, hole * 0.6), _w.multiplyScalar(1 + Math.random() * 2.5), 4 + Math.random() * 5,
-          0.7 * power, (2.2 + Math.random() * 2) * power, DUST0, DUST1, 0.6, 0.9, -0.08, 0.5, DUST);
+          0.7 * power, (2.2 + Math.random() * 2) * power, d0, d1, 0.6, 0.9, -0.08, 0.5, DUST);
       }
       // chunks from the wall material inside the hole
       const count = Math.round(26 * power);
@@ -1221,7 +1264,7 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
         if (sx > 0) _v.copy(p);
         _w.multiplyScalar(4 + Math.random() * 9 * Math.sqrt(power));
         _w.y += 2 + Math.random() * 3;
-        spawnChunk(debrisSets[Math.random() < 0.55 * (owner?.plan.brickShare ?? 1) ? 0 : 1], _v, _w, 0.04 + Math.random() ** 2 * 0.22 * Math.sqrt(power), true, owner);
+        spawnChunk(surface === 'wood' ? debris.wood : Math.random() < 0.55 * (owner?.plan.brickShare ?? 1) ? debris.brick : debris.concrete, _v, _w, 0.04 + Math.random() ** 2 * 0.22 * Math.sqrt(power), true, owner);
       }
     }
     addShake(p, power);
@@ -1264,7 +1307,7 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
       k16dInv: { value: new THREE.Vector3(1 / (FNX * FC), 1 / (FNY * FC), 1 / (FNZ * FC)) },
       k16dPose: { value: new THREE.Vector4(site.x, site.z, cos, sin) },
       k16dY: { value: site.y },
-      k16tMap: terrain.uniform,          // terrain.js: the changed ground
+      ...terrain.uniforms,               // terrain.js: the changed ground
       k16tTop: lowTop,
     };
     function needField() {
@@ -1294,7 +1337,7 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
     function patch(material, { liner = false, slab = false, fallen = null } = {}) {
       if (material.userData.k16d) return;
       material.userData.k16d = true;
-      const prev = material.onBeforeCompile;
+      const prev = material.onBeforeCompile, tone = toneOf(material.name);
       const prevKey = material.customProgramCacheKey;
       const lb = (slabCut - 0.06).toFixed(2);
       material.defines = {
@@ -1311,7 +1354,7 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
       }
       material.onBeforeCompile = (shader, r) => {
         prev.call(material, shader, r);
-        Object.assign(shader.uniforms, uniforms, fallen);
+        Object.assign(shader.uniforms, uniforms, fallen, { k16tTone: tone });
         // A material can switch back to a cached cut program after a rebuild.
         // Keep its uniforms in both variants, but only compile the plan for damage.
         if (material.defines.K16D_CUT === undefined) return;
@@ -2134,7 +2177,7 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
         _w.y = Math.abs(_w.y) * 0.5;
         smoke.add(_v.set(p.x + (Math.random() - 0.5) * 3, p.y + 0.2, p.z + (Math.random() - 0.5)), _w.multiplyScalar(1 + Math.random() * 2.5),
           3 + Math.random() * 4, 0.7, 2.6 + Math.random() * 1.5, DUST0, DUST1, 0.65, 1.2, 0.1, 0.5, DUST);
-        if (i % 2 === 0) spawnChunk(debrisSets[1], _v.set(p.x + (Math.random() - 0.5) * 2, p.y + 0.3, p.z + (Math.random() - 0.5)), _w.set((Math.random() - 0.5) * 4, 2 + Math.random() * 3, (Math.random() - 0.5) * 4), 0.04 + Math.random() ** 2 * 0.16, true, H);
+        if (i % 2 === 0) spawnChunk(debris.concrete, _v.set(p.x + (Math.random() - 0.5) * 2, p.y + 0.3, p.z + (Math.random() - 0.5)), _w.set((Math.random() - 0.5) * 4, 2 + Math.random() * 3, (Math.random() - 0.5) * 4), 0.04 + Math.random() ** 2 * 0.16, true, H);
       }
       addShake(p, 1.2);
       audio.play('collapse', p, 0.45);
@@ -2414,7 +2457,8 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
   // The cut of the shaders (K16D_CUT) only where it can discard: a house with holes, or craters on the site. Without
   // them the hole field gives s = 1 and the crater map no change: the result is the same.
   function syncCut() {
-    const craters = terrain.count > 0;
+    const craters = terrain.siteCraters > 0;
+    lowTop.value = terrain.top + LOW_UP;
     let later = false;      // the switch looks up the program of each material: one house in a frame where no crater is near
     for (const H of insts) {
       const holed = H.holes.length > 0;
@@ -2463,10 +2507,33 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
   // ready, holes wait in their house and craters here: the wall stays whole for the eye and for the collision.
   let waitingCraters = [];
   // the ground of the site has the materials of house 16, the yard those of the nearest house
-  const canDig = ([x, , z]) => insts[0].ready && nearest(x, z).ready;
+  const canDig = ([x, , z, r]) => insts[0].ready && terrain.knownRound(x, z, r) && (!onSite(x, z) || nearest(x, z).ready);
+  // Two craters that touch need the order of the server: one that can come waits behind an earlier one that cannot
+  // (`waiting` = the earlier ones; those of `list` that wait go to its end). Returns the craters that can come.
+  const touch = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]) < terrain.reachOf(a[3]) + terrain.reachOf(b[3]);
+  const sift = (list, waiting) => list.filter((c) => {
+    const free = canDig(c) && !waiting.some((w) => touch(w, c));
+    if (!free) waiting.push(c);
+    return free;
+  });
+  // craters in tiles that were not loaded: a few in a frame
+  let gridsSeen = 0, late = false;
+  function digWaiting() {
+    if (!waitingCraters.length || !insts[0].ready) return;
+    if (gridsSeen !== terrain.grids) { gridsSeen = terrain.grids; late = true; }
+    if (!late) return;
+    const rest = [], dig = sift(waitingCraters, rest), some = dig.slice(0, 4);
+    waitingCraters = some.length < dig.length ? waitingCraters.filter((c) => !some.includes(c)) : rest;
+    late = some.length > 0;
+    if (!late) return;
+    for (const c of some) terrain.crater(...c);
+    physics?.refresh();
+    renderer.shadowMap.needsUpdate = true;
+  }
+  const onSite = (x, z) => x > SITE_RECT[0] && x < SITE_RECT[2] && z > SITE_RECT[1] && z < SITE_RECT[3];
   function setCraters(list) {
-    terrain.set(list.filter(canDig));
-    waitingCraters = list.filter((c) => !canDig(c));
+    waitingCraters = [];
+    terrain.set(sift(list, waitingCraters));
   }
 
   /**
@@ -2480,8 +2547,8 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
     H.still = 0;
     if (still) H.setHoles(waiting.slice(0, still));
     for (const c of waiting.slice(still)) H.addHole(...c);
-    const dig = waitingCraters.filter(canDig);
-    waitingCraters = waitingCraters.filter((c) => !canDig(c));
+    const rest = [], dig = sift(waitingCraters, rest);
+    waitingCraters = rest;
     for (const c of dig) terrain.crater(...c);
     if (waiting.length || dig.length) {
       hideProps();
@@ -2539,9 +2606,10 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
      * A blast at the game point `p`: effects for everyone; a hole and a crater when the server reports them (their
      * radius). The hole goes to each house whose box it reaches. `jet` = the flight direction
      * (Vector3) of a rocket with a shaped charge. The effects start at once; a house that is not ready gets its hole
-     * later (`markReady`).
+     * later (`markReady`). `hit` = { surface, normal }: what stood there before the blast. Returns the kind of the ground
+     * (ground.js) that the blast dug, or null.
      */
-    blast(p, power, hole, crater = 0, jet = null) {
+    blast(p, power, hole, crater = 0, jet = null, hit = null) {
       let owner = null;
       if (hole > 0) {
         eachReached(p[0], p[1], p[2], hole, (H, x, y, z) => {
@@ -2550,16 +2618,19 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
           else H.waiting.push([x, y, z, hole]);
         });
       }
-      const later = crater > 0 && !canDig(p);
-      if (later) waitingCraters.push([p[0], p[1], p[2], crater]);
-      const dug = crater > 0 && !later && terrain.crater(p[0], p[1], p[2], crater);
+      const c = [p[0], p[1], p[2], crater], later = crater > 0 && !sift([c], waitingCraters).length;
+      const dug = crater > 0 && !later && terrain.crater(...c);
+      // it comes later: its earth flies now
+      const low = later && terrain.digs(...c), kind = dug ? terrain.craters.at(-1).size.kind : low ? terrain.kindAt(p[0], p[2]) : PIT;
       if (dug) {
         hideProps();
         physics?.refresh(new THREE.Vector3().fromArray(p), crater * 2.5);
         renderer.shadowMap.needsUpdate = true;
       }
-      explosion(new THREE.Vector3().fromArray(p), power, hole, dug || later ? crater : 0, jet, owner);
+      const ground = dug || low;
+      explosion(new THREE.Vector3().fromArray(p), power, hole, ground ? crater : 0, jet, owner, kind, hit?.surface ?? null, hit?.normal ?? null);
       syncCut();
+      return ground ? kind : null;
     },
     /** Holes and craters of `welcome` (game coordinates), without effects. */
     setHoles(list, craters = []) {
@@ -2589,6 +2660,9 @@ export function setupDestruction({ renderer, scene, camera, root, octree, meta, 
       return out.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(shake * 0.18);
     },
     update(dt) {
+      terrain.update(camera.position.x, camera.position.z);
+      digWaiting();
+      rubble.update(camera.position);
       syncCut();
       for (const H of insts) if (H.busy) H.update(dt);
       if (pieces.length) movePieces(dt);

@@ -248,8 +248,11 @@ A blast near the ground digs a crater (`web/src/terrain.js`): a bowl with a rais
 and brown dust. A blast at the bottom of a crater makes it deeper (down to 6 m; at the house down to the footing of the
 basement walls, 2.65 m). A hole in a basement wall shows the earth behind it, and the blast blows out a pit there. The
 crater walls show the layers: humus (0–0.3 m), brown loam (to 1.2 m), wet sand (to 2.5 m), red-brown moraine loam with
-stones below; under the drive 7 cm of asphalt on 30 cm of crushed stone. Players, bullets, rockets, debris and the
-rigid bodies move in the craters. Craters are possible on the whole site, also next to houses 18 and 20. The server
+stones below; in asphalt, setts, slabs and concrete the broken cover on
+its bed of sand and crushed stone. The kind of the ground sets the size of the crater, the colour of the dust and the
+pieces that fly and stay (`web/src/ground.js`). Players, bullets, rockets, debris and the
+rigid bodies move in the craters. Craters are possible in the whole territory, but not under a house. A wall, a slab or
+a roof that a blast does not break through gets a pit of its material. The server
 keeps the list of craters (`welcome.craters`); `Восстановить карту` makes the yard level again.
 
 C4 (slot 5): the left mouse button plants a charge on the wall, floor or ceiling in front of the player (up to 2 m).

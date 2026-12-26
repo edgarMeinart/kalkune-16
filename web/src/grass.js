@@ -64,7 +64,7 @@ void main() {
     d = min(d, length(max(max(uMowB[i].xy - q, q - uMowB[i].zw), 0.0)));
   }
   float dens = uDens * smoothstep(0.1, 0.5, vEdge);
-  if (uCraters > 0.5 && k16tAt(vP.xz).g > 0.02) dens = 0.0;
+  if (uCraters > 0.5) { vec4 t = k16tAt(vP.xz); if (t.g > 0.02) dens = 0.0; }
   gl_FragColor = vec4(vP.y - uBase, dens, smoothstep(14.0, 24.0, d) * (1.0 - 0.8 * clamp(vLot, 0.0, 1.0)), 1.0);
 }`;
 
@@ -184,7 +184,7 @@ export function createGrass({ renderer, scene, camera, root, houses, meta, terra
     if (!m) {
       m = new THREE.ShaderMaterial({
         name: 'k16_grass_field', vertexShader: FIELD_VERTEX, fragmentShader: FIELD_FRAGMENT,
-        uniforms: { uDens: { value: density }, uCentre: { value: centre }, uBase: base, uCraters: craters, uMowF: { value: mowF }, uMowB: { value: mowB }, k16tMap: terrain.uniform },
+        uniforms: { uDens: { value: density }, uCentre: { value: centre }, uBase: base, uCraters: craters, uMowF: { value: mowF }, uMowB: { value: mowB }, ...terrain.uniforms, k16tTone: { value: new THREE.Vector3() } },
         side: THREE.DoubleSide, depthFunc: THREE.AlwaysDepth, blending: THREE.NoBlending,
       });
       groundMats.set(density, m);
