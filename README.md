@@ -458,7 +458,7 @@ the laser scan and stay closed. Kalkūni, Nīderkūni, Lower Kalkūni and Randen
 A car knocks down the fences, the lamp posts and the signs of the streets, if it is fast enough for them: a picket fence
 gives way at once, a concrete lamp post stops a car below 60 km/h, a concrete wall needs an explosion. Bullets wear a
 wooden or a steel fence until it falls. A lamp that falls goes dark and takes its wires with it. The gates and the
-wickets open with the key E. All players see the same, also those who come later, until the map is restored.
+wickets open with the key F. All players see the same, also those who come later, until the map is restored.
 `AGENTS.md`, section 2v, has the decisions.
 
 ## Rebuild the model

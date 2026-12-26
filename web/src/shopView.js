@@ -1,3 +1,4 @@
+import { slot } from './binds.js';
 import { GEAR, GUNS, defaultMods, effective, isBullet, isPistol, owns } from './arsenal.js';
 import { el, fill, gunIcon, icon } from './glyphs.js';
 
@@ -122,7 +123,7 @@ export function createShopView({ game, audio, canOpen, onOpen, onClose }) {
   addEventListener('keydown', (e) => {
     if (!shop) return;
     if (e.code === 'Escape') close(false);
-    else if (e.code === 'KeyE' && !e.repeat) { e.stopImmediatePropagation(); close(true); }
+    else if (slot(e.code) === 'KeyE' && !e.repeat) { e.stopImmediatePropagation(); close(true); }
   }, true);
 
   return {
