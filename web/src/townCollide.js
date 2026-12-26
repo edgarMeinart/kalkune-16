@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { SITE } from './destruction.js';
 import { surfaceOf } from './fx.js';
+import { groundOf } from './ground.js';
 import { KEEP_BIT } from './detail.js';
 import { onlyGround } from './thingKinds.js';
 
@@ -32,6 +33,8 @@ function take(mesh, t) {
   tri.seeThrough = mesh.seeThrough;
   tri.k16town = mesh.fid ? mesh.fid[idx[t]] : -1;
   tri.k16n = null;
+  tri.k16tile = true;
+  tri.k16g = mesh.ground;
   tri.k16thing = mesh.thing ? mesh.things[mesh.thing[idx[t]]] : null;
   tri.k16pane = mesh.pane ? mesh.fid1[idx[t]] : -1;
   tri.k16dt = mesh.cut && mesh.fid1[idx[t]] < KEEP_BIT;
@@ -43,7 +46,7 @@ export class TileCollision {
   constructor(r, tile) {
     this.tile = tile;
     this.meshes = r.meshes.map((m) => ({
-      pos: m.pos, idx: m.idx, fid: m.fid, fid1: m.fid1, surface: surfaceOf(m.material),
+      pos: m.pos, idx: m.idx, fid: m.fid, fid1: m.fid1, surface: surfaceOf(m.material), ground: groundOf(m.material),
       seeThrough: m.material === 'k16_town_shore' || m.material === 'k16_dt_glass' || !!m.thru,      // a bullet breaks the pane and flies on
       thing: m.thing ?? null, things: r.things,
       pane: m.material === 'k16_dt_glass', cut: !!m.fid1 && /^k16_dt_(ex|in)_/.test(m.material),
@@ -125,12 +128,13 @@ export class TileCollision {
   }
 
   /** [a, b, c] Vector3 triples (new vectors) of the triangles inside the box (physics.js static cells). */
-  rapier(box, out, detail) {
+  rapier(box, out, detail, dug) {
     const tmp = [];
     this.gatherBox(box.min.x, box.min.z, box.max.x, box.max.z, tmp);
     for (const t of tmp) {
       if (t.seeThrough || t.k16thing || !box.intersectsTriangle(t)) continue;      // the things have boxes of their own (things.js)
       if (t.k16dt && detail?.nearHole(t)) detail.solidParts(t, box, out);
+      else if (t.k16g !== undefined && dug?.(t, box, out)) continue;
       else out.push([t.a.clone(), t.b.clone(), t.c.clone()]);
     }
     used = 0;
@@ -153,6 +157,7 @@ export class TownCollision {
     this.grid = tiles;           // { x0, z0, size }
     this.map = new Map();        // "i,j" -> TileCollision; "n:<house>:<chunk>" -> an interior (detail.js)
     this.detail = null;          // detail.js: the holes and the broken panes
+    this.dug = null;             // destruction.js `groundParts`: the craters
   }
 
   key(x, z) {
@@ -212,7 +217,7 @@ export class TownCollision {
   }
 
   rapier(box, out) {
-    for (const t of this._tiles(box.min.x, box.min.z, box.max.x, box.max.z, _scratch2)) t.rapier(box, out, this.detail);
+    for (const t of this._tiles(box.min.x, box.min.z, box.max.x, box.max.z, _scratch2)) t.rapier(box, out, this.detail, this.dug);
   }
 
   /** The tile under the point is loaded with collision. */

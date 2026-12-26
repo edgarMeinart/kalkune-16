@@ -518,13 +518,19 @@ void main() {
   }
   for (const [id, list] of chunks) makeChunk(`trees_site_${id}`, list);
 
-  // the trees of the territory tiles (town.js): each set is one chunk; no crater rule
+  // the trees of the territory tiles (town.js): each set is one chunk
   const sets = new Map();        // key -> { mesh, trees }
+  let wait = 0, gen = -1;
   function addSet(name, rows) {
     if (sets.has(name)) removeSet(name);
     if (!rows.length) return;
     const own = rows.map((row) => record(row, false));
     sets.set(name, { mesh: makeChunk(`trees_${name}`, own), trees: own });
+    gen = -1;      // the craters under them
+  }
+  function* dugTrees() {
+    yield* yardTrees;
+    for (const s of sets.values()) yield* s.trees;
   }
   function removeSet(name) {
     const set = sets.get(name);
@@ -616,7 +622,6 @@ void main() {
     }
   }
 
-  let wait = 0, gen = -1;
   const _push = { normal: new THREE.Vector3(), depth: 0 }, _c = new THREE.Vector3();
   return {
     addSet,
@@ -632,7 +637,7 @@ void main() {
       if (terrain.gen === gen) return;
       gen = terrain.gen;
       let changed = false;
-      for (const t of yardTrees) {
+      for (const t of dugTrees()) {
         const shown = !terrain.dugAt(t.x, t.z);
         if (shown === t.shown) continue;
         t.shown = shown;
