@@ -1,11 +1,13 @@
 # Kalkūnes iela 16 — first person
 
 > [!WARNING]
+> **Šī versija vairs netiek atbalstīta.** Spēle pārceļas uz jauno versiju: <https://github.com/edgarMeinart/Kalkune>
+>
 > **This version is no longer supported.** The game moves to the new version: <https://github.com/edgarMeinart/Kalkune>
 >
 > **Эта версия больше не поддерживается.** Всё переносится на новую: <https://github.com/edgarMeinart/Kalkune>
 >
-> ### [Перейти / Play the new version →](https://edgarmeinart.github.io/Kalkune/)
+> ### [Pāriet · Go · Перейти →](https://edgarmeinart.github.io/Kalkune/)
 
 Browser game: a multiplayer first-person shooter in the apartment houses at Kalkūnes iela 16, 18 and 20 (Kalkūni,
 Latvia). House 16 comes from `Kalkuni16_plans.pdf` (4 sections, 60 flats, basement, 5 floors, attic); house 18 comes
