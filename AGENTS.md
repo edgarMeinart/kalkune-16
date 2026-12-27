@@ -1,5 +1,9 @@
 # AGENTS.md — Kalkūnes iela 16
 
+**This version is not supported any more (owner, 2026-12-27).** The game continues in [`Kalkune`](https://github.com/edgarMeinart/Kalkune).
+GitHub Pages shows only `moved/index.html`, a notice with a button to the new game. `tools/build_moved.sh` makes the site; `tiles.json` and `detail.json` stay online for the tools.
+The game of `web/` runs only on a developer machine (section 5.1).
+
 This project is a first-person browser game. The player walks through the apartment house at Kalkūnes iela 16, Kalkūni, Latvia.
 Blender builds the house from `Kalkuni16_plans.pdf`. A three.js page shows the house in the browser.
 The neighbour house, Kalkūnes iela 18, stands on the same site. Blender builds it from the package `data/k18/` (section 2b).

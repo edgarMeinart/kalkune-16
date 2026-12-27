@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kalkūnes iela 16</title>
+  <link rel="canonical" href="https://edgarmeinart.github.io/Kalkune/" />
+  <style>
+    @font-face { font-family: 'Fira XC'; font-weight: 600; font-display: swap; src: url(fira-sans-xc-600-cyrillic.woff2) format('woff2'); unicode-range: U+0400-045F; }
+    @font-face { font-family: 'Fira XC'; font-weight: 600; font-display: swap; src: url(fira-sans-xc-600-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA; }
+    @font-face { font-family: 'Fira XC'; font-weight: 600; font-display: swap; src: url(fira-sans-xc-600-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    @font-face { font-family: 'Fira XC'; font-weight: 800; font-display: swap; src: url(fira-sans-xc-800-cyrillic.woff2) format('woff2'); unicode-range: U+0400-045F; }
+    @font-face { font-family: 'Fira XC'; font-weight: 800; font-display: swap; src: url(fira-sans-xc-800-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA; }
+    @font-face { font-family: 'Fira XC'; font-weight: 800; font-display: swap; src: url(fira-sans-xc-800-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+2000-206F; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; align-items: center; background: linear-gradient(90deg, #101a13f2, #101a13d9 55%, #101a1366), #101a13 url(wall.webp) center / cover; color: #f1ecdd; font: 600 clamp(22px, 2.6vmin + 8px, 40px)/1.25 'Fira XC', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif; }
+    main { box-sizing: border-box; padding: 1em clamp(24px, 8vw, 150px); max-width: calc(24em + 16vw); }
+    .street { margin: 0; color: #e0b45a; }
+    h1 { margin: .15em 0 .35em; font-size: 2.1em; line-height: 1; font-weight: 800; text-wrap: balance; }
+    p { margin: 0 0 1.2em; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: .7em 1.2em; }
+    a { color: #e2d5b4; text-underline-offset: .2em; }
+    #go { padding: .35em 1.1em; border-radius: 4px; background: #e0b45a; color: #14281b; font-size: 1.3em; font-weight: 800; text-decoration: none; }
+    #go:hover { background: #f0c872; }
+    a:focus-visible { outline: 3px solid #f1ecdd; outline-offset: 4px; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="street">Kalkūnes iela 16</p>
+    <h1 id="title">This version is no longer supported</h1>
+    <p id="text">The game is moving to a new version. This one gets no more updates.</p>
+    <nav>
+      <a id="go" href="https://edgarmeinart.github.io/Kalkune/">Go to the new version</a>
+      <a id="repo" href="https://github.com/edgarMeinart/Kalkune">Code on GitHub</a>
+    </nav>
+  </main>
+  <script>
+    const TEXTS = {
+      ru: { title: 'Эта версия больше не поддерживается', text: 'Игра переезжает на новую версию. Эта больше не обновляется.', go: 'Перейти', repo: 'Код на GitHub' },
+      lv: { title: 'Šī versija vairs netiek atbalstīta', text: 'Spēle pārceļas uz jaunu versiju. Šī vairs netiek atjaunināta.', go: 'Pāriet', repo: 'Kods GitHub vietnē' },
+    };
+    // The language chosen in the game (web/src/i18n.js), else the first known one of the browser. English is in the HTML.
+    let saved = null;
+    try { saved = localStorage.getItem('k16.lang'); } catch { /* the browser blocks the storage */ }
+    const lang = [saved, ...navigator.languages.map((l) => l.slice(0, 2))].find((l) => ['en', 'lv', 'ru'].includes(l));
+    if (TEXTS[lang]) {
+      document.documentElement.lang = lang;
+      for (const [id, text] of Object.entries(TEXTS[lang])) document.getElementById(id).textContent = text;
+    }
+  </script>
+</body>
+</html>

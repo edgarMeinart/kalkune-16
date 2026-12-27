@@ -1,5 +1,12 @@
 # Kalkūnes iela 16 — first person
 
+> [!WARNING]
+> **This version is no longer supported.** The game moves to the new version: <https://github.com/edgarMeinart/Kalkune>
+>
+> **Эта версия больше не поддерживается.** Всё переносится на новую: <https://github.com/edgarMeinart/Kalkune>
+>
+> ### [Перейти / Play the new version →](https://edgarmeinart.github.io/Kalkune/)
+
 Browser game: a multiplayer first-person shooter in the apartment houses at Kalkūnes iela 16, 18 and 20 (Kalkūni,
 Latvia). House 16 comes from `Kalkuni16_plans.pdf` (4 sections, 60 flats, basement, 5 floors, attic); house 18 comes
 from the owner's package `data/k18/`; house 20 has the project of house 16. Walls and balconies break, blasts dig
@@ -7,7 +14,7 @@ craters; the site has a clock, weather, lamps and curtains that all players shar
 
 ## Play
 
-Online: <https://edgarmeinart.github.io/kalkune-16/>
+Online: only the new version, <https://edgarmeinart.github.io/Kalkune/>. This version runs on a developer machine:
 
 ```sh
 cd web
@@ -651,7 +658,8 @@ cd web && bunx vite build
 `k16.props.lod = false` switch the occlusion culling and the levels of detail of the plants off, to compare;
 `k16.lod.state()` gives the levels of the players and the items.
 
-A push to `main` builds `web/` and publishes it on GitHub Pages (`.github/workflows/pages.yml`). The server has its own
+A push to `main` publishes the page `moved/index.html`, which sends the players to the new version, on GitHub Pages
+(`.github/workflows/pages.yml`, `tools/build_moved.sh`). The game of `web/` is not published any more. The server has its own
 deploy workflow in its repository. A change of the client–server messages needs the two deployments at the same time.
 
 `AGENTS.md` (the requirements of the owner, the build decisions, the known problems and the full debug API) is a local
