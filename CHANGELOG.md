@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2026-12-27
+
+- This version is no longer supported: its page shows a notice with a button to the [new version](https://github.com/edgarMeinart/Kalkune). [Details](changelog/2026-12-27-moved.md)
+
 ## 2026-12-26
 
 - Ambushes in a local fog, survivors who call for help and shoot back, a horde that comes anywhere and at any hour, journeys whose truth is found on the spot, four old people. [Details](changelog/2026-12-26-ambush.md)

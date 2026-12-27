@@ -2,6 +2,7 @@
 *.blend1
 web/node_modules/
 web/dist/
+moved/dist/
 .blender-user/
 data/mpfb/
 blender/previews/
