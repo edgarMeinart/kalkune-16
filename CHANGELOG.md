@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2026-12-28
+
+- For the new game: a script makes the burlap sacks of its sandbag walls. This version does not use them. [Details](changelog/2026-12-28-sacks.md)
+
 ## 2026-12-27
 
 - This version is no longer supported: its page shows a notice with a button to the [new version](https://github.com/edgarMeinart/Kalkune). [Details](changelog/2026-12-27-moved.md)
