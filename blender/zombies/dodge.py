@@ -21,10 +21,8 @@ class Step:
 
 
 class Dodger:
-    """`base` = {name: Clip} of the published clips; `skin` finds the lowest point of the body."""
-
-    def __init__(self, rig, name, skin=None):
-        self.r, self.name, self.skin = rig, name, skin
+    def __init__(self, rig, name):
+        self.r, self.name = rig, name
         self.k = rig.leg / .8775
         self.hip = rig.h('pelvis')
 
@@ -191,10 +189,7 @@ class Dodger:
                  (.8, -.6, .1), {0: .3, .3: .1, .5: .2, .66: .5, .9: .3}, .4, 2)
         one = [Step(0, .9, (out_(g, .17), .34), 0, 0, .1, 12)]
         two = [Step(0, .9, (out_(h, .19), -.02), 0, 0, .1, 22)]
-        c.sits = two[0]
-        # the heel of the foot behind comes up under the weight
-        self.feet(c, *((one, two) if g == 'l' else (two, one)))
-        return c
+        return self.feet(c, *((one, two) if g == 'l' else (two, one)))
 
     def low(self):
         """Under the aim and ahead: the shoulders fold, the back foot drives, the front foot catches, the fingers brush the ground."""
@@ -263,6 +258,6 @@ def out_(s, x):
     return x if s == 'l' else -x
 
 
-def make(rig, name, base=None, skin=None):
-    """{name: Clip} of the skeleton `name`."""
-    return Dodger(rig, name, skin).make()
+def make(d):
+    """{name: Clip} of the skeleton `d.name` (build_clips.py)."""
+    return Dodger(d.r, d.name).make()

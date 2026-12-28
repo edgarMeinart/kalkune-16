@@ -1,6 +1,7 @@
 """The clips of a dodge (zombies/dodge.py) for the game Kalkune (#191). No Blender needed.
 
   python3 blender/build_dodge.py numbers <dir of the unpacked zombies_<rig>.glb> <file>    dodge_clips.json: what the game and the server read
+  python3 blender/build_dodge.py bodies <the same dir> <file>                              joints for the bots of the server
   python3 blender/build_dodge.py check <the same dir>                                      feet, hands, heads, rows
   python3 blender/build_dodge.py sheets <the same dir> <out dir> [rig:clip ...]             pictures: front, side, and from behind the shooter
 The bodies come from the published files (unpack them with tools/unpack.mjs of Kalkune)."""
@@ -18,6 +19,7 @@ if 'bpy' not in sys.modules:
 import numpy as np     # noqa: E402
 
 from zombies import dodge as K, quat as Q     # noqa: E402
+from zombies.check import read_clip     # noqa: E402
 from zombies.glb import Glb     # noqa: E402
 from zombies.motion import FPS     # noqa: E402
 from zombies.rigfile import Skin, rig_of     # noqa: E402
@@ -29,7 +31,7 @@ def load(d, rig):
     names = [n['name'] for n in g.nodes if 'mesh' in n and n['name'].endswith('_1') and not any(x in n['name'] for x in ('crawler', 'maimed'))]
     skin = Skin(g, r, [n['name'] for n in g.nodes if 'mesh' in n and n['name'].endswith('_1') and n['name'] != names[0]])
     prim = g.j['meshes'][next(n for n in g.nodes if n.get('name') == names[0])['mesh']]['primitives'][0]
-    return r, skin, g.array(prim['indices']).reshape(-1, 3).astype(int), K.make(r, rig, None, skin)
+    return r, skin, g.array(prim['indices']).reshape(-1, 3).astype(int), K.Dodger(r, rig).make()
 
 
 def numbers(d, to):
@@ -41,6 +43,19 @@ def numbers(d, to):
             assert out.setdefault(n, row) == row, (rig, n, 'the root differs between the rigs')
     with open(to, 'w') as f:
         f.write('{\n' + ',\n'.join(f' {json.dumps(k)}: {json.dumps(v)}' for k, v in out.items()) + '\n}\n')
+
+
+def bodies(d, to):
+    """The skeleton `thin` for the bots of the server: head, neck, pelvis, knees, feet against the root in each frame, cm to the left, ahead, up."""
+    names = ('head', 'neck_01', 'pelvis', 'calf_l', 'calf_r', 'foot_l', 'foot_r')
+    r, _, _, clips = load(d, 'thin')
+    g = Glb(os.path.join(d, 'zombies_thin.glb'))
+    _, node, R, T = rig_of(g)
+    for n in ('Run1', 'Walk1'):
+        clips[n] = read_clip(g, r, node, R, T, next(a for a in g.j['animations'] if a['name'] == n))
+    row = lambda c: [[[round(float(v) * 100) for v in (p[0], -p[1], p[2])] for p in h] for h in c.heads()[:, [r.idx[b] for b in names]]]
+    with open(to, 'w') as f:
+        f.write('{\n' + ',\n'.join(f' {json.dumps(k)}: {json.dumps(row(c), separators=(",", ":"))}' for k, c in clips.items()) + '\n}\n')
 
 
 def check(d):
@@ -154,6 +169,8 @@ if __name__ == '__main__':
     a = sys.argv[1:]
     if a[0] == 'numbers':
         numbers(a[1], a[2])
+    elif a[0] == 'bodies':
+        bodies(a[1], a[2])
     elif a[0] == 'check':
         sys.exit(check(a[1]))
     else:
