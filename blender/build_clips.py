@@ -29,7 +29,8 @@ GROUPS = (climb, doors)
 RIGS = ('thin', 'avg', 'fat', 'fem', 'brute', 'siren', 'glutton')
 MOST_ROWS = 2048
 # Clips of zombies_<rig>.glb that no kind of this skeleton plays (game/zombies/kinds.gd, brain.gd, zombies.gd): they take no rows.
-NOBODY = {'LieFront', 'GetUpFront', 'DigOut', 'Bash'}
+# `Bash` can go out when the page of Kalkune #190 is on main: until then the page plays it at a door.
+NOBODY = {'LieFront', 'GetUpFront', 'DigOut'}
 HUMAN_WALKS, RUNS = {'Walk1', 'Walk2', 'Walk3'}, {'Run1', 'Run2'}
 BOSS = RUNS | {'Hide', 'Eat', 'AttackL'}
 OUT = {'thin': HUMAN_WALKS | {'Scream'}, 'avg': RUNS | {'Scream'}, 'fem': {'SirenRun'},
