@@ -122,6 +122,22 @@ def rig_of(g):
     return Rig(bones, par, pos, pos), node, R, T
 
 
+def tracks(g, c, rig, node, R, T):
+    """The turns of the bones as the nodes of the file have them [frames, bones, xyzw], and the place of the pelvis [frames, 3]."""
+    world = {b: Q.mul(c.G[:, i], R[node[b]]) for i, b in enumerate(rig.bones)}
+    H, turns, place = c.heads(), [], None
+    for i, b in enumerate(rig.bones):
+        p = g.parent.get(node[b])
+        P = world.get(g.nodes[p]['name']) if p is not None else None
+        if P is None:
+            P = R[p] if p is not None else Q.conj(DOWN)[None]
+        turns.append(Q.steady(Q.unit(Q.mul(Q.conj(P), world[b])))[:, [1, 2, 3, 0]])
+        if b == 'pelvis':
+            base = T[p] if rig.par[i] < 0 else H[:, rig.par[i]]
+            place = Q.rot(Q.conj(P), H[:, i] - base)
+    return np.stack(turns, 1), place
+
+
 def inject(g, clips, rig, node, R, T):
     anims = []
     times = {}
@@ -133,19 +149,12 @@ def inject(g, clips, rig, node, R, T):
         def track(bone, path, arr, kind):
             an['samplers'].append(dict(input=times[c.n], interpolation='LINEAR', output=g.add(arr, kind)))
             an['channels'].append(dict(sampler=len(an['samplers']) - 1, target=dict(node=node[bone], path=path)))
-        world = {b: Q.mul(c.G[:, i], R[node[b]]) for i, b in enumerate(rig.bones)}
-        H = c.heads()
+        turns, place = tracks(g, c, rig, node, R, T)
         for i, b in enumerate(rig.bones):
-            p = g.parent.get(node[b])
-            P = world.get(g.nodes[p]['name']) if p is not None else None
-            if P is None:
-                P = R[p] if p is not None else Q.conj(DOWN)[None]
-            q = Q.steady(Q.unit(Q.mul(Q.conj(P), world[b])))
             if b != 'Root':
-                track(b, 'rotation', q[:, [1, 2, 3, 0]], 'VEC4')
+                track(b, 'rotation', turns[:, i], 'VEC4')
             if b == 'pelvis':
-                base = T[p] if rig.par[i] < 0 else H[:, rig.par[i]]
-                track(b, 'translation', Q.rot(Q.conj(P), H[:, i] - base), 'VEC3')
+                track(b, 'translation', place, 'VEC3')
         anims.append(an)
     g.j['animations'] = anims
 
