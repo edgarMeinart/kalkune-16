@@ -81,6 +81,8 @@ TEXTURES = {
     'gravel_road': 'dirt roads and mud',
     'asphalt_02': 'old asphalt',
     'cobblestone_square': 'sett paving',
+    # the sandbag walls (blender/build_sacks.py)
+    'hessian_230': 'the burlap of the sacks',
 }
 # 2k maps of the vest (blender/build_chars.py)
 PROP_TEXTURES = {

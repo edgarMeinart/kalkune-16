@@ -20,16 +20,16 @@ if 'bpy' not in sys.modules:
     except ImportError:         # the clips need only numpy
         sys.modules['bpy'] = types.ModuleType('bpy')
 
-from zombies import climb, clipfile     # noqa: E402
+from zombies import climb, clipfile, doors     # noqa: E402
 from zombies.check import read_clip     # noqa: E402
 from zombies.glb import Glb     # noqa: E402
 from zombies.rigfile import PUB, Skin, rig_of, tracks     # noqa: E402
 
-GROUPS = (climb,)
+GROUPS = (climb, doors)
 RIGS = ('thin', 'avg', 'fat', 'fem', 'brute', 'siren', 'glutton')
 MOST_ROWS = 2048
 # Clips of zombies_<rig>.glb that no kind of this skeleton plays (game/zombies/kinds.gd, brain.gd, zombies.gd): they take no rows.
-NOBODY = {'LieFront', 'GetUpFront', 'DigOut'}
+NOBODY = {'LieFront', 'GetUpFront', 'DigOut', 'Bash'}
 HUMAN_WALKS, RUNS = {'Walk1', 'Walk2', 'Walk3'}, {'Run1', 'Run2'}
 BOSS = RUNS | {'Hide', 'Eat', 'AttackL'}
 OUT = {'thin': HUMAN_WALKS | {'Scream'}, 'avg': RUNS | {'Scream'}, 'fem': {'SirenRun'},
