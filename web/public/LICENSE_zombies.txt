@@ -2,5 +2,5 @@ zombies_*.glb, zombies_meta.json: made for this game by blender/build_zombies.py
 - bodies, skins, clothes, hair, teeth: MakeHuman system assets and MPFB2 (https://static.makehumancommunity.org),
 - motion capture: Quaternius, Universal Animation Library 1 and 2 Standard (https://quaternius.com).
 The wounds, the painted textures, the dress, the long hair and the key posed clips are made by the scripts of this repository.
-clips_*.bin: the climb out of a burrow, the breaking of a door and the dodges, made for this game by blender/build_clips.py: key poses and inverse kinematics of the scripts of this
+clips_*.bin: the climb out of a burrow, the breaking of a door, the dodges and the fall before a vehicle, made for this game by blender/build_clips.py: key poses and inverse kinematics of the scripts of this
 repository (no motion capture of their own), on the skeletons of zombies_*.glb; the last pose of a climb is Idle1 or CrawlIdle of those files (CC0 1.0).
