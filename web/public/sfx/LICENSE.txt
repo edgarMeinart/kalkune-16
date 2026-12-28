@@ -630,6 +630,45 @@ z_horde_loop.ogg        CC0 1.0       GaryQ, "Zombie group 2 (small) .wav", http
 z_horde_loop.ogg        CC0 1.0       SnowFightStudios, "Horde of Dragonkin or Zombies", https://freesound.org/s/669845/
 z_horde_loop.ogg        CC0 1.0       ShangusBurger, "CREAHmn_Crowd Of Zombies Groaning, Increasing Intensity_ShaneVincent_GSC24_SpacedOmni-MK012.wav", https://freesound.org/s/764250/
 z_horde_loop.ogg        CC0 1.0       perrybassin, "zombies walking dead hoard", https://freesound.org/s/616999/
+door_try_1.ogg          CC0 1.0       kyles, "door wood apartment interior open close fast slam.flac", https://freesound.org/s/637482/
+door_try_1.ogg          CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+door_try_2.ogg          CC BY 4.0     matucha, "DOOR Apartment Wood INT open close soft near MG.wav", https://freesound.org/s/114517/
+door_try_2.ogg          CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+door_try_3.ogg          CC0 1.0       kyles, "door wood apartment open close with stairwell echo.flac", https://freesound.org/s/453970/
+door_try_3.ogg          CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+door_split_1.ogg        CC0 1.0       ecfike, "A Tree Falling Down.wav", https://freesound.org/s/139952/
+door_split_1.ogg        CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+door_split_1.ogg        CC0 1.0       worthahep88, "Single rock hitting wood.wav", https://freesound.org/s/319226/
+door_split_2.ogg        CC0 1.0       ozymandias37, "Dead tree cracking & falling to ground in forest #2", https://freesound.org/s/867720/
+door_split_2.ogg        CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+door_split_2.ogg        CC0 1.0       worthahep88, "Single Rock hitting wood 2.wav", https://freesound.org/s/319228/
+door_split_3.ogg        CC0 1.0       matt_beer, "timber tree falling 1", https://freesound.org/s/515313/
+door_split_3.ogg        CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+door_split_3.ogg        CC0 1.0       worthahep88, "Single rock hitting wood.wav", https://freesound.org/s/319226/
+door_hinge_1.ogg        CC0 1.0       o_ciz, "Door_wood_creak_1.wav", https://freesound.org/s/475485/
+door_hinge_1.ogg        CC0 1.0       EagleStealthTeam, "Creaking Metal - With Metallic Reverb", https://freesound.org/s/172407/
+door_hinge_1.ogg        CC0 1.0       matt_beer, "timber tree falling 1", https://freesound.org/s/515313/
+door_hinge_2.ogg        CC BY 4.0     Wavewire, "WoodDoor_Creak_04", https://freesound.org/s/813653/
+door_hinge_2.ogg        CC0 1.0       Rickplayer, "Metal Impact", https://freesound.org/s/530486/
+door_hinge_2.ogg        CC0 1.0       ecfike, "A Tree Falling Down.wav", https://freesound.org/s/139952/
+door_bend_1.ogg         CC0 1.0       ronnyver, "Hard metal impact", https://freesound.org/s/488589/
+door_bend_1.ogg         CC0 1.0       EagleStealthTeam, "Creaking Metal - With Metallic Reverb", https://freesound.org/s/172407/
+door_bend_2.ogg         CC BY-NC 3.0  ForTheHorde68, "FX_Metallic_hit.wav", https://freesound.org/s/407349/
+door_bend_2.ogg         CC0 1.0       EagleStealthTeam, "Creaking Metal - With Metallic Reverb", https://freesound.org/s/172407/
+door_fall_1.ogg         CC0 1.0       ecfike, "A Tree Falling Down.wav", https://freesound.org/s/139952/
+door_fall_1.ogg         CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+door_fall_1.ogg         CC0 1.0       craigsmith, "G24-11-Single Body Fall on Wood.wav", https://freesound.org/s/438311/
+door_fall_1.ogg         CC0 1.0       worthahep88, "Single Rock hitting wood 2.wav", https://freesound.org/s/319228/
+door_fall_2.ogg         CC0 1.0       matt_beer, "timber tree falling 1", https://freesound.org/s/515313/
+door_fall_2.ogg         CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+door_fall_2.ogg         CC0 1.0       craigsmith, "G24-11-Single Body Fall on Wood.wav", https://freesound.org/s/438311/
+door_fall_2.ogg         CC0 1.0       worthahep88, "Single rock hitting wood.wav", https://freesound.org/s/319226/
+door_fall_steel_1.ogg   CC0 1.0       ronnyver, "Hard metal impact", https://freesound.org/s/488589/
+door_fall_steel_1.ogg   CC0 1.0       BlenderDiplom, "Deep metal clang", https://freesound.org/s/201094/
+door_fall_steel_1.ogg   CC0 1.0       deleted_user_7146007, "Dropping Metal on Concrete", https://freesound.org/s/383458/
+door_fall_steel_2.ogg   CC BY-NC 3.0  ForTheHorde68, "FX_Metallic_hit.wav", https://freesound.org/s/407349/
+door_fall_steel_2.ogg   CC0 1.0       Rickplayer, "Metal Impact", https://freesound.org/s/530486/
+door_fall_steel_2.ogg   CC0 1.0       Sandermotions, "Heavy steal door closing and locking.WAV", https://freesound.org/s/275441/
 boss_brute_roar_1.ogg   CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
 boss_brute_roar_1.ogg   CC0 1.0       JSilverSound, "Monster Roars, Snarls, Grunts & Breaths.wav", https://freesound.org/s/620563/
 boss_brute_roar_2.ogg   CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/

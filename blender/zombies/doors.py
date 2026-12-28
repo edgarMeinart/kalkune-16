@@ -219,24 +219,22 @@ class Door(Maker):
         return self.clip(.4, steps, (0, 0, 2), 17, late=1)
 
     def press(self, side):
-        """A helper beside the first one: a palm on his shoulder (`side` = the hand), the other one claws at the frame; it leans, slips, leans again."""
+        """A helper on the side `side` of the first one: a palm on his shoulder, the other hand claws at the frame; it leans, slips, leans again."""
         far = self.far + BACK
-        x, y = SIDE - .20, BACK + .13        # his shoulder from here (out is towards him: negative)
-        o = 'l' if side == 'r' else 'r'
-        near = lambda dx, dz, c: hand('r', (-x + dx, y, 1.40 + dz), 0, dict(d=(-.45, .8, .45), n=(-.25, .6, -.75)), c=c, w=.5, e=(.8, -.4, -.7))
-        claw = lambda dx, dz, c, off=0.0: hand('l', (.20 + dx, far - .02 - off, 1.42 + dz), 0, dict(d=(.05, .35, 1), n=(0, 1, -.1)), c=c, w=.9, e=(1, -.3, -.5))
+        x, y = SIDE - .20, BACK + .13        # his shoulder from here
+        near = lambda dx, dz, c: hand('l', (x + dx, y, 1.40 + dz), 0, dict(d=(.45, .8, .45), n=(.25, .6, -.75)), c=c, w=.5, e=(.8, -.4, -.7))
+        claw = lambda dx, dz, c, off=0.0: hand('r', (.20 + dx, far - .02 - off, 1.42 + dz), 0, dict(d=(.05, .35, 1), n=(0, 1, -.1)), c=c, w=.9, e=(1, -.3, -.5))
         z = self.size
         fix = lambda h: {k: (tuple(np.array(v) / z) if k[0] == 'a' else v) for k, v in h.items()}      # metres of the world
         P = lambda **k: k
         steps = [
-            (0, pose(pel=(-.04, .20, -.10), rot=(20, -4, -3), spine=(20, -6, -4), head=(-12, 12, 12), fl=(.04, .10, 0), fr=(.03, -.18, 0), tr=38.0, **fix(near(0, 0, .35)), **fix(claw(0, 0, .3)))),
-            (.36, P(pel=(-.06, .27, -.13), rot=(25, -8, -4), spine=(24, -10, -6), head=(-20, 18, 16), tr=46.0, **fix(near(.0, .0, .5)), **fix(claw(0, -.02, .5)))),
-            (.80, P(pel=(-.01, .17, -.09), rot=(17, 2, 0), spine=(16, 2, 2), head=(4, -6, 4), tr=32.0, **fix(near(.03, .02, .25)), **fix(claw(.03, -.24, .75)))),
-            (.97, P(pel=(-.02, .19, -.10), **fix(claw(.06, -.04, .2, .10)))),
-            (1.13, P(pel=(-.05, .25, -.12), rot=(23, -5, -4), spine=(23, -8, -5), head=(-16, 10, 18), tr=43.0, **fix(claw(.0, .06, .15))))]
+            (0, pose(pel=(.04, .20, -.10), rot=(20, 6, 3), spine=(20, 8, 4), head=(-12, -10, -12), fl=(.04, .10, 0), fr=(.03, -.18, 0), tr=38.0, **fix(near(0, 0, .35)), **fix(claw(0, 0, .3)))),
+            (.36, P(pel=(.06, .27, -.13), rot=(25, 10, 4), spine=(24, 12, 6), head=(-20, -16, -16), tr=46.0, **fix(near(.0, .0, .5)), **fix(claw(0, -.02, .5)))),
+            (.80, P(pel=(.01, .17, -.09), rot=(17, 0, 0), spine=(16, 0, -2), head=(4, 8, -4), tr=32.0, **fix(near(.03, .02, .25)), **fix(claw(.03, -.24, .75)))),
+            (.97, P(pel=(.02, .19, -.10), **fix(claw(.06, -.04, .2, .10)))),
+            (1.13, P(pel=(.05, .25, -.12), rot=(23, 7, 4), spine=(23, 10, 5), head=(-16, -8, -18), tr=43.0, **fix(claw(.0, .06, .15))))]
         if side == 'l':
             steps = [(t, mirror(p)) for t, p in steps]
-        assert o
         return self.clip(PRESS, steps, (2, 2, 3), 23 if side == 'r' else 29, loop=True)
 
     def low(self, more=0.0):
