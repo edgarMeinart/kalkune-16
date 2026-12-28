@@ -503,6 +503,18 @@
   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/green_rough_planks/green_rough_planks_rough_1k.jpg",
   "sha256": "c2da757eb14da7033a2968a4cf38bd3c2dca567356d4888e585e2f53a326bc66"
  },
+ "data/polyhaven/textures/hessian_230_diff_1k.jpg": {
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_230/hessian_230_diff_1k.jpg",
+  "sha256": "ef9ac1a0129b6d0f44b6d5beb68db7be7a0adf11e09fe52fd2cdc9370b27d4ba"
+ },
+ "data/polyhaven/textures/hessian_230_nor_gl_1k.jpg": {
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_230/hessian_230_nor_gl_1k.jpg",
+  "sha256": "6d5a6d23c880dbaae98477ed33dbd5d7c0eeda910a39319aec2d0014892974aa"
+ },
+ "data/polyhaven/textures/hessian_230_rough_1k.jpg": {
+  "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/hessian_230/hessian_230_rough_1k.jpg",
+  "sha256": "469ea3c219147ba83d7a650d7769cc43f25b5e3d8ea8ae4e5e89e7226a32658a"
+ },
  "data/polyhaven/textures/knotted_pine_bark_diff_1k.jpg": {
   "sha256": "e90289609b11ddb4741c8879e2eed96bb31889e238412ba0053ca3b8935be377",
   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/knotted_pine_bark/knotted_pine_bark_diff_1k.jpg"
