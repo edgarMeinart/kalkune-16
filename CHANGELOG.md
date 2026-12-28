@@ -5,6 +5,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 ## 2026-12-28
 
 - For the new game: a script makes the burlap sacks of its sandbag walls. This version does not use them. [Details](changelog/2026-12-28-sacks.md)
+- For the new game: 17 short clips in which the dead climb out of the ground, each kind in its own way, and 40 sounds of the ground that breaks. [Details](changelog/2026-12-28-climb.md)
 
 ## 2026-12-27
 

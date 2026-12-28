@@ -570,7 +570,7 @@ LOOPS = {'car_idle', 'car_low', 'car_rev', 'car_horn', 'car_skid', 'btr_idle', '
 
 # The length (s) of the mixed loops: a layer that goes on after the end adds to the start.
 MIX_LOOPS = {'z_eat_loop': 14, 'z_horde_loop': 32, 'boss_siren_weep_loop': 17, 'siege_tension_loop': 48, 'siege_battle_loop': 48,
-             'amb_fog_loop': 26, 'amb_lure_loop': 16.5, 'call_radio_loop': 8, 'call_flare_loop': 6}
+             'amb_fog_loop': 26, 'amb_lure_loop': 16.5, 'call_radio_loop': 8, 'call_flare_loop': 6, 'dig_rumble_loop': 14}
 
 # The loops of the engine: the ignitions per second at the start and at the end of the take, and in the file. The speed
 # of an engine is never steady in a recording: a loop of it sounds like an automatic gearbox that shifts all the time.
@@ -914,6 +914,29 @@ SOUNDS = {
                            *[L(339439, 0.63, 0.5, at=0.25 + 0.34 * i, db=-3, rate=0.9 + 0.05 * (i % 2)) for i in range(7)]],
                           [L(479380, 36.8, 3.0, rate=(0.65, 0.85), drive=1.5),
                            *[L(721601, 0.45, 0.6, at=0.2 + 0.31 * i, db=-3, rate=0.95 + 0.06 * (i % 2)) for i in range(9)]]],
+    # ---- the climb out of a burrow (Kalkune #121): the hum under the ground, the pushes from below, the crust by the ground (earth,
+    # hard cover, loose), the palm on the rim, the first breath, the soil that runs, a slab that falls, a boss that lifts the ground
+    'dig_rumble_loop': [[L(222521, 0.2, 11.6, rate=0.85, lo=70, hi=420, stretch=1.05), L(222521, 1.1, 10.5, at=1.5, rate=0.6, lo=60, hi=260, db=2), L(222521, 0.2, 11.0, at=2.0, rate=0.45, hi=90, db=-8),
+                         L('thud', 190, 1.0, at=2.1, db=-6), L('thud', 170, 1.1, at=7.4, db=-7), L('thud', 205, 0.9, at=12.6, db=-6), L(260130, 3.0, 9.0, at=4.0, rate=0.5, hi=900, db=-10)]],
+    'dig_push': [[L('thud', 92, 0.5, db=3), L(504626, 0.33, 0.7, rate=0.6, hi=900), L(222521, t, 0.9, at=0.05, db=-5, rate=0.8)] for t in (0.2, 2.1, 5.1, 7.4)],
+    'dig_break_earth': [[L(504626, 0.33, 0.95, rate=r, db=1), L(669457, a, 0.6, at=0.02, db=-5, rate=0.8), L(82722, b, 1.4, at=0.1, db=-1, lo=80), L(569745, 0.36, 1.6, at=0.25, db=-7, rate=0.9), L(222521, c, 1.6, db=-1)]
+                        for r, a, b, c in ((0.7, 0.2, 1.0, 2.0), (0.8, 1.1, 2.6, 0.16), (0.62, 0.7, 4.1, 5.0), (0.74, 1.9, 5.6, 7.2))],
+    'dig_break_hard': [[L(222521, c, 1.8, db=3, lo=120, drive=1), L(321478, 0, 0.8, db=1, rate=r), L(569745, 0.36 + q, 1.6, at=0.12, db=0, rate=1.05), L('thud', 84, 0.4, db=0)]
+                       for c, r, q in ((0.16, 0.7, 0), (2.0, 0.6, 0.7), (5.0, 0.8, 0.3), (7.2, 0.55, 1.0))],
+    'dig_break_loose': [[L(165808, t, 2.4, db=2, lo=500, rate=1.15, fade=(0.05, 1.2)), L(353907, u, 0.6, rate=0.7, db=0), L('thud', 82, 0.35, db=-4), L(165808, t + 0.7, 1.8, at=0.3, db=-3, lo=1500, rate=1.4, fade=(0.1, 1.0))]
+                        for t, u in ((9.4, 0.1), (11.2, 0.4), (12.6, 0.1), (10.3, 0.4))],
+    'dig_hand': [[L(260130, t, 0.5, rate=0.85), L(504626, 0.33, 0.35, db=-3, rate=1.2)] for t in (8.99, 11.1, 3.2, 14.6)],
+    'dig_gasp_m': [[L(169931, 0, 1.5, rate=0.72, drive=1), L(736663, 0.2, 1.6, at=0.1, rate=0.8, db=-2)], [L(389996, 0.95, 1.1, rate=0.65, drive=1), L(653103, 4.0, 1.4, at=0.2, rate=0.75, db=-4)],
+                   [L(736663, 0.1, 2.2, rate=0.68, drive=2), L(169931, 0, 1.0, rate=0.6, db=-5)]],
+    'dig_gasp_f': [[L(169931, 0, 1.5, rate=0.95, drive=1), L(653098, 12.0, 1.5, at=0.1, rate=0.9, db=-3)], [L(653098, 31.0, 1.8, rate=0.85, drive=1), L(389996, 0.95, 0.9, rate=0.95, db=-4)],
+                   [L(169931, 0.1, 1.3, rate=0.85, drive=2), L(736663, 0.3, 1.5, rate=1.05, db=-4)]],
+    'dig_gasp_fat': [[L(169931, 0, 1.6, rate=0.5, drive=2), L(394941, 3.0, 1.6, at=0.2, rate=0.6, db=-2)], [L(653100, 10.0, 2.0, rate=0.55, drive=2), L(389996, 0.95, 1.0, rate=0.5, db=-3)],
+                     [L(736663, 0.1, 2.3, rate=0.5, drive=2), L(394941, 9.0, 1.6, rate=0.55, db=-3)]],
+    'dig_soil_fall': [[L(165808, t, 2.2, lo=300, fade=(0.1, 1.0)), L(569745, 0.4 + q, 1.5, at=0.1, db=-6), L(82722, u, 1.0, at=0.2, db=-6)] for t, q, u in ((9.6, 0, 1.0), (11.0, 0.7, 2.6), (12.4, 0.3, 4.1), (13.2, 1.0, 5.6))],
+    'dig_slab': [[L(321478, 0, 1.0, rate=r, db=2), L('thud', 88, 0.35, db=1), L(222521, c, 0.9, at=0.04, db=-4, lo=150), L(569745, 0.5, 1.2, at=0.15, db=-7)] for r, c in ((0.6, 0.2), (0.7, 5.0), (0.52, 7.2))],
+    'dig_boss': [[L(867699, 0.8, 3.4, rate=0.5, db=-2), L(222521, 0.16, 6.5, rate=0.6, db=3), L('thud', 90, 1.4, at=0.1, db=4), L('thud', 82, 1.2, at=1.7, db=3), L(504626, 0.33, 0.9, at=1.7, rate=0.5, db=1), L(569745, 0.36, 2.6, at=2.0, rate=0.7, db=-3)],
+                 [L(867720, 1.5, 3.6, rate=0.45, db=-2), L(222521, 4.8, 6.0, rate=0.55, db=3), L('thud', 94, 1.5, db=4), L('thud', 80, 1.2, at=1.4, db=3), L(504626, 0.33, 0.9, at=1.4, rate=0.55, db=1), L(165808, 9.4, 3.2, at=1.8, db=-4)]],
+    'siege_first': [[L('thud', 82, 2.6, db=4), L('thud', 164, 1.8, db=-6), L(222521, 0.16, 5.0, rate=0.4, hi=700, db=-6, fade=(0.02, 3.0))]],
     'boss_brute_slam': [[L(721601, 0.45, 0.85, rate=0.7, db=2), L('thud', 65, 0.9, db=4), L(569745, 0.36, 2.0, at=0.08, db=-3, rate=0.85)],
                         [L(504626, 0.34, 0.9, rate=0.6, db=2), L('thud', 55, 1.0, db=4), L(222521, 0.3, 1.8, at=0.03, db=-3)],
                         [L(339439, 0.63, 0.8, rate=0.6, db=2), L('thud', 75, 0.8, db=4), L(569745, 1.06, 1.9, at=0.05, db=-3, rate=0.75),
