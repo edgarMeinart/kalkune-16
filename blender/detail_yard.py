@@ -200,6 +200,7 @@ class Yards:
         self.yards = {c: L['yards'][c] for c in self.plots if c in L['yards']}
         self.houses = {h for c in self.yards for h in self.plots[c]['houses']}
         self.built = [(np.asarray(h, np.float64), ring_segs(h)) for h in houses if len(h) > 2]
+        self.boxes = None                                             # of `built`, for `_free`
         self.green = greenery_of(tile)
         self.panels, self.posts, self.runs, self.trunks, self.roads_in, self.ways = [], {}, [], [], [], []
         self.reserved, self.shut, self.landings, self.free = [], [], [], []                 # the ways from the doors to the road, their segments
@@ -334,9 +335,20 @@ class Yards:
         step = 0.25
         o = np.floor((p - pad) / step) * step
         m = int(2 * pad / step)
-        X, Z = np.meshgrid(o[0] + step * np.arange(m), o[1] + step * np.arange(m))
+        ax, az = o[0] + step * np.arange(m), o[1] + step * np.arange(m)
+        X, Z = np.meshgrid(ax, az)
         P = np.stack([X.ravel(), Z.ravel()], 1)
-        near_ = lambda lo, hi, r: np.nonzero((P > np.asarray(lo) - r).all(1) & (P < np.asarray(hi) + r).all(1))[0]
+
+        def near_(lo, hi, r):
+            """The numbers of the points of the grid inside the box lo-hi with r more on each side."""
+            i0, i1 = ax.searchsorted(lo[0] - r, 'right'), ax.searchsorted(hi[0] + r, 'left')
+            j0, j1 = az.searchsorted(lo[1] - r, 'right'), az.searchsorted(hi[1] + r, 'left')
+            return (np.arange(j0, max(j0, j1))[:, None] * m + np.arange(i0, max(i0, i1))).ravel()
+
+        def round_(x, z, r):
+            """The numbers of the points nearer to (x, z) than r."""
+            k = near_((x, z), (x, z), r + 0.01)
+            return k[np.hypot(P[k, 0] - x, P[k, 1] - z) < r]
         cost, wall, goal = np.ones(len(P)), np.zeros(len(P), bool), np.zeros(len(P), bool)
         for H, (a, b) in self.solid:
             if (H.min(0) > p + pad + 1).any() or (H.max(0) < p - pad - 1).any():
@@ -375,14 +387,15 @@ class Yards:
                     cost[k[seg_dist(P[k], L[:-1], L[1:]) < ln['w'] / 2]] *= 0.6
             for t in y.get('things') or []:
                 if t['kind'] in props.COL:
-                    q = P - (t['x'], t['z'])
+                    k = near_((t['x'], t['z']), (t['x'], t['z']), math.hypot(t['l'], t['w']) / 2 + 0.8)
+                    q = P[k] - (t['x'], t['z'])
                     u, v = math.cos(t['yaw']) * q[:, 0] - math.sin(t['yaw']) * q[:, 1], math.sin(t['yaw']) * q[:, 0] + math.cos(t['yaw']) * q[:, 1]
-                    cost[(np.abs(u) < t['l'] / 2 + 0.5) & (np.abs(v) < t['w'] / 2 + 0.5)] += 6.0
+                    cost[k[(np.abs(u) < t['l'] / 2 + 0.5) & (np.abs(v) < t['w'] / 2 + 0.5)]] += 6.0
             for t in y.get('trees') or []:
-                cost[np.hypot(P[:, 0] - t['x'], P[:, 1] - t['z']) < 0.7] += 5.0
+                cost[round_(t['x'], t['z'], 0.7)] += 5.0
         for t in [*(self.green or {}).get('trees', ()), *(self.green or {}).get('shrubs', ())]:
             if abs(t[0] - p[0]) < pad and abs(t[1] - p[1]) < pad:
-                cost[np.hypot(P[:, 0] - t[0], P[:, 1] - t[1]) < 0.7] += 4.0
+                cost[round_(t[0], t[1], 0.7)] += 4.0
         for g in (*((self.green or {}).get('hedges') or ()), *(q for y in self.yards.values() for q in y.get('hedges') or ())):
             L = np.array(g['line'], np.float64)
             k = near_(L.min(0), L.max(0), g['w'] / 2 + 0.6)
@@ -390,7 +403,7 @@ class Yards:
                 cost[k[seg_dist(P[k], L[:-1], L[1:]) < g['w'] / 2 + BODY + 0.15]] += 40.0
         for t in self.R.pave.things if self.R.pave else ():             # the measured poles and signs of the street
             if t['kind'] in ('pole', 'lamp', 'sign', 'bin', 'signal') and abs(t['x'] - p[0]) < pad and abs(t['z'] - p[1]) < pad:
-                wall[np.hypot(P[:, 0] - t['x'], P[:, 1] - t['z']) < BODY + 0.25] = True
+                wall[round_(t['x'], t['z'], BODY + 0.25)] = True
         streets = land()['borders']
         for a, b, k_ in self.runs:
             if (np.minimum(a, b) > p + pad + 1).any() or (np.maximum(a, b) < p - pad - 1).any():
@@ -415,8 +428,9 @@ class Yards:
         if make:
             holes += [(x, next(((b - a) / np.hypot(*(b - a)) for a, b, k_ in self.runs if k_ == bk and seg_dist(x[None], a[None], b[None])[0] < 0.05), np.array([1.0, 0.0]))) for bk, xs in need.items() for x in xs]
         for c, u in holes:
-            q = P - c
-            k = (np.abs(q @ u) < 0.20) & (np.abs(q @ np.array([-u[1], u[0]])) < 0.7)
+            k = near_(c, c, 0.8)
+            q = P[k] - c
+            k = k[(np.abs(q @ u) < 0.20) & (np.abs(q @ np.array([-u[1], u[0]])) < 0.7)]
             wall[k], cost[k] = False, 1.0
         k = np.hypot(*(P - p).T)
         k[wall] = 1e9
@@ -909,7 +923,11 @@ class Yards:
 
     def _free(self, P, keep, L, paths):
         lo, hi = P.min(0) - 0.5, P.max(0) + 0.5
-        if _in_house([(H, s) for H, s in self.built if (H.min(0) < hi).all() and (H.max(0) > lo).all()], P, 0.04).any() or any(_in_house([(H, s)], P, 0.12).any() for H, s, _ in self.stuff):
+        if self.boxes is None or len(self.boxes) != len(self.built):
+            self.boxes = np.array([(*H.min(0), *H.max(0)) for H, _ in self.built]).reshape(-1, 4)
+        b = self.boxes
+        close = np.nonzero((b[:, 0] < hi[0]) & (b[:, 1] < hi[1]) & (b[:, 2] > lo[0]) & (b[:, 3] > lo[1]))[0]
+        if _in_house([self.built[q] for q in close], P, 0.04).any() or any(_in_house([(H, s)], P, 0.12).any() for H, s, _ in self.stuff):
             return False
         # a corner of another thing inside this one is found by the points of the other: the grid is 25 cm
         near_ = (np.minimum(L[:, 0], L[:, 1]) < hi).all(1) & (np.maximum(L[:, 0], L[:, 1]) > lo).all(1)

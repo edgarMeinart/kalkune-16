@@ -143,7 +143,7 @@ def house_request(h, shots, frame):
         where = 'in front of the street facade' if abs(a) < 12 else f'{abs(a):.0f} degrees to the {"right" if a > 0 else "left"} of its middle'
         content += [text(f'Photo of {s["date"]}, {wide:.0f} degrees wide; the camera stands {s["dist"]:.0f} m from the facade, {where}.'),
                     api.picture(os.path.join(PHOTOS, s['file']))]
-    return api.request(api.SURVEY, HOUSE_SYSTEM, content, 8000, schema.HOUSE_ANSWER, 'low')
+    return api.request(api.SURVEY, HOUSE_SYSTEM, content, 8000, schema.HOUSE_ANSWER, 'low', loose=True)         # as a form the API refuses it: "grammar too large"
 
 
 def pale(colour):
@@ -378,22 +378,36 @@ def fresh(town, frame, block, views):
     return [i for i, s in old.items() if {v['file'] for v in shots[i]} - {p['file'] for p in s['photos']}]
 
 
+def sound(answers):
+    """The answers of the houses inside the ranges of the schema; one that does not fit it is no answer."""
+    out = {}
+    for k, a in answers.items():
+        if isinstance(a, dict):
+            try:
+                a = schema.clamp(a, schema.HOUSE_ANSWER)
+                bad = schema.errors(a, schema.HOUSE_ANSWER)
+            except (KeyError, TypeError, AttributeError, ValueError) as e:
+                bad = [f'not the form: {e!r}']
+            a = api.Refused(bad[0]) if bad else a
+        out[k] = a
+    return out
+
+
 def survey_houses(town, frame, block, views, ids, rules):
     houses, taken, shots = clear_shots(town, frame, views, ids)
     ask = {} if rules else {f'h{i}': house_request(houses[i], shots[i], frame) for i in ids if shots[i]}
     client = api.Api()
     first = os.environ.get('K16_DESCRIBE', api.SURVEY)
-    answers = client.batch({k: {**p, 'model': first} for k, p in ask.items()}, block['id'], 'survey')
+    answers = sound(client.batch({k: {**p, 'model': first} for k, p in ask.items()}, block['id'], 'survey'))
     if first != api.SURVEY:                             # the cheap model first, the better one where it is in doubt
         why = {k: second_look(houses[int(k[1:])], answers.get(k)) for k in ask}
         again = {k: ask[k] for k, w in why.items() if w}
         print(f'{len(again)} of {len(ask)} houses go to {api.SURVEY}: ' + ', '.join(f'{k[1:]} ({why[k]})' for k in again))
-        answers.update(client.batch(again, block['id'], 'survey'))
+        answers.update(sound(client.batch(again, block['id'], 'survey')))
     known, todo = [s for s in known_specs() if s['id'] not in ids], []
     for i in ids:
         a = answers.get(f'h{i}')
         if isinstance(a, dict):
-            a = schema.clamp(a, schema.HOUSE_ANSWER)
             if a['wall']['mat'] == 'brick_red' and pale(a['wall']['colour']):
                 a['wall']['mat'] = 'silicate'
         if not isinstance(a, dict) or not a['visible']:
