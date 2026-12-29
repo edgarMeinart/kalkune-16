@@ -1,6 +1,6 @@
 # Six people on the average rig
 
-[Kalkune issue 274](https://github.com/edgarMeinart/Kalkune/issues/274)
+[Kalkune issue 274](https://github.com/edgarMeinart/Kalkune/issues/274) · [Pull request #96](https://github.com/edgarMeinart/kalkune-16/pull/96)
 
 The previous shoulder shape stretched the cloth out past the arm. The fabric now follows the shoulder, gathers below the waist and creases at the bent joints. Mud darkens the cuffs and the knees. Hair grows from scattered roots, with shorter locks round a receding hairline. The workman wears a bib, the man in the rust jacket has lost his jaw and the barefoot man holds his lips shut. An old suit hangs off a sloping shoulder. The striped walker protects his injured side. The crawler drags two different stumps.
 
@@ -10,7 +10,7 @@ There are three uneven walks, two runs, a catch step, a braced shove, a sweeping
 
 ## Review
 
-The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases) is available to repository editors. The archive `avg-review.zip` contains 29 separate 30 fps films and one continuous reel, 1,392 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `avg-models.zip`.
+The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases/tag/untagged-dcc21398e7f54d70357d) is available to repository editors. The archive `avg-review.zip` contains 29 separate 30 fps films and one continuous reel, 1,392 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `avg-models.zip`.
 
 The shared code is in `blender/build_zombies.py` and `blender/zombies/`. The fit and wear are in `looks.py`, `sculpt.py`, `stage.py`, `bake.py` and `paint.py`. Motion and export are in `clips.py`, `walker.py`, `motion.py`, `locomotion.py`, `combat.py` and `rigfile.py`. The expanded `check.py` reads back the exported joints, surfaces and tracks. Use `review.py`, `proofs.py`, `reel.py`, `tools/zombie_reference.mjs` and `tools/zombie_review.mjs` for the comparisons. `web/public/LICENSE_zombies.txt` lists the sources.
 
