@@ -260,23 +260,24 @@ def look(**kw):
 @look(rig='thin', kinds=['runner'], skin='middleage_caucasian_male', age=.62, clothes=['male_casualsuit04'],
       targets={**GAUNT, 'nose/nose-hump-incr': .9, 'nose/nose-scale-vert-incr': .5, 'chin/chin-prominent-incr': .7,
                'head/head-rectangular': .8, 'asym/asym-jaw-1-l': .9, 'ears/l-ear-wing-incr': .8},
-      budget=dict(body=9000, cloth=1500, locks=1000, teeth=800, tongue=60, bone=700),
+      posture=(1.79, .041, 8, -9),
+      budget=dict(body=8400, cloth=1810, locks=1730, teeth=650, tongue=60, bone=750),
       paint=dict(tone='grey', veins=.8, sores=.6, peel=.5, sink=.7, sockets=1, dirt=.9,
-                 cloth=dict(legs=(.47, .44, .35), grime=.8, mud=.45), hair=dict(colour=(.13, .10, .075), thin=.55)))
+                 cloth=dict(legs=(.49, .31, .19), grime=.75, mud=.46, contrast=.62), hair=dict(colour=(.13, .085, .06), rough=.82)))
 def thin_ribs(st):
     """Bare chest, the ribs open on the left flank, no left cheek, torn trousers, barefoot."""
     bony(st)
     hollow(st, 1.2)
-    st.jaw(22, 3)
-    st.refine()
+    st.jaw(9, 4)
+    sculpt.tailor(st)
     rib_relief(st, .0075)
     st.keep_skin()
-    st.tufts(scalp(st), 110, .050, 7, .018)
+    st.locks(142, scalp(st, .025), .064, .013, 7, 3, start=(.65, .18, -.4), stick=.005)
     c, n = st.at('spine_03', -.25, (.95, -.42, 0))
     st.crater(c, n, .088, .030, 5, stretch=(Z, 1.25), limb='spine')
     st.rib_cage(c, side=1, rows=range(1, 6), top=st.H['spine_03'][2] + .075, gap=.033)
     m = mouth(st)
-    face_hole(st, m + (.036, .010, .004), .021, 4, (1, 1.3, 1))
+    face_hole(st, m + (.039, .010, .010), .019, 4, (1, 1.3, 1))
     c, n = st.at('upperarm_r', .45, (-.6, -.7, .3))
     st.crater(c, n, .034, .013, 9, stretch=(st.T['upperarm_r'] - st.H['upperarm_r'], 1.5), limb='upperarm_r')
     c, n = st.at('thigh_r', .55, (-.4, -.9, 0))
