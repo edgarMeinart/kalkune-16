@@ -162,11 +162,11 @@ def snarl(st, mouth, seed):
     st.marks.append((mouth - (0, .003, .005), (0, -1, 0), .033, .7))
 
 
-def parting(st, offset, opening, seg, seed):
+def parting(st, offset, opening, seg, seed, part='locks'):
     """Comb draped locks away from the mouth, keeping a few loose strands at the temple."""
     eye = st.co['eyes'].mean(0)
     s = st.S / 1.77
-    p = st.co['locks'].reshape(-1, seg + 1, 2, 3)
+    p = st.co[part].reshape(-1, seg + 1, 2, 3)
     x, y, z = np.moveaxis((p.mean(2) - eye) / s, -1, 0)
     rng = np.random.default_rng(seed)
     side = np.where(x[:, :1] < offset, -1, 1)
@@ -177,7 +177,7 @@ def parting(st, offset, opening, seg, seed):
     shift = np.maximum(0, width - x * side) * comb
     p[:, :, :, 0] += (s * shift * side)[:, :, None]
     p[:, :, :, 1] += (s * shift * .6 * N.step(.04, -.11, z))[:, :, None]
-    st.push('locks')
+    st.push(part)
 
 
 def pleats(st, part):

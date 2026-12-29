@@ -775,37 +775,40 @@ def brute(st):
     st.stain(m + (-.042, -.03, -.18), .112, .83)
 
 
-@look(rig='siren', kinds=['siren'], skin='young_caucasian_female', age=.6, clothes=[], gown=True, res=2048, tris=(4000, 1300),
+@look(rig='siren', kinds=['siren'], skin='young_caucasian_female', age=.6, clothes=[], gown=True, res=1024, tris=(4000, 1300),
       targets={**{k: v for k, v in GAUNT.items() if 'stomach' not in k}, 'head/head-scale-vert-incr': 1.0, 'head/head-scale-horiz-decr': .8, 'nose/nose-volume-decr': .9,
                'eyes/l-eye-scale-incr': 1.0, 'eyes/r-eye-scale-incr': 1.0, 'mouth/mouth-scale-horiz-incr': 1.0, 'eyes/l-eye-trans-down': .5, 'eyes/r-eye-trans-down': .5,
                **both('hands/*hand-fingers-diameter-decr', .8)},
-      budget=dict(body=6200, gown=3000, locks=2900, locks_front=1300, teeth=900, tongue=120, bone=300),
+      posture=(2.12, .048, 8, 12), full_fringe=True,
+      budget=dict(body=6400, gown=2780, locks=3040, locks_front=910, teeth=870, tongue=144, bone=280),
       paint=dict(tone='drowned', veins=1.0, sores=.3, peel=.55, sockets=1.0, sink=.6, dirt=.5, eyes=dict(fog=.98, colour=(.86, .87, .83)),
-                 hair=dict(colour=(.022, .022, .025), rough=.22),
-                 gown=dict(colour=(.62, .63, .62), fade=.2, grime=.6, mud=.3, damp=.8)))
+                 hair=dict(colour=(.072, .065, .054), rough=.39),
+                 gown=dict(colour=(.52, .635, .64), fade=.16, grime=.73, mud=.265, damp=.83)))
 def siren(st):
     """Drowned: very long arms and fingers, a torn grey dress, wet black hair over the face."""
     bony(st, 1.05)
     hollow(st, 1.0)
-    st.jaw(28, 0, .006)
-    st.refine()
+    st.jaw(33, -4, .009)
+    sculpt.tailor(st)
     rib_relief(st, .006, .009)
     st.keep_skin()
     grow = scalp(st, .035)
-    st.locks(150, grow, .85, .030, 191, 9, stick=.010)
+    st.locks(176, grow, .716, .021, 191, 9, start=(-.53, .59, -.32), stick=.007)
+    sculpt.parting(st, -.026, .063, 9, 193)
     h = st.H['head']
     s = st.S / 1.77
     edge = lambda co, nr: grow(co, nr) & (co[:, 1] < h[1] - .035 * s) & (co[:, 2] < h[2] + .19 * s)
-    st.locks(60, edge, .74, .026, 192, 10, start=(0, -1.6, .1), stick=.013, name='locks_front')
+    st.locks(44, edge, .56, .014, 192, 10, start=(1.34, -.73, .04), stick=.008, name='locks_front')
+    sculpt.parting(st, -.04, .058, 10, 192, 'locks_front')
     m = mouth(st)
-    face_hole(st, m + (0, .006, -.012), .026, 193, (1.2, 1.2, 1.2), .003)
+    face_hole(st, m + (-.016, .006, -.012), .023, 193, (1.2, 1.15, 1.24), .003)
     c, n = st.at('spine_03', .0, (.45, -.9, 0))
     st.crater(c, n, .06, .018, 194, limb='spine')
     a, n = st.at('lowerarm_r', .3, (-.6, -.6, .3))
     st.crater(a, n, .030, .010, 195, stretch=(st.H['hand_r'] - st.H['lowerarm_r'], 2.5), limb='lowerarm_r')
     gown_tears(st, .13, ((-1.9, .030), (.5, .036), (2.5, .028), (-.7, .02)),
                ((c, .075), (st.at('spine_01', .5, (-.7, -.6, 0))[0], .07), (st.at('spine_02', .5, BACK)[0], .10)), 83)
-    st.stain(m + (0, -.01, -.2), .15, .6)
+    st.stain(m + (.031, -.01, -.19), .073, .68)
 
 
 @look(rig='glutton', kinds=['glutton'], skin='old_caucasian_male', age=.7, clothes=['male_casualsuit04'], res=2048, tris=(4200, 1300),
