@@ -132,13 +132,18 @@ def views(g, images):
 
 
 def add(body, looks):
-    path = os.path.join(PUB, f'chars_{body}.glb')
-    g, e = Glb(path), Glb(pack(raw(body, looks)))
+    join(os.path.join(PUB, f'chars_{body}.glb'), pack(raw(body, looks)), 'elders')
+
+
+def join(path, packed, key):
+    """Adds the meshes and textures of `packed` behind those of the body file. The mark `key` in its extras tells where they begin: a second
+    run replaces them."""
+    g, e = Glb(path), Glb(packed)
     a, b = g.j, e.j
     arm = next(i for i, n in enumerate(a['nodes']) if n.get('name') == 'armature')
     old = views(g, len(a['images']))
-    mark = a.get('extras', {}).get('elders')
-    if mark:                    # the file as it was before the old people
+    mark = a.get('extras', {}).get(key)
+    if mark:                    # the file as it was before
         streams = len(a['images'])
         old = old[:mark['images']] + old[streams:streams + mark['bufferViews'] - mark['images']]
         for x in a['accessors']:
@@ -147,7 +152,7 @@ def add(body, looks):
         for k in LISTS[1:]:
             del a[k][mark[k]:]
     n = {**{k: len(a[k]) for k in LISTS}, 'bufferViews': len(old), 'fallback': mark['fallback'] if mark else a['buffers'][1]['byteLength']}
-    a.setdefault('extras', {})['elders'] = n
+    a.setdefault('extras', {})[key] = n
     bones = lambda j: [j['nodes'][i]['name'] for i in j['skins'][0]['joints']]
     assert bones(a) == bones(b), 'the order of the bones differs'
     assert b['samplers'] == a['samplers'][:1], b['samplers']
@@ -190,7 +195,7 @@ def add(body, looks):
     a['nodes'] += nodes
     size = os.path.getsize(path)
     write(path, a, blob, [a['buffers'][0], dict(a['buffers'][1], byteLength=fb + b['buffers'][1]['byteLength'])])
-    print(f'chars_{body}.glb', f'{size / 1e6:.2f} -> {os.path.getsize(path) / 1e6:.2f} MB, the old people', f'{len(e.bin) / 1e6:.2f} MB', [x['name'] for x in nodes])
+    print(os.path.basename(path), f'{size / 1e6:.2f} -> {os.path.getsize(path) / 1e6:.2f} MB, {key}', f'{len(e.bin) / 1e6:.2f} MB', [x['name'] for x in nodes])
 
 
 def pack(path):

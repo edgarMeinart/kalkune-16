@@ -47,7 +47,8 @@ PKG = 'bl_ext.user_default.mpfb'
 FPS = 30
 FPBIT = 15
 
-# Wire `look` index -> body and assets (plan step 5). Labels go to the start panel. The looks 8 .. 11: build_elders.py.
+# Wire `look` index -> body and assets (plan step 5). Labels go to the start panel. The looks 8 .. 11: build_elders.py;
+# the faces of the menu: build_faces.py.
 LOOKS = [
     ('m', 'Мужчина · куртка', 'male_casualsuit05', 'shoes03', 'short02'),
     ('m', 'Мужчина · рубашка', 'male_casualsuit03', 'shoes02', 'short04'),
