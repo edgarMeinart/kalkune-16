@@ -522,15 +522,16 @@ def avg_maimed(st):
       targets={'head/head-triangular': 1.0, 'nose/nose-greek-incr': 1.0, 'nose/nose-scale-horiz-incr': .9, 'chin/chin-width-incr': 1.0, 'chin/chin-jaw-drop-incr': .8,
                **both('cheek/*cheek-volume-decr', .9), 'eyebrows/eyebrows-angle-down': 1.0, 'asym/asym-brown-2-r': 1.0, 'forehead/forehead-nubian-incr': 1.0,
                'neck/neck-scale-horiz-decr': .6},
-      budget=dict(socket=170, body=4700, cloth=3300, locks=1000, teeth=900, tongue=100, flesh=1700, bone=420, guts=1300),
+      posture=(1.82, .032, -7, 12),
+      budget=dict(socket=170, body=4870, cloth=3180, locks=864, teeth=880, tongue=100, flesh=1630, bone=420, guts=1280),
       paint=dict(tone='green', veins=.7, sores=.8, peel=.6, sockets=1.0, fresh=.9, dirt=1.0,
                  cloth=dict(top=(.52, .47, .30), legs=(.40, .38, .35), grime=.8, mud=.45), hair=dict(colour=(.12, .10, .08), thin=.45)))
 def avg_crawler(st):
     """The legs are torn off, one in the thigh, one at the knee; the flesh and the bowels trail behind."""
-    st.jaw(20, -6)
-    st.refine()
+    st.jaw(21, -6)
+    sculpt.tailor(st, sleeve=True)
     st.keep_skin()
-    st.tufts(scalp(st), 140, .060, 96, .020)
+    st.locks(72, scalp(st, .029), .046, .016, 96, 3, start=(.44, .6, .9), stick=.009)
     st.eye_out(1, 97)
     st.stump('thigh_r', .52, 91, .07, 9, .20)
     st.stump('calf_l', .16, 92, .05, 8, .17, bones=2)
