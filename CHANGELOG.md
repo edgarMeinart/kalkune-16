@@ -4,7 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-29
 
-- The town for the new game: 4813 detailed buildings, 1583 interiors, the waters under the new roads. Each door gets a way from the road, also under a roof on posts and beside a part that is not built. [Details](changelog/2026-12-29-town.md)
+- The town for the new game: 4813 detailed buildings, 1575 interiors, the waters under the new roads. Each door gets a way from the road, also under a roof on posts and beside a part that is not built. [Details](changelog/2026-12-29-town.md)
 
 ## 2026-12-28
 

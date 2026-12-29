@@ -442,8 +442,16 @@ def footing(b, s):
     return main[2] - main[0], main[3] - main[1], U, f, O, ring, main, rest
 
 
+@functools.lru_cache(None)
+def on_border(bid):
+    """The concrete fence of the world goes through the house: it would stand in its rooms."""
+    side = lambda p, q, r: (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    ring, fence = TOWN['buildings'][bid]['pts'], TOWN['polygon']
+    return any(side(p, q, a) * side(p, q, c) < 0 and side(a, c, p) * side(a, c, q) < 0 for p, q in zip(fence, fence[1:] + fence[:1]) for a, c in zip(ring, ring[1:] + ring[:1]))
+
+
 def can_enter(b, s, L, W):
-    return s['visible'] and b['type'] in KIND and min(L, W) >= 3.4 and L * W >= 14
+    return s['visible'] and b['type'] in KIND and min(L, W) >= 3.4 and L * W >= 14 and not on_border(b['id'])
 
 
 @functools.lru_cache(None)
