@@ -335,20 +335,22 @@ def thin_jaw(st):
                'eyes/r-eye-scale-incr': 1.0, 'nose/nose-volume-decr': 1.0, 'nose/nose-compression-compress': .9,
                'ears/l-ear-shape-pointed': 1.0, 'ears/r-ear-shape-pointed': 1.0, 'ears/l-ear-scale-decr': .6, 'chin/chin-width-decr': .9,
                **both('hands/*hand-fingers-length-incr', 1.0), 'mouth/mouth-scale-horiz-incr': 1.0},
-      budget=dict(body=9800, cloth=900, teeth=900, tongue=120),
+      posture=(1.79, .061, -10, -16),
+      budget=dict(body=11100, cloth=1360, teeth=380, tongue=60),
       paint=dict(tone='pale', veins=1.0, sores=.25, peel=.2, sink=.35, dirt=.55, sockets=1.0, eyes=dict(black=True),
-                 cloth=dict(legs=(.58, .54, .45), grime=1.0, mud=.5)))
+                 cloth=dict(legs=(.36, .44, .48), grime=.7, mud=.46)))
 def thin_lurker(st):
-    """Bald and white, almost naked, black eyes, no lips, long fingers."""
+    """A taut white scalp, deep sockets and a clenched, asymmetric mouth."""
     bony(st, 1.15)
     hollow(st, 1.5)
-    st.jaw(20)
-    st.refine()
+    sculpt.tailor(st)
+    sculpt.clench(st, mouth(st), -.009)
     rib_relief(st, .0085, .011)
     st.keep_skin()
     st.nose_out(31)
-    m = mouth(st)
-    face_hole(st, m + (0, .006, -.012), .030, 31, (1.35, 1.2, 1.0), .003)
+    # Scalp missing in an arc towards the ear, the face almost intact.
+    c, n = st.at('head', .55, (.85, -.2, .3))
+    bare_skull(st, c, n, .031, 34)
     c, n = st.at('spine_02', .6, (-.8, .5, 0))
     st.crater(c, n, .045, .012, 32, limb='spine')
     c, n = st.at('thigh_l', .35, (.8, -.5, 0))
