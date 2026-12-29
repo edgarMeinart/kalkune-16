@@ -1,6 +1,6 @@
 # A walker, a runner and a screamer
 
-[Kalkune issue 274](https://github.com/edgarMeinart/Kalkune/issues/274)
+[Kalkune issue 274](https://github.com/edgarMeinart/Kalkune/issues/274) · [Pull request #98](https://github.com/edgarMeinart/kalkune-16/pull/98)
 
 The walker wears a striped blouse, a short torn skirt and brown shoes. Her head rests against the injured shoulder. The runner has a red top, ragged jeans and short black hair round the missing scalp. Her mouth is pressed shut. The screamer wears a torn gown. The gathers at the belt open into long pleats. Fine strands fall on either side of the torn mouth. In the first render the fringe hid both eyes. The new parting pulls one side away from the face and leaves a few loose strands.
 
@@ -10,7 +10,7 @@ In `Weep` the chest heaves twice. The second inhale catches, the wrists loosen a
 
 ## Review
 
-The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases) is available to repository editors. The archive `fem-review.zip` contains 31 separate 30 fps films and one continuous reel, 1,521 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `fem-models.zip`.
+The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases/tag/untagged-dcc21398e7f54d70357d) is available to repository editors. The archive `fem-review.zip` contains 31 separate 30 fps films and one continuous reel, 1,521 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `fem-models.zip`.
 
 `blender/zombies/looks.py` contains the three sets of proportions, clothing, wounds and hairstyle. The shared `sculpt.py` combs a parting into draped locks and shapes the gown. `clips.py` contains the two new performances.
 
