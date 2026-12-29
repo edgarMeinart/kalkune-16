@@ -811,21 +811,33 @@ def siren(st):
     st.stain(m + (.031, -.01, -.19), .073, .68)
 
 
-@look(rig='glutton', kinds=['glutton'], skin='old_caucasian_male', age=.7, clothes=['male_casualsuit04'], res=2048, tris=(4200, 1300),
+@look(rig='glutton', kinds=['glutton'], skin='old_caucasian_male', age=.7, clothes=['male_casualsuit04'], res=1024, tris=(4200, 1300),
       targets={'head/head-fat-incr': 1.0, 'neck/neck-double-incr': 1.0, 'head/head-round': 1.0, 'eyes/l-eye-scale-decr': 1.0, 'eyes/r-eye-scale-decr': 1.0,
                'nose/nose-compression-compress': 1.0, 'mouth/mouth-scale-horiz-incr': 1.0, **both('cheek/*cheek-volume-incr', 1.0), 'asym/asym-jaw-3-l': 1.0},
-      budget=dict(body=7800, cloth=1800, teeth=800, tongue=100, bone=900, guts=3000, flesh=700),
-      paint=dict(tone='yellow', veins=1.0, sores=1.0, peel=.6, sockets=.9, sink=1.0, fresh=1.0,
-                 cloth=dict(legs=(.46, .40, .32), grime=.9, mud=.4)))
+      posture=(2.07, .018, -6, -8),
+      budget=dict(body=7410, cloth=1740, teeth=766, tongue=106, bone=872, guts=2310, flesh=505, locks=892),
+      paint=dict(tone='yellow', veins=1.0, sores=1.0, peel=.6, sockets=.68, sink=1.0, fresh=1.0,
+                 cloth=dict(legs=(.32, .25, .17), grime=.91, mud=.46), hair=dict(colour=(.223, .199, .162), thin=.28, rough=.82)))
 def glutton(st):
     """A colossal belly that split from the chest to the groin: ribs like teeth, the bowels fall out."""
     s = st.S / 1.77
-    st.bloat(.43, .52, .40, .31, .03, .06, .15)
+    st.bloat(.42, .515, .395, .30, .044, .062, .128)
     swell(st, 'thigh', .12)
     swell(st, 'upperarm', .25)
-    st.jaw(24, -5, .006)
-    st.refine()
+    st.jaw(18, -5, .0045)
+    sculpt.tailor(st)
+    sculpt.belly(st)
     st.keep_skin()
+    # The head is much smaller than its proportions in an ordinary body.
+    # A thin fringe remains behind the ears, below the bald crown.
+    eye = st.co['eyes'].mean(0)
+    def fringe(p, n):
+        x, y, z = (p - eye).T
+        fuzz = .012 * N.fbm(p, 32, 219, 4)
+        return (z + fuzz > -.032) & (y + fuzz > .043 - .14 * x) & (n[:, 2] + 8 * fuzz < .74)
+
+    st.locks(76, fringe, .043, .014, 230, 3, start=(.08, .73, -.53), stick=.005)
+    st.m['body'][:, DARK] *= .45
     c, n = st.at('spine_01', .35, (.03, -1, 0))
     st.crater(c, n, .165 * s, .16 * s, 201, rough=.28, stretch=(Z, 1.75), limb=('spine', 'pelvis'), rim=1.3)
     tr = st.skin0
@@ -847,7 +859,14 @@ def glutton(st):
         a, n = st.at(b, t, w)
         st.crater(a, n, r * s, .014, 220 + i, rim=.5)
     m = mouth(st)
-    face_hole(st, m + (.018, .008, 0), .022, 230, (1.3, 1.3, 1))
+    face_hole(st, m + (.006, .002, .003), .017, 230, (1.51, 1.43, 1.02), .003)
+    # The upper row shows on the drawn side of the lip.
+    teeth = st.co['teeth']
+    teeth[:, 1] -= .008 * N.step(-.036, .01, teeth[:, 0])
+    teeth[:, 2] -= .005 * (teeth[:, 2] > m[2])
+    st.push('teeth')
+    f, n = st.at('head', .43, (.88, -.56, .16), outside=True)
+    st.crater(f, n, .028, .009, 232, limb='head')
     rags(st, 'male_casualsuit04', up=False, legs=(.22, .13), holes=[(c + (0, 0, -.30 * s), .20 * s), (st.at('thigh_l', .6, (.4, -1, 0))[0], .09)], seed=89, rough=.10)
     st.stain(c + (0, -.05, -.25 * s), .30 * s, 1.0)
-    st.stain(m + (0, -.03, -.15), .2, 1.0)
+    st.stain(m + (-.028, -.034, -.13), .13, .82)
