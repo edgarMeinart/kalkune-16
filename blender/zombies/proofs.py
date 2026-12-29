@@ -55,6 +55,8 @@ def build(look, old, new, dest, only=()):
         sheet(dest / 'range.png', [[new / 'range0.png', new / 'range2.png']], [['1.5 m    /    LEVEL 0', '15 m    /    LEVEL 2']])
         sheet(dest / 'textures.png', [[Path(CACHE) / f'{look}_{t}.png' for t in ('col', 'nrm', 'orm')]],
               [['ALBEDO', 'TANGENT NORMAL', 'OCCLUSION    /    ROUGHNESS    /    METALLIC']])
+    if tuple(only) == ('body',):
+        return
     with open(Path(PUB) / 'zombies_meta.json') as f:
         rig = next(a['rig'] for a in json.load(f)['looks'] if a['id'] == look)
     with open(Path(CACHE) / f'slice_{rig}.json') as f:

@@ -107,7 +107,7 @@ def geometry(d, look):
         image = g.j['images'][g.j['textures'][tex['index']]['source']]
         view = g.j['bufferViews'][image['bufferView']]
         dims = struct.unpack_from('>2I', g.bin, view.get('byteOffset', 0) + 16)
-        ok(image['name'] == look['id'] + '_' + key and dims == ((256, 256) if key == 'emi' else (1024, 1024)), image['name'], dims)
+        ok(image['name'] == look['id'] + '_' + key and dims == (1024, 1024), image['name'], dims)
 
 
 def check_slice(look):

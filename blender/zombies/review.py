@@ -72,6 +72,12 @@ def render(path, look, folder, groups):
     dark = 'dark' in groups
     sc, arm = setup(path, look, dark)
     cam = sc.camera
+    if 'gpu' in groups:
+        from zombies import bake
+        if bake.device() == 'OPTIX':
+            sc.cycles.denoiser = 'OPTIX'
+            sc.cycles.denoising_use_gpu = True
+    ratio = {'brute': 2.44, 'glutton': 2.07, 'siren': 2.12}.get(look, 1.80) / 1.80
 
     def shot(name, eye, aim, width, height, span, samples, lens=47):
         C.look_at(cam, eye, aim)
@@ -90,16 +96,17 @@ def render(path, look, folder, groups):
     if 'body' in groups or 'draft' in groups:
         size = 900 if 'body' in groups else 520
         for i, (x, y) in enumerate(((0, -8), (8, 0), (0, 8))):
-            shot('view%d' % i, (x, y, 1.02), (0, -.08, .89), int(size * .58), size, 1.94, 8)
+            shot('view%d' % i, (x, y, 1.02 * ratio), (0, -.08, .89 * ratio),
+                 int(size * (.85 if look in ('brute', 'glutton') else .58)), size, 1.94 * ratio, 8)
         head = arm.matrix_world @ arm.pose.bones['head'].head
         q = head + Vector((0, -.045, .023))
-        shot('view3', q + Vector((-.72, -2.4, -.16)), q, size, size, .37, 12)
+        shot('view3', q + Vector((-.72, -2.4, -.16)), q, size, size, .37 * ratio, 12)
     if 'levels' in groups:
         for i, suf in enumerate(('', '_1', '_2')):
             for o in sc.objects:
                 if o.name.startswith('z_'):
                     o.hide_render = o.name != 'z_' + look + suf
-            shot('level%d' % i, (-3, -8, 1.32), (0, -.1, .89), 500, 900, 1.94, 8)
+            shot('level%d' % i, (-3, -8, 1.32), (0, -.1, .89 * ratio), 660, 900, 1.94 * ratio, 8)
             if i != 1:
                 distance = 1.5 if i == 0 else 15
                 shot('range%d' % i, (0, -distance, 1.56), (0, 0, .98), 960, 720, None, 6, 18)

@@ -346,16 +346,17 @@ def thin_lurker(st):
                'eyebrows/eyebrows-trans-down': .85, 'asym/asym-brown-1-l': .9, 'asym/asym-jaw-1-l': .85,
                'asym/asym-nose-2-r': .85, 'mouth/mouth-angles-down': .8, 'mouth/mouth-scale-horiz-incr': .8,
                **both('hands/*hand-fingers-diameter-decr', .7)},
-      budget=dict(socket=165, body=5050, cloth=4610, shoes=740, locks=1100, teeth=850, tongue=70, flesh=560),
+      budget=dict(socket=165, body=5190, cloth=4460, shoes=740, locks=1260, teeth=720, tongue=70, flesh=560),
       hem=.006, soles=True, density=dict(body=1.27, teeth=1.5),
       paint=dict(tone='grey', veins=.78, sores=.67, peel=.48, sockets=.94, decay=True,
                  cloth=dict(top=(.55, .50, .395), legs=(.25, .315, .34), contrast=.75, grime=.86, mud=.30),
                  hair=dict(colour=(.14, .108, .08), thin=.08, rough=.69)))
 def avg_worker(st):
     """Overalls of a worker, the belly is torn open."""
-    st.jaw(23, -5)
+    st.jaw(12, -4)
     st.refine(105000)
     sculpt.anatomy(st)
+    sculpt.under_sleeve(st)
     sculpt.drape(st, 'male_worksuit01')
     sculpt.footwear(st, 'shoes03')
     sculpt.snarl(st, mouth(st), 40)

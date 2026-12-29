@@ -40,7 +40,7 @@ def build_look(i):
     if lk.get('hem'):
         from zombies.sculpt import hems
         hems(ob, st, lk['hem'])
-    obs = bake.levels(ob, tris)
+    obs = bake.levels(ob, tris, st)
     if lk.get('soles'):
         from zombies.sculpt import soles
         for o in obs:

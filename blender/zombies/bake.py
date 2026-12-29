@@ -11,7 +11,7 @@ from bpy_extras import mesh_utils
 
 import build_chars as C
 from .human import CACHE, get_weights, log
-from .stage import decimate, tidy
+from .stage import decimate, islands, tidy
 
 EMIT = ('pos', 'uv', 'mask', 'extra')
 
@@ -54,7 +54,7 @@ def pack(ob, st, res):
         k *= st.look.get('density', {}).get(name, 1)
         s = math.sqrt(a3 / a2) * k if a2 > 1e-10 else 1.0
         if kd == 'locks':       # the strands share 8 places: the same size for all
-            s = st.lock_len[name] * 1.5
+            s = np.clip(st.lock_len[name] * 2.4, .115, .265)
         c = uv[loops].mean(0)
         uv[loops] = c + (uv[loops] - c) * s
         if kd != 'locks':       # only the strands may share a place (merge_overlap)
@@ -66,6 +66,19 @@ def pack(ob, st, res):
     bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.pack_islands(rotate=False, scale=True, merge_overlap=True, margin_method='FRACTION', margin=3.0 / res, shape_method='CONCAVE')
     bpy.ops.object.mode_set(mode='OBJECT')
+    # A ray from a lock can land on its neighbour, sampling a completely
+    # different strand. Paint each shared rectangular island in its own UV.
+    st.combs = {}
+    part = part_of(me)
+    uv = np.empty((len(me.loops), 2), np.float32)
+    me.uv_layers[0].data.foreach_get('uv', uv.ravel())
+    for island in mesh_utils.mesh_linked_uv_islands(me):
+        name = st.order[part[island[0]]]
+        if st.kind[name] != 'locks':
+            continue
+        coords = uv[[j for i in island for j in me.polygons[i].loop_indices]]
+        rect = tuple(np.rint(np.r_[coords.min(0), coords.max(0)] * res - .5).astype(int))
+        st.combs.setdefault(name, set()).add(rect)
 
 
 def device():
@@ -163,6 +176,16 @@ def bake(ob, st, res):
     for k, o in st.parts.items():
         o.hide_render = not st.show[k]
     for i, k in enumerate(st.order):
+        if k in st.combs:
+            for j, (x, y, right, top) in enumerate(sorted(st.combs[k])):
+                if right <= x or top <= y:
+                    continue
+                v, u = np.mgrid[y:top + 1, x:right + 1]
+                maps['part'][v, u] = i
+                maps['uv'][v, u, 0] = j * 1.5 + (u - x) / (right - x)
+                maps['uv'][v, u, 1] = (v - y) / (top - y)
+                maps['mask'][v, u, 2] = 1
+            continue
         high = st.parts[k]
         st.store(k)
         a = high.data.attributes.get('extra') or high.data.attributes.new('extra', 'FLOAT_COLOR', 'POINT')
@@ -198,16 +221,62 @@ def bake(ob, st, res):
     return maps
 
 
-def levels(ob, tris):
+def thin_locks(ob, st, far):
+    """Keep complete tufts around the outline instead of collapsing every tuft to dust."""
+    parts = {j for j, k in enumerate(st.order) if st.kind[k] == 'locks'}
+    if not parts:
+        return
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bm.verts.ensure_lookup_table()
+    part = bm.faces.layers.int['part']
+    groups = [g for g in islands(ob.data) if bm.verts[g[0]].link_faces and bm.verts[g[0]].link_faces[0][part] in parts]
+    if groups:
+        pos = np.array([v.co[:] for v in bm.verts])
+        # Farthest point sampling keeps the fringe, temples and crown.
+        points = np.array([pos[g].mean(0) for g in groups])
+        d = np.full(len(groups), np.inf)
+        chosen = set()
+        j = int(points[:, 2].argmax())
+        limit = (125 if far else 420) * max(1, len(parts))
+        while limit > 0 and j not in chosen:
+            chosen.add(j)
+            limit -= len(groups[j]) + 4
+            d = np.minimum(d, np.linalg.norm(points - points[j], axis=1))
+            j = int(d.argmax())
+        drop = [bm.verts[i] for j, g in enumerate(groups) if j not in chosen for i in g]
+        bmesh.ops.delete(bm, geom=drop, context='VERTS')
+        bm.to_mesh(ob.data)
+    bm.free()
+
+
+def levels(ob, tris, st=None):
     out = [ob]
     for i, t in enumerate(tris):
         o = ob.copy()
         o.data = ob.data.copy()
         o.name = o.data.name = f'{ob.name}_{i + 1}'
         bpy.context.scene.collection.objects.link(o)
+        if st is not None:
+            thin_locks(o, st, i == 1)
         bones = [g.name for g in o.vertex_groups]
         W = get_weights(o, bones) if 'pelvis' in bones else None
-        w = W[:, bones.index('head')] * 0.4 if W is not None and 'head' in bones else None
+        w = None
+        if W is not None and 'head' in bones:
+            def influence(*prefix):
+                return W[:, [b.startswith(prefix) for b in bones]].sum(1)
+            w = np.maximum.reduce((influence('head') * .48, influence('foot', 'ball') * .84,
+                                   influence('hand', 'thumb', 'index', 'middle', 'ring', 'pinky') * .60))
+            if st is not None:
+                # The incisors and the eye must survive as small, distinct islands.
+                part = part_of(o.data)
+                focus = {j for j, k in enumerate(st.order) if st.kind[k] in ('teeth', 'eyes')}
+                hair = {j for j, k in enumerate(st.order) if st.kind[k] == 'locks'}
+                for face in o.data.polygons:
+                    if part[face.index] in focus:
+                        w[list(face.vertices)] = .78
+                    elif part[face.index] in hair:
+                        w[list(face.vertices)] = 1.0
         decimate(o, t, w)
         tidy(o, 4)
         C.weights_cleanup(o)
