@@ -13,6 +13,7 @@ from scipy.optimize import least_squares
 if not __package__:
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from faces import base as B                                    # noqa: E402
+from faces.looks import LOOKS                                  # noqa: E402
 
 # left and right are those of the picture. jaw: (y, x left, x right) of the outline of the face; ear: (x out, y top, y bottom)
 MARKS = {
@@ -30,6 +31,13 @@ MARKS = {
                 chin=(45, 74.5), jaw=((50, 23, 66), (56, 25, 65.5), (62, 27.5, 64), (68, 31.5, 59.5)), ears=((19.5, 41, 58), (73, 35, 52)), top=9, yaw=2),
     'y12': dict(eyes=((40.8, 45.6), (57, 46.4)), brow=((40.5, 42), (57.5, 43.2)), ala=((43.5, 60), (54, 60.5)), base=(50, 63), mouth=((39, 67.7), (54.5, 67.5)), slit=(48, 67.5), low=(47.5, 71.5),
                 chin=(47.5, 77.5), jaw=((56, 29, 61.5), (62, 30, 59.5), (68, 32.5, 57), (73, 37, 54.5)), ears=((16.5, 36, 53), (67, 46, 55)), top=10, yaw=15),
+    'y5': dict(eyes=((31, 44.6), (48.8, 44.6)), brow=((30.5, 42), (49.5, 41)), ala=((35, 59), (45.5, 59)), base=(39.5, 61), mouth=((34, 65.8), (49, 64.7)), slit=(41.3, 65.4), low=(41.5, 70),
+               chin=(42.5, 76), jaw=((50, 24.7, 61), (56, 26.5, 60.5), (62, 29, 59), (68, 33, 55.5)), ears=((19.5, 39, 53), (68, 38, 53)), top=11, yaw=-3),
+    # the left eye of the picture is under the hair: the mirror of the other one
+    'y6': dict(eyes=((34, 48), (52.8, 47.6)), brow=((34, 45), (53, 44.6)), ala=((38.5, 60.7), (48.5, 60.2)), base=(43.7, 62), mouth=((37.5, 68.8), (51, 67.9)), slit=(44, 68), low=(44.5, 71.8),
+               chin=(45, 78.5), jaw=((56, 26, 64), (62, 28, 62.5), (68, 30.5, 60), (73, 34, 56)), ears=((21, 43, 57), (69, 43, 57)), top=15, yaw=0),
+    'y7': dict(eyes=((32, 45), (50.3, 45)), brow=((30.5, 42.3), (51, 41.7)), ala=((35.5, 59), (46.5, 58.8)), base=(41, 61), mouth=((34.5, 65.7), (49.5, 65.2)), slit=(42, 65.3), low=(42, 69.7),
+               chin=(43, 76), jaw=((50, 25, 62.3), (56, 27, 61.5), (62, 30, 60), (68, 34, 56)), ears=((22, 38, 51), (70.5, 36.5, 53)), top=9, yaw=-3),
 }
 TARGETS = ['head/head-scale-horiz-decr|incr', 'head/head-scale-vert-decr|incr', 'head/head-scale-depth-decr|incr', 'head/head-fat-decr|incr', 'head/head-oval', 'head/head-round', 'head/head-square',
            'head/head-rectangular', 'head/head-triangular', 'head/head-invertedtriangular', 'head/head-diamond', 'chin/chin-width-decr|incr', 'chin/chin-height-decr|incr', 'chin/chin-bones-decr|incr',
@@ -40,10 +48,11 @@ TARGETS = ['head/head-scale-horiz-decr|incr', 'head/head-scale-vert-decr|incr', 
            'eyebrows/eyebrows-trans-down|up', 'eyebrows/eyebrows-angle-down|up', 'ears/*-ear-scale-decr|incr', 'ears/*-ear-trans-down|up', 'ears/*-ear-wing-decr|incr', 'ears/*-ear-scale-vert-decr|incr']
 
 
-def camera(q, raw):
-    """Pixels of points: yaw, pitch, roll (degrees), px in a metre, the middle; from 1.3 m."""
+def camera(q, raw, up=0.0):
+    """Pixels of points: yaw, pitch, roll (degrees), px in a metre, the middle; from 1.3 m. `up`: how much
+    higher the eyes of the body are than those of the men."""
     yaw, pitch, roll, s, cx, cy = q
-    p = raw - np.array([0, -.10, 1.66])
+    p = raw - np.array([0, -.10, 1.66 + up])
     a, b, c = np.radians([yaw, pitch, roll])
     x, y, z = p[:, 0] * np.cos(a) - p[:, 1] * np.sin(a), p[:, 0] * np.sin(a) + p[:, 1] * np.cos(a), p[:, 2]
     y, z = y * np.cos(b) - z * np.sin(b), y * np.sin(b) + z * np.cos(b)
@@ -53,9 +62,9 @@ def camera(q, raw):
 
 
 class Fit:
-    def __init__(self):
-        self.h = B.Human()
-        raw = self.h.raw
+    def __init__(self, body='m'):
+        self.h = B.Human(body)
+        raw, up = self.h.raw, self.h.up
         self.eyes, self.brows = B.proxy('low-poly', 'eyes'), B.proxy('eyebrow001', 'eyebrows')
         ear = np.zeros(len(raw), bool)
         i, d = B.target('ears/l-ear-trans-up')
@@ -64,10 +73,10 @@ class Fit:
         ear[i[np.linalg.norm(d, axis=1) > .012]] = True
         near = np.zeros(len(raw), bool)
         near[:B.BODY] = True
-        body = near & (raw[:, 2] > 1.555) & (raw[:, 1] < -.005)
+        body = near & (raw[:, 2] > 1.555 + up) & (raw[:, 1] < -.005)
         self.ear = [np.nonzero(near & ear & (raw[:, 0] * s > 0))[0] for s in (-1, 1)]
         # the skin of the face in front of the ears and over the jaw, without the neck
-        jaw = raw[:, 2] > 1.565 + np.clip(raw[:, 1] + .13, 0, 1) * .55
+        jaw = raw[:, 2] > 1.565 + up + np.clip(raw[:, 1] + .13, 0, 1) * .55
         soft = np.zeros(len(raw), bool)
         for s in 'lr':
             soft[B.target(f'ears/{s}-ear-trans-up')[0]] = True
@@ -110,20 +119,20 @@ class Fit:
     def residual(self, x, m, lam):
         cam, w = x[:6], x[6:]
         raw = self.raw(w)
-        q = camera(cam, self.points(raw))
+        q = camera(cam, self.points(raw), self.h.up)
         want = [*m['eyes'], *m['brow'], *m['ala'], *m['mouth'], m['slit']]
         k = np.array([2, 2, 1, 1, 1, 1, 1.4, 1.4, 1.2])[:, None]
         r = [((q - np.array(want)) * k).ravel()]
-        f = camera(cam, raw[self.face])
+        f = camera(cam, raw[self.face], self.h.up)
         r.append(1.2 * np.array([f[np.abs(raw[self.face][:, 0]) < .02][:, 1].max() - m['chin'][1]]))
-        r.append(np.array([camera(cam, raw[[5054]])[0, 0] - (m['base'][0])]) * .6)
+        r.append(np.array([camera(cam, raw[[5054]], self.h.up)[0, 0] - (m['base'][0])]) * .6)
         for y, a, b in m['jaw']:
             t = f[np.abs(f[:, 1] - y) < 2.2]
             r.append(.9 * np.array([t[:, 0].min() - a, t[:, 0].max() - b]) if len(t) else np.array([9., 9.]))
         for i, side, (xo, top, bot) in zip(self.ear, (-1, 1), m['ears']):
-            g = camera(cam, raw[i])
+            g = camera(cam, raw[i], self.h.up)
             r.append(.45 * np.array([(g[:, 0] * side).max() - xo * side, g[:, 1].min() - top, g[:, 1].max() - bot]))
-        hd = camera(cam, raw[:B.BODY][raw[:B.BODY, 2] > 1.75])
+        hd = camera(cam, raw[:B.BODY][raw[:B.BODY, 2] > 1.75 + self.h.up], self.h.up)
         r.append(.4 * np.array([hd[:, 1].min() - m['top'] - 1.5]))
         r.append(lam * w)
         r.append(np.array([.25, .1, .05]) * (cam[:3] - (m['yaw'], 0, 0)))
@@ -142,8 +151,10 @@ def main(looks):
     if os.path.exists(path):
         with open(path) as fp:
             heads = json.load(fp)
-    f = Fit()
+    fits = {}
     for i in looks:
+        body = LOOKS[i].get('body', 'm')
+        f = fits[body] = fits.get(body) or Fit(body)
         r = f.solve(MARKS[i])
         e = np.linalg.norm(r.fun[:18].reshape(-1, 2) / np.array([2, 2, 1, 1, 1, 1, 1.4, 1.4, 1.2])[:, None], axis=1)
         print(i, f'the places differ by {e.mean():.2f} px in the mean, {e.max():.2f} px at most')

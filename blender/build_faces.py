@@ -1,4 +1,4 @@
-"""Builds the 7 young men of the menu (wire `look` 0 .. 4, 10, 12) with the faces of their portraits and puts them behind the old
+"""Builds the people of the menu (wire `look` 0 .. 7, 10, 12) with the faces of their portraits and puts them behind the old
 people, after build_chars.py, `tools/pack_glb.sh chars_m.glb chars_f.glb` and build_elders.py. The data of the skeleton, the clips and the
 other looks does not change (faces/merge.py). Needs the Blender profile of the project (tools/setup_mpfb.sh), Python with numpy, scipy and
 Pillow, and the portraits of the page: game/menu/art of the repository Kalkune beside this one, or KALKUNE_ART.
@@ -16,7 +16,6 @@ The shape of a head: faces/heads.json, that faces/likeness.py finds from the por
 of people are never a source here. Sources: MPFB / MakeHuman (CC0). The hair, the glasses and the textures are made here.
 """
 import os
-import subprocess
 import sys
 
 import numpy as np
@@ -28,22 +27,14 @@ from faces.looks import LOOKS                  # noqa: E402
 STAGES = ('base', 'mesh', 'merge', 'check', 'views', 'sheet')
 
 
-def unpack():
-    """The body file without compression, as the old people left it."""
-    from elders.merge import PACK, PUB
-    os.makedirs(B.CACHE, exist_ok=True)
-    if not os.path.exists(B.OPEN):
-        subprocess.run([PACK, '-i', os.path.join(PUB, 'chars_m.glb'), '-o', B.OPEN, '-kn', '-km', '-ke', '-kv', '-noq', '-ac', '-af', '0'], check=True)
-
-
 def mesh(i):
     from faces import hair, paint
     from faces.mesh import Man
     m = Man(i)
     a, h = m.arrays(), hair.cards(m)
     paint.paint(m, a)
-    np.savez_compressed(os.path.join(B.CACHE, f'{i}_mesh.npz'), **a, **{'h_' + k: v for k, v in h.items()}, cam=m.cam, off=m.h.off, k=m.h.k)
-    print('[faces]', i, 'triangles', len(a['f']), 'hair', len(h['f']), flush=True)
+    np.savez_compressed(os.path.join(B.CACHE, f'{i}_mesh.npz'), **a, **{'h_' + k: v for k, v in (h or {}).items()}, cam=m.cam, off=m.h.off, k=m.h.k, up=m.h.up)
+    print('[faces]', i, 'triangles', len(a['f']), 'hair', len(h['f']) if h else 0, flush=True)
 
 
 def main(args):
@@ -51,9 +42,8 @@ def main(args):
     names = [a for a in args if a not in STAGES] or list(LOOKS)
     if 'base' in stages:
         os.makedirs(B.CACHE, exist_ok=True)
-        B.dump(os.path.join(B.CACHE, 'base.npz'))
-    if 'mesh' in stages or 'merge' in stages:
-        unpack()
+        for b in 'mf':
+            B.dump(os.path.join(B.CACHE, f'base_{b}.npz'), b)
     if 'mesh' in stages:
         from faces import clothes
         for i in clothes.SUITS:

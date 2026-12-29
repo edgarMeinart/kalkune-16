@@ -43,17 +43,23 @@ class Man:
         self.id, self.look = i, LOOKS[i]
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'heads.json')) as f:
             d = json.load(f)[i]
-        self.cam, self.h = d['camera'], B.Human()
+        self.body = self.look.get('body', 'm')
+        self.cam, self.h = d['camera'], B.Human(self.body)
         raw = self.h.shaped({**d['targets'], **self.look.get('targets', {})})
         self.eyes = B.proxy('low-poly', 'eyes')
         self.place = self.h.place
-        body = B.published()['mesh']('body')
+        body = B.published(self.body)['mesh']('body')
         base = self.place(self.h.raw)[:B.BODY]
         dist, at = cKDTree(body['p']).query(base)
         assert dist.max() < 1e-5
         self.w, self.mask = body['w'][at], body['m'][at]
-        self.joints = B.published()['joints']
+        self.joints = B.published(self.body)['joints']
         self.p = self.place(raw)[:B.BODY]
+        if 'cap' in self.look:                       # under the hair of the published body the skull keeps its shape
+            k = N.step(.0, .025, self.p[:, 1] - self.p[5054][1] - .055) * N.step(-.02, .02, self.p[:, 2] - self.p[5054][2] - .02)
+            self.p = self.p + (base - self.p) * k[:, None]
+        if 'bulk' in self.look:
+            self.p = clothes.bulk(self.p, self.w, self.look['bulk'])
         self.rest = self.p.copy()                    # without hair: the paint knows its places
         self.e = self.place(B.fit(self.eyes, raw))
         self.eye = [self.e[self.e[:, 0] * s > 0].mean(0) for s in (-1, 1)]
@@ -64,6 +70,7 @@ class Man:
         z = (self.eye[0][2] + self.eye[1][2]) / 2
         hd = self.p[(self.of('head') > .9) & (np.abs(self.p[:, 2] - z - .03) < .02)]
         self.c = np.array([0, (hd[:, 1].min() + hd[:, 1].max()) / 2, z + .012])
+        self.eyepoint = np.array([0, -1.45, z])
         self.uvlayout()
         self.ears = np.zeros(B.BODY, bool)
         for s in (-1, 1):
@@ -77,13 +84,13 @@ class Man:
 
     def pixel(self, p):
         """Places of points in the portrait."""
-        return camera(self.cam, (p - self.h.off) / self.h.k)
+        return camera(self.cam, (p - self.h.off) / self.h.k, self.h.up)
 
     def lift(self, px, off=0.0):
         """Points of the skin of the head behind pixels of the portrait."""
         if not hasattr(self, '_front'):
             fine, nr = self.dense(self.rest, self.tri[(self.of('head')[self.tri] > .5).all(1)], .0016)
-            eye = np.array([0, -1.45, 1.66])
+            eye = self.eyepoint
             ok = (nr * unit(eye - fine)).sum(1) > .0
             fine, nr = fine[ok], nr[ok]
             self._front = fine, nr, self.pixel(fine)
@@ -95,6 +102,19 @@ class Man:
             k = k[np.argmin(f[k, 1])]
             out.append(f[k] + nr[k] * off)
         return np.array(out)
+
+    def over(self, px):
+        """(points, normals) of the head with its hair behind pixels of the portrait: the first surface."""
+        if not hasattr(self, '_outer'):
+            fine, nr = self.dense(self.p, self.tri[(self.of('head')[self.tri] > .5).all(1)], .002)
+            self._outer = fine, nr, self.pixel(fine)
+        f, nr, q = self._outer
+        k = []
+        for x in px:
+            d = np.hypot(*(q - x).T)
+            on = np.nonzero(d < d.min() + .5)[0]
+            k.append(on[np.argmin(f[on, 1])])
+        return f[k], nr[k]
 
     @staticmethod
     def dense(p, f, step, like=None):
@@ -164,15 +184,15 @@ class Man:
         w = 1 / (((D[:, None] - A[None]) ** 2).sum(2) + .012) ** 2
         thick = (w * T).sum(1) / w.sum(1)
         self.thickraw = thick
-        ramp = {'forward': .010, 'left': .010}.get(L['flow'], .013)
+        ramp = {'forward': .010, 'left': .010, 'back': .040}.get(L['flow'], .013)
         k = N.step(-.0005, ramp, self.hairy)
-        self.thick = thick * k * (self.of('head') > .5)
+        self.thick = thick * k * (self.of('head') > .5) * L.get('volume', 1)
         # behind an ear the hair is thin: it does not come out through it
         self.thick *= N.step(.004, .030, self._near.query(self.rest)[0])
         self.p = self.p + self.smooth_n() * self.thick[:, None]
         # the volume has soft lumps
         lump = N.fbm(self.rest, (38, 38, 22), L['seed'], 2)
-        self.p += self.n0 * (.0022 * lump * np.clip(self.thick / .012, 0, 1))[:, None]
+        self.p += self.n0 * ((0 if L['flow'] == 'back' else .0022) * lump * np.clip(self.thick / .012, 0, 1))[:, None]
 
     def earpts(self, s):
         k = np.linalg.norm(self.earmove(s), axis=1) > .012
@@ -220,10 +240,10 @@ class Man:
         if L['bit'] is not None:
             hid = (self.mask[q] >> L['bit'] & 1).any(1)
         else:                       # under the quilted jacket: only the neck in its collar and the hands
-            suit = clothes.collar()
+            suit = clothes.own(L['suit'][0])
             hands = up('hand', 'thumb', 'index', 'middle', 'ring', 'pinky') > .30
             top = suit['p'][np.abs(suit['p'][:, 0]) < .05][:, 2].max()
-            neck = (up('head', 'neck', 'spine_03', 'clavicle') > .8) & (self.p[:, 2] > top - .062) & ((np.abs(self.p[:, 0]) < .085) | (up('head') > .8))
+            neck = (up('head', 'neck', 'spine_03', 'clavicle') > .8) & ((self.p[:, 2] > top - .062) | ((np.abs(self.p[:, 0]) < .055) & (self.p[:, 1] < -.04) & (self.p[:, 2] > 1.455))) & ((np.abs(self.p[:, 0]) < .085) | (up('head') > .8))
             hid = ~(hands | neck)[q].all(1)
         keep = ~hid & ~dead
         self.keep = keep
@@ -308,7 +328,7 @@ class Man:
         lens = []
         for s, e in ((-1, self.eye[0]), (1, self.eye[1])):
             c = np.array([e[0] + s * g['x'], 0, e[2] + g['z']])
-            near = face[(np.abs(face[:, 0] - c[0]) < g['w'] * .8) & (np.abs(face[:, 2] - c[2]) < g['h'])]
+            near = face[(np.abs(face[:, 0] - c[0]) < g['w'] * g.get('reach', .8)) & (np.abs(face[:, 2] - c[2]) < g['h'])]
             c[1] = min(near[:, 1].min() + .003, e[1] - self.er - .007)
             lens.append(c)
         y = min(c[1] for c in lens)

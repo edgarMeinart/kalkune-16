@@ -158,7 +158,7 @@ def as_portrait(cam, d):
     a, b, c = np.radians([yaw, pitch, roll])
     R = Matrix.Rotation(-c, 4, 'Y') @ Matrix.Rotation(b, 4, 'X') @ Matrix.Rotation(a, 4, 'Z')
     k = float(d['k'])
-    M = R @ Matrix.Translation((0, .10, -1.66)) @ Matrix.Scale(1 / k, 4) @ Matrix.Translation(-d['off'])
+    M = R @ Matrix.Translation((0, .10, -1.66 - float(d['up']))) @ Matrix.Scale(1 / k, 4) @ Matrix.Translation(-d['off'])
     cam.data.type, cam.data.sensor_width = 'PERSP', 36
     cam.data.sensor_fit = 'HORIZONTAL'
     cam.data.lens = 36 * 1.3 * s / 90

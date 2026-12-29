@@ -1,4 +1,4 @@
-"""Packs the young men and adds them to the male body file of web/public behind the old people (no Blender needed). The bones, the clips
+"""Packs the people of the menu and adds them to the body files of web/public behind the old people (no Blender needed). The bones, the clips
 and the other meshes do not change. The results go to data/glb/faces/out, not to web/public: the page of this repository is retired and
 knows only 12 looks. The new game takes them (its `models/` and `models.lock.json`). chars_meta.json gets the numbers of the wire:
   0 .. 12   the looks of the menu, in the order of its portraits
@@ -22,15 +22,15 @@ OUT = os.path.join(B.CACHE, 'out')
 DOWN = lambda a, k: (np.round(np.stack([a[:, 0], a[:, 2], -a[:, 1]], 1) * k) / k).astype(np.float32)
 
 
-# the women of the menu: the published meshes with the colours of their portraits (a factor of the texture, linear), no new texture
-WOMEN = {5: {'ponytail01': (.46, .40, .37), 'female_elegantsuit01': (.80, .62, .50)}, 6: {'bob02': (.78, .50, .27), 'female_casualsuit01': (.30, .27, .27)},
-         7: {'ponytail01': (.30, .27, .26), 'female_sportsuit01': (.24, .22, .24)}}
+# published meshes with the colours of the portraits (a factor of the texture, linear): no new texture and no new points
+TINTS = {'m': {'shoes01_y2': (.16, .17, .19)},
+         'f': {'female_elegantsuit01_y5': (.80, .62, .50), 'bob02_y6': (.78, .50, .27), 'female_casualsuit01_y6': (.30, .27, .27), 'female_sportsuit01_y7': (.24, .22, .24)}}
+JACKET = (.95, .42, .26)             # the quilted jacket of look 10: from olive to brown
 
 
-def raw():
-    """A GLB with the skeleton of the body file and the meshes of the seven."""
-    base = B.published()['glb']
-    joints = B.published()['joints']
+def raw(body):
+    """A GLB with the skeleton of the body file and the new meshes."""
+    base, joints = B.published(body)['glb'], B.published(body)['joints']
     bones = [i for i, n in enumerate(base.nodes) if 'mesh' not in n]
     no = {b: k for k, b in enumerate(bones)}
     nodes = [{**{k: v for k, v in base.nodes[b].items() if k in ('name', 'translation', 'rotation', 'scale')},
@@ -80,17 +80,24 @@ def raw():
     flip = lambda uv: np.c_[uv[:, 0], 1 - uv[:, 1]]
     head = np.zeros(len(joints))
     head[joints.index('head')] = 1
-    for i in LOOKS:
+    for i in (i for i, d in LOOKS.items() if d.get('body', 'm') == body):
         d = np.load(os.path.join(B.CACHE, f'{i}_mesh.npz'))
         mesh('skin_' + i, d['p'], d['n'], flip(d['uv']), d['f'], d['w'], material('face_' + i, baseColorTexture=tex(i + '_col'), metallicRoughnessTexture=tex(i + '_orm')))
+        if 'h_p' not in d:
+            continue
         k = material('hair_' + i, baseColorTexture=tex(i + '_hair'), roughnessFactor=.62)
         j['materials'][k]['alphaMode'] = 'BLEND'
         mesh('short_' + i, d['h_p'], d['h_n'], flip(d['h_uv']), d['h_f'], np.tile(head, (len(d['h_p']), 1)), k)
-    m = clothes.collar()
-    mesh('cloth_y10', m['p'], m['n'], m['uv'], m['f'], m['w'], 0)               # its material comes after the join: that of the grandfather
-    for name in clothes.SUITS:
-        material(name, baseColorTexture=tex(name + '_col'), roughnessFactor=.8039)
-    path = os.path.join(B.CACHE, 'faces.glb')
+    if body == 'm':
+        for name in clothes.SUITS:
+            material(name, baseColorTexture=tex(name + '_col'), roughnessFactor=.8039)
+        for name in ('cloth_y4', 'cloth_y10'):
+            m = clothes.own(name)
+            bit = next(d['bit'] for d in LOOKS.values() if name in d['suit'])
+            f = m['f'] if bit is None else m['f'][~((m['m'][m['f']] >> bit) & 1).any(1)]
+            used, f = np.unique(f, return_inverse=True)
+            mesh(name, m['p'][used], m['n'][used], m['uv'][used], f.reshape(-1, 3), m['w'][used], 0)               # `dress` gives them their materials
+    path = os.path.join(B.CACHE, f'faces_{body}.glb')
     write(path, j, blob, [dict(byteLength=len(blob))])
     return path
 
@@ -102,41 +109,45 @@ def dress(path):
     node = {n.get('name'): n for n in a['nodes']}
     mat = {m['name']: i for i, m in enumerate(a['materials'])}
     arm = node['armature']
-    a['meshes'][node['cloth_y10']['mesh']]['primitives'][0]['material'] = mat['elder_e10B']
+    jacket = json.loads(json.dumps(a['materials'][mat['elder_e10B']]))
+    jacket['name'] = 'cloth_y10'
+    jacket['pbrMetallicRoughness']['baseColorFactor'] = [*JACKET, 1]
+    a['materials'].append(jacket)
+    a['meshes'][node['cloth_y10']['mesh']]['primitives'][0]['material'] = len(a['materials']) - 1
     for name, (src,) in clothes.SUITS.items():
         p = a['meshes'][node[src]['mesh']]['primitives'][0]
         a['materials'][mat[name]]['normalTexture'] = dict(a['materials'][p['material']]['normalTexture'])
+        if name in clothes.OWN:
+            a['meshes'][node[name]['mesh']]['primitives'][0]['material'] = mat[name]
+            continue
         a['meshes'].append(dict(primitives=[dict(p, material=mat[name])]))
         arm['children'].append(len(a['nodes']))
         a['nodes'].append(dict(name=name, mesh=len(a['meshes']) - 1, skin=0))
     write(path, a, g.bin, a['buffers'])
 
 
-def dye(path):
-    """Adds the meshes of WOMEN: the same arrays with a material of another colour."""
+def dye(path, body):
+    """Adds the meshes of TINTS: the same arrays with a material of another colour."""
     g = Glb(path)
     a = g.j
     arm = next(n for n in a['nodes'] if n.get('name') == 'armature')
     node = {n.get('name'): n for n in a['nodes']}
-    for no, parts in WOMEN.items():
-        for name, tint in parts.items():
-            p = a['meshes'][node[name]['mesh']]['primitives'][0]
-            m = json.loads(json.dumps(a['materials'][p['material']]))
-            m['name'] += f'_y{no}'
-            m['pbrMetallicRoughness']['baseColorFactor'] = [*tint, 1]
-            a['materials'].append(m)
-            a['meshes'].append(dict(primitives=[dict(p, material=len(a['materials']) - 1)]))
-            arm['children'].append(len(a['nodes']))
-            a['nodes'].append(dict(name=f'{name}_y{no}', mesh=len(a['meshes']) - 1, skin=0))
+    for name, tint in TINTS[body].items():
+        p = a['meshes'][node[name.rsplit('_', 1)[0]]['mesh']]['primitives'][0]
+        m = json.loads(json.dumps(a['materials'][p['material']]))
+        m['name'] += name[name.rindex('_'):]
+        m['pbrMetallicRoughness']['baseColorFactor'] = [*tint, 1]
+        a['materials'].append(m)
+        a['meshes'].append(dict(primitives=[dict(p, material=len(a['materials']) - 1)]))
+        arm['children'].append(len(a['nodes']))
+        a['nodes'].append(dict(name=name, mesh=len(a['meshes']) - 1, skin=0))
     write(path, a, g.bin, a['buffers'])
 
 
 def numbers(meta):
     """The looks by their number, from those of build_chars.py and build_elders.py."""
     old = meta['looks']
-    new = {d['no']: dict(body='m', name=d['name'], own=True, meshes=['skin_' + i, 'short_' + i, *d['suit']], **({} if d['bit'] is None else {'mask': d['bit']})) for i, d in LOOKS.items()}
-    for no, parts in WOMEN.items():
-        new[no] = dict(old[no], meshes=[m + f'_y{no}' if m in parts else m for m in old[no]['meshes']])
+    new = {d['no']: dict(body=d.get('body', 'm'), name=d['name'], own=True, meshes=['skin_' + i, *([] if 'cap' in d else ['short_' + i]), *d['suit']], **({} if d['bit'] is None else {'mask': d['bit']})) for i, d in LOOKS.items()}
     looks = [new.get(i, old[min(i, 11)]) for i in range(13)] + [old[10]] + [dict(old[i], mask=i) for i in range(8)]
     meta['looks'], meta['folk'] = looks, [*range(14, 22), 8, 9, 13, 11]
 
@@ -144,9 +155,11 @@ def numbers(meta):
 def main():
     os.makedirs(OUT, exist_ok=True)
     m, f, info = (shutil.copy(os.path.join(PUB, n), OUT) for n in ('chars_m.glb', 'chars_f.glb', 'chars_meta.json'))
-    join(m, pack(raw()), 'faces')
-    dress(m)
-    dye(f)
+    for path, body in ((m, 'm'), (f, 'f')):
+        join(path, pack(raw(body)), 'faces')
+        if body == 'm':
+            dress(path)
+        dye(path, body)
     with open(info, encoding='utf-8') as fp:
         meta = json.load(fp)
     numbers(meta)

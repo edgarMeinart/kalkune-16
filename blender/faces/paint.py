@@ -11,7 +11,8 @@ from zombies.paint import MASKS, sample, save_png, spread
 from . import base as B, hair
 
 RES = 1024
-SKIN = os.path.join(B.ASSETS, 'skins', 'young_caucasian_male', 'young_lightskinned_male_diffuse.png')
+SKINS = {k: os.path.join(B.ASSETS, 'skins', *v) for k, v in dict(man=('young_caucasian_male', 'young_lightskinned_male_diffuse.png'), woman=('young_caucasian_female', 'young_lightskinned_female_diffuse.png'),
+         older=('middleage_caucasian_female', 'middleage_lightskinned_female_diffuse.png')).items()}
 rgb = lambda *c: np.array(c, np.float32)
 
 
@@ -42,7 +43,7 @@ def portrait(man, frame):
     im = np.asarray(im.resize((90, 90), Image.NEAREST), np.float32) / 255
     lum = im @ rgb(.35, .5, .15)
     p, n = man.dense(man.rest, man.tri[(man.of('head')[man.tri] > .5).all(1)], .0016)
-    see = ((n * (np.array([0, -1.4, 1.66]) - p)).sum(1) > .25) & (man.depth(p) < -.004)
+    see = ((n * (man.eyepoint - p)).sum(1) > .25) & (man.depth(p) < -.004)
     q = np.round(man.pixel(p[see])).astype(int)
     q = q[((q >= 0) & (q < 90)).all(1)]
     face = np.zeros((90, 90), np.float32)
@@ -76,12 +77,12 @@ def paint(man, a):
     head = N.step(.25, .75, at('w')[:, [i for i, b in enumerate(man.joints) if b in ('head', 'neck_01')]].sum(1)) * skin
 
     # ---- the skin
-    src = sample(SKIN, mh)[:, :3]
+    src = sample(SKINS[L.get('skin', 'man')], mh)[:, :3]
     front = (head > .5) & (n[:, 1] < -.3)
     med = np.median(src[front], 0)
     q = np.clip(src / med, .3, 1.35)
     g = q @ rgb(.35, .5, .15)
-    tone = rgb(*L['tone'])
+    tone = rgb(*L['tone']) * rgb(.985, .945, .885)            # warm, as in the light of the stairs
     c[:] = tone * (g[:, None] + (q - g[:, None]) * .7) ** .85
     mid, big = N.fbm(r, 60, seed + 1, 3), N.fbm(r, 14, seed + 2, 3)
     c *= (1 + .025 * mid + .02 * big)[:, None]
@@ -97,12 +98,11 @@ def paint(man, a):
         frame = man.pixel(a['r'][a['v'] == -2])
     marks, sure = portrait(man, frame)
     look = lambda im, p: map_coordinates(im, man.pixel(p).T[::-1], order=1, mode='nearest')
-    eye = np.array([0, -1.4, 1.66])
     val, wgt = np.zeros(len(r), np.float32), np.full(len(r), 1e-3, np.float32)
     for s in (1, -1):
         p, m = r * (s, 1, 1), n * (s, 1, 1)
         face = m @ rgb(0, -1, 0)
-        w = N.step(.15, .8, face) * look(sure, p) * (1.0 if s > 0 else .8)
+        w = N.step(.30, .9, face) * look(sure, p) * (1.0 if s > 0 else .8)
         val += w * (look(marks, p) - 1)
         wgt += w
     d = man.depth(r.astype(float))
@@ -126,7 +126,8 @@ def paint(man, a):
     dark, light = (rgb(*t) for t in L['hair'])
     bc = dark * .75 + light * .25 if L['flow'] != 'crown' else dark * 1.35
     for line in L['brows']:
-        q3 = man.lift(line)
+        t = np.linspace(0, len(line) - 1, 13)           # close together: the brow follows the round of the temple
+        q3 = man.lift(np.stack([np.interp(t, np.arange(len(line)), [p[k] for p in line]) for k in (0, 1)], 1))
         best, along = np.full(len(r), 9.), np.zeros(len(r))
         cum = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q3, axis=0), axis=1))]
         for i in range(len(q3) - 1):
@@ -135,7 +136,7 @@ def paint(man, a):
             dd = np.linalg.norm(r - q3[i] - t[:, None] * u, axis=1)
             along = np.where(dd < best, (cum[i] + t * (cum[i + 1] - cum[i])) / cum[-1], along)
             best = np.minimum(best, dd)
-        inner = along if line[-1][0] < 45 else 1 - along          # 1 at the nose
+        inner = along if line[-1][0] < man.pixel(man.rest[[5054]])[0, 0] else 1 - along          # 1 at the nose
         half = L['browwide'] * (.55 + .55 * N.step(.0, .5, inner))
         hairs = .75 + .25 * N.value(r * rgb(1, 1, 2.2), 420, seed + 8)
         c = N.mix(c, np.tile(bc, (len(r), 1)), N.step(half * 1.25, half * .45, best) * hairs * .92 * head)

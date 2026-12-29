@@ -1,7 +1,8 @@
-"""The MakeHuman base of the young men in numpy: the body of build_chars.py with all its helper points, the UV, the weights of
+"""The MakeHuman base of the people of the menu in numpy: the body of build_chars.py with all its helper points, the UV, the weights of
 the published skeleton, and the shape targets of MPFB as arrays. `dump` runs in Blender once; the rest needs only numpy."""
 import gzip
 import os
+import subprocess
 import sys
 
 import numpy as np
@@ -16,17 +17,17 @@ EXT = os.path.join(ROOT, '.blender-user', 'extensions')
 MPFB = os.path.join(EXT, 'user_default', 'mpfb', 'data')
 ASSETS = os.path.join(EXT, '.user', 'user_default', 'mpfb', 'data')
 ART = os.environ.get('KALKUNE_ART') or os.path.join(os.path.dirname(ROOT), 'Kalkune', 'game', 'menu', 'art')      # the portraits: the repository of the page
-OPEN = os.path.join(CACHE, 'open_m.glb')
+OPEN = {b: os.path.join(CACHE, f'open_{b}.glb') for b in 'mf'}
 BODY = 13380                 # the points of the body; behind them are the helpers
 
 
-def dump(path):
+def dump(path, body):
     """Points (all 19158, metres of the game), faces and UV of the body."""
     import build_chars as C
     from zombies.human import create, get_co, services, shape_co
     C.clear_scene()
     HS, TS, HOP, _ = services()
-    cfg = C.BODIES['m']
+    cfg = C.BODIES[body]
     macro = TS.get_default_macro_info_dict()
     keys = {k: cfg[k] for k in ('gender', 'muscle', 'weight', 'height')}
     macro.update(keys)
@@ -110,16 +111,18 @@ def fit(prox, raw):
 
 
 class Human:
-    """The shape of a man: `raw` + the targets, in metres of the published body file."""
+    """The shape of a man or a woman: `raw` + the targets, in metres of the published body file."""
 
-    def __init__(self):
-        d = np.load(os.path.join(CACHE, 'base.npz'))
+    def __init__(self, body='m'):
+        d = np.load(os.path.join(CACHE, f'base_{body}.npz'))
+        self.body = body
         self.raw, self.quads, self.uvs = d['raw'], d['quads'], d['uvs']
         b = self.raw[:BODY]
         self.k = float(d['size']) / np.ptp(b[:, 2])
-        q = b * self.k
         # the soles of the shoes stand on the floor (scale_character of build_chars.py): the published body tells how high
-        self.off = np.array([0, 0, .0248005181])
+        self.off = np.array([0, 0, published(body)['mesh']('body')['p'][:, 2].min() - b[:, 2].min() * self.k])
+        eyes = fit(proxy('low-poly', 'eyes'), self.raw)
+        self.up = float(eyes[:, 2].mean()) - 1.68789          # how much higher her eyes are than his (raw)
 
     def shaped(self, weights):
         """`weights` = {target: amount}; `*` in a name = both sides, a signed pair `name-decr|incr` = minus or plus."""
@@ -146,10 +149,13 @@ def names(name, w):
 _open = {}
 
 
-def published():
-    """The male body file without its compression (tools: gltfpack), by the name of the mesh, in Blender axes."""
-    if not _open:
-        g = Glb(OPEN)
+def published(body='m'):
+    """A body file without its compression (tools: gltfpack), by the name of the mesh, in Blender axes."""
+    if body not in _open:
+        if not os.path.exists(OPEN[body]):
+            from elders.merge import PACK, PUB
+            subprocess.run([PACK, '-i', os.path.join(PUB, f'chars_{body}.glb'), '-o', OPEN[body], '-kn', '-km', '-ke', '-kv', '-noq', '-ac', '-af', '0'], check=True)
+        g = Glb(OPEN[body])
         node = {n.get('name'): i for i, n in enumerate(g.nodes)}
         joints = [g.nodes[i]['name'] for i in g.j['skins'][0]['joints']]
 
@@ -162,5 +168,6 @@ def published():
             up = lambda v: np.stack([v[:, 0], -v[:, 2], v[:, 1]], 1).astype(float)
             return dict(p=up(g.array(a['POSITION'])), n=up(g.array(a['NORMAL'])), uv=g.array(a['TEXCOORD_0']).astype(float), w=W, m=g.array(a['_FEATURE_ID_0'])[:, 0].astype(int),
                         f=g.array(p['indices']).reshape(-1, 3).astype(int))
-        _open.update(mesh=mesh, joints=joints, glb=g)
-    return _open
+        _, T = g.world()
+        _open[body] = dict(mesh=mesh, joints=joints, glb=g, head={b: T[node[b]][0] for b in joints})
+    return _open[body]
