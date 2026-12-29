@@ -141,6 +141,40 @@ def snarl(st, mouth, seed):
     st.marks.append((mouth - (0, .003, .005), (0, -1, 0), .033, .7))
 
 
+def parting(st, offset, opening, seg, seed):
+    """Comb draped locks away from the mouth, keeping a few loose strands at the temple."""
+    eye = st.co['eyes'].mean(0)
+    s = st.S / 1.77
+    p = st.co['locks'].reshape(-1, seg + 1, 2, 3)
+    x, y, z = np.moveaxis((p.mean(2) - eye) / s, -1, 0)
+    rng = np.random.default_rng(seed)
+    side = np.where(x[:, :1] < offset, -1, 1)
+    t = np.linspace(0, 1, seg + 1)
+    comb = N.step(.04, -.01, y) * N.step(.124, .019, z) * N.step(0, .39, t)
+    width = opening * rng.uniform(.72, 1.14, size=side.shape)
+    width[::17] *= .34
+    shift = np.maximum(0, width - x * side) * comb
+    p[:, :, :, 0] += (s * shift * side)[:, :, None]
+    p[:, :, :, 1] += (s * shift * .6 * N.step(.04, -.11, z))[:, :, None]
+    st.push('locks')
+
+
+def pleats(st, part):
+    """The cloth gathers at the belt and fans out below it. The torn hem is heavier."""
+    s = st.S / 1.77
+    p, normal = st.co[part] / s, st.nr[part]
+    x, y, z = p.T
+    noise = N.fbm(p, 7, st.look['seed'], 3)
+    angle = np.arctan2(y, x)
+    lower = N.step(1.05, .72, z)
+    fan = np.cos(13 * angle + 2.4 * z + 1.5 * noise)
+    fall = .010 + lower * (.0065 * fan + .004 * noise)
+    gather = bell(z - 1.01 + .11 * x + .012 * noise, .020)
+    fold = bell(z - 1.13 + .36 * abs(x) - .019 * noise, .013)
+    st.co[part] += normal * (s * (fall + .010 * gather + .005 * fold))[:, None]
+    st.push(part)
+
+
 def tailor(st, sleeve=False):
     """Model the face and the layers above the skin before cutting the wounds."""
     st.refine(96000)
@@ -150,6 +184,8 @@ def tailor(st, sleeve=False):
     for part in st.parts:
         if st.kind[part] == 'cloth':
             drape(st, part)
+        elif st.kind[part] == 'gown':
+            pleats(st, part)
         elif st.kind[part] == 'shoes':
             footwear(st, part)
 

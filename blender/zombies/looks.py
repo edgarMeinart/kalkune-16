@@ -561,17 +561,19 @@ def avg_crawler(st):
 @look(rig='fem', kinds=['walker'], skin='middleage_caucasian_female', age=.6, clothes=['female_elegantsuit01', 'shoes04'],
       targets={'head/head-oval': .9, 'nose/nose-curve-concave': .8, 'nose/nose-scale-vert-decr': .5, **both('cheek/*cheek-bones-incr', .9),
                **both('cheek/*cheek-volume-decr', .8), 'mouth/mouth-scale-horiz-decr': .6, 'chin/chin-triangle': .7, 'asym/asym-eye-2-l': .9},
-      budget=dict(body=5300, cloth=3300, shoes=700, locks=1400, teeth=700, tongue=80, flesh=300),
-      paint=dict(tone='green', veins=.7, sores=.6, peel=.5, sockets=1.0, hair=dict(colour=(.20, .155, .10), rough=.55),
-                 cloth=dict(top=(.72, .60, .55), legs=(.42, .36, .40), grime=.6, mud=.3, contrast=.8)))
+      posture=(1.70, .024, 6, 12),
+      budget=dict(body=5650, cloth=3460, shoes=740, locks=1920, teeth=690, tongue=80, flesh=300),
+      paint=dict(tone='green', veins=.7, sores=.6, peel=.5, sockets=1.0, hair=dict(colour=(.27, .165, .094), rough=.75),
+                 cloth=dict(top=(.72, .60, .55), legs=(.34, .18, .24), grime=.6, mud=.3, contrast=.8)))
 def fem_blouse(st):
     """A torn blouse and skirt, the cheek and the side of the neck are eaten away."""
-    st.jaw(22, 6)
-    st.refine()
+    st.jaw(10, -5)
+    sculpt.tailor(st, sleeve=True)
     st.keep_skin()
     m = mouth(st)
-    st.locks(110, scalp(st, .01), .30, .026, 101, 6)
-    face_hole(st, m + (-.036, .014, .010), .026, 101, (1, 1.4, 1.2))
+    st.locks(156, scalp(st, .023), .219, .023, 101, 6, start=(1.0, .35, -.15), stick=.006)
+    sculpt.parting(st, -.032, .046, 6, 105)
+    face_hole(st, m + (-.040, .014, .015), .020, 101, (1, 1.4, 1.2))
     c, n = st.at('neck_01', .3, (-.8, -.5, 0))
     st.crater(c, n, .042, .017, 102, limb=('neck', 'spine_03', 'head', 'clavicle'))
     t, n = st.at('thigh_l', .62, (.3, -1, 0))
