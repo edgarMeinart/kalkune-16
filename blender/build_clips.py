@@ -2,6 +2,8 @@
 
   python3 blender/build_clips.py <dir of the unpacked zombies_<rig>.glb> [rig ...]
 
+The group `pulls` also needs the unpacked players in data/glb/players (blender/build_pulls.py says how).
+
 A new group of clips is a module blender/zombies/<group>.py that stands in GROUPS below. It has
   make(d) -> {name: Clip}    the clips of the skeleton d.name (one of RIGS), {} for a skeleton that does not need them.
                              d.r = the skeleton (bones.Rig), d.skin = points of the skin, d.clip('Idle1') = a clip of the published file.
