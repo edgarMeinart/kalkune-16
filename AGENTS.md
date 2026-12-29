@@ -1076,6 +1076,7 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`web/src/grenades.js`, `web/src/grenadeFlight.js`, `web/src/throwView.js`|The hand grenades: the world, the flight, the first-person hands (section 2y).|
 |`blender/build_gear.py`|Builds the grenades and the tent of a dealer: `gear.glb`, `gear_meta.json`.|
 |`blender/build_sacks.py`|Builds the sacks of the sandbag walls for the new game (issue 123 of `Kalkune`): `data/glb/sacks.glb`, then `tools/pack_glb.sh sacks.glb`. It fails when a mesh is outside of its limits. This page does not load the file.|
+|`blender/build_turrets.py`|Builds the turrets for the new game (issue 138 of `Kalkune`): `data/glb/turrets.glb`, then `tools/pack_glb.sh turrets.glb`. It needs `--guns build/flat` of the new game for the PKP and the SVD. It fails when a level has too many triangles. This page does not load the file.|
 |`web/src/start.js`|The entry of the page: the start page, the graphics options, the loading of `main.js` (section 2t).|
 |`web/src/menu.js`, `web/src/binds.js`|The menus with the options of the player, and the keys (section 2t).|
 |`web/public/ui/`, `web/src/font/`|The pictures of the menus, the silhouettes of the guns, the font (section 2t).|

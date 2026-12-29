@@ -157,6 +157,10 @@ FREESOUND = {
     725397: ('serøutōnin--deprivəd', 7157894, 'An M16 Rifle being reloaded while empty; full sequence'),
     770346: ('quetum', 16217353, 'flashlightClick'),
     855598: ('qubodup', 71257, 'Pulling and Releasing Barrett M82A1 Charging Handle to Load Round 1'),
+    # ---- the turrets: the Broom
+    773873: ('MrGungus', 15468302, 'shotgun shoot'),
+    865991: ('db465', 19132311, 'aa12_fire'),
+    438567: ('craigsmith', 2524442, 'G35-03-Shotgun Blasts.wav'),
     # ---- the car (Moskvich-2140): no CC0 recording of a Lada or a Moskvich exists; old European 4-cylinder cars
     141240: ('lovretta', 581937, 'Renault 19 underhood acceleration'),
     250009: ('launemax', 389377, 'old car engine start and stop'),
@@ -588,7 +592,7 @@ def layer(key, start=0, length=None, at=0, db=0, rate=1, member=None, **fx):
     """A layer of a mixed take: `length` s of the source `key` from `start`, placed at `at` s of the take, `db` louder
     than the other layers (the layers have one loudness before). `rate` = the speed: under 1 the voice is deeper, its
     throat is larger and it takes longer; (a, b) glides from a to b. The key 'thud' is a made sine that falls from
-    `start` Hz to a half of it in `length` s. `fx`, see `process`:
+    `start` Hz to a half of it in `length` s, the key 'tone' a made buzzer with `start` Hz. `fx`, see `process`:
       stretch     the length x this, with the pitch kept (with `rate`: another throat, the same length)
       lo, hi      high-pass and low-pass (Hz)
       drive       distortion (1 = a little, 4 = much)
@@ -642,6 +646,14 @@ SOUNDS = {
                     (380185, None, 0, None, -9), (384685, None, 0, None, -7)],
     'supp_rifle': [(769636, None, 0.04, 0.6), (381569, None, 0, None, -9)],
     'lmg_clank': [(882745, None, 0, 0.095)],
+    # the Broom, a turret with two short barrels: a dry near shot, the punch of another one, and the air of a recording outside
+    'broom': [[L(773873, 0, 1.0, rate=a), L(865991, 0, 0.6, db=-3, rate=b), L(438567, t, 1.6, db=-9, lo=120), L('thud', 95, 0.18, db=-2)]
+              for a, b, t in ((0.94, 0.9, 9.25), (0.99, 0.94, 13.4), (0.96, 0.98, 17.55), (0.91, 0.92, 25.15))],
+    'broom_mid': [[L(438567, t, 2.4, lo=70), L(773873, 0, 0.8, db=-8, rate=0.85, hi=2500)] for t in (33.7, 37.8, 42.0)],
+    # the buzzer of a turret: the end of its arc, a target, no rounds
+    'tur_chirp': [[L('tone', 2100, 0.05), L('tone', 2700, 0.05, at=0.07, db=-3)]],
+    'tur_alert': [[L('tone', 3100, 0.06), L('tone', 3100, 0.09, at=0.13)]],
+    'tur_low': [[L('tone', 330, 0.22), L('tone', 247, 0.42, at=0.26)]],
     'shot_far': [(384714,), (384715,), (384716,), (384717,), (876004,), (876006, None, 0, 4.5)],
     'rocket_launch': [(521377,), (840511,)],
     'rocket_fly_loop': [(774245, None, 6.0, 3.0)],
@@ -1292,6 +1304,11 @@ def respeed(x, rate):
 
 def process(part):
     """The samples of a layer (see `layer`) with a loudness of -20 LUFS + its `db`."""
+    if part['key'] == 'tone':       # the buzzer of a device: a square wave without its highest tones, with soft ends
+        t = np.arange(int(part['length'] * RATE)) / RATE
+        x = sum(np.sin(2 * np.pi * part['start'] * k * t) / k for k in (1, 3, 5) if part['start'] * k < 12000)
+        x *= np.minimum(1, np.minimum(t, part['length'] - t) / 0.004)
+        return 0.3 * x * 10 ** (part['db'] / 20)
     if part['key'] == 'thud':
         t = np.arange(int(part['length'] * RATE)) / RATE / part['length']
         x = np.sin(2 * np.pi * part['start'] * part['length'] * (t - t * t / 4)) * (1 - t) ** 2 * np.minimum(1, t * part['length'] / 0.004)
@@ -1424,7 +1441,7 @@ def main(only=()):
                 for out, x in zip(files, family(takes, MIX_LOOPS.get(name), ceiling, fall)):
                     save(x, os.path.join(OUT, out), quality)
             for out, parts in zip(files, takes):
-                for text, licence in dict.fromkeys(credit(p['key'], p['member']) for p in parts if p['key'] != 'thud'):
+                for text, licence in dict.fromkeys(credit(p['key'], p['member']) for p in parts if p['key'] not in ('thud', 'tone')):
                     lines.append(f'{out:24s}{LICENSES[licence][0]:14s}{text}')
                     used.add(licence)
             continue

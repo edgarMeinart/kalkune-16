@@ -64,6 +64,24 @@ supp_pistol_5.ogg       CC0 1.0       morganpurkis, "Silenced Gunshot 3.wav", ht
 supp_rifle_1.ogg        CC BY 4.0     Sabacky, "Silenced Rifle Carabine Shot", https://freesound.org/s/769636/
 supp_rifle_2.ogg        CC0 1.0       morganpurkis, "Silenced Gunshot 3.wav", https://freesound.org/s/381569/
 lmg_clank.ogg           CC0 1.0       serøutōnin--deprivəd, "An M60 machine gun being shot once with clangy bolt and bullet chain sounds", https://freesound.org/s/882745/
+broom_1.ogg             CC0 1.0       MrGungus, "shotgun shoot", https://freesound.org/s/773873/
+broom_1.ogg             CC0 1.0       db465, "aa12_fire", https://freesound.org/s/865991/
+broom_1.ogg             CC0 1.0       craigsmith, "G35-03-Shotgun Blasts.wav", https://freesound.org/s/438567/
+broom_2.ogg             CC0 1.0       MrGungus, "shotgun shoot", https://freesound.org/s/773873/
+broom_2.ogg             CC0 1.0       db465, "aa12_fire", https://freesound.org/s/865991/
+broom_2.ogg             CC0 1.0       craigsmith, "G35-03-Shotgun Blasts.wav", https://freesound.org/s/438567/
+broom_3.ogg             CC0 1.0       MrGungus, "shotgun shoot", https://freesound.org/s/773873/
+broom_3.ogg             CC0 1.0       db465, "aa12_fire", https://freesound.org/s/865991/
+broom_3.ogg             CC0 1.0       craigsmith, "G35-03-Shotgun Blasts.wav", https://freesound.org/s/438567/
+broom_4.ogg             CC0 1.0       MrGungus, "shotgun shoot", https://freesound.org/s/773873/
+broom_4.ogg             CC0 1.0       db465, "aa12_fire", https://freesound.org/s/865991/
+broom_4.ogg             CC0 1.0       craigsmith, "G35-03-Shotgun Blasts.wav", https://freesound.org/s/438567/
+broom_mid_1.ogg         CC0 1.0       craigsmith, "G35-03-Shotgun Blasts.wav", https://freesound.org/s/438567/
+broom_mid_1.ogg         CC0 1.0       MrGungus, "shotgun shoot", https://freesound.org/s/773873/
+broom_mid_2.ogg         CC0 1.0       craigsmith, "G35-03-Shotgun Blasts.wav", https://freesound.org/s/438567/
+broom_mid_2.ogg         CC0 1.0       MrGungus, "shotgun shoot", https://freesound.org/s/773873/
+broom_mid_3.ogg         CC0 1.0       craigsmith, "G35-03-Shotgun Blasts.wav", https://freesound.org/s/438567/
+broom_mid_3.ogg         CC0 1.0       MrGungus, "shotgun shoot", https://freesound.org/s/773873/
 shot_far_1.ogg          CC0 1.0       morganpurkis, "Distant Gunshot 4 (Mono).wav", https://freesound.org/s/384714/
 shot_far_2.ogg          CC0 1.0       morganpurkis, "Distant Gunshot 3.wav", https://freesound.org/s/384715/
 shot_far_3.ogg          CC0 1.0       morganpurkis, "Distant Gunshot 2 (Mono).wav", https://freesound.org/s/384716/
