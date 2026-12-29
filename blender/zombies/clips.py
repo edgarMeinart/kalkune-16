@@ -596,8 +596,13 @@ class Maker:
         c.P[:, 1] = self.k * (.038 * cover - .026 * peer)
         c.turn('pelvis', X, 6 + 8 * cover).turn('pelvis', Y, -5 * sway)
         c.spine(16 + 13 * cover + 5 * pulse, 9 * sway + 12 * peer, 6 * locomotion.delay(sway, 3))
-        c.neck(17 + 10 * locomotion.delay(pulse, 3) - (47 if queen else 30) * peer,
-               (-26 if queen else 19) * peer, (-15 if queen else 10) + 6 * pulse)
+        if queen:
+            # Curl the body below the head. Let the rain-heavy fringe
+            # point down even at the bottom of the second sob.
+            c.level(.88, 18 + 5 * cover + 8 * locomotion.delay(pulse, 3) - 32 * peer,
+                    -17 * peer + 7 * sway, -12 + 6 * pulse)
+        else:
+            c.neck(17 + 10 * locomotion.delay(pulse, 3) - 30 * peer, 19 * peer, 10 + 6 * pulse)
         r = self.r
         scale = r.h('head')[2] / 1.5
         face = c.heads()[:, r.idx['head']]
@@ -637,7 +642,9 @@ class Maker:
         for j, side in enumerate('lr'):
             w = (1 - 2 * j) * lag(swing, 1 + j)
             if queen:
-                path = (.42 + .17 * w, .71 - .12 * w, .32 * lag(w, 1) - .18 * drop)
+                # The leading hand hooks inward. The trailing elbow
+                # folds and the wrist circles below shoulder height.
+                path = (.29 + .19 * w, .61 + .29 * w, -.24 + .37 * lag(w, 1) - .18 * drop)
             elif j:
                 path = (.29 + .09 * w, .32 + .39 * w, -.62 + .25 * lag(w, 1))
             else:
