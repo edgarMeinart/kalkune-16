@@ -6,7 +6,7 @@ import numpy as np
 
 from . import clips as K, quat as Q
 from .glb import DOWN, Glb
-from .motion import FPS, Rig
+from .motion import FPS, Rig, ease, smooth, widen
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CACHE = os.path.join(ROOT, 'data', 'glb', 'zombies')
@@ -79,7 +79,7 @@ def patch(g):
 class Skin:
     """Points of the middle levels or a named mesh, to find the lowest one in a pose."""
 
-    def __init__(self, g, rig, skip=(), mesh=None):
+    def __init__(self, g, rig, skip=(), mesh=None, soles=False):
         self.rig = rig
         P, J, W = [], [], []
         up = Q.conj(DOWN)
@@ -87,6 +87,8 @@ class Skin:
             if 'mesh' not in n or any(s in n['name'] for s in skip):
                 continue
             match = n['name'] == mesh if mesh else n['name'].endswith('_1')
+            if soles:
+                match = not n['name'].endswith(('_1', '_2', '_crawler'))
             if not match:
                 continue
             a = g.j['meshes'][n['mesh']]['primitives'][0]['attributes']
@@ -95,6 +97,10 @@ class Skin:
             J.append(np.array([rig.idx[x] for x in names])[g.array(a['JOINTS_0']).astype(int)])
             W.append(g.array(a['WEIGHTS_0']))
         self.p, self.j, self.w = np.concatenate(P), np.concatenate(J), np.concatenate(W)
+        if soles:
+            strongest = self.j[np.arange(len(self.w)), self.w.argmax(1)]
+            keep = np.isin(strongest, [rig.idx[k] for k in ('foot_l', 'ball_l', 'foot_r', 'ball_r')])
+            self.p, self.j, self.w = self.p[keep], self.j[keep], self.w[keep]
 
     def points(self, c, frames=None):
         H = c.heads()
@@ -184,6 +190,38 @@ def meshes(rig, looks):
     return path
 
 
+def ground(g, r, clips):
+    """Match the near boot surface during transitions solved from the coarser body.
+
+    In a prone pose the side of a boot can reach farther than the proxy.
+    Ease into the extra clearance before contact and leave planted gaits alone.
+    """
+    moves = {'LieFront', 'LieBack', 'Crawl', 'CrawlIdle', 'CrawlAttack', 'Eat',
+             'GetUpFront', 'GetUpBack', 'LeapLand', 'FallCrawl'}
+    if not moves.intersection(clips):
+        return
+    soles = Skin(g, r, soles=True)
+    for name in moves.intersection(clips):
+        c = clips[name]
+        gap = np.maximum(0., .00042 - soles.points(c)[..., 2].min(1))
+        c.P[:, 2] += np.maximum(gap, smooth(widen(gap, 2, c.loop), 1.15, c.loop))
+        if c.loop:
+            c.close()
+    # Do this after grounding. A floor correction must not open the seam
+    # to the next action. Use local rotations to preserve bone lengths.
+    for name, start, end in (('GetUpBack', 'LieBack', 'Idle1'), ('GetUpFront', 'LieFront', 'Idle1'),
+                             ('DigOut', None, 'Idle1'), ('LeapLand', None, 'Idle1'),
+                             ('FallCrawl', 'Idle1', 'CrawlIdle'), ('CrawlAttack', 'CrawlIdle', 'CrawlIdle')):
+        if name not in clips:
+            continue
+        c = clips[name]
+        for target, t in ((start, c.t), (end, 1 - c.t)):
+            if target in clips:
+                c.blend(clips[target].frame(0, c.n), 1 - ease(t / .076))
+        if name != 'DigOut':
+            c.P[:, 2] += np.maximum(0., .00040 - soles.points(c)[..., 2].min(1))
+
+
 def animate(rig, only=()):
     """Adds the clips to the exported meshes (no Blender needed). Returns the part of zombies_meta.json."""
     g = Glb(os.path.join(CACHE, f'mesh_{rig}.glb'))
@@ -191,6 +229,7 @@ def animate(rig, only=()):
     r, node, R, T = rig_of(g)
     skin = Skin(g, r, ('siren_hair',))
     clips = K.Maker(r, rig, skin).make(only)
+    ground(g, r, clips)
     inject(g, clips, r, node, R, T)
     g.save(os.path.join(RAW, f'zombies_{rig}.glb'))
     top = {}

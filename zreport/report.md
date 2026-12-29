@@ -38,16 +38,16 @@ The preview passes `python3 blender/zombies/check.py --slice avg_worker`. All 53
 | Level | Triangles | Export vertices | Height in metres |
 |---:|---:|---:|---:|
 | 0 | 13873 | 11286 | 1.803 |
-| 1 | 3403 | 2970 | 1.803 |
-| 2 | 1077 | 1164 | 1.803 |
+| 1 | 3403 | 2969 | 1.803 |
+| 2 | 1077 | 1165 | 1.803 |
 
 The table gives the largest horizontal motion of the lowest skinned vertex tracked into the next stance frame, in mm per 30 Hz frame. It includes boot flex. The test removes the travel of the character controller.
 
 | Walk | Level 0 L / R | Level 1 L / R | Level 2 L / R | Minimum clearance across levels |
 |---|---:|---:|---:|---:|
-| Walk1 | 0.219 / 0.021 | 0.219 / 0.019 | 0.182 / 0.019 | 0.8 mm |
-| Walk2 | 0.272 / 0.181 | 0.272 / 0.180 | 0.228 / 0.180 | 0.8 mm |
-| Walk3 | 0.160 / 0.109 | 0.160 / 0.100 | 0.140 / 0.093 | 0.8 mm |
+| Walk1 | 0.089 / 0.021 | 0.089 / 0.019 | 0.059 / 0.019 | 0.5 mm |
+| Walk2 | 0.108 / 0.000 | 0.108 / 0.000 | 0.072 / 0.000 | 0.5 mm |
+| Walk3 | 0.021 / 0.109 | 0.021 / 0.100 | 0.019 / 0.093 | 0.5 mm |
 
 ![Three levels of detail](../changelog/img/2026-12-29-zombie-avg/worker-levels.webp)
 

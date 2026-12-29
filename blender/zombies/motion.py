@@ -415,14 +415,17 @@ class Clip:
             self.P[:, 2] -= smooth(widen(need, 3, self.loop), 2.0, self.loop)
         return self
 
-    def ankle_of(self, s, ball, pitch=0.0, yaw=0.0):
-        """Where foot_at puts the ankle."""
+    def ankle_of(self, s, ball, pitch=0.0, yaw=0.0, heel_depth=.3):
+        """Use the same heel / ball pivot in the reach test and in foot_at."""
         r = self.rig
         k = 1 if s == 'l' else -1
-        a0, b0 = r.h(f'foot_{s}'), r.h(f'ball_{s}')
-        q = Q.mul(Q.axis(Z, np.broadcast_to(np.asarray(yaw, float) * k, (self.n,))),
-                  Q.axis(X, np.maximum(np.broadcast_to(np.asarray(pitch, float), (self.n,)), 0)))
-        return np.broadcast_to(ball, (self.n, 3)) + (0, 0, b0[2]) + Q.rot(q, a0 - b0)
+        a, b = r.h(f'foot_{s}'), r.h(f'ball_{s}')
+        yaw = Q.axis(Z, np.broadcast_to(np.asarray(yaw, float) * k, (self.n,)))
+        pitch = np.broadcast_to(np.asarray(pitch, float), (self.n,))
+        q = Q.mul(yaw, Q.axis(X, pitch))
+        heel = np.array([0, a[1] - b[1] + heel_depth * r.ankle, -b[2]])
+        pivot = np.where((pitch < 0)[:, None], heel, 0.)
+        return np.broadcast_to(ball, (self.n, 3)) + (0, 0, b[2]) + Q.rot(yaw, pivot) + Q.rot(q, a - b - pivot)
 
     def close(self):
         """The last frame of a loop is its first one."""
