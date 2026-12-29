@@ -178,7 +178,7 @@ def draw(path):
             bpy.data.objects.remove(ob, do_unlink=True)
         thing('ground', [(-9, -9, 0), (9, -9, 0), (9, 9, 0), (-9, 9, 0)], [(0, 1, 2, 3)], (.45, .52, .36, 1))
         t = f['btr' if f[clip + '.v'] else 'car']
-        thing('vehicle', t.reshape(-1, 3), np.arange(len(t) * 3).reshape(-1, 3), (.42, .47, .34, 1) if f[clip + '.v'] else (.66, .60, .46, 1))
+        car = thing('vehicle', t.reshape(-1, 3), np.arange(len(t) * 3).reshape(-1, 3), (.42, .47, .34, 1) if f[clip + '.v'] else (.66, .60, .46, 1))
         pts = f[clip]
         body = thing('body', pts[0], f['faces'], (.72, .82, .80, 1))
         body.data.shade_smooth()
@@ -195,10 +195,14 @@ def draw(path):
         lines = []
         for a, high in ((75, .7), (-35, 1.6)):
             line = []
-            for p in pts:
+            for i, p in enumerate(pts):
+                if clip + '.r' in f:             # the Brute turns it round the line under its far wheels
+                    x = float(f[clip + '.p'])
+                    car.matrix_world = mathutils.Matrix.Translation((x, 0, 0)) @ mathutils.Matrix.Rotation(float(f[clip + '.r'][i]), 4, 'Y') @ mathutils.Matrix.Translation((-x, 0, 0))
                 mid = mathutils.Vector(p.mean(0))
                 w = np.radians(float(f[clip + '.a']) + a)
-                cam.location = mid + mathutils.Vector((-np.sin(w) * 3.6, np.cos(w) * 3.6, high))
+                far = 6.5 if f['rig'] == 'brute' else 3.6
+                cam.location = mid + mathutils.Vector((-np.sin(w) * far, np.cos(w) * far, high))
                 cam.rotation_euler = (mid - cam.location).to_track_quat('-Z', 'Y').to_euler()
                 body.data.vertices.foreach_set('co', p.ravel())
                 body.data.update()

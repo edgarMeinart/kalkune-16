@@ -118,6 +118,8 @@ BACK = 165                   # degrees: the foot lies on its back
 
 
 class Rider(Climber):
+    sinks = .15          # m that a hand can pull the body down
+
     # ---- a clip whose limbs hold places of the start
     def ride(self, T, steps, place, first, last, blend=(.12, .86), shake=(2, 3, 4), seed=1, loop=False):
         """`steps` = [(s, change)]: way = the root (o, f, z, yaw, up), P = the pelvis in the start, A? and F? = the palm and the ankle in the start with the weights
@@ -148,10 +150,11 @@ class Rider(Climber):
             m = np.array([k, -1, 1])
             w = np.clip(p[f'G{s}'], 0, 1)[:, None]
             q[f'a{s}'] = p[f'a{s}'] * (1 - w) + into(p[f'A{s}']) * m * w
-            N = np.array([place.normal(*x[:2]) if y > .5 else (0, 0, 1) for x, y in zip(p[f'A{s}'], w[:, 0])])
+            N = p[f'N{s}'] if f'N{s}' in p else np.array([place.normal(*x[:2]) if y > .5 else (0, 0, 1) for x, y in zip(p[f'A{s}'], w[:, 0])])
             N = Q.unit(np.stack([smooth(N[:, j], 1.0, loop) for j in range(3)], 1)) if n > 8 else N
             nn = Q.rot(Q.conj(R), -N * flip) * m
-            dd = np.array([.18, 1, 0]) - nn * (np.array([.18, 1, 0]) * nn).sum(1, keepdims=True)
+            ahead = p.get(f'D{s}', np.array([[.18, 1, 0]]))
+            dd = ahead - nn * (ahead * nn).sum(1, keepdims=True)
             q[f'n{s}'], q[f'd{s}'] = Q.unit(p[f'n{s}'] * (1 - w) + nn * w), Q.unit(p[f'd{s}'] * (1 - w) + Q.unit(dd) * w)
             q[f'c{s}'], q[f'e{s}'], q[f't{s}'], q[f'k{s}'] = p[f'c{s}'], p[f'e{s}'], p[f't{s}'], p[f'k{s}']
             v = np.clip(p[f'W{s}'], 0, 1)[:, None]
@@ -188,7 +191,7 @@ class Rider(Climber):
                     d = d - total
                     go += Q.unit(d * (1, 1, .5)) * (np.maximum(np.linalg.norm(d, axis=1) - .97 * r.arm, 0) * on)[:, None] * .6
                 total += go
-                total[:, 2] = np.maximum(total[:, 2], -.15)
+                total[:, 2] = np.maximum(total[:, 2], -self.sinks)
                 if np.abs(go).max() < 2e-3:
                     break
             total = np.stack([smooth(total[:, j], sigma, False) for j in range(3)], 1)
@@ -217,7 +220,7 @@ class Rider(Climber):
             under = hip[:, 2] - .14 + np.maximum(np.linalg.norm((p[f'f{s}'] - hip)[:, :2], axis=1) - .25, 0)
             p[f'f{s}'][:, 2] = np.minimum(p[f'f{s}'][:, 2], under / self.k)
             u = Q.unit(p[f'f{s}'] * (1, 1, self.k) - hip)
-            to = np.stack([np.clip(p[f'k{s}'][:, 0], 0, 1), np.maximum(-u[:, 2], .15), u[:, 1]], 1)
+            to = np.stack([np.clip(p[f'k{s}'][:, 0], 0, 3), np.maximum(-u[:, 2], .15), u[:, 1]], 1)
             p[f'k{s}'] = np.stack([smooth(to[:, j], 2.0, False) for j in range(3)], 1) if c.n > 8 else to      # a foot that passes near the hip does not turn the knee over at once
         super().legs(c, p)
 

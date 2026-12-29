@@ -38,7 +38,7 @@ class Hull:
                 walk(i, np.array([1., 0, 0, 0]), np.zeros(3))
         self.t = np.concatenate(tris)
         self.lo, self.hi = self.t.min((0, 1)), self.t.max((0, 1))
-        self._top = self._map = None
+        self._top = self._map = self._shell = None
 
     def hits(self, o, d):
         """The distances at which the ray from `o` along `d` meets the triangles, the nearest first."""
@@ -104,6 +104,20 @@ class Hull:
         self.solid()
         q = np.stack([(p[..., 0] - self.xs[0]) / self._cell, (p[..., 2] - self.zs[0]) / self._cell, (p[..., 1] - self.ys[0]) / self._cell])
         return ndimage.map_coordinates(self._depth, q.reshape(3, -1), order=1, mode='constant').reshape(p.shape[:-1])
+
+    def shell(self, p, cell=.03):
+        """As `depth`, but what is under the sills and the plates is free: a column is full from its lowest surface to its highest one."""
+        from scipy import ndimage
+        self.solid()
+        if self._shell is None:
+            t = self.t
+            self.t = t * (1, -1, 1)
+            low = -self.heights(self.xs, self.zs)
+            self.t = t
+            full = (np.nan_to_num(self._top, nan=-9.)[:, :, None] > self.ys) & (np.nan_to_num(low, nan=9.)[:, :, None] < self.ys)
+            self._shell = ndimage.distance_transform_edt(full, sampling=cell) - .5 * cell * full
+        q = np.stack([(p[..., 0] - self.xs[0]) / cell, (p[..., 2] - self.zs[0]) / cell, (p[..., 1] - self.ys[0]) / cell])
+        return ndimage.map_coordinates(self._shell, q.reshape(3, -1), order=1, mode='constant').reshape(p.shape[:-1])
 
     def out(self, p, e=.03):
         """The way out of the body at each point, a unit vector."""
