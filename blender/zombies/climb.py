@@ -136,6 +136,10 @@ class Climber(Maker):
         c.P[:, 1] += root
         return c
 
+    def holds(self, palm):
+        """The frames in which a palm lies on the rim."""
+        return np.abs(np.hypot(np.hypot(palm[:, 0], palm[:, 1]) - self.rim, palm[:, 2])) < 1e-3
+
     def arms(self, c, p):
         r, n = self.r, c.n
         want = {}
@@ -146,7 +150,7 @@ class Climber(Maker):
             up = np.clip((want[s][0] - c.heads()[:, r.idx[f'upperarm_{s}']]) / r.arm, -1.2, 1.2)
             c.turn(f'clavicle_{s}', Y, -k * np.clip(up[:, 2] + .15, 0, 1.2) * 20, True)
             c.turn(f'clavicle_{s}', Z, -k * np.clip(-up[:, 1], -.3, 1.1) * 14, True)
-        on = {s: np.abs(np.hypot(np.hypot(p[f'a{s}'][:, 0], p[f'a{s}'][:, 1]) - self.rim, p[f'a{s}'][:, 2])) < 1e-3 for s in 'lr'}
+        on = {s: self.holds(p[f'a{s}']) for s in 'lr'}
         for i in range(40):          # the body comes to a hand on the rim that it cannot reach
             H, push = c.heads(), np.zeros((n, 3))
             for s in 'lr':
