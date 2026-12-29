@@ -1,5 +1,14 @@
 # Kalkūnes iela 16 — first person
 
+> [!WARNING]
+> **Šī versija vairs netiek atbalstīta.** Spēle pārceļas uz jauno versiju: <https://github.com/edgarMeinart/Kalkune>
+>
+> **This version is no longer supported.** The game moves to the new version: <https://github.com/edgarMeinart/Kalkune>
+>
+> **Эта версия больше не поддерживается.** Всё переносится на новую: <https://github.com/edgarMeinart/Kalkune>
+>
+> ### [Pāriet · Go · Перейти →](https://edgarmeinart.github.io/Kalkune/)
+
 Browser game: a multiplayer first-person shooter in the apartment houses at Kalkūnes iela 16, 18 and 20 (Kalkūni,
 Latvia). House 16 comes from `Kalkuni16_plans.pdf` (4 sections, 60 flats, basement, 5 floors, attic); house 18 comes
 from the owner's package `data/k18/`; house 20 has the project of house 16. Walls and balconies break, blasts dig
@@ -7,7 +16,7 @@ craters; the site has a clock, weather, lamps and curtains that all players shar
 
 ## Play
 
-Online: <https://edgarmeinart.github.io/kalkune-16/>
+Online: only the new version, <https://edgarmeinart.github.io/Kalkune/>. This version runs on a developer machine:
 
 ```sh
 cd web
@@ -22,12 +31,18 @@ see the same lids).
 The game speaks English, Latvian and Russian: the first page asks for the language. A name with a code word is a profile: it
 keeps the look, the guns, the money and what the people of the yard know of the player. Without a code word he is a guest.
 
-The siege: at 22:00 of the game, or with the button in the pause, the dead come out of the fields: 10 waves, 10 kinds, 3 bosses.
+The great siege: the button in the pause calls the dead to where the player stands: 10 waves, 10 kinds, 3 bosses.
 A timer runs before each wave and ends with their howl. The players share their lives and cannot hurt each other. Some hide,
 play dead or dig themselves out. N switches the lamp on the chest.
 
-Six people stand in the yard. E talks to them, 1 to 3 answer, Enter opens a line for own words. They give jobs; the server also
+Six people stand in the yard. F talks to them, 1 to 3 answer, Enter opens a line for own words. They give jobs; the server also
 starts events for all (J takes part). A language model writes them, the server checks and plays them (README of the server).
+
+On the way a bank of fog can close the road: breath, figures, a howl from one side and an answer from the other, then the dead.
+Turn back in time or fight. A horde comes where the players are, by day too: noise, bad places and a long stay call it, never
+the clock. All over the map people call for help on the radio and shoot red rockets: fight beside them, hold F to lift the
+wounded, take them along (F). The saved ones stand in the yard and shoot in the next horde. Other jobs send the player far
+away: to a granddaughter who does not answer the phone, for medicine, with a loaded car.
 
 P opens the page of the time and the weather of the pause: a slider and 6 buttons (dawn, morning, day, sunset, evening, night)
 for the time of day, and a button for each of the 7 kinds of weather. A living player sets them for all players.
@@ -210,7 +225,7 @@ module models are made by `blender/build_attachments.py`; `web/src/attachments.j
 The weapons are Sketchfab models (CC BY, `web/public/LICENSE_weapons.txt`) of the Makarov PM, the AK-74M, the SVD (with
 the PSO-1 scope) and the RPG-7 (PG-7V grenade), at real size, with one baked texture set each and a moving magazine and
 bolt (`blender/weapons/`, `blender/build_props.py`); the armor is an olive plate carrier. The players are MPFB2 humans
-(MakeHuman, CC0) in 8 looks, animated by retargeted mocap (Quaternius Universal Animation Library, CC0): idle, walk, jog,
+(MakeHuman, CC0) in 12 looks (4 of them old people, `blender/build_elders.py`), animated by retargeted mocap (Quaternius Universal Animation Library, CC0): idle, walk, jog,
 sprint, crouch, jump, an aim pose per weapon, the upper body follows the look pitch (`blender/build_chars.py`,
 `web/src/actors.js`). Swimming, ladders, the jump through a window, lying down and getting up, steps aside, turns, the gun
 carried in a sprint a hand that opens a door, the way into a car seat and a reload on the floor come from `tools/build_anims.mjs`. The first-person clips of the Sketchfab weapon packs (idle, shot, reload, reload of an empty
@@ -645,7 +660,8 @@ cd web && bunx vite build
 `k16.props.lod = false` switch the occlusion culling and the levels of detail of the plants off, to compare;
 `k16.lod.state()` gives the levels of the players and the items.
 
-A push to `main` builds `web/` and publishes it on GitHub Pages (`.github/workflows/pages.yml`). The server has its own
+A push to `main` publishes the page `moved/index.html`, which sends the players to the new version, on GitHub Pages
+(`.github/workflows/pages.yml`, `tools/build_moved.sh`). The game of `web/` is not published any more. The server has its own
 deploy workflow in its repository. A change of the client–server messages needs the two deployments at the same time.
 
 `AGENTS.md` (the requirements of the owner, the build decisions, the known problems and the full debug API) is a local

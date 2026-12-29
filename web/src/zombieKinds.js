@@ -19,7 +19,7 @@ export const KINDS = [
 export const KILL_ZOMBIE = 230, KILL_ACID = 240;      // `kill.w`: 230 + the kind
 export const killName = (w) => (w === KILL_ACID ? t('z.acid') : KINDS[w - KILL_ZOMBIE]?.name);
 
-export const HOW = { field: 0, dig: 1, dead: 2, hide: 3 };
+export const HOW = { field: 0, dig: 1, dead: 2, hide: 3, stand: 4 };
 export const MODE = { idle: 0, walk: 1, run: 2, crawl: 3, bash: 4, hidden: 5, dead: 6, rise: 7, air: 8, charge: 9, eat: 10, stagger: 11 };
 export const ATTACK = { AttackR: 0, AttackL: 1, AttackBoth: 2, Bite: 3, CrawlAttack: 3, Slam: 4, Spit: 5, Scream: 6, Leap: 7, Roar: 8 };
 export const ATTACK_CLIPS = ['AttackR', 'AttackL', 'AttackBoth', 'Bite', 'Slam', 'Spit', 'Scream', 'Leap', 'Roar'];

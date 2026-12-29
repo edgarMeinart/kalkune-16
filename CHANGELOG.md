@@ -2,8 +2,17 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2026-12-28
+
+- For the new game: a script makes the burlap sacks of its sandbag walls. This version does not use them. [Details](changelog/2026-12-28-sacks.md)
+
+## 2026-12-27
+
+- This version is no longer supported: its page shows a notice with a button to the [new version](https://github.com/edgarMeinart/Kalkune). [Details](changelog/2026-12-27-moved.md)
+
 ## 2026-12-26
 
+- Ambushes in a local fog, survivors who call for help and shoot back, a horde that comes anywhere and at any hour, journeys whose truth is found on the spot, four old people. [Details](changelog/2026-12-26-ambush.md)
 - Fixed: the soot of a blast stayed in the air over the hole in a wall. It lies only on what is left of the wall now.
 - Fixed: the game stopped when a car or a BTR hit a tree. New keys: E looks round a corner to the right (Q to the left), F uses doors, switches, vehicles and dealers, X fires the radio charges; in a BTR E takes the other gun. Who changed these keys keeps his own.
 - The zombie siege of house 16: 10 waves with bosses, ambushes and a howl; six people who talk, give jobs and events that a language model writes; English, Latvian and Russian; a profile with a code word. [Details](changelog/2026-12-26-zombies.md)

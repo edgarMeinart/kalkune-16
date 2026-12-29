@@ -165,6 +165,12 @@ const MIX = {
   siege_start: [0.5, 0, 0], siege_wave: [0.6, 0, 0], siege_boss: [0.8, 0, 0], siege_win: [0.5, 0, 0], siege_lose: [0.6, 0, 0],
   siege_tension_loop: [0.3, 0, 0], siege_battle_loop: [0.4, 0, 0],
   siege_howl: [1, 90, 3000], siege_howl_near: [1, 25, 600], siege_heart: [0.8, 0, 0], siege_warn: [0.6, 0, 0],
+  // an ambush on the road: the omen in the fog, the attack, the relief; a call for help: the radio, the rocket, the people
+  amb_fog_loop: [0.5, 0, 0], amb_breath: [0.6, 1.5, 20], amb_whisper: [0.45, 1.5, 18], amb_twig: [0.7, 2, 35], amb_crows: [0.8, 8, 250],
+  amb_howl: [0.9, 40, 1500], amb_sting: [0.7, 0, 0], amb_lift: [0.5, 0, 0], amb_engine: [0.8, 3, 60], amb_lure_loop: [0.9, 3, 70],
+  call_radio: [0.4, 0, 0], call_radio_loop: [0.15, 0, 0], call_flare: [1, 20, 1500], call_flare_loop: [0.5, 6, 200], call_fight_far: [1, 120, 3000],
+  call_shout_m: [0.9, 6, 250], call_shout_f: [0.8, 6, 250], call_pain_m: [0.8, 3, 60], call_pain_f: [0.6, 3, 60], call_bandage: [0.7, 1.5, 20],
+  call_relief_m: [0.6, 2, 25], call_relief_f: [0.6, 2, 25],
 };
 const HRTF_RANGE = 40;      // m; a sound farther than this uses the cheap panner
 const SOUND_SPEED = 343;    // m/s; the delay of a sound, and a faster bullet cracks
@@ -260,7 +266,7 @@ export function setupAudio({ camera, doors }) {
 
   // name -> number of takes. The sounds of the siege are 95 MB in the memory: they load when the first one starts.
   let index = null, siege = null;
-  const SIEGE = /^(z|boss|siege)_/;
+  const SIEGE = /^(z|boss|siege|amb|call)_/;
   async function take(want) {
     await Promise.all(Object.entries(await index).filter(([name]) => want(name)).map(async ([name, count]) => {
       buffers.set(name, await Promise.all(Array.from({ length: count }, async (_, i) => {

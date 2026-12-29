@@ -171,7 +171,7 @@ addEventListener('keydown', (e) => {
   menu.keydown(e);
 });
 
-// the 8 looks of the characters (blender/build_chars.py): body and clothes, sent to the server on `join`
+// the 12 looks of the characters (blender/build_chars.py, build_elders.py): body and clothes, sent to the server on `join`
 fetch(asset('chars_meta.json')).then((r) => r.json()).then((m) => {
   menu.setLooks(m.looks.map((l) => l.name), +(localStorage.getItem('k16.look') ?? 0));
 }).catch((e) => console.error('chars_meta.json', e));

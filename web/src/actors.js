@@ -7,8 +7,8 @@ import { GUNS, GUN, HELD, C4, defaultMods, effective, isHeld } from './arsenal.j
 import { createAttachments, findNode, setLegs } from './attachments.js';
 import { RAW, CAPS, capLevels, withIndex, setLevel, positionsOf, valuesOf, decodeLevels, lookLevelsAsync } from './lod.js';
 
-// Characters: MPFB2 humans (CC0) in 8 looks, animated by retargeted Quaternius mocap (CC0), built by
-// blender/build_chars.py (chars_m.glb, chars_f.glb, chars_meta.json). Weapons come from weapons.glb
+// Characters: MPFB2 humans (CC0) in 12 looks, animated by retargeted Quaternius mocap (CC0), built by
+// blender/build_chars.py and build_elders.py (chars_m.glb, chars_f.glb, chars_meta.json). Weapons come from weapons.glb
 // and arsenal.glb (blender/build_props.py), their numbers from arsenal.json, their modules from attachments.js.
 //
 // One clone of a body file per remote player (`Actor`): the look selects the visible clothes, a vertex attribute
@@ -41,6 +41,9 @@ const FAR = 90, NEAR_ANIM = 30;
 const SHADOW_NEAR = 12;     // nearer than this a character is drawn also behind the camera: its shadow is in the view
 const SHADOW_LAYER = 3;     // the body that casts the shadow of the own player: only the shadow cameras see it (lights.js)
 const HAIR = /^(eye|short|ponytail|bob|long|braid|afro)/;      // the meshes of the eyes and of the hair
+const isSkin = (name) => name === 'body' || name.startsWith('skin_');
+// The meshes that a look shows: its clothes and hair, with the shared body or (`own`: the old people) a skin and eyes of its own.
+const lookMeshes = (L) => new Set([...(L.own ? [] : ['body', 'eyes', 'eyebrows', 'eyelashes']), ...L.meshes]);
 
 // The triangles of `g` that the mask `hide` leaves: the fragment shader drops a triangle with a hidden vertex
 // (`int(k16mask + 0.5)`: the same rounding here).
@@ -521,7 +524,7 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
   // cut under them. All meshes of a body file have one frame (the same bind matrix).
   async function lookLevels(look) {
     const L = looks[look], hide = 1 << look, src = bodies[L.body].scene;
-    const keep = new Set(['body', 'eyes', 'eyebrows', 'eyelashes', ...L.meshes]);
+    const keep = lookMeshes(L);
     const parts = [];
     src.traverse((o) => {
       if (!o.isMesh) return;
@@ -529,7 +532,7 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
       if (!keep.has(name) && name !== 'vest') return;
       const g = o.geometry, mat = o.material, hair = HAIR.test(name), layer = !hair && name !== 'vest';
       // the cover rule on the material of actorMaterial: SOFT makes it transparent with an alpha test
-      const cover = layer && name !== 'body' && !SOFT.test(mat.name) && !mat.transparent && !mat.alphaTest;
+      const cover = layer && !isSkin(name) && !SOFT.test(mat.name) && !mat.transparent && !mat.alphaTest;
       if (!g.boundingBox) g.computeBoundingBox();
       if (!g.boundingSphere) g.computeBoundingSphere();
       parts.push({ g, msg: { key: g.uuid, p: positionsOf(g), rp: layer ? valuesOf(g.attributes.position) : null, rn: layer ? valuesOf(g.attributes.normal) : null,
@@ -547,7 +550,7 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
     const L = looks[look] ?? looks[0];
     const B = bodies[L.body];
     const root = SkeletonUtils.clone(B.scene);
-    const keep = new Set(['body', 'eyes', 'eyebrows', 'eyelashes', ...L.meshes]);
+    const keep = lookMeshes(L);
     const meshes = [];
     const vestMeshes = [];
     const used = [];        // the meshes that this look can show
@@ -570,7 +573,7 @@ export async function loadActors({ scene, camera, physics, fx, fpLayer, scope, l
       // static raycast bounds in actor space: the skinned vertices stay within them in every pose
       o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.6);
       o.boundingBox = null;
-      o.userData.kind = isVest ? 'vest' : name === 'body' ? 'skin' : HAIR.test(name) ? 'hair' : 'cloth';
+      o.userData.kind = isVest ? 'vest' : isSkin(name) ? 'skin' : HAIR.test(name) ? 'hair' : 'cloth';
       meshes.push(o);
     });
     for (const o of drop) o.removeFromParent();
