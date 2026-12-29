@@ -149,7 +149,10 @@ def raw_flesh(t, k, fat=True):
         rim = k * (1 - k) * 4
         col = N.mix(col, FAT * (.8 + .25 * f)[:, None], rim * N.step(-.1, .4, g) * .8)
     if t.cfg.get('decay') and fat:
-        fibre = np.sin(p[:, 2] * 1180 + p[:, 0] * 408 + f * 3)
+        # Bundles of muscle read across the torso. On the thinner tissue
+        # of the scalp they break up and give way to the exposed bone.
+        skull = N.step(t.info['head'][2], t.info['head'][2] + .043, p[:, 2])
+        fibre = np.sin(p[:, 2] * 876 + p[:, 0] * 408 + f * 4) * (1 - .86 * skull)
         col *= (1 + .28 * fibre)[:, None]
         t.h += .0009 * k * fibre
         col = N.mix(col, FAT, N.step(.2, .75, f) * N.step(1, .55, k))
@@ -338,7 +341,8 @@ def skin(t):
     bare = N.step(.25, .6, -t.dark + .18 * mid)
     t.mix(N.mix(rgb(.74, .66, .49), rgb(.42, .24, .14), N.step(-.2, .7, N.fbm(p, 45, t.seed + 17, 4))), bare)
     t.mix(rgb(.25, .03, .02), bare * N.step(.1, .6, N.fbm(p, 24, t.seed + 18, 4)) * .8)
-    t.r = N.mix(t.r, .45, bare)
+    t.r = N.mix(t.r, .67, bare)
+    t.h *= 1 - .78 * bare
     t.alpha[:] = 1
 
 

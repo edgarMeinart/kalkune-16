@@ -109,6 +109,19 @@ def footwear(st, part):
     st.push(part)
 
 
+def clench(st, lip, pull):
+    """Press the lips together and pull one corner up towards the cheek."""
+    s = st.S / 1.77
+    p = st.co['body']
+    x, y, z = ((p - lip) / s).T
+    line = z - .002 * np.sin(x * 74)
+    press = bell(line, .015) * bell(x, .031) * N.step(.022, .003, y)
+    corner = bell(x - np.sign(pull) * .026, .016) * bell(z, .024) * N.step(.03, 0, y)
+    p[:, 2] += s * (-.36 * line * press + abs(pull) * corner)
+    p[:, 1] += s * (.003 * corner - .002 * press)
+    st.push('body')
+
+
 def snarl(st, mouth, seed):
     """Retract the lips and expose the incisors through an uneven opening."""
     s = st.S / 1.77
@@ -270,10 +283,14 @@ def soles(ob, st):
         p[on, 2] -= sole * np.minimum(z - .001, ankle * .20)
         # Re-establish a heel and a toe contact patch even on the coarsest
         # mesh. A collapsed heel can otherwise rest on a single high point.
-        for region in (y < arch - .20 * ankle, y > st.H[foot][1] + .1 * ankle):
+        for front, region in ((True, y < arch - .20 * ankle), (False, y > st.H[foot][1] + .1 * ankle)):
             candidates = np.flatnonzero(on)[region]
             if len(candidates):
                 patch = candidates[np.argsort(p[candidates, 2])[:3]]
-                p[patch, 2] = .001
+                # The forefoot bears the last part of the stride. Its tread
+                # extends 0.45 mm past the arch and follows the ball alone.
+                p[patch, 2] = .00055 if front else .001
+                weights[patch] = 0
+                weights[patch, st.bones.index(ball if front else foot)] = 1
     set_co(ob, p)
     set_weights(ob, weights, st.bones)

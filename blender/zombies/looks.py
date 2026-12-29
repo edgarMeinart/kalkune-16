@@ -437,16 +437,20 @@ def avg_jacket(st):
       targets={'head/head-round': 1.0, 'head/head-fat-incr': .3, 'nose/nose-curve-concave': 1.0, 'nose/nose-point-up': .8, 'nose/nose-scale-vert-decr': .7,
                'chin/chin-prominent-decr': .9, 'chin/chin-height-decr': .6, 'eyes/l-eye-trans-down': .5, 'ears/r-ear-wing-incr': 1.0, 'ears/l-ear-wing-incr': 1.0,
                'asym/asym-cheek-1-l': .8, 'mouth/mouth-lowerlip-volume-incr': .9},
-      budget=dict(body=7000, cloth=3200, locks=1000, teeth=800, tongue=60, bone=700),
+      posture=(1.78, -.013, 6, 8),
+      budget=dict(body=8180, cloth=3650, locks=864, bone=780),
       paint=dict(tone='yellow', veins=.9, sores=.8, peel=.5, sockets=.9,
                  cloth=dict(top=(.78, .71, .52), legs=(.47, .42, .34), grime=.7, mud=.35, logo='white'), hair=dict(colour=(.24, .20, .15), thin=.5)))
 def avg_vest(st):
     """A torn white undershirt, the shoulder bitten to the bone, ribs on the right side, barefoot."""
-    st.jaw(25, 4)
-    st.refine()
+    sculpt.tailor(st)
+    sculpt.clench(st, mouth(st), .007)
     rib_relief(st, .003, .003)
     st.keep_skin()
-    st.tufts(scalp(st), 130, .035, 65, .018)
+    # A balding close crop with a horseshoe of hair around the ears.
+    h = st.H['head']
+    st.tufts(lambda p, n: (p[:, 2] > h[2] + .034) & (p[:, 1] > h[1] - .009)
+             & (p[:, 2] < h[2] + .108), 72, .031, 65, .014)
     c, n = st.at('spine_02', .55, (-.95, -.45, 0))
     st.crater(c, n, .080, .030, 61, stretch=(Z, 1.15), limb='spine')
     st.rib_cage(c, side=-1, rows=range(2, 6), top=st.H['spine_03'][2] + .07, gap=.034, r=.0068)
@@ -456,8 +460,7 @@ def avg_vest(st):
     st.tube('bone', 'bone', [a + (b - a) * t for t in np.linspace(0, 1.1, 7)], .0085, 'skin', 63, 7, .2)
     f, n = st.at('head', .30, (.8, -.55, 0), outside=True)
     st.crater(f, n, .028, .009, 64, limb='head')
-    m = mouth(st)
-    face_hole(st, m + (.034, .012, .006), .024, 66, (1, 1.4, 1.1))
+    st.stain(mouth(st) + (.024, .002, -.012), .029, .58)
     rags(st, 'male_casualsuit06', hem=.565, sleeve=(.12, .16), holes=[(c, .10), (s, .085), (st.at('spine_01', .4, (.6, -.8, 0))[0], .045),
          (st.at('calf_r', .05, FRONT)[0], .06), (st.at('spine_02', .3, BACK)[0], .06, (1, 1, 1.6))], legs=(.13, .06), seed=29, rough=.045)
     st.stain(mouth(st) + (.01, -.01, -.12), .11, 1.0)
