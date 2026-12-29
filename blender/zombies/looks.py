@@ -470,17 +470,20 @@ def avg_vest(st):
       targets={'head/head-oval': 1.0, 'head/head-fat-decr': .8, 'nose/nose-hump-incr': 1.0, 'nose/nose-point-down': 1.0, **both('cheek/*cheek-volume-decr', 1.0),
                'chin/chin-prominent-incr': .9, 'forehead/forehead-scale-vert-incr': .9, 'forehead/forehead-temple-decr': 1.0, **both('eyes/*eye-bag-incr', 1.0),
                'asym/asym-mouth-1-r': 1.0},
-      budget=dict(body=3700, cloth=5000, shoes=700, locks=1000, teeth=900, tongue=80),
+      posture=(1.83, .038, 3, 10),
+      budget=dict(body=5410, cloth=4920, shoes=780, locks=1176, teeth=850, tongue=90),
       paint=dict(tone='purple', veins=.7, sores=.5, peel=.7, sink=.9, sockets=1.0,
-                 cloth=dict(top=(.50, .50, .53), legs=(.46, .46, .49), grime=.75, mud=.5, damp=.6, contrast=.45), hair=dict(colour=(.42, .41, .38), thin=.5)))
+                 cloth=dict(top=(.21, .235, .29), legs=(.23, .24, .26), grime=.75, mud=.5, damp=.6, contrast=.45), hair=dict(colour=(.42, .41, .38), thin=.5)))
 def avg_suit(st):
     """Buried in his suit: the skull is bare on one side, no lips, earth all over."""
-    st.jaw(18, -5)
-    st.refine()
+    st.jaw(7, -5)
+    sculpt.tailor(st, sleeve=True)
     st.keep_skin()
     f, n = st.at('head', .72, (.75, -.45, .45), outside=True)
     bare_skull(st, f, n, .062, 71)
-    st.tufts(scalp(st), 130, .060, 75, .020, bald=(f, .072))
+    grow = scalp(st, .032)
+    st.locks(98, lambda p, n: grow(p, n) & (np.linalg.norm(p - f, axis=1) > .070),
+             .082, .016, 75, 3, start=(1.1, .06, -.06), stick=.008)
     st.nose_out(76)
     m = mouth(st)
     face_hole(st, m + (.016, .004, -.002), .025, 72, (1.35, 1.3, 1.0), .003)
