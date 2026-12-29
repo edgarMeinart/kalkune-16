@@ -290,18 +290,27 @@ def thin_ribs(st):
       targets={**GAUNT, 'head/head-oval': .9, 'nose/nose-hump-decr': .7, 'nose/nose-width1-incr': .8, 'nose/nose-point-down': .8,
                'chin/chin-prognathism-incr': .9, 'chin/chin-triangle': .8, 'eyebrows/eyebrows-angle-down': .7, 'asym/asym-nose-2-r': .9,
                'mouth/mouth-scale-horiz-incr': .8},
-      budget=dict(socket=170, body=5600, cloth=3400, shoes=900, locks=1000, teeth=700, tongue=110, bone=300, flesh=300),
+      posture=(1.80, .017, -6, 14),
+      budget=dict(socket=170, body=5700, cloth=3540, shoes=900, locks=1700, teeth=760, tongue=110, bone=320, flesh=300),
       paint=dict(tone='purple', veins=.7, sores=.5, peel=.35, sink=.6, dirt=.8, sockets=.95,
-                 cloth=dict(top=(.40, .43, .36), legs=(.42, .40, .40), grime=.75, mud=.35, logo='tint', contrast=.4), hair=dict(colour=(.32, .30, .27), thin=.4)))
+                 cloth=dict(top=(.39, .46, .31), legs=(.26, .30, .30), grime=.75, mud=.35, logo='tint', contrast=.4), hair=dict(colour=(.48, .45, .405), rough=.7)))
 def thin_jaw(st):
     """A ragged jersey, the jaw hangs torn off on one side, the bones of the right forearm are bare."""
     bony(st, .9)
     hollow(st, .9)
-    st.jaw(30, 9, .008)
-    st.refine()
+    st.jaw(27, 11, .008)
+    sculpt.tailor(st, sleeve=True)
     rib_relief(st, .0065)
     st.keep_skin()
-    st.tufts(scalp(st), 130, .045, 15, .018)
+    # A receding, uneven widow’s peak and a longer fringe behind the ears.
+    hairline = scalp(st, .032)
+
+    def fringe(p, n):
+        x, y, z = (p - st.H['head']).T
+        edge = .61 + .22 * np.cos(x * 91 + z * 35) + .17 * N.fbm(p, 18, 19, 3)
+        return hairline(p, n) & ((n[:, 2] < edge) | (y > .046))
+
+    st.locks(141, fringe, .071, .011, 15, 3, start=(-.51, .38, -.7), stick=.0048)
     st.eye_out(1, 15)
     m = mouth(st)
     face_hole(st, m + (-.040, .022, -.012), .024, 14, (1, 1.5, 1.2))
