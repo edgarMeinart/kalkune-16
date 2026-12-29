@@ -9,7 +9,7 @@ A new group of clips is a module blender/zombies/<group>.py that stands in GROUP
                              d.r = the skeleton (bones.Rig), d.skin = points of the skin, d.clip('Idle1') = a clip of the published file.
   SLOW = {names}             optional: loops and slow clips that need only 15 rows a second (an odd number of frames at 30)
   INFO = {name: {...}}       optional: what the game reads as body.info(name): hit (s of the contact), speed (m/s of the feet)
-A texture has 2048 rows at most, and all clips of a skeleton share it: this script counts them and stops when there are too many.
+A texture has 3072 rows at most (each graphics card takes 4096), and all clips of a skeleton share it: this script counts them and stops when there are too many.
 """
 import os
 import sys
@@ -22,14 +22,14 @@ if 'bpy' not in sys.modules:
     except ImportError:         # the clips need only numpy
         sys.modules['bpy'] = types.ModuleType('bpy')
 
-from zombies import climb, clipfile, crush, dodge, doors, pulls, walls     # noqa: E402
+from zombies import climb, clipfile, crush, dodge, doors, on_cars, pulls, walls     # noqa: E402
 from zombies.check import read_clip     # noqa: E402
 from zombies.glb import Glb     # noqa: E402
 from zombies.rigfile import PUB, Skin, rig_of, tracks     # noqa: E402
 
-GROUPS = (climb, doors, dodge, crush, pulls, walls)
+GROUPS = (climb, doors, dodge, crush, pulls, walls, on_cars)
 RIGS = ('thin', 'avg', 'fat', 'fem', 'brute', 'siren', 'glutton')
-MOST_ROWS = 2048
+MOST_ROWS = 3072
 # Clips of zombies_<rig>.glb that no kind of this skeleton plays (game/zombies/kinds.gd, brain.gd, zombies.gd): they take no rows.
 # `Bash` can go out when the page of Kalkune #190 is on main: until then the page plays it at a door.
 NOBODY = {'LieFront', 'GetUpFront', 'DigOut'}
