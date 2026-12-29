@@ -703,40 +703,69 @@ class Maker:
         return self.shout(2.6, .70, 2.0, 20, ((.92, .10, -.12), (.95, .15, .0)), .16, .8)
 
     def spit(self):
-        T, a, h = 1.8, .85 / 1.8, 1.0 / 1.8
-        c = self.new(T)
-        n = c.n
-        heave = keys(n, {0: 0, .12: .5, .2: .2, a: 1, h: -1, h + .16: -.95, 1: 0})      # 1 = leans back, the belly ahead
-        c.P[:, 1] = -.07 * heave * self.k
-        c.P[:, 2] = -(.03 + .06 * np.clip(-heave, 0, 1)) * self.k
-        c.turn('pelvis', X, -8 * heave)
-        c.spine(self.st['bend'] - 20 * heave + 6, 0, 0)
-        c.neck(keys(n, {0: 0, a: -36, h: 18, h + .16: 10, 1: 0}), 0, 0)
-        gag = np.sin(np.arange(n) * 1.7) * keys(n, {0: 0, .1: 1, a: .6, h: 0, 1: 0})
-        c.neck(4 * gag, 0, 0)
-        for s in 'lr':
-            c.hand_to(s, keys(n, {0: (.45, .2, -.75), a: (.52, .30, -.52), h: (.70, -.35, -.42), h + .16: (.68, -.25, -.45), 1: (.45, .2, -.75)}), (.9, -.6, 0))
-            c.fingers(s, .3, .6, .4, 28)
-        self.ends(c, .16, .78)
+        c = self.new(1.8)
+        boss = self.name == 'glutton'
+        # Two dry contractions, a long intake, then a short squeeze at the
+        # instant of release. The Glutton tips sideways under its load.
+        h = 1.0 / 1.8
+        load, push, roll = keys(c.n, {
+            0: (0, 0, 0), .13: (.34, .18, -.4), .21: (.11, -.05, -.27),
+            .33: (.59, .08, .3), h - .09: (1, -.17, 1),
+            h: (-.56, 1, .2), h + .066: (-.82, .76, -.7),
+            .73: (-.44, .54, -.35), .82: (.09, -.12, .25), 1: (0, 0, 0)}).T
+        chin = keys(c.n, {0: 0, .16: -.48, .26: .15, .41: -.64, h - .05: -1,
+                            h: .69, h + .05: 1, .72: .38, .81: .18, .87: -.13, 1: 0})
+        side = -1 if boss else 1
+        c.P[:, 0] = self.k * side * (.087 if boss else .055) * roll
+        c.P[:, 1] = self.k * (.057 * load - .058 * push)
+        c.P[:, 2] = -self.k * (.054 + .044 * load + .102 * push)
+        c.turn('pelvis', X, 10 * push - 6 * load).turn('pelvis', Z, -7 * side * roll)
+        c.spine(self.bearing.back - 13 * load + (24 if boss else 18) * push, 16 * roll * side, -9 * roll * side)
+        c.level(.82, 27 * chin + 7 * push, 7 * roll * side, self.bearing.cant + 5 * chin)
+        for i, hand in enumerate('lr'):
+            swing = keys(c.n, {0: 0, .23: .17, .41: -.28, h - .064: -.43,
+                               h + i * .052: .46, .71: .28, .86: -.13, 1: 0})
+            x = self.bearing.spread + .17 * push
+            y = self.bearing.lead[i] + swing * side
+            z = -.76 + .33 * abs(swing) + .21 * push
+            if boss and i == 0:
+                x, y, z = -.03 + .3 * push, .75 - .17 * load, -.37 - .23 * load
+            walker.hand(c, hand, np.stack((x, y, z), 1), 12 + 19 * swing, .28 + .36 * load - .21 * push)
+        self.ends(c, .12, .82)
         self.plant(c)
         c.hit = 1.0
         return c
 
     def belly_walk(self):
         c = self.new(1.4, True)
-        n = c.n
-        w = wave(n, 1, .02)
-        c.P[:, 0] = .07 * self.k * wave(n, 1, .06)
-        c.P[:, 2] = (-.03 + .018 * wave(n, 2, .1)) * self.k
-        c.turn('pelvis', X, -5).turn('pelvis', Y, 7 * w).turn('pelvis', Z, -10 * wave(n, 1, .2))
-        c.spine(self.st['bend'] + 9, 13 * wave(n, 1, .2), -9 * w)
-        c.level(.6, 6)
-        c.neck(5 * wave(n, 2, .3), 5 * wave(n, 1), 14)
-        for s, o in (('l', .2), ('r', .7)):
-            a = wave(n, 1, o)
-            c.hand_to(s, np.stack([.58 + .04 * wave(n, 1, o + .3), .12 + .20 * a, -.70 + .04 * np.abs(a)], 1), (.9, -.7, 0))
-            c.wrist(s, 15, 10).fingers(s, .28, .5, .35, 29)
-        return self.gait(c, .9 / self.k ** .5, .66, .5, 1.05, (.06, .05), (16, 18), (-4, -3), (20, 24)).close()
+        b = self.bearing
+        boss = self.name == 'glutton'
+        lag = locomotion.delay
+        q = b.second
+        # Pause with both feet down. The pelvis shifts first. The shoulder
+        # rolls over the new support and rebounds as the heel comes up.
+        load, drop = keys(c.n, {0: (.07, .42), .116: (.47, .75), .275: (1, .23),
+                                q - .07: (.26, .12), q + .09: (-.59, 1),
+                                q + .19: (-.98, .51), .89: (-.45, .08)}, True).T
+        ribs = lag(load, b.lag)
+        sway = lag(drop, b.lag)
+        c.P[:, 0] = self.k * b.sway * load
+        c.P[:, 1] = self.k * (.026 - .04 * sway)
+        c.P[:, 2] = -self.k * (.039 + b.drop * drop)
+        c.turn('pelvis', X, -3 + 9 * drop).turn('pelvis', Y, -9 * load).turn('pelvis', Z, 12 * ribs)
+        c.spine(b.back + (17 if boss else 10) * sway, -19 * lag(ribs, 2), 13 * ribs)
+        c.level(.87, 4 + 13 * lag(sway, 2), -8 * lag(ribs, 2), b.cant + 7 * ribs)
+        walker.shoulders(c, 'Zombie_Walk_Fwd_Loop', .17, .37)
+        for i, hand in enumerate('lr'):
+            swing = lag(ribs, 3 + i) * (1 - 2 * i)
+            x = b.spread + .09 * drop
+            y = b.lead[i] + .24 * swing
+            z = -.81 + .109 * abs(swing) + .078 * sway
+            if boss and i == 0:
+                x, y, z = .025 + .072 * swing, .75 - .06 * drop, -.45 - .13 * sway
+            walker.hand(c, hand, np.stack((x, y, z), 1), 18 - 14 * swing, .23 + .16 * sway + .22 * i)
+        return self.gait(c, .9 / self.k ** .5, (q + .112, 1 - q + .148), q, .94,
+                         (.051, .082) if boss else (.087, .044), (17, 11), (-5, -4), (19, 24)).close()
 
     def make(self, only=()):
         fn = {'Idle1': self.idle1, 'Idle2': lambda: locomotion.idle(self, True),
