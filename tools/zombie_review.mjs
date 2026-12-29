@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Run through agent_queue.py run chrome (exclusive for bench). Arguments: Godot checkout, output directory, shots|before|cuts|bench, optional look(s).
+// Run through agent_queue.py run chrome (exclusive for bench). Arguments: Godot checkout, output directory, shots|before|range|cuts|bench, optional look(s).
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -48,8 +48,8 @@ async function shots() {
       await hour(time);
       await gd(`module("weapons").set("_torch",${light === 'lamp'})`);
       await Bun.sleep(650);
-      for (const d of [1.5, 3, 9, 15, 24, 60]) {
-        await view(d, d === 9 ? 1 : d === 24 ? 2 : undefined);
+      for (const d of mode === 'range' ? [60] : [1.5, 3, 9, 15, 24, 60]) {
+        await view(d, d === 9 ? 1 : d === 24 ? 2 : undefined, d === 60 ? -2.35 : .18);
         await shot(`${l.id}-${light}-${d}`);
         if (light === 'day' && [9, 24].includes(d)) {
           await view(d, d === 9 ? 0 : 1);
@@ -58,6 +58,7 @@ async function shots() {
       }
       console.log(light, 'torch', await gd('module("weapons").torch_on()'));
     }
+    if (mode === 'range') continue;
     await hour(12);
     await gd('module("weapons").set("_torch",false)');
     await view(1.5, 0, -2.35);

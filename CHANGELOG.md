@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2026-12-29
+
+- The worker, jacket, vest, suit, one-armed walker and crawler have individual faces, clothing and stance. The walking feet roll over the heel and toe. [Details](changelog/2026-12-29-zombie-avg.md)
+
 ## 2026-12-28
 
 - For the new game: a script makes the burlap sacks of its sandbag walls. This version does not use them. [Details](changelog/2026-12-28-sacks.md)
