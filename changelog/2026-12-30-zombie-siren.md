@@ -1,6 +1,6 @@
 # Let the Siren look through the wet hair
 
-[Kalkune issue 274](https://github.com/edgarMeinart/Kalkune/issues/274)
+[Kalkune issue 274](https://github.com/edgarMeinart/Kalkune/issues/274) · [Pull request #101](https://github.com/edgarMeinart/kalkune-16/pull/101)
 
 The first version had a black curtain of hair over the entire face. Separating the wet fringe from the hair at the back exposes one eye first, then the torn cheek. The pale dress has darker folds, mud at the torn hem and a hole over the ribs.
 
@@ -10,7 +10,7 @@ The 2.12 m Siren runs with a long hooking reach, a tilted head and a short catch
 
 ## Review
 
-The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases) is available to repository editors. The archive `siren-review.zip` contains 31 separate 30 fps films and one continuous reel, 1,552 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `siren-models.zip`.
+The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases/tag/untagged-dcc21398e7f54d70357d) is available to repository editors. The archive `siren-review.zip` contains 31 separate 30 fps films and one continuous reel, 1,552 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `siren-models.zip`.
 
 `blender/zombies/looks.py` and `sculpt.py` separate the two groups of hair. `bake.py` retains wider locks at both distance changes. `locomotion.py` places the wrist against the hair. In `clips.py` the two arms trade the lead while she runs and the neck stays more upright through the deep sob.
 
