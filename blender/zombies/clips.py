@@ -648,59 +648,110 @@ class Maker:
 
     def brute_walk(self):
         c = self.new(1.2, True)
-        n = c.n
-        b = wave(n, 2, .10)
-        w = wave(n, 1, .22)
-        c.P[:, 2] = (-.06 + .025 * b) * self.k
-        c.P[:, 0] = .045 * self.k * wave(n, 1, .05)
-        c.turn('pelvis', X, 10).turn('pelvis', Z, -9 * w).turn('pelvis', Y, 5 * wave(n, 1, .0))
-        c.spine(22 + 3 * b, 17 * w, 9 * wave(n, 1, .05) - 6)
-        c.level(.75, 2)
-        c.neck(3 * b, 0, 6)
-        c.hand_to('r', np.stack([.42 + 0 * w, .12 - .26 * w, -.80 + .08 * np.abs(w)], 1), (.8, -.7, .1))
-        c.wrist('r', 15, 15).fingers('r', .45, .2, .3, 23)
-        c.hand_to('l', np.stack([.42 + 0 * w, .16 + .32 * w, -.72 + .08 * np.abs(w)], 1), (.8, -.7, .1))
-        c.wrist('l', 15, 15).fingers('l', .6, .1, .2, 24)
-        return self.gait(c, 2.0 / self.k, .60, .5, 1.0, (.13, .13), (24, 26), (-10, -10), (14, 16)).close()
+        lag = locomotion.delay
+        q = self.bearing.second
+        # The plated arm shortens the right stride. The left foot breaks
+        # the fall, but the body stays over the right one before it turns.
+        load, drop, stride = keys(c.n, {
+            0: (.16, .55, -1), .08: (.67, .82, -.76), .22: (1, .14, .26),
+            q - .05: (.19, .29, .96), q + .089: (-.79, 1, .79),
+            q + .19: (-1, .64, .26), .81: (-.82, .17, -.52), .92: (-.18, .24, -.86)}, True).T
+        c.P[:, 0] = self.k * .096 * load
+        c.P[:, 1] = self.k * (.016 - .041 * drop)
+        c.P[:, 2] = -self.k * (.052 + .091 * drop)
+        c.turn('pelvis', X, 8 + 7 * drop).turn('pelvis', Z, 14 * stride).turn('pelvis', Y, -6 * load)
+        c.spine(16 + 12 * lag(drop, 2), -25 * lag(stride, 2), 11 * lag(load, 2) - 5)
+        c.level(.85, 5 + 13 * lag(drop, 4), -9 * lag(stride, 4), 7 - 5 * load)
+        walker.shoulders(c, 'Zombie_Walk_Fwd_Loop', .22, .39)
+        heavy = lag(stride, 4)
+        walker.hand(c, 'r', np.stack((.37 + .08 * load, .08 - .24 * heavy, -.86 + .07 * drop), 1),
+                    19 + 10 * heavy, .73 + .11 * drop, (.81, -.75, -.25))
+        walker.hand(c, 'l', np.stack((.36 - .10 * load, .28 + .42 * lag(stride, 2), -.67 + .14 * stride), 1),
+                    6 - 20 * stride, .24 + .12 * lag(drop, 3))
+        return self.gait(c, 2.0 / self.k, (q + .059, 1 - q + .032), q, .94,
+                         (.15, .076), (33, 18), (-7, -5), (11, 19)).close()
 
     def charge(self):
         c = self.new(.7, True)
-        n = c.n
-        b = wave(n, 2, .10)
-        w = wave(n, 1, .22)
-        c.P[:, 2] = (-.12 + .05 * b) * self.k
-        c.turn('pelvis', X, 30).turn('pelvis', Z, -12 * w)
-        c.spine(28 + 6 * b, 12 + 14 * w, -6 + 6 * w)
-        c.level(.8, 12)
-        c.neck(5 * b, -10, 0)
-        # the great arm goes ahead as a ram
-        c.hand_to('r', np.stack([.10 + 0 * w, .62 + .05 * w, -.10 + .05 * b], 1), (1, .3, -.1))
-        c.wrist('r', 30, 40).fingers('r', .95, 0, 0, 25)
-        c.hand_to('l', np.stack([.45 + 0 * w, .10 + .55 * w, -.50 + .20 * np.abs(w)], 1), (.7, -.8, .1))
-        c.wrist('l', 10, 10).fingers('l', .9, 0, 0, 26)
-        return self.gait(c, 7.0 / self.k, .33, .5, .95, (.24, .24), (44, 44), (0, 0), (8, 8), ahead=.06, soft=.5).close()
+        # Shoulder first, low over the leading knee. The elbow locks on
+        # landing and the off hand keeps the heavy side from spinning out.
+        lag = locomotion.delay
+        q = .465
+        drop, turn = keys(c.n, {0: (.42, -1), .123: (.79, -.45), .298: (0, .72),
+                                q: (.53, 1), .603: (1, .58), .828: (.13, -.83)}, True).T
+        c.P[:, 0] = self.k * .058 * lag(-turn, 2)
+        c.P[:, 2] = -self.k * (.069 + .117 * drop)
+        c.turn('pelvis', X, 24 + 6 * drop).turn('pelvis', Z, 16 * turn)
+        c.spine(23 + 9 * lag(drop, 1), 13 - 21 * lag(turn, 1), -5 + 6 * turn)
+        c.level(.9, 8 + 9 * lag(drop, 2), -12 - 4 * turn, 6 * lag(turn, 2))
+        guard = lag(drop, 2)
+        walker.hand(c, 'r', np.stack((.06 - .085 * turn, .68 + .11 * guard, -.09 + .104 * guard), 1),
+                    -26 + 9 * guard, .84 + .1 * guard, (1, .23, -.12), 40)
+        arm = lag(turn, 2)
+        walker.hand(c, 'l', np.stack((.37 - .12 * turn, .067 + .69 * arm, -.43 + .26 * abs(arm)), 1),
+                    10 - 13 * arm, .53 + .24 * guard)
+        return self.gait(c, 7.0 / self.k, (.299, .34), q, .82,
+                         (.31, .224), (46, 37), (0, 0), (7, 11), ahead=.06, soft=.5).close()
 
     def slam(self):
-        T, a, h = 2.1, 1.0 / 2.1, 1.16 / 2.1
-        c = self.new(T)
-        n = c.n
-        lean = keys(n, {0: 0, a * .6: -.9, a: -1, h: 1, h + .10: 1.12, h + .22: 1.05, 1: 0})
-        c.P[:, 1] = -.12 * lean * self.k
-        c.P[:, 2] = -keys(n, {0: .02, a * .3: .12, a: .02, h: .24, h + .10: .30, h + .2: .27, 1: .02}) * self.k
-        c.turn('pelvis', X, 10 + 16 * lean)
-        c.spine(12 + 32 * lean, keys(n, {0: 0, a: -14, h: 8, 1: 0}), 0)
-        c.level(.75, keys(n, {0: 0, a: -10, h: 6, 1: 0}))
-        for s, d in (('r', 0.0), ('l', .04)):
-            c.hand_to(s, keys(n, {0: (.35, .2, -.8), a * .35: (.45, .35, -.55), a * .75: (.30, .10, .86), a: (.22 + d, -.10, .94), (a + h) / 2: (.16, .60, .70),
-                                  h: (.12, .80, -.52), h + .10: (.12, .74, -.62), h + .22: (.14, .70, -.62), 1: (.35, .2, -.8)}), (1, .1, -.1))
-            c.wrist(s, keys(n, {0: 5, a: -30, h: 20, 1: 5}), 20).fingers(s, .92, 0, 0, 27)
-        self.ends(c, .16, .80)
-        self.plant(c, pitch=(0, 26 * np.clip(lean, 0, 1)))
+        c = self.new(2.1)
+        n, h = c.n, 1.16 / 2.1
+        # Counter-squat, lift with the trunk, then throw the elbows. The
+        # support arm catches up just after the plated knuckles.
+        load, sink, lean, twist = keys(n, {
+            0: (0, 0, 0, 0), .154: (-.75, .48, .24, -.39), .31: (-1, .11, -.57, -1),
+            .411: (-.48, .02, -.86, -.85), h - .08: (.38, .23, -.09, -.16),
+            h: (.94, 1, 1., .69), h + .028: (1, .954, 1.008, .84), .675: (.84, .805, .89, .57),
+            .76: (.44, .91, .71, .18), .873: (-.13, .16, -.09, -.22), 1: (0, 0, 0, 0)}).T
+        c.P[:, 0] = self.k * .109 * load
+        c.P[:, 1] = -self.k * .129 * lean
+        c.P[:, 2] = -self.k * (.036 + .3553 * sink)
+        c.turn('pelvis', X, 10 + 16 * lean).turn('pelvis', Z, 9 * twist)
+        catch = keys(n, {0: 0, h - .036: 0, h: 0.0, h + .028: 1, .641: .74, .763: 0, 1: 0})
+        c.spine(10 + 44 * lean + 9.5 * catch, 15 * twist, -5 + 9 * load + 19 * catch)
+        snap = keys(n, {0: 0, .35: -16, .49: -5, .61: 24, .69: 8, .83: 14, .91: -5, 1: 0})
+        c.level(.78, snap, 9 * twist, 6 - 11 * load)
+        for hand, d in (('r', 0.), ('l', .018)):
+            strike = h + d
+            arc = keys(n, {
+                0: (.35, .2, -.8), .147: (.55, .36, -.57), .30 + d: (.34, .37, .82),
+                .424 + d: (.215, -.09, .95), strike - .065: (.16, .88, .43),
+                strike: (.095, .41 - 4.5 * d, -.89 - 2 * d), strike + .05: (.14, .51, -.7),
+                .695: (.16, .75, -.48), .79 + d: (.42, .28, -.66), .91: (.39, -.13, -.84), 1: (.35, .2, -.8)})
+            curl = keys(n, {0: .35, .34: .13, .48: .93, strike: .98, .73: .64, .88: .25, 1: .35})
+            walker.hand(c, hand, arc, 6 - 13 * lean, curl, (1, .11, -.13), 21)
+        self.ends(c, .135, .84)
+        step = walker.step(c, .311, h - .036, .74, .945, -.195, .10) * self.k
+        self.plant(c, l=step, pitch=(0, 25 * np.clip(lean, 0, 1)))
         c.hit = 1.16
-        return c
+        return walker.settle(self, c)
 
     def roar(self):
-        return self.shout(2.6, .70, 2.0, 20, ((.92, .10, -.12), (.95, .15, .0)), .16, .8)
+        c = self.new(2.6)
+        n, h = c.n, .8 / 2.6
+        # It folds over its chest for breath. Two pulses of the cry travel
+        # down the ribs, and the large hand is last to come to rest.
+        breath, roll, open_ = keys(n, {
+            0: (0, 0, 0), .124: (-.62, -.73, -.32), .203: (-1, -.53, -.37),
+            h: (.79, .41, .83), .38: (1, .84, 1), .485: (.65, .71, .86),
+            .562: (.93, .12, .95), .695: (.54, -.67, .74), .79: (-.27, -.33, .28),
+            .87: (-.06, .25, -.04), 1: (0, 0, 0)}, False).T
+        rasp = np.sin(c.t * 72) * np.clip(breath, 0, 1)
+        c.P[:, 0] = .087 * self.k * roll
+        c.P[:, 1] = self.k * (.054 * breath - .026)
+        c.P[:, 2] = -self.k * (.112 - .087 * breath)
+        c.turn('pelvis', X, 9 - 5 * breath).turn('pelvis', Z, -9 * roll)
+        c.spine(15 - 24 * breath + 1.5 * rasp, 17 * roll, -7 + 7 * roll)
+        c.level(.71, 7 - 35 * breath + 4 * rasp, -21 * roll, 6 + 9 * breath)
+        for hand, side in (('l', 1), ('r', -1)):
+            x = .37 + .37 * open_ + .04 * roll
+            y = .18 - .44 * breath
+            z = -.71 + (.54 if side > 0 else .38) * open_ + .084 * roll * side
+            walker.hand(c, hand, np.stack((x, y, z), 1), 12 + 19 * open_, .46 - .35 * open_ + .09 * rasp)
+        self.ends(c, .15, .83)
+        self.plant(c)
+        c.hit = .8
+        return walker.settle(self, c)
 
     def spit(self):
         c = self.new(1.8)

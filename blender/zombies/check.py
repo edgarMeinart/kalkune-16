@@ -219,6 +219,19 @@ def feet(d, look):
     return skin, {s: parts[s][keep] for s in parts}
 
 
+def impact(d, c, hit):
+    """The Brute hits the ground with the plated fist, then catches itself with the other hand."""
+    skin = Skin(d.g, d.r, mesh='z_brute')
+    main = skin.j[np.arange(len(skin.j)), skin.w.argmax(1)]
+    points = skin.points(c)
+    for side, beat in (('r', round(hit * FPS)), ('l', round(hit * FPS) + 1)):
+        fingers = [i for i, b in enumerate(d.r.bones) if b.endswith('_' + side)
+                   and b.startswith(('hand', 'thumb', 'index', 'middle', 'ring', 'pinky'))]
+        low = points[:, np.isin(main, fingers), 2].min(axis=1)
+        print('  Slam', side, 'hand at frame', beat, '%.3f mm' % (low[beat] * 1000))
+        ok(np.argmin(low) == beat and 0 <= low[beat] < .005, 'Slam ground contact', side, low.min(), np.argmin(low))
+
+
 def contract(rig, meta, reference):
     """Read back every motion and compare to the unmodified live rig and metadata."""
     from build_clips import Files
@@ -276,6 +289,8 @@ def contract(rig, meta, reference):
                 point += Q.rot(c.g(bone), np.array([0, -.106, -.04]))
             frame = np.argmin(point[:, 1])
             ok(abs(frame - info['hit'] * FPS) < .501, rig, name, bone, 'peak at', frame, 'event', info['hit'])
+        if name == 'Slam' and any(a['id'] == 'brute' for a in specs):
+            impact(d, c, info['hit'])
         if name not in moves:
             # DigOut deliberately begins below the map.
             if name != 'DigOut':
