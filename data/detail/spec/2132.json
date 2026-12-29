@@ -12,12 +12,12 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 1,
- "attic": true,
+ "storeys": 2,
+ "attic": false,
  "wall": {
   "mat": "silicate",
   "colour": "#d8d8d0",
-  "colour2": "#9b4a2e",
+  "colour2": "#b5502f",
   "wear": 1
  },
  "plinth_h": 0.3,
@@ -31,12 +31,6 @@
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
  "features": [
-  {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.5,
-   "w": 2.4
-  },
   {
    "kind": "downpipe",
    "side": "street",
@@ -139,13 +133,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.28,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

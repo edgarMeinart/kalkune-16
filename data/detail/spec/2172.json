@@ -233,6 +233,27 @@
   "door on the right side: no photo shows one"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.1,
+   "w": 4,
+   "d": 2.5,
+   "h": 2.2,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "sheet",
+    "colour": "#2f6b4a"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

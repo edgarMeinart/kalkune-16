@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#a0622e",
+  "colour": "#b0742f",
   "colour2": null,
   "wear": 2
  },
@@ -115,29 +115,25 @@
    "side": "right",
    "win": [
     {
+     "u": 0.3,
+     "floor": 0,
      "w": 1.2,
-     "h": 1.3,
-     "sill": 0.8,
-     "type": "one_sash",
-     "u": 0.75,
-     "floor": 0
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash"
     },
     {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.33,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -200,7 +196,10 @@
   "door on the right side: no photo shows one",
   "right: window at u 0.25, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#6b4a2e"
+ },
  "parts": [],
  "bare": []
 }

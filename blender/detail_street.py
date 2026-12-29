@@ -44,7 +44,7 @@ PRIORITY = {'main': 4, 'street': 3, 'service': 2, 'track': 1, 'path': 0}
 TONE = {'asphalt': (0.085, 0.080, 0.075), 'asphalt_old': (0.125, 0.120, 0.112), 'gravel': (0.215, 0.195, 0.165), 'dirt': (0.150, 0.112, 0.076), 'mud': (0.085, 0.063, 0.044),
         'concrete_slab': (0.330, 0.315, 0.290), 'sett': (0.170, 0.160, 0.150), 'puddle': (0.030, 0.030, 0.028)}
 # the loose roads as the photos of 2011 show them: dry sand, warm and lighter than the grass (the sky of the game makes them bluer)
-LOOSE = {'gravel': (0.415, 0.287, 0.172), 'dirt': (0.355, 0.213, 0.112)}
+LOOSE = {'gravel': (0.465, 0.312, 0.176), 'dirt': (0.385, 0.224, 0.112)}
 EDGE = (0.128, 0.115, 0.062)    # grass that ends in soil: what autumn.js makes of the grass at the border of two materials
 SOFT = (RD_DIRT, RD_MUD, RD_GRAVEL) = tuple('k16_dt_rd_' + n for n in ('dirt', 'mud', 'gravel'))
 PAVED = -3                      # the tag of the ground that detail_pave.py makes
@@ -909,13 +909,13 @@ class Roads:
         """The potholes of a road: (s, offset, radius, depth, sharp edge)."""
         w.holes = []
         for k, g in enumerate(w.segs):
-            n = [0, 2, 5, 9][min(3, g['potholes'])] * (g['s1'] - g['s0']) / SEG
-            n = int(n + h01(w.id, k, 'n'))
             hard = g['surface'].startswith('asphalt')
+            n = ([0, 3, 7, 12] if hard else [0, 2, 5, 9])[min(3, g['potholes'])] * (g['s1'] - g['s0']) / SEG
+            n = int(n + h01(w.id, k, 'n') * (g['potholes'] > 0))
             for q in range(n):
                 for tri in range(6):
                     r = lambda *a: h01(w.id, k, q, tri, *a)
-                    rad = (0.24 + 0.42 * r('r')) * (1.0 if hard else 1.15)
+                    rad = 0.26 + 0.55 * r('r') ** 1.6 if hard else (0.24 + 0.42 * r('r')) * 1.15
                     s = g['s0'] + 0.8 + r('s') * (g['s1'] - g['s0'] - 1.6)
                     room = w.half - rad - (0.75 if g['broken'] else 0.45)
                     if g['s1'] - g['s0'] < 2 or room < 0:
@@ -924,8 +924,12 @@ class Roads:
                     o = (1 if r('o') < 0.5 else -1) * min(room, g['gauge'] / 2 + 0.5 * (r('p') - 0.5)) if r('t') < 0.7 or not hard else (2 * r('o') - 1) * room
                     if w.surface == 'asphalt' and w.half > 2.7 and hard:
                         o = (1 if r('l') < 0.5 else -1) * min(room, w.half / 2 + (1 if r('m') < 0.5 else -1) * 0.75)
-                    if all(math.hypot(s - a, o - b) > rad + c + 0.5 for a, b, c, *_ in w.holes):
-                        w.holes.append((s, o, rad, (0.045 + 0.035 * r('d')) if hard else 0.04 + 0.04 * r('d'), hard, r('wet') < 0.33 * g['puddles']))
+                    if hard and w.holes and w.holes[-1][4] and r('row') < 0.6 and tri < 3:      # the next one breaks out behind the last
+                        s, o = w.holes[-1][0] + w.holes[-1][2] + rad + 0.35 + 0.9 * r('gap'), w.holes[-1][1] + 0.5 * (r('off') - 0.5)
+                        if s > g['s1'] - 0.8 or abs(o) > room:
+                            continue
+                    if all(math.hypot(s - a, o - b) > rad + c + (0.25 if hard else 0.5) for a, b, c, *_ in w.holes):
+                        w.holes.append((s, o, rad, (0.055 + 0.035 * r('d')) if hard else 0.04 + 0.04 * r('d'), hard, r('wet') < max(0.33 * g['puddles'], 0.45 if hard else 0.0)))
                         break
 
     def _plan_pools(self, w):
@@ -958,7 +962,8 @@ class Roads:
         out = []
         for q in range(n):
             a = 2 * math.pi * q / n
-            r = rad * f * (0.82 + 0.30 * float(noise(q * 0.9, seed=int(s * 100) & 0xffff)))
+            t = float(noise(q * (1.9 if hole[4] else 0.9), seed=int(s * 100) & 0xffff))
+            r = rad * f * (0.50 + 0.30 * t + 0.32 * h01(int(s * 100), q, 'rag') if hole[4] else 0.82 + 0.30 * t)      # asphalt breaks out in corners
             c, d = r * math.cos(a), r * 0.85 * math.sin(a)
             out.append((x + ux * c - uz * d, z + uz * c + ux * d))
         return out
@@ -1900,7 +1905,7 @@ def decal_atlas(size=1024):
         out[s] = np.concatenate([np.array(c0) * (1 - k) + np.array(c1) * k, a[..., None]], 2)
     # worn paint
     s, t, x, y = row('line')
-    a = smooth(np.minimum(t, 1 - t) * 9) * (0.35 + 0.6 * smooth((0.55 * fine[s] + 0.45 * wrap(x, y, 32, 51) - 0.36) * 6))
+    a = smooth(np.minimum(t, 1 - t) * 14) * (0.66 + 0.34 * smooth((0.55 * fine[s] + 0.45 * wrap(x, y, 32, 51) - 0.36) * 6))
     out[s] = np.stack([0.86 + 0 * a, 0.86 + 0 * a, 0.82 + 0 * a, a], 2)
     # a joint sealed with tar
     s, t, x, y = row('tar')
@@ -3358,6 +3363,8 @@ def _on_road(R, Q, low=False):
             bad |= np.abs(w.project(Q[:, 0], Q[:, 1])[0]) < w.half
     if R.pave:                                                 # low: only where the wheels run
         import detail_pave
+        if low and bad.any():                                  # beside a measured carriageway its edge counts, not the width of the map
+            bad &= ~R.pave.near(Q, 1.5, low=True)
         bad |= detail_pave.measured(Q, 0.0, True) if low else R.pave.paved(Q, 0.0)
     return bad
 

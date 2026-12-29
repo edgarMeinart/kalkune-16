@@ -15,8 +15,8 @@
  "storeys": 1,
  "attic": true,
  "wall": {
-  "mat": "boards_h",
-  "colour": "#7f8a96",
+  "mat": "plaster",
+  "colour": "#8f949a",
   "colour2": "#5e4a3c",
   "wear": 2
  },
@@ -26,10 +26,14 @@
   "mat": "slate",
   "colour": "#5a5550",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#8b8d8c"
+  }
  },
  "frame_colour": "#e8e8e4",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "gas_pipe",
@@ -219,7 +223,10 @@
   "street: window at u 0.30, floor 0 left out (no room)",
   "street: window at u 0.60, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#4a3d33"
+ },
  "parts": [],
  "bare": []
 }

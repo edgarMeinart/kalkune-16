@@ -12,11 +12,11 @@
  "visible": true,
  "confidence": 0.7,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d2c4",
+  "colour": "#d9d0bf",
   "colour2": "#a8452f",
   "wear": 1
  },
@@ -68,7 +68,24 @@
  "facades": [
   {
    "side": "street",
-   "win": [],
+   "win": [
+    {
+     "w": 1.5,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.3,
+     "floor": 1
+    },
+    {
+     "w": 1.5,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.7,
+     "floor": 1
+    }
+   ],
    "door": null,
    "balcony": [],
    "inferred": false

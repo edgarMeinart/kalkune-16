@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8cfb8",
+  "colour": "#b9a47c",
   "colour2": null,
   "wear": 2
  },
@@ -40,6 +40,11 @@
    "kind": "downpipe",
    "side": "street",
    "u": 0.5
+  },
+  {
+   "kind": "antenna",
+   "side": "left",
+   "u": 0.1
   }
  ],
  "fence": {

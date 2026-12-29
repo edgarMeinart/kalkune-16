@@ -36,12 +36,6 @@
    "side": "street",
    "u": 0.3,
    "w": 1.6
-  },
-  {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.3,
-   "w": 1.6
   }
  ],
  "fence": {

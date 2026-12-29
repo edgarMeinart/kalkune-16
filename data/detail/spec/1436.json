@@ -40,6 +40,11 @@
    "kind": "gas_pipe",
    "side": "street",
    "u": 0.95
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.5
   }
  ],
  "fence": {

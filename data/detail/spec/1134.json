@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d0bf",
+  "colour": "#cdbf9f",
   "colour2": null,
   "wear": 1
  },
@@ -25,17 +25,12 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#4a4a44",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#e8e8e0",
  "nalichnik": false,
  "features": [
-  {
-   "kind": "lean_to",
-   "side": "left",
-   "u": 0.1
-  },
   {
    "kind": "number_plate",
    "side": "street",
@@ -109,13 +104,9 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.37,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -143,14 +134,6 @@
      "type": "one_sash",
      "u": 0.833,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -191,9 +174,13 @@
   }
  ],
  "notes": [
-  "door on the left side: no photo shows one"
+  "door on the left side: no photo shows one",
+  "ridge across -> along: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#4a3a30"
+ },
  "parts": [],
  "bare": []
 }

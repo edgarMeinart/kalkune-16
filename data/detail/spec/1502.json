@@ -51,6 +51,12 @@
    "kind": "number_plate",
    "side": "street",
    "u": 0.12
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.2,
+   "colour": "#4a2f2c"
   }
  ],
  "fence": {
@@ -79,14 +85,6 @@
   {
    "side": "street",
    "win": [
-    {
-     "u": 0.3,
-     "floor": 0,
-     "w": 1.2,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "two_sash"
-    },
     {
      "u": 0.78,
      "floor": 0,
@@ -119,8 +117,11 @@
    },
    "balcony": [
     {
-     "u": 0.72,
-     "floor": 1
+     "u": 0.7,
+     "floor": 1,
+     "w": 6,
+     "rail": "bars",
+     "inside": true
     }
    ],
    "inferred": false
@@ -241,7 +242,10 @@
   }
  ],
  "notes": [],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#5a4a3c"
+ },
  "parts": [],
  "bare": []
 }

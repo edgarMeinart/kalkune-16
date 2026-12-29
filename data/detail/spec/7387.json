@@ -1,7 +1,7 @@
 {
  "id": 7387,
  "addr": "Birķeneļu iela 9B, Daugavpils",
- "inferred": true,
+ "inferred": false,
  "road": 39066583,
  "street_normal": [
   0.3001,
@@ -9,118 +9,114 @@
  ],
  "length": 11.41,
  "width": 6.13,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.45,
  "kind": "house",
  "storeys": 1,
- "attic": true,
+ "attic": false,
  "wall": {
-  "mat": "plaster",
-  "colour": "#b9b09c",
+  "mat": "silicate",
+  "colour": "#e8e8e4",
   "colour2": null,
   "wear": 2
  },
- "plinth_h": 0.4,
+ "plinth_h": 0.3,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#83847f",
+  "colour": "#6b6b68",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 0
  },
- "frame_colour": "#e8e6df",
+ "frame_colour": "#5a6b7a",
  "nalichnik": false,
- "features": [],
+ "features": [
+  {
+   "kind": "gas_pipe",
+   "side": "street",
+   "u": 0.8
+  },
+  {
+   "kind": "meter_box",
+   "side": "street",
+   "u": 0.9
+  }
+ ],
  "fence": null,
- "plants": [],
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.85,
+   "dist": 3,
+   "h": 3
+  },
+  {
+   "kind": "lilac",
+   "u": 0.2,
+   "dist": 4,
+   "h": 3
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 0
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash"
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
-     "floor": 0
+     "u": 0.75,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash"
     }
    ],
    "door": {
-    "u": 0.66,
-    "style": "board",
-    "canopy": true
+    "u": 0.12,
+    "style": "metal",
+    "canopy": false
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.75,
-     "floor": 0
-    },
-    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash",
      "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "floor": 0
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.5,
+    "style": "metal",
+    "canopy": false
+   },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.75,
-     "floor": 0
-    },
-    {
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash",
      "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "floor": 0
     }
    ],
    "door": null,
@@ -131,19 +127,11 @@
    "side": "back",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.833,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "one_sash",
+     "u": 0.25,
      "floor": 0
     }
    ],
@@ -158,11 +146,19 @@
    "date": "2011-09",
    "pano": "7YJiEGSIctnoMTr8ePI3ew",
    "dist": 14.8
+  },
+  {
+   "file": "7387_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "1DebLdlnR46Qjsj4PDB8Rg",
+   "dist": 25.2
+  },
+  {
+   "file": "7387_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "5doprGg0T2bCO-KM7CtZIQ",
+   "dist": 28.1
   }
  ],
- "notes": [
-  "the photos do not show the house",
-  "storeys 2 -> 1: the scan gives 5.18 m",
-  "door on the street side: no photo shows one"
- ]
+ "notes": []
 }

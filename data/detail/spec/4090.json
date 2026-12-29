@@ -103,13 +103,9 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.72,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -213,6 +209,27 @@
   "left: window at u 0.75, floor 0 left out (no room)"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.5,
+   "w": 6,
+   "d": 3,
+   "h": 2.6,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_h",
+    "colour": "#b8b8b0"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

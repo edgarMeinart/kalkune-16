@@ -24,12 +24,12 @@
 
 ],
 "things":[
-{"id":"pole:-167_-788","kind":"pole","x":-167.0,"z":-788.2,"yaw":161.7,"h":7.6,"source":"lidar","post":"wood","wires":[]}
+{"id":"pole:-167_-788","kind":"pole","x":-167.0,"z":-788.2,"yaw":161.7,"h":7.6,"source":"photo","photos":["r39016375_0f_2019-08.webp","r39016375_0b_2019-08.webp","r39016375_3f_2011-09.webp","r39016375_3b_2011-09.webp"],"post":"concrete","wires":[]}
 ],
 "quality":[
 {"road":39016375,"s0":125.0,"s1":150.0,"measured":false,"photo":true,"why":"both edges by rule","photos":["r39016375_5f_2011-09.webp","r39016375_5b_2011-09.webp"],"surface":"gravel","wear":2,"potholes":1,"ruts":{"depth":0.03,"gauge":1.5,"grass_mid":false},"puddles":0,"shoulder":"grass","loose_stone":2},
 {"road":39016375,"s0":150.0,"s1":168.1,"measured":false,"photo":true,"why":"one edge by rule","photos":["r39016375_6f_2011-09.webp","r39016375_6b_2011-09.webp"],"surface":"gravel","wear":2,"potholes":0,"ruts":{"depth":0.03,"gauge":1.5,"grass_mid":false},"puddles":0,"shoulder":"grass","loose_stone":2},
-{"road":39016375,"s0":187.64,"s1":200.0,"measured":true,"photo":false},
+{"road":39016375,"s0":187.64,"s1":200.0,"measured":true,"photo":true,"photos":["r39016375_7f_2011-09.webp","r39016375_7b_2011-09.webp"],"surface":"dirt","wear":2,"potholes":1,"ruts":{"depth":0.04,"gauge":1.5,"grass_mid":false},"puddles":0,"shoulder":"grass","loose_stone":2},
 {"road":39016375,"s0":200.0,"s1":225.0,"measured":false,"photo":true,"why":"one edge by rule","photos":["r39016375_8f_2011-09.webp","r39016375_8b_2011-09.webp"],"surface":"dirt","wear":2,"potholes":0,"ruts":{"depth":0.04,"gauge":1.5,"grass_mid":false},"puddles":0,"shoulder":"grass","loose_stone":1},
 {"road":39016375,"s0":225.0,"s1":250.0,"measured":false,"photo":true,"why":"one edge by rule","photos":["r39016375_9f_2011-09.webp","r39016375_9b_2011-09.webp"],"surface":"dirt","wear":2,"potholes":0,"ruts":{"depth":0.03,"gauge":1.5,"grass_mid":false},"puddles":0,"shoulder":"grass","loose_stone":1},
 {"road":39016375,"s0":250.0,"s1":268.69,"measured":false,"photo":true,"why":"both edges by rule","photos":["r39016375_10f_2011-09.webp","r39016375_10b_2011-09.webp"],"surface":"dirt","wear":2,"potholes":0,"ruts":{"depth":0.03,"gauge":1.5,"grass_mid":false},"puddles":0,"shoulder":"grass","loose_stone":1},

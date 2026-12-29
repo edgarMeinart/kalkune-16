@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#b09070",
+  "colour": "#9a6048",
   "colour2": null,
   "wear": 3
  },
@@ -226,5 +226,6 @@
    "door": null
   }
  ],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

@@ -169,7 +169,7 @@
    "s0": 0.0,
    "s1": 25.0,
    "road": {
-    "surface": "asphalt_patched",
+    "surface": "asphalt",
     "width": null,
     "wear": 2,
     "potholes": 1,
@@ -499,6 +499,34 @@
    ],
    "post": "wood",
    "wires": []
+  },
+  {
+   "id": "sign:694_548",
+   "kind": "sign",
+   "x": 694.14,
+   "z": 547.8,
+   "yaw": 163.8,
+   "h": 2.8,
+   "source": "photo",
+   "photos": [
+    "r1298791182_29b_2011-09.webp"
+   ],
+   "code": "206",
+   "post": "steel"
+  },
+  {
+   "id": "sign:691_583",
+   "kind": "sign",
+   "x": 691.07,
+   "z": 582.71,
+   "yaw": 288.3,
+   "h": 2.8,
+   "source": "photo",
+   "photos": [
+    "r88740186_0f_2011-09.webp"
+   ],
+   "code": "206",
+   "post": "steel"
   }
  ],
  "drop": []

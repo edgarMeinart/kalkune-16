@@ -624,14 +624,19 @@ class Map:
         self.r.box(x0, z0, box[2], box[3])
         return x0, z0, w, h, self.looks.at(X, Z)
 
-    def foot(self):
-        """The foot ways of the map with their measured width: [(polygon, link)]; those beside a curb go on to it."""
-        import shapely
+    def shapes(self):
+        """The carriages and the junctions as one list, in this order, with their level and class."""
         from shapely import STRtree
         self.hard = [g for g, *_ in self.bodies] + [g for g, _ in self.knots]
         self.htree = STRtree(self.hard)
         self.level = [b[1].level for b in self.bodies] + [j['arms'][0].link.level if j['arms'] else 0 for _, j in self.knots]
         self.rank = [b[1].cls for b in self.bodies] + [min((a.link.cls for a in j['arms']), key=list(M.RULE).index, default='service') for _, j in self.knots]
+
+    def foot(self):
+        """The foot ways of the map with their measured width: [(polygon, link)]; those beside a curb go on to it."""
+        import shapely
+        from shapely import STRtree
+        self.shapes()
         self.ways = []
         for chain in M.strands(self.links, self.feet):
             for part in self.parts(chain):
@@ -805,6 +810,12 @@ class Map:
             return []
         reach = road.buffer(0.7)
         return [q for p in shapely.get_parts(g) if p.intersects(reach) for q in shapely.get_parts(p.intersection(tile)) if q.geom_type == 'Polygon' and q.area > 3]
+
+
+def late(row):
+    """True for a segment that only photos of 2014 or later show: a photo has its date in a field or at the end of the file name."""
+    days = [p['date'][:4] if isinstance(p, dict) else p.rsplit('_', 1)[-1][:4] for p in row['photos']]
+    return bool(days) and min(days) >= '2014'
 
 
 def runs(on):

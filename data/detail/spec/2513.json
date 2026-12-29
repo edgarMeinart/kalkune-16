@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "tile",
-  "colour": "#5a4a48",
+  "colour": "#4a2a28",
   "ridge": "along",
   "chimneys": 1,
   "peak": 0.25
@@ -35,28 +35,27 @@
   {
    "kind": "dormer",
    "side": "street",
-   "u": 0.3,
-   "w": 1.0
-  },
-  {
-   "kind": "dormer",
-   "side": "street",
    "u": 0.6,
    "w": 1.0
-  },
-  {
-   "kind": "downpipe",
-   "side": "street",
-   "u": 0.95
   },
   {
    "kind": "steps",
    "side": "street",
    "u": 0.5
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.3
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.7
   }
  ],
  "fence": {
-  "type": "picket",
+  "type": "sheet",
   "h": 1.6,
   "colour": "#3f7f5a",
   "setback": 1.5,

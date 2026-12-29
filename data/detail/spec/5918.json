@@ -40,6 +40,12 @@
    "kind": "antenna",
    "side": "street",
    "u": 0.1
+  },
+  {
+   "kind": "stair_door",
+   "side": "left",
+   "u": 0.7,
+   "colour": "#555555"
   }
  ],
  "fence": null,

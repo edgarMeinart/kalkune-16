@@ -71,8 +71,8 @@
     {
      "u": 0.35,
      "floor": 0,
-     "w": 1.0,
-     "h": 1.2,
+     "w": 1.3,
+     "h": 1.5,
      "sill": 0.8,
      "type": "one_sash"
     },
@@ -117,13 +117,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.49,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -203,7 +199,10 @@
  "notes": [
   "door on the left side: no photo shows one"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#7a2e24"
+ },
  "parts": [],
  "bare": []
 }

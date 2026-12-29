@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.45,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": false,
  "wall": {
   "mat": "silicate",
@@ -22,11 +22,12 @@
  },
  "plinth_h": 0.3,
  "roof": {
-  "shape": "gable",
+  "shape": "shed",
   "mat": "slate",
   "colour": "#5a5a5a",
   "ridge": "across",
-  "chimneys": 2
+  "chimneys": 2,
+  "fall": "right"
  },
  "frame_colour": "#4a3a2a",
  "nalichnik": false,
@@ -40,6 +41,12 @@
    "kind": "downpipe",
    "side": "street",
    "u": 0.9
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.5,
+   "colour": "#3f6b3a"
   }
  ],
  "fence": {
@@ -73,21 +80,8 @@
  "facades": [
   {
    "side": "street",
-   "win": [
-    {
-     "u": 0.7,
-     "floor": 0,
-     "w": 0.9,
-     "h": 1.2,
-     "sill": 0.4,
-     "type": "plastic"
-    }
-   ],
-   "door": {
-    "u": 0.3,
-    "style": "metal",
-    "canopy": false
-   },
+   "win": [],
+   "door": null,
    "balcony": [],
    "inferred": false
   },

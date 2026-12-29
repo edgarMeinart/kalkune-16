@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.45,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "silicate",
@@ -205,7 +205,10 @@
   "door on the right side: no photo shows one",
   "ridge along -> across: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#b98a4e"
+ },
  "parts": [],
  "bare": []
 }

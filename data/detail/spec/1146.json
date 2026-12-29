@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 2,
+ "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "boards_h",
@@ -26,8 +26,7 @@
   "mat": "tile",
   "colour": "#4a3a32",
   "ridge": "along",
-  "chimneys": 1,
-  "peak": 0.4
+  "chimneys": 1
  },
  "frame_colour": "#6b3a2a",
  "nalichnik": false,
@@ -45,7 +44,9 @@
   {
    "kind": "dormer",
    "side": "street",
-   "u": 0.5
+   "u": 0.75,
+   "w": 2.4,
+   "roof": "shed"
   }
  ],
  "fence": {
@@ -75,28 +76,20 @@
    "side": "street",
    "win": [
     {
-     "u": 0.3,
+     "u": 0.25,
      "floor": 0,
-     "w": 1.5,
-     "h": 1.3,
-     "sill": 0.8,
-     "type": "plastic"
+     "w": 1.6,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash"
     },
     {
-     "u": 0.85,
+     "u": 0.72,
      "floor": 0,
-     "w": 1.1,
-     "h": 1.3,
-     "sill": 0.8,
-     "type": "plastic"
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 1.0,
-     "h": 0.8,
-     "sill": 0.3,
-     "type": "attic"
+     "w": 1.6,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash"
     }
    ],
    "door": null,

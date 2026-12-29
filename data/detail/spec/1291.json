@@ -36,12 +36,6 @@
    "side": "left",
    "u": 0.32,
    "colour": "#b5482e"
-  },
-  {
-   "kind": "stair_door",
-   "side": "left",
-   "u": 0.32,
-   "colour": "#b5482e"
   }
  ],
  "fence": null,

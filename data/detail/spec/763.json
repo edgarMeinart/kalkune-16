@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#7a5238",
+  "colour": "#6e4c35",
   "colour2": "#a9b79c",
   "wear": 2
  },
@@ -119,11 +119,7 @@
   {
    "side": "left",
    "win": [],
-   "door": {
-    "u": 0.64,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -227,7 +223,10 @@
  "notes": [
   "door on the left side: no photo shows one"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#a9b79c"
+ },
  "parts": [],
  "bare": []
 }

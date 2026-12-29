@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.5,
  "roof": {
-  "shape": "half_hip",
+  "shape": "gable",
   "mat": "slate",
   "colour": "#7d7b76",
   "ridge": "along",
@@ -197,7 +197,31 @@
   "door on the left side: no photo shows one",
   "left: window at u 0.25, floor 0 left out (no room)"
  ],
- "gable": null,
- "parts": [],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#4a3a30"
+ },
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.5,
+   "w": 4,
+   "d": 3,
+   "h": 6,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#a89880"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

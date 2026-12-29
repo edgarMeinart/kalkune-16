@@ -8,7 +8,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(os.path.dirname(HERE))]
 import review_roads as W, road_place, road_views as V, roads, schema, survey_roads as S  # noqa: E402
 import numpy as np  # noqa: E402
-import road_rasters as R, road_verge, shapely  # noqa: E402
+import road_rasters as R, road_things, road_verge, shapely  # noqa: E402
 from geo import Frame  # noqa: E402
 
 SIGN = dict(kind='sign', x=20.0, z=0.0, h=2.8, yaw=270.0, source='lidar', id='sign:20_0', code='206')
@@ -280,6 +280,48 @@ class Standing(unittest.TestCase):
         self.assertEqual(self.place('sign', 0, 3.8, 90.0, '535')[2], 90.0)                  # both sides read a crossing
 
 
+class Twins(unittest.TestCase):
+    def test_one_sign_in_two_photos_stands_once_two_signs_in_one_photo_stay(self):
+        sign = lambda x, *photos, code='206': dict(id=f'sign:{x}_0', kind='sign', x=float(x), z=0.0, code=code, photos=list(photos))
+        two = [sign(0, 'a', 'b'), sign(5, 'c')]
+        self.assertEqual([t['x'] for t in road_things.Things.alone(two)], [0.0])
+        for both in ([sign(0, 'a'), sign(5, 'a')], [sign(0, 'a'), sign(5, 'c', code='301')], [sign(0, 'a'), sign(9, 'c')]):
+            self.assertEqual(len(road_things.Things.alone(both)), 2)
+
+
+class Curbs(unittest.TestCase):
+    def writer(self, shoulder):
+        w = roads.Writer.__new__(roads.Writer)
+        w.m = types.SimpleNamespace(town=dict(roads=[dict(id=7, pts=[[5000, 5000], [5200, 5000]])]))
+        w.photos = types.SimpleNamespace(rows={7: {0: dict(s0=0.0, s1=25.0, road=dict(shoulder=shoulder))}})
+        return w
+
+    def test_the_photo_says_whether_a_street_has_curbs_but_only_near_it(self):
+        self.assertEqual([self.writer(q).curbs(5020, 5003) for q in ('grass', 'gravel', 'curb', None)], ['no', 'no', 'yes', None])
+        self.assertIsNone(self.writer('grass').curbs(5120, 5003))
+
+
+class Recut(unittest.TestCase):
+    def cut(self, kinds, echo):
+        """A straight road of 100 m with a photo for each 25 m; echo(x) of the scan."""
+        line = lambda l, a=0.0, b=100.0: (np.array([[a, 3.0], [b, 3.0]]), np.array([[a, -3.0], [b, -3.0]]))
+        link = types.SimpleNamespace(road=dict(id=7), n=0)
+        m = types.SimpleNamespace(bodies=[(shapely.box(0, -3, 100, 3), link, 0.0, 100.0)], run=line, shapes=lambda: None)
+        rows = [dict(s0=25.0 * k, s1=25.0 * k + 25, photos=['r7_%d_2011-09.webp' % k], road=dict(surface=q)) for k, q in enumerate(kinds)]
+        photos = types.SimpleNamespace(of=lambda road, a, b: rows)
+        with mock.patch.object(roads.Writer, 'road_run', staticmethod(lambda l, a, b: (a, b))), mock.patch.object(roads.Writer, 'look_of', staticmethod(lambda m, l, a, b: (0.0, echo((a + b) / 2)))):
+            roads.recut(m, photos)
+        return [(a, b) for _, _, a, b in m.bodies]
+
+    def test_cut_where_the_echo_jumps(self):
+        got = self.cut(['asphalt', 'asphalt_patched', 'gravel', 'dirt'], lambda x: 100 if x < 56 else 190)
+        self.assertEqual(len(got), 2)
+        self.assertAlmostEqual(got[0][1], 56, delta=5)
+
+    def test_one_photo_against_the_scan_does_not_cut(self):
+        self.assertEqual(self.cut(['asphalt', 'asphalt', 'gravel', 'asphalt'], lambda x: 100), [(0.0, 100.0)])
+
+
 class Verge(unittest.TestCase):
     def test_the_ground_wins_over_an_unsure_grass_and_no_side_speaks_for_the_other(self):
         self.assertEqual([road_verge.verge(v, 'grass', 'dirt') for v in (0.02, 0.25)], ['dirt', 'grass'])
@@ -287,6 +329,14 @@ class Verge(unittest.TestCase):
 
     def test_nothing_seen_keeps_the_word_and_a_curb_stays(self):
         self.assertEqual((road_verge.verge(None, 'grass', 'dirt'), road_verge.verge(None, None, 'dirt'), road_verge.verge(0.01, 'curb', 'dirt')), ('grass', None, 'curb'))
+
+    def test_grass_in_the_photo_is_not_bare_at_both_sides(self):
+        self.assertEqual(road_verge.verges([0.02, 0.02], 'grass', 'dirt'), ['grass', 'grass'])
+        self.assertEqual(road_verge.verges([0.02, 0.25], 'grass', 'dirt'), ['dirt', 'grass'])
+
+    def test_a_highway_has_gravel_beside_its_line_a_town_street_with_a_curb_has_not(self):
+        self.assertEqual(road_verge.verges([0.3, None], 'grass', 'gravel', True), ['gravel', 'gravel'])
+        self.assertEqual(road_verge.verges([0.3, 0.3], 'curb', 'gravel', True), ['curb', 'curb'])
 
     def bays(self, echo, lane=()):
         """A paved square of 40 x 20 m in the middle of a tile, with a corner of 8 x 6 m that has another echo."""
@@ -316,6 +366,23 @@ class Verge(unittest.TestCase):
     def test_old_pale_asphalt_and_the_lanes_are_no_bay(self):
         self.assertEqual(self.bays(125.0)[2], [])
         self.assertEqual(self.bays(180.0, lane=[(0, 20)])[2], [])
+
+
+class Floor(unittest.TestCase):
+    def test_a_lane_in_the_forecourt_is_no_floor_of_its_own_and_a_drive_beside_it_stays(self):
+        link = lambda n, cls, pts, **tags: types.SimpleNamespace(n=n, cls=cls, tags=tags, level=0, pts=pts, road=dict(id=n, pts=pts))
+        street, lane, drive, said = link(1, 'street', [(0, -3), (40, -3)], surface='asphalt'), link(2, 'service', [(10, 10), (16, 10)]), link(3, 'service', [(30, 20), (30, 34)]), link(4, 'service', [(20, 8), (26, 8)], surface='gravel')
+        src = [roads.Source('carriage', shapely.box(0, -6, 40, 0), id='r1_0', link=street, s0=0, s1=40),
+               roads.Source('junction', shapely.box(0, 0, 40, 20).difference(shapely.box(10, 8, 16, 12)), id='jct:1', junction=dict(arms=[types.SimpleNamespace(link=street)])),
+               roads.Source('carriage', shapely.box(10, 8, 16, 12), id='r2_0', link=lane, s0=0, s1=6),
+               roads.Source('carriage', shapely.box(28, 20, 32, 34), id='r3_0', link=drive, s0=0, s1=14),
+               roads.Source('carriage', shapely.box(20, 6, 26, 10), id='r4_0', link=said, s0=0, s1=6)]
+        photos = roads.Photos.__new__(roads.Photos)
+        photos.rows = {}
+        with mock.patch.object(roads.Writer, 'look_of', staticmethod(lambda m, l, a, b: (0.0, 60 if l.cls == 'street' else 130))), mock.patch.object(roads.Writer, 'road_run', staticmethod(lambda l, a, b: (a, b))):
+            out = roads.one_floor(types.SimpleNamespace(town=dict(buildings=[dict(id=2451, pts=[[900, 900], [901, 900], [901, 901]])])), src, photos)
+        self.assertEqual([s.data['id'] for s in out], ['r1_0', 'jct:1', 'r3_0', 'r4_0'])
+        self.assertAlmostEqual(next(s for s in out if s.kind == 'junction').geom.area, 800, delta=1)
 
 
 class Surface(unittest.TestCase):

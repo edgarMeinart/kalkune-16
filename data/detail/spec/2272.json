@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#4a4f3c",
+  "colour": "#3a3d32",
   "ridge": "along",
   "chimneys": 1,
   "peak": 0.33
@@ -210,7 +210,10 @@
  "notes": [
   "door on the right side: no photo shows one"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#9aa4b0"
+ },
  "parts": [],
  "bare": []
 }

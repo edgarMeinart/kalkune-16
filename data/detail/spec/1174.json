@@ -194,7 +194,31 @@
   "door on the left side: no photo shows one",
   "left: window at u 0.75, floor 0 left out (no room)"
  ],
- "gable": null,
- "parts": [],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#6b4026"
+ },
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.8,
+   "w": 4,
+   "d": 3,
+   "h": 2.6,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_v",
+    "colour": "#6b4026"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

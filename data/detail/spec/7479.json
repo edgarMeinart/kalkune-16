@@ -40,6 +40,12 @@
    "kind": "downpipe",
    "side": "street",
    "u": 0.6
+  },
+  {
+   "kind": "gate",
+   "side": "right",
+   "u": 0.5,
+   "colour": "#6b3a35"
   }
  ],
  "fence": {

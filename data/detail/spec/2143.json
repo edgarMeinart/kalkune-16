@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#e8e4d8",
+  "colour": "#a8452d",
   "colour2": null,
   "wear": 1
  },
@@ -26,7 +26,11 @@
   "mat": "felt",
   "colour": "#3a3530",
   "ridge": "along",
-  "chimneys": 2
+  "chimneys": 2,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#4a4540"
+  }
  },
  "frame_colour": "#f0f0ea",
  "nalichnik": false,
@@ -216,12 +220,12 @@
     }
    ],
    "door": {
-    "u": 0.42,
+    "u": 0.2,
     "style": "board",
-    "canopy": true
+    "canopy": false
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

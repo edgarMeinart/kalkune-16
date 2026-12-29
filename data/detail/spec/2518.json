@@ -16,19 +16,19 @@
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#d9c040",
+  "colour": "#c09a3a",
   "colour2": null,
   "wear": 2
  },
  "plinth_h": 0.3,
  "roof": {
-  "shape": "gable",
+  "shape": "hip",
   "mat": "metal",
   "colour": "#6b4a3a",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#f2f2f0",
+ "frame_colour": "#b5522e",
  "nalichnik": true,
  "features": [
   {
@@ -36,12 +36,6 @@
    "side": "street",
    "u": 0.2,
    "w": 1.0
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.5,
-   "colour": "#8a3b22"
   }
  ],
  "fence": {
@@ -103,11 +97,7 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.67,
-    "style": "panel",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "plaster",
-  "colour": "#d8d6cf",
+  "colour": "#cfc3a8",
   "colour2": null,
   "wear": 3
  },
@@ -30,13 +30,7 @@
  },
  "frame_colour": "#ffffff",
  "nalichnik": false,
- "features": [
-  {
-   "kind": "lean_to",
-   "side": "street",
-   "u": 0.5
-  }
- ],
+ "features": [],
  "fence": null,
  "plants": [
   {
@@ -66,69 +60,34 @@
      "floor": 0
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.35,
+    "style": "board",
+    "canopy": false
+   },
    "balcony": [],
    "inferred": false
   },
   {
    "side": "left",
-   "win": [
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
-   "win": [
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
-    }
-   ],
-   "door": {
-    "u": 0.52,
-    "style": "board",
-    "canopy": true
-   },
+   "win": [],
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
-   "win": [
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.75,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   }
  ],
  "photos": [

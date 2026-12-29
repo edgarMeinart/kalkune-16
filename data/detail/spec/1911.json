@@ -40,12 +40,6 @@
    "kind": "downpipe",
    "side": "street",
    "u": 0.97
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.7,
-   "colour": "#c9a46a"
   }
  ],
  "fence": {

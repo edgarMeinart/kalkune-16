@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#c99480",
+  "colour": "#b5654a",
   "colour2": null,
   "wear": 1
  },
@@ -214,5 +214,7 @@
  ],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [
+  "right"
+ ]
 }

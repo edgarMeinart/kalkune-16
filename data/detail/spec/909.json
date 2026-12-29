@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.5,
  "roof": {
-  "shape": "half_hip",
+  "shape": "gable",
   "mat": "metal",
   "colour": "#8a2a25",
   "ridge": "across",
@@ -106,11 +106,7 @@
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.69,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -199,7 +195,10 @@
   "door on the left side: no photo shows one",
   "left: window at u 0.70, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#6b6358"
+ },
  "parts": [],
  "bare": []
 }

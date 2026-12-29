@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.4,
  "roof": {
-  "shape": "hip",
+  "shape": "gable",
   "mat": "slate",
   "colour": "#4a4a40",
   "ridge": "along",
@@ -109,6 +109,22 @@
    "side": "left",
    "win": [
     {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash"
+    },
+    {
      "u": 0.5,
      "floor": 1,
      "w": 0.9,
@@ -123,7 +139,7 @@
     "canopy": true
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -206,5 +222,6 @@
  ],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

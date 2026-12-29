@@ -22,11 +22,11 @@
  },
  "plinth_h": 0.5,
  "roof": {
-  "shape": "hip",
+  "shape": "gable",
   "mat": "metal",
   "colour": "#7a3a2c",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 2
  },
  "frame_colour": "#f0f0f0",
  "nalichnik": false,
@@ -173,5 +173,31 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
+ ],
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#4a5a2c"
+ },
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.5,
+   "w": 4,
+   "d": 3,
+   "h": 2.6,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_h",
+    "colour": "#3f5a3a"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
  ]
 }

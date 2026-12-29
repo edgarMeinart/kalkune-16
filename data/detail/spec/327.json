@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.3,
  "roof": {
-  "shape": "half_hip",
+  "shape": "shed",
   "mat": "metal",
   "colour": "#6b6e70",
   "ridge": "along",

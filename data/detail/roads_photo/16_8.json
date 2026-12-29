@@ -319,6 +319,69 @@
      "dist": 5.5
     }
    ]
+  },
+  {
+   "id": 716932388,
+   "s0": 0.0,
+   "s1": 25.0,
+   "road": {
+    "surface": "dirt",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": []
+  },
+  {
+   "id": 716932389,
+   "s0": 75.0,
+   "s1": 84.75,
+   "road": {
+    "surface": "dirt",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": []
+  },
+  {
+   "id": 1299059456,
+   "s0": 50.0,
+   "s1": 75.0,
+   "road": {
+    "surface": "dirt",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": []
   }
  ],
  "junctions": [
@@ -547,6 +610,20 @@
     "j-39_-192_m3_2011-09.webp",
     "r616594068_10b_2011-09.webp",
     "r616594068_10f_2011-09.webp"
+   ],
+   "post": "wood",
+   "wires": []
+  },
+  {
+   "id": "pole:-81_-165",
+   "kind": "pole",
+   "x": -81.22,
+   "z": -165.39,
+   "yaw": 114.4,
+   "h": 8,
+   "source": "photo",
+   "photos": [
+    "r616594068_9b_2011-09.webp"
    ],
    "post": "wood",
    "wires": []

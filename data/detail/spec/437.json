@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d9c9b0",
+  "colour": "#c4aa94",
   "colour2": null,
   "wear": 2
  },
@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#4a4a46",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#f2f2ee",
@@ -167,14 +167,6 @@
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -216,7 +208,8 @@
  ],
  "notes": [
   "door on the left side: no photo shows one",
-  "left: window at u 0.75, floor 0 left out (no room)"
+  "left: window at u 0.75, floor 0 left out (no room)",
+  "ridge across -> along: the scan"
  ],
  "gable": null,
  "parts": [],

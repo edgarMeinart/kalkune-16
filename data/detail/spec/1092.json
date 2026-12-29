@@ -25,18 +25,12 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#4a4f4a",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 2
  },
  "frame_colour": "#f2f2ee",
  "nalichnik": false,
  "features": [
-  {
-   "kind": "dormer",
-   "side": "left",
-   "u": 0.5,
-   "w": 0.8
-  },
   {
    "kind": "meter_box",
    "side": "street",

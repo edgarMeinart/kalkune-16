@@ -65,24 +65,24 @@
     {
      "u": 0.2,
      "floor": 0,
-     "w": 0.6,
-     "h": 1.2,
+     "w": 0.9,
+     "h": 1.5,
      "sill": 0.8,
      "type": "two_sash"
     },
     {
      "u": 0.35,
      "floor": 0,
-     "w": 0.6,
-     "h": 1.2,
+     "w": 0.9,
+     "h": 1.5,
      "sill": 0.8,
      "type": "two_sash"
     },
     {
      "u": 0.5,
      "floor": 0,
-     "w": 0.6,
-     "h": 1.2,
+     "w": 0.9,
+     "h": 1.5,
      "sill": 0.8,
      "type": "two_sash"
     },
@@ -111,25 +111,17 @@
    "side": "left",
    "win": [
     {
-     "w": 0.6,
+     "w": 0.8,
      "h": 1.2,
      "sill": 0.8,
      "type": "two_sash",
-     "u": 0.625,
-     "floor": 0
-    },
-    {
-     "w": 0.6,
-     "h": 1.2,
-     "sill": 0.8,
-     "type": "two_sash",
-     "u": 0.875,
-     "floor": 0
+     "u": 0.5,
+     "floor": 1
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -159,13 +151,9 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.45,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

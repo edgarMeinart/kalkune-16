@@ -173,7 +173,31 @@
  "notes": [
   "street: window at u 0.30, floor 0 left out (no room)"
  ],
- "gable": null,
- "parts": [],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#e8e6df"
+ },
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.6,
+   "w": 6,
+   "d": 3,
+   "h": 2.4,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_v",
+    "colour": "#6b5a48"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

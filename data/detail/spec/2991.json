@@ -28,7 +28,7 @@
   "ridge": "along",
   "chimneys": 2
  },
- "frame_colour": "#4a2a20",
+ "frame_colour": "#3a2220",
  "nalichnik": false,
  "features": [
   {
@@ -40,6 +40,16 @@
    "kind": "antenna",
    "side": "street",
    "u": 0.55
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.3
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.45
   }
  ],
  "fence": null,

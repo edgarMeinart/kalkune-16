@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d9cbb0",
+  "colour": "#b9a595",
   "colour2": "#2e7d3a",
   "wear": 1
  },
@@ -49,7 +49,7 @@
  ],
  "fence": {
   "type": "sheet",
-  "h": 1.8,
+  "h": 1.2,
   "colour": "#7f8a92",
   "setback": 1.5,
   "gate_u": 0.2
@@ -231,7 +231,10 @@
   "door on the right side: no photo shows one",
   "right: window at u 0.25, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#2e7d3a"
+ },
  "parts": [],
  "bare": []
 }

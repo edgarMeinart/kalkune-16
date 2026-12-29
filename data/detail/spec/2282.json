@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#e8d8a8",
+  "colour": "#e0c897",
   "colour2": null,
   "wear": 1
  },
@@ -32,15 +32,14 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.5,
-   "w": 1.2
-  },
-  {
    "kind": "downpipe",
    "side": "street",
    "u": 0.95
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.6
   }
  ],
  "fence": {
@@ -86,11 +85,7 @@
      "type": "one_sash"
     }
    ],
-   "door": {
-    "u": 0.12,
-    "style": "panel",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

@@ -29,8 +29,15 @@
   "chimneys": 2
  },
  "frame_colour": "#8c1f24",
- "nalichnik": false,
- "features": [],
+ "nalichnik": true,
+ "features": [
+  {
+   "kind": "gate",
+   "side": "left",
+   "u": 0.45,
+   "colour": "#9a9a90"
+  }
+ ],
  "fence": null,
  "plants": [
   {
@@ -118,13 +125,9 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.66,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

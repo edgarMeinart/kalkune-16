@@ -16,13 +16,13 @@
  "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#c0704a",
-  "colour2": null,
+  "colour": "#d9a56b",
+  "colour2": "#b5532f",
   "wear": 0
  },
  "plinth_h": 0.4,
  "roof": {
-  "shape": "hip",
+  "shape": "gable",
   "mat": "tile",
   "colour": "#b5532f",
   "ridge": "along",
@@ -340,6 +340,47 @@
  ],
  "notes": [],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.7,
+   "w": 5,
+   "d": 2.5,
+   "h": 3,
+   "inside": false,
+   "open": true,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "brick_red",
+    "colour": "#c0704a"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  },
+  {
+   "side": "left",
+   "u": 0.2,
+   "w": 4,
+   "d": 1.5,
+   "h": 3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "brick_red",
+    "colour": "#c0704a"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

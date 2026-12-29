@@ -585,7 +585,7 @@
    "s0": 0.0,
    "s1": 25.0,
    "road": {
-    "surface": "asphalt_patched",
+    "surface": "gravel",
     "width": null,
     "wear": 2,
     "potholes": 2,
@@ -621,7 +621,7 @@
    "s0": 25.0,
    "s1": 50.0,
    "road": {
-    "surface": "asphalt_patched",
+    "surface": "gravel",
     "width": null,
     "wear": 2,
     "potholes": 1,
@@ -657,7 +657,7 @@
    "s0": 50.0,
    "s1": 75.0,
    "road": {
-    "surface": "asphalt_patched",
+    "surface": "gravel",
     "width": null,
     "wear": 2,
     "potholes": 1,

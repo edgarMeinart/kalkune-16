@@ -35,6 +35,16 @@
    "kind": "porch",
    "side": "street",
    "u": 0.32
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.7
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.08
   }
  ],
  "fence": {

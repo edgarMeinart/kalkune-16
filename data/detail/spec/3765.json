@@ -99,11 +99,7 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.3,
-    "style": "panel",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -185,7 +181,10 @@
   }
  ],
  "notes": [],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#5a2a20"
+ },
  "parts": [],
  "bare": []
 }

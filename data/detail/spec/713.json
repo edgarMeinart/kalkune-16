@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8cbb4",
+  "colour": "#c4b293",
   "colour2": null,
   "wear": 1
  },
@@ -36,11 +36,6 @@
    "kind": "veranda",
    "side": "street",
    "u": 0.25
-  },
-  {
-   "kind": "lean_to",
-   "side": "left",
-   "u": 0.5
   },
   {
    "kind": "downpipe",

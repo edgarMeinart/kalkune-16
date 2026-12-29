@@ -140,5 +140,8 @@
  "notes": [],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [
+  "left"
+ ],
+ "needs_review": true
 }

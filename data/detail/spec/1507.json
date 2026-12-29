@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d0c0",
+  "colour": "#cbb8a0",
   "colour2": null,
   "wear": 1
  },
@@ -25,8 +25,9 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#5a5a5a",
-  "ridge": "across",
-  "chimneys": 1
+  "ridge": "along",
+  "chimneys": 1,
+  "peak": 0.3
  },
  "frame_colour": "#f0f0f0",
  "nalichnik": false,
@@ -88,14 +89,6 @@
      "h": 1.2,
      "sill": 0.9,
      "type": "two_sash"
-    },
-    {
-     "u": 0.72,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.2,
-     "sill": 0.4,
-     "type": "attic"
     }
    ],
    "door": {
@@ -124,6 +117,14 @@
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
+    },
+    {
+     "u": 0.72,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.4,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -140,6 +141,14 @@
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
+    },
+    {
+     "u": 0.72,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.4,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -164,14 +173,6 @@
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -211,7 +212,9 @@
    "dist": 24.1
   }
  ],
- "notes": [],
+ "notes": [
+  "ridge across -> along: the scan"
+ ],
  "gable": null,
  "parts": [],
  "bare": []

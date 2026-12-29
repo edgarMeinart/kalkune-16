@@ -248,7 +248,31 @@
  ],
  "notes": [],
  "needs_review": true,
- "gable": null,
- "parts": [],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#7a2e22"
+ },
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.2,
+   "w": 5,
+   "d": 3,
+   "h": 2.6,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#b0a58f"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

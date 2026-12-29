@@ -24,8 +24,8 @@
  "roof": {
   "shape": "gable",
   "mat": "tile",
-  "colour": "#5a3a3a",
-  "ridge": "across",
+  "colour": "#4a2a2e",
+  "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#f2f2f2",
@@ -111,11 +111,7 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.9,
-    "style": "board",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

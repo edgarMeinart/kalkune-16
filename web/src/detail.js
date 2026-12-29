@@ -819,12 +819,17 @@ export async function setupDetail({ scene, renderer, camera, partsFile, catalog,
     const dx = x - h.def.rect[0], dz = z - h.def.rect[1];
     return [dx * h.cos - dz * h.sin, dx * h.sin + dz * h.cos];
   };
+  /** The rectangles under the roofs of a house: [x, z, yaw, length, width, top]. Most have one (`parts`: blender/detail_kita.py). */
+  const roofs = (h) => h.def.parts ?? (h.roof ??= [[...h.def.rect, h.def.ye]]);
+  const under = (h, x, z) => roofs(h).some((r) => {
+    const dx = x - r[0], dz = z - r[1];
+    return Math.abs(dx * h.cos - dz * h.sin) < r[3] / 2 && Math.abs(dx * h.sin + dz * h.cos) < r[4] / 2;
+  });
   /** The house with rooms round a point, or null. */
   function houseAt(x, y, z) {
     for (const h of houses.values()) {
       if (!h.chunks.size || !h.box.containsPoint(_v.set(x, y, z))) continue;
-      const [lx, lz] = local(h, x, z);
-      if (Math.abs(lx) < h.def.rect[3] / 2 && Math.abs(lz) < h.def.rect[4] / 2) return h;
+      if (under(h, x, z)) return h;
     }
     return null;
   }
@@ -1023,7 +1028,9 @@ export async function setupDetail({ scene, renderer, camera, partsFile, catalog,
         dryTimer = 1;
         const cam = camera.position;
         const near = [...houses.values()].filter((h) => h.chunks.size).sort((a, b) => a.box.distanceToPoint(cam) - b.box.distanceToPoint(cam)).slice(0, 4);
-        autumn.setHouses(near.map((h) => ({ rect: h.def.rect, top: h.def.ye })));
+        const rows = near.flatMap(roofs);
+        if (rows.length > near.length) rows.sort((a, b) => Math.hypot(a[0] - cam.x, a[1] - cam.z) - Math.hypot(b[0] - cam.x, b[1] - cam.z));
+        autumn.setHouses(rows.map((r) => ({ rect: r, top: r[5] })));
       }
       if (roomsDirty) { roomsDirty = false; roomTex.needsUpdate = true; }
       if (panesDirty) { panesDirty = false; paneTex.needsUpdate = true; }

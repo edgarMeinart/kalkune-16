@@ -32,11 +32,6 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "lean_to",
-   "side": "street",
-   "u": 0.3
-  },
-  {
    "kind": "antenna",
    "side": "street",
    "u": 0.1
@@ -225,6 +220,27 @@
   "door on the left side: no photo shows one"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.35,
+   "w": 4,
+   "d": 0.8,
+   "h": 2.4,
+   "inside": false,
+   "open": true,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#d8d4c4"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

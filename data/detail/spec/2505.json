@@ -23,8 +23,8 @@
  "plinth_h": 0.4,
  "roof": {
   "shape": "gable",
-  "mat": "tile",
-  "colour": "#6b6e68",
+  "mat": "slate",
+  "colour": "#4a4d48",
   "ridge": "along",
   "chimneys": 0
  },
@@ -43,8 +43,8 @@
   }
  ],
  "fence": {
-  "type": "picket",
-  "h": 1.5,
+  "type": "sheet",
+  "h": 1.8,
   "colour": "#7a2e2a",
   "setback": 2,
   "gate_u": 0.85

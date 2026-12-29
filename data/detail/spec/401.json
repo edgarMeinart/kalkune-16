@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#8f9bb0",
+  "colour": "#8d96a3",
   "colour2": "#e8e8e4",
   "wear": 1
  },
@@ -25,17 +25,12 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#5d6460",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#7a4a2a",
  "nalichnik": false,
  "features": [
-  {
-   "kind": "lean_to",
-   "side": "street",
-   "u": 0.3
-  },
   {
    "kind": "downpipe",
    "side": "street",
@@ -78,7 +73,7 @@
     }
    ],
    "door": {
-    "u": 0.5,
+    "u": 0.6,
     "style": "board",
     "canopy": false
    },
@@ -165,7 +160,10 @@
   }
  ],
  "notes": [],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#4a3528"
+ },
  "parts": [],
  "bare": []
 }

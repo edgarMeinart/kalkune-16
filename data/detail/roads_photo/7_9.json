@@ -310,6 +310,34 @@
    "post": "steel",
    "second": "803",
    "text": "400 m"
+  },
+  {
+   "id": "sign:-2351_87",
+   "kind": "sign",
+   "x": -2350.86,
+   "z": 86.93,
+   "yaw": 233.3,
+   "h": 2.8,
+   "source": "photo",
+   "photos": [
+    "r694308220_53b_2011-09.webp"
+   ],
+   "code": "133",
+   "post": "steel"
+  },
+  {
+   "id": "sign:-2360_93",
+   "kind": "sign",
+   "x": -2360.39,
+   "z": 92.95,
+   "yaw": 186.7,
+   "h": 2.8,
+   "source": "photo",
+   "photos": [
+    "r694308220_53b_2011-09.webp"
+   ],
+   "code": "133",
+   "post": "steel"
   }
  ],
  "drop": []

@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.45,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "boards_h",
@@ -33,9 +33,14 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "porch",
-   "side": "right",
-   "u": 0.85
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.35
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.7
   }
  ],
  "fence": {

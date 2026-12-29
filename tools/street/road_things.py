@@ -16,7 +16,7 @@ warnings.filterwarnings("ignore", message="Mean of empty|All-NaN")
 import road_place
 import road_measure as M
 import road_rasters as R
-from road_map import length, runs
+from road_map import late, length, runs
 
 WHITE = '#e6e6e0'
 CANDIDATES = os.path.join(R.OUT, 'candidates.json')
@@ -89,8 +89,10 @@ class Things:
     def lines(self):
         import shapely
         self.zebras = []
+        with open(os.path.join(road_place.DETAIL, 'roads_hand.json'), encoding='utf-8') as f:
+            self.crossings = shapely.MultiPoint(json.load(f)['zebras'])
         foot = [l for l in self.m.links if l.cls == 'path' and l.tags.get('footway') == 'crossing']
-        ftree = shapely.STRtree([shapely.LineString(l.pts) for l in foot])
+        ftree, painted = shapely.STRtree([shapely.LineString(l.pts) for l in foot]), []
         for l in self.m.links:
             if l.cls not in ('main', 'street') or l.n not in self.m.of or not self.m.near(l.pts):
                 continue
@@ -112,9 +114,11 @@ class Things:
             isles = self.itree.query(shapely.points(X.ravel(), Z.ravel()), 'intersects')[0]
             it.ravel()[isles], light.ravel()[isles] = np.nan, np.nan
             self.zebra(l, m, k, it, light, mid, half, ftree)
-            if l.level:
-                continue
-            self.centre(l, m, k, mid, half)
+            if not l.level:
+                painted.append((l, m, k, mid, half))
+        self.seen_crossings()
+        for q in painted:                                   # the lines stop at the crossings
+            self.centre(*q)
         for x, z, r in self.m.rounds:
             self.ring(x, z, r)
 
@@ -182,20 +186,46 @@ class Things:
                 continue
             done[max(0, q - 14):q + 15] = True
             c, nn, d = m.c[k[q]], m.norm[k[q]], m.dir[k[q]]
-            lo, hi = mid[q] - half[q] + 0.35, mid[q] + half[q] - 0.35
-            band = shapely.Polygon([c + nn * hi - d * 2, c + nn * hi + d * 2, c + nn * lo + d * 2, c + nn * lo - d * 2])
-            isles = [self.isles[i].buffer(0.2) for i in self.itree.query(band, 'intersects')]
-            axis = lambda o: c + nn * o
-            free = shapely.LineString([axis(hi), axis(lo)])
-            if isles:
-                free = free.difference(shapely.unary_union(isles))
-            for g in shapely.get_parts(free):
-                if g.length < 2.2:
+            if self.crossings.distance(shapely.Point(c)) > 8:     # the scan is years younger, and sun between trees looks the same: a photo must show it
+                continue
+            self.cross(l, c, nn, d, mid[q], half[q], 'lidar')
+
+    def seen_crossings(self):
+        """The crossings that a photo shows and the scan does not: across the nearest street."""
+        import shapely
+        for p in shapely.get_parts(self.crossings):
+            at, best = (p.x, p.y), (6.0,)
+            if any(math.dist(at, z[0]) < 8.5 for z in self.zebras):
+                continue
+            for l in self.m.links:
+                if l.cls not in ('main', 'street') or l.level or l.n not in self.m.of or not self.m.near(l.pts):
                     continue
-                e = [np.array(p) for p in (g.coords[0], g.coords[-1])]
-                ring = [e[0] - d * 2, e[0] + d * 2, e[1] + d * 2, e[1] - d * 2]
-                self.mark('zebra', 1, 'lidar', ring=ring)
-            self.zebras.append((c, l, d, nn, lo, hi))
+                m, s0, s1, _ = self.m.of[l.n]
+                k = np.flatnonzero((m.t >= s0) & (m.t <= s1))
+                if len(k):
+                    far = np.hypot(*(m.c[k] - at).T)
+                    q = int(np.argmin(far))
+                    best = min(best, (float(far[q]), l.n, l, m, k[q]), key=lambda v: v[:2])
+            if len(best) > 1:
+                _, _, l, m, q = best
+                self.cross(l, m.c[q], m.norm[q], m.dir[q], (m.l[q] + m.r[q]) / 2, (m.l[q] - m.r[q]) / 2, 'photo')
+
+    def cross(self, l, c, nn, d, mid, half, source):
+        import shapely
+        lo, hi = mid - half + 0.35, mid + half - 0.35
+        band = shapely.Polygon([c + nn * hi - d * 2, c + nn * hi + d * 2, c + nn * lo + d * 2, c + nn * lo - d * 2])
+        isles = [self.isles[i].buffer(0.2) for i in self.itree.query(band, 'intersects')]
+        axis = lambda o: c + nn * o
+        free = shapely.LineString([axis(hi), axis(lo)])
+        if isles:
+            free = free.difference(shapely.unary_union(isles))
+        for g in shapely.get_parts(free):
+            if g.length < 2.2:
+                continue
+            e = [np.array(p) for p in (g.coords[0], g.coords[-1])]
+            ring = [e[0] - d * 2, e[0] + d * 2, e[1] + d * 2, e[1] - d * 2]
+            self.mark('zebra', 1, source, ring=ring)
+        self.zebras.append((c, l, d, nn, lo, hi))
 
     def painted(self, l, m, k):
         """What the photos say about the lines at the stations k of a link: (centre, left edge, right edge), left and right as in the profile.
@@ -370,13 +400,17 @@ class Things:
         """What survey_roads.py read from the photos, at the places that the scan gave it; the scan does not put them again."""
         self.said = [tuple(q) for q in self.photos.drop]
         lamps = collections.Counter()
+        with open(os.path.join(road_place.DETAIL, 'roads_hand.json'), encoding='utf-8') as f:
+            allow = {(a['photo'], a['code']) for a in json.load(f)['allow']}
         self.place = road_place.Place([b['pts'] for b in self.m.town['buildings']], road_place.fences(), self.w.solid(), [l.pts for l in self.m.links if l.cls != 'path'])
-        for t in self.photos.things:
+        for t in self.alone(self.photos.things):
             at = self.beside(t['x'], t['z'], gap=0.6)
-            spot = at and self.place(t['kind'], *at, t['yaw'], t.get('code'), road=self.island(*at) is None)
+            free = (t.get('photos') or [''])[0], t.get('code')
+            code = None if free in allow else t.get('code')     # a person saw that it stands so: it may look away from the traffic of the map
+            spot = at and self.place(t['kind'], *at, t['yaw'], code, road=self.island(*at) is None)
             eye = self.photos.eyes.get(t['photos'][0]) if len(t.get('photos', [])) == 1 else None      # more photos: the scan gave the place
             if not spot and eye:
-                spot = self.place.along(eye, t['kind'], t['x'], t['z'], t['yaw'], t.get('code'))
+                spot = self.place.along(eye, t['kind'], t['x'], t['z'], t['yaw'], code)
                 if spot:
                     print(f'  {t["id"]} moved {math.dist(spot[:2], (t["x"], t["z"])):.1f} m along its line of sight')
             if not spot:
@@ -392,6 +426,22 @@ class Things:
         self.lamps = {}                                     # one street has one kind of lamp
         for (rid, *kind), n in sorted(lamps.items(), key=lambda v: (v[1], str(v[0]))):
             self.lamps[rid] = kind
+
+    @staticmethod
+    def alone(things):
+        """Without the second word on one sign: the rays of two photos end some metres from each other. The sign that more photos saw stays."""
+        kept = []
+        for t in sorted(things, key=lambda t: (len(t.get('photos', [])) < 2, t['id'])):
+            twin = t['kind'] == 'sign' and len(t['photos']) == 1 and any(
+                o['kind'] == 'sign' and o.get('code') == t.get('code') and math.dist((t['x'], t['z']), (o['x'], o['z'])) < 7 and not set(t['photos']) & set(o['photos']) for o in kept)
+            if not twin:
+                kept.append(t)
+        return kept
+
+    def post_near(self, x, z):
+        """The poles of one line are alike: the word of the nearest pole that a photo showed."""
+        d, post = min(((math.dist((x, z), (t['x'], t['z'])), t['post']) for t in self.photos.things if t['kind'] == 'pole' and t.get('post') in ('wood', 'concrete')), default=(1e9, None))
+        return post if d < 150 else None
 
     def scan(self, t):
         import shapely
@@ -462,7 +512,7 @@ class Things:
                     post, arms, head = self.lamps.get(w[0].road['id'] if w else None, ('steel' if top > 8.5 else 'concrete', 1, 'sodium'))
                     self.put('lamp', *base, yaw, max(6.0, top), 'lidar', post=post, arms=arms, reach=round(reach, 1), head=head, lit=head != 'none')
                 else:
-                    row = self.put('pole', *base, yaw, top, 'lidar', post='wood' if chance('pole', round(base[0]), round(base[1])) < 0.35 else 'concrete', wires=[])
+                    row = self.put('pole', *base, yaw, top, 'lidar', post=self.post_near(*base) or ('wood' if chance('pole', round(base[0]), round(base[1])) < 0.6 else 'concrete'), wires=[])
                     if row:
                         poles.append(row)
             elif 1.9 < top < 4.7 and np.ptp(P[a], 0).max() < 1.3 and len(a) <= 14 and green < 3 and (q[0] < 4.5 or island is not None):
@@ -590,33 +640,36 @@ class Things:
     def photo_rails(self):
         """The railings that a photo showed: 0.45 m behind the curb, open where a foot way, a yard or another road meets it."""
         import shapely
+        with open(os.path.join(road_place.DETAIL, 'roads_hand.json'), encoding='utf-8') as f:
+            self.barriers = set(json.load(f)['guardrails'])         # roads whose photos show a steel crash barrier, not the rail of a sidewalk
         for g, j in self.m.knots:
             q = self.photos.spots.get(f'jct:{j["at"][0]:.0f}_{j["at"][1]:.0f}')
             if not q or 'railing' not in q['marks'] or g.geom_type != 'Polygon':
                 continue
-            self.rail(shapely.LineString(g.exterior.coords), g, q['photos'][:2])
+            self.rail(shapely.LineString(g.exterior.coords), [g], q['photos'][:2])
         for l in self.m.links:
-            if l.n not in self.m.of or l.cls == 'path' or not self.m.near(l.pts):
+            if l.n not in self.m.of or l.cls == 'path' or l.level or not self.m.near(l.pts):      # a bridge has its rail outside its sidewalks
                 continue
+            own = [g for g, q, *_ in self.m.bodies if q is l]
             for r in self.photos.of(l.road['id'], *self.w.road_run(l, 0, None)):
                 side = r.get('rail')
-                if side in (None, 'none'):
+                if side in (None, 'none') or late(r):       # the main roads got their barriers after 2014
                     continue
                 at, _ = self.w.road_run(l, 0, None)
                 L, Q = self.m.run(l, max(0.0, r['s0'] - at), min(length(l.pts), r['s1'] - at))
                 for name, line in (('left', L), ('right', Q)):
                     if side in (name, 'both') and len(line) > 1:
-                        self.rail(shapely.LineString(line), None, [p['file'] for p in r['photos']][:2])
+                        self.rail(shapely.LineString(line), own, [p['file'] for p in r['photos']][:2], l.road['id'] in self.barriers)
 
-    def rail(self, line, own, files):
+    def rail(self, line, own, files, barrier=False):
         import shapely
         c = line.interpolate(0.5, normalized=True)
-        near = [self.m.hard[k] for k in self.m.htree.query(line.buffer(3)) if own is None or self.m.hard[k] is not own]
+        near = [self.m.hard[k] for k in self.m.htree.query(line.buffer(3)) if not any(self.m.hard[k] is g for g in own)]
         open_ = [g.buffer(0.7) for g in near] + [self.m.ways[k][0].buffer(0.3) for k in self.m.wtree.query(line.buffer(2)) if length(self.m.ways[k][1].pts) < 12 or self.m.ways[k][1].tags.get('footway') == 'crossing']
         zebra = [shapely.LineString([c_ + nn * (lo - 3), c_ + nn * (hi + 3)]).buffer(2.4, cap_style='flat') for c_, _, _, nn, lo, hi in self.zebras]
         for side in (0.45, -0.45):
             off = shapely.offset_curve(line, side, quad_segs=6)
-            road = shapely.unary_union([own, *near] if own is not None else near)
+            road = shapely.unary_union([*own, *near])
             if off.is_empty or road.contains(off.interpolate(0.5, normalized=True)):
                 continue
             free = off.difference(shapely.unary_union([road.buffer(0.2), *open_, *zebra]))
@@ -626,7 +679,7 @@ class Things:
                 m = p.interpolate(0.5, normalized=True)
                 if any(t['kind'] in ('railing', 'guardrail') and math.dist((t['x'], t['z']), (m.x, m.y)) < 6 for t in self.things.get(tile_of((m.x, m.y)), [])):
                     continue
-                self.put('railing', m.x, m.y, 0, 0.9, 'photo', pts=[[round(x, 2), round(z, 2)] for x, z in p.simplify(0.05).coords], colour=WHITE, photos=files)
+                self.put('guardrail' if barrier else 'railing', m.x, m.y, 0, 0.75 if barrier else 0.9, 'photo', pts=[[round(x, 2), round(z, 2)] for x, z in p.simplify(0.05).coords], colour='#9aa0a2' if barrier else WHITE, photos=files)
 
     def features(self):
         """Bus stops of the map, and the small things that survey.py saw."""

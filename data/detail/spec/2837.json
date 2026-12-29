@@ -16,20 +16,20 @@
  "attic": false,
  "wall": {
   "mat": "boards_h",
-  "colour": "#9a4a28",
+  "colour": "#8a4a28",
   "colour2": null,
   "wear": 2
  },
  "plinth_h": 0.3,
  "roof": {
-  "shape": "gable",
+  "shape": "hip",
   "mat": "slate",
   "colour": "#3d3d38",
   "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#2f5fa8",
- "nalichnik": true,
+ "nalichnik": false,
  "features": [
   {
    "kind": "shutters",
@@ -81,7 +81,7 @@
    "side": "street",
    "win": [
     {
-     "u": 0.45,
+     "u": 0.35,
      "floor": 0,
      "w": 1.1,
      "h": 1.4,
@@ -89,7 +89,7 @@
      "type": "two_sash"
     },
     {
-     "u": 0.6,
+     "u": 0.55,
      "floor": 0,
      "w": 1.1,
      "h": 1.4,
@@ -97,7 +97,7 @@
      "type": "two_sash"
     },
     {
-     "u": 0.86,
+     "u": 0.8,
      "floor": 0,
      "w": 1,
      "h": 1.4,

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compares the roads in the game with the photos, corrects data/detail/roads_photo, and says which places are good.
 
-    review_roads.py z1-r01 --cameras     writes <workspace>/.street/renders/cameras_z1-r01.json: the points of view for play.mjs `look`
+    review_roads.py z1-r01 --cameras     writes <workspace>/.street/renders/cameras_z1-r01.json: the points of view for tools/views.mjs of the port
     review_roads.py z1-r01 --shots DIR   sends the pictures of the game (<name>.webp) with their photos
                     --mock FILE          the answers from {name: answer} instead of the API
 

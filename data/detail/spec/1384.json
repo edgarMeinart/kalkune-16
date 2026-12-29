@@ -200,7 +200,11 @@
   "door on the right side: no photo shows one",
   "ridge along -> across: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#2f5a4a"
+ },
  "parts": [],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

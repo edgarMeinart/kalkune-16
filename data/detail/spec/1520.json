@@ -40,6 +40,16 @@
    "kind": "meter_box",
    "side": "street",
    "u": 0.7
+  },
+  {
+   "kind": "skylight",
+   "side": "left",
+   "u": 0.35
+  },
+  {
+   "kind": "skylight",
+   "side": "left",
+   "u": 0.6
   }
  ],
  "fence": {
@@ -103,11 +113,7 @@
      "type": "plastic"
     }
    ],
-   "door": {
-    "u": 0.59,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

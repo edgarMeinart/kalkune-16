@@ -26,7 +26,11 @@
   "mat": "slate",
   "colour": "#3a3a38",
   "ridge": "across",
-  "chimneys": 2
+  "chimneys": 0,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#b8bcc0"
+  }
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,
@@ -146,7 +150,23 @@
    "side": "right",
    "win": [
     {
-     "u": 0.3,
+     "u": 0.15,
+     "floor": 0,
+     "w": 1.6,
+     "h": 1.6,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.4,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.6,
      "floor": 0,
      "w": 1.2,
      "h": 1.4,
@@ -154,11 +174,7 @@
      "type": "one_sash"
     }
    ],
-   "door": {
-    "u": 0.74,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

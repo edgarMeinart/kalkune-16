@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "metal",
   "colour": "#7a2530",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 0
  },
  "frame_colour": "#e8e8e4",
@@ -55,7 +55,14 @@
    "kind": "dormer",
    "side": "street",
    "u": 0.5,
-   "w": 4.5
+   "w": 4.5,
+   "roof": "shed"
+  },
+  {
+   "kind": "stair_door",
+   "side": "right",
+   "u": 0.7,
+   "colour": "#5a5a58"
   }
  ],
  "fence": {

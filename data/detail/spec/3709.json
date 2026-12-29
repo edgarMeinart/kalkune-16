@@ -202,5 +202,31 @@
    "dist": 15.6
   }
  ],
- "notes": []
+ "notes": [],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.2,
+   "w": 6,
+   "d": 5,
+   "h": 2.6,
+   "inside": true,
+   "open": false,
+   "roof": {
+    "shape": "gable",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#d8cfc0"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#3f5a3a"
+ }
 }

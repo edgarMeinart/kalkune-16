@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#4a4d45",
+  "colour": "#3a3a34",
   "ridge": "along",
   "chimneys": 2
  },
@@ -51,10 +51,10 @@
    "side": "street",
    "win": [
     {
-     "u": 0.15,
+     "u": 0.12,
      "floor": 0,
      "w": 1.3,
-     "h": 1.3,
+     "h": 1.6,
      "sill": 0.9,
      "type": "two_sash"
     },
@@ -62,48 +62,44 @@
      "u": 0.3,
      "floor": 0,
      "w": 1.3,
-     "h": 1.3,
+     "h": 1.6,
      "sill": 0.9,
      "type": "two_sash"
     },
     {
-     "u": 0.48,
+     "u": 0.5,
      "floor": 0,
      "w": 1.0,
-     "h": 1.3,
+     "h": 1.5,
      "sill": 0.9,
      "type": "two_sash"
     },
     {
-     "u": 0.6,
+     "u": 0.62,
      "floor": 0,
      "w": 1.0,
-     "h": 1.3,
+     "h": 1.5,
      "sill": 0.9,
      "type": "two_sash"
     },
     {
-     "u": 0.72,
+     "u": 0.74,
      "floor": 0,
      "w": 1.0,
-     "h": 1.3,
+     "h": 1.5,
      "sill": 0.9,
      "type": "two_sash"
     },
     {
-     "u": 0.84,
+     "u": 0.86,
      "floor": 0,
      "w": 1.0,
-     "h": 1.3,
+     "h": 1.5,
      "sill": 0.9,
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.95,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

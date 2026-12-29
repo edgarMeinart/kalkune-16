@@ -24,18 +24,13 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#6b6b68",
+  "colour": "#5a2a28",
   "ridge": "across",
   "chimneys": 0
  },
  "frame_colour": "#2a3a4a",
  "nalichnik": false,
  "features": [
-  {
-   "kind": "lean_to",
-   "side": "street",
-   "u": 0.45
-  },
   {
    "kind": "downpipe",
    "side": "right",
@@ -264,6 +259,44 @@
   "back: window at u 0.50, floor 0 left out (no room)"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.5,
+   "w": 11,
+   "d": 4,
+   "h": 3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "hip",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_h",
+    "colour": "#d8d6cc"
+   },
+   "face": "street",
+   "win": [
+    {
+     "u": 0.2,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.2,
+     "sill": 1.0,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.8,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.2,
+     "sill": 1.0,
+     "type": "one_sash"
+    }
+   ],
+   "door": null
+  }
+ ],
  "bare": []
 }

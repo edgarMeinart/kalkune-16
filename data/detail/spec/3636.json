@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#3f453d",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 1
  },
  "frame_colour": "#e8e8e0",
@@ -225,5 +225,12 @@
  "notes": [
   "door on the left side: no photo shows one",
   "left: window at u 0.62, floor 0 left out (no room)"
+ ],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#3a4350"
+ },
+ "bare": [
+  "left"
  ]
 }
