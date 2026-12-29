@@ -496,20 +496,20 @@ def avg_suit(st):
 @look(rig='avg', kinds=['maimed'], skin='young_caucasian_male2', age=.6, clothes=['male_casualsuit03', 'shoes05'],
       targets={'head/head-diamond': 1.0, 'nose/nose-width1-incr': 1.0, 'nose/nose-flaring-incr': .9, 'nose/nose-base-down': .7, 'chin/chin-cleft-incr': 1.0,
                'chin/chin-height-incr': .8, 'eyes/l-eye-corner1-down': .9, 'asym/asym-jaw-2-r': 1.0, 'asym/asym-eye-5-l': .9, 'mouth/mouth-cupidsbow-incr': .8},
-      budget=dict(body=4600, cloth=4300, shoes=800, locks=1000, teeth=800, tongue=60, flesh=900, bone=260),
+      posture=(1.79, .019, 9, -15),
+      budget=dict(body=5540, cloth=4260, shoes=810, locks=1260, flesh=900, bone=310),
       paint=dict(tone='grey', veins=.7, sores=.6, peel=.5, sockets=.85, fresh=.9,
                  cloth=dict(tint=(1, .90, .80), fade=.35, light=1.55, legs=(.44, .48, .54), grime=.65, mud=.3), hair=dict(colour=(.23, .15, .085), thin=.35)))
 def avg_maimed(st):
     """The left arm is torn off over the elbow."""
-    st.jaw(23, 6)
-    st.refine()
+    sculpt.tailor(st, sleeve=True)
+    sculpt.clench(st, mouth(st), -.009)
     st.keep_skin()
-    st.tufts(scalp(st), 160, .080, 85, .022)
+    st.locks(105, scalp(st, .040), .118, .021, 85, 3, start=(-.18, -.90, .10), stick=.007)
     st.stump('upperarm_l', .62, 81, .055, 8, .11)
     f, n = st.at('head', .40, (.7, -.7, 0), outside=True)
     st.crater(f, n, .034, .016, 82, limb='head')
-    m = mouth(st)
-    face_hole(st, m + (.030, .010, .006), .020, 86, (1, 1.4, 1.1))
+    st.stain(mouth(st) + (-.016, .008, -.003), .022, .72)
     c, n = st.at('spine_02', .2, (.75, -.6, 0))
     st.crater(c, n, .065, .024, 83, limb='spine')
     rags(st, 'male_casualsuit03', sleeve=(None, 1.3), holes=[(c, .085), (st.at('thigh_r', .8, (-.3, -1, 0))[0], .06, (1, 1, 1.5)),
