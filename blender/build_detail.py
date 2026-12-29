@@ -2180,7 +2180,16 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         """The rings (game x, z) of the house and its annexes."""
         if self.bid in GONE:
             return []
-        return [[self.world((u, v, 0))[::2] for u, v in ((q[0], q[1]), (q[2], q[1]), (q[2], q[3]), (q[0], q[3]))] for q in [self.rect, *self.annex, *(b['rect'] for b in self.bays)]]
+        return self._rings([self.rect, *self.annex, *(b['rect'] for b in self.bays)])
+
+    def closed(self):
+        """The rings of `outline` that have walls: a roof on posts is no wall, a door under it leads outside."""
+        if self.bid in GONE:
+            return []
+        return self._rings([self.rect, *(q for i, q in enumerate(self.annex) if not (i in self.part_at and self.part_at[i]['open'])), *(b['rect'] for b in self.bays)])
+
+    def _rings(self, rects):
+        return [[self.world((u, v, 0))[::2] for u, v in ((q[0], q[1]), (q[2], q[1]), (q[2], q[3]), (q[0], q[3]))] for q in rects]
 
 
 class _Local:
@@ -2426,7 +2435,7 @@ def front_doors(bid):
             continue
         c, s = math.cos(d['yaw']), math.sin(d['yaw'])
         p = (d['at'][0] + c * d['w'] / 2, d['at'][2] - s * d['w'] / 2)
-        n = next(((q * s, q * c) for q in (1, -1) if not any(inside(r, p[0] + q * s * 0.4, p[1] + q * c * 0.4) for r in h.outline())), None)
+        n = next(((q * s, q * c) for q in (1, -1) if not any(inside(r, p[0] + q * s * 0.4, p[1] + q * c * 0.4) for r in h.closed())), None)
         if n is None:
             continue
         front = (p[0] + n[0] * 0.65, p[1] + n[1] * 0.65)
@@ -2530,6 +2539,7 @@ def street_of(i, j, ground, houses, add, report=None):
     import detail_street
     import detail_yard
     detail_yard.front_doors = front_doors
+    detail_yard.built_rings = lambda bid: _BUILT[bid].closed()
     _FORCED.update(h.bid for h in houses if h.enter)
     return detail_street.build_street((i, j), json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None, ground.data, keep_clear(i, j, houses), add, report) or {}
 

@@ -591,7 +591,7 @@ def locked(i, j, ground, houses, meshes, ex, yards):
                 continue
             c, s = math.cos(d['yaw']), math.sin(d['yaw'])
             x, z = d['at'][0] + c * d['w'] / 2, d['at'][2] - s * d['w'] / 2
-            out = [sg for sg in (1, -1) if not any(inside(r, x + sg * s * 0.4, z + sg * c * 0.4) for r in h.outline())]
+            out = [sg for sg in (1, -1) if not any(inside(r, x + sg * s * 0.4, z + sg * c * 0.4) for r in h.closed())]
             if out:
                 doors.append((h.bid, x, d['at'][1], z, out[0] * s, out[0] * c, h.g))
     steps = []
@@ -610,7 +610,7 @@ def locked(i, j, ground, houses, meshes, ex, yards):
             if sum(q[0] - 0.12 < m[0] < q[1] + 0.12 and q[2] - 0.12 < m[1] < q[3] + 0.12 for q in h.porch) < 2:
                 rails.append((h.world((*a, 0))[::2], h.world((*b, 0))[::2]))
     own = {h.bid for h in houses} | bd.greenhouses() | bd.GONE
-    rings = [r for h in houses for r in h.outline()] + [b['pts'] for b in bd.TOWN['buildings'] if b['id'] not in own and b.get('rect') and max(abs(i - bd.tile_of(b)[0]), abs(j - bd.tile_of(b)[1])) < 2]
+    rings = [r for h in houses for r in h.closed()] + [b['pts'] for b in bd.TOWN['buildings'] if b['id'] not in own and b.get('rect') and max(abs(i - bd.tile_of(b)[0]), abs(j - bd.tile_of(b)[1])) < 2]
     gone = ex.get('clear') or []
     base = [(t[1], t[3]) for t in ground.data.get('trees') or [] if not any(c[0] < t[1] < c[2] and c[1] < t[3] < c[3] for c in gone)]
     return detail_yard.no_way(yards, doors, rings, meshes, base + [(t[1], t[3]) for t in ex.get('trees') or []], steps,

@@ -113,6 +113,8 @@ def build_parts(add):
 _LAND = {}
 front_doors = None            # build_detail.py puts its function here: house -> [(foot, door way, porches)] of the outside doors of a
                              # house one can enter: where one stands before the steps, the points from there to the door, the outlines of all its steps
+built_rings = None            # and here: house -> the rings of its walls as it is built
+AJAR = 1.35                                                              # rad: how far a wicket stands open (`AJAR` of the game)
 OPENING = {'brick_posts': 1.55, 'wall': 1.5, 'concrete': 1.35}         # m from post to post of a wicket, else 1.25: a body is 0.7 m wide, and nobody aims well
 BODY = 0.35
 STEP, FLIGHT = 0.14, 0.22    # m: the player of the game stops at a higher edge (measured); he gets over the front of a flight of steps
@@ -234,6 +236,16 @@ class Yards:
         self.walls = [(np.asarray(b['pts'], np.float64), ring_segs(b['pts'])) for b in near([b for b in self.town['buildings'] if len(b['pts']) > 2 and not b.get('gone')], box, 3)]
         self.hedges = []
         self.porches = [np.asarray(q, np.float64) for h in sorted({h for p in self.plots.values() for h in p['houses']}) for q in {tuple(map(tuple, q)) for d in front_doors(h) for q in d[2]}] if front_doors else []
+        # the cadastre can have a part that the house does not get: with the steps of a door in it nobody finds a way out of that wall
+        self.solid = self.walls
+        if front_doors:
+            own = {}
+            for h in sorted({h for p in self.plots.values() for h in p['houses']}):
+                ring = self.town['buildings'][h]['pts']
+                if any(in_poly(ring, np.array([d[0][0]]), np.array([d[0][1]]))[0] for d in front_doors(h)):
+                    own[tuple(map(tuple, ring))] = [(np.asarray(r, np.float64), ring_segs(r)) for r in built_rings(h)]
+            if own:
+                self.solid = [w for H, segs in self.walls for w in own.get(tuple(map(tuple, H.tolist())), [(H, segs)])]
         # the corners of all borders there: those nearer than 0.5 m are one corner (the first in the order of x, z)
         lo, hi = P.min(0) - 2, P.max(0) + 2
         N = sorted({(float(p[0]), float(p[1])) for b in L['borders'].values() for p in b['line'] if lo[0] < p[0] < hi[0] and lo[1] < p[1] < hi[1]})
@@ -326,7 +338,7 @@ class Yards:
         P = np.stack([X.ravel(), Z.ravel()], 1)
         near_ = lambda lo, hi, r: np.nonzero((P > np.asarray(lo) - r).all(1) & (P < np.asarray(hi) + r).all(1))[0]
         cost, wall, goal = np.ones(len(P)), np.zeros(len(P), bool), np.zeros(len(P), bool)
-        for H, (a, b) in self.walls:
+        for H, (a, b) in self.solid:
             if (H.min(0) > p + pad + 1).any() or (H.max(0) < p - pad - 1).any():
                 continue
             k = near_(H.min(0), H.max(0), 0.8)
@@ -745,6 +757,8 @@ class Yards:
                 gone.add(id(q))
                 continue
             a, b = ends
+            if q['what'] == 'wicket' and self._leaf_hits(a, b) > self._leaf_hits(b, a):
+                a, b, q = b, a, {**q, 'a': q['b'], 'b': q['a'], 'u': -q['u']}
             cut = np.hypot(*(a - q['a'])) > 0.01, np.hypot(*(b - q['b'])) > 0.01
             ln = float(np.hypot(*(b - a)))
             T = np.linspace(0, 1, 13)
@@ -757,7 +771,7 @@ class Yards:
             name = {'panel': 'yf', 'gate': 'yg', 'wicket': 'yw'}[q['what']] + '_' + q['kind']
             open_ = q['what'] == 'wicket'
             shear = (y[-1] - y[0]) / ln
-            inst.setdefault(name, []).append([round(float(a[0]), 3), round(float(y[0] + down), 3), round(float(a[1]), 3), round(yaw - (1.35 if open_ else 0.0), 4), 1.0,
+            inst.setdefault(name, []).append([round(float(a[0]), 3), round(float(y[0] + down), 3), round(float(a[1]), 3), round(yaw - (AJAR if open_ else 0.0), 4), 1.0,
                                               round(ln / wide, 4), round(q['h'] / h0, 3), 1.0, 0.0 if open_ else round(float(shear), 4), *self.tint(q['kind'], q['colour'])])
             for p, k in ((a, 0), (b, 1)):
                 if cut[k]:                                             # a new end before a wall
@@ -779,6 +793,20 @@ class Yards:
             inst.setdefault(f"yp_{p['kind']}", []).append([round(x, 3), round(y, 3), round(z, 3), round(yaw, 4), 1.0, 1.0, round(p['h'] / KINDS[p['kind']][0], 3), 1.0, 0.0, *tint])
             keep.points.append((x, z, 0.1))
             keep.posts.append((x, z))
+
+    def _leaf_hits(self, a, b):
+        """How much is in the way of the open leaf of a wicket with its hinge at a: the steps of a door or a house.
+        With a and b exchanged the leaf hangs on the other post and opens to the other side."""
+        u, ln = (b - a) / np.hypot(*(b - a)), float(np.hypot(*(b - a)))
+        yaw = math.atan2(-u[1], u[0]) - AJAR
+        P = a + np.array([math.cos(yaw), -math.sin(yaw)]) * np.linspace(0.1, ln, 12)[:, None]
+        hits = 0
+        for H in self.porches:
+            hits += int((in_poly(H.tolist(), P[:, 0], P[:, 1]) | (seg_dist(P, *ring_segs(H)) < 0.05)).sum())
+        for H, (A, B) in self.walls:
+            if (P > H.min(0) - 0.1).all(1).any() and (P < H.max(0) + 0.1).all(1).any():
+                hits += int((in_poly(H.tolist(), P[:, 0], P[:, 1]) | (seg_dist(P, A, B) < 0.05)).sum())
+        return hits
 
     def _used(self, x, z, ends):
         """A post stands where a panel ends, in this tile or beyond its edge."""
