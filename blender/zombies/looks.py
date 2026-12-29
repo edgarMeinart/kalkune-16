@@ -588,26 +588,27 @@ def fem_blouse(st):
 @look(rig='fem', kinds=['walker', 'runner'], skin='young_caucasian_female2', age=.45, clothes=['female_sportsuit01', 'shoes06'],
       targets={'head/head-round': .8, 'nose/nose-hump-decr': .9, 'nose/nose-point-up': .9, 'nose/nose-width2-decr': .7, 'mouth/mouth-scale-horiz-incr': .7,
                'chin/chin-prominent-decr': .7, 'eyes/l-eye-scale-incr': .8, 'eyes/r-eye-scale-incr': .8, 'forehead/forehead-scale-vert-incr': .8, 'asym/asym-jaw-1-r': 1.0},
-      budget=dict(body=6300, cloth=2600, shoes=800, locks=1200, teeth=800, tongue=60, bone=500),
+      posture=(1.72, .042, -7, -7),
+      budget=dict(body=6610, cloth=3290, shoes=820, locks=1890, teeth=600, tongue=60, bone=580),
       paint=dict(tone='grey', veins=.8, sores=.4, peel=.4, sockets=.95, hair=dict(colour=(.045, .04, .04), rough=.5),
-                 cloth=dict(top=(.54, .24, .215), legs=(.38, .40, .45), contrast=.45, grime=.65, mud=.3, logo='tint', logo_z=.6)))
+                 cloth=dict(top=(.63, .18, .135), legs=(.25, .31, .40), contrast=.45, grime=.65, mud=.3, logo='tint', logo_z=.6)))
 def fem_sport(st):
     """Sports clothes; ribs on the left side, a chewed forearm, half of the scalp is gone."""
-    st.jaw(20, -4)
-    st.refine()
+    sculpt.tailor(st, sleeve=True)
+    sculpt.clench(st, mouth(st), .008)
     rib_relief(st, .004, .004)
     st.keep_skin()
     f, n = st.at('head', .75, (-.75, -.15, .5), outside=True)
-    grow = scalp(st)
-    st.locks(95, lambda co, nr: grow(co, nr) & (np.linalg.norm(co - f, axis=1) > .075), .36, .022, 111, 6)
+    grow = scalp(st, .027)
+    st.locks(152, lambda p, n: grow(p, n) & (np.linalg.norm(p - f, axis=1) > .07),
+             .098, .017, 111, 3, start=(.81, .75, .08), stick=.006)
     bare_skull(st, f, n, .060, 112)
     c, n = st.at('spine_02', .35, (.9, -.55, 0))
     st.crater(c, n, .068, .028, 113, limb='spine')
     st.rib_cage(c, side=1, rows=range(3, 7), top=st.H['spine_03'][2] + .065, gap=.030, r=.0055)
     a, n = st.at('lowerarm_l', .45, (.6, -.7, .2))
     st.crater(a, n, .030, .012, 114, stretch=(st.H['hand_l'] - st.H['lowerarm_l'], 1.8), limb='lowerarm_l')
-    m = mouth(st)
-    face_hole(st, m + (.030, .010, .0), .020, 116, (1, 1.4, 1.1))
+    st.stain(mouth(st) + (.034, -.003, .016), .043, .7)
     rags(st, 'female_sportsuit01', holes=[(st.at('thigh_r', .6, (-.4, -1, 0))[0], .07, (1, 1, 1.5)), (st.at('calf_l', .35, (.7, -.6, 0))[0], .05, (1, 1, 2)),
          (st.at('spine_03', .2, (.7, .8, 0))[0], .05)], legs=(.12, .20), sleeve=(None, .25), seed=59)
     st.stain(mouth(st) + (0, -.01, -.10), .09, 1.0)
