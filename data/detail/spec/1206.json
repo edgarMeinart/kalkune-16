@@ -16,9 +16,9 @@
  "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#a0503a",
+  "colour": "#8b6656",
   "colour2": null,
-  "wear": 1
+  "wear": 3
  },
  "plinth_h": 0.4,
  "roof": {
@@ -44,10 +44,10 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.6,
+  "h": 1.1,
   "colour": "#8fc04a",
   "setback": 1.5,
-  "gate_u": 0.85
+  "gate_u": 0.5
  },
  "plants": [
   {

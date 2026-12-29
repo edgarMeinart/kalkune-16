@@ -54,8 +54,8 @@
  ],
  "fence": {
   "type": "chainlink",
-  "h": 1.2,
-  "colour": "#2f5a45",
+  "h": 1.0,
+  "colour": "#315342",
   "setback": 4,
   "gate_u": 1.1
  },
@@ -268,7 +268,10 @@
   "door on the left side: no photo shows one",
   "left: window at u 0.17, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#d9d2b0"
+ },
  "parts": [],
  "bare": []
 }

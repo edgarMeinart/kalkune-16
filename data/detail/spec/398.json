@@ -26,7 +26,7 @@
   "mat": "tile",
   "colour": "#7a1f1a",
   "ridge": "along",
-  "chimneys": 0,
+  "chimneys": 1,
   "chimney": {
    "kind": "brick",
    "colour": "#9a4a3a"
@@ -55,8 +55,8 @@
   "type": "sheet",
   "h": 1.8,
   "colour": "#a8201a",
-  "setback": 1.5,
-  "gate_u": 1.1
+  "setback": 0,
+  "gate_u": 0.95
  },
  "plants": [
   {

@@ -49,9 +49,9 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.4,
-  "colour": "#3f6b3a",
-  "setback": 2.5,
+  "h": 1.6,
+  "colour": "#315f35",
+  "setback": 0.5,
   "gate_u": 0.3
  },
  "plants": [
@@ -247,6 +247,26 @@
    "h": 2.6,
    "inside": false,
    "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#d8cbb4"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  },
+  {
+   "side": "left",
+   "u": 0.46,
+   "w": 1.8,
+   "d": 1.2,
+   "h": 2.5,
+   "inside": false,
+   "open": true,
    "roof": {
     "shape": "shed",
     "ridge": "along"

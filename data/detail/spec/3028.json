@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#4d4b47",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 1
  },
  "frame_colour": "#c8964a",

@@ -28,13 +28,13 @@
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#f5f5f0",
+ "frame_colour": "#6e2925",
  "nalichnik": false,
  "features": [],
  "fence": {
   "type": "picket",
-  "h": 1.2,
-  "colour": "#8a8a72",
+  "h": 1.7,
+  "colour": "#58795d",
   "setback": 6,
   "gate_u": 1.3
  },

@@ -50,9 +50,9 @@
  "fence": {
   "type": "picket",
   "h": 1.4,
-  "colour": "#3f7a45",
-  "setback": 6,
-  "gate_u": -0.2
+  "colour": "#168b46",
+  "setback": 0,
+  "gate_u": 0.2
  },
  "plants": [
   {

@@ -168,5 +168,36 @@
  "notes": [
   "door on the right side: no photo shows one",
   "right: window at u 0.25, floor 0 left out (no room)"
+ ],
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.72,
+   "w": 4,
+   "d": 2,
+   "h": 2.5,
+   "inside": true,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_h",
+    "colour": "#d8d2bc"
+   },
+   "face": "street",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 0.8,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "plastic"
+    }
+   ],
+   "door": null
+  }
  ]
 }

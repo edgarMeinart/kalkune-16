@@ -32,11 +32,6 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "ladder",
-   "side": "street",
-   "u": 0.75
-  },
-  {
    "kind": "number_plate",
    "side": "street",
    "u": 0.04
@@ -44,7 +39,7 @@
  ],
  "fence": {
   "type": "concrete",
-  "h": 1.1,
+  "h": 1.0,
   "colour": "#a8a8a4",
   "setback": 4,
   "gate_u": -0.2

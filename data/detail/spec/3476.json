@@ -26,7 +26,7 @@
   "mat": "slate",
   "colour": "#5a5650",
   "ridge": "along",
-  "chimneys": 2
+  "chimneys": 3
  },
  "frame_colour": "#ffffff",
  "nalichnik": true,
@@ -45,7 +45,7 @@
  "fence": {
   "type": "sheet",
   "h": 2,
-  "colour": "#7f8a92",
+  "colour": "#7a5a3a",
   "setback": 1,
   "gate_u": 0.9
  },

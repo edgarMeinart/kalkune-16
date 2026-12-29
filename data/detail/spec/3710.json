@@ -47,7 +47,7 @@
   "h": 1.2,
   "colour": "#5b7fb0",
   "setback": 5,
-  "gate_u": -0.1
+  "gate_u": 0.2
  },
  "plants": [
   {

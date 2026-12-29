@@ -34,7 +34,7 @@
  "fence": {
   "type": "picket",
   "h": 1.2,
-  "colour": "#5a6a4a",
+  "colour": "#3b3b35",
   "setback": 1.5,
   "gate_u": 0.7
  },
@@ -108,7 +108,7 @@
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

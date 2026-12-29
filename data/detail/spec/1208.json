@@ -51,7 +51,7 @@
   "type": "sheet",
   "h": 1.6,
   "colour": "#2f7a45",
-  "setback": 2,
+  "setback": 0,
   "gate_u": 0.25
  },
  "plants": [
@@ -68,15 +68,7 @@
    "side": "street",
    "win": [
     {
-     "u": 0.12,
-     "floor": 0,
-     "w": 1.0,
-     "h": 1.4,
-     "sill": 0.8,
-     "type": "one_sash"
-    },
-    {
-     "u": 0.42,
+     "u": 0.4,
      "floor": 0,
      "w": 1.2,
      "h": 1.4,
@@ -239,6 +231,5 @@
   "colour": "#e4e2dc"
  },
  "parts": [],
- "bare": [],
- "needs_review": true
+ "bare": []
 }

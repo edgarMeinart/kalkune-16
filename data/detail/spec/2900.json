@@ -35,13 +35,13 @@
    "kind": "shutters",
    "side": "street",
    "u": 0.25,
-   "colour": "#4f9a72"
+   "colour": "#3f6849"
   },
   {
    "kind": "shutters",
    "side": "street",
    "u": 0.63,
-   "colour": "#4f9a72"
+   "colour": "#3f6849"
   },
   {
    "kind": "number_plate",
@@ -73,7 +73,7 @@
   "type": "sheet",
   "h": 1.2,
   "colour": "#5a2a28",
-  "setback": 8,
+  "setback": 12,
   "gate_u": 1.1
  },
  "plants": [
@@ -108,7 +108,7 @@
     {
      "u": 0.5,
      "floor": 1,
-     "w": 1.0,
+     "w": 0.65,
      "h": 1.5,
      "sill": 0.5,
      "type": "attic"

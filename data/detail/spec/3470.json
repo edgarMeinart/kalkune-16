@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "sheet",
-  "colour": "#c9cfd4",
+  "colour": "#e6e9ec",
   "colour2": null,
   "wear": 0
  },
@@ -62,7 +62,7 @@
   "h": 1.8,
   "colour": "#8f9ea8",
   "setback": 5,
-  "gate_u": 1.25
+  "gate_u": 1.0
  },
  "plants": [
   {

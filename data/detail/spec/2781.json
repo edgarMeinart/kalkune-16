@@ -22,11 +22,15 @@
  },
  "plinth_h": 0.5,
  "roof": {
-  "shape": "hip",
+  "shape": "gable",
   "mat": "slate",
-  "colour": "#5a5a48",
+  "colour": "#4a4e4f",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#8b4b35"
+  }
  },
  "frame_colour": "#d8d8d0",
  "nalichnik": false,
@@ -82,6 +86,38 @@
      "h": 1.4,
      "sill": 0.8,
      "type": "two_sash"
+    },
+    {
+     "u": 0.92,
+     "floor": 0,
+     "w": 0.3,
+     "h": 0.8,
+     "sill": 0.6,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.92,
+     "floor": 1,
+     "w": 0.3,
+     "h": 0.8,
+     "sill": 0.6,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.88,
+     "floor": 0,
+     "w": 0.3,
+     "h": 0.8,
+     "sill": 0.6,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.88,
+     "floor": 1,
+     "w": 0.3,
+     "h": 0.8,
+     "sill": 0.6,
+     "type": "one_sash"
     }
    ],
    "door": {
@@ -224,5 +260,27 @@
  "notes": [
   "storeys 2 -> 1: the scan gives 7.31 m",
   "street: window at u 0.12, floor 1 left out (no room)"
+ ],
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.2,
+   "w": 4,
+   "d": 2.5,
+   "h": 2.3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#8f918d"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
  ]
 }

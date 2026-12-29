@@ -138,5 +138,27 @@
  ],
  "notes": [
   "street: window at u 0.25, floor 0 left out (no room)"
+ ],
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.8,
+   "w": 2,
+   "d": 2,
+   "h": 2.2,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_h",
+    "colour": "#b08a50"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
  ]
 }

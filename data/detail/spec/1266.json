@@ -48,7 +48,7 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.5,
+  "h": 1.2,
   "colour": "#1f5a3a",
   "setback": 4,
   "gate_u": 1.1
@@ -97,16 +97,16 @@
     {
      "u": 0.3,
      "floor": 1,
-     "w": 1.8,
-     "h": 1.4,
+     "w": 2.1,
+     "h": 1.8,
      "sill": 0.8,
      "type": "plastic"
     },
     {
      "u": 0.7,
      "floor": 1,
-     "w": 1.8,
-     "h": 1.4,
+     "w": 2.1,
+     "h": 1.8,
      "sill": 0.8,
      "type": "plastic"
     }
@@ -206,6 +206,27 @@
   "door on the left side: no photo shows one"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.53,
+   "w": 2,
+   "d": 1.5,
+   "h": 2.4,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#d9bf8c"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

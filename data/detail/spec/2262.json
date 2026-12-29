@@ -66,7 +66,7 @@
     {
      "u": 0.3,
      "floor": 0,
-     "w": 1.1,
+     "w": 0.8,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash"
@@ -74,7 +74,7 @@
     {
      "u": 0.75,
      "floor": 0,
-     "w": 1.1,
+     "w": 0.8,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash"
@@ -82,7 +82,7 @@
     {
      "u": 0.3,
      "floor": 1,
-     "w": 1.1,
+     "w": 0.8,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash"
@@ -90,7 +90,7 @@
     {
      "u": 0.75,
      "floor": 1,
-     "w": 1.1,
+     "w": 0.8,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash"
@@ -237,6 +237,26 @@
    "w": 5,
    "d": 3,
    "h": 2.6,
+   "inside": false,
+   "open": true,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#e8e2c8"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  },
+  {
+   "side": "street",
+   "u": 0.5,
+   "w": 3,
+   "d": 2,
+   "h": 2.5,
    "inside": false,
    "open": true,
    "roof": {

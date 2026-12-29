@@ -23,10 +23,14 @@
  "plinth_h": 0.2,
  "roof": {
   "shape": "gable",
-  "mat": "metal",
+  "mat": "tile",
   "colour": "#5a3430",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#8b4a32"
+  }
  },
  "frame_colour": "#5a5a5a",
  "nalichnik": false,
@@ -47,7 +51,7 @@
     {
      "u": 0.22,
      "floor": 0,
-     "w": 0.8,
+     "w": 0.55,
      "h": 1.1,
      "sill": 1.0,
      "type": "one_sash"
@@ -55,7 +59,7 @@
     {
      "u": 0.6,
      "floor": 0,
-     "w": 0.8,
+     "w": 0.55,
      "h": 1.1,
      "sill": 1.0,
      "type": "one_sash"

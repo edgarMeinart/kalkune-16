@@ -45,12 +45,17 @@
    "kind": "gate",
    "side": "street",
    "u": 0.8
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.85
   }
  ],
  "fence": {
   "type": "brick_posts",
   "h": 1.5,
-  "colour": "#d9c3bc",
+  "colour": "#2a2a2a",
   "setback": 3,
   "gate_u": 0.5
  },

@@ -76,8 +76,8 @@
     {
      "u": 0.5,
      "floor": 1,
-     "w": 1.2,
-     "h": 1.2,
+     "w": 1.5,
+     "h": 1.4,
      "sill": 0.9,
      "type": "three_sash"
     },
@@ -185,6 +185,5 @@
  "notes": [],
  "gable": null,
  "parts": [],
- "bare": [],
- "needs_review": true
+ "bare": []
 }
