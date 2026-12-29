@@ -1,0 +1,43 @@
+# Bring both hands of the Brute down on the ground
+
+[Kalkune issue 274](https://github.com/edgarMeinart/Kalkune/issues/274)
+
+The Brute has a broad right forearm, protruding knuckle bones, a close crop over one temple and exposed bone at the other. The fabric pulls over the heavy shoulder. There is still skin between the plates on either side of the right elbow. The head and the forearm can come off independently.
+
+`BruteWalk` breaks the fall with the left foot. In `Charge` the shoulder drives forward while the elbow folds. In `Roar` the chest opens in two pulses. The first version of `Slam` missed the ground by half a metre. After a deeper squat, a step and an earlier downswing the right hand comes within 1.057 mm of the ground at frame 35 (hit at 1.16 s). The left hand is 0.532 mm above it at frame 36. These are measurements of the exported near mesh.
+
+![brute · Slam](img/2026-12-30-zombie-brute/motion.webp)
+
+## Review
+
+The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases) is available to repository editors. The archive `brute-review.zip` contains 33 separate 30 fps films and one continuous reel, 1,648 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `brute-models.zip`.
+
+`blender/zombies/looks.py` shapes the body and its wounds. `clips.py` supplies the four boss actions and `check.py` now tests the time and height of each hand's contact.
+
+## Checks
+
+The local web build used the packed rig (2.45 MB). The camera was in the yard. The run saved 26 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.
+
+`python3 blender/zombies/check.py --contract original.json brute` returned `OK 0`. The reference is a copy of the unchanged live `zombies_meta.json`. All 53 joints, their parents and their rest transforms match the original within tolerance. The rig uses 1526 of 3,072 rows with the existing binary clips. Each person has one material and four 1,024 px maps. At the near level, the largest measured horizontal step of a supporting sole is 0.1849 mm per frame. Minimum measured clearance in the gaits is 0.550 mm.
+
+| Look | Height (m) | Radius (m) | Near triangles | Medium | Far |
+|---|---:|---:|---:|---:|---:|
+| brute | 2.44 | 0.75 | 13891 | 4199 | 1290 |
+
+![Day, night and flashlight from 3 metres](img/2026-12-30-zombie-brute/brute-light.webp)
+
+![Head, both forearms and both calves in the game](img/2026-12-30-zombie-brute/brute-cuts.webp)
+
+## Comparisons
+
+In the game the original is on the left. In Blender it is in the top row.
+
+### `brute`
+
+![Game comparison for brute](img/2026-12-30-zombie-brute/brute-game.webp)
+
+![Blender comparison for brute](img/2026-12-30-zombie-brute/brute.webp)
+
+## Limits
+
+The jaw opening stays fixed on a given body. The rig has no jaw bone. The lower levels simplify teeth, hair and individual fingers. In the yard the grass can hide the bottom of a foot. The cut test isolates the rendering path by applying the same loss bits as a hit. It does not test bullet ballistics. The combined size and 128-body benchmark apply to the complete seven-rig set. The live models stay unchanged pending owner review.

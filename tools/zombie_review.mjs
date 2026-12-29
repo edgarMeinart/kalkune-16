@@ -32,8 +32,9 @@ async function shots() {
     if (match !== l.id) throw Error(`expected ${l.id}, got ${match}`);
     const pose = k === 3 ? 'CrawlIdle' : 'Idle1';
     await gd(`${b}.pose("${pose}",0.0)`);
-    const target = k === 3 ? .38 : .55 * l.h;
     const view = async (distance, level, yaw = .18) => {
+      // At arm's length the face of a two-metre boss is above a level gun.
+      const target = k === 3 ? .38 : l.h >= 2 && distance === 1.5 ? .745 * l.h : .55 * l.h;
       const ex = x + Math.sin(yaw) * distance, ez = z + Math.cos(yaw) * distance;
       const ey = await floor(ex, ez);
       await gd(`player.place(Vector3(${ex},${ey},${ez}),${yaw})`);
