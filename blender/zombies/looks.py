@@ -617,21 +617,24 @@ def fem_sport(st):
 @look(rig='fem', kinds=['screamer'], skin='old_caucasian_female', age=.75, clothes=[], gown=True,
       targets={**{k: v for k, v in GAUNT.items() if 'stomach' not in k}, 'head/head-scale-vert-incr': .9, 'nose/nose-volume-decr': .8, 'nose/nose-hump-incr': .6,
                'eyes/l-eye-scale-incr': 1.0, 'eyes/r-eye-scale-incr': 1.0, 'mouth/mouth-scale-horiz-decr': .5, 'chin/chin-width-decr': 1.0},
-      budget=dict(body=7600, gown=2400, locks=1600, teeth=1300, tongue=200),
-      paint=dict(tone='pale', veins=1.0, sores=.4, peel=.35, sockets=1.0, sink=.7, eyes=dict(fog=.95, colour=(.80, .80, .74)), hair=dict(colour=(.36, .34, .30), rough=.6),
-                 gown=dict(colour=(.80, .76, .68), fade=.2, grime=.55, mud=.35, damp=.4)))
+      posture=(1.70, .056, 11, -14),
+      budget=dict(body=7080, gown=2330, locks=2520, teeth=1080, tongue=180),
+      paint=dict(tone='pale', veins=1.0, sores=.4, peel=.35, sockets=1.0, sink=.7, eyes=dict(fog=.95, colour=(.80, .80, .74)), hair=dict(colour=(.44, .41, .38), rough=.78),
+                 gown=dict(colour=(.75, .79, .71), fade=.32, grime=.55, mud=.35, damp=.4)))
 def fem_scream(st):
     """The jaw is torn wide open, the cheeks are split up to the ears; grey hair, thin arms."""
     bony(st, .75)
     hollow(st, .7)
-    st.jaw(43, 0, .016)
-    st.refine()
+    st.jaw(37, 3, .011)
+    sculpt.tailor(st)
     rib_relief(st, .005, .006)
     st.keep_skin()
-    st.locks(110, scalp(st, .01), .42, .026, 121, 7)
+    st.locks(178, scalp(st, .020), .328, .020, 121, 7, start=(-.53, .53, -.27), stick=.0055)
+    sculpt.parting(st, .019, .073, 7, 126)
     m = mouth(st)
-    for s in (1, -1):
-        face_hole(st, m + (s * .036, .030, -.018), .024, 122 + s, (.8, 1.5, 1.35), .003)
+    face_hole(st, m + (0, .012, -.006), .026, 120, (1.09, 1.6, 1.36), .003)
+    for side in (1, -1):
+        face_hole(st, m + (side * .035, .031, -.013), .022, 122 + side, (.85, 1.5, 1.25), .003)
     c, n = st.at('neck_01', .2, (.2, -1, 0))
     st.crater(c, n, .030, .010, 124, limb=('neck', 'spine_03'))
     b, n = st.at('spine_01', .5, (-.6, -.7, 0))
