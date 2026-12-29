@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2026-12-30
+
+- For the new game: a script makes a claymore mine and Soviet binoculars, and the sources of four icons. This version does not use them. [Details](changelog/2026-12-30-field-kit.md)
+
 ## 2026-12-29
 
 - For the new game: a script makes the three turrets of the war and their sounds. This version does not use them. [Details](changelog/2026-12-29-turrets.md)
