@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#cdbfa6",
+  "colour": "#d8d2c4",
   "colour2": "#d8d2c4",
   "wear": 1
  },
@@ -46,13 +46,6 @@
    "side": "street",
    "u": 0.5,
    "w": 4.0,
-   "roof": "shed"
-  },
-  {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.45,
-   "w": 4.5,
    "roof": "shed"
   }
  ],
@@ -215,6 +208,5 @@
  ],
  "gable": null,
  "parts": [],
- "bare": [],
- "needs_review": true
+ "bare": []
 }

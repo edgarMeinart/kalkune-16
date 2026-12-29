@@ -212,47 +212,5 @@
    "dist": 20.9
   }
  ],
- "notes": [],
- "parts": [
-  {
-   "side": "street",
-   "u": 0.5,
-   "w": 2.5,
-   "d": 1.5,
-   "h": 2.3,
-   "inside": false,
-   "open": false,
-   "roof": {
-    "shape": "shed",
-    "ridge": "along"
-   },
-   "wall": {
-    "mat": "boards_v",
-    "colour": "#6b5a48"
-   },
-   "face": "street",
-   "win": [],
-   "door": null
-  },
-  {
-   "side": "right",
-   "u": 0.8,
-   "w": 8,
-   "d": 5,
-   "h": 2.4,
-   "inside": false,
-   "open": false,
-   "roof": {
-    "shape": "shed",
-    "ridge": "along"
-   },
-   "wall": {
-    "mat": "boards_h",
-    "colour": "#5e4a3a"
-   },
-   "face": "street",
-   "win": [],
-   "door": null
-  }
- ]
+ "notes": []
 }

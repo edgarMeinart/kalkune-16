@@ -185,27 +185,6 @@
   "right: window at u 0.75, floor 0 left out (no room)"
  ],
  "gable": null,
- "parts": [
-  {
-   "side": "left",
-   "u": 0.3,
-   "w": 4,
-   "d": 3,
-   "h": 2.4,
-   "inside": false,
-   "open": false,
-   "roof": {
-    "shape": "shed",
-    "ridge": "along"
-   },
-   "wall": {
-    "mat": "plaster",
-    "colour": "#d8d4c8"
-   },
-   "face": "street",
-   "win": [],
-   "door": null
-  }
- ],
+ "parts": [],
  "bare": []
 }
