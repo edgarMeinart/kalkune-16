@@ -1,6 +1,6 @@
 # Give the heavy walkers a rolling stride
 
-[Kalkune issue 274](https://github.com/edgarMeinart/Kalkune/issues/274)
+[Kalkune issue 274](https://github.com/edgarMeinart/Kalkune/issues/274) · [Pull request #99](https://github.com/edgarMeinart/kalkune-16/pull/99)
 
 Two heavy bodies share the wide stance and the new roll of the shoulders. The jersey is taut across the chest. Its bands sag over the waist and end at a torn hem. On the other body the skin bunches under the ribs and the low trousers leave a deep flank wound open. The first review exposed a square patch on the lip. The second version pulls the lip up over the incisors and leaves the other man's jaw set.
 
@@ -10,7 +10,7 @@ Two heavy bodies share the wide stance and the new roll of the shoulders. The je
 
 ## Review
 
-The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases) is available to repository editors. The archive `fat-review.zip` contains 31 separate 30 fps films and one continuous reel, 1,517 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `fat-models.zip`.
+The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases/tag/untagged-dcc21398e7f54d70357d) is available to repository editors. The archive `fat-review.zip` contains 31 separate 30 fps films and one continuous reel, 1,517 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `fat-models.zip`.
 
 `blender/zombies/sculpt.py` shapes the waist under the clothing. `paint.py` adds worn jersey bands. `looks.py` gives the two men different injuries and hair. `clips.py` makes both special actions.
 
