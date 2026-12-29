@@ -282,7 +282,7 @@ def load_spec(b):
         return {**rule_spec(b), 'visible': False}
     c = np.array(b['rect'][:2])
     around = np.nonzero(np.hypot(*(CENTRES - c).T) < 60)[0].tolist()
-    if any(k in outbuildings() or spec_path(k) for k in around if k != b['id'] and holds(TOWN['buildings'][k], b, 0.5)):          # a shed that stands mostly in a house stood in its rooms
+    if any(k in outbuildings() or spec_path(k) or TOWN['buildings'][k]['type'] in KIND and k not in GONE for k in around if k != b['id'] and holds(TOWN['buildings'][k], b, 0.5)):          # a shed that stands mostly in a house stood in its rooms
         return {**sheds.spec_of(b, []), 'hidden': True}
     near = [TOWN['buildings'][i] for i in np.nonzero(np.hypot(*(CENTRES - c).T) < 40)[0].tolist() if i != b['id']]
     return {**sheds.spec_of(b, [(q['pts'], q['type'] in KIND) for q in near]), **kita.SHEDS.get(b['id'], {})}

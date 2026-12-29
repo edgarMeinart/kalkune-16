@@ -13,10 +13,10 @@
  "confidence": 0.6,
  "kind": "house",
  "storeys": 1,
- "attic": false,
+ "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#b89468",
+  "colour": "#d9c9a8",
   "colour2": "#c99a72",
   "wear": 1
  },
@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "tile",
   "colour": "#3a3d40",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 2
  },
  "frame_colour": "#f2f2f2",
@@ -101,7 +101,11 @@
      "type": "plastic"
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.35,
+    "style": "panel",
+    "canopy": false
+   },
    "balcony": [],
    "inferred": false
   },

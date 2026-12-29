@@ -32,6 +32,13 @@
  "nalichnik": false,
  "features": [
   {
+   "kind": "dormer",
+   "side": "right",
+   "u": 0.5,
+   "w": 0.8,
+   "colour": "#8a4a32"
+  },
+  {
    "kind": "antenna",
    "side": "street",
    "u": 0.85
@@ -179,7 +186,11 @@
      "type": "attic"
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.2,
+    "style": "board",
+    "canopy": false
+   },
    "balcony": [],
    "inferred": false
   },
@@ -239,10 +250,7 @@
   }
  ],
  "notes": [],
- "gable": {
-  "mat": "boards_v",
-  "colour": "#8a4a32"
- },
+ "gable": null,
  "parts": [],
  "bare": []
 }
