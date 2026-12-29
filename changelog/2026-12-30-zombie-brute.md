@@ -1,6 +1,6 @@
 # Bring both hands of the Brute down on the ground
 
-[Kalkune issue 274](https://github.com/edgarMeinart/Kalkune/issues/274)
+[Kalkune issue 274](https://github.com/edgarMeinart/Kalkune/issues/274) · [Pull request #100](https://github.com/edgarMeinart/kalkune-16/pull/100)
 
 The Brute has a broad right forearm, protruding knuckle bones, a close crop over one temple and exposed bone at the other. The fabric pulls over the heavy shoulder. There is still skin between the plates on either side of the right elbow. The head and the forearm can come off independently.
 
@@ -10,7 +10,7 @@ The Brute has a broad right forearm, protruding knuckle bones, a close crop over
 
 ## Review
 
-The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases) is available to repository editors. The archive `brute-review.zip` contains 33 separate 30 fps films and one continuous reel, 1,648 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `brute-models.zip`.
+The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases/tag/untagged-dcc21398e7f54d70357d) is available to repository editors. The archive `brute-review.zip` contains 33 separate 30 fps films and one continuous reel, 1,648 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `brute-models.zip`.
 
 `blender/zombies/looks.py` shapes the body and its wounds. `clips.py` supplies the four boss actions and `check.py` now tests the time and height of each hand's contact.
 
