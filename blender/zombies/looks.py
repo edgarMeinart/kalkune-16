@@ -679,19 +679,23 @@ def fat_shirt(st):
 @look(rig='fat', kinds=['fat'], skin='old_caucasian_male', age=.85, clothes=['male_casualsuit02'],
       targets={'head/head-fat-incr': 1.0, 'head/head-square': 1.0, 'neck/neck-double-incr': 1.0, 'nose/nose-point-down': .9, 'nose/nose-width1-incr': 1.0,
                **both('eyes/*eye-bag-incr', 1.0), 'chin/chin-prognathism-incr': .9, 'mouth/mouth-angles-down': 1.0, 'ears/l-ear-scale-incr': 1.0, 'ears/r-ear-scale-incr': 1.0},
-      budget=dict(body=9200, cloth=2100, teeth=800, tongue=80, flesh=800),
+      posture=(1.76, .007, 6, -11),
+      budget=dict(body=8850, cloth=2270, teeth=920, tongue=96, flesh=825, locks=430),
       paint=dict(tone='yellow', veins=1.0, sores=1.0, peel=.7, sockets=.9, sink=1.0,
-                 cloth=dict(legs=(.50, .43, .33), grime=.8, mud=.45)))
+                 cloth=dict(legs=(.31, .33, .18), grime=.72, mud=.56), hair=dict(colour=(.49, .47, .40), thin=.64)))
 def fat_bare(st):
-    """Bald, bare to the belt: a marbled bloated body, a sore opened on the side."""
-    st.bloat(.40, .47, .38, .29, .03, .06)
+    """A balding man with a swollen, marbled torso and a deep sore on the flank."""
+    st.bloat(.354, .410, .338, .256, .044, .056, face=.145)
     swell(st, 'upperarm', .45)
     swell(st, 'lowerarm', .25)
     swell(st, 'thigh', .34)
     swell(st, 'calf', .28)
-    st.jaw(22, 4)
-    st.refine()
+    st.jaw(15, 3)
+    sculpt.tailor(st)
+    sculpt.belly(st)
     st.keep_skin()
+    grow = scalp(st, .013)
+    st.tufts(lambda p, n: grow(p, n) & (n[:, 1] > -.04) & (n[:, 2] < .6), 54, .034, 147, .012)
     c, n = st.at('spine_01', .5, (.75, -.7, 0))
     st.crater(c, n, .085, .040, 141, stretch=(Z, 1.3), limb=('spine', 'pelvis'), rim=.5)
     guts(st, c, n, 9, 2, .017, .13, .05, name='flesh')
@@ -702,9 +706,9 @@ def fat_bare(st):
     f, n = st.at('head', .70, (-.6, -.6, .5), outside=True)
     bare_skull(st, f, n, .042, 148)
     m = mouth(st)
-    face_hole(st, m + (.006, .006, -.004), .026, 149, (1.4, 1.3, 1.0), .003)
+    sculpt.snarl(st, m, 149)
     rags(st, 'male_casualsuit02', up=False, legs=(.26, .10), holes=[(st.at('thigh_l', .5, (.5, -.9, 0))[0], .06, (1, 1, 1.5))], seed=71, rough=.07)
-    st.stain(mouth(st) + (0, -.02, -.15), .14, 1.0)
+    st.stain(m + (.04, -.01, -.113), .068, .72)
 
 
 @look(rig='brute', kinds=['brute'], skin='middleage_caucasian_male', age=.55, clothes=['male_casualsuit04'], res=2048, tris=(4200, 1300),
