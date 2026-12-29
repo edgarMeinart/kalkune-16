@@ -128,6 +128,45 @@ def snarl(st, mouth, seed):
     st.marks.append((mouth - (0, .003, .005), (0, -1, 0), .033, .7))
 
 
+def tailor(st, sleeve=False):
+    """Model the face and the layers above the skin before cutting the wounds."""
+    st.refine(96000)
+    anatomy(st)
+    if sleeve:
+        under_sleeve(st)
+    for part in st.parts:
+        if st.kind[part] == 'cloth':
+            drape(st, part)
+        elif st.kind[part] == 'shoes':
+            footwear(st, part)
+
+
+def posture(st, height, stoop, drop, tilt):
+    """An individual slouch over the common rig. Metres, then signed angles in degrees."""
+    s = st.S / 1.77
+    neck = st.H['neck_01']
+
+    def move(p):
+        q = p.copy()
+        x, y, z = (p / s).T
+        chest = N.step(.98, 1.48, z) * bell(x, .38)
+        shoulder = N.step(1.02, 1.38, z) * N.step(.54, .24, abs(x))
+        q[:, 1] -= stoop * chest * s
+        q[:, 2] -= np.sin(np.radians(drop)) * p[:, 0] * shoulder
+        turn = Q.axis((0, 1, 0), tilt * N.step(-.036, .064, (p[:, 2] - neck[2]) / s))
+        q += Q.rot(turn, p - neck) - (p - neck)
+        return q
+
+    for part in st.co:
+        st.co[part] = move(st.co[part])
+        st.push(part)
+        if st.kind[part] == 'locks':
+            roots = st.notes[part]['roots']
+            st.notes[part]['roots'] = move(np.asarray(roots)).tolist()
+    st.marks = [(move(np.asarray(c)[None])[0], n, r, b) for c, n, r, b in st.marks]
+    crown(st, height)
+
+
 def crop(st, length, seed, ceiling):
     """Receding temples, hair swept across the crown and down over one ear."""
     eye = st.co['eyes'].mean(0)
@@ -144,7 +183,7 @@ def crop(st, length, seed, ceiling):
 
 def crown(st, ceiling):
     """Fit the crown to the published height, carrying the roots with the scalp."""
-    parts = [k for k in st.co if k == 'body' or st.kind[k] == 'locks']
+    parts = [k for k in st.co if st.show[k]]
     top = max(st.co[k][:, 2].max() for k in parts)
     if abs(top - ceiling) < .0001:
         return
@@ -156,7 +195,7 @@ def crown(st, ceiling):
     for part in parts:
         shape(st.co[part])
         st.push(part)
-        if part != 'body':
+        if st.kind[part] == 'locks':
             roots = np.array(st.notes[part]['roots'])
             shape(roots)
             st.notes[part]['roots'] = roots.tolist()

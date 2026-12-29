@@ -247,6 +247,11 @@ def look(**kw):
         kw['wound'] = fn
         kw['id'] = fn.__name__
         kw.setdefault('seed', len(LOOKS) * 7 + 3)
+        if 'posture' in kw:
+            kw.setdefault('soles', 'crawler' not in kw['kinds'])
+            kw.setdefault('hem', .004)
+            kw.setdefault('density', dict(body=1.22, teeth=1.4))
+            kw['paint'].update(decay=True, stubble=bool(RIGS[kw['rig']]['gender']))
         LOOKS[fn.__name__] = kw
         return fn
     return add
@@ -378,14 +383,15 @@ def avg_worker(st):
 @look(rig='avg', kinds=['walker'], skin='young_caucasian_male', age=.55, clothes=['male_casualsuit05', 'shoes02'],
       targets={'head/head-rectangular': 1.0, 'nose/nose-scale-vert-incr': .9, 'nose/nose-hump-incr': .8, 'nose/nose-point-width-decr': .8,
                **both('cheek/*cheek-bones-incr', .9), **both('cheek/*cheek-volume-decr', .8), 'asym/asym-eye-3-r': .8, 'eyebrows/eyebrows-angle-up': .8},
-      budget=dict(body=3600, cloth=4900, shoes=800, locks=1000, teeth=1000, tongue=300, flesh=900),
+      posture=(1.79, .027, -5, -12),
+      budget=dict(body=4870, cloth=4660, shoes=820, locks=1164, teeth=920, flesh=1000),
       paint=dict(tone='grey', veins=.6, sores=.4, peel=.4, sockets=.9,
-                 cloth=dict(top=(.43, .335, .25), legs=(.42, .46, .54), grime=.6, mud=.3, contrast=.6), hair=dict(colour=(.10, .085, .07), thin=.2)))
+                 cloth=dict(top=(.50, .226, .13), legs=(.27, .285, .29), grime=.65, mud=.43, contrast=.76), hair=dict(colour=(.10, .085, .07), thin=.2)))
 def avg_jacket(st):
     """A man in a jacket: the lower jaw is gone, the tongue hangs on the throat."""
-    st.refine()
+    sculpt.tailor(st, sleeve=True)
     st.keep_skin()
-    st.tufts(scalp(st), 160, .070, 55, .022)
+    st.locks(97, scalp(st, .026), .097, .019, 55, 3, start=(-.8, .51, .08), stick=.006)
     t = st.co['teeth']
     m = mouth(st)
     st.show['teeth'] = st.show['tongue'] = True
@@ -408,7 +414,7 @@ def avg_jacket(st):
     vs = [v + .004 * N.fbm(np.array([v]), 60, 5, 3)[0] for v in vs] + [np.array([0, base[1] + .012, mid - .056])]
     fs = [(i * 14 + j, i * 14 + (j + 1) % 14, (i + 1) * 14 + (j + 1) % 14, (i + 1) * 14 + j) for i in range(3) for j in range(14)]
     fs += [(3 * 14 + j, 3 * 14 + (j + 1) % 14, len(vs) - 1) for j in range(14)]
-    st.add('flesh', 'flesh', vs, fs, {'head': .6, 'neck_01': .4})
+    st.add('flesh', 'flesh', vs, fs, {'head': 1.0})
     p = [(0.0, .050, -.026), (.002, .022, -.030), (.006, .000, -.046), (.010, -.010, -.072), (.012, -.012, -.100), (.010, -.010, -.122)]
     st.tube('flesh', 'flesh', [np.array([x, m[1] + y, mid + z]) for x, y, z in p], np.array([.017, .018, .017, .015, .012, .006]),
             {'head': 1.0}, 52, 9, .12, .5)
@@ -418,7 +424,7 @@ def avg_jacket(st):
         p0 = np.array([.045 * w, m[1] + .030 + .03 * abs(w), mid - .030])
         ln = .035 + .022 * ((i * 7) % 3)
         st.tube('flesh', 'flesh', [p0 + np.array([.004 * math.sin(4 * x + i), -.010 * x, -ln * x]) for x in np.linspace(0, 1, 5)],
-                np.array([.015, .014, .011, .010, .005]), {'head': .7, 'neck_01': .3}, 60 + i, 6, .4, .35)
+                np.array([.015, .014, .011, .010, .005]), {'head': 1.0}, 60 + i, 6, .4, .35)
     st.marks.append((np.array([0, m[1] + .03, mid - .05]), FRONT, .06, 1.0))
     st.stain(np.array([0, m[1] + .02, mid - .20]), .13, 1.0)
     c, n = st.at('spine_02', .3, (-.7, -.8, 0))

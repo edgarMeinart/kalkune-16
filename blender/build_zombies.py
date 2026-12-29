@@ -31,6 +31,9 @@ def build_look(i):
     lk = looks.LOOKS[i]
     st = Stage(lk, looks.RIGS[lk['rig']])
     lk['wound'](st)
+    if 'posture' in lk:
+        from zombies.sculpt import posture
+        posture(st, *lk['posture'])
     log(i, 'shape', f'{time.time() - t:.1f}s')
     ob = st.low(lk['budget'])
     res = lk.get('res', 1024)
