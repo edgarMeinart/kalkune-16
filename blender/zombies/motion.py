@@ -371,7 +371,7 @@ class Clip:
             self.turn(f'thumb_0{i}_{s}', ax, np.multiply(curl, a) + np.multiply(claw, a * .4), True)
         return self
 
-    def foot_at(self, s, ball, pitch=0.0, yaw=0.0, lift_toe=None, pole=None, roll=0.0, heel=True):
+    def foot_at(self, s, ball, pitch=0.0, yaw=0.0, lift_toe=None, pole=None, roll=0.0, heel=True, heel_depth=.3):
         """The foot: `ball` (n, 3) = the place of the ball joint over the floor when it lies flat (x, y; z = lift), `pitch`
         > 0 the heel is up (the foot turns about the ball), < 0 the toes are up (about the heel). Returns how far the
         leg is too short."""
@@ -385,7 +385,7 @@ class Clip:
         qy = Q.axis(Z, yaw)
         qr = Q.axis(Y, np.broadcast_to(np.asarray(roll, float), (n,)) * k)
         qp = Q.mul(Q.mul(qy, qr), Q.axis(X, pitch))
-        heel_off = np.array([0, a0[1] - b0[1] + .3 * r.ankle, -b0[2]])
+        heel_off = np.array([0, a0[1] - b0[1] + heel_depth * r.ankle, -b0[2]])
         up = (pitch < 0)[:, None]
         ankle_ball = base + Q.rot(qp, a0 - b0)
         hp = base + Q.rot(qy, heel_off)

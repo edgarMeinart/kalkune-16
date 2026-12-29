@@ -3,7 +3,7 @@ import math
 
 import numpy as np
 
-from . import noise as N, quat as Q
+from . import noise as N, quat as Q, sculpt
 from .stage import BLOOD, DARK, WOUND, X, Y, Z
 
 FRONT, BACK, LEFT, RIGHT = -Y, Y, X, -X      # of the zombie
@@ -342,28 +342,35 @@ def thin_lurker(st):
 
 
 @look(rig='avg', kinds=['walker'], skin='middleage_caucasian_male', age=.7, clothes=['male_worksuit01', 'shoes03'],
-      targets={'head/head-square': 1.0, 'head/head-fat-incr': .5, 'nose/nose-width2-incr': .9, 'nose/nose-volume-incr': .9, 'chin/chin-width-incr': .8,
-               'eyebrows/eyebrows-trans-down': .8, **both('eyes/*eye-bag-incr', .9), 'asym/asym-brown-1-l': .9, 'forehead/forehead-nubian-incr': .7,
-               'mouth/mouth-angles-down': .8},
-      budget=dict(socket=170, body=4300, cloth=4600, shoes=800, locks=1000, teeth=800, tongue=60, flesh=700),
-      paint=dict(tone='green', veins=.5, sores=.5, peel=.3, sockets=.8,
-                 cloth=dict(tint=(.80, .88, 1.0), fade=.5, light=1.0, grime=.7, mud=.35), hair=dict(colour=(.20, .17, .13), thin=.35)))
+      targets={**GAUNT, 'head/head-square': .85, 'nose/nose-width2-incr': .7, 'nose/nose-hump-incr': .8,
+               'eyebrows/eyebrows-trans-down': .85, 'asym/asym-brown-1-l': .9, 'asym/asym-jaw-1-l': .85,
+               'asym/asym-nose-2-r': .85, 'mouth/mouth-angles-down': .8, 'mouth/mouth-scale-horiz-incr': .8,
+               **both('hands/*hand-fingers-diameter-decr', .7)},
+      budget=dict(socket=165, body=5050, cloth=4610, shoes=740, locks=1100, teeth=850, tongue=70, flesh=560),
+      hem=.006, soles=True, density=dict(body=1.27, teeth=1.5),
+      paint=dict(tone='grey', veins=.78, sores=.67, peel=.48, sockets=.94, decay=True,
+                 cloth=dict(top=(.55, .50, .395), legs=(.25, .315, .34), contrast=.75, grime=.86, mud=.30),
+                 hair=dict(colour=(.14, .108, .08), thin=.08, rough=.69)))
 def avg_worker(st):
     """Overalls of a worker, the belly is torn open."""
-    st.jaw(21, -4)
-    st.refine()
+    st.jaw(23, -5)
+    st.refine(105000)
+    sculpt.anatomy(st)
+    sculpt.drape(st, 'male_worksuit01')
+    sculpt.footwear(st, 'shoes03')
+    sculpt.snarl(st, mouth(st), 40)
     st.keep_skin()
-    st.tufts(scalp(st), 150, .055, 45, .020)
+    sculpt.crop(st, .071, 45, 1.803)
     st.eye_out(-1, 46)
     c, n = st.at('spine_01', .7, (.10, -1, 0))
     st.crater(c, n, .085, .045, 41, stretch=(X, 1.3), limb=('spine', 'pelvis'))
-    guts(st, c + (0, .015, -.02), n, 4, 3, .0145, .20, .06)
+    guts(st, c + (0, -.006, -.01), n, 4, 2, .016, .145, .044)
     f, n = st.at('head', .45, (-.75, -.7, .15), outside=True)
-    st.crater(f, n, .034, .010, 42, limb='head')
+    bare_skull(st, f, n, .029, 42)
     c2, n = st.at('upperarm_l', .7, (.5, -.8, .3))
     st.crater(c2, n, .040, .014, 43, limb='upperarm_l')
-    rags(st, 'male_worksuit01', holes=[(c, .105, (1.35, 1, 1)), (st.at('calf_r', .02, FRONT)[0], .055), (st.at('spine_03', .1, (-.6, .8, 0))[0], .05),
-         (st.at('calf_l', .6, (.6, .6, 0))[0], .05, (1, 1, 2))], legs=(.09, .06), seed=17)
+    rags(st, 'male_worksuit01', holes=[(c, .106, (1.23, 1, 1)), (st.at('calf_r', .02, FRONT)[0], .055), (st.at('spine_03', .1, (-.6, .8, 0))[0], .05),
+         (st.at('calf_l', .6, (.6, .6, 0))[0], .05, (1, 1, 2))], legs=(.118, .092), seed=17, rough=.032)
     st.stain(mouth(st) + (0, -.01, -.13), .10, .9)
 
 

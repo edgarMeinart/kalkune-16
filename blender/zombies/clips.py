@@ -2,9 +2,10 @@
 on it, steps that keep the feet still, and key poses. `make(rig, name, skin)` -> {clip: Clip}; 30 frames per second."""
 import numpy as np
 
-from . import quat as Q
+from . import quat as Q, walker
 from .motion import FPS, Clip, X, Y, Z, ease, jitter, keys, smooth, source, twitch, wave, widen
 
+WALKER = ('Idle1', 'Walk1', 'Walk2', 'Walk3', 'AttackR', 'Bite', 'HitChest', 'Stagger')
 COMMON = ('Idle1', 'Idle2', 'Walk1', 'Walk2', 'Walk3', 'Run1', 'Run2', 'Crawl', 'CrawlIdle', 'AttackR', 'AttackL', 'AttackBoth',
           'Bite', 'CrawlAttack', 'Bash', 'Scream', 'LieBack', 'LieFront', 'GetUpBack', 'GetUpFront', 'DigOut', 'Hide', 'Leap',
           'LeapLand', 'Stagger', 'FallCrawl', 'Eat', 'HitChest', 'HitHead')
@@ -51,6 +52,8 @@ class Maker:
         return c
 
     def feet0(self):
+        if self.name == 'avg':
+            return {'l': (np.array([.123, -.245, 0]), 6), 'r': (np.array([-.14, -.04, 0]), 16)}
         w = self.st['wide']
         b = self.r.h('ball_l')
         L = self.r.leg
@@ -100,7 +103,7 @@ class Maker:
         return c.blend(o, w)
 
     def gait(self, c, v, duty=.6, half=.5, width=1.0, lift=(.10, .10), off=(28, 28), land=(-8, -8), yaw=(8, 14), ahead=0.0,
-             drag=(0, 0), keep=.985, soft=.55, drop=0.0):
+             drag=(0, 0), keep=.985, soft=.55, drop=0.0, boot=None):
         """Steps: the left foot lands at t = 0, the right one at `half`. A foot on the floor goes back with exactly v m/s.
         `off` = degrees of the heel at the end of a step, `drag` = degrees of the heel of a foot that is drawn along."""
         T = (c.n - 1) / FPS
@@ -129,10 +132,12 @@ class Maker:
                 pitch = drag[i] + 6 * np.sin(2 * np.pi * ph)
                 z = np.where(on, 0, .006 * k)
             ball = np.stack([np.full(c.n, abs(b0[0]) * width * self.st['wide'] * sg), b0[1] - f, z], 1)
-            out[s] = (ball, pitch, np.full(c.n, float(yaw[i])), on)
+            release = .6 if boot is None else .6 * ease(u / .31)
+            toe = np.clip(pitch, 0, 60) * np.where(on, 1, 1 - release)
+            out[s] = (ball, pitch, np.full(c.n, float(yaw[i])), on, toe)
         c.reach({s: (c.ankle_of(s, a[0], a[1], a[2]), a[3].astype(float)) for s, a in out.items()}, keep)
         for s, a in out.items():
-            c.foot_at(s, a[0], a[1], a[2], lift_toe=np.where(a[3], np.clip(a[1], 0, 60), np.clip(a[1], 0, 60) * .4))
+            c.foot_at(s, a[0], a[1], a[2], lift_toe=a[4], heel_depth=.3 if boot is None else boot)
         c.contact = {s: a[3] for s, a in out.items()}
         return c
 
@@ -160,6 +165,8 @@ class Maker:
 
     # ---- standing
     def idle1(self):
+        if self.name == 'avg':
+            return walker.idle(self)
         c = self.new(3.0, True)
         T = source(2).dur('Zombie_Idle_Loop')
         c.mocap(2, 'Zombie_Idle_Loop', warp=c.t * T)
@@ -189,6 +196,8 @@ class Maker:
 
     # ---- walking
     def walk1(self):
+        if self.name == 'avg':
+            return walker.walk(self, 0)
         c = self.zwalk(self.new(1.1, True))
         c.spine(self.st['bend'] * .7 + 2 * wave(c.n, 2, .1), 5 * wave(c.n, 1, .05), 4 * wave(c.n, 1, .0))
         self.arms_out(c)
@@ -200,6 +209,8 @@ class Maker:
 
     def walk2(self):
         """Limps: the right leg is dead, the body falls over it."""
+        if self.name == 'avg':
+            return walker.walk(self, 1)
         c = self.new(1.1, True)
         fall = keys(c.n, {0: 0, .30: .1, .52: 1, .72: .45}, True)      # 1 = on the bad leg
         c.P[:, 2] = -(.035 + .055 * fall) * self.k
@@ -217,6 +228,8 @@ class Maker:
 
     def walk3(self):
         """Arms stretched out to the prey."""
+        if self.name == 'avg':
+            return walker.walk(self, 2)
         c = self.zwalk(self.new(1.0, True))
         c.spine(self.st['bend'] * .6 + 4, 7 * wave(c.n, 1, .02), 4 * wave(c.n, 1, .1))
         for s, o in (('l', 0), ('r', .5)):
@@ -893,7 +906,7 @@ class Maker:
             c.wrist(s, 15, 10).fingers(s, .28, .5, .35, 29)
         return self.gait(c, .9 / self.k ** .5, .66, .5, 1.05, (.06, .05), (16, 18), (-4, -3), (20, 24)).close()
 
-    def make(self):
+    def make(self, only=()):
         fn = {'Idle1': self.idle1, 'Idle2': self.idle2, 'Walk1': self.walk1, 'Walk2': self.walk2, 'Walk3': self.walk3, 'Run1': self.run1,
               'Run2': self.run2, 'Crawl': self.crawl, 'CrawlIdle': self.crawl_idle, 'AttackR': self.attack,
               'AttackL': lambda: self.attack('l'), 'AttackBoth': self.attack_both, 'Bite': self.bite, 'CrawlAttack': self.crawl_attack,
@@ -903,7 +916,10 @@ class Maker:
               'HitChest': lambda: self.hit_add('Hit_Chest', .45), 'HitHead': lambda: self.hit_add('Hit_Head', .5),
               'Weep': self.weep, 'SirenRun': self.siren_run, 'BruteWalk': self.brute_walk, 'Charge': self.charge, 'Slam': self.slam,
               'Roar': self.roar, 'Spit': self.spit, 'BellyWalk': self.belly_walk}
-        return {k: fn[k]() for k in COMMON + EXTRA.get(self.name, ())}
+        if self.name == 'avg':
+            fn.update(AttackR=lambda: walker.strike(self), Bite=lambda: walker.strike(self, True),
+                      HitChest=lambda: walker.reaction(self), Stagger=lambda: walker.reaction(self, True))
+        return {k: fn[k]() for k in only or COMMON + EXTRA.get(self.name, ())}
 
 
 def meta(clips):

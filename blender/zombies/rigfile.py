@@ -77,14 +77,17 @@ def patch(g):
 
 
 class Skin:
-    """The points of the middle levels, to find the lowest one in a pose."""
+    """Points of the middle levels or a named mesh, to find the lowest one in a pose."""
 
-    def __init__(self, g, rig, skip=()):
+    def __init__(self, g, rig, skip=(), mesh=None):
         self.rig = rig
         P, J, W = [], [], []
         up = Q.conj(DOWN)
         for n in g.nodes:
-            if 'mesh' not in n or not n['name'].endswith('_1') or any(s in n['name'] for s in skip):
+            if 'mesh' not in n or any(s in n['name'] for s in skip):
+                continue
+            match = n['name'] == mesh if mesh else n['name'].endswith('_1')
+            if not match:
                 continue
             a = g.j['meshes'][n['mesh']]['primitives'][0]['attributes']
             names = [g.nodes[j]['name'] for j in g.j['skins'][n['skin']]['joints']]
@@ -181,13 +184,13 @@ def meshes(rig, looks):
     return path
 
 
-def animate(rig):
+def animate(rig, only=()):
     """Adds the clips to the exported meshes (no Blender needed). Returns the part of zombies_meta.json."""
     g = Glb(os.path.join(CACHE, f'mesh_{rig}.glb'))
     patch(g)
     r, node, R, T = rig_of(g)
     skin = Skin(g, r, ('siren_hair',))
-    clips = K.Maker(r, rig, skin).make()
+    clips = K.Maker(r, rig, skin).make(only)
     inject(g, clips, r, node, R, T)
     g.save(os.path.join(RAW, f'zombies_{rig}.glb'))
     top = {}
