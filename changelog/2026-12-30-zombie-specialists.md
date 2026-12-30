@@ -45,11 +45,15 @@ The witch closes her hand with her thumb across the fingers as she strikes. The 
 
 The exporter checks the bend at all three joints of each finger against the palm normal. The thumb moves into opposition as the hand closes. Over 2,882 loaded hand samples, the largest horizontal wrist drift was 0.0167 mm per frame. The closest point on the supporting hand stayed within 2.94 mm of the floor.
 
+## From flight to contact
+
+The frog and the long jumper already start and end their flight with the landing crouch. The other nine now gather their feet as they come over a fence. `performances.py` marks the two custom jumps so that the shared pose pass leaves them alone. In the 33 meshes of the compressed client preview the largest difference between the last flight frame and first contact was 0.0408 mm, measured across 168,710 vertices.
+
 ## Implementation and checks
 
 `blender/build_specialists.py` combines the recipes in `blender/zombies/specialists/` with the shared sculpt, paint, bake, motion and rig export code. `tools/pack_glb.sh --specialists` writes to the specialist pack. `review.py` frames the new silhouettes. `reel.py` replays the jaw and chain motion from the exported vertices. `check.py` counts the extra tracks used in the client. The sources are in `web/public/LICENSE_zombies.txt`.
 
-- Two Blender builds passed the geometry, joint, timing and contact checks. Each has 331 role and clip pairs. The maximum measured slide across 61 gaits was 0.3335 mm per frame. The highest row count from the Godot worker was 2,762 of 3,072. The eleven packed models take 26,031,640 bytes, or 24,282,064 after the web export. A lossless Zstandard pass saved 381,620 bytes. A separate readback compared all 121 levels of the normal maps and all mesh and clip streams byte for byte.
+- Two Blender builds passed the geometry, joint, timing and contact checks. Each has 331 role and clip pairs. The maximum measured slide across 61 gaits was 0.3335 mm per frame. The highest row count from the Godot worker was 2,762 of 3,072. The eleven packed models take 26,031,404 bytes, or 24,281,824 after the web export. A lossless Zstandard pass saved 381,620 bytes. A separate readback compared all 121 levels of the normal maps and all mesh and clip streams byte for byte.
 - After compression, 229 appearance and clip pairs with feet retained at least 0.3318 mm of boot clearance in the game palettes. Maximum foot drift was 0.6828 mm per planted frame. After the final web export the minimum was 0.330 mm and the maximum drift was 0.6831 mm. The contact solver also checks the fingers, wings and headgear when an actor lies down, hides or gets up.
 - The ordinary pack and contract checks still returned `OK 0` for all seven rigs. The ordinary game has 36.15 MB of zombie models including the loose parts. The optional package has its own budget. The legacy web tests passed 140 of 140 tests and Vite built the game.
 - The Godot debug web build recorded 336 views of the specialists. They include day, night and flashlight at 1.5, 3, 9, 15, 24 and 60 m, both meshes at each detail boundary and the five cuts. The [draft review](https://github.com/edgarMeinart/kalkune-16/releases/tag/untagged-dcc21398e7f54d70357d) holds the raw and packed models for repository editors.

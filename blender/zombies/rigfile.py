@@ -7,7 +7,7 @@ import numpy as np
 from . import clips as K, quat as Q
 from .glb import DOWN, Glb
 from .motion import FPS, Rig, ease
-from .support import Floor, POSES
+from .support import Floor, POSES, gather
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CACHE = os.path.join(ROOT, 'data', 'glb', 'zombies')
@@ -237,6 +237,8 @@ def animate(rig, only=(), *, name=None, adjust=None, output=RAW):
     if adjust:
         adjust(maker, clips)
     ground(g, r, clips)
+    if 'Leap' in clips and 'LeapLand' in clips and not getattr(clips['Leap'], 'lands', False):
+        gather(clips['Leap'], clips['LeapLand'], lunge=name == 'thin')
     inject(g, clips, r, node, R, T)
     g.save(os.path.join(output, f'zombies_{name}.glb'))
     top = {}

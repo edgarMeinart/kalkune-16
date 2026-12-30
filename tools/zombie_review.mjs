@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Run through agent_queue.py run chrome (exclusive for bench). Arguments: Godot checkout, output directory, shots|before|range|cuts|lineup|bench, optional look(s).
+// Run through agent_queue.py run chrome (exclusive for bench). Arguments: Godot checkout, output directory, shots|before|range|cuts|portraits|lineup|bench, optional look(s).
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -21,7 +21,44 @@ const choose = ({ id, kinds: [kind] }) => [kinds.indexOf(kind), looks.filter(l =
 const hour = t => gd(`module("environment").set_env({"hour":${t}.0,"rate":0.0,"weather":"clear"}, true, false)`);
 const shot = async name => { await Bun.sleep(240); await page.shot(join(out, name + '.png')); };
 const x = -23.75, z = 18.25;
+// Hide the first-person gun for a clear view of the hands. On the road the
+// crawler can meet a prone player at eye height without the grass between them.
+async function portraits() {
+  const x = 26, z = -9, d = 1.5, yaw = -2.35;
+  const ex = x + d * Math.sin(yaw), ez = z + d * Math.cos(yaw);
+  const y = await floor(x, z), ey = await floor(ex, ez);
+  await hour(12);
+  await gd('player.camera.set_cull_mask_value(2,false)');
+  await gd('module("hud")._layer.set_visible(false)');
+  await gd('module("map")._hud.set_visible(false)');
+  await gd(`player.revive(Vector3(${ex},${ey},${ez}),${yaw})`);
+  await page.until(async () => await gd('player.on_floor') === 'true', 5000);
+  await Bun.sleep(850);
+  for (const l of looks.toSorted((a, b) => Number(choose(a)[0] === 3) - Number(choose(b)[0] === 3))) {
+    if (only.length && !only.includes(l.id)) continue;
+    const [k, v] = choose(l);
+    await gd(`${zs}.clear()`);
+    await gd(`${h}.create(${k},${v})`);
+    if (await gd(`${b}.look.id`) !== l.id) throw Error(`Wrong look for ${l.id}`);
+    const low = k === 3;
+    if (low) {
+      await gd('player.toggle_prone()');
+      await page.until(async () => await gd('player.prone') === 'true', 3000);
+      await Bun.sleep(500);
+    }
+    const pitch = low ? Math.atan2(y + .255 - ey - .42, d - .64) : Math.atan2(y + l.h * .71 - ey - 1.63, d);
+    await gd(`player.set("pitch",${pitch})`);
+    await gd(`${b}.pose("${low ? 'CrawlIdle' : 'Idle1'}",0.0)`);
+    for (const [view, turn] of [['front', 0], ['left', .65], ['right', -.65]]) {
+      await gd(`${h}.move(${b},0.12,Vector3(${x},${y},${z}),${Math.PI + yaw + turn})`);
+      await shot(`${l.id}-${view}`);
+      console.log(l.id, view, await gd('player.camera.global_position'), await gd(`${b}.level`));
+    }
+  }
+}
+
 async function shots() {
+  if (mode === 'portraits') return portraits();
   const y = await floor(x, z);
   for (const l of looks) {
     if (only.length && !only.includes(l.id)) continue;

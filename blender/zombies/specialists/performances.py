@@ -177,6 +177,7 @@ def pounce(role, clips):
     weight = 1 - ease(leap.t / .24) * ease((1 - leap.t) / (.30 if frog else .37))
     meet_idle(leap, land.frame(0, leap.n), weight)
     leap.close()
+    leap.lands = True  # Both ends already use the landing crouch.
 
 
 def bite(role, c):

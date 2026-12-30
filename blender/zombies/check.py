@@ -325,7 +325,8 @@ def check_motion(d, live, rig, specs, timings):
     idle = d.clip('Idle1')
     support = Skin(d.g, d.r, near=True)
     handovers = {'GetUpFront': ('LieFront', (0,)), 'GetUpBack': ('LieBack', (0,)),
-                 'FallCrawl': ('CrawlIdle', (-1,)), 'CrawlAttack': ('CrawlIdle', (0, -1))}
+                 'FallCrawl': ('CrawlIdle', (-1,)), 'CrawlAttack': ('CrawlIdle', (0, -1)),
+                 'Leap': ('LeapLand', (0, -1))}
     start = live.g.world(live.old['Idle1'], [0.])[0]
     for name, info in timings.items():
         c = d.clip(name)
