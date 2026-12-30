@@ -221,6 +221,8 @@ def ground(g, r, clips):
                     fixed[at] = True
         if name != 'DigOut':
             floor.fit(c, fixed, name in ('LieBack', 'LieFront'))
+            if hasattr(c, 'palms'):
+                floor.palms(c, fixed)
 
 
 def animate(rig, only=()):

@@ -26,9 +26,21 @@ The earlier pass is above, the revised one below. Both show the suit at frame 6 
 
 ![The elbow catches the body during the roll](img/2026-12-29-zombie-avg/brace.webp)
 
+## Hands and forearms
+
+The old positive curl sent the fingers toward the back of the hand. In `Bash`, the middle joints could bend 92° backwards. They now bend 78–83° toward the palm. The wrist gives each finger a local plane. The little finger closes first and the thumb swings across the index finger. The worker is shown from the side and from the front.
+
+The earlier pass is on the left and the final one on the right, with the same cameras in Blender.
+
+![Hand positions before and after the change](img/2026-12-29-zombie-avg/hands.webp)
+
+`motion.py` and `clips.py` set the fingers and the weight on each palm. After the body settles, `support.py` and `rigfile.py` solve the elbow and wrist again using the surface of the hand. `check.py` checks the direction of flexion on both hands in every clip. In 262 loaded hand samples across `Crawl`, `CrawlIdle` and `CrawlAttack`, the largest horizontal wrist drift was 0.0100 mm per frame. The closest point on the supporting hand stayed within 1.19 mm of the floor on the shared near skin.
+
+Use all seven model files from `zombie-set-274.zip` together for a complete preview. The full set including gore is 36,737,436 bytes. A diagnostic mix of this rig with the six old ones is 45,131,816 bytes and goes over the limit. The game still uses the original models.
+
 ## Checks
 
-The local web build used the packed rig (12.06 MB). The camera was in the yard. The run saved 156 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.
+The local web build used the packed rig (12.05 MB). The camera was in the yard. The run saved 156 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.
 
 `python3 blender/zombies/check.py --contract original.json avg` returned `OK 0`. The reference is a copy of the unchanged live `zombies_meta.json`. All 53 joints, their parents and their rest transforms match the original within tolerance. The rig uses 2440 of 3,072 rows with the existing binary clips. Each person has one material and four 1,024 px maps. At the near level, the largest measured horizontal step of a supporting sole is 0.3967 mm per frame. Minimum measured clearance in the gaits is 0.550 mm.
 
