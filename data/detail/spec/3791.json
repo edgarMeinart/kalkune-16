@@ -51,7 +51,7 @@
   "type": "sheet",
   "h": 1.8,
   "colour": "#2f8a55",
-  "setback": 6,
+  "setback": 0,
   "gate_u": 0.9
  },
  "plants": [],
@@ -91,14 +91,6 @@
      "type": "two_sash",
      "u": 0.917,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": {
@@ -107,7 +99,7 @@
     "canopy": true
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",

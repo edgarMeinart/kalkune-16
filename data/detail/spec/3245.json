@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 2,
+ "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "plaster",
@@ -39,7 +39,7 @@
  ],
  "fence": {
   "type": "chainlink",
-  "h": 1.2,
+  "h": 1.0,
   "colour": "#8a8a8a",
   "setback": 1,
   "gate_u": -0.3

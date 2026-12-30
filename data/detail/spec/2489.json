@@ -24,11 +24,11 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#5b5f63",
+  "colour": "#4a4d50",
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#5a3a2a",
+ "frame_colour": "#d9cfc2",
  "nalichnik": true,
  "features": [],
  "fence": {

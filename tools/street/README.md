@@ -31,7 +31,7 @@ U="uv run --no-project --with anthropic --with pillow --with jsonschema --with s
 | 6. Plans | `$U/hero.py z1-h01` | `layout` in the spec of flats, public houses and works |
 | 7. Objects | `$U/prop.py bus_stop z1-h01 "…"` | `blender/detail_props/<name>.py` |
 | 7a. Repair | `$U/mechanic.py BLOCK --tile i,j --faults FILE --usd 4` | a change of the generator that takes the faults of the checks away, or nothing |
-| 8. Review | `$U/review.py z1-h01 --cameras`, `build_detail.py … --render DIR`, `$U/review.py z1-h01 --renders DIR` | corrected specs, `needs_review` |
+| 8. Review | `$U/review.py z1-h01 --cameras`, `build_detail.py … --render DIR`, `$U/review.py z1-h01 --renders DIR` | corrected specs, `needs_review`. `K16_REVIEW=claude-haiku-5-5+gpt-6-luna`: two cheap models check each other (`codex.py`) |
 
 Checks: `$U/schema.py` (all JSON files), `$U/test_roads.py [i,j ...]` (the road files are one map), `$U/prop.py --check FILE`, `uv run --no-project --with anthropic --with pillow --with jsonschema --with shapely --with numpy python -m unittest discover -s tools/street`.
 

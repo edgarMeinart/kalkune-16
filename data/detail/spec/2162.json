@@ -141,7 +141,15 @@
      "floor": 0
     },
     {
-     "u": 0.5,
+     "u": 0.25,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    },
+    {
+     "u": 0.7,
      "floor": 1,
      "w": 0.9,
      "h": 1.0,
@@ -151,7 +159,7 @@
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

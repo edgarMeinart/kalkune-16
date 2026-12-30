@@ -16,17 +16,21 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#c4bcc0",
+  "colour": "#d2c8b8",
   "colour2": null,
   "wear": 1
  },
- "plinth_h": 0.9,
+ "plinth_h": 0.45,
  "roof": {
   "shape": "hip",
   "mat": "slate",
   "colour": "#4f5249",
   "ridge": "along",
-  "chimneys": 2
+  "chimneys": 2,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#77756d"
+  }
  },
  "frame_colour": "#f4f4f0",
  "nalichnik": false,

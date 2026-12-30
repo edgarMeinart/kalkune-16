@@ -45,7 +45,7 @@
  "fence": {
   "type": "picket",
   "h": 1.2,
-  "colour": "#2e6b3a",
+  "colour": "#9aa0a4",
   "setback": 3,
   "gate_u": 0.5
  },

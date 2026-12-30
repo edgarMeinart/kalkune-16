@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.25,
  "roof": {
-  "shape": "hip",
+  "shape": "gable",
   "mat": "metal",
   "colour": "#6f9a80",
   "ridge": "along",
@@ -51,8 +51,8 @@
   "type": "sheet",
   "h": 1.8,
   "colour": "#2e7d50",
-  "setback": 5,
-  "gate_u": 0.2
+  "setback": 0,
+  "gate_u": 0.5
  },
  "plants": [
   {
@@ -168,5 +168,9 @@
  "notes": [
   "door on the left side: no photo shows one",
   "left: window at u 0.25, floor 0 left out (no room)"
- ]
+ ],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#5a4636"
+ }
 }

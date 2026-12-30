@@ -46,6 +46,12 @@
    "kind": "letterbox",
    "side": "street",
    "u": 0.25
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.25,
+   "colour": "#5a3a2a"
   }
  ],
  "fence": {

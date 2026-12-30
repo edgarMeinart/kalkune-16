@@ -51,7 +51,7 @@
   "type": "sheet",
   "h": 1.5,
   "colour": "#2f9a45",
-  "setback": 4,
+  "setback": 0,
   "gate_u": 0.2
  },
  "plants": [
@@ -184,11 +184,11 @@
   {
    "side": "street",
    "u": 0.2,
-   "w": 4,
-   "d": 1.5,
+   "w": 2,
+   "d": 1.2,
    "h": 2.4,
    "inside": false,
-   "open": false,
+   "open": true,
    "roof": {
     "shape": "shed",
     "ridge": "along"

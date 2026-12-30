@@ -18,7 +18,7 @@
   "mat": "boards_h",
   "colour": "#e8dcb8",
   "colour2": null,
-  "wear": 1
+  "wear": 0
  },
  "plinth_h": 0.3,
  "roof": {
@@ -27,7 +27,7 @@
   "colour": "#2e6b3a",
   "ridge": "across",
   "chimneys": 1,
-  "peak": 0.63
+  "peak": 0.5
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,
@@ -218,7 +218,10 @@
  "notes": [
   "door on the left side: no photo shows one"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#e8dcb8"
+ },
  "parts": [],
  "bare": []
 }

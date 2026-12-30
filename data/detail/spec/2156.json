@@ -47,7 +47,7 @@
   "type": "picket",
   "h": 1.6,
   "colour": "#5a3a2a",
-  "setback": 3.0,
+  "setback": 0,
   "gate_u": 0.9
  },
  "plants": [

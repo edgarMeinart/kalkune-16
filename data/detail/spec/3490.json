@@ -26,7 +26,7 @@
   "mat": "slate",
   "colour": "#5f5e5a",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 2
  },
  "frame_colour": "#7a5a45",
  "nalichnik": false,
@@ -88,12 +88,20 @@
      "h": 1.3,
      "sill": 0.9,
      "type": "two_sash"
+    },
+    {
+     "u": 0.75,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
     }
    ],
    "door": {
     "u": 0.6,
     "style": "panel",
-    "canopy": true
+    "canopy": false
    },
    "balcony": [],
    "inferred": false

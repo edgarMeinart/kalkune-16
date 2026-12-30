@@ -44,7 +44,7 @@
  ],
  "fence": {
   "type": "brick_posts",
-  "h": 1.6,
+  "h": 1.2,
   "colour": "#7a3a2e",
   "setback": 4,
   "gate_u": 1.3
@@ -107,11 +107,19 @@
      "type": "plastic",
      "u": 0.75,
      "floor": 0
+    },
+    {
+     "u": 0.9,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "plastic"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

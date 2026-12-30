@@ -26,7 +26,11 @@
   "mat": "slate",
   "colour": "#77777a",
   "ridge": "across",
-  "chimneys": 0
+  "chimneys": 2,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#9b5b43"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": true,
@@ -214,7 +218,16 @@
     "colour": "#7a2e2e"
    },
    "face": "street",
-   "win": [],
+   "win": [
+    {
+     "u": 0.55,
+     "floor": 0,
+     "w": 2.6,
+     "h": 1.8,
+     "sill": 0.9,
+     "type": "small_panes"
+    }
+   ],
    "door": null
   }
  ]

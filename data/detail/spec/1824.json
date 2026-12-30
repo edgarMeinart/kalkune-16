@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "metal",
-  "colour": "#c8ccc8",
+  "colour": "#dcdedc",
   "ridge": "along",
   "chimneys": 1
  },
@@ -46,8 +46,8 @@
   "type": "sheet",
   "h": 1.8,
   "colour": "#5f8f5a",
-  "setback": 2.0,
-  "gate_u": 0.9
+  "setback": 0.5,
+  "gate_u": 0.5
  },
  "plants": [
   {

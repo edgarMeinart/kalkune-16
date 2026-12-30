@@ -33,17 +33,6 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.7,
-   "w": 0.8
-  },
-  {
-   "kind": "downpipe",
-   "side": "street",
-   "u": 0.97
-  },
-  {
    "kind": "skylight",
    "side": "street",
    "u": 0.3,

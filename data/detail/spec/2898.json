@@ -22,15 +22,25 @@
  },
  "plinth_h": 0.3,
  "roof": {
-  "shape": "arch",
-  "mat": "felt",
-  "colour": "#7a3328",
+  "shape": "gable",
+  "mat": "tile",
+  "colour": "#5b302c",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 0,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#8b8d8c"
+  }
  },
  "frame_colour": "#9a4a2a",
  "nalichnik": false,
- "features": [],
+ "features": [
+  {
+   "kind": "skylight",
+   "side": "left",
+   "u": 0.5
+  }
+ ],
  "fence": {
   "type": "brick_posts",
   "h": 1.8,
@@ -60,25 +70,25 @@
     {
      "u": 0.12,
      "floor": 0,
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.9,
+     "w": 0.65,
+     "h": 1.5,
+     "sill": 0.8,
      "type": "two_sash"
     },
     {
      "u": 0.4,
      "floor": 0,
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.9,
+     "w": 0.65,
+     "h": 1.5,
+     "sill": 0.8,
      "type": "two_sash"
     },
     {
      "u": 0.68,
      "floor": 0,
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.9,
+     "w": 0.65,
+     "h": 1.5,
+     "sill": 0.8,
      "type": "two_sash"
     }
    ],

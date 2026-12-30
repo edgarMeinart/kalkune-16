@@ -47,7 +47,7 @@
   "h": 1.6,
   "colour": "#7a2e22",
   "setback": 1.5,
-  "gate_u": 0.8
+  "gate_u": 0.9
  },
  "plants": [
   {
@@ -137,11 +137,19 @@
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.6,
+     "h": 0.8,
+     "sill": 0.7,
+     "type": "attic"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -191,6 +199,5 @@
  ],
  "gable": null,
  "parts": [],
- "bare": [],
- "needs_review": true
+ "bare": []
 }

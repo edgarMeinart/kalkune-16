@@ -88,7 +88,7 @@
     {
      "u": 0.8,
      "floor": 0,
-     "w": 1.1,
+     "w": 0.8,
      "h": 1.3,
      "sill": 0.8,
      "type": "two_sash"
@@ -247,6 +247,5 @@
  ],
  "gable": null,
  "parts": [],
- "bare": [],
- "needs_review": true
+ "bare": []
 }

@@ -12,8 +12,8 @@
  "visible": true,
  "confidence": 0.7,
  "kind": "house",
- "storeys": 2,
- "attic": true,
+ "storeys": 1,
+ "attic": false,
  "wall": {
   "mat": "plaster",
   "colour": "#c98a80",
@@ -44,7 +44,7 @@
  ],
  "fence": {
   "type": "chainlink",
-  "h": 1.2,
+  "h": 0.8,
   "colour": "#7a5a50",
   "setback": 6,
   "gate_u": -0.3
@@ -68,14 +68,6 @@
   {
    "side": "street",
    "win": [
-    {
-     "u": 0.27,
-     "floor": 0,
-     "w": 1.1,
-     "h": 1.4,
-     "sill": 0.9,
-     "type": "plastic"
-    },
     {
      "u": 0.77,
      "floor": 0,

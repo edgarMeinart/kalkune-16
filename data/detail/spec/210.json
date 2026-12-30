@@ -133,6 +133,14 @@
      "h": 1.0,
      "sill": 0.8,
      "type": "attic"
+    },
+    {
+     "u": 0.72,
+     "floor": 0,
+     "w": 0.8,
+     "h": 0.9,
+     "sill": 0.8,
+     "type": "two_sash"
     }
    ],
    "door": {
@@ -141,7 +149,7 @@
     "canopy": true
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

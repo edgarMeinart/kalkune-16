@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#e8e6dc",
+  "colour": "#c8c7bd",
   "colour2": null,
   "wear": 1
  },
@@ -97,9 +97,9 @@
     {
      "u": 0.5,
      "floor": 1,
-     "w": 0.5,
-     "h": 0.8,
-     "sill": 1.0,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
      "type": "attic"
     }
    ],

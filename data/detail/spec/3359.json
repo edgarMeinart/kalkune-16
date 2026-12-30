@@ -24,9 +24,13 @@
  "roof": {
   "shape": "hip",
   "mat": "slate",
-  "colour": "#55535a",
+  "colour": "#4a4f48",
   "ridge": "along",
-  "chimneys": 0
+  "chimneys": 2,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#b98a4e"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,

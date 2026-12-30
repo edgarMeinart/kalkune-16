@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#c9a878",
+  "colour": "#d8b878",
   "colour2": null,
   "wear": 2
  },
@@ -26,7 +26,11 @@
   "mat": "metal",
   "colour": "#8a9099",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#a96b50"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,

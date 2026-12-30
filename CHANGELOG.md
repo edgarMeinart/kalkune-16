@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2026-12-30
+
+- 229 houses of Grīva and Lower Kalkūni look more like their photos: roofs, storeys, walls, windows, chimneys and annexes. [Details](changelog/2026-12-30-town-photos.md) For its makers: a tile builds about twice as fast, and a pair of cheap models compares the houses.
+
 ## 2026-12-29
 
 - The town for the new game: 4813 detailed buildings, 1575 interiors, the waters under the new roads. Each door gets a way from the road, also under a roof on posts and beside a part that is not built. [Details](changelog/2026-12-29-town.md)
