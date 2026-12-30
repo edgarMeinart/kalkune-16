@@ -70,7 +70,7 @@ The jaw opening stays fixed on a given body. The rig has no jaw bone. The lower 
 
 ## The complete set
 
-All 17 appearances and 215 animation tracks are in `zombie-set-274.zip` on the draft release. It includes the seven raw files, the packed models, the metadata, the license and the check logs. The seven separate review archives contain the individual films. The seven binary animation files and the live lock file stay unchanged. Only the owner can approve publication.
+All 17 appearances and 215 animation tracks are in `zombie-set-274.zip` on the draft release. It includes the seven raw files, the packed models in `models/`, the smaller files for the web in `web/`, the metadata, the license and the check logs. The seven separate review archives contain the individual films. The seven binary animation files and the live lock file stay unchanged. Only the owner can approve publication.
 
 For a partial preview use the files from `web/`. All 128 combinations fit the budget with these files. Of the 128 mixtures made before web compression, nine partial sets go over budget. See `checks/sizes.json` in the archive.
 
@@ -85,15 +85,15 @@ Each row lies on a 15 m arc in the yard. From left to right the first row shows 
 
 ### Cost and contact
 
-- The seven packed models and the gore mesh total 36,154,076 bytes. The cap is 45,000,000 bytes. The busiest rig uses 2,762 of 3,072 texture rows. The near soles drift by at most 0.3967 mm per supported frame. The lowest sample of a supported gait is 0.550 mm above the ground.
-- `tools/zombie_review.mjs` measured 128 visible bodies in the local Godot 4.7.2 web build at `74e87652`. The two copies use identical game code. The same 22 near, 58 medium and 48 far bodies were on camera. Chromium used ANGLE OpenGL and the RTX 4060 Ti at 1280 × 720, with vsync and the frame cap off. The queue gave the browser the machine exclusively.
-- After 18 seconds of warm-up each run measured seven groups of 500 frames. The first pair started with the original pack. The second started with the revised pack. Each set has 7,000 samples. The table gives the median of the fourteen group statistics in milliseconds. The median changed by -0.54%.
-- After compression, 328 appearance and clip pairs with feet were sampled from the actual game palettes. The lowest boot was 0.3647 mm above the floor. Maximum slide of a planted sole was 0.6828 mm/frame. The raw and packed measurements have different sample rates. See `checks/palette.log` and `checks/contracts.log` in the archive.
+- The seven packed models and the gore mesh total 36,154,076 bytes. The cap is 45,000,000 bytes. After the web export compresses the vertices, the full cast takes 33,415,996 bytes. The current cast takes 41,792,480 bytes at that stage. The busiest rig uses 2,762 of 3,072 texture rows. The near soles drift by at most 0.3967 mm per supported frame. The lowest sample of a supported gait is 0.550 mm above the ground.
+- `tools/zombie_review.mjs` measured 128 visible bodies in the local Godot 4.7.2 web build at `43cf9ce8`. The two copies use identical game code. The same 22 near, 58 medium and 48 far bodies were on camera. Chromium used ANGLE OpenGL and the RTX 4060 Ti at 1280 × 720, with vsync and the frame cap off. The test used an exclusive browser lease. The tool checked the 3D viewport before each run and after each group. Both sets had a median of 825 draw calls, with the same render pipeline.
+- After 18 seconds of warm-up each run measured seven groups of 500 frames. The first pair started with the original pack. The second started with the revised pack. Each set has 7,000 samples. The table gives the median of the fourteen group statistics in milliseconds. The median changed by +0.53%.
+- After compression, 328 appearance and clip pairs with feet were sampled from the actual game palettes. The lowest boot was 0.3647 mm above the floor. Maximum slide of a planted sole was 0.6828 mm/frame. With the extra compression of the web build the lowest boot was 0.3640 mm above the floor and the greatest slide was 0.6831 mm per frame. The raw and packed measurements have different sample rates. See `checks/palette.log`, `checks/web-palette.log` and `checks/contracts.log` in the archive.
 
 | Set | Median | 95th percentile |
 |---|---:|---:|
-| Original | 9.30 | 13.10 |
-| Revised | 9.25 | 12.90 |
+| Original | 9.35 | 12.90 |
+| Revised | 9.40 | 13.15 |
 
 | Original crowd | Revised crowd |
 |---|---|
