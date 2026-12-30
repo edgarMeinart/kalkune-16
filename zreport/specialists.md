@@ -6,7 +6,7 @@ This package builds on the seven ordinary rigs for [Kalkune #274](https://github
 
 The [client PR](https://github.com/edgarMeinart/Kalkune/pull/306) includes the offline [camera studies](gallery.md) for all 28 appearances. The [client guide](https://github.com/artworklv/Kalkune/blob/feat/zombie-specialists/docs/zombie-specialists.md) explains how to play a siege on one machine with the [matching server](https://github.com/edgarMeinart/kalkune-16-server/pull/70). A regular server, the public site and the ordinary web export all leave the expansion off.
 
-The [review draft](https://github.com/edgarMeinart/kalkune-16/releases/tag/untagged-dcc21398e7f54d70357d) needs repository write access. Every zip includes its own SHA-256 list. To play with the current ordinary enemies, take only `specialists-pack.zip`. For all 28 looks add `zombie-set-274.zip` and use the guide's `--base` option.
+The [review draft for #274](https://github.com/edgarMeinart/kalkune-16/releases) needs repository write access. Use `gh release download zombie-realism-review-274 -R edgarMeinart/kalkune-16 -p specialists-pack.zip` for the local installer. Every zip includes its own SHA-256 list. To play with the current ordinary enemies, take only `specialists-pack.zip`. For all 28 looks add `zombie-set-274.zip` and use the guide's `--base` option.
 
 | File | Contents |
 | --- | --- |

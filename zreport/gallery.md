@@ -1,6 +1,6 @@
 # Camera studies of the 28 zombies
 
-The [preview client](https://github.com/artworklv/Kalkune/tree/feat/zombie-specialists/samples/zombies) contains the animated AVIF files, one per appearance. Open `index.html` on disk to browse them. The viewer needs no game server. The same folder, the two fonts and their licence are in `zombies-avif.zip` on the [review draft](https://github.com/edgarMeinart/kalkune-16/releases/tag/untagged-dcc21398e7f54d70357d). The draft needs repository write access.
+The [preview client](https://github.com/artworklv/Kalkune/tree/feat/zombie-specialists/samples/zombies) contains the animated AVIF files, one per appearance. Open `index.html` on disk to browse them. The viewer needs no game server. The same folder, the two fonts and their licence are in `zombies-avif.zip` on the [review draft for #274](https://github.com/edgarMeinart/kalkune-16/releases). With repository write access use `gh release download zombie-realism-review-274 -R edgarMeinart/kalkune-16 -p zombies-avif.zip`.
 
 Blender imports each high-detail skinned mesh and its actions from the raw GLB. The actor moves through a loading bay, with a damp concrete floor, factory windows and fallen leaves. In the first five seconds, the camera makes a full turn around the walking, running or crawling figure. After that, a closer view shows an attack or a call. Three jumpers and three fast attackers also have a tracking shot. See `CAST` in [gallery.py](../blender/zombies/gallery.py) for the action names and viewing angles.
 
