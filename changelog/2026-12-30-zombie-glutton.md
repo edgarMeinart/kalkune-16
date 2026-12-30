@@ -99,6 +99,18 @@ Each row lies on a 15 m arc in the yard. From left to right the first row shows 
 |---|---|
 | ![Original 128](img/2026-12-30-zombie-glutton/crowd-before.webp) | ![Revised 128](img/2026-12-30-zombie-glutton/crowd-after.webp) |
 
+### What the browser and the films read
+
+On Kalkune `b88c6f9` the worker converts the textures for the graphics card before handing them to the engine. I ran it on the 72 ordinary textures, 790 mip levels in all. It produced the same bytes from the pack before normal-map compression, the pack with compression and the web files. This held for BPTC, S3TC, ETC2 and the ETC2/ASTC combination. These are four codec settings on one machine. The browser also rendered the front and both sides of all 17 people again with both packs, 102 portraits.
+
+The seven reels and 215 individual films decode at 1024 × 576 and 30 frames per second. All 10,558 decoded frames matched their positions in the corresponding reels. The animation sources have one more key at the end of each clip. In the complete ZIP, `checks/films.json` lists the first frame of each clip in its reel and the SHA-256 digests. `checks/textures.mjs` repeats the texture comparison on the two included versions.
+
+### A second build
+
+I rebuilt the 17 people from their Blender sources in a separate checkout with a separate model cache. All seven contract checks and the complete pack check passed. The second pack used 36,154,604 bytes including gore.
+
+Five rigs reproduced every joint position and rotation exactly. Across all 215 clips and 10,773 frames, the largest difference was 0.3592 mm and 0.035° on the Brute, rounded up. Of the 51 meshes, only the worker at middle detail changed triangle count, from 3,403 to 3,404. The review archive includes the per-rig reports in `checks/rebuilt/` and the measurements in `checks/rebuilt.json`.
+
 ### Interaction clips
 
 The four authoring checks rebuild poses from the current body. They passed 8 wall actions, 228 vehicle cases, 5 Brute interactions and 39 assertions on 12 dodges. The vault tucks one leg under the chest. The fingers uncurl as the palm takes the fall. The shins lift before the boots turn over on the roof. The climbing hand catches the raised hatch. The Brute retracts his foot before he steps off the vehicle. `blender/build_cars.py`, `build_walls.py` and `build_heave.py` now return integer exit codes. A false NumPy boolean previously made a clean run exit with an error. Contact thresholds are unchanged.
