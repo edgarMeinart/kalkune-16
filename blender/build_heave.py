@@ -120,4 +120,4 @@ if __name__ == '__main__':
     elif args[0] == 'sheets':
         sheets(args[1], args[2:])
     else:
-        sys.exit(check(args[1], args[2:]) > 0)
+        sys.exit(int(check(args[1], args[2:]) > 0))

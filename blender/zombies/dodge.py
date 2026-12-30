@@ -119,7 +119,9 @@ class Dodger:
         f = r.way(f'hand_{s}')
         across = Q.unit(r.h(f'index_01_{s}') - r.h(f'pinky_01_{s}'))
         palm = Q.unit(np.cross(f, across)) * k
-        flat = Q.mul(Q.frame(np.array([.35 * k, -1, -.75]), np.array([0, .75, -1.0])), Q.conj(Q.frame(f, palm)))
+        # Uncurl the wrist as the palm takes the fall. Let the full
+        # distal phalanges rest on the ground with the palm.
+        flat = Q.mul(Q.frame(np.array([.35 * k, -1, -.26]), np.array([0, .26, -1.0])), Q.conj(Q.frame(f, palm)))
         c.set(f'hand_{s}', Q.slerp(old, np.broadcast_to(flat, old.shape), w))
         c.palms = getattr(c, 'palms', []) + [(s, a, b)]
         return c
