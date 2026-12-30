@@ -126,3 +126,5 @@ In the game the original is on the left. In Blender it is in the top row.
 ## Limits
 
 The jaw opening stays fixed on a given body. The rig has no jaw bone. The lower levels simplify teeth, hair and individual fingers. In the yard the grass can hide the bottom of a foot. The cut test isolates the rendering path by applying the same loss bits as a hit. It does not test bullet ballistics. The combined size and 128-body benchmark apply to the complete seven-rig set. The live models stay unchanged pending owner review.
+
+The game now lets a player join with one rig loaded. The review camera waits for all seven rigs and the end of the last warm-up so that it shows each person in the correct clothes.

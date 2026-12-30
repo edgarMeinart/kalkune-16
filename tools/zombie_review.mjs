@@ -151,6 +151,10 @@ async function bench() {
 try {
   await page.until(() => page.log.some(([, t]) => /site: ready/.test(t)), 240000);
   await gd(`${h}.load_models()`);
+  // Since the staggered startup a single rig is enough for play. A look
+  // review or a mixed crowd needs all seven, including the last warm-up.
+  await page.until(async () => Number(await gd(`${h}._rigs.size()`)) === 7, 240000);
+  await page.frames(4);
   await page.until(async () => (await gd(`${h}.ready_to_draw`)) === 'true', 120000);
   console.log('ready', await gd('module("net").mode'), await gd('RenderingServer.get_video_adapter_name()'));
   console.log(await page.eval(`(() => {const g=document.querySelector("canvas").getContext("webgl2");
