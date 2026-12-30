@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-30
 
+- The brick works at Ķieģeļu iela stand where the map had blocks of flats: the ruin of 2 halls, the bins with stairs to their deck, a kiln, the trestle and 2 water towers. A player can go into each part. [Details](changelog/2026-12-30-brick-works.md)
 - 229 houses of Grīva and Lower Kalkūni look more like their photos: roofs, storeys, walls, windows, chimneys and annexes. [Details](changelog/2026-12-30-town-photos.md) For its makers: a tile builds about twice as fast, and a pair of cheap models compares the houses.
 
 ## 2026-12-29
