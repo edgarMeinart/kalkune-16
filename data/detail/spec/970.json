@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#6d7070",
+  "colour": "#85847d",
   "ridge": "along",
   "chimneys": 2
  },
@@ -174,6 +174,27 @@
   "street: window at u 0.75, floor 0 left out (no room)"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.6,
+   "w": 3,
+   "d": 2,
+   "h": 2.3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_v",
+    "colour": "#6b5a48"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

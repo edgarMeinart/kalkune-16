@@ -45,7 +45,7 @@
  "fence": {
   "type": "sheet",
   "h": 1.8,
-  "colour": "#6fb59a",
+  "colour": "#5f9e6e",
   "setback": 4,
   "gate_u": 1.2
  },
@@ -85,6 +85,14 @@
      "h": 1.5,
      "sill": 0.9,
      "type": "plastic"
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.55,
+     "h": 1.4,
+     "sill": 0.5,
+     "type": "attic"
     }
    ],
    "door": null,

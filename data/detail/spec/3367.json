@@ -24,7 +24,7 @@
  "roof": {
   "shape": "shed",
   "mat": "felt",
-  "colour": "#5a5550",
+  "colour": "#8b4038",
   "ridge": "along",
   "chimneys": 1
  },

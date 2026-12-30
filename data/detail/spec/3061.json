@@ -45,6 +45,11 @@
    "kind": "antenna",
    "side": "street",
    "u": 0.3
+  },
+  {
+   "kind": "porch",
+   "side": "right",
+   "u": 0.5
   }
  ],
  "fence": {

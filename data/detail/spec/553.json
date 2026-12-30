@@ -55,7 +55,7 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.5,
+  "h": 1.0,
   "colour": "#7a3b2a",
   "setback": 3.0,
   "gate_u": 0.7
@@ -107,7 +107,7 @@
    "door": {
     "u": 0.12,
     "style": "panel",
-    "canopy": false
+    "canopy": true
    },
    "balcony": [],
    "inferred": false
@@ -227,6 +227,36 @@
  ],
  "notes": [],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.5,
+   "w": 4,
+   "d": 2.5,
+   "h": 2.3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#d8d0c8"
+   },
+   "face": "street",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null
+  }
+ ],
  "bare": []
 }

@@ -26,7 +26,11 @@
   "mat": "felt",
   "colour": "#5a5a5a",
   "ridge": null,
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#8b8d8c"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -57,23 +61,7 @@
    "side": "street",
    "win": [
     {
-     "u": 0.15,
-     "floor": 0,
-     "w": 1.2,
-     "h": 1.4,
-     "sill": 0.9,
-     "type": "one_sash"
-    },
-    {
-     "u": 0.3,
-     "floor": 0,
-     "w": 1.2,
-     "h": 1.4,
-     "sill": 0.9,
-     "type": "one_sash"
-    },
-    {
-     "u": 0.6,
+     "u": 0.12,
      "floor": 0,
      "w": 1.2,
      "h": 1.4,
@@ -81,7 +69,7 @@
      "type": "two_sash"
     },
     {
-     "u": 0.85,
+     "u": 0.34,
      "floor": 0,
      "w": 1.2,
      "h": 1.4,
@@ -89,23 +77,23 @@
      "type": "two_sash"
     },
     {
-     "u": 0.15,
-     "floor": 1,
+     "u": 0.58,
+     "floor": 0,
      "w": 1.2,
      "h": 1.4,
      "sill": 0.9,
-     "type": "one_sash"
+     "type": "two_sash"
     },
     {
-     "u": 0.3,
-     "floor": 1,
+     "u": 0.82,
+     "floor": 0,
      "w": 1.2,
      "h": 1.4,
      "sill": 0.9,
-     "type": "one_sash"
+     "type": "two_sash"
     },
     {
-     "u": 0.6,
+     "u": 0.12,
      "floor": 1,
      "w": 1.2,
      "h": 1.4,
@@ -113,7 +101,23 @@
      "type": "two_sash"
     },
     {
-     "u": 0.85,
+     "u": 0.34,
+     "floor": 1,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.58,
+     "floor": 1,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.82,
      "floor": 1,
      "w": 1.2,
      "h": 1.4,
@@ -544,9 +548,9 @@
   {
    "side": "street",
    "u": 0.5,
-   "w": 5,
-   "d": 2.5,
-   "h": 2.5,
+   "w": 2,
+   "d": 1.5,
+   "h": 2.2,
    "inside": false,
    "open": false,
    "roof": {

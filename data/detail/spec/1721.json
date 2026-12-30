@@ -161,7 +161,7 @@
    "d": 2.5,
    "h": 2.5,
    "inside": false,
-   "open": true,
+   "open": false,
    "roof": {
     "shape": "shed",
     "ridge": "along"
@@ -171,7 +171,16 @@
     "colour": "#d8d2c4"
    },
    "face": "street",
-   "win": [],
+   "win": [
+    {
+     "u": 0.25,
+     "floor": 0,
+     "w": 0.8,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "one_sash"
+    }
+   ],
    "door": null
   }
  ],

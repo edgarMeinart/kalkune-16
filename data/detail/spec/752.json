@@ -46,7 +46,7 @@
    "side": "street",
    "win": [],
    "door": {
-    "u": 0.7,
+    "u": 0.5,
     "style": "metal",
     "canopy": false
    },

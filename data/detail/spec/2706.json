@@ -84,6 +84,14 @@
      "h": 1.5,
      "sill": 0.9,
      "type": "two_sash"
+    },
+    {
+     "u": 0.85,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash"
     }
    ],
    "door": null,
@@ -177,5 +185,6 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "gable": null
 }

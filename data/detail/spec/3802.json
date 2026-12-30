@@ -17,7 +17,7 @@
  "wall": {
   "mat": "silicate",
   "colour": "#b9b9b5",
-  "colour2": "#e0b49a",
+  "colour2": "#d9aa9f",
   "wear": 2
  },
  "plinth_h": 0.3,
@@ -30,7 +30,14 @@
  },
  "frame_colour": "#6b2020",
  "nalichnik": false,
- "features": [],
+ "features": [
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.3,
+   "colour": "#6b2020"
+  }
+ ],
  "fence": null,
  "plants": [],
  "entrances": 1,
@@ -38,11 +45,7 @@
   {
    "side": "street",
    "win": [],
-   "door": {
-    "u": 0.3,
-    "style": "metal",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -135,5 +138,27 @@
    "dist": 6
   }
  ],
- "notes": []
+ "notes": [],
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.5,
+   "w": 8,
+   "d": 2.5,
+   "h": 2.5,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#d9aa9f"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ]
 }

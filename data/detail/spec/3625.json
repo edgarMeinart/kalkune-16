@@ -17,10 +17,10 @@
  "wall": {
   "mat": "plaster",
   "colour": "#d6c4a0",
-  "colour2": "#5a5550",
+  "colour2": "#51463d",
   "wear": 1
  },
- "plinth_h": 1.2,
+ "plinth_h": 0.6,
  "roof": {
   "shape": "gable",
   "mat": "slate",
@@ -44,9 +44,9 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.5,
-  "colour": "#7a2a22",
-  "setback": 4,
+  "h": 1.0,
+  "colour": "#6b4a2a",
+  "setback": 0.5,
   "gate_u": 0.9
  },
  "plants": [],
@@ -56,20 +56,36 @@
    "side": "street",
    "win": [
     {
-     "w": 1.0,
-     "h": 1.6,
-     "sill": 0.8,
-     "type": "two_sash",
-     "u": 0.75,
-     "floor": 0
-    },
-    {
      "u": 0.5,
      "floor": 1,
      "w": 0.9,
      "h": 1.0,
      "sill": 0.8,
      "type": "attic"
+    },
+    {
+     "u": 0.2,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.4,
+     "sill": 0.8,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.6,
+     "sill": 0.8,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.8,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.6,
+     "sill": 0.8,
+     "type": "two_sash"
     }
    ],
    "door": {
@@ -78,7 +94,7 @@
     "canopy": false
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",
@@ -171,5 +187,6 @@
  ],
  "notes": [
   "door on the street side: no photo shows one"
- ]
+ ],
+ "gable": null
 }

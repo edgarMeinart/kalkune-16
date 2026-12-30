@@ -49,7 +49,7 @@
  ],
  "fence": {
   "type": "sheet",
-  "h": 1.8,
+  "h": 2.0,
   "colour": "#5fa89a",
   "setback": 2,
   "gate_u": 0.15
@@ -181,5 +181,36 @@
  "notes": [
   "door on the left side: no photo shows one",
   "left: window at u 0.25, floor 0 left out (no room)"
+ ],
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.72,
+   "w": 4,
+   "d": 2,
+   "h": 2.3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_v",
+    "colour": "#6b5a48"
+   },
+   "face": "street",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 2.2,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash"
+    }
+   ],
+   "door": null
+  }
  ]
 }

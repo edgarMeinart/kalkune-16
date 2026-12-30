@@ -49,8 +49,8 @@
  ],
  "fence": {
   "type": "chainlink",
-  "h": 1.6,
-  "colour": "#8a8d8f",
+  "h": 1.2,
+  "colour": "#44484a",
   "setback": 8,
   "gate_u": 0.2
  },
@@ -76,7 +76,7 @@
      "type": "two_sash"
     },
     {
-     "u": 0.62,
+     "u": 0.38,
      "floor": 0,
      "w": 1.2,
      "h": 1.0,

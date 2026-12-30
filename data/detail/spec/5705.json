@@ -54,32 +54,32 @@
      "u": 0.08,
      "floor": 0,
      "w": 1.0,
-     "h": 1.4,
-     "sill": 0.9,
+     "h": 1.0,
+     "sill": 0.4,
      "type": "shop"
     },
     {
      "u": 0.3,
      "floor": 0,
      "w": 1.2,
-     "h": 1.6,
-     "sill": 0.9,
+     "h": 1.0,
+     "sill": 0.4,
      "type": "shop"
     },
     {
      "u": 0.58,
      "floor": 0,
      "w": 1.4,
-     "h": 1.6,
-     "sill": 0.9,
+     "h": 1.0,
+     "sill": 0.4,
      "type": "shop"
     },
     {
      "u": 0.75,
      "floor": 0,
      "w": 1.4,
-     "h": 1.8,
-     "sill": 0.6,
+     "h": 1.0,
+     "sill": 0.4,
      "type": "shop"
     }
    ],
@@ -219,6 +219,26 @@
    "wall": {
     "mat": "sheet",
     "colour": "#9aa3a8"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  },
+  {
+   "side": "street",
+   "u": 0.35,
+   "w": 8,
+   "d": 5,
+   "h": 3,
+   "inside": true,
+   "open": false,
+   "roof": {
+    "shape": "gable",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#d8d0c0"
    },
    "face": "street",
    "win": [],

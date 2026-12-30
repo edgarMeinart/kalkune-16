@@ -114,6 +114,14 @@
      "type": "two_sash",
      "u": 0.833,
      "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.5,
+     "h": 0.9,
+     "sill": 0.9,
+     "type": "attic"
     }
    ],
    "door": null,

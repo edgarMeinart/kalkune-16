@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#c98a6a",
+  "colour": "#b77f68",
   "colour2": null,
   "wear": 1
  },
@@ -65,7 +65,7 @@
  ],
  "fence": {
   "type": "brick_posts",
-  "h": 1.6,
+  "h": 0.8,
   "colour": "#8a8078",
   "setback": 2.0,
   "gate_u": 0.9
@@ -271,14 +271,14 @@
    "d": 3,
    "h": 5,
    "inside": true,
-   "open": false,
+   "open": true,
    "roof": {
-    "shape": "gable",
+    "shape": "shed",
     "ridge": "along"
    },
    "wall": {
     "mat": "brick_red",
-    "colour": "#c98a6a"
+    "colour": "#b77f68"
    },
    "face": "street",
    "win": [],

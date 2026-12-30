@@ -28,7 +28,7 @@
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#f2f2ee",
+ "frame_colour": "#8a5e43",
  "nalichnik": true,
  "features": [
   {
@@ -40,13 +40,13 @@
   {
    "kind": "shutters",
    "side": "street",
-   "u": 0.5,
+   "u": 0.55,
    "colour": "#b08a68"
   },
   {
    "kind": "shutters",
    "side": "street",
-   "u": 0.8,
+   "u": 0.88,
    "colour": "#b08a68"
   },
   {

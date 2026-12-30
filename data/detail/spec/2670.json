@@ -30,7 +30,14 @@
  },
  "frame_colour": "#7a2a25",
  "nalichnik": false,
- "features": [],
+ "features": [
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.5,
+   "colour": "#7a2a25"
+  }
+ ],
  "fence": null,
  "plants": [
   {
@@ -57,11 +64,7 @@
   {
    "side": "street",
    "win": [],
-   "door": {
-    "u": 0.5,
-    "style": "metal",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -101,5 +104,6 @@
    "dist": 22.9
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null
 }

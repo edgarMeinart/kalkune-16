@@ -13,7 +13,7 @@
  "confidence": 0.6,
  "kind": "house",
  "storeys": 2,
- "attic": false,
+ "attic": true,
  "wall": {
   "mat": "plaster",
   "colour": "#b0b0aa",
@@ -25,8 +25,12 @@
   "shape": "gable",
   "mat": "metal",
   "colour": "#7a4a3a",
-  "ridge": "along",
-  "chimneys": 1
+  "ridge": "across",
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#3b3532"
+  }
  },
  "frame_colour": "#ffffff",
  "nalichnik": false,

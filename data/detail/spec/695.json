@@ -26,7 +26,11 @@
   "mat": "slate",
   "colour": "#4a4f40",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#8b4b35"
+  }
  },
  "frame_colour": "#c8d8c0",
  "nalichnik": false,
@@ -35,7 +39,7 @@
    "kind": "dormer",
    "side": "street",
    "u": 0.5,
-   "w": 1.6
+   "w": 2.4
   },
   {
    "kind": "dormer",
@@ -105,7 +109,7 @@
     {
      "u": 0.5,
      "floor": 1,
-     "w": 1.9,
+     "w": 2.4,
      "h": 1.0,
      "sill": 0.5,
      "type": "two_sash"

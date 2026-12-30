@@ -46,7 +46,7 @@
   "type": "sheet",
   "h": 1.6,
   "colour": "#2e7a3a",
-  "setback": 1.5,
+  "setback": 0,
   "gate_u": 0.5
  },
  "plants": [
@@ -131,29 +131,21 @@
      "h": 1.3,
      "sill": 0.85,
      "type": "two_sash",
-     "u": 0.5,
-     "floor": 0
-    },
-    {
-     "w": 1.2,
-     "h": 1.3,
-     "sill": 0.85,
-     "type": "two_sash",
      "u": 0.833,
      "floor": 0
     },
     {
-     "u": 0.919,
+     "u": 0.5,
      "floor": 1,
      "w": 0.6,
-     "h": 1.0,
-     "sill": 0.9,
+     "h": 0.8,
+     "sill": 1.2,
      "type": "attic"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

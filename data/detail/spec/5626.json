@@ -28,8 +28,8 @@
   "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#f0f0f0",
- "nalichnik": false,
+ "frame_colour": "#9a5d4a",
+ "nalichnik": true,
  "features": [
   {
    "kind": "downpipe",

@@ -26,7 +26,11 @@
   "mat": "metal",
   "colour": "#2f6b35",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#b76b4d"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -59,9 +63,9 @@
  ],
  "fence": {
   "type": "sheet",
-  "h": 1.6,
+  "h": 1.8,
   "colour": "#3f5a45",
-  "setback": 4,
+  "setback": 0,
   "gate_u": 0.8
  },
  "plants": [
@@ -277,6 +281,26 @@
    "wall": {
     "mat": "boards_h",
     "colour": "#c9aaa0"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  },
+  {
+   "side": "left",
+   "u": 0.2,
+   "w": 4,
+   "d": 2.5,
+   "h": 2.4,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#d2c4a4"
    },
    "face": "street",
    "win": [],

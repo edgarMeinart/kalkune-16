@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#a8a396",
+  "colour": "#b5ada0",
   "colour2": "#b8ad8a",
   "wear": 2
  },
@@ -82,8 +82,8 @@
     {
      "u": 0.5,
      "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
+     "w": 0.55,
+     "h": 0.75,
      "sill": 0.8,
      "type": "attic"
     }
@@ -184,5 +184,8 @@
  "notes": [
   "door on the street side: no photo shows one"
  ],
- "needs_review": true
+ "gable": {
+  "mat": "sheet",
+  "colour": "#d3c8a9"
+ }
 }

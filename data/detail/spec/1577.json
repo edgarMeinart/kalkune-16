@@ -32,11 +32,6 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "meter_box",
-   "side": "street",
-   "u": 0.85
-  },
-  {
    "kind": "number_plate",
    "side": "street",
    "u": 0.3

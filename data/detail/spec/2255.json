@@ -27,7 +27,11 @@
   "colour": "#4a4e54",
   "ridge": "across",
   "chimneys": 1,
-  "peak": 0.28
+  "peak": 0.28,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#4a4e54"
+  }
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,

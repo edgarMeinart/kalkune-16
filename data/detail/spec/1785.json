@@ -54,7 +54,7 @@
  ],
  "fence": {
   "type": "brick_posts",
-  "h": 1.6,
+  "h": 1.2,
   "colour": "#b8553a",
   "setback": 4,
   "gate_u": 0.4
@@ -287,7 +287,60 @@
   "street: window at u 0.60, floor 1 left out (no room)",
   "street: window at u 0.80, floor 1 left out (no room)"
  ],
- "gable": null,
- "parts": [],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#7a4a35"
+ },
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.5,
+   "w": 5,
+   "d": 4,
+   "h": 2.8,
+   "inside": true,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#d8b878"
+   },
+   "face": "street",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash"
+    }
+   ],
+   "door": null
+  },
+  {
+   "side": "right",
+   "u": 0.5,
+   "w": 5,
+   "d": 4,
+   "h": 3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "brick_red",
+    "colour": "#a5452e"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

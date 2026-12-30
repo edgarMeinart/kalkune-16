@@ -26,7 +26,11 @@
   "mat": "slate",
   "colour": "#5d6460",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#8b8d8c"
+  }
  },
  "frame_colour": "#7a4a2a",
  "nalichnik": false,
@@ -164,6 +168,27 @@
   "mat": "boards_v",
   "colour": "#4a3528"
  },
- "parts": [],
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.5,
+   "w": 7,
+   "d": 4,
+   "h": 2.5,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#8d96a3"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }
