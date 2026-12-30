@@ -30,6 +30,12 @@ The earlier pass is on the left and the final one on the right, with the same ca
 
 `motion.py` and `clips.py` set the fingers and the weight on each palm. After the body settles, `support.py` and `rigfile.py` solve the elbow and wrist again using the surface of the hand. `check.py` checks the direction of flexion on both hands in every clip. In 262 loaded hand samples across `Crawl`, `CrawlIdle` and `CrawlAttack`, the largest horizontal wrist drift was 0.0115 mm per frame. The closest point on the supporting hand stayed within 2.96 mm of the floor on the shared near skin.
 
+## From flight to contact
+
+The first pass held the knees up until the end of `Leap`. A point on the near mesh could move 2.02 m between its final frame and the first frame of `LeapLand`. The legs now extend before the arms finish their reach. `support.py` and `rigfile.py` match both ends of flight to the fitted landing pose. `check.py` verifies the joint rotations and the root at both ends.
+
+The web build uses compressed geometry and half-precision matrices. The largest displacement across the two frames after compression was 0.0266 mm, measured across 15,401 vertices at all three levels. The separate client change synchronizes the loop with the physical jump. An older client can still enter the loop at a random time.
+
 ## Checks
 
 The packed rig takes 2.42 MB. The web export reduces it to 2.24 MB. The camera was in the yard. The run saved 26 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.
@@ -46,11 +52,15 @@ The packed rig takes 2.42 MB. The web export reduces it to 2.24 MB. The camera w
 
 ## Comparisons
 
+The second game comparison under each appearance shows both versions at 1.5 m on the road. The gun and HUD are hidden. The review archive includes three angles for each version, 6 extra views.
+
 In the game the original is on the left. In Blender it is in the top row.
 
 ### `brute`
 
 ![Game comparison for brute](img/2026-12-30-zombie-brute/brute-game.webp)
+
+![Same camera on the road, original and revised brute](img/2026-12-30-zombie-brute/brute-portrait.webp)
 
 ![Blender comparison for brute](img/2026-12-30-zombie-brute/brute.webp)
 
