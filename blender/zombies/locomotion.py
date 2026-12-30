@@ -84,7 +84,7 @@ def idle(m, restless=False):
             fingers = Q.rot(c.g('head'), np.array([-.018, .21, 1.]))
             palm = Q.rot(c.g('head'), np.array([.78, .93, -.28]))
             c.set('hand_r', Q.mul(Q.frame(fingers, palm), Q.conj(Q.frame(way, normal))))
-            c.fingers(side, .09 + .24 * brush, .63 - .38 * brush, .18, 19)
+            c.grasp(side, .09 + .24 * brush, .63 - .38 * brush, .18, 19)
             continue
         if m.name == 'glutton' and side == 'l':     # holds the split belly
             x, y, z = -.04 + .08 * breath, .68 + .05 * sway, -.51 - .08 * ribs

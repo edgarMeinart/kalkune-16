@@ -67,7 +67,7 @@ class Dodger:
             v = np.concatenate([np.repeat(v[:1], lag), v[:-lag]])
             loose = np.clip(smooth(v, 1.0, False) * -14, -45, 45)
         c.wrist(s, 8 + loose + (self.at(c, flex) if flex else 0), 12)
-        c.fingers(s, self.at(c, curl), .35, claw, 31)
+        c.grasp(s, self.at(c, curl), .35, claw, 31)
         return c
 
     def feet(self, c, l, r, keep=.985):

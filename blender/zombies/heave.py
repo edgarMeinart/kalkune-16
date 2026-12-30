@@ -61,6 +61,9 @@ class Heaver(Rider):
                 p[f'N{s}'] = np.where(on[:, None], n, p[f'N{s}'])
                 p[f'D{s}'] = np.where(on[:, None], np.stack([np.full(len(t), .1), n[:, 2] * -1, n[:, 1] * -1], 1), p[f'D{s}'])
                 p[f'G{s}'] = np.where(on, 1.0, p[f'G{s}'])
+        # Rider can relax a grip while solving the arms. Preserve the
+        # original contact window for the independent surface check.
+        self.braced = {s: p[f'G{s}'] > .98 for s in 'lr'}
         return p
 
     def stand(self, **k):
