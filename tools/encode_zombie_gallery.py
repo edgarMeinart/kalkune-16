@@ -83,7 +83,7 @@ def main():
     parser.add_argument('--check', action='store_true')
     parser.add_argument('-j', '--jobs', type=int, default=4)
     parser.add_argument('-q', '--quality', type=int, default=68)
-    parser.add_argument('-s', '--speed', type=int, default=6)
+    parser.add_argument('-s', '--speed', type=int, default=2)
     options = parser.parse_args()
     options.dest.mkdir(exist_ok=True, parents=True)
     names = options.actors or sorted(p.parent.name for p in options.source.glob('*/camera.json'))
