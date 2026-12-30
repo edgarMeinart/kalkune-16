@@ -10,7 +10,7 @@ Two heavy bodies share the wide stance and the new roll of the shoulders. The je
 
 ## Review
 
-The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases/tag/untagged-dcc21398e7f54d70357d) is available to repository editors. The archive `fat-review.zip` contains 31 separate 30 fps films and one continuous reel, 1,517 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `fat-models.zip`.
+The [draft review release for #274](https://github.com/edgarMeinart/kalkune-16/releases) is available to repository editors. Its name is **Zombie realism · local owner review for Kalkune #274**. The archive `fat-review.zip` contains 31 separate 30 fps films and one continuous reel, 1,517 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `fat-models.zip`.
 
 `blender/zombies/sculpt.py` shapes the waist under the clothing. `paint.py` adds worn jersey bands. `looks.py` gives the two men different injuries and hair. `clips.py` makes both special actions.
 
