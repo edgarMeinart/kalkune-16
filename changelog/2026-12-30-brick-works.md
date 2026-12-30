@@ -1,6 +1,6 @@
 # The brick works at Ķieģeļu iela
 
-Date: 2026-12-30. Pull request: PR16. Issue: [Kalkune #303](https://github.com/edgarMeinart/Kalkune/issues/303). Made for the new game.
+Date: 2026-12-30. Pull request: [#105](https://github.com/edgarMeinart/kalkune-16/pull/105). Issue: [Kalkune #303](https://github.com/edgarMeinart/Kalkune/issues/303). Made for the new game.
 
 ## What changes for the player
 
