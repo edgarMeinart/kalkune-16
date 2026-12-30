@@ -268,7 +268,7 @@ class Maker:
         self.floor(c, exact=True, arms=False)
         self.legs_down(c, True)
         H = c.heads()[0]
-        for s, d, pole in (('l', (.42, -.72), (1, 0, .1)), ('r', (.72, .28), (.6, -.6, .1))):
+        for s, d, pole in (('l', (.42, -.72), (1, 0, .1)), ('r', (.49 + .19 * b.spread, -.61), (.88, -.34, -.22))):
             k = 1 if s == 'l' else -1
             sh = H[self.r.idx[f'upperarm_{s}']]
             self.hand_on(c, s, sh * (1, 1, 0) + np.array([k * d[0], d[1], 0]) * self.r.arm + (0, 0, (.045 if s == 'l' else .11) * self.k), pole, False)
@@ -308,9 +308,20 @@ class Maker:
         for s in 'lr':
             c.fingers(s, .3, .4, .4, 9)
         lie = self.lie_back().frame(0, c.n)
-        c.blend(lie, 1 - ease(c.t / .14))
+        # Bring the elbow under the shoulder before the roll. Blending into
+        # a moving capture across 180 degrees can send the hand overhead.
+        brace = c.local()
+        arm = self.r.desc['upperarm_r']
+        rest = lie.local()
+        k = round(.19 * (c.n - 1))
+        roll = ease(np.linspace(0, 1, k))
+        brace[:k, arm] = Q.slerp(rest[:k, arm], brace[k, arm], roll[:, None])
+        c.blend(lie, 1 - ease(c.t / .18))
+        joints = c.local()
+        joints[:, arm] = brace[:, arm]
+        c.from_local(joints, c.P)
         c.blend(self.base.frame(0, c.n), ease((c.t - .74) / .24))
-        self.floor(c, 1.5)
+        self.floor(c, 1.5, arms=False)
         return self.settle(c, .82)
 
     def settle(self, c, a):
@@ -480,20 +491,23 @@ class Maker:
         return c.close()
 
     def leap_land(self):
-        c = self.new(1.0)
-        T = source(2).dur('NinjaJump_Land')
-        c.mocap(2, 'NinjaJump_Land', warp=np.clip(.10 + c.t * 1.15, 0, T))
-        impact = keys(c.n, {0: 0, .12: .14, .21: 1, .32: .35, .41: .58, .62: -.24, .81: .07, 1: 0})
-        c.spine(5 + 23 * impact, -self.bearing.cant * impact, 9 * impact)
-        c.P[:, 0] -= self.bearing.sway * impact
-        c.level(.6, -6)
-        for s in 'lr':
-            c.fingers(s, .2, .6, .5, 13)
-        leap = self.leap().frame(0, c.n)
-        c.blend(leap, 1 - ease(c.t / .16))
-        c.blend(self.base.frame(0, c.n), ease((c.t - .5) / .45))
-        self.floor(c, 1.5)
-        return self.settle(c, .55)
+        """The feet take the load before the arms swing back for balance."""
+        c = self.hold(1.)
+        b, t = self.bearing, c.t
+        hit = .118 + .055 * (1 - b.recoil)
+        bend = keys(c.n, {0: .22, hit: 1., hit + .13: .63, .37: .73, .55: .26, .73: .06, .82: .11, 1.: 0.})
+        follow = keys(c.n, {0: -.12, .09: -.06, hit + .108: 1., .39: .50, .51: .61, .65: .20, .79: -.09, 1.: 0.})
+        c.P[:, 2] -= (.19 + .025 * b.recoil) * self.k * bend
+        c.P[:, 0] += .5 * b.sway * follow
+        c.turn('pelvis', X, 6 * bend)
+        c.spine((13 + 6 * b.recoil) * bend, -.47 * b.cant * follow, 8 * bend)
+        c.neck(17 * follow - 12 * bend, .76 * b.cant * follow, -9 * bend)
+        for s, sign in [('l', 1), ('r', -1)]:
+            c.turn('upperarm_' + s, X, -(32 + 11 * sign) * bend + 16 * follow)
+            c.turn('upperarm_' + s, Y, -sign * (16 * bend + 27 * follow))
+            c.wrist(s, -23 * follow, 18 * bend)
+        self.plant(c)
+        return c.blend(self.base.frame(0, c.n), ease((t - .76) / .24))
 
     # ---- hits
     def bash(self):
