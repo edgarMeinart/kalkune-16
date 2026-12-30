@@ -1,6 +1,6 @@
 # Give the Glutton a lopsided gait and a double intake before it spits
 
-[Kalkune issue 274](https://github.com/edgarMeinart/Kalkune/issues/274)
+[Kalkune issue 274](https://github.com/edgarMeinart/Kalkune/issues/274) · [Pull request #102](https://github.com/edgarMeinart/kalkune-16/pull/102)
 
 The sagging waist pulls the trouser belt down on one side. A dark fringe breaks up the bald crown. Two passes at the lips left a flat patch over the mouth, so a third pass cut out the opening and left several broken teeth. The left arm guards the wound at rest.
 
@@ -10,7 +10,7 @@ In `BellyWalk` the weight pauses on both feet before the shoulder rolls across. 
 
 ## Review
 
-The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases) is available to repository editors. The archive `glutton-review.zip` contains 31 separate 30 fps films and one continuous reel, 1,546 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `glutton-models.zip`.
+The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases/tag/untagged-dcc21398e7f54d70357d) is available to repository editors. The archive `glutton-review.zip` contains 31 separate 30 fps films and one continuous reel, 1,546 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `glutton-models.zip`.
 
 `blender/zombies/looks.py` shapes the waist and the head. `clips.py` gives the boss its own reach and balance. `blender/zombies/{walls,on_cars,dodge,heave}.py` adjust the grips and foot arcs of the contact tests for the finished bodies. The checks keep their existing limits.
 
