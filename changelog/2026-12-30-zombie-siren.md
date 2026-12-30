@@ -14,6 +14,12 @@ The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases/t
 
 `blender/zombies/looks.py` and `sculpt.py` separate the two groups of hair. `bake.py` retains wider locks at both distance changes. `locomotion.py` places the wrist against the hair. In `clips.py` the two arms trade the lead while she runs and the neck stays more upright through the deep sob.
 
+## Ground contact
+
+The closest point on the near mesh stayed between 0.50 and 1.61 mm above the floor through the 11 supported actions. The test takes the lowest point across the appearances on the same skeleton. It checks every exported frame, including the fingers and the backs of the boots. Only the emergence from the ground may start below it.
+
+A second measurement used the packed meshes and half-precision matrices produced by the browser worker. Across 21 retained appearance and clip pairs with feet, the minimum boot clearance was 0.439 mm. The fastest slide of a planted sole during locomotion was 0.584 mm per frame.
+
 ## Checks
 
 The local web build used the packed rig (2.03 MB). The camera was in the yard. The run saved 26 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.
