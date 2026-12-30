@@ -140,3 +140,33 @@ class Floor:
         c.P[:, 2] += up
         if c.loop:
             c.close()
+
+    def palms(self, c, fixed):
+        """Keep a planted palm in world space after fitting the trunk.
+        The surface of each glove, finger or claw sets its wrist height."""
+        r = c.rig
+        for s, (xy, load) in c.palms.items():
+            up, lo, hand = 'upperarm_' + s, 'lowerarm_' + s, 'hand_' + s
+            a, b, d = (r.h(bone) for bone in (up, lo, hand))
+            hinge = np.cross(b - a, d - b)
+            ids = np.concatenate([self.all[i] for i, name in enumerate(self.labels)
+                                  if name in (hand, 'thumb_' + s, lo)])
+            load = np.broadcast_to(load, (c.n,)).copy()
+            load[fixed] = 0.
+            indices = [r.idx[up], r.idx[lo]]
+            start = c.G[:, indices].copy()
+            wrist = c.g(hand).copy()
+            target = c.heads()[:, r.idx[hand]].copy()
+            target[:, :2] = xy
+            for _ in range(3):
+                low = self.skin.heights(c, ids=ids).min(1)
+                target[:, 2] += .001 - low
+                c.limb(up, lo, hand, target, (.9 if s == 'l' else -.9, .18, .34), hinge)
+                c.set(hand, wrist)
+            c.G[:, indices] = Q.slerp(start, c.G[:, indices], load[:, None])
+        low = self.skin.heights(c).min(1)
+        lift = np.maximum(.0005 - low, 0)
+        lift[fixed] = 0.
+        c.P[:, 2] += lift
+        if c.loop:
+            c.close()
