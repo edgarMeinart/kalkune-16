@@ -4,7 +4,7 @@
 
 The Brute has a broad right forearm, protruding knuckle bones, a close crop over one temple and exposed bone at the other. The fabric pulls over the heavy shoulder. There is still skin between the plates on either side of the right elbow. The head and the forearm can come off independently.
 
-`BruteWalk` breaks the fall with the left foot. In `Charge` the shoulder drives forward while the elbow folds. In `Roar` the chest opens in two pulses. The first version of `Slam` missed the ground by half a metre. After a deeper squat, a step and an earlier downswing the right hand comes within 1.057 mm of the ground at frame 35 (hit at 1.16 s). The left hand is 0.532 mm above it at frame 36. These are measurements of the exported near mesh.
+`BruteWalk` breaks the fall with the left foot. In `Charge` the shoulder drives forward while the elbow folds. In `Roar` the chest opens in two pulses. The first version of `Slam` missed the ground by half a metre. After a deeper squat, a step and an earlier downswing the right hand comes within 0.837 mm of the ground at frame 35 (hit at 1.16 s). The left hand is 0.638 mm above it at frame 36. These are measurements of the exported near mesh.
 
 ![brute · Slam](img/2026-12-30-zombie-brute/motion.webp)
 
@@ -16,9 +16,19 @@ The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases/t
 
 ## Ground contact
 
-The closest point on the near mesh stayed between 0.50 and 1.22 mm above the floor through the 12 supported actions. The test takes the lowest point across the appearances on the same skeleton. It checks every exported frame, including the fingers and the backs of the boots. Only the emergence from the ground may start below it.
+The closest point on the near mesh stayed between 0.50 and 1.16 mm above the floor through the 12 supported actions. The test takes the lowest point across the appearances on the same skeleton. It checks every exported frame, including the fingers and the backs of the boots. Only the emergence from the ground may start below it.
 
 A second measurement used the packed meshes and half-precision matrices produced by the browser worker. Across 18 retained appearance and clip pairs with feet, the minimum boot clearance was 0.365 mm. The fastest slide of a planted sole during locomotion was 0.683 mm per frame.
+
+## Hands and forearms
+
+The fist closes under the bone plates. The knuckles arrive first. The open hand can still spread to catch the weight in a crawl. Both views show the same instant of the bash.
+
+The earlier pass is on the left and the final one on the right, with the same cameras in Blender.
+
+![Hand positions before and after the change](img/2026-12-30-zombie-brute/hands.webp)
+
+`motion.py` and `clips.py` set the fingers and the weight on each palm. After the body settles, `support.py` and `rigfile.py` solve the elbow and wrist again using the surface of the hand. `check.py` checks the direction of flexion on both hands in every clip. In 262 loaded hand samples across `Crawl`, `CrawlIdle` and `CrawlAttack`, the largest horizontal wrist drift was 0.0115 mm per frame. The closest point on the supporting hand stayed within 2.96 mm of the floor on the shared near skin.
 
 ## Checks
 

@@ -20,9 +20,19 @@ The closest point on the near mesh stayed between 0.50 and 1.57 mm above the flo
 
 A second measurement used the packed meshes and half-precision matrices produced by the browser worker. Across 32 retained appearance and clip pairs with feet, the minimum boot clearance was 0.444 mm. The fastest slide of a planted sole during locomotion was 0.521 mm per frame.
 
+## Hands and forearms
+
+In the earlier wind-up the broad belly lifted the support hand 16 cm off the ground. The torso now rolls over the belly and the free shoulder winds back above the planted hand. The upper row shows the fist and the lower row shows the wind-up.
+
+The earlier pass is on the left and the final one on the right, with the same cameras in Blender.
+
+![Hand positions before and after the change](img/2026-12-30-zombie-fat/hands.webp)
+
+`motion.py` and `clips.py` set the fingers and the weight on each palm. After the body settles, `support.py` and `rigfile.py` solve the elbow and wrist again using the surface of the hand. `check.py` checks the direction of flexion on both hands in every clip. In 262 loaded hand samples across `Crawl`, `CrawlIdle` and `CrawlAttack`, the largest horizontal wrist drift was 0.0022 mm per frame. The closest point on the supporting hand stayed within 1.00 mm of the floor on the shared near skin.
+
 ## Checks
 
-The local web build used the packed rig (4.10 MB). The camera was in the yard. The run saved 52 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.
+The local web build used the packed rig (4.09 MB). The camera was in the yard. The run saved 52 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.
 
 `python3 blender/zombies/check.py --contract original.json fat` returned `OK 0`. The reference is a copy of the unchanged live `zombies_meta.json`. All 53 joints, their parents and their rest transforms match the original within tolerance. The rig uses 1186 of 3,072 rows with the existing binary clips. Each person has one material and four 1,024 px maps. At the near level, the largest measured horizontal step of a supporting sole is 0.3335 mm per frame. Minimum measured clearance in the gaits is 0.550 mm.
 
