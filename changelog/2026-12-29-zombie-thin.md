@@ -8,7 +8,7 @@ The rib cage stands out under a shallow breath. A short dark crop sweeps down th
 
 ## Review
 
-The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases/tag/untagged-dcc21398e7f54d70357d) is available to repository editors. The archive `thin-review.zip` contains 29 separate 30 fps films and one continuous reel, 1,382 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `thin-models.zip`.
+The [draft review release for #274](https://github.com/edgarMeinart/kalkune-16/releases) is available to repository editors. Its name is **Zombie realism · local owner review for Kalkune #274**. The archive `thin-review.zip` contains 29 separate 30 fps films and one continuous reel, 1,382 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `thin-models.zip`.
 
 The thin presets in `blender/zombies/looks.py` use the shared sculpt, texture and motion tools from the average rig. The game still selects two runners and one lurker on this skeleton.
 
