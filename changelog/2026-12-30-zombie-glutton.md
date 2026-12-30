@@ -30,6 +30,12 @@ The earlier pass is on the left and the final one on the right, with the same ca
 
 `motion.py` and `clips.py` set the fingers and the weight on each palm. After the body settles, `support.py` and `rigfile.py` solve the elbow and wrist again using the surface of the hand. `check.py` checks the direction of flexion on both hands in every clip. In 262 loaded hand samples across `Crawl`, `CrawlIdle` and `CrawlAttack`, the largest horizontal wrist drift was 0.0117 mm per frame. The closest point on the supporting hand stayed within 1.00 mm of the floor on the shared near skin.
 
+## From flight to contact
+
+The first pass held the knees up until the end of `Leap`. A point on the near mesh could move 1.52 m between its final frame and the first frame of `LeapLand`. The legs now extend before the arms finish their reach. `support.py` and `rigfile.py` match both ends of flight to the fitted landing pose. `check.py` verifies the joint rotations and the root at both ends.
+
+The web build uses compressed geometry and half-precision matrices. The largest displacement across the two frames after compression was 0.0001 mm, measured across 16,409 vertices at all three levels. The separate client change synchronizes the loop with the physical jump. An older client can still enter the loop at a random time.
+
 ## Checks
 
 The packed rig takes 2.54 MB. The web export reduces it to 2.36 MB. The camera was in the yard. The run saved 26 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.
@@ -46,11 +52,15 @@ The packed rig takes 2.54 MB. The web export reduces it to 2.36 MB. The camera w
 
 ## Comparisons
 
+The second game comparison under each appearance shows both versions at 1.5 m on the road. The gun and HUD are hidden. The review archive includes three angles for each version, 6 extra views.
+
 In the game the original is on the left. In Blender it is in the top row.
 
 ### `glutton`
 
 ![Game comparison for glutton](img/2026-12-30-zombie-glutton/glutton-game.webp)
+
+![Same camera on the road, original and revised glutton](img/2026-12-30-zombie-glutton/glutton-portrait.webp)
 
 ![Blender comparison for glutton](img/2026-12-30-zombie-glutton/glutton.webp)
 
@@ -61,6 +71,8 @@ The jaw opening stays fixed on a given body. The rig has no jaw bone. The lower 
 ## The complete set
 
 All 17 appearances and 215 animation tracks are in `zombie-set-274.zip` on the draft release. It includes the seven raw files, the packed models, the metadata, the license and the check logs. The seven separate review archives contain the individual films. The seven binary animation files and the live lock file stay unchanged. Only the owner can approve publication.
+
+For a partial preview use the files from `web/`. All 128 combinations fit the budget with these files. Of the 128 mixtures made before web compression, nine partial sets go over budget. See `checks/sizes.json` in the archive.
 
 ### Silhouettes at 15 metres
 
@@ -73,7 +85,7 @@ Each row lies on a 15 m arc in the yard. From left to right the first row shows 
 
 ### Cost and contact
 
-- The seven packed models and the gore mesh total 36,153,968 bytes. The cap is 45,000,000 bytes. The busiest rig uses 2,762 of 3,072 texture rows. The near soles drift by at most 0.3967 mm per supported frame. The lowest sample of a supported gait is 0.550 mm above the ground.
+- The seven packed models and the gore mesh total 36,154,076 bytes. The cap is 45,000,000 bytes. The busiest rig uses 2,762 of 3,072 texture rows. The near soles drift by at most 0.3967 mm per supported frame. The lowest sample of a supported gait is 0.550 mm above the ground.
 - `tools/zombie_review.mjs` measured 128 visible bodies in the local Godot 4.7.2 web build at `74e87652`. The two copies use identical game code. The same 22 near, 58 medium and 48 far bodies were on camera. Chromium used ANGLE OpenGL and the RTX 4060 Ti at 1280 × 720, with vsync and the frame cap off. The queue gave the browser the machine exclusively.
 - After 18 seconds of warm-up each run measured seven groups of 500 frames. The first pair started with the original pack. The second started with the revised pack. Each set has 7,000 samples. The table gives the median of the fourteen group statistics in milliseconds. The median changed by -0.54%.
 - After compression, 328 appearance and clip pairs with feet were sampled from the actual game palettes. The lowest boot was 0.3647 mm above the floor. Maximum slide of a planted sole was 0.6828 mm/frame. The raw and packed measurements have different sample rates. See `checks/palette.log` and `checks/contracts.log` in the archive.
