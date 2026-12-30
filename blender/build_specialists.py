@@ -20,7 +20,9 @@ STAGES = ('look', 'paint', 'rig', 'check', 'pack')
 DEST = Path(rigfile.RAW) / 'specialists'
 PUBLIC = Path(rigfile.PUB)
 PACK = DEST / 'pack'
-KEEP = {'gas': ('Spit',), 'vomit': ('Spit',), 'incubus': ('Scream',)}
+# Same overrides as web/src/specialists.js in the Godot preview.
+KEEP = {'gas': ('Spit', 'Run1'), 'vomit': ('Spit', 'Run1'),
+        'incubus': ('Scream', 'Run1'), 'chainsawhead': ('Run1',)}
 
 
 def animate(role, source, radius):

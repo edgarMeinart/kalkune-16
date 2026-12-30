@@ -58,22 +58,24 @@ The body and clothing come from the shared MakeHuman recipes with role-specific 
 
 ## Measurements
 
-Each rig keeps the source family's 53 joints, event times and clip names. Each look uses one material, four 1,024 px maps, three meshes and at most four weights per vertex. The worker keeps Spit on the two carriers and Scream on the incubus even when the ordinary family's clip list omits them. The row counts below include the existing binary tracks. The limit is 3,072. Slide is the largest measured displacement in a frame across the planted portions of the level-zero gaits.
+Each rig keeps the source family's 53 joints, event times and clip names. Each look uses one material, four 1,024 px maps, three meshes and at most four weights per vertex. The worker keeps Spit on the two carriers and Scream on the incubus. Four roles also keep Run1 when their family would usually discard it. They run across the fields with the witch and slow to a walk near the player. The left foot lands at time zero across the gaits. The client matches that phase through each transition. The row counts below include the existing binary tracks. The limit is 3,072. Slide is the largest measured displacement in a frame across the planted portions of the level-zero gaits.
 
 | ID | Family rig | Near / middle / far triangles | Tracks | Rows | Slide (mm) |
 | --- | --- | ---: | ---: | ---: | ---: |
 | sprinter | thin | 13965 / 3426 / 1045 | 29 | 2154 | 0.0613 |
 | jumper | thin | 13099 / 3483 / 1072 | 29 | 2154 | 0.1471 |
 | frog | thin | 13405 / 3473 / 1020 | 29 | 2154 | 0.1755 |
-| vomit | fat | 13813 / 3435 / 1047 | 31 | 1241 | 0.1019 |
-| gas | fat | 13181 / 3426 / 1013 | 31 | 1241 | 0.3335 |
+| vomit | fat | 13813 / 3435 / 1047 | 31 | 1260 | 0.1019 |
+| gas | fat | 13181 / 3426 / 1013 | 31 | 1260 | 0.3335 |
 | sharkhead | thin | 13467 / 3430 / 978 | 29 | 2154 | 0.1567 |
-| chainsawhead | avg | 13377 / 3420 / 971 | 29 | 2440 | 0.1093 |
+| chainsawhead | avg | 13377 / 3420 / 971 | 29 | 2459 | 0.1093 |
 | pinhead | brute | 12391 / 4167 / 1201 | 33 | 1526 | 0.1849 |
 | succubus | fem | 13484 / 3435 / 1032 | 31 | 2762 | 0.2554 |
-| incubus | avg | 13442 / 3410 / 1014 | 29 | 2507 | 0.1399 |
+| incubus | avg | 13442 / 3410 / 1014 | 29 | 2526 | 0.1399 |
 | witch | fem | 13611 / 3442 / 980 | 31 | 2762 | 0.2215 |
 
-The 61 gait checks measured at least 0.180 mm of clearance. The eleven packed GLBs total 26,467,748 bytes, separate from the 36,775,156 bytes of the ordinary set. A fresh build in a second worktree passed the same checks with identical clip timings and row counts. Blender's simplifier retained one extra middle triangle and five extra far triangles on the spewer. Use the archive hashes to identify the reviewed files. Repack the manifest together with the models if you rebuild.
+The 61 gait checks measured at least 0.180 mm of clearance. The eleven packed GLBs total 26,449,128 bytes, separate from the 36,760,368 bytes of the ordinary set. A fresh build in a second worktree passed the same checks with identical clip timings and row counts. Blender's simplifier retained one extra middle triangle and five extra far triangles on the spewer. Use the archive hashes to identify the reviewed files. Repack the manifest together with the models if you rebuild.
 
-The five cuts use the existing head, lower arm and lower leg joints. The head comes off with its mask, antlers or engine. Wings and back pins stay with the torso. The shared gore pieces are generic. Antlers, the saw blade, the spikes and the ends of wings are decorative and give no extra hit region. The silhouettes are wider than the underlying movement capsules, so wing tips and tools can pass through narrow door frames.
+Each actor braces on the ground through the 11 prone, rising and low poses. The solver uses the lowest skinned vertex at each frame. It accounts for the headgear, hands and wings. The next check reads the compressed meshes with the half-precision animation matrices the web worker sends to Godot. In the 229 retained pairs with feet, the minimum boot clearance was 0.2571 mm. The fastest slide of a planted sole was 0.6828 mm per frame. The sample rates and results are in the review archive.
+
+The five cuts use the existing head, lower arm and lower leg joints. The head comes off with its mask, antlers or engine. Wings and back pins stay with the torso. The worker extracts the five rigid pieces from each near mesh, including its material coordinates and ground contacts. Each loose part keeps the appearance of the body it came from. Secondary motion on the detached jaws and chain stops. Antlers, the saw blade, the spikes and the ends of wings are decorative and give no extra hit region. The silhouettes are wider than the underlying movement capsules, so wing tips and tools can pass through narrow door frames.

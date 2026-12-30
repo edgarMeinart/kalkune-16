@@ -114,6 +114,23 @@ def stride(c, role, name):
             c.wrist('r', 17 * load, 18 * drag)
 
 
+def spread_wings(role, clips):
+    """Splay the wings along the floor, then draw them in behind the back."""
+    light = role == 'succubus'
+    for name in ('LieBack', 'GetUpBack'):
+        c = clips[name]
+        spread = np.ones(c.n)
+        if name == 'GetUpBack':
+            spread -= ease((c.t - (.219 if light else .25)) / (.214 if light else .28))
+        # The arms still reach for the ground while the shoulders open.
+        axis = Q.rot(c.g('spine_03'), Z)
+        for side, sign in [('l', 1), ('r', -1)]:
+            arm = 'upperarm_' + side
+            keep = c.g(arm).copy()
+            c.turn('clavicle_' + side, axis, -sign * (65 if light else 74) * spread)
+            c.set(arm, keep)
+
+
 def flight(role, c):
     low = role == 'frog'
     extension = keys(c.n, {0: .26, .17: .94, .36: 1., .64: .32, .78: .07}, True)
@@ -136,6 +153,30 @@ def flight(role, c):
         c.foot_at(side, ball, 21 + 36 * extension, 17 if low else 5, pole=pole)
         walker.hand(c, side, np.stack(palm, 1), -22 + 39 * extension, .29 * tuck, (.79, -.58, -.13))
     c.close()
+
+
+def pounce(role, clips):
+    """Match both ends of flight to a supported crouch. The game adds the
+    parabola, so the feet must be back on the ground on the final sample."""
+    frog = role == 'frog'
+    leap = clips['Leap']
+    flight(role, leap)
+    land = clips['LeapLand']
+    rest = clips['Idle1'].frame(0, land.n)
+    land.G[:], land.P[:] = rest.G, rest.P
+    bend = keys(land.n, {0: .15, .12: 1., .22: .69, .31: .76, .48: .19, .62: .04, .76: .10, 1.: 0.})
+    follow = keys(land.n, {0: 0., .06: -.16, .19: 1., .28: .45, .41: .59, .54: .16, .82: .04, 1.: 0.})
+    squat(land, (.124 if frog else .205) * bend, 1.21 if frog else .47)
+    land.spine((14 if frog else 22) * bend, -7 * follow, 8 * bend)
+    land.neck(17 * follow - 12 * bend, 11 * follow, -9 * bend)
+    for side, sign in [('l', 1), ('r', -1)]:
+        land.turn('upperarm_' + side, X, -(27 if frog else 49) * bend)
+        land.turn('upperarm_' + side, Y, -sign * (16 * bend + 13 * follow))
+        land.wrist(side, -23 * follow, 18 * bend)
+    # The long jumper spreads the arms to brake a little earlier.
+    weight = 1 - ease(leap.t / .24) * ease((1 - leap.t) / (.30 if frog else .37))
+    meet_idle(leap, land.frame(0, leap.n), weight)
+    leap.close()
 
 
 def bite(role, c):
@@ -237,11 +278,9 @@ def perform(role, maker, clips):
             stride(c, role, name)
             c.close()
     if role in ('jumper', 'frog'):
-        flight(role, clips['Leap'])
-        land = clips['LeapLand']
-        impact = keys(land.n, {0: 0., .18: 1., .34: .62, .5: .71, .72: 0., 1.: 0.})
-        land.spine((19 if role == 'frog' else 11) * impact, 0, 8 * impact)
-        land.blend(clips['Leap'].frame(0, land.n), 1 - ease(land.t / .16))
+        pounce(role, clips)
+    if role in ('incubus', 'succubus'):
+        spread_wings(role, clips)
     if role in ('gas', 'vomit'):
         discharge(role, clips['Spit'])
     if role in ('incubus', 'witch'):
