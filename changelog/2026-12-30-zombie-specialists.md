@@ -1,6 +1,6 @@
 # Eleven optional opponents for a local siege
 
-[Kalkune #274](https://github.com/edgarMeinart/Kalkune/issues/274) · [Blender recipes and measurements](../zreport/specialists.md) · [Local play guide](https://github.com/artworklv/Kalkune/blob/feat/zombie-specialists/docs/zombie-specialists.md) · [Server PR #70](https://github.com/edgarMeinart/kalkune-16-server/pull/70)
+[Pull request #103](https://github.com/edgarMeinart/kalkune-16/pull/103) · [Kalkune #274](https://github.com/edgarMeinart/Kalkune/issues/274) · [Blender recipes and measurements](../zreport/specialists.md) · [Local play guide](https://github.com/artworklv/Kalkune/blob/feat/zombie-specialists/docs/zombie-specialists.md) · [Server PR #70](https://github.com/edgarMeinart/kalkune-16-server/pull/70)
 
 Each new opponent has three levels of detail, one material and an animation library for its own proportions. The base seven skeletons and the public pack stay separate. The game and server must both opt in on this computer.
 
