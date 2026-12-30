@@ -63,14 +63,15 @@ Each row lies on a 15 m arc in the yard. From left to right the first row shows 
 
 ### Cost and contact
 
-- The seven packed models and the gore mesh total 36,775,156 bytes. The cap is 45,000,000 bytes. The busiest rig uses 2,762 of 3,072 texture rows. The near soles drift by at most 0.3967 mm per supported frame. The lowest sample of a supported gait is 0.550 mm above the ground.
-- `tools/zombie_review.mjs` measured 128 visible bodies in the local Godot 4.7.2 web build. The same 22 near, 58 medium and 48 far bodies were on camera in both runs. Chromium used ANGLE OpenGL and the RTX 4060 Ti at 1280 × 720, with vsync and the frame cap off. The queue gave the browser the machine exclusively.
-- Both passes warmed for 18 seconds and then measured seven groups of 500 frames. The table gives the median of each group statistic in milliseconds. The median changed by -1.16%.
+- The seven packed models and the gore mesh total 36,760,368 bytes. The cap is 45,000,000 bytes. The busiest rig uses 2,762 of 3,072 texture rows. The near soles drift by at most 0.3967 mm per supported frame. The lowest sample of a supported gait is 0.550 mm above the ground.
+- `tools/zombie_review.mjs` measured 128 visible bodies in the local Godot 4.7.2 web build at `74e87652`. The two copies use identical game code. The same 22 near, 58 medium and 48 far bodies were on camera. Chromium used ANGLE OpenGL and the RTX 4060 Ti at 1280 × 720, with vsync and the frame cap off. The queue gave the browser the machine exclusively.
+- After 18 seconds of warm-up each run measured seven groups of 500 frames. The first pair started with the original pack. The second started with the revised pack. Each set has 7,000 samples. The table gives the median of the fourteen group statistics in milliseconds. The median changed by -0.54%.
+- After compression, 328 appearance and clip pairs with feet were sampled from the actual game palettes. The lowest boot was 0.3647 mm above the floor. Maximum slide of a planted sole was 0.6828 mm/frame. The raw and packed measurements have different sample rates. See `checks/palette.log` and `checks/contracts.log` in the archive.
 
 | Set | Median | 95th percentile |
 |---|---:|---:|
-| Original | 8.60 | 12.50 |
-| Revised | 8.50 | 11.90 |
+| Original | 9.30 | 13.10 |
+| Revised | 9.25 | 12.90 |
 
 | Original crowd | Revised crowd |
 |---|---|
