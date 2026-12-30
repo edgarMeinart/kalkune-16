@@ -32,7 +32,7 @@ The earlier pass is on the left and the final one on the right, with the same ca
 
 ## Checks
 
-The local web build used the packed rig (2.58 MB). The camera was in the yard. The run saved 26 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.
+The packed rig takes 2.54 MB. The web export reduces it to 2.36 MB. The camera was in the yard. The run saved 26 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.
 
 `python3 blender/zombies/check.py --contract original.json glutton` returned `OK 0`. The reference is a copy of the unchanged live `zombies_meta.json`. All 53 joints, their parents and their rest transforms match the original within tolerance. The rig uses 1036 of 3,072 rows with the existing binary clips. Each person has one material and four 1,024 px maps. At the near level, the largest measured horizontal step of a supporting sole is 0.1942 mm per frame. Minimum measured clearance in the gaits is 0.550 mm.
 
@@ -73,7 +73,7 @@ Each row lies on a 15 m arc in the yard. From left to right the first row shows 
 
 ### Cost and contact
 
-- The seven packed models and the gore mesh total 36,737,436 bytes. The cap is 45,000,000 bytes. The busiest rig uses 2,762 of 3,072 texture rows. The near soles drift by at most 0.3967 mm per supported frame. The lowest sample of a supported gait is 0.550 mm above the ground.
+- The seven packed models and the gore mesh total 36,153,968 bytes. The cap is 45,000,000 bytes. The busiest rig uses 2,762 of 3,072 texture rows. The near soles drift by at most 0.3967 mm per supported frame. The lowest sample of a supported gait is 0.550 mm above the ground.
 - `tools/zombie_review.mjs` measured 128 visible bodies in the local Godot 4.7.2 web build at `74e87652`. The two copies use identical game code. The same 22 near, 58 medium and 48 far bodies were on camera. Chromium used ANGLE OpenGL and the RTX 4060 Ti at 1280 × 720, with vsync and the frame cap off. The queue gave the browser the machine exclusively.
 - After 18 seconds of warm-up each run measured seven groups of 500 frames. The first pair started with the original pack. The second started with the revised pack. Each set has 7,000 samples. The table gives the median of the fourteen group statistics in milliseconds. The median changed by -0.54%.
 - After compression, 328 appearance and clip pairs with feet were sampled from the actual game palettes. The lowest boot was 0.3647 mm above the floor. Maximum slide of a planted sole was 0.6828 mm/frame. The raw and packed measurements have different sample rates. See `checks/palette.log` and `checks/contracts.log` in the archive.
