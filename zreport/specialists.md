@@ -74,7 +74,7 @@ Each rig keeps the source family's 53 joints, event times and clip names. Each l
 | incubus | avg | 13442 / 3410 / 1014 | 29 | 2526 | 0.1399 |
 | witch | fem | 13611 / 3442 / 980 | 31 | 2762 | 0.2215 |
 
-The 61 gait checks measured at least 0.180 mm of clearance. The eleven packed GLBs total 26,413,260 bytes, separate from the 36,737,436 bytes of the ordinary set. A fresh build in a second worktree passed the same checks with identical clip timings and row counts. Blender's simplifier retained one extra middle triangle and five extra far triangles on the spewer. Use the archive hashes to identify the reviewed files. Repack the manifest together with the models if you rebuild.
+The 61 gait checks measured at least 0.180 mm of clearance. The eleven packed GLBs total 26,031,640 bytes, separate from the 36,153,968 bytes of the ordinary set. A fresh build in a second worktree passed the same checks with identical clip timings and row counts. Blender's simplifier retained one extra middle triangle and five extra far triangles on the spewer. Use the archive hashes to identify the reviewed files. Repack the manifest together with the models if you rebuild.
 
 Each actor braces on the ground through the 11 prone, rising and low poses. The solver uses the lowest skinned vertex at each frame. It accounts for the headgear, hands and wings. The next check reads the compressed meshes with the half-precision animation matrices the web worker sends to Godot. In the 229 retained pairs with feet, the minimum boot clearance was 0.3318 mm. The fastest slide of a planted sole was 0.6828 mm per frame. The sample rates and results are in the review archive.
 
