@@ -15,6 +15,7 @@ from zombies import clips as K, quat as Q     # noqa: E402
 from zombies.glb import Glb             # noqa: E402
 from zombies.motion import Clip, FPS           # noqa: E402
 from zombies.rigfile import PUB, RAW, Skin, rig_of     # noqa: E402
+from zombies.support import POSES                      # noqa: E402
 
 BUDGET = 45e6
 GORE = {'gib_head', 'gib_arm', 'gib_leg', 'gib_chunk_0', 'gib_chunk_1', 'gib_chunk_2', 'gib_chunk_3', 'gib_rib', 'stump'}
@@ -250,7 +251,9 @@ def contract(rig, meta, reference):
     moves = [k for k, v in meta['clips'][rig].items() if 'speed' in v and k != 'Crawl']
     authored = K.Maker(d.r, rig).make(moves)
     idle = d.clip('Idle1')
-    support = Skin(d.g, d.r, soles=True)
+    support = Skin(d.g, d.r, near=True)
+    handovers = {'GetUpFront': ('LieFront', (0,)), 'GetUpBack': ('LieBack', (0,)),
+                 'FallCrawl': ('CrawlIdle', (-1,)), 'CrawlAttack': ('CrawlIdle', (0, -1))}
     start = live.g.world(live.old['Idle1'], [0.])[0]
     for name, info in meta['clips'][rig].items():
         c = d.clip(name)
@@ -276,11 +279,20 @@ def contract(rig, meta, reference):
                 point += Q.rot(c.g(bone), np.array([0, -.106, -.04]))
             frame = np.argmin(point[:, 1])
             ok(abs(frame - info['hit'] * FPS) < .501, rig, name, bone, 'peak at', frame, 'event', info['hit'])
+        # DigOut deliberately begins below the map. Every other clip must
+        # clear the floor with the entire near surface, including fingertips.
+        if name != 'DigOut':
+            low = support.heights(c).min(1) * 1000
+            ok(low.min() >= 0, rig, name, 'under floor', low.min(), 'mm at frame', low.argmin())
+            if name in POSES:
+                ok(low.max() < 6., rig, name, 'lost contact', low.max(), 'mm at frame', low.argmax())
+        if name in handovers:
+            target, frames = handovers[name]
+            to = d.clip(target)
+            for frame in frames:
+                ok(angle(c.G[frame], to.G[0]) < .1 and np.linalg.norm(c.P[frame] - to.P[0]) < .0005,
+                   rig, name, frame, 'must meet', target)
         if name not in moves:
-            # DigOut deliberately begins below the map.
-            if name != 'DigOut':
-                low = support.points(c)[..., 2].min() * 1000
-                ok(low >= 0, rig, name, 'under floor', low)
             continue
         planted = authored[name].contact
         drift = [stance(c, s, planted[s], info['speed']) for s in 'lr']
