@@ -18,6 +18,16 @@ The closest point on the near mesh stayed between 0.50 and 1.13 mm above the flo
 
 A second measurement used the packed meshes and half-precision matrices produced by the browser worker. Across 60 retained appearance and clip pairs with feet, the minimum boot clearance was 0.456 mm. The fastest slide of a planted sole during locomotion was 0.408 mm per frame.
 
+## Hands and forearms
+
+The narrow hand closes from the little finger inwards. It opens again to carry weight on a crawl. Both views show the same instant of the blow on the exposed-rib runner.
+
+The earlier pass is on the left and the final one on the right, with the same cameras in Blender.
+
+![Hand positions before and after the change](img/2026-12-29-zombie-thin/hands.webp)
+
+`motion.py` and `clips.py` set the fingers and the weight on each palm. After the body settles, `support.py` and `rigfile.py` solve the elbow and wrist again using the surface of the hand. `check.py` checks the direction of flexion on both hands in every clip. In 262 loaded hand samples across `Crawl`, `CrawlIdle` and `CrawlAttack`, the largest horizontal wrist drift was 0.0100 mm per frame. The closest point on the supporting hand stayed within 1.00 mm of the floor on the shared near skin.
+
 ## Checks
 
 The local web build used the packed rig (5.73 MB). The camera was in the yard. The run saved 78 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.

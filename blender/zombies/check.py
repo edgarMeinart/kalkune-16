@@ -233,6 +233,55 @@ def impact(d, c, hit):
         ok(np.argmin(low) == beat and 0 <= low[beat] < .005, 'Slam ground contact', side, low.min(), np.argmin(low))
 
 
+def knuckles(c, rig, name):
+    """Measure signed flexion in the posed parent frame on both hands.
+
+    A backwards curl has the same absolute bend as a fist. The knuckle
+    bases give us an independent palm normal even on a mirrored hand.
+    """
+    r = c.rig
+    for side, sign in (('l', 1), ('r', -1)):
+        hand = f'hand_{side}'
+        width = r.h(f'index_01_{side}') - r.h(f'pinky_01_{side}')
+        palm = sign * Q.unit(np.cross(r.way(hand), width))
+        forward = Q.rot(c.g(hand), r.way(hand))
+        for digit in ('index', 'middle', 'ring', 'pinky'):
+            axis = Q.unit(np.cross(r.way(f'{digit}_01_{side}'), palm))
+            parent, ray = hand, forward
+            for i, limit in enumerate((100, 112, 78), 1):
+                bone = f'{digit}_0{i}_{side}'
+                tip = Q.rot(c.g(bone), r.way(bone))
+                hinge = Q.rot(c.g(parent), axis)
+                signed = np.sum(np.cross(ray, tip) * hinge, axis=1)
+                bend = np.degrees(np.arctan2(signed, np.sum(ray * tip, axis=1)))
+                ok(bend.min() > -10 and bend.max() < limit, rig, name, bone, 'flexion', bend.min(), bend.max())
+                parent, ray = bone, tip
+
+
+def crawl_support(c, rig, name, info, skin):
+    """Measure horizontal wrist drift in world space and contact on the actual skin."""
+    if name not in ('Crawl', 'CrawlAttack', 'CrawlIdle'):
+        return
+    r = c.rig
+    times = np.linspace(0, 1, c.n)
+    h = c.heads()
+    main = skin.j[np.arange(len(skin.j)), skin.w.argmax(1)]
+    for side, offset, duty in (('l', .535, .54), ('r', 0., .61)):
+        if name == 'CrawlAttack' and side == 'r':
+            continue
+        bone = 'hand_' + side
+        wrist = h[:, r.idx[bone], :2].copy()
+        on = np.ones(c.n, bool)
+        if name == 'Crawl':
+            wrist[:, 1] -= info['speed'] * info['dur'] * times
+            on = (times - offset) % 1 < duty
+        pad = np.isin(main, r.desc[bone])
+        gap = skin.heights(c, h, pad).min(axis=1)[on]
+        drift = np.linalg.norm(np.diff(wrist, axis=0), axis=1)[on[:-1] & on[1:]]
+        ok(gap.min() >= 0 and gap.max() < .005, rig, name, bone, 'contact', gap.min(), gap.max())
+        ok(drift.max() < .001, rig, name, bone, 'slide', drift.max())
+
+
 def contract(rig, meta, reference):
     """Read back every motion and compare to the unmodified live rig and metadata."""
     from build_clips import Files
@@ -273,6 +322,8 @@ def contract(rig, meta, reference):
         dur = max(d.g.array(s['input']).max() for s in d.old[name]['samplers'])
         ok(abs(dur - info['dur']) < .00005 and c.n == live.frames(name), rig, name, 'duration')
         ok(np.isfinite(c.G).all() and np.isfinite(c.P).all(), rig, name, 'non-finite sample')
+        knuckles(c, rig, name)
+        crawl_support(c, rig, name, info, support)
         if not info['loop']:
             # The live pack can omit constant tracks and redundant keys.
             # Sample by time, independently of the number of keys left.

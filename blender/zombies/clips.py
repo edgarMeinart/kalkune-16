@@ -168,6 +168,15 @@ class Maker:
             c.set(f'hand_{s}', Q.mul(want, Q.conj(Q.frame(f, pn))))
         return c
 
+    def haul(self, c, lift, arch, sway):
+        """A heavy belly forms a fulcrum. Reach down over it to take
+        weight on the trailing palm instead of lifting both hands."""
+        if self.name == 'glutton':
+            arch = -32 + .42 * (arch - 25)
+        elif self.name == 'fat':
+            arch = 1 + .48 * (arch - 25)
+        self.prone(c, lift, arch, sway)
+
     def crawl(self):
         c = self.new(1.2, True)
         b = self.bearing
@@ -175,7 +184,7 @@ class Maker:
         load, rise = keys(c.n, {0: (-.3, .11), .11: (-1, .34), .34: (-.43, 1),
                                 .53: (.08, .39), .62: (.77, .14), .84: (.60, .75)}, True).T
         pull = locomotion.delay(rise, b.lag)
-        self.prone(c, .02 * self.k * rise, 23 + 15 * pull, (9 + .18 * b.cant) * load)
+        self.haul(c, .02 * self.k * rise, 23 + 15 * pull, (9 + .18 * b.cant) * load)
         c.P[:, 0] = b.sway * .65 * load
         c.P[:, 1] += self.k * (.04 - .08 * pull)
         c.level(.8, -8 + 14 * locomotion.delay(pull, 2))
@@ -185,6 +194,7 @@ class Maker:
         v = .85 * self.k
         T = 1.2
         c.speed = v
+        c.palms = {}
         H = c.heads()
         for s, o, duty in (('r', 0., .61), ('l', .535, .54)):
             A = v * T * duty
@@ -196,49 +206,56 @@ class Maker:
             h = (2 * u ** 3 - 3 * u ** 2 + 1) * 0 + (u ** 3 - 2 * u ** 2 + u) * m + (-2 * u ** 3 + 3 * u ** 2) * A + (u ** 3 - u ** 2) * m
             f = np.where(on, A * (1 - u), h)
             sh = H[:, self.r.idx[f'upperarm_{s}']].mean(0)
-            f0 = self.r.arm * .77 - A
+            f0 = self.r.arm * (.698 if self.name in ('fat', 'siren') else .75) - A
             z = .035 * self.k + np.where(on, 0, .11 * self.k * np.sin(np.pi * u))
             x = abs(sh[0]) + .10 * self.k * (1 + .8 * np.where(on, 0, np.sin(np.pi * u)))
-            self.hand_on(c, s, np.stack([k * x, sh[1] - f0 - f, z], 1), (.9, -.1, .35))
-            c.fingers(s, np.where(on, .22, .1), .6, np.where(on, .35, .1), 8)
+            at = np.stack([k * x, sh[1] - f0 - f, z], 1)
+            self.hand_on(c, s, at, (.9, -.1, .35))
+            plant = 1. - ease((z / self.k - .045) / .084)
+            c.grasp(s, .22, .6, .35, 8, plant)
+            c.palms[s] = at[:, :2], plant
         return c.close()
 
     def crawl_idle(self, t=3.0):
         c = self.new(t, True)
         b = self.bearing
         listen = keys(c.n, {0: .1, .17: .4, .45: -.2, .53: -.43, .58: 1, .72: .77, .91: .18}, True)
-        self.prone(c, 0, 20 + 10 * listen, 6 * locomotion.delay(listen, b.lag))
+        self.haul(c, 0, 20 + 10 * listen, 6 * locomotion.delay(listen, b.lag))
         c.P[:, 0] = .45 * b.sway * listen
         c.level(.75, -6 + 5 * wave(c.n, 1, .2))
         c.neck(-9 * listen, 13 * wave(c.n, 1, .1) + 15 * twitch(c.n, 12, 2, 4), b.cant + 7 * listen)
         self.floor(c, 3, arms=False)
         self.legs_down(c)
+        c.palms = {}
         H = c.heads().mean(0)
-        for s, a in (('l', .55), ('r', .74)):
+        for s, a in (('l', .36), ('r', .64)):
             k = 1 if s == 'l' else -1
             sh = H[self.r.idx[f'upperarm_{s}']]
-            self.hand_on(c, s, np.array([sh[0] + k * .10 * self.k, sh[1] - a * self.r.arm, .035 * self.k]), (.9, -.2, .3))
-            c.fingers(s, .2 + .1 * wave(c.n, 2, .2 * k), .6, .4, 8)
+            at = np.array([sh[0] + k * .10 * self.k, sh[1] - a * self.r.arm, .035 * self.k])
+            self.hand_on(c, s, at, (.9, -.2, .3))
+            c.palms[s] = at[:2], 1.
+            c.grasp(s, .2, .6, .4, 8, plant=.95 + .05 * wave(c.n, 2, .2 * k))
         return c.close()
 
     def crawl_attack(self):
         c = self.new(1.2)
-        idle = self.crawl_idle().frame(0, c.n)
+        rest = self.crawl_idle()
+        idle = rest.frame(0, c.n)
+        c.palms = {'l': rest.palms['l']}
         up = keys(c.n, {0: 0, .22: .79, .36: 1, .50: .35, .59: -.22, .71: .23, .86: -.08, 1: 0})
         hit = keys(c.n, {0: 0, .36: -.48, .49: 1, .62: .65, .78: .36, 1: 0})
         c.P[:, 0] = self.bearing.sway * (up - .65 * hit)
-        self.prone(c, .03 * up, 24 + 22 * up, -14 * up + 10 * hit)
+        self.haul(c, .03 * up, 22 + 15 * up, -14 * up + 10 * hit)
         c.P[:, 1] -= .085 * hit * self.k
         c.level(.8, -18 * up + 14 * hit)
         c.neck(7 * hit, 12 * up, self.bearing.cant * hit)
         self.floor(c, 2, arms=False)
         self.legs_down(c)
-        H = c.heads()
-        sh = H[0, self.r.idx['upperarm_l']]
-        self.hand_on(c, 'l', np.array([sh[0] + .10 * self.k, sh[1] - .52 * self.r.arm, .035 * self.k]), (.9, -.2, .3))
+        self.hand_on(c, 'l', np.r_[rest.palms['l'][0], .035 * self.k], (.9, -.2, .3))
+        c.grasp('l', plant=1.)
         c.hand_to('r', keys(c.n, {0: (.2, .7, -.3), .18: (.45, .35, .1), .36: (.55, .05, .62), .49: (-.02, .95, -.02), .6: (-.25, .8, -.32),
                                   1: (.2, .7, -.3)}), (.9, -.3, .1))
-        c.wrist('r', keys(c.n, {0: 0, .36: -45, .49: 20, .6: 45, 1: 0}), 0).fingers('r', .15, .8, .6, 8)
+        c.wrist('r', keys(c.n, {0: 0, .36: -45, .49: 20, .6: 45, 1: 0}), 0).grasp('r', .15, .8, .6, 8)
         c.blend(idle, np.maximum(1 - ease(c.t / .16), ease((c.t - .7) / .3)))
         self.floor(c, 1.5, arms=False)
         c.hit = .49 * 1.2
@@ -272,7 +289,7 @@ class Maker:
             k = 1 if s == 'l' else -1
             sh = H[self.r.idx[f'upperarm_{s}']]
             self.hand_on(c, s, sh * (1, 1, 0) + np.array([k * d[0], d[1], 0]) * self.r.arm + (0, 0, (.045 if s == 'l' else .11) * self.k), pole, False)
-            c.fingers(s, .35, .1, .3, 9)
+            c.grasp(s, .35, .1, .3, 9)
         return c
 
     def lie_front(self):
@@ -289,7 +306,7 @@ class Maker:
             k = 1 if s == 'l' else -1
             sh = H[self.r.idx[f'upperarm_{s}']]
             self.hand_on(c, s, sh * (1, 1, 0) + np.array([k * d[0], -d[1], 0]) * self.r.arm + (0, 0, .035 * self.k), pole)
-            c.fingers(s, .25, .3, .3, 9)
+            c.grasp(s, plant=1.)
         return self.floor(c, exact=True, arms=False)
 
     def get_up_back(self):
@@ -306,7 +323,7 @@ class Maker:
         c.neck(12 * twitch(c.n, 2, 2, 4), keys(c.n, {0: 38, .25: 0, 1: 0}), 10 * jitter(c.n, 4) * ease(c.t * 4) + 8)
         c.spine(keys(c.n, {0: 0, .3: 8, .6: 18, 1: 6}), 6 * wave(c.n, 2, 0, False), 0)
         for s in 'lr':
-            c.fingers(s, .3, .4, .4, 9)
+            c.grasp(s, .3, .4, .4, 9)
         lie = self.lie_back().frame(0, c.n)
         # Bring the elbow under the shoulder before the roll. Blending into
         # a moving capture across 180 degrees can send the hand overhead.
@@ -376,7 +393,7 @@ class Maker:
             floor = np.stack([sg * place[:, 0] * k, place[:, 1] * k, np.full(c.n, .035 * k)], 1)
             self.hand_on(c, s, floor * on + free * (1 - on), (.8, -.2, .2), False)
             c.wrist(s, -55 * on[:, 0], 0)
-            c.fingers(s, .25, .5, .3, 10)
+            c.grasp(s, .25, .5, .3, 10, on[:, 0])
         if start is not None:
             c.blend(start.frame(0, c.n), 1 - ease(c.t / .16))
         if end is not None:
@@ -434,7 +451,7 @@ class Maker:
             free = H + np.array([kn(s) * .24, -.34, -.78]) * self.r.arm
             goal = np.where((t < .5)[:, None], up, free) * (1 - w) + place * w
             self.hand_on(c, s, goal, (.95, -.3, .25), False)
-            c.wrist(s, -60 * w[:, 0] - 25 * (t < .2) * jitter(n, 2, 4, 9), 0).fingers(s, .2 + .25 * jitter(n, 11 + kn(s), 3, 9) * (t < .5), .7, .5, 11)
+            c.wrist(s, -60 * w[:, 0] - 25 * (t < .2) * jitter(n, 2, 4, 9), 0).grasp(s, .2 + .25 * jitter(n, 11 + kn(s), 3, 9) * (t < .5), .7, .5, 11, w[:, 0])
         legs = {'l': {0: (.09, 0, 0, 40), .5: (.10, .05, 0, 45), .66: (.14, -.28, 0, 0), 1: (.12, -.26, 0, 0)},
                 'r': {0: (.09, .05, 0, 45), .6: (.11, .30, 0, 55), .80: (.13, .24, 0, 40), .92: (.12, .02, 0, 0), 1: (.12, .02, 0, 0)}}
         for s in 'lr':
@@ -462,7 +479,7 @@ class Maker:
         c.neck(0, 7 * wave(c.n, 1) + 20 * twitch(c.n, 35, 3, 3), 14 + 14 * twitch(c.n, 36, 2, 3))
         for s, o in (('l', .1), ('r', .5)):
             c.hand_to(s, np.stack([.02 + .02 * wave(c.n, 1, o), .46 + .02 * wave(c.n, 1, o), np.full(c.n, -.50)], 1), (.8, -.6, -.2))
-            c.wrist(s, 45, 20).fingers(s, .4 + .15 * twitch(c.n, 40, 3, 3), .4, .5, 12)
+            c.wrist(s, 45, 20).grasp(s, .4 + .15 * twitch(c.n, 40, 3, 3), .4, .5, 12)
         return self.plant(c.close(), pitch=(4, 38), l=(0, -.10 * self.k, 0), r=(0, .12 * self.k, 0))
 
     def leap(self):
@@ -533,7 +550,7 @@ class Maker:
             tr = keys(m + 1, pts, True)
             off = np.stack([np.interp(t, np.linspace(0, 1, m + 1), tr[:, i]) for i in range(3)], 1)
             c.hand_to(s, off, (.85, -.1, -.6))
-            c.wrist(s, 8, 25).fingers(s, .85, 0, .1, 18)
+            c.wrist(s, 8, 25).grasp(s, .85, 0, .1, 18)
         self.plant(c.close(), pitch=(0, 14))
         c.hit = .25 * T
         return c
@@ -559,7 +576,7 @@ class Maker:
             lag = .052 if s == 'l' else 0
             c.hand_to(s, keys(n, {0: (.2, .2, -.85), a * .8: (.10, .45, -.55), a: (.12, .42, -.50), a + .10 + lag: arms[0], b - lag: arms[1], 1: (.2, .2, -.85)}),
                       (.7, -.8, .1))
-            c.wrist(s, -20 * on + 4 * sh, -30 * on).fingers(s, .35 - .22 * on, .3 + .8 * on, .3 + .5 * on, 19)
+            c.wrist(s, -20 * on + 4 * sh, -30 * on).grasp(s, .35 - .22 * on, .3 + .8 * on, .3 + .5 * on, 19)
         self.ends(c, a * .4, b + .02)
         self.plant(c)
         c.hit = up + .1
@@ -585,7 +602,7 @@ class Maker:
             low = np.stack([-.12 + 0 * up, .55 + .06 * tug, -.72 - .03 * tug], 1)
             mouth = np.stack([-.32 + 0 * up, .36 + .02 * tug, .12 + 0 * up], 1)
             c.hand_to(s, low * (1 - up[:, None]) + mouth * up[:, None], (.8, -.5, -.4))
-            c.wrist(s, 35 + 10 * up, 25).fingers(s, .5, .2, .4, 20)
+            c.wrist(s, 35 + 10 * up, 25).grasp(s, .5, .2, .4, 20)
         c.close()
         return self.floor(c, 4)
 
@@ -627,7 +644,7 @@ class Maker:
             fingers = Q.rot(c.g('head'), np.array([-sign * .25, .10, 1.0]))
             back = Q.rot(c.g('head'), np.array([-sign * .3, 1.0, 0]))
             c.set(f'hand_{side}', Q.mul(Q.frame(fingers, back), Q.conj(Q.frame(way, normal))))
-            c.fingers(side, .08 + .11 * shake + .16 * part, .31, .14, 21 + sign)
+            c.grasp(side, .08 + .11 * shake + .16 * part, .31, .14, 21 + sign)
         return self.plant(c.close())
 
     def siren_run(self):
@@ -719,7 +736,7 @@ class Maker:
             .76: (.44, .91, .71, .18), .873: (-.13, .16, -.09, -.22), 1: (0, 0, 0, 0)}).T
         c.P[:, 0] = self.k * .109 * load
         c.P[:, 1] = -self.k * .129 * lean
-        c.P[:, 2] = -self.k * (.036 + .3553 * sink)
+        c.P[:, 2] = -self.k * (.036 + .365 * sink)
         c.turn('pelvis', X, 10 + 16 * lean).turn('pelvis', Z, 9 * twist)
         catch = keys(n, {0: 0, h - .036: 0, h: 0.0, h + .028: 1, .641: .74, .763: 0, 1: 0})
         c.spine(10 + 44 * lean + 9.5 * catch, 15 * twist, -5 + 9 * load + 19 * catch)
@@ -734,6 +751,7 @@ class Maker:
                 .695: (.16, .75, -.48), .79 + d: (.42, .28, -.66), .91: (.39, -.13, -.84), 1: (.35, .2, -.8)})
             curl = keys(n, {0: .35, .34: .13, .48: .93, strike: .98, .73: .64, .88: .25, 1: .35})
             walker.hand(c, hand, arc, 6 - 13 * lean, curl, (1, .11, -.13), 21)
+            c.grasp(hand, curl, .33, .16, 5)
         self.ends(c, .135, .84)
         step = walker.step(c, .311, h - .036, .74, .945, -.195, .10) * self.k
         self.plant(c, l=step, pitch=(0, 25 * np.clip(lean, 0, 1)))
