@@ -10,7 +10,7 @@ In `BellyWalk` the weight pauses on both feet before the shoulder rolls across. 
 
 ## Review
 
-The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases/tag/untagged-dcc21398e7f54d70357d) is available to repository editors. The archive `glutton-review.zip` contains 31 separate 30 fps films and one continuous reel, 1,546 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `glutton-models.zip`.
+The [draft review release for #274](https://github.com/edgarMeinart/kalkune-16/releases) is available to repository editors. Its name is **Zombie realism · local owner review for Kalkune #274**. The archive `glutton-review.zip` contains 31 separate 30 fps films and one continuous reel, 1,546 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `glutton-models.zip`.
 
 `blender/zombies/looks.py` shapes the waist and the head. `clips.py` gives the boss its own reach and balance. `blender/zombies/{walls,on_cars,dodge,heave}.py` adjust the grips and foot arcs of the contact tests for the finished bodies. The checks keep their existing limits.
 
