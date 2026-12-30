@@ -49,6 +49,7 @@ import detail_furn as furn  # noqa: E402
 import detail_plans as plans  # noqa: E402
 import detail_loggia as loggia  # noqa: E402
 import detail_kita as kita  # noqa: E402
+import detail_brick as brick  # noqa: E402
 import detail_mill as mill  # noqa: E402
 import detail_parts as parts
 import detail_sheds as sheds  # noqa: E402
@@ -62,7 +63,7 @@ h01 = furn.h01
 TOWN = json.load(open(os.path.join(ROOT, 'data', 'town', 'town.json'), encoding='utf-8'))
 TX0, TZ0, TILE = TOWN['tiles']['x0'], TOWN['tiles']['z0'], TOWN['tiles']['size']
 # in the map, but not there in 2011 (`gone` of town.json says why): only the box in the base tile must go, nothing keeps away from it
-GONE = frozenset(b['id'] for b in TOWN['buildings'] if b.get('gone')) | mill.HAND | kita.HAND      # HAND: detail_mill.py and detail_kita.py make them another way
+GONE = frozenset(b['id'] for b in TOWN['buildings'] if b.get('gone')) | mill.HAND | kita.HAND | brick.HAND      # HAND: detail_mill.py, detail_kita.py and detail_brick.py make them another way
 CENTRES = np.array([b['rect'][:2] if b.get('rect') and b['id'] not in GONE else (1e9, 1e9) for b in TOWN['buildings']])
 STREET = os.path.join(os.path.dirname(ROOT), '.street')
 SPEC_DIRS = [os.path.join(ROOT, 'data', 'detail', 'spec')]
@@ -2531,7 +2532,7 @@ def keep_clear(i, j, houses):
     # the hand-made buildings of the quarter (AGENTS.md section 2p) and their court
     import kv_site
     near = lambda r: any(x0 - 40 < x < x0 + TILE + 40 and z0 - 40 < z < z0 + TILE + 40 for x, z in r)
-    return out + [r for r in [kv_site.corners(p) for p in kv_site.PADS + kv_site.CLEAR] + [kv_site.COURT] if near(r)]
+    return out + [r for r in [kv_site.corners(p) for p in kv_site.PADS + kv_site.CLEAR] + [kv_site.COURT] if near(r)] + brick.outlines(x0, z0, x0 + TILE, z0 + TILE)
 
 
 def has_street(i, j):
@@ -2549,7 +2550,11 @@ def street_of(i, j, ground, houses, add, report=None):
     detail_yard.front_doors = front_doors
     detail_yard.built_rings = lambda bid: _BUILT[bid].closed()
     _FORCED.update(h.bid for h in houses if h.enter)
-    return detail_street.build_street((i, j), json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None, ground.data, keep_clear(i, j, houses), add, report) or {}
+    sx = detail_street.build_street((i, j), json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None, ground.data, keep_clear(i, j, houses), add, report) or {}
+    bare = brick.build(i, j, ground, add, detail_street.Shape)                # the brick works at Ķieģeļu iela
+    if bare:
+        sx['clear'] = sx.get('clear', []) + bare
+    return sx
 
 
 def build_tile(i, j, extra, coll, mats, out_dir):
