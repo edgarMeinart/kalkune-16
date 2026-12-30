@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.7,
  "kind": "house",
- "storeys": 2,
+ "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "silicate",
@@ -22,11 +22,15 @@
  },
  "plinth_h": 0.6,
  "roof": {
-  "shape": "half_hip",
+  "shape": "gable",
   "mat": "slate",
-  "colour": "#3a3a3c",
+  "colour": "#4a4d50",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#9a654b"
+  }
  },
  "frame_colour": "#f0f0ec",
  "nalichnik": false,
@@ -64,36 +68,36 @@
    "side": "street",
    "win": [
     {
-     "u": 0.2,
+     "u": 0.18,
      "floor": 0,
-     "w": 1.0,
+     "w": 0.65,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash"
     },
     {
-     "u": 0.35,
+     "u": 0.52,
      "floor": 0,
-     "w": 1.0,
+     "w": 0.65,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash"
     },
     {
-     "u": 0.62,
+     "u": 0.78,
      "floor": 0,
-     "w": 1.3,
+     "w": 0.65,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash"
     },
     {
-     "u": 0.82,
-     "floor": 0,
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.9,
-     "type": "two_sash"
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.7,
+     "h": 0.9,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": null,

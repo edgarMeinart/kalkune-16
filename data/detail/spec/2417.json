@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#4a4a45",
+  "colour": "#6f7470",
   "ridge": "across",
   "chimneys": 1
  },
@@ -201,7 +201,7 @@
    "inside": false,
    "open": false,
    "roof": {
-    "shape": "shed",
+    "shape": "gable",
     "ridge": "along"
    },
    "wall": {

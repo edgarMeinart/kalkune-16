@@ -35,6 +35,13 @@
    "kind": "antenna",
    "side": "street",
    "u": 0.72
+  },
+  {
+   "kind": "dormer",
+   "roof": "shed",
+   "side": "street",
+   "u": 0.5,
+   "w": 1.1
   }
  ],
  "fence": null,

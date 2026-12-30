@@ -159,5 +159,9 @@
    "dist": 38.1
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": {
+  "mat": "sheet",
+  "colour": "#9a7a64"
+ }
 }

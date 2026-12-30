@@ -27,15 +27,19 @@
   "colour": "#5c5f63",
   "ridge": "along",
   "chimneys": 1,
-  "peak": 0.3
+  "peak": 0.3,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#a99d88"
+  }
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,
  "features": [],
  "fence": {
-  "type": "picket",
+  "type": "sheet",
   "h": 1.6,
-  "colour": "#7a6a50",
+  "colour": "#087c58",
   "setback": 3,
   "gate_u": 0.85
  },

@@ -63,34 +63,18 @@
    "door": {
     "u": 0.6,
     "style": "metal",
-    "canopy": false
+    "canopy": false,
+    "colour": "#7d8590"
    },
    "balcony": [],
    "inferred": false
   },
   {
    "side": "left",
-   "win": [
-    {
-     "w": 2.2,
-     "h": 1.2,
-     "sill": 1.6,
-     "type": "glass_block",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 2.2,
-     "h": 1.0,
-     "sill": 1.8,
-     "type": "glass_block",
-     "u": 0.75,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -151,6 +135,5 @@
  ],
  "notes": [
   "street: window at u 0.40, floor 0 left out (no room)"
- ],
- "needs_review": true
+ ]
 }

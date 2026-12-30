@@ -173,5 +173,28 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
+ ],
+ "gable": null,
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.5,
+   "w": 4,
+   "d": 3,
+   "h": 2.6,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#c9bfae"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
  ]
 }

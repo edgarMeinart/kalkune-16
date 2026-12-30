@@ -56,13 +56,13 @@
    "kind": "gate",
    "side": "street",
    "u": 0.24,
-   "w": 3.2,
+   "w": 4.0,
    "colour": "#2b2522"
   }
  ],
  "fence": {
   "type": "brick_posts",
-  "h": 1.5,
+  "h": 1.0,
   "colour": "#8a4a3a",
   "setback": 4,
   "gate_u": 0.3
@@ -103,9 +103,9 @@
     {
      "u": 0.72,
      "floor": 1,
-     "w": 1.4,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.0,
+     "h": 0.55,
+     "sill": 2.2,
      "type": "two_sash"
     }
    ],

@@ -26,9 +26,9 @@
   "mat": "slate",
   "colour": "#3f3a36",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 3
  },
- "frame_colour": "#e8e4dc",
+ "frame_colour": "#5a2a25",
  "nalichnik": true,
  "features": [],
  "fence": {
@@ -261,5 +261,6 @@
  ],
  "notes": [
   "door on the right side: no photo shows one"
- ]
+ ],
+ "gable": null
 }

@@ -55,7 +55,13 @@
   {
    "kind": "gate",
    "side": "street",
-   "u": 0.8,
+   "u": 0.75,
+   "colour": "#6a2a2a"
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.9,
    "colour": "#6a2a2a"
   }
  ],
@@ -134,15 +140,23 @@
     {
      "u": 0.5,
      "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
+     "w": 1.5,
+     "h": 1.2,
      "sill": 0.8,
      "type": "attic"
+    },
+    {
+     "u": 0.75,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -227,6 +241,27 @@
  ],
  "notes": [],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.8,
+   "w": 3,
+   "d": 2.5,
+   "h": 2.3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_v",
+    "colour": "#6b5a48"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

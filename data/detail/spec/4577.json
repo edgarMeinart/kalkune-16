@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "metal",
   "colour": "#9ea3a6",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 0
  },
  "frame_colour": "#ffffff",
@@ -43,7 +43,16 @@
  "facades": [
   {
    "side": "street",
-   "win": [],
+   "win": [
+    {
+     "w": 0.8,
+     "h": 0.5,
+     "sill": 2.0,
+     "type": "two_sash",
+     "u": 0.2,
+     "floor": 0
+    }
+   ],
    "door": null,
    "balcony": [],
    "inferred": false

@@ -15,15 +15,15 @@
  "storeys": 1,
  "attic": false,
  "wall": {
-  "mat": "silicate",
+  "mat": "plaster",
   "colour": "#d8d0c0",
   "colour2": "#c9c2b4",
   "wear": 2
  },
  "plinth_h": 0.4,
  "roof": {
-  "shape": "shed",
-  "mat": "felt",
+  "shape": "gable",
+  "mat": "tile",
   "colour": "#a8452e",
   "ridge": null,
   "chimneys": 0

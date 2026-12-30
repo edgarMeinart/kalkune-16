@@ -12,8 +12,8 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 1,
- "attic": true,
+ "storeys": 2,
+ "attic": false,
  "wall": {
   "mat": "plaster",
   "colour": "#8c8c88",
@@ -122,11 +122,7 @@
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.31,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -190,5 +186,28 @@
  "notes": [
   "door on the left side: no photo shows one",
   "left: window at u 0.40, floor 0 left out (no room)"
+ ],
+ "gable": null,
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.95,
+   "w": 4,
+   "d": 3,
+   "h": 2.5,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "gable",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#8c8c88"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
  ]
 }

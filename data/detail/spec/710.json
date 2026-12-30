@@ -25,8 +25,12 @@
   "shape": "gable",
   "mat": "metal",
   "colour": "#4a3a32",
-  "ridge": "across",
-  "chimneys": 1
+  "ridge": "along",
+  "chimneys": 1,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#3b3b3b"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -55,7 +59,7 @@
  "fence": {
   "type": "picket",
   "h": 1.8,
-  "colour": "#2a2a2a",
+  "colour": "#292929",
   "setback": 1.5,
   "gate_u": 0.4
  },

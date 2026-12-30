@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "brick_red",
-  "colour": "#c9a66f",
+  "colour": "#d9b27a",
   "colour2": null,
   "wear": 1
  },
@@ -49,8 +49,8 @@
  ],
  "fence": {
   "type": "chainlink",
-  "h": 1.6,
-  "colour": "#7a6a5a",
+  "h": 1.0,
+  "colour": "#6b6b6b",
   "setback": 2.5,
   "gate_u": 0.9
  },
@@ -242,6 +242,36 @@
   "ridge across -> along: the scan"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.78,
+   "w": 3.5,
+   "d": 4,
+   "h": 2.7,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "gable",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "brick_red",
+    "colour": "#c9a66f"
+   },
+   "face": "street",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash"
+    }
+   ],
+   "door": null
+  }
+ ],
  "bare": []
 }

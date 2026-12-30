@@ -51,6 +51,14 @@
      "h": 1.9,
      "sill": 0.5,
      "type": "small_panes"
+    },
+    {
+     "u": 0.72,
+     "floor": 1,
+     "w": 1.0,
+     "h": 1.8,
+     "sill": 0.8,
+     "type": "one_sash"
     }
    ],
    "door": null,

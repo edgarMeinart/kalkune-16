@@ -23,10 +23,14 @@
  "plinth_h": 0.5,
  "roof": {
   "shape": "gable",
-  "mat": "slate",
+  "mat": "tile",
   "colour": "#4a4540",
   "ridge": "along",
-  "chimneys": 2
+  "chimneys": 2,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#51463e"
+  }
  },
  "frame_colour": "#5a2a22",
  "nalichnik": true,
@@ -196,6 +200,5 @@
   "door on the right side: no photo shows one",
   "right: window at u 0.17, floor 0 left out (no room)"
  ],
- "needs_review": true,
  "gable": null
 }

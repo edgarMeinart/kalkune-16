@@ -45,7 +45,7 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.6,
+  "h": 1.8,
   "colour": "#1f5a3a",
   "setback": 6,
   "gate_u": 0.85
@@ -208,7 +208,10 @@
   }
  ],
  "notes": [],
- "gable": null,
+ "gable": {
+  "mat": "plaster",
+  "colour": "#f2f2ee"
+ },
  "parts": [
   {
    "side": "right",
