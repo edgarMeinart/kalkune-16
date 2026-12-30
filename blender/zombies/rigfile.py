@@ -7,7 +7,7 @@ import numpy as np
 from . import clips as K, quat as Q
 from .glb import DOWN, Glb
 from .motion import FPS, Rig, ease
-from .support import Floor, POSES
+from .support import Floor, POSES, gather
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CACHE = os.path.join(ROOT, 'data', 'glb', 'zombies')
@@ -233,6 +233,8 @@ def animate(rig, only=()):
     skin = Skin(g, r, ('siren_hair',))
     clips = K.Maker(r, rig, skin).make(only)
     ground(g, r, clips)
+    if 'Leap' in clips and 'LeapLand' in clips:
+        gather(clips['Leap'], clips['LeapLand'], lunge=rig == 'thin')
     inject(g, clips, r, node, R, T)
     g.save(os.path.join(RAW, f'zombies_{rig}.glb'))
     top = {}

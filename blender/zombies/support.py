@@ -4,7 +4,7 @@ from itertools import product
 import numpy as np
 
 from . import quat as Q
-from .motion import smooth, widen
+from .motion import keys, smooth, widen
 
 # Solve a resting pose before an action that hands over to it.
 POSES = ('LieBack', 'LieFront', 'CrawlIdle', 'Crawl', 'CrawlAttack', 'Eat',
@@ -18,6 +18,33 @@ for side in ('_l', '_r'):
     for joint, weight in [('clavicle', .30), ('upperarm', .16), ('lowerarm', .26),
                           ('hand', .67), ('thumb_01', .98), ('thigh', .13), ('calf', .14), ('foot', .12)]:
         FLEX[joint + side] = weight
+
+
+def gather(c, land, lunge):
+    """Gather the feet for contact while the upper body is still reaching."""
+    # Use the first pose of LeapLand after fitting its feet. Rotating in
+    # parent space keeps curled fingers together through a long arm swing.
+    loc = c.local()
+    if lunge:
+        # The attack can last just 0.49 s. Bring out both
+        # hands early and give them time to come back before contact.
+        f = keys(c.n, {0.: 0., .234: .352, .42: .586, .69: .819, 1.: 1.}) * (c.n - 1)
+        p = np.minimum(c.n - 2, f.astype(int))
+        loc = Q.slerp(loc[p], loc[p + 1], (f - p)[:, None])
+        c.P[:] = c.P[p] + (f - p)[:, None] * (c.P[p + 1] - c.P[p])
+        hips = {0.: 0., .163: .227, .43: 1., .56: .59, .706: .077, .85: .017, 1.: 0.}
+        hands = {0.: 0., .087: .114, .22: .46, .394: 1., .525: .71, .66: .245, .77: .088, .9: .024, 1.: 0.}
+    else:
+        # A 0.95 s obstacle hop carries the body just past the loop seam.
+        hips = {0.: 0., .17: .092, .291: .332, .545: 1., .65: .82, .82: .225, 1.: 0.}
+        hands = {0.: 0., .147: .096, .288: .34, .501: 1., .685: .724, .86: .224, 1.: 0.}
+    legs = keys(c.n, hips)
+    arms = keys(c.n, hands)
+    weights = np.stack([legs if n.startswith(('pelvis', 'thigh', 'calf', 'foot', 'ball')) else arms
+                        for n in c.rig.bones], axis=1)
+    rest = land.local()[0]
+    c.from_local(Q.slerp(rest, loc, weights), land.P[0] + legs[:, None] * (c.P - land.P[0])).close()
+
 
 
 class Floor:
