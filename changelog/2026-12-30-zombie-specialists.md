@@ -1,6 +1,6 @@
 # Eleven optional opponents for a local siege
 
-[Pull request #103](https://github.com/edgarMeinart/kalkune-16/pull/103) · [Kalkune #274](https://github.com/edgarMeinart/Kalkune/issues/274) · [Blender recipes and measurements](../zreport/specialists.md) · [Local play guide](https://github.com/artworklv/Kalkune/blob/feat/zombie-specialists/docs/zombie-specialists.md) · [Server PR #70](https://github.com/edgarMeinart/kalkune-16-server/pull/70)
+[Pull request #103](https://github.com/edgarMeinart/kalkune-16/pull/103) · [Kalkune #274](https://github.com/edgarMeinart/Kalkune/issues/274) · [Blender recipes and measurements](../zreport/specialists.md) · [Client PR #306](https://github.com/edgarMeinart/Kalkune/pull/306) · [Local play guide](https://github.com/artworklv/Kalkune/blob/feat/zombie-specialists/docs/zombie-specialists.md) · [Server PR #70](https://github.com/edgarMeinart/kalkune-16-server/pull/70)
 
 Each new opponent has three levels of detail, one material and an animation library for its own proportions. The base seven skeletons and the public pack stay separate. The game and server must both opt in on this computer.
 
@@ -59,5 +59,9 @@ The frog and the long jumper already start and end their flight with the landing
 - The Godot debug web build recorded 336 views of the specialists. They include day, night and flashlight at 1.5, 3, 9, 15, 24 and 60 m, both meshes at each detail boundary and the five cuts. The [draft review](https://github.com/edgarMeinart/kalkune-16/releases/tag/untagged-dcc21398e7f54d70357d) holds the raw and packed models for repository editors.
 - All 331 separate films matched their reels at every decoded frame, 16,036 in all. The review ZIP has the starting frames and SHA-256 digests in `checks/films.json`.
 - On the web build of Kalkune `b88c6f9` the texture worker converted the 44 specialist images, 484 mip levels. The original, compressed and web files gave identical GPU bytes in the BPTC, S3TC, ETC2 and ETC2/ASTC configurations.
+
+## Viewing the whole cast
+
+The [camera studies](../zreport/gallery.md) show each full body from every side, followed by a closer action. `blender/zombies/gallery.py`, `gallery_stage.py` and `gallery_effects.py` pose the skinned mesh and set the cameras, lighting, floor and effects. The 64 shots passed a clearance and framing check at 18,954 shutter times. The source rigs came from the same raw archives as the review builds. `tools/encode_zombie_gallery.py` makes the animated AVIF files. `tools/zombie_plates.py` makes the still views for readers who prefer reduced motion. The images go in `samples/zombies/` in the preview client.
 
 The actors use the movement capsules of their families. A tool or a wing can extend through a doorway. The matching client makes 55 loose pieces from the near meshes and carries the current pose into each throw. The optional models and their clips have not been released to live players.

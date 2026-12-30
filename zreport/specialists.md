@@ -4,7 +4,7 @@ This package builds on the seven ordinary rigs for [Kalkune #274](https://github
 
 ## Play or review
 
-The [client guide](https://github.com/artworklv/Kalkune/blob/feat/zombie-specialists/docs/zombie-specialists.md) explains how to play a siege on one machine with the [matching server](https://github.com/edgarMeinart/kalkune-16-server/pull/70). A regular server, the public site and the ordinary web export all leave the expansion off.
+The [client PR](https://github.com/edgarMeinart/Kalkune/pull/306) includes the offline [camera studies](gallery.md) for all 28 appearances. The [client guide](https://github.com/artworklv/Kalkune/blob/feat/zombie-specialists/docs/zombie-specialists.md) explains how to play a siege on one machine with the [matching server](https://github.com/edgarMeinart/kalkune-16-server/pull/70). A regular server, the public site and the ordinary web export all leave the expansion off.
 
 The [review draft](https://github.com/edgarMeinart/kalkune-16/releases/tag/untagged-dcc21398e7f54d70357d) needs repository write access. Every zip includes its own SHA-256 list. To play with the current ordinary enemies, take only `specialists-pack.zip`. For all 28 looks add `zombie-set-274.zip` and use the guide's `--base` option.
 
@@ -15,6 +15,7 @@ The [review draft](https://github.com/edgarMeinart/kalkune-16/releases/tag/untag
 | `specialists-reels.zip` | One continuous film per actor, at 30 frames a second |
 | `specialists-clips.zip` | A separate two-angle film for every clip and a contact sheet per actor |
 | `specialists-review.zip` | Blender views, Godot web captures, model checks and results of the second build |
+| `zombies-avif.zip` | All 28 animated AVIFs, their four-view plates and the local gallery |
 
 ## Rebuild from source
 
