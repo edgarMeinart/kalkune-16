@@ -14,6 +14,12 @@ The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases/t
 
 `blender/zombies/sculpt.py` shapes the waist under the clothing. `paint.py` adds worn jersey bands. `looks.py` gives the two men different injuries and hair. `clips.py` makes both special actions.
 
+## Ground contact
+
+The closest point on the near mesh stayed between 0.50 and 1.57 mm above the floor through the 11 supported actions. The test takes the lowest point across the appearances on the same skeleton. It checks every exported frame, including the fingers and the backs of the boots. Only the emergence from the ground may start below it.
+
+A second measurement used the packed meshes and half-precision matrices produced by the browser worker. Across 32 retained appearance and clip pairs with feet, the minimum boot clearance was 0.444 mm. The fastest slide of a planted sole during locomotion was 0.521 mm per frame.
+
 ## Checks
 
 The local web build used the packed rig (4.10 MB). The camera was in the yard. The run saved 52 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.
