@@ -1,0 +1,83 @@
+# Give the Glutton a lopsided gait and a double intake before it spits
+
+[Kalkune issue 274](https://github.com/edgarMeinart/Kalkune/issues/274)
+
+The sagging waist pulls the trouser belt down on one side. A dark fringe breaks up the bald crown. Two passes at the lips left a flat patch over the mouth, so a third pass cut out the opening and left several broken teeth. The left arm guards the wound at rest.
+
+In `BellyWalk` the weight pauses on both feet before the shoulder rolls across. `Spit` starts with two contractions. The back bows, the head snaps forwards at one second and the body rocks back to the side.
+
+![glutton · Spit](img/2026-12-30-zombie-glutton/motion.webp)
+
+## Review
+
+The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases) is available to repository editors. The archive `glutton-review.zip` contains 31 separate 30 fps films and one continuous reel, 1,546 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `glutton-models.zip`.
+
+`blender/zombies/looks.py` shapes the waist and the head. `clips.py` gives the boss its own reach and balance. `blender/zombies/{walls,on_cars,dodge,heave}.py` adjust the grips and foot arcs of the contact tests for the finished bodies. The checks keep their existing limits.
+
+## Checks
+
+The local web build used the packed rig (2.58 MB). The camera was in the yard. The run saved 26 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.
+
+`python3 blender/zombies/check.py --contract original.json glutton` returned `OK 0`. The reference is a copy of the unchanged live `zombies_meta.json`. All 53 joints, their parents and their rest transforms match the original within tolerance. The rig uses 1036 of 3,072 rows with the existing binary clips. Each person has one material and four 1,024 px maps. At the near level, the largest measured horizontal step of a supporting sole is 0.1942 mm per frame. Minimum measured clearance in the gaits is 0.550 mm.
+
+| Look | Height (m) | Radius (m) | Near triangles | Medium | Far |
+|---|---:|---:|---:|---:|---:|
+| glutton | 2.07 | 0.85 | 14270 | 4190 | 1268 |
+
+![Day, night and flashlight from 3 metres](img/2026-12-30-zombie-glutton/glutton-light.webp)
+
+![Head, both forearms and both calves in the game](img/2026-12-30-zombie-glutton/glutton-cuts.webp)
+
+## Comparisons
+
+In the game the original is on the left. In Blender it is in the top row.
+
+### `glutton`
+
+![Game comparison for glutton](img/2026-12-30-zombie-glutton/glutton-game.webp)
+
+![Blender comparison for glutton](img/2026-12-30-zombie-glutton/glutton.webp)
+
+## Limits
+
+The jaw opening stays fixed on a given body. The rig has no jaw bone. The lower levels simplify teeth, hair and individual fingers. In the yard the grass can hide the bottom of a foot. The cut test isolates the rendering path by applying the same loss bits as a hit. It does not test bullet ballistics. The combined size and 128-body benchmark apply to the complete seven-rig set. The live models stay unchanged pending owner review.
+
+## The complete set
+
+All 17 appearances and 215 animation tracks are in `zombie-set-274.zip` on the draft release. It includes the seven raw files, the packed models, the metadata, the license and the check logs. The seven separate review archives contain the individual films. The seven binary animation files and the live lock file stay unchanged. Only the owner can approve publication.
+
+### Silhouettes at 15 metres
+
+Each row lies on a 15 m arc in the yard. From left to right the first row shows the worker, vest, jacket, suit, maimed man and crawler. Next are ribs, jaw, lurker, sport, blouse and screamer. The last row shows the two heavy figures, Brute, Siren and Glutton. The player aims low so the sights do not hide the figures.
+
+| Original | Revised |
+|---|---|
+| ![Original group in the game](img/2026-12-30-zombie-glutton/live-lineup.webp) | ![Revised group in the game](img/2026-12-30-zombie-glutton/base-packed-lineup.webp) |
+| ![Originals with labels](img/2026-12-30-zombie-glutton/before-fifteen.webp) | ![Revisions with labels](img/2026-12-30-zombie-glutton/fifteen.webp) |
+
+### Cost and contact
+
+- The seven packed models and the gore mesh total 36,775,156 bytes. The cap is 45,000,000 bytes. The busiest rig uses 2,762 of 3,072 texture rows. The near soles drift by at most 0.3967 mm per supported frame. The lowest sample of a supported gait is 0.550 mm above the ground.
+- `tools/zombie_review.mjs` measured 128 visible bodies in the local Godot 4.7.2 web build. The same 22 near, 58 medium and 48 far bodies were on camera in both runs. Chromium used ANGLE OpenGL and the RTX 4060 Ti at 1280 × 720, with vsync and the frame cap off. The queue gave the browser the machine exclusively.
+- Both passes warmed for 18 seconds and then measured seven groups of 500 frames. The table gives the median of each group statistic in milliseconds. The median changed by -1.16%.
+
+| Set | Median | 95th percentile |
+|---|---:|---:|
+| Original | 8.60 | 12.50 |
+| Revised | 8.50 | 11.90 |
+
+| Original crowd | Revised crowd |
+|---|---|
+| ![Original 128](img/2026-12-30-zombie-glutton/crowd-before.webp) | ![Revised 128](img/2026-12-30-zombie-glutton/crowd-after.webp) |
+
+### Interaction clips
+
+The four authoring checks rebuild poses from the current body. They passed 8 wall actions, 228 vehicle cases, 5 Brute interactions and 39 assertions on 12 dodges. The vault tucks one leg under the chest. The fingers uncurl as the palm takes the fall. The shins lift before the boots turn over on the roof. The climbing hand catches the raised hatch. The Brute retracts his foot before he steps off the vehicle. `blender/build_cars.py`, `build_walls.py` and `build_heave.py` now return integer exit codes. A false NumPy boolean previously made a clean run exit with an error. Contact thresholds are unchanged.
+
+The old binary files have their own poses. A separate readback decoded all 186 interactions against both sets of packed meshes and compared 8,731 samples at 30 Hz. The largest joint difference was below 0.001 mm. This covers doors as well as walls, vehicles and dodges.
+
+The meshes still intersect some surfaces in those fixed poses. In the worst vault frame the share of the medium mesh more than 6 cm into the wall rose from about 3.7% to 6.3%. For vehicles the worst share more than 4 cm inside rose from 3.9% to 5.0%. These are estimates based on the resting area of each triangle, divided among its three corners. Counting vertices alone gives extra weight to the more detailed fingers and shoes. The source adjustments above take effect on regeneration. This review keeps the shipped binary libraries intact, as required by the issue.
+
+### Reproduce
+
+Run `python3 blender/zombies/check.py` and `python3 blender/zombies/check.py --contract original.json` with the original metadata and unpacked live rigs. Run `python3 blender/build_<group>.py check data/glb` for `walls`, `cars`, `heave` and `dodge`. The two vehicle checks also need the unpacked Moskvich and BTR. The browser review accepts the modes `shots`, `lineup` and `bench` through the queue. The archive has a short local setup guide.
