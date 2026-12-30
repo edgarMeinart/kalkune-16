@@ -35,11 +35,6 @@
    "kind": "gate",
    "side": "street",
    "u": 0.35
-  },
-  {
-   "kind": "gate",
-   "side": "street",
-   "u": 0.55
   }
  ],
  "fence": {
@@ -67,7 +62,56 @@
  "facades": [
   {
    "side": "street",
-   "win": [],
+   "win": [
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 0
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.167,
+     "floor": 1
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.5,
+     "floor": 1
+    },
+    {
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.833,
+     "floor": 1
+    }
+   ],
    "door": null,
    "balcony": [],
    "inferred": false

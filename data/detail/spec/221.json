@@ -54,7 +54,7 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.0,
+  "h": 1.4,
   "colour": "#d9d9d9",
   "setback": 4,
   "gate_u": 0.7
@@ -263,31 +263,7 @@
  "notes": [
   "street: window at u 0.75, floor 0 left out (no room)"
  ],
- "gable": {
-  "mat": "boards_h",
-  "colour": "#526367"
- },
- "parts": [
-  {
-   "side": "street",
-   "u": 0.75,
-   "w": 3,
-   "d": 2.5,
-   "h": 2.6,
-   "inside": false,
-   "open": false,
-   "roof": {
-    "shape": "shed",
-    "ridge": "along"
-   },
-   "wall": {
-    "mat": "boards_v",
-    "colour": "#5f7f8a"
-   },
-   "face": "street",
-   "win": [],
-   "door": null
-  }
- ],
+ "gable": null,
+ "parts": [],
  "bare": []
 }
