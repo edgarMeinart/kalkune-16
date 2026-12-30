@@ -67,6 +67,43 @@ def setup(path, look, dark):
     return sc, arm
 
 
+def specimen(sc, arm, look, shot):
+    """Match the camera to the silhouette including spines, jaw, wings and tools."""
+    import numpy as np
+    graph = bpy.context.evaluated_depsgraph_get()
+    body = bpy.data.objects['z_' + look]
+    posed = body.evaluated_get(graph)
+    vertices = np.empty((len(posed.data.vertices), 3), np.float32)
+    posed.data.vertices.foreach_get('co', vertices.ravel())
+    matrix = np.array(posed.matrix_world)
+    vertices = vertices @ matrix[:3, :3].T + matrix[:3, 3]
+    head = body.vertex_groups['head'].index
+    mask = [any(g.group == head and g.weight > .7 for g in v.groups) for v in body.data.vertices]
+
+    def fit(name, direction, points, width, height, samples, inset=1.09):
+        toward = np.array(direction, float)
+        toward /= np.linalg.norm(toward)
+        horizontal = np.cross([0, 0, 1], toward)
+        horizontal /= np.linalg.norm(horizontal)
+        vertical = np.cross(toward, horizontal)
+        plane = np.array([horizontal, vertical, toward])
+        extent = points @ plane.T
+        low, high = extent.min(0), extent.max(0)
+        x, y = (high - low)[:2]
+        aim = (high + low) * .5 @ plane
+        span = max(x * max(1., height / width), y * max(1., width / height))
+        shot(name, tuple(aim + toward * 6), tuple(aim), width, height, span * inset, samples)
+
+    for i, direction in enumerate(((-.19, -1, .085), (1, -.15, .12), (.24, 1, .055))):
+        fit('view%d' % i, direction, vertices, 728, 988, 13)
+    fit('view3', (-.65, -1, .09), vertices[mask], 988, 988, 18, 1.24)
+    for i, suf in enumerate(('', '_1', '_2')):
+        for o in sc.objects:
+            if o.name.startswith('z_'):
+                o.hide_render = o.name != 'z_' + look + suf
+        fit('level%d' % i, (.52, -1, .14), vertices, 620, 820, 8)
+
+
 def render(path, look, folder, groups):
     os.makedirs(folder, exist_ok=True)
     dark = 'dark' in groups
@@ -90,6 +127,8 @@ def render(path, look, folder, groups):
         bpy.ops.render.render(write_still=True)
 
     pose(arm, 'Idle1', 0)
+    if 'specimen' in groups:
+        return specimen(sc, arm, look, shot)
     if dark:
         shot('dark_after', (0, -3, 1.53), (0, -.10, .93), 900, 1080, None, 12)
         return

@@ -7,3 +7,7 @@ repository (no motion capture of their own), on the skeletons of zombies_*.glb; 
 Realism study for Kalkune #274 (CC0 1.0): the scalp fibres, cloth folds, contact patches,
 surface wear, facial relief and the additional performances are original procedural work
 in blender/zombies. The capture details use the same Quaternius libraries listed above.
+Optional local opponents for Kalkune #274 (CC0 1.0): blender/build_specialists.py and
+blender/zombies/specialists/ use the same body, clothing and motion sources above.
+The mutant heads, animal features, horns, wings, reeds, saw, filter, pins, clothing
+details, additional textures, poses and performances are original procedural work.

@@ -270,6 +270,31 @@ def thin_locks(ob, st, far):
     bm.free()
 
 
+def preserve(o, st, level):
+    """Reserve the exact triangles of small disconnected silhouette pieces.
+
+    A weighted collapse can still erase a long slender island entirely.
+    Split complete islands, keep their original UVs and weights, and
+    deduct the reserved triangles from the target before simplification.
+    """
+    names = st.look.get('silhouette', ((), ()))[level]
+    if not names:
+        return None
+    ids = {st.order.index(name) for name in names}
+    pins = o.copy()
+    pins.data = o.data.copy()
+    bpy.context.scene.collection.objects.link(pins)
+    for obj, remove in ((o, True), (pins, False)):
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        attr = bm.faces.layers.int['part']
+        drop = [v for v in bm.verts if not v.link_faces or (v.link_faces[0][attr] in ids) == remove]
+        bmesh.ops.delete(bm, geom=drop, context='VERTS')
+        bm.to_mesh(obj.data)
+        bm.free()
+    return pins
+
+
 def levels(ob, tris, st=None):
     out = [ob]
     for i, t in enumerate(tris):
@@ -277,8 +302,13 @@ def levels(ob, tris, st=None):
         o.data = ob.data.copy()
         o.name = o.data.name = f'{ob.name}_{i + 1}'
         bpy.context.scene.collection.objects.link(o)
+        kept = None
         if st is not None:
             thin_locks(o, st, i == 1)
+            kept = preserve(o, st, i)
+            if kept:
+                t -= C.tri_count(kept)
+                assert t > 0, (o.name, 'silhouette exceeds budget')
         bones = [g.name for g in o.vertex_groups]
         W = get_weights(o, bones) if 'pelvis' in bones else None
         w = None
@@ -299,6 +329,12 @@ def levels(ob, tris, st=None):
                         w[list(face.vertices)] = 1.0
         decimate(o, t, w)
         tidy(o, 4)
+        if kept:
+            count = C.tri_count(kept)
+            C.activate([o, kept], o)
+            bpy.ops.object.join()
+            ids = [st.order.index(name) for name in st.look['silhouette'][i]]
+            assert np.isin(part_of(o.data), ids).sum() == count, (o.name, 'lost silhouette')
         C.weights_cleanup(o)
         out.append(o)
     return out

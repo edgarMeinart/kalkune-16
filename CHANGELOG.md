@@ -4,6 +4,8 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-30
 
+- Build eleven new opponents for a local siege, from a sprinter and a bog frog to the winged pair and the swamp witch. [Details](changelog/2026-12-30-zombie-specialists.md)
+
 - The Glutton shifts its weight to spare the open side of its belly. Its fingers brace the torn ribs before it spits. [Details](changelog/2026-12-30-zombie-glutton.md)
 
 - The Siren hides one cheek behind her wrist. A parting in her wet hair shows the other eye and the torn mouth. [Details](changelog/2026-12-30-zombie-siren.md)

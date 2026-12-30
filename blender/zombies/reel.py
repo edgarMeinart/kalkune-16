@@ -2,6 +2,7 @@
 
   blender -b -P blender/zombies/reel.py -- data/glb/zombies_avg.glb avg_worker /tmp/films [Walk1 Bite ...]
 """
+import json
 import math
 from pathlib import Path
 import subprocess
@@ -34,7 +35,7 @@ def duplicate(scene, arm, body):
             (twin, view, Matrix.Rotation(math.radians(-78), 4, 'Z') @ arm.matrix_world)]
 
 
-def compose(scene, actors, clip, count):
+def compose(scene, actors, clip, count, rise):
     """Frame the union of the poses, without panning with the hips or cutting off a hand."""
     graph = bpy.context.evaluated_depsgraph_get()
     lo = np.full((2, 3), np.inf)
@@ -51,6 +52,8 @@ def compose(scene, actors, clip, count):
             mesh.vertices.foreach_get('co', p)
             m = np.array(obj.matrix_world)
             q = p.reshape(-1, 3) @ m[:3, :3].T + m[:3, 3]
+            t = i / count
+            q[:, 2] += 4 * rise * t * (1 - t)
             lo[j] = np.minimum(lo[j], q.min(0))
             hi[j] = np.maximum(hi[j], q.max(0))
     w = hi[:, 0] - lo[:, 0]
@@ -70,6 +73,15 @@ def compose(scene, actors, clip, count):
 def film(path, look, dest, only):
     scene, arm = review.setup(str(path.resolve()), look, False)
     actors = duplicate(scene, arm, scene.objects['z_' + look])
+    turn = None
+    if look == 'chainsawhead':
+        from zombies.specialists import chain
+        turn = chain.preview(actors[0][1].data)
+    jaw = None
+    if look in ('sharkhead', 'frog'):
+        from zombies.specialists import jaws
+        jaw = jaws.preview(actors[0][1].data, look == 'frog')
+        hit = json.loads(path.with_name(look + '.json').read_text())['clips']['Bite']['hit']
     if bake.device() == 'OPTIX':
         scene.cycles.denoiser = 'OPTIX'
         scene.cycles.denoising_use_gpu = True
@@ -83,9 +95,21 @@ def film(path, look, dest, only):
         act = bpy.data.actions[name]
         count = round(np.ptp(act.frame_range))
         assert round(act.frame_range[0]) == 0 and count > 0
-        compose(scene, actors, name, count)
+        # In the game the controller adds this displacement to the root.
+        rise = {'frog': .89, 'jumper': 1.85}.get(look, 0.) if name == 'Leap' else 0.
+        compose(scene, actors, name, count, rise)
+        rest = [arm.matrix_world.copy() for arm, _, _ in actors]
         with tempfile.TemporaryDirectory() as work:
             for i in range(count):
+                if rise:
+                    t = i / count
+                    delta = Matrix.Translation((0, 0, 4 * rise * t * (1 - t)))
+                    for (arm, _, _), bind in zip(actors, rest):
+                        arm.matrix_world = delta @ bind
+                if jaw:
+                    jaw(i / FPS - hit if name == 'Bite' else -1.)
+                if turn:
+                    turn(i / FPS)
                 scene.frame_set(i)
                 scene.render.filepath = str(Path(work) / ('%04d.png' % i))
                 bpy.ops.render.render(write_still=True)
