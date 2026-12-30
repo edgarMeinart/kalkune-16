@@ -10,7 +10,7 @@ There are three uneven walks, two runs, a catch step, a braced shove, a sweeping
 
 ## Review
 
-The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases/tag/untagged-dcc21398e7f54d70357d) is available to repository editors. The archive `avg-review.zip` contains 29 separate 30 fps films and one continuous reel, 1,392 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `avg-models.zip`.
+The [draft review release for #274](https://github.com/edgarMeinart/kalkune-16/releases) is available to repository editors. Its name is **Zombie realism · local owner review for Kalkune #274**. The archive `avg-review.zip` contains 29 separate 30 fps films and one continuous reel, 1,392 frames in total. The two views show the same motion at game speed. The game supplies forward travel. The archive includes the same-camera Godot comparisons and the check log. The raw and packed GLB files are in `avg-models.zip`.
 
 The shared code is in `blender/build_zombies.py` and `blender/zombies/`. The fit and wear are in `looks.py`, `sculpt.py`, `stage.py`, `bake.py` and `paint.py`. Motion and export are in `clips.py`, `walker.py`, `motion.py`, `locomotion.py`, `combat.py` and `rigfile.py`. The expanded `check.py` reads back the exported joints, surfaces and tracks. Use `review.py`, `proofs.py`, `reel.py`, `tools/zombie_reference.mjs` and `tools/zombie_review.mjs` for the comparisons. `web/public/LICENSE_zombies.txt` lists the sources.
 
