@@ -349,8 +349,57 @@ class Clip:
         self.turn(f'hand_{s}', palm, np.multiply(side, k), True)
         return self
 
+    def grasp(self, s, curl=.3, spread=0., claw=0., seed=0, plant=0.):
+        """Bend towards the palm. A weight-bearing hand spreads out flat.
+
+        The rest fingers already curve by different amounts. Work in a
+        basis at the wrist, with each joint measured from the preceding
+        phalanx. The thumb swings across the index finger as the fist closes.
+        """
+        r = self.rig
+        hand = f'hand_{s}'
+        forward = r.way(hand)
+        across = r.h(f'index_01_{s}') - r.h(f'pinky_01_{s}')
+        palm = Q.unit(np.cross(forward, across)) * (1 if s == 'l' else -1)
+        radial = Q.unit(across - forward * across.dot(forward))
+        wrist = self.g(hand)
+        free = 1. - np.clip(np.broadcast_to(plant, (self.n,)), 0., 1.)
+        fan = np.clip(np.asarray(spread), 0., 1.) * free + .58 * (1. - free)
+        tip = np.clip(np.asarray(claw), 0., 1.)
+        bend = np.clip(np.broadcast_to(curl, (self.n,)), 0., 1.)
+        rng = np.random.default_rng(seed + (s == 'r'))
+        for i, digit in enumerate(FINGERS[1:]):
+            # The little finger closes more tightly, the index follows.
+            weight = np.clip(bend * (.955 + i * .032) * rng.uniform(.97, 1.03), 0., 1.)
+            lateral = (.24, .035, -.145, -.37)[i] * fan * (1. - .68 * free * weight)
+            ray = Q.unit(forward + lateral[:, None] * radial)
+            hinge = np.cross(ray, palm)
+            knuckle = 1. + free * (7. + 69. * weight - 4. * tip)
+            middle = free * np.minimum(102., 7. + 84. * weight + 28. * tip)
+            end = free * np.minimum(69., 3. + 56. * weight + 17. * tip)
+            angle = 0.
+            for j, flexion in enumerate((knuckle, middle, end), 1):
+                b = f'{digit}_0{j}_{s}'
+                angle += flexion
+                rest = Q.between(r.way(b), ray)
+                self.g(b)[:] = Q.mul(wrist, Q.mul(Q.axis(hinge, angle), rest))
+
+        reach = bend * free
+        for j, (open_, shut, flat) in enumerate((
+            ((.42, .69, .56), (.64, .17, .75), (.43, .9, .06)),
+            ((.74, .44, .48), (.71, -.54, .45), (.87, .49, .08)),
+            ((.84, .19, .40), (.54, -.84, .03), (.97, .23, .03)),
+        ), 1):
+            b = f'thumb_0{j}_{s}'
+            basis = (np.outer(free - reach, open_) + np.outer(reach, shut) + np.outer(1. - free, flat))
+            ray = Q.unit(basis @ np.stack((forward, radial, palm)))
+            self.g(b)[:] = Q.mul(wrist, Q.between(r.way(b), ray))
+        return self
+
+
     def fingers(self, s, curl=.3, spread=0.0, claw=0.0, seed=0):
-        """curl 0 flat .. 1 fist; claw: the last joints more than the first."""
+        """Legacy relative bends. Negative curl goes towards the palm.
+        Use grasp() for a pose specified from flat to a closed fist."""
         r = self.rig
         k = 1 if s == 'l' else -1
         f = r.way(f'hand_{s}')
