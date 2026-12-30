@@ -14,9 +14,15 @@ The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases/t
 
 `blender/zombies/looks.py` contains the three sets of proportions, clothing, wounds and hairstyle. The shared `sculpt.py` combs a parting into draped locks and shapes the gown. `clips.py` contains the two new performances.
 
+## Ground contact
+
+The closest point on the near mesh stayed between 0.50 and 1.13 mm above the floor through the 11 supported actions. The test takes the lowest point across the appearances on the same skeleton. It checks every exported frame, including the fingers and the backs of the boots. Only the emergence from the ground may start below it.
+
+A second measurement used the packed meshes and half-precision matrices produced by the browser worker. Across 75 retained appearance and clip pairs with feet, the minimum boot clearance was 0.461 mm. The fastest slide of a planted sole during locomotion was 0.388 mm per frame.
+
 ## Checks
 
-The local web build used the packed rig (6.27 MB). The camera was in the yard. The run saved 78 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.
+The local web build used the packed rig (6.26 MB). The camera was in the yard. The run saved 78 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.
 
 `python3 blender/zombies/check.py --contract original.json fem` returned `OK 0`. The reference is a copy of the unchanged live `zombies_meta.json`. All 53 joints, their parents and their rest transforms match the original within tolerance. The rig uses 2762 of 3,072 rows with the existing binary clips. Each person has one material and four 1,024 px maps. At the near level, the largest measured horizontal step of a supporting sole is 0.3173 mm per frame. Minimum measured clearance in the gaits is 0.550 mm.
 
