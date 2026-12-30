@@ -38,11 +38,17 @@ The earlier pass is on the left and the final one on the right, with the same ca
 
 ## Download size
 
-Use all seven rigs from `zombie-set-274.zip` together for a complete preview. Including gore, the full set is 36,153,968 bytes. The game still uses the original models.
+Use all seven rigs from `zombie-set-274.zip` together for a complete preview. Including gore, the full set is 36,154,076 bytes. The game still uses the original models.
 
-This family alone once took the six older rigs over the 45 MB limit by 131,816 bytes. Now the same mix is 44,919,380 bytes. The full check of that mix returned `OK 0`. After gltfpack, `tools/pack_glb.sh` calls `tools/pack_zombie_normals.mjs` to compress the UASTC data in KTX2 with Zstandard level 19. The test in `web/test/zombie_normals.test.mjs` compares the decoded blocks, descriptors, mesh streams and animation data. Every block stays the same. The shared gore model stays unchanged.
+This family alone once took the six older rigs over the 45 MB limit by 131,816 bytes. Now the same mix is 44,919,328 bytes. The full check of that mix returned `OK 0`. After gltfpack, `tools/pack_glb.sh` calls `tools/pack_zombie_normals.mjs` to compress the UASTC data in KTX2 with Zstandard level 19. The test in `web/test/zombie_normals.test.mjs` compares the decoded blocks, descriptors, mesh streams and animation data. Every block stays the same. The shared gore model stays unchanged.
 
 Use Bun with Zstandard support to reproduce these sizes. This build used 1.3.5. If that codec is unavailable, the script keeps gltfpack’s original encoding. The complete cast also fits the budget with that encoding.
+
+## From flight to contact
+
+The first pass held the knees up until the end of `Leap`. A point on the near mesh could move 1.25 m between its final frame and the first frame of `LeapLand`. The legs now extend before the arms finish their reach. `support.py` and `rigfile.py` match both ends of flight to the fitted landing pose. `check.py` verifies the joint rotations and the root at both ends.
+
+The web build uses compressed geometry and half-precision matrices. The largest displacement across the two frames after compression was 0.0305 mm, measured across 86,022 vertices at all three levels. The separate client change synchronizes the loop with the physical jump. An older client can still enter the loop at a random time.
 
 ## Checks
 
@@ -65,11 +71,15 @@ The packed rig takes 11.84 MB. The web export reduces it to 10.88 MB. The camera
 
 ## Comparisons
 
+The second game comparison under each appearance shows both versions at 1.5 m on the road. The gun and HUD are hidden. The review archive includes three angles for each version, 36 extra views. The player lies down for the crawler so the camera is level with its face.
+
 In the game the original is on the left. In Blender it is in the top row.
 
 ### `avg_worker`
 
 ![Game comparison for avg_worker](img/2026-12-29-zombie-avg/worker-game.webp)
+
+![Same camera on the road, original and revised avg_worker](img/2026-12-29-zombie-avg/avg_worker-portrait.webp)
 
 ![Blender comparison for avg_worker](img/2026-12-29-zombie-avg/avg_worker.webp)
 
@@ -77,11 +87,15 @@ In the game the original is on the left. In Blender it is in the top row.
 
 ![Game comparison for avg_jacket](img/2026-12-29-zombie-avg/avg_jacket-game.webp)
 
+![Same camera on the road, original and revised avg_jacket](img/2026-12-29-zombie-avg/avg_jacket-portrait.webp)
+
 ![Blender comparison for avg_jacket](img/2026-12-29-zombie-avg/avg_jacket.webp)
 
 ### `avg_vest`
 
 ![Game comparison for avg_vest](img/2026-12-29-zombie-avg/avg_vest-game.webp)
+
+![Same camera on the road, original and revised avg_vest](img/2026-12-29-zombie-avg/avg_vest-portrait.webp)
 
 ![Blender comparison for avg_vest](img/2026-12-29-zombie-avg/avg_vest.webp)
 
@@ -89,17 +103,23 @@ In the game the original is on the left. In Blender it is in the top row.
 
 ![Game comparison for avg_suit](img/2026-12-29-zombie-avg/avg_suit-game.webp)
 
+![Same camera on the road, original and revised avg_suit](img/2026-12-29-zombie-avg/avg_suit-portrait.webp)
+
 ![Blender comparison for avg_suit](img/2026-12-29-zombie-avg/avg_suit.webp)
 
 ### `avg_maimed`
 
 ![Game comparison for avg_maimed](img/2026-12-29-zombie-avg/avg_maimed-game.webp)
 
+![Same camera on the road, original and revised avg_maimed](img/2026-12-29-zombie-avg/avg_maimed-portrait.webp)
+
 ![Blender comparison for avg_maimed](img/2026-12-29-zombie-avg/avg_maimed.webp)
 
 ### `avg_crawler`
 
 ![Game comparison for avg_crawler](img/2026-12-29-zombie-avg/avg_crawler-game.webp)
+
+![Same camera on the road, original and revised avg_crawler](img/2026-12-29-zombie-avg/avg_crawler-portrait.webp)
 
 ![Blender comparison for avg_crawler](img/2026-12-29-zombie-avg/avg_crawler.webp)
 
