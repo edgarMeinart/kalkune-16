@@ -14,6 +14,18 @@ The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases/t
 
 The shared code is in `blender/build_zombies.py` and `blender/zombies/`. The fit and wear are in `looks.py`, `sculpt.py`, `stage.py`, `bake.py` and `paint.py`. Motion and export are in `clips.py`, `walker.py`, `motion.py`, `locomotion.py`, `combat.py` and `rigfile.py`. The expanded `check.py` reads back the exported joints, surfaces and tracks. Use `review.py`, `proofs.py`, `reel.py`, `tools/zombie_reference.mjs` and `tools/zombie_review.mjs` for the comparisons. `web/public/LICENSE_zombies.txt` lists the sources.
 
+## Ground contact
+
+The closest point on the near mesh stayed between 0.50 and 1.85 mm above the floor through the 11 supported actions. The test takes the lowest point across the appearances on the same skeleton. It checks every exported frame, including the fingers and the backs of the boots. Only the emergence from the ground may start below it.
+
+A second measurement used the packed meshes and half-precision matrices produced by the browser worker. Across 105 retained appearance and clip pairs with feet, the minimum boot clearance was 0.440 mm. The fastest slide of a planted sole during locomotion was 0.479 mm per frame.
+
+The old roll could take the right arm over the shoulder and lift the whole body. In `clips.py` the elbow now braces before the shoulder turns. The feet take the load of a landing before the arms swing back. `support.py` uses joint rotations to fit the floor in the close mesh after the motion capture and IK passes. `rigfile.py` solves the resting poses before the transitions that use them. `check.py` checks the surface and the seams of the exported tracks.
+
+The earlier pass is above, the revised one below. Both show the suit at frame 6 of `GetUpBack` in Blender.
+
+![The elbow catches the body during the roll](img/2026-12-29-zombie-avg/brace.webp)
+
 ## Checks
 
 The local web build used the packed rig (12.06 MB). The camera was in the yard. The run saved 156 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.

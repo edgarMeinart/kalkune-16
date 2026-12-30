@@ -6,7 +6,8 @@ import numpy as np
 
 from . import clips as K, quat as Q
 from .glb import DOWN, Glb
-from .motion import FPS, Rig, ease, smooth, widen
+from .motion import FPS, Rig, ease
+from .support import Floor, POSES
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CACHE = os.path.join(ROOT, 'data', 'glb', 'zombies')
@@ -77,9 +78,9 @@ def patch(g):
 
 
 class Skin:
-    """Points of the middle levels or a named mesh, to find the lowest one in a pose."""
+    """Points of the middle or near levels or of a named mesh."""
 
-    def __init__(self, g, rig, skip=(), mesh=None, soles=False):
+    def __init__(self, g, rig, skip=(), mesh=None, near=False):
         self.rig = rig
         P, J, W = [], [], []
         up = Q.conj(DOWN)
@@ -87,8 +88,8 @@ class Skin:
             if 'mesh' not in n or any(s in n['name'] for s in skip):
                 continue
             match = n['name'] == mesh if mesh else n['name'].endswith('_1')
-            if soles:
-                match = not n['name'].endswith(('_1', '_2', '_crawler'))
+            if near:
+                match = not n['name'].endswith(('_1', '_2'))
             if not match:
                 continue
             a = g.j['meshes'][n['mesh']]['primitives'][0]['attributes']
@@ -97,10 +98,6 @@ class Skin:
             J.append(np.array([rig.idx[x] for x in names])[g.array(a['JOINTS_0']).astype(int)])
             W.append(g.array(a['WEIGHTS_0']))
         self.p, self.j, self.w = np.concatenate(P), np.concatenate(J), np.concatenate(W)
-        if soles:
-            strongest = self.j[np.arange(len(self.w)), self.w.argmax(1)]
-            keep = np.isin(strongest, [rig.idx[k] for k in ('foot_l', 'ball_l', 'foot_r', 'ball_r')])
-            self.p, self.j, self.w = self.p[keep], self.j[keep], self.w[keep]
 
     def points(self, c, frames=None):
         H = c.heads()
@@ -110,6 +107,19 @@ class Skin:
         for i, f in enumerate(fr):
             out[i] = ((H[f][self.j] + Q.rot(c.G[f][self.j], off)) * self.w[..., None]).sum(1)
         return out
+
+    def heights(self, c, h=None, ids=slice(None)):
+        """Vertical component of skinning for all frames, without building XYZ arrays."""
+        if h is None:
+            h = c.heads()
+        up = Q.rot(Q.conj(c.G), np.array([0., 0., 1.]))
+        shift = h[:, :, 2] - np.einsum('tib,ib->ti', up, self.rig.head)
+        p, j, w = self.p[ids], self.j[ids], self.w[ids]
+        z = np.zeros((c.n, len(p)))
+        for k in range(4):
+            i = j[:, k]
+            z += (np.einsum('tib,ib->ti', up[:, i], p) + shift[:, i]) * w[:, k]
+        return z
 
     def lowest(self, c, skip=None, only=None):
         """The height of the lowest points in each frame, without the skin of the bones `skip` or with that of `only`."""
@@ -191,35 +201,26 @@ def meshes(rig, looks):
 
 
 def ground(g, r, clips):
-    """Match the near boot surface during transitions solved from the coarser body.
-
-    In a prone pose the side of a boot can reach farther than the proxy.
-    Ease into the extra clearance before contact and leave planted gaits alone.
-    """
-    moves = {'LieFront', 'LieBack', 'Crawl', 'CrawlIdle', 'CrawlAttack', 'Eat',
-             'GetUpFront', 'GetUpBack', 'LeapLand', 'FallCrawl'}
-    if not moves.intersection(clips):
+    """Fit the near skin without opening seams or disturbing planted gaits."""
+    if not any(name in clips for name in POSES):
         return
-    soles = Skin(g, r, soles=True)
-    for name in moves.intersection(clips):
-        c = clips[name]
-        gap = np.maximum(0., .00042 - soles.points(c)[..., 2].min(1))
-        c.P[:, 2] += np.maximum(gap, smooth(widen(gap, 2, c.loop), 1.15, c.loop))
-        if c.loop:
-            c.close()
-    # Do this after grounding. A floor correction must not open the seam
-    # to the next action. Use local rotations to preserve bone lengths.
-    for name, start, end in (('GetUpBack', 'LieBack', 'Idle1'), ('GetUpFront', 'LieFront', 'Idle1'),
-                             ('DigOut', None, 'Idle1'), ('LeapLand', None, 'Idle1'),
-                             ('FallCrawl', 'Idle1', 'CrawlIdle'), ('CrawlAttack', 'CrawlIdle', 'CrawlIdle')):
+    floor = Floor(Skin(g, r, near=True))
+    seams = {'GetUpBack': ('LieBack', 'Idle1'), 'GetUpFront': ('LieFront', 'Idle1'),
+             'FallCrawl': ('Idle1', 'CrawlIdle'), 'CrawlAttack': ('CrawlIdle', 'CrawlIdle'),
+             'LeapLand': (None, 'Idle1'), 'DigOut': (None, 'Idle1')}
+    for name in (*POSES, 'DigOut'):
         if name not in clips:
             continue
         c = clips[name]
-        for target, t in ((start, c.t), (end, 1 - c.t)):
-            if target in clips:
-                c.blend(clips[target].frame(0, c.n), 1 - ease(t / .076))
+        fixed = np.zeros(c.n, bool)
+        if name in seams:
+            start, end = seams[name]
+            for at, target, t in ((0, start, c.t), (-1, end, 1 - c.t)):
+                if target in clips:
+                    c.blend(clips[target].frame(0, c.n), 1 - ease(t / .076))
+                    fixed[at] = True
         if name != 'DigOut':
-            c.P[:, 2] += np.maximum(0., .00040 - soles.points(c)[..., 2].min(1))
+            floor.fit(c, fixed, name in ('LieBack', 'LieFront'))
 
 
 def animate(rig, only=()):

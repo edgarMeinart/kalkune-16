@@ -51,6 +51,10 @@ The table gives the largest horizontal motion of the lowest skinned vertex track
 
 ![Three levels of detail](../changelog/img/2026-12-29-zombie-avg/worker-levels.webp)
 
+## Ground contact after the full export
+
+The [six-look check](../changelog/2026-12-29-zombie-avg.md#ground-contact) includes the moment the suit rolls onto an elbow. It tests the whole close mesh against the floor, then the feet against the half-precision skinning matrices made by the Godot worker.
+
 ## Limits
 
 The game uses a single pose texture for each crowd rig. The jaw opening is sculpted into the face. The individual tips of hair, teeth and fingers lose detail with distance. They do not have separate simulated motion. The worker shares the average skeleton with five other people. The assets stay in local builds and review archives pending owner review.
