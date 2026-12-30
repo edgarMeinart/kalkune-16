@@ -32,7 +32,7 @@ The earlier pass is on the left and the final one on the right, with the same ca
 
 ## Checks
 
-The local web build used the packed rig (4.09 MB). The camera was in the yard. The run saved 52 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.
+The packed rig takes 4.02 MB. The web export reduces it to 3.73 MB. The camera was in the yard. The run saved 52 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.
 
 `python3 blender/zombies/check.py --contract original.json fat` returned `OK 0`. The reference is a copy of the unchanged live `zombies_meta.json`. All 53 joints, their parents and their rest transforms match the original within tolerance. The rig uses 1186 of 3,072 rows with the existing binary clips. Each person has one material and four 1,024 px maps. At the near level, the largest measured horizontal step of a supporting sole is 0.3335 mm per frame. Minimum measured clearance in the gaits is 0.550 mm.
 
