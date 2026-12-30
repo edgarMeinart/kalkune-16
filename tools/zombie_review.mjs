@@ -176,10 +176,18 @@ async function bench() {
   console.log('visible LOD 0/1/2', distribution, 'bodies', await gd(`${h}.bodies.size()`));
   if (distribution.reduce((a, b) => a + b) !== 128) throw Error('Some actors are off camera');
   await shot('crowd');
+  // The HUD can stay at 1280 × 720 while the game lowers the 3D resolution.
+  // Read the actual world viewport outside each timed interval.
+  const fullSize = async () => {
+    const size = await gd('module("environment").view.size');
+    if (size !== '(1280, 720)') throw Error('Crowd rendered at ' + size);
+  };
+  await fullSize();
   for (let run = 0; run < 7; run++) {
     const f = await page.frames(500);
     console.log('bench', run, 'median', f[250], 'p95', f[475], 'primitives', await gd('RenderingServer.get_rendering_info(1)'), 'draws', await gd('RenderingServer.get_rendering_info(2)'));
     await Bun.write(join(out, `frames-${run}.json`), JSON.stringify(f));
+    await fullSize();
   }
 }
 try {
