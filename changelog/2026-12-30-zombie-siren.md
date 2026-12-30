@@ -16,9 +16,19 @@ The [draft review release](https://github.com/edgarMeinart/kalkune-16/releases/t
 
 ## Ground contact
 
-The closest point on the near mesh stayed between 0.50 and 1.61 mm above the floor through the 11 supported actions. The test takes the lowest point across the appearances on the same skeleton. It checks every exported frame, including the fingers and the backs of the boots. Only the emergence from the ground may start below it.
+The closest point on the near mesh stayed between 0.50 and 1.49 mm above the floor through the 11 supported actions. The test takes the lowest point across the appearances on the same skeleton. It checks every exported frame, including the fingers and the backs of the boots. Only the emergence from the ground may start below it.
 
 A second measurement used the packed meshes and half-precision matrices produced by the browser worker. Across 21 retained appearance and clip pairs with feet, the minimum boot clearance was 0.439 mm. The fastest slide of a planted sole during locomotion was 0.584 mm per frame.
+
+## Hands and forearms
+
+The fingers now curl toward the cheek and part to brush the hair instead of bending back from the palm. The hand opens to support the body when the Siren crawls. The upper row shows the gesture during `Weep` and the lower row shows the crawl.
+
+The earlier pass is on the left and the final one on the right, with the same cameras in Blender.
+
+![Hand positions before and after the change](img/2026-12-30-zombie-siren/hands.webp)
+
+`motion.py` and `clips.py` set the fingers and the weight on each palm. After the body settles, `support.py` and `rigfile.py` solve the elbow and wrist again using the surface of the hand. `check.py` checks the direction of flexion on both hands in every clip. In 262 loaded hand samples across `Crawl`, `CrawlIdle` and `CrawlAttack`, the largest horizontal wrist drift was 0.0066 mm per frame. The closest point on the supporting hand stayed within 3.94 mm of the floor on the shared near skin.
 
 ## Checks
 

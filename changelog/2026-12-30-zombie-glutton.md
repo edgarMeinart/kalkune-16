@@ -20,6 +20,16 @@ The closest point on the near mesh stayed between 0.50 and 2.15 mm above the flo
 
 A second measurement used the packed meshes and half-precision matrices produced by the browser worker. Across 17 retained appearance and clip pairs with feet, the minimum boot clearance was 0.380 mm. The fastest slide of a planted sole during locomotion was 0.461 mm per frame.
 
+## Hands and forearms
+
+The swollen belly could lift the supporting hand 34 cm off the floor during the wind-up. The chest now rolls forward over the belly. The left palm takes the weight while the other arm swings clear. The upper row shows the bash and the lower row shows the wind-up on the ground.
+
+The earlier pass is on the left and the final one on the right, with the same cameras in Blender.
+
+![Hand positions before and after the change](img/2026-12-30-zombie-glutton/hands.webp)
+
+`motion.py` and `clips.py` set the fingers and the weight on each palm. After the body settles, `support.py` and `rigfile.py` solve the elbow and wrist again using the surface of the hand. `check.py` checks the direction of flexion on both hands in every clip. In 262 loaded hand samples across `Crawl`, `CrawlIdle` and `CrawlAttack`, the largest horizontal wrist drift was 0.0117 mm per frame. The closest point on the supporting hand stayed within 1.00 mm of the floor on the shared near skin.
+
 ## Checks
 
 The local web build used the packed rig (2.58 MB). The camera was in the yard. The run saved 26 views, including daylight, night and the flashlight at 1.5, 3, 9, 15, 24 and 60 m. It compared both detail levels at each switch and applied the five loss bits through the game’s cut and stump code. No connection to a public game server was made.
@@ -63,7 +73,7 @@ Each row lies on a 15 m arc in the yard. From left to right the first row shows 
 
 ### Cost and contact
 
-- The seven packed models and the gore mesh total 36,760,368 bytes. The cap is 45,000,000 bytes. The busiest rig uses 2,762 of 3,072 texture rows. The near soles drift by at most 0.3967 mm per supported frame. The lowest sample of a supported gait is 0.550 mm above the ground.
+- The seven packed models and the gore mesh total 36,737,436 bytes. The cap is 45,000,000 bytes. The busiest rig uses 2,762 of 3,072 texture rows. The near soles drift by at most 0.3967 mm per supported frame. The lowest sample of a supported gait is 0.550 mm above the ground.
 - `tools/zombie_review.mjs` measured 128 visible bodies in the local Godot 4.7.2 web build at `74e87652`. The two copies use identical game code. The same 22 near, 58 medium and 48 far bodies were on camera. Chromium used ANGLE OpenGL and the RTX 4060 Ti at 1280 × 720, with vsync and the frame cap off. The queue gave the browser the machine exclusively.
 - After 18 seconds of warm-up each run measured seven groups of 500 frames. The first pair started with the original pack. The second started with the revised pack. Each set has 7,000 samples. The table gives the median of the fourteen group statistics in milliseconds. The median changed by -0.54%.
 - After compression, 328 appearance and clip pairs with feet were sampled from the actual game palettes. The lowest boot was 0.3647 mm above the floor. Maximum slide of a planted sole was 0.6828 mm/frame. The raw and packed measurements have different sample rates. See `checks/palette.log` and `checks/contracts.log` in the archive.
@@ -84,6 +94,20 @@ The four authoring checks rebuild poses from the current body. They passed 8 wal
 The old binary files have their own poses. A separate readback decoded all 186 interactions against both sets of packed meshes and compared 8,731 samples at 30 Hz. The largest joint difference was below 0.001 mm. This covers doors as well as walls, vehicles and dodges.
 
 The meshes still intersect some surfaces in those fixed poses. In the worst vault frame the share of the medium mesh more than 6 cm into the wall rose from about 3.7% to 6.3%. For vehicles the worst share more than 4 cm inside rose from 3.9% to 5.0%. These are estimates based on the resting area of each triangle, divided among its three corners. Counting vertices alone gives extra weight to the more detailed fingers and shoes. The source adjustments above take effect on regeneration. This review keeps the shipped binary libraries intact, as required by the issue.
+
+### Palm and knee placement
+
+In `climb.py` the fingers press flat as each palm takes weight. They close on a blow. The hold on a sloping plate in `on_cars.py` keeps the arms closer to the body and turns the fingers outwards. A fist used to reach so far forward that the knee went through the roof. Its reach now follows the length of the arm. The body opens the knees and brings the hips up over the edge of the BTR. `dodge.py` uses the same finger poses.
+
+The old test for the Brute reported a lost grip whenever the blend between reaching and holding passed through 90%. It could also skip a real contact at a release key. `heave.py` now remembers the requested grip before the arm solver runs. `build_heave.py` checks both hands throughout each lift. At 30 Hz all 28 loaded frames on the car and all 85 on the BTR met the target to within 0.01 mm. Moving just the left target 90 mm at the final release frame made the check fail as intended.
+
+The left side uses the original binary movement and the right side uses the revised authoring script. Both use the new bodies. These are Blender comparisons on the same geometry. The game will still use the left-hand movement until the owner accepts new binary clips in a separate change.
+
+![A double strike and a push off the roof](img/2026-12-30-zombie-glutton/roof.webp)
+
+![A vault over sandbags and a climb onto the BTR](img/2026-12-30-zombie-glutton/edge.webp)
+
+The worst frame of `TopFists` went from 5.01% to 0.28% of the middle mesh more than 4 cm inside the vehicle during the authoring work. The same measure for a sideways slide went from 5.51% to 0.24%. These estimates distribute the area of each triangle in its rest pose equally among its three corners. Some contact overlap remains, especially on slopes.
 
 ### Reproduce
 
