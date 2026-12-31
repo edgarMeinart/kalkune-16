@@ -1,6 +1,6 @@
 # Selhoztekhnika at Kalkūnes iela 19
 
-Date: 2026-12-31. Pull request: PR16. Issue: [Kalkune #304](https://github.com/edgarMeinart/Kalkune/issues/304). Made for the new game.
+Date: 2026-12-31. Pull request: [#106](https://github.com/edgarMeinart/kalkune-16/pull/106). Issue: [Kalkune #304](https://github.com/edgarMeinart/Kalkune/issues/304). Made for the new game.
 
 ## What changes for the player
 
@@ -25,7 +25,7 @@ Date: 2026-12-31. Pull request: PR16. Issue: [Kalkune #304](https://github.com/e
 ## How it was checked
 
 - Pictures of the game from the places of 22 photos, before and after.
-- A player in the page (the physics of the game) went 59 ways: through the gate of the yard, up the slope of each gate, up the stair of the office block to floor 3, up the 2 stairs of the shell, through the doors of the rooms.
+- A player in the page (the physics of the game) went 61 ways: through the gate of the yard, up the slope of each gate, up the stair of the office block to floor 3, up the 2 stairs of the shell, through the doors of the rooms.
 - 7 blasts: at a wall of each of the 5 buildings, at the roof of the nave, at a slab of the office block. Each one made a hole.
 - The time of a frame on 3 flights (the gate, the yard, the street), median: 3.9, 4.7 and 3.3 ms before; 3.4, 3.6 and 3.2 ms after. The walls hide the land behind them.
 - `tools/check_detail.py` of `kalkune-16` on the tile 18 × 8: 0 faults.
