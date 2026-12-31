@@ -239,11 +239,31 @@ def thin_locks(ob, st, far):
         chosen = set()
         j = int(points[:, 2].argmax())
         limit = (125 if far else 420) * max(1, len(parts))
+        full = st.look.get('full_fringe', False)
+        if full:
+            limit = 484 if far else 1340
         while limit > 0 and j not in chosen:
             chosen.add(j)
             limit -= len(groups[j]) + 4
             d = np.minimum(d, np.linalg.norm(points - points[j], axis=1))
             j = int(d.argmax())
+        if full:
+            # Replace adjacent strands with one thicker bundle. The two
+            # vertices at each knot share the original centreline and UVs.
+            # Only long strips have these paired rings. Leave short tufts alone.
+            for j in chosen:
+                g = groups[j]
+                if len(g) < 12 or len(g) % 2:
+                    continue
+                ends = pos[g].reshape(-1, 2, 3)
+                centre = ends.mean(1, keepdims=True)
+                radius = ends - centre
+                if np.max(np.linalg.norm(radius, axis=2)) > .022:
+                    continue
+                width = np.linspace(1., 3.9 if far else 2.45, len(ends))
+                wider = centre + radius * width[:, None, None]
+                for vertex, point in zip(g, wider.reshape(-1, 3)):
+                    bm.verts[vertex].co = point
         drop = [bm.verts[i] for j, g in enumerate(groups) if j not in chosen for i in g]
         bmesh.ops.delete(bm, geom=drop, context='VERTS')
         bm.to_mesh(ob.data)

@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import walker
+from . import quat as Q, walker
 from .motion import X, Y, Z, keys, twitch, wave
 
 
@@ -71,8 +71,21 @@ def idle(m, restless=False):
         y = b.lead[i] * .62 + .18 * sway + .22 * dip
         x = b.spread + .038 * sway
         z = -np.sqrt(np.maximum(.09, .93 - x*x - y*y))
-        if m.name == 'siren' and side == 'r':       # traces a wet strand across her face
-            x, y, z = -.16 + .14 * sway, .38 + .12 * ribs, .18 + .16 * breath
+        if m.name == 'siren' and side == 'r':
+            # Run a hand down a sodden lock. The wrist follows the cheek
+            # while the long elbow hangs low and outside the ribs.
+            brush = keys(n, {0: .28, .22: .86, .32: 1., .48: .34, .68: .04, .81: .18}, True)
+            face = c.heads()[:, m.r.idx['head']]
+            to = np.stack((-.133 + .038 * brush, -.188 + .026 * breath, -.284 + .18 * brush), 1)
+            m.hand_on(c, side, face + Q.rot(c.g('head'), to), (.41, .06, -1), False)
+            way = m.r.way('hand_r')
+            across = Q.unit(m.r.h('index_01_r') - m.r.h('pinky_01_r'))
+            normal = -Q.unit(np.cross(way, across))
+            fingers = Q.rot(c.g('head'), np.array([-.018, .21, 1.]))
+            palm = Q.rot(c.g('head'), np.array([.78, .93, -.28]))
+            c.set('hand_r', Q.mul(Q.frame(fingers, palm), Q.conj(Q.frame(way, normal))))
+            c.grasp(side, .09 + .24 * brush, .63 - .38 * brush, .18, 19)
+            continue
         if m.name == 'glutton' and side == 'l':     # holds the split belly
             x, y, z = -.04 + .08 * breath, .68 + .05 * sway, -.51 - .08 * ribs
         curl = .30 + .16 * delay(pulse, 2 * i) + .065 * breath
