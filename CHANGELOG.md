@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2026-12-31
+
+- The files of the new zombies are in `web/public/`, with libraries of clips that fit them. [Details](changelog/2026-12-31-zombies-published.md)
+
 ## 2026-12-30
 
 - Build eleven new opponents for a local siege, from a sprinter and a bog frog to the winged pair and the swamp witch. [Details](changelog/2026-12-30-zombie-specialists.md)
