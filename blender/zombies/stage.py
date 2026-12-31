@@ -669,11 +669,14 @@ class Stage:
         self.locks(count, fn, length, width, seed, 3, stick=.0035)
 
     def locks(self, count, where, length, width=.026, seed=0, seg=7, start=(0, 0, 0), stick=.009, name='locks'):
-        """Strands of long hair: ribbons that start at the skin points where(co, normal) allows and hang down over the body."""
+        """Grow short bundles or long draped locks from the permitted scalp, clear of the skin."""
         rng = np.random.default_rng(seed)
         co, nr = self.co['body'], self.nr['body']
         ok = np.nonzero(where(co, nr) & (self.weight('body', 'head') > .9))[0]
         tree = self.tree()
+        # Do not let the general decimator flatten a lock to a single face.
+        cost = 12 if seg == 3 else 2 * seg
+        count = min(count, self.look['budget'].get(name, 1500) // cost)
         pick, pts = [], []
         for i in rng.permutation(ok):       # roots that keep a distance
             if all(np.linalg.norm(co[i] - p) > .011 for p in pts) or rng.random() < .004:
@@ -681,14 +684,14 @@ class Stage:
                 pts.append(co[i])
             if len(pick) == count:
                 break
-        vs, fs, uvs, W = [], [], [], []
+        vs, fs, uvs = [], [], []
         top = self.bones.index('head')
-        roots = []
+        solid = seg == 3
         for no, i in enumerate(pick):
-            L = length * (.65 + .5 * rng.random())
-            gap0 = stick * (.7 + rng.random())      # strands do not lie in one plane
+            L = length * (.60 + .57 * rng.random())
+            gap0 = stick * (.8 + rng.random())      # strands do not lie in one plane
             step = L / seg
-            p = co[i] - nr[i] * .002
+            p = co[i] - nr[i] * .005
             out = Q.unit((co[i] - self.H['head'] - (0, .01, 0)) * (1, 1, 0))
             flat = out - nr[i] * (out @ nr[i])
             d = Q.unit(flat * 1.2 + nr[i] * .30 + np.array(start) + rng.normal(0, .15, 3))
@@ -705,14 +708,50 @@ class Stage:
                 d = Q.unit(p - path[-1])
                 path.append(p)
             path = np.array(path)
+            path[1:-1] = .21 * (path[2:] + path[:-2]) + .58 * path[1:-1]
             t = Q.unit(np.gradient(path, axis=0))
             base = len(vs)
+            if solid:
+                # A short lock has a closed, asymmetric triangular cross-section.
+                # A buried root and a single point at the tip leave no card edge.
+                side = Q.unit(np.cross(t[1], nr[i]))
+                roll = rng.uniform(-.42, .42)
+                rings = [[base], [base+1, base+2, base+3], [base+4, base+5, base+6], [base+7]]
+                vs.append(path[0])
+                for j, width_at in ((1, .51), (2, .38)):
+                    side = Q.unit(side - t[j] * (t[j] @ side))
+                    normal = np.cross(t[j], side)
+                    width_at *= width * rng.uniform(.72, 1.18)
+                    for a in range(3):
+                        phi = a * 2 * np.pi / 3 + roll * j
+                        vs.append(path[j] + width_at * (np.cos(phi) * side + .53 * np.sin(phi) * normal))
+                vs.append(path[3])
+                o, k = no % 8 * 1.5, width / length
+                for a in range(3):
+                    front, back = rings[1], rings[2]
+                    b = (a + 1) % 3
+                    fs.extend(((base, front[b], front[a]), (front[a], front[b], back[b], back[a]),
+                               (back[a], back[b], base + 7)))
+                    uvs.extend(((o + k / 2, 1), (o + k, .67), (o, .67),
+                                (o, .67), (o + k, .67), (o + k, .33), (o, .33),
+                                (o, .33), (o + k, .33), (o + k / 2, 0)))
+                continue
+            # Transport the cross-section down the lock. A new perpendicular at
+            # every knot can flip by 180 degrees where the root leaves the scalp.
+            axis = None
+            sweep = rng.uniform(-.27, .27)
+            breadth = width * rng.uniform(.78, 1.18)
             for s, q in enumerate(path):
                 _, n, _, _ = tree.find_nearest(Vector(q))
                 side = Q.unit(np.cross(t[s], np.array(n)))
-                w = width * (1 - .55 * (s / seg) ** 2) * .5
+                if axis is not None:
+                    along = axis - t[s] * (axis @ t[s])
+                    side = Q.unit(.71 * along + (.29 if side @ axis > 0 else -.29) * side)
+                axis = side
+                f = s / seg
+                q = q + side * (sweep * breadth * np.sin(f * 4.5))
+                w = breadth * np.interp(f, [0, .30, .68, 1], [.38, 1., .65, .065]) * .5
                 vs += [q - side * w, q + side * w]
-                roots += [s / seg] * 2
             for s in range(seg):
                 a = base + 2 * s
                 fs.append((a, a + 1, a + 3, a + 2))
@@ -721,9 +760,12 @@ class Stage:
                 k = width / length
                 uvs += [(o, 1 - v0), (o + k, 1 - v0), (o + k, 1 - v1), (o, 1 - v1)]
         vs = np.array(vs)
-        k = N.step(.25, .9, np.array(roots))[:, None] * .75
-        W = self.near_weights(vs) * k
-        W[:, top] += 1 - k[:, 0]
+        # No hair can tether a severed head to the shoulders. The long
+        # locks are draped over the shoulders in the bind pose.
+        W = np.zeros((len(vs), len(self.bones)))
+        W[:, top] = 1
+        self.notes = getattr(self, 'notes', {})
+        self.notes[name] = dict(solid=solid, roots=np.asarray(pts).tolist())
         ob = self.add(name, 'locks', vs, fs, W, uv=False)
         lay = ob.data.uv_layers.new(name='UVMap') if not ob.data.uv_layers else ob.data.uv_layers[0]
         lay.data.foreach_set('uv', np.array(uvs, np.float32).ravel())

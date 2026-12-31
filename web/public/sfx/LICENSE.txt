@@ -630,6 +630,45 @@ z_horde_loop.ogg        CC0 1.0       GaryQ, "Zombie group 2 (small) .wav", http
 z_horde_loop.ogg        CC0 1.0       SnowFightStudios, "Horde of Dragonkin or Zombies", https://freesound.org/s/669845/
 z_horde_loop.ogg        CC0 1.0       ShangusBurger, "CREAHmn_Crowd Of Zombies Groaning, Increasing Intensity_ShaneVincent_GSC24_SpacedOmni-MK012.wav", https://freesound.org/s/764250/
 z_horde_loop.ogg        CC0 1.0       perrybassin, "zombies walking dead hoard", https://freesound.org/s/616999/
+door_try_1.ogg          CC0 1.0       kyles, "door wood apartment interior open close fast slam.flac", https://freesound.org/s/637482/
+door_try_1.ogg          CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+door_try_2.ogg          CC BY 4.0     matucha, "DOOR Apartment Wood INT open close soft near MG.wav", https://freesound.org/s/114517/
+door_try_2.ogg          CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+door_try_3.ogg          CC0 1.0       kyles, "door wood apartment open close with stairwell echo.flac", https://freesound.org/s/453970/
+door_try_3.ogg          CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+door_split_1.ogg        CC0 1.0       ecfike, "A Tree Falling Down.wav", https://freesound.org/s/139952/
+door_split_1.ogg        CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+door_split_1.ogg        CC0 1.0       worthahep88, "Single rock hitting wood.wav", https://freesound.org/s/319226/
+door_split_2.ogg        CC0 1.0       ozymandias37, "Dead tree cracking & falling to ground in forest #2", https://freesound.org/s/867720/
+door_split_2.ogg        CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+door_split_2.ogg        CC0 1.0       worthahep88, "Single Rock hitting wood 2.wav", https://freesound.org/s/319228/
+door_split_3.ogg        CC0 1.0       matt_beer, "timber tree falling 1", https://freesound.org/s/515313/
+door_split_3.ogg        CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+door_split_3.ogg        CC0 1.0       worthahep88, "Single rock hitting wood.wav", https://freesound.org/s/319226/
+door_hinge_1.ogg        CC0 1.0       o_ciz, "Door_wood_creak_1.wav", https://freesound.org/s/475485/
+door_hinge_1.ogg        CC0 1.0       EagleStealthTeam, "Creaking Metal - With Metallic Reverb", https://freesound.org/s/172407/
+door_hinge_1.ogg        CC0 1.0       matt_beer, "timber tree falling 1", https://freesound.org/s/515313/
+door_hinge_2.ogg        CC BY 4.0     Wavewire, "WoodDoor_Creak_04", https://freesound.org/s/813653/
+door_hinge_2.ogg        CC0 1.0       Rickplayer, "Metal Impact", https://freesound.org/s/530486/
+door_hinge_2.ogg        CC0 1.0       ecfike, "A Tree Falling Down.wav", https://freesound.org/s/139952/
+door_bend_1.ogg         CC0 1.0       ronnyver, "Hard metal impact", https://freesound.org/s/488589/
+door_bend_1.ogg         CC0 1.0       EagleStealthTeam, "Creaking Metal - With Metallic Reverb", https://freesound.org/s/172407/
+door_bend_2.ogg         CC BY-NC 3.0  ForTheHorde68, "FX_Metallic_hit.wav", https://freesound.org/s/407349/
+door_bend_2.ogg         CC0 1.0       EagleStealthTeam, "Creaking Metal - With Metallic Reverb", https://freesound.org/s/172407/
+door_fall_1.ogg         CC0 1.0       ecfike, "A Tree Falling Down.wav", https://freesound.org/s/139952/
+door_fall_1.ogg         CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+door_fall_1.ogg         CC0 1.0       craigsmith, "G24-11-Single Body Fall on Wood.wav", https://freesound.org/s/438311/
+door_fall_1.ogg         CC0 1.0       worthahep88, "Single Rock hitting wood 2.wav", https://freesound.org/s/319228/
+door_fall_2.ogg         CC0 1.0       matt_beer, "timber tree falling 1", https://freesound.org/s/515313/
+door_fall_2.ogg         CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+door_fall_2.ogg         CC0 1.0       craigsmith, "G24-11-Single Body Fall on Wood.wav", https://freesound.org/s/438311/
+door_fall_2.ogg         CC0 1.0       worthahep88, "Single rock hitting wood.wav", https://freesound.org/s/319226/
+door_fall_steel_1.ogg   CC0 1.0       ronnyver, "Hard metal impact", https://freesound.org/s/488589/
+door_fall_steel_1.ogg   CC0 1.0       BlenderDiplom, "Deep metal clang", https://freesound.org/s/201094/
+door_fall_steel_1.ogg   CC0 1.0       deleted_user_7146007, "Dropping Metal on Concrete", https://freesound.org/s/383458/
+door_fall_steel_2.ogg   CC BY-NC 3.0  ForTheHorde68, "FX_Metallic_hit.wav", https://freesound.org/s/407349/
+door_fall_steel_2.ogg   CC0 1.0       Rickplayer, "Metal Impact", https://freesound.org/s/530486/
+door_fall_steel_2.ogg   CC0 1.0       Sandermotions, "Heavy steal door closing and locking.WAV", https://freesound.org/s/275441/
 boss_brute_roar_1.ogg   CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
 boss_brute_roar_1.ogg   CC0 1.0       JSilverSound, "Monster Roars, Snarls, Grunts & Breaths.wav", https://freesound.org/s/620563/
 boss_brute_roar_2.ogg   CC0 1.0       gpag1, "Monster screams.wav", https://freesound.org/s/391552/
@@ -646,6 +685,112 @@ boss_brute_charge_1.ogg CC0 1.0       JSilverSound, "Monster Roars, Snarls, Grun
 boss_brute_charge_1.ogg CC0 1.0       juansua990, "Monster Footsteps 01.wav", https://freesound.org/s/339439/
 boss_brute_charge_2.ogg CC0 1.0       Breviceps, "Dragon: Several roars, growls and snarls", https://freesound.org/s/479380/
 boss_brute_charge_2.ogg CC0 1.0       DasWaff, "Giant step", https://freesound.org/s/721601/
+dig_rumble_loop.ogg     CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_rumble_loop.ogg     CC0 1.0       SpliceSound, "Hand digging dirt, leaves crunch.wav", https://freesound.org/s/260130/
+dig_push_1.ogg          CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+dig_push_1.ogg          CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_push_2.ogg          CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+dig_push_2.ogg          CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_push_3.ogg          CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+dig_push_3.ogg          CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_push_4.ogg          CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+dig_push_4.ogg          CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_break_earth_1.ogg   CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+dig_break_earth_1.ogg   CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+dig_break_earth_1.ogg   CC0 1.0       prozaciswack, "Digging.wav", https://freesound.org/s/82722/
+dig_break_earth_1.ogg   CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dig_break_earth_1.ogg   CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_break_earth_2.ogg   CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+dig_break_earth_2.ogg   CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+dig_break_earth_2.ogg   CC0 1.0       prozaciswack, "Digging.wav", https://freesound.org/s/82722/
+dig_break_earth_2.ogg   CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dig_break_earth_2.ogg   CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_break_earth_3.ogg   CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+dig_break_earth_3.ogg   CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+dig_break_earth_3.ogg   CC0 1.0       prozaciswack, "Digging.wav", https://freesound.org/s/82722/
+dig_break_earth_3.ogg   CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dig_break_earth_3.ogg   CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_break_earth_4.ogg   CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+dig_break_earth_4.ogg   CC0 1.0       EricsSoundschmiede, "SFX_wood_cracking.wav", https://freesound.org/s/669457/
+dig_break_earth_4.ogg   CC0 1.0       prozaciswack, "Digging.wav", https://freesound.org/s/82722/
+dig_break_earth_4.ogg   CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dig_break_earth_4.ogg   CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_break_hard_1.ogg    CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_break_hard_1.ogg    CC0 1.0       dslrguide, "Concrete Hit 2", https://freesound.org/s/321478/
+dig_break_hard_1.ogg    CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dig_break_hard_2.ogg    CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_break_hard_2.ogg    CC0 1.0       dslrguide, "Concrete Hit 2", https://freesound.org/s/321478/
+dig_break_hard_2.ogg    CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dig_break_hard_3.ogg    CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_break_hard_3.ogg    CC0 1.0       dslrguide, "Concrete Hit 2", https://freesound.org/s/321478/
+dig_break_hard_3.ogg    CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dig_break_hard_4.ogg    CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_break_hard_4.ogg    CC0 1.0       dslrguide, "Concrete Hit 2", https://freesound.org/s/321478/
+dig_break_hard_4.ogg    CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dig_break_loose_1.ogg   CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+dig_break_loose_1.ogg   CC0 1.0       dr19, "Shovel_dirt.wav", https://freesound.org/s/353907/
+dig_break_loose_2.ogg   CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+dig_break_loose_2.ogg   CC0 1.0       dr19, "Shovel_dirt.wav", https://freesound.org/s/353907/
+dig_break_loose_3.ogg   CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+dig_break_loose_3.ogg   CC0 1.0       dr19, "Shovel_dirt.wav", https://freesound.org/s/353907/
+dig_break_loose_4.ogg   CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+dig_break_loose_4.ogg   CC0 1.0       dr19, "Shovel_dirt.wav", https://freesound.org/s/353907/
+dig_hand_1.ogg          CC0 1.0       SpliceSound, "Hand digging dirt, leaves crunch.wav", https://freesound.org/s/260130/
+dig_hand_1.ogg          CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+dig_hand_2.ogg          CC0 1.0       SpliceSound, "Hand digging dirt, leaves crunch.wav", https://freesound.org/s/260130/
+dig_hand_2.ogg          CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+dig_hand_3.ogg          CC0 1.0       SpliceSound, "Hand digging dirt, leaves crunch.wav", https://freesound.org/s/260130/
+dig_hand_3.ogg          CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+dig_hand_4.ogg          CC0 1.0       SpliceSound, "Hand digging dirt, leaves crunch.wav", https://freesound.org/s/260130/
+dig_hand_4.ogg          CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+dig_gasp_m_1.ogg        CC0 1.0       u3190, "Gasp Inhale", https://freesound.org/s/169931/
+dig_gasp_m_1.ogg        CC0 1.0       kanyonwyvern, "Skeleton Gasp / Final Breath / Death Breath", https://freesound.org/s/736663/
+dig_gasp_m_2.ogg        CC0 1.0       morganveilleux, "man holds breath- gasp", https://freesound.org/s/389996/
+dig_gasp_m_2.ogg        CC0 1.0       roisin.gleeson, "human-suffocating-breaths-male-01.WAV", https://freesound.org/s/653103/
+dig_gasp_m_3.ogg        CC0 1.0       kanyonwyvern, "Skeleton Gasp / Final Breath / Death Breath", https://freesound.org/s/736663/
+dig_gasp_m_3.ogg        CC0 1.0       u3190, "Gasp Inhale", https://freesound.org/s/169931/
+dig_gasp_f_1.ogg        CC0 1.0       u3190, "Gasp Inhale", https://freesound.org/s/169931/
+dig_gasp_f_1.ogg        CC0 1.0       roisin.gleeson, "Human-suffocating-breaths-female-01.WAV", https://freesound.org/s/653098/
+dig_gasp_f_2.ogg        CC0 1.0       roisin.gleeson, "Human-suffocating-breaths-female-01.WAV", https://freesound.org/s/653098/
+dig_gasp_f_2.ogg        CC0 1.0       morganveilleux, "man holds breath- gasp", https://freesound.org/s/389996/
+dig_gasp_f_3.ogg        CC0 1.0       u3190, "Gasp Inhale", https://freesound.org/s/169931/
+dig_gasp_f_3.ogg        CC0 1.0       kanyonwyvern, "Skeleton Gasp / Final Breath / Death Breath", https://freesound.org/s/736663/
+dig_gasp_fat_1.ogg      CC0 1.0       u3190, "Gasp Inhale", https://freesound.org/s/169931/
+dig_gasp_fat_1.ogg      CC0 1.0       giddster, "Zombie breathing", https://freesound.org/s/394941/
+dig_gasp_fat_2.ogg      CC0 1.0       roisin.gleeson, "human-laboured-suffocating-breathing-male.WAV", https://freesound.org/s/653100/
+dig_gasp_fat_2.ogg      CC0 1.0       morganveilleux, "man holds breath- gasp", https://freesound.org/s/389996/
+dig_gasp_fat_3.ogg      CC0 1.0       kanyonwyvern, "Skeleton Gasp / Final Breath / Death Breath", https://freesound.org/s/736663/
+dig_gasp_fat_3.ogg      CC0 1.0       giddster, "Zombie breathing", https://freesound.org/s/394941/
+dig_soil_fall_1.ogg     CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+dig_soil_fall_1.ogg     CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dig_soil_fall_1.ogg     CC0 1.0       prozaciswack, "Digging.wav", https://freesound.org/s/82722/
+dig_soil_fall_2.ogg     CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+dig_soil_fall_2.ogg     CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dig_soil_fall_2.ogg     CC0 1.0       prozaciswack, "Digging.wav", https://freesound.org/s/82722/
+dig_soil_fall_3.ogg     CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+dig_soil_fall_3.ogg     CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dig_soil_fall_3.ogg     CC0 1.0       prozaciswack, "Digging.wav", https://freesound.org/s/82722/
+dig_soil_fall_4.ogg     CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+dig_soil_fall_4.ogg     CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dig_soil_fall_4.ogg     CC0 1.0       prozaciswack, "Digging.wav", https://freesound.org/s/82722/
+dig_slab_1.ogg          CC0 1.0       dslrguide, "Concrete Hit 2", https://freesound.org/s/321478/
+dig_slab_1.ogg          CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_slab_1.ogg          CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dig_slab_2.ogg          CC0 1.0       dslrguide, "Concrete Hit 2", https://freesound.org/s/321478/
+dig_slab_2.ogg          CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_slab_2.ogg          CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dig_slab_3.ogg          CC0 1.0       dslrguide, "Concrete Hit 2", https://freesound.org/s/321478/
+dig_slab_3.ogg          CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_slab_3.ogg          CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dig_boss_1.ogg          CC0 1.0       ozymandias37, "Dead tree cracking & falling to the ground in forest #1", https://freesound.org/s/867699/
+dig_boss_1.ogg          CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_boss_1.ogg          CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+dig_boss_1.ogg          CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
+dig_boss_2.ogg          CC0 1.0       ozymandias37, "Dead tree cracking & falling to ground in forest #2", https://freesound.org/s/867720/
+dig_boss_2.ogg          CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
+dig_boss_2.ogg          CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/
+dig_boss_2.ogg          CC0 1.0       sidohzen, "Explosion with debris - authentic. 4kg TNT", https://freesound.org/s/165808/
+siege_first.ogg         CC0 1.0       uagadugu, "Cracking Earthquake (cracking soil, cracking stone)", https://freesound.org/s/222521/
 boss_brute_slam_1.ogg   CC0 1.0       DasWaff, "Giant step", https://freesound.org/s/721601/
 boss_brute_slam_1.ogg   CC0 1.0       Sheyvan, "Gravel Stone Dirt Debris Falling Small 1 12", https://freesound.org/s/569745/
 boss_brute_slam_2.ogg   CC0 1.0       leonelmail, "BODY FALL - V HVY - DIRT", https://freesound.org/s/504626/

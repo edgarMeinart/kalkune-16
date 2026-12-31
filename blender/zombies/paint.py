@@ -116,6 +116,8 @@ def bleed(t, soak=False):
     f = N.fbm(p, 26, t.seed + 50, 4)
     k = N.step(.42, .62, t.blood + .30 * f) if not soak else N.step(.28, .7, t.blood + .22 * f)
     s = streaks(t)
+    if t.cfg.get('decay'):
+        s *= .49 if soak else .70
     wet = N.step(.68, 1.0, t.blood + .25 * N.fbm(p, 18, t.seed + 51, 3)) * t.cfg.get('fresh', .7) * (.45 if soak else 1)
     old = N.mix(DRY, rgb(.24, .05, .03), N.step(-.3, .5, f))
     if soak:
@@ -146,9 +148,126 @@ def raw_flesh(t, k, fat=True):
     if fat:
         rim = k * (1 - k) * 4
         col = N.mix(col, FAT * (.8 + .25 * f)[:, None], rim * N.step(-.1, .4, g) * .8)
+    if t.cfg.get('decay') and fat:
+        # Bundles of muscle read across the torso. On the thinner tissue
+        # of the scalp they break up and give way to the exposed bone.
+        skull = N.step(t.info['head'][2], t.info['head'][2] + .043, p[:, 2])
+        fibre = np.sin(p[:, 2] * 876 + p[:, 0] * 408 + f * 4) * (1 - .86 * skull)
+        col *= (1 + .28 * fibre)[:, None]
+        t.h += .0009 * k * fibre
+        col = N.mix(col, FAT, N.step(.2, .75, f) * N.step(1, .55, k))
     t.mix(col, N.step(.15, .6, k))
     t.r = N.mix(t.r, .36 + .16 * np.clip(f, -1, 1), N.step(.2, .7, k))
     t.h += .0006 * f * k
+
+
+def weathered(t):
+    """Cold pooling at the extremities, bruising in hollows, worn skin over bone."""
+    p = t.p
+    s = t.S / 1.77
+    x, y, z = ((p - np.asarray(t.info['head'], np.float32)) / s).T
+    u = np.abs(x)
+    f = N.fbm(p, 32, t.seed + 74, 4)
+    detail = N.fbm(p, 136, t.seed + 71, 3)
+    pore = N.value(p, 590, t.seed + 72)
+    hollow = N.step(.98, .18, t.ao)
+    hand = N.step(.397, .52, u)
+    pool = np.maximum(hand, N.step(.58, .14, p[:, 2] / s))
+    bruise = N.step(.12, .65, N.fbm(p, 11, t.seed + 73, 4) + .29 * f + .31 * hollow)
+    t.mix(rgb(.34, .215, .265), (.34 + .36 * pool) * bruise + .27 * pool)
+    t.mix(rgb(.38, .32, .195), N.step(.25, .66, f) * .54)
+    t.mix(rgb(.22, .21, .235), N.step(-.28, -.75, f + .28 * detail) * .45)
+    t.mix(rgb(.20, .123, .11), hollow * .38)
+    t.r = .72 + .11 * f + .065 * detail
+    bell = lambda a, w: np.exp(-(a / w) ** 2)
+    face = N.step(-.035, -.095, y) * N.step(-.13, -.06, z)
+    orbit = np.hypot((u - .032) / .028, (z - .039) / .021)
+    t.mix(rgb(.195, .108, .122), face * N.step(1.48, .55, orbit + .16 * f) * .85)
+    brow = bell(z - .059 - .16 * (u - .024) + .002 * detail, .004) * bell(u - .034, .023)
+    t.mix(rgb(.095, .067, .055), face * brow * .92)
+    cheek = bell(u - .046, .016) * bell(z + .016 - .4 * (u - .044), .025)
+    t.mix(rgb(.245, .165, .16), cheek * face * .68)
+    wrinkle = np.zeros(len(x), np.float32)
+    for i, h in enumerate((.078, .087, .094, .106)):
+        line = z - h + .006 * np.cos(46 * x + i * .42) + .0015 * detail
+        wrinkle += bell(line, .00095) * bell(x + .012 * np.sin(i), .048)
+    wrinkle += bell(orbit - 1.06 + .047 * detail, .068) * (z < .033)
+    wrinkle += bell(u - .022 + .45 * (z + .01) + .001 * detail, .0017) * bell(z + .024, .022)
+    wrinkle *= face
+    t.c *= (1 - .32 * wrinkle + .11 * detail + .085 * pore)[:, None]
+    t.h += .00034 * pore - .00092 * wrinkle + .00033 * detail
+    grease = face * bell(x, .022) * bell(z - .026, .056)
+    t.r -= .37 * grease
+    beard = face * N.step(.008, -.037, z + .009 * f) * N.step(-.112, -.078, z)
+    if t.cfg.get('stubble', True):
+        t.mix(rgb(.12, .102, .084), beard * (.22 + .48 * N.step(.16, .7, pore)))
+    # Short stubble visible in the gaps. Use the actual roots, including
+    # bald patches and the hairline of the individual head.
+    roots = t.info['notes'].get('locks', {}).get('roots')
+    if roots:
+        scalp = (z > -.084) & (u < .16)
+        pts = p[scalp]
+        nearest = np.full(len(pts), .1, np.float32)
+        for root in np.asarray(roots, np.float32):
+            d = pts - root
+            np.minimum(nearest, np.einsum('ij,ij->i', d, d), out=nearest)
+        cover = np.zeros(len(p), np.float32)
+        cover[scalp] = N.step(.029, .009, np.sqrt(nearest) / s + .004 * detail[scalp])
+        tint = rgb(*t.cfg['hair']['colour'])
+        t.mix(tint * (1.04 + .36 * pore)[:, None], cover * (.86 + .10 * f))
+    lips = sample(os.path.join(MASKS, 'mpfb_lips.jpg'), t.uv)[:, 0]
+    t.mix(rgb(.265, .13, .14), lips * .82)
+    t.r = N.mix(t.r, .88, lips)
+    t.mix(rgb(.10, .061, .031), hand * N.step(.37, .88, .63 * hollow + .48 * f + .39 * detail))
+
+
+def canvas(t):
+    p, uv = t.p, t.uv
+    x, y, z = (p / (t.S / 1.77)).T
+    f = N.fbm(p, 39, t.seed + 22, 4)
+    lint = N.fbm(p, 240, t.seed + 23, 2)
+    knee = np.exp(-((z - .518 + .038 * x) / .098) ** 2) * N.step(-.014, -.096, y)
+    seat = np.exp(-((z - .869) / .108) ** 2) * N.step(.055, .155, y)
+    edge = N.step(.98, .6, t.alpha)
+    cuff = N.step(.207, .31, abs(x)) * N.step(1.46, 1.27, z)
+    scuff = np.maximum.reduce((knee, seat * .78, cuff * .65, edge, N.step(.31, .13, z + .041 * f)))
+    worn = N.step(.80, .99, t.ao) * (.12 + scuff * .56) * N.step(-.32, .62, f + .28 * lint)
+    t.c = N.mix(t.c, t.c * .68 + rgb(.32, .30, .27), worn)
+    grime = N.step(.88, .37, t.ao) * (.42 + .18 * f)
+    dirt(t, grime + scuff * (.37 + .15 * f))
+    t.c *= (1 + .064 * lint - .19 * grime)[:, None]
+    mud = scuff * N.step(-.45, .40, f + .36 * lint)
+    t.mix(rgb(.165, .109, .058), mud * .88)
+    t.r -= .26 * np.clip(mud * N.step(-.1, .6, f), 0, 1)
+    weave = np.sin(uv[:, 0] * 2280) * np.sin(uv[:, 1] * 2150)
+    t.h += .00035 * weave + .00043 * lint
+    t.h += .0028 * N.step(.68, .93, t.alpha) * N.step(1, .94, t.alpha)
+    t.alpha += (.51 * lint + .29 * np.sin(uv[:, 0] * 1710)) * N.step(.49, .14, np.abs(t.alpha - .5))
+
+
+def runoff(t, soak):
+    p = t.p
+    speck = N.fbm(p, 190, t.seed + 87, 2)
+    flow = np.zeros(len(p), np.float32)
+    pool = flow.copy()
+    for i, (c, normal, r, amount) in enumerate(t.info['marks']):
+        x, y, down = (p - np.array(c, np.float32)).T
+        down = -down
+        dist = np.hypot(x, y)
+        close = N.step(r * 1.85, .55 * r, dist + .12 * r * speck)
+        pool = np.maximum(pool, close * N.step(1.72 * r, .57 * r, abs(down) + .21 * r * speck))
+        for j in range(5):
+            lane = x + r * ((-.73, -.39, -.13, .06, .52)[j] + .067 * np.sin(45 * down + j * 7 + i)) + .0026 * speck
+            length = min(.39, r * (2.65 + 1.83 * np.cos(j * 13.7 + i))) * amount
+            width = (.0011 + .022 * r) * (1.8 if soak else 1) * (1 + .38 * np.sin(j * 8 + i))
+            drip = N.step(width * 1.55, width * .38, abs(lane)) * N.step(length, length - .013, down)
+            flow = np.maximum(flow, drip * N.step(.0, .018, down) * N.step(r + .062, r * .8, abs(y)))
+    f = N.fbm(p, 35, t.seed + 91, 4)
+    rim = N.step(.22, .78, pool + .33 * f + .17 * speck) * N.step(.04, .35, pool)
+    t.mix(rgb(.29, .065, .038), rim * .77)
+    t.mix(rgb(.138, .023, .017), np.maximum(flow * N.step(-.64, .1, f + .6 * speck), rim * N.step(-.32, .37, f)) * .9)
+    t.r = N.mix(t.r, .57 if soak else .37, np.maximum(flow, rim))
+    t.h += .0007 * flow + .00042 * rim * speck
 
 
 def skin(t):
@@ -208,6 +327,12 @@ def skin(t):
     dirt(t, (ground * cfg.get('dirt', .7) + .30) * N.step(-.1, .75, N.fbm(p, 13, t.seed + 14, 5) + .35 * ground))
     t.h += .00022 * N.fbm(p, 420, t.seed + 15, 2) + .0005 * N.fbm(p, 95, t.seed + 16, 2)
     t.mix(rgb(.055, .03, .03), N.step(0, .8, t.dark + .35 * mid * (t.dark > .02)) * .9)
+    if cfg.get('decay'):
+        weathered(t)
+        t.mix(rgb(.14, .085, .047), nails * .85)
+        t.h += .0009 * nails
+        t.r = N.mix(t.r, .49, nails)
+        runoff(t, False)
     bleed(t)
     raw_flesh(t, t.wound)
     hole = N.step(.05, .5, t.dark)       # empty sockets, the scalp
@@ -216,7 +341,8 @@ def skin(t):
     bare = N.step(.25, .6, -t.dark + .18 * mid)
     t.mix(N.mix(rgb(.74, .66, .49), rgb(.42, .24, .14), N.step(-.2, .7, N.fbm(p, 45, t.seed + 17, 4))), bare)
     t.mix(rgb(.25, .03, .02), bare * N.step(.1, .6, N.fbm(p, 24, t.seed + 18, 4)) * .8)
-    t.r = N.mix(t.r, .45, bare)
+    t.r = N.mix(t.r, .67, bare)
+    t.h *= 1 - .78 * bare
     t.alpha[:] = 1
 
 
@@ -250,11 +376,33 @@ def cloth(t, name):
         if key in cfg and on.any():
             lum = grey[on] / max(float(np.median(grey[on])), .03)
             col[on] = rgb(*cfg[key]) * 1.12 * np.clip(lum, .25, 2.6) ** cfg.get('contrast', .55)
+    if cfg.get('safety'):
+        # The bands follow the folds all the way round the shirt, including
+        # the two short sleeves. Scuff the exposed glass beads first.
+        x, y, z = (p * (1.77 / t.S)).T
+        height = z - .32 * x*x + .094 * y + .009 * N.fbm(p, 14, t.seed, 3)
+        strap = np.abs(np.abs(x) - (.094 + .087 * (z - 1.17) + .13 * y))
+        width = np.minimum(np.abs(height - 1.136), np.abs(height - 1.226))
+        distance = np.minimum(width, strap + .08 * N.step(1.23, 1.17, height))
+        ink = N.step(.031, .025, distance) * upper
+        tape = N.step(.019, .015, distance) * upper
+        wear = N.step(-.82, -.22, N.fbm(p, 84, t.seed + 8, 3))
+        col = N.mix(col, rgb(.96, .72, .12), ink * wear)
+        col = N.mix(col, rgb(.79, .84, .795), tape * wear * .89)
+    if 'bands' in cfg:
+        # The dye follows the sag of a wide jersey. The thin line wears away first.
+        x, y, z = p.T
+        phase = (z + .076 * y - .38 * x*x + .009 * N.fbm(p, 8, t.seed, 3)) / .102
+        stripe = np.abs((phase + .5) % 1 - .5)
+        dye = N.step(.125, .088, stripe) + .57 * N.step(.044, .014, np.abs(stripe - .22))
+        col = N.mix(col, rgb(*cfg['bands']), dye * upper * .79)
     big, mid = N.fbm(p, 4.2, t.seed, 4), N.fbm(p, 24, t.seed + 1, 4)
     col = col * (1 + .13 * mid)[:, None]
     t.c = np.clip(col, 0, 1)
     t.r = .86 + .06 * mid
     grime = cfg.get('grime', .7)
+    if t.cfg.get('decay'):
+        grime *= .21
     dirt(t, grime * N.step(-.35, .8, big + .4 * mid))
     dust = N.fbm(p, 8.5, t.seed + 9, 5)
     t.c = N.mix(t.c, t.c * .62 + rgb(.30, .265, .20) * .38, np.clip(grime * N.step(-.15, .55, dust), 0, 1))
@@ -265,7 +413,23 @@ def cloth(t, name):
     damp = N.step(.15, .8, N.fbm(p, 3.0, t.seed + 3, 4)) * cfg.get('damp', .5)
     t.c = t.c * (1 - .38 * damp)[:, None]
     t.r = N.mix(t.r, .5, damp * .7)
+    if t.cfg.get('decay'):
+        canvas(t)
+        runoff(t, True)
     bleed(t, soak=True)
+    if cfg.get('acid'):
+        # Dried bile around the collar. Fresh rivulets cut a glossier
+        # path down the front, tapering into a few thin drops on the belly.
+        x, y, z = (p * (1.77 / t.S)).T
+        warp = N.fbm(p, (46, 22, 8), t.seed + 11, 3)
+        trail = N.fbm(p, (229, 24, 9), t.seed + 13, 3)
+        edge = np.abs(x - .026 + .04 * warp) + .38 * (1.51 - z) - .06 * mid
+        bib = N.step(.246, .094, edge) * N.step(-.076, -.182, y) * upper
+        wet = N.step(-.21, .22, trail + .45 * warp) * bib
+        t.mix(rgb(.302, .196, .05), .75 * bib)
+        t.mix(rgb(.374, .373, .115), .87 * wet)
+        t.h += .0009 * wet
+        t.r = N.mix(t.r, .27, wet)
     # the torn edge: threads
     a = t.alpha + .34 * N.fbm(p, (140, 140, 300), t.seed + 5, 3) * (1 - np.abs(t.alpha - .5) * 2)
     fray = N.step(.95, .6, a) * (t.alpha < .999)
@@ -284,10 +448,17 @@ def shoes(t, name):
     bleed(t, True)
     t.alpha[:] = 1
     t.h += .0004 * n
+    if t.cfg.get('decay'):
+        z = t.p[:, 2]
+        grit = N.fbm(t.p, 134, t.seed + 7, 3)
+        mud = N.step(.17, .03, z + .037 * n) * N.step(-.29, .45, .68 * n + grit)
+        t.mix(rgb(.34, .24, .136), mud * .93)
+        t.r = N.mix(.49 + .19 * n, .82, mud)
+        t.h += .0016 * mud + .0005 * grit
 
 
 def locks(t, name):
-    """The ribbons of long hair: strands along v, the ends are thin."""
+    """Fibres follow v from root (1) to matted, split tip (0)."""
     cfg = t.cfg.get('hair', {})
     u, v = t.uv[:, 0], t.uv[:, 1]
     no = np.floor(u / 1.5 + .01)
@@ -300,6 +471,24 @@ def locks(t, name):
     t.r = np.full(len(u), cfg.get('rough', .38), np.float32) + .1 * fine
     end = N.step(.45, .0, v)
     t.alpha = N.step(.05, .35, .52 + .75 * fine + .5 * thick - 1.25 * end - 1.1 * np.abs(w * 2 - 1) ** 3 - .1 - .5 * cfg.get('thin', 0))
+    if t.cfg.get('decay'):
+        t.r = cfg.get('rough', .74) + .07 * fine
+        edge = np.abs(2 * w - 1 + .095 * np.sin(5 * v + no))
+        fibre = np.sin(62 * w + no * 3.2 + 1.8 * np.sin(4 * v + no))
+        t.ridge = (w - .5) * 1.48 + .21 * fine + .13 * fibre
+        length = .12 + .14 * edge + .10 * thick + .075 * fine + .04 * fibre
+        density = .78 - edge ** 2 + .34 * fine + .11 * thick + .26 * fibre
+        t.alpha = N.step(.08, .31, density) * N.step(length - .08, length + .07, v)
+        t.alpha *= N.step(1, .75, edge) * N.step(1, .82, v)
+        t.alpha *= N.step(-.96, -.31, .76 * fibre + .34 * fine)
+        t.c *= (.57 + .39 * (1 - v) + .12 * (no % 3) + .25 * fibre)[:, None]
+        if t.info['notes'].get(name, {}).get('solid'):
+            # Break up the tip and split each matted bundle into fine
+            # trailing hairs without perforating the root.
+            t.alpha = N.step(-.04, .065, v - .11 + .16 * fibre + .19 * fine - .11 * edge)
+            t.ridge = .26 * fibre + .23 * fine
+            t.r = .83 + .06 * fine
+            t.c *= (.85 + .25 * fine + .24 * fibre)[:, None]
     t.h += .0005 * fine
     bleed(t, True)
 
@@ -327,6 +516,9 @@ def teeth(t, name):
     n = N.fbm(t.p, 90, t.seed, 4)
     if name == 'tongue':
         t.c = s.mean(1, keepdims=True) * rgb(.55, .22, .24) + .04 * n[:, None]
+        if t.cfg.get('decay'):
+            t.c *= rgb(.57, .70, .83)
+            t.h += .0011 * n
     else:
         gum = N.step(.10, .25, s[:, 0] - s[:, 1])
         t.c = N.mix(s * rgb(.72, .60, .38), rgb(.27, .07, .07), gum)
@@ -403,7 +595,13 @@ def paint(look):
         on = t.on
         if kd == 'locks':
             t.ao[:], nrm[on] = .85, (0, 0, 1)
+            if t.cfg.get('decay'):
+                nrm[on, 0] = t.ridge
         ao = np.clip(t.ao, 0, 1) ** t.cfg.get('ao', 1.0)
+        if t.cfg.get('decay') and kd in ('teeth', 'eyes'):
+            ao = .67 + .33 * ao
+            if kd == 'teeth':
+                t.c = np.clip(t.c * 1.31 + .04, 0, 1)
         # a part of the occlusion goes into the colour: the game has no light that shows it at night
         t.c = t.c * (.55 + .45 * ao)[:, None]
         col[on] = np.c_[np.clip(t.c, 0, 1), np.clip(t.alpha, 0, 1)]
@@ -432,14 +630,15 @@ def paint(look):
     save_png(os.path.join(CACHE, f'{look}_col.png'), spread(col, on, 10))
     save_png(os.path.join(CACHE, f'{look}_nrm.png'), spread(nrm * .5 + .5, on, 10))
     save_png(os.path.join(CACHE, f'{look}_orm.png'), spread(orm, on, 10))
-    k = max(res // 256, 1)
     glow = np.zeros((res, res, 3), np.float32)
-    if 'eyes' in info['order']:
-        e = part == info['order'].index('eyes')
+    lights = info['paint'].get('luminous', ['eyes'])
+    indices = [info['order'].index(k) for k in lights if k in info['order']]
+    if indices:
+        e = np.isin(part, indices)
         glow[e] = col[e][:, :3]
         glow = spread(glow, e, 3) * spread(e[..., None].astype(np.float32), e, 3)
         glow[~e & (np.abs(glow - glow[0, 0]).sum(-1) < 1e-6)] = 0
-    save_png(os.path.join(CACHE, f'{look}_emi.png'), glow.reshape(res // k, k, res // k, k, 3).max((1, 3)))
+    save_png(os.path.join(CACHE, f'{look}_emi.png'), glow)
     _tex.clear()        # up to 270 MB for each source texture
 
 

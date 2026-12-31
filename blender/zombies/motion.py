@@ -349,8 +349,57 @@ class Clip:
         self.turn(f'hand_{s}', palm, np.multiply(side, k), True)
         return self
 
+    def grasp(self, s, curl=.3, spread=0., claw=0., seed=0, plant=0.):
+        """Bend towards the palm. A weight-bearing hand spreads out flat.
+
+        The rest fingers already curve by different amounts. Work in a
+        basis at the wrist, with each joint measured from the preceding
+        phalanx. The thumb swings across the index finger as the fist closes.
+        """
+        r = self.rig
+        hand = f'hand_{s}'
+        forward = r.way(hand)
+        across = r.h(f'index_01_{s}') - r.h(f'pinky_01_{s}')
+        palm = Q.unit(np.cross(forward, across)) * (1 if s == 'l' else -1)
+        radial = Q.unit(across - forward * across.dot(forward))
+        wrist = self.g(hand)
+        free = 1. - np.clip(np.broadcast_to(plant, (self.n,)), 0., 1.)
+        fan = np.clip(np.asarray(spread), 0., 1.) * free + .58 * (1. - free)
+        tip = np.clip(np.asarray(claw), 0., 1.)
+        bend = np.clip(np.broadcast_to(curl, (self.n,)), 0., 1.)
+        rng = np.random.default_rng(seed + (s == 'r'))
+        for i, digit in enumerate(FINGERS[1:]):
+            # The little finger closes more tightly, the index follows.
+            weight = np.clip(bend * (.955 + i * .032) * rng.uniform(.97, 1.03), 0., 1.)
+            lateral = (.24, .035, -.145, -.37)[i] * fan * (1. - .68 * free * weight)
+            ray = Q.unit(forward + lateral[:, None] * radial)
+            hinge = np.cross(ray, palm)
+            knuckle = 1. + free * (7. + 69. * weight - 4. * tip)
+            middle = free * np.minimum(102., 7. + 84. * weight + 28. * tip)
+            end = free * np.minimum(69., 3. + 56. * weight + 17. * tip)
+            angle = 0.
+            for j, flexion in enumerate((knuckle, middle, end), 1):
+                b = f'{digit}_0{j}_{s}'
+                angle += flexion
+                rest = Q.between(r.way(b), ray)
+                self.g(b)[:] = Q.mul(wrist, Q.mul(Q.axis(hinge, angle), rest))
+
+        reach = bend * free
+        for j, (open_, shut, flat) in enumerate((
+            ((.42, .69, .56), (.64, .17, .75), (.43, .9, .06)),
+            ((.74, .44, .48), (.71, -.54, .45), (.87, .49, .08)),
+            ((.84, .19, .40), (.54, -.84, .03), (.97, .23, .03)),
+        ), 1):
+            b = f'thumb_0{j}_{s}'
+            basis = (np.outer(free - reach, open_) + np.outer(reach, shut) + np.outer(1. - free, flat))
+            ray = Q.unit(basis @ np.stack((forward, radial, palm)))
+            self.g(b)[:] = Q.mul(wrist, Q.between(r.way(b), ray))
+        return self
+
+
     def fingers(self, s, curl=.3, spread=0.0, claw=0.0, seed=0):
-        """curl 0 flat .. 1 fist; claw: the last joints more than the first."""
+        """Legacy relative bends. Negative curl goes towards the palm.
+        Use grasp() for a pose specified from flat to a closed fist."""
         r = self.rig
         k = 1 if s == 'l' else -1
         f = r.way(f'hand_{s}')
@@ -371,7 +420,7 @@ class Clip:
             self.turn(f'thumb_0{i}_{s}', ax, np.multiply(curl, a) + np.multiply(claw, a * .4), True)
         return self
 
-    def foot_at(self, s, ball, pitch=0.0, yaw=0.0, lift_toe=None, pole=None, roll=0.0, heel=True):
+    def foot_at(self, s, ball, pitch=0.0, yaw=0.0, lift_toe=None, pole=None, roll=0.0, heel=True, heel_depth=.3):
         """The foot: `ball` (n, 3) = the place of the ball joint over the floor when it lies flat (x, y; z = lift), `pitch`
         > 0 the heel is up (the foot turns about the ball), < 0 the toes are up (about the heel). Returns how far the
         leg is too short."""
@@ -385,7 +434,7 @@ class Clip:
         qy = Q.axis(Z, yaw)
         qr = Q.axis(Y, np.broadcast_to(np.asarray(roll, float), (n,)) * k)
         qp = Q.mul(Q.mul(qy, qr), Q.axis(X, pitch))
-        heel_off = np.array([0, a0[1] - b0[1] + .3 * r.ankle, -b0[2]])
+        heel_off = np.array([0, a0[1] - b0[1] + heel_depth * r.ankle, -b0[2]])
         up = (pitch < 0)[:, None]
         ankle_ball = base + Q.rot(qp, a0 - b0)
         hp = base + Q.rot(qy, heel_off)
@@ -415,14 +464,17 @@ class Clip:
             self.P[:, 2] -= smooth(widen(need, 3, self.loop), 2.0, self.loop)
         return self
 
-    def ankle_of(self, s, ball, pitch=0.0, yaw=0.0):
-        """Where foot_at puts the ankle."""
+    def ankle_of(self, s, ball, pitch=0.0, yaw=0.0, heel_depth=.3):
+        """Use the same heel / ball pivot in the reach test and in foot_at."""
         r = self.rig
         k = 1 if s == 'l' else -1
-        a0, b0 = r.h(f'foot_{s}'), r.h(f'ball_{s}')
-        q = Q.mul(Q.axis(Z, np.broadcast_to(np.asarray(yaw, float) * k, (self.n,))),
-                  Q.axis(X, np.maximum(np.broadcast_to(np.asarray(pitch, float), (self.n,)), 0)))
-        return np.broadcast_to(ball, (self.n, 3)) + (0, 0, b0[2]) + Q.rot(q, a0 - b0)
+        a, b = r.h(f'foot_{s}'), r.h(f'ball_{s}')
+        yaw = Q.axis(Z, np.broadcast_to(np.asarray(yaw, float) * k, (self.n,)))
+        pitch = np.broadcast_to(np.asarray(pitch, float), (self.n,))
+        q = Q.mul(yaw, Q.axis(X, pitch))
+        heel = np.array([0, a[1] - b[1] + heel_depth * r.ankle, -b[2]])
+        pivot = np.where((pitch < 0)[:, None], heel, 0.)
+        return np.broadcast_to(ball, (self.n, 3)) + (0, 0, b[2]) + Q.rot(yaw, pivot) + Q.rot(q, a - b - pivot)
 
     def close(self):
         """The last frame of a loop is its first one."""

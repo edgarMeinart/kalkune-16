@@ -22,7 +22,25 @@ pack() {
   if [ ${#ONLY[@]} -gt 0 ] && [[ ! " ${ONLY[*]} " == *" $name "* ]]; then return 0; fi
   [ -f "$RAW/$name" ] || { echo "pack_glb.sh: missing $RAW/$name (run the Blender build)" >&2; exit 1; }
   "$GLTFPACK" -i "$RAW/$name" -o "$PUB/$name" "${KEEP[@]}" "$@"
+  # Use a smaller lossless encoding when Bun has Zstandard support.
+  # Keep the existing shared gore file byte-identical.
+  if [[ "$name" == zombies_*.glb && "$name" != zombies_gore.glb ]] && command -v bun >/dev/null; then
+    bun "$ROOT/tools/pack_zombie_normals.mjs" "$PUB/$name"
+  fi
 }
+# Specialists have their own output tree. Even a full ordinary pack skips them.
+if [[ ${1:-} == --specialists ]]; then
+  shift
+  RAW="$RAW/specialists"
+  PUB="$RAW/pack"
+  mkdir -p "$PUB"
+  ONLY=()
+  for role in "$@"; do
+    [[ "$role" =~ ^[a-z]+$ ]] || exit 1
+    pack "zombies_$role.glb" -tu normal -tq normal 6 -ac -af 30 -ar 14
+  done
+  exit 0
+fi
 pack k16.glb     -tu normal,attrib
 pack kvartal.glb -tu normal,attrib
 pack lights.glb  -tu normal,attrib
