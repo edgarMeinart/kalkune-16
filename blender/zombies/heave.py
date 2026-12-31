@@ -61,6 +61,9 @@ class Heaver(Rider):
                 p[f'N{s}'] = np.where(on[:, None], n, p[f'N{s}'])
                 p[f'D{s}'] = np.where(on[:, None], np.stack([np.full(len(t), .1), n[:, 2] * -1, n[:, 1] * -1], 1), p[f'D{s}'])
                 p[f'G{s}'] = np.where(on, 1.0, p[f'G{s}'])
+        # Rider can relax a grip while solving the arms. Preserve the
+        # original contact window for the independent surface check.
+        self.braced = {s: p[f'G{s}'] > .98 for s in 'lr'}
         return p
 
     def stand(self, **k):
@@ -186,7 +189,7 @@ class Heaver(Rider):
             (h, dict(P=(.02, .66, 2.04), rot=(68, 6, 0), spine=(24, 14, 0), head=(-34, 0, 0), Ar=(-.10, x - .02, BARREL), Nr=(0, 0, 1), Dr=(0, 1, 0), Gr=1.0)),
             (h + .10, dict(P=(.02, .66, 2.08), rot=(70, 6, 0), Ar=(-.12, x - .06, 1.96))),
             (h + .36, dict(P=(0, .60, 1.96), rot=(44, 0, 0), spine=(18, 0, 0), head=(-26, 0, 0), Gr=0.0, ar=(.46, 1.10, 1.95), dr=(0, .9, -.2), nr=(0, 0, -1), cr=.4, fl=(.28, -.34, -1.0), tl=50.0)),
-            (h + .64, dict(P=(.04, .22, 1.50), rot=(22, 0, 0), spine=(16, 0, 0), Al=(.36, x - 1.02, 1.74), Nl=(0, -.72, .69), Dl=(.1, .69, .72), Ar=(-.36, x - 1.02, 1.74), Nr=(0, -.72, .69), Dr=(.1, .69, .72), Gr=1.0, fl=(.26, -.16, -1.16), tl=35.0)),
+            (h + .64, dict(P=(.04, .22, 1.50), rot=(22, 0, 0), spine=(16, 0, 0), Al=(.36, x - 1.02, 1.74), Nl=(0, -.72, .69), Dl=(.1, .69, .72), Ar=(-.36, x - 1.02, 1.74), Nr=(0, -.72, .69), Dr=(.1, .69, .72), Gr=1.0, fl=(.26, -.16, -1.08), tl=24.0)),
             (h + .84, dict(P=(.04, .02, 1.20), rot=(12, 0, 0), Wl=1.0, Fl=(.30, .02, .13), tl=0.0, Gl=.3, Gr=.3, Fr=(-.32, .30, .80))),
             (h + 1.04, dict(P=(0, -.02, 1.08), rot=(14, 0, 0), spine=(18, 0, 0), Gl=0.0, Gr=0.0, Fr=(-.30, -.10, .13), **side(a=(.55, .36, 1.2), d=(.1, .5, -.9), n=(-.6, .4, -.3), c=.5))),
             (h + 1.30, self.stand()), (GUN_UP['T'], self.stand())])

@@ -73,7 +73,7 @@ def check(folder, only):
                 wrong = part > 1.5 or deep > .13 or g > .055 or jump > (15 if name in K.CLIMBS else 17) or free > .12 or (name in K.CLIMBS and v[..., 1].min() < -.08)
                 bad += wrong
                 print('FAIL' if wrong else 'ok  ', f'{rig:4} {name:9} {title:9} in the vehicle {deep:.3f} m at {i / 30:.2f} s ({d.r.bones[owner[dd[i].argmax()]]}), {part:.1f} % over 4 cm; hands and feet {g:.3f} m off'
-                      f' ({np.nanargmax(np.nanmax(np.abs(gap), 1)) / 30 if g else 0:.2f} s); free {free:.2f}; ground {v[..., 1].min():.3f}; quickest {jump:.1f} m/s ({d.r.bones[j[1]]} {j[0] / 30:.2f} s)')
+                      f' ({np.nanargmax(np.abs(gap)) // gap.shape[1] / 30 if g else 0:.2f} s); free {free:.2f}; ground {v[..., 1].min():.3f}; quickest {jump:.1f} m/s ({d.r.bones[j[1]]} {j[0] / 30:.2f} s)')
                 c.way = keep
     return bad
 
@@ -225,4 +225,4 @@ if __name__ == '__main__':
     elif args[0] == 'make':
         make(*args[1:3])
     else:
-        sys.exit(check(args[1], args[2:]) > 0)
+        sys.exit(int(check(args[1], args[2:]) > 0))

@@ -54,15 +54,22 @@ def check(folder, only):
         for j, s in enumerate('lr'):
             palm = H[:, r.idx[f'hand_{s}']] + Q.rot(c.G[:, r.idx[f'hand_{s}']], m.palm[s])
             q = Q.rot(m.way_turn(c), palm) * (1, -1, 1) + c.way[:, :3]
-            far[:, j] = np.where(m.p[f'G{s}'] > .98, np.linalg.norm(q - m.p[f'A{s}'], axis=1), np.nan)
-            wants = (m.p[f'G{s}'] > .85) & (m.p[f'G{s}'] < .95)
+            # The approach and release also interpolate through 0.9.
+            # Test every requested grip even if IK lowered its weight.
+            braced = m.braced[s] | (m.p[f'G{s}'] > .98)
+            if 'hands' in k:
+                a, b = k['hands']
+                braced[round(30 * a):round(30 * b) + 1] = True
+            far[:, j] = np.where(braced, np.linalg.norm(q - m.p[f'A{s}'], axis=1), np.nan)
+            far[braced & ~np.isfinite(far[:, j]), j] = np.inf
+            wants = far[:, j] > .04
             foot = Q.rot(m.way_turn(c), H[:, r.idx[f'foot_{s}']]) * (1, -1, 1) + c.way[:, :3]
             far[:, 2 + j] = np.where(m.p[f'W{s}'] > .98, np.linalg.norm((foot - m.p[f'F{s}'])[:, :2], axis=1), np.nan)
             if wants.any():
                 print(f'     {name}: hand {s} out of reach at', np.round(np.nonzero(wants)[0] / 30, 2))
         speed = np.linalg.norm(np.diff(h, axis=0), axis=2) * 30
         j = np.unravel_index(speed.argmax(), speed.shape)
-        off = np.nanmax(far[:, :2])
+        off = np.nanmax(far[:, :2]) if np.isfinite(far[:, :2]).any(axis=0).all() else np.inf
         feet = np.nanmax(far[6:-12, 2:])
         wrong = off > .04 or dd.max() > .14 or v[..., 1].min() < -.07 or speed.max() > 26
         bad += wrong
@@ -120,4 +127,4 @@ if __name__ == '__main__':
     elif args[0] == 'sheets':
         sheets(args[1], args[2:])
     else:
-        sys.exit(check(args[1], args[2:]) > 0)
+        sys.exit(int(check(args[1], args[2:]) > 0))

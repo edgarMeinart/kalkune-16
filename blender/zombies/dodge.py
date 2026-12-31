@@ -67,7 +67,7 @@ class Dodger:
             v = np.concatenate([np.repeat(v[:1], lag), v[:-lag]])
             loose = np.clip(smooth(v, 1.0, False) * -14, -45, 45)
         c.wrist(s, 8 + loose + (self.at(c, flex) if flex else 0), 12)
-        c.fingers(s, self.at(c, curl), .35, claw, 31)
+        c.grasp(s, self.at(c, curl), .35, claw, 31)
         return c
 
     def feet(self, c, l, r, keep=.985):
@@ -119,7 +119,9 @@ class Dodger:
         f = r.way(f'hand_{s}')
         across = Q.unit(r.h(f'index_01_{s}') - r.h(f'pinky_01_{s}'))
         palm = Q.unit(np.cross(f, across)) * k
-        flat = Q.mul(Q.frame(np.array([.35 * k, -1, -.75]), np.array([0, .75, -1.0])), Q.conj(Q.frame(f, palm)))
+        # Uncurl the wrist as the palm takes the fall. Let the full
+        # distal phalanges rest on the ground with the palm.
+        flat = Q.mul(Q.frame(np.array([.35 * k, -1, -.26]), np.array([0, .26, -1.0])), Q.conj(Q.frame(f, palm)))
         c.set(f'hand_{s}', Q.slerp(old, np.broadcast_to(flat, old.shape), w))
         c.palms = getattr(c, 'palms', []) + [(s, a, b)]
         return c

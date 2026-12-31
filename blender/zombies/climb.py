@@ -140,6 +140,11 @@ class Climber(Maker):
         """The frames in which a palm lies on the rim."""
         return np.abs(np.hypot(np.hypot(palm[:, 0], palm[:, 1]) - self.rim, palm[:, 2])) < 1e-3
 
+    def pressure(self, s, p, on):
+        """Open the hand as it approaches a support. Stay flat while loaded."""
+        held = on.astype(float)
+        return np.maximum(held, smooth(widen(held, 1, False), .84, False)) if len(held) > 5 else held
+
     def arms(self, c, p):
         r, n = self.r, c.n
         want = {}
@@ -167,7 +172,10 @@ class Climber(Maker):
             a, b, e = r.h(f'upperarm_{s}'), r.h(f'lowerarm_{s}'), r.h(f'hand_{s}')
             c.limb(f'upperarm_{s}', f'lowerarm_{s}', f'hand_{s}', want[s][0], p[f'e{s}'] * (k, -1, 1), np.cross(b - a, e - b))
             c.set(f'hand_{s}', want[s][1])
-            c.fingers(s, p[f'c{s}'], .5, .3, 11)
+            curl = p[f'c{s}']
+            # Fists stay shut through impact. An open palm bears weight.
+            flat = self.pressure(s, p, on[s]) * (1. - ease((curl - .8) / .17))
+            c.grasp(s, curl, .5, .3, 11, flat)
 
     def legs(self, c, p):
         r = self.r
@@ -387,7 +395,7 @@ class Climber(Maker):
         c.spine(-16 * still, 0, 0).neck(26 * still, 0, 10 * still + 3 * jitter(n, 67, 2, 5) * still)
         for s, k in (('l', 1), ('r', -1)):
             c.hand_to(s, np.stack([.06 + .10 * (1 - still), .12 + 0 * t, -.97 + 0 * t], 1), (.5, -.9, -.2))
-            c.fingers(s, .12, .1, .1, 71)
+            c.grasp(s, .12, .1, .1, 71)
             c.turn(f'thigh_{s}', X, (4 if s == 'l' else -6) * still).turn(f'foot_{s}', X, 58 * still, True)
         c.blend(self.base.frame(0, n), ease((t - .84) / .16))
         c.P[:, 2] += up

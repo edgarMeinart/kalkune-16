@@ -174,6 +174,9 @@ class Rider(Climber):
         c.way, c.holds = way, {k: p[k] for k in ('Gl', 'Gr', 'Wl', 'Wr', 'tl', 'tr')}
         return c
 
+    def pressure(self, s, p, on):
+        return np.clip(self.p[f'G{s}'], 0., 1.)
+
     def arms(self, c, p):
         r, n = self.r, c.n
         # a hand that holds a place out of reach pulls the body along the plate, and down only a little
@@ -276,6 +279,17 @@ class Rider(Climber):
         for s, k in (('l', 1), ('r', -1)):
             h, a = put((HAND[0] * k, HAND[1], 0)), put((ANKLE[0] * k, GO_ANKLE if go else ANKLE[1], ANKLE[2]))
             if place.car is not None:
+                if go and place.car == BTR and place.yaw == 180 and place.top(*a[:2]) > 1.2:
+                    # Clear the lip of the driver's hatch with the shin. The
+                    # ankle has to land on its far side before the hip passes.
+                    if place.top(a[0], a[1] + .18) > place.top(*a[:2]) + .035:
+                        a[1] += .21
+                    # Catch the high side of the hatch instead of reaching
+                    # through it. Keep the palm clear of the seam on top.
+                    if place.top(h[0], h[1] - .21) > place.top(*h[:2]) + .14:
+                        h[1] -= .21
+                    elif abs(place.top(h[0], h[1] + .015) - place.top(*h[:2])) > .038:
+                        h[1] += .045
                 h[2] = place.top(h[0], h[1])
                 a[2] = place.top(a[0], a[1]) + ANKLE[2] - .02 if abs(place.top(a[0], a[1]) - z) < .45 else a[2]
             out.update({f'A{s}': tuple(h), f'G{s}': 1.0, f'F{s}': tuple(a), f'W{s}': 1.0, f't{s}': float(BACK), f'c{s}': .3, f'e{s}': (.9, -.4, .3), f'k{s}': (.15, 1, -.5)})
@@ -390,19 +404,21 @@ class Rider(Climber):
         far = lambda o, d: (o, on + d, H(o, on + d))
         flat = H(0, on + .2)
         tall = h > 1.7
+        # Keep the trailing boot back while the hands pull the trunk up.
+        # Bring the hips over the knees only after both shins clear the lip.
         steps = [
             (0, self.base_pose()),
             (.25, dict(P=(0, .02, .74), rot=(12, 0, 0), spine=(20, 0, 0), head=(-34, 0, 0), al=(.26, .10, .80), ar=(.26, .12, .82), cl=.2, cr=.2)),
             (.46, dict(P=(0, .05, .98 if tall else .90), rot=(0, 0, 0), spine=(-6, 0, 0), head=(-24, 0, 0), al=(.24, .34, h + .10), ar=(.24, .36, h + .14), dl=(0, .4, 1), dr=(0, .4, 1), cl=.05, cr=.05, tl=40.0, tr=35.0, Fl=(.11, 0, .25), Fr=(-.11, .02, .23))),
             (.60, dict(P=(0, .08, h - .92 if tall else .92), Al=g(.25), Ar=g(-.25), Gl=1.0, Gr=1.0, cl=.6, cr=.6, spine=(4, 0, 0), head=(-10, 0, 0), Wl=0.0, Wr=0.0, fl=(.11, -.12, -.70), fr=(.11, .02, -.67), tl=55.0, tr=50.0)),
             (.84, dict(P=(.02, min(.02, hold - .50), max(h - .80, .90)), rot=(-6 if tall else 2, 5, 0), spine=(-4 if tall else 8, 4, 0), head=(-20, 0, 8), fl=(.12, -.02, -.70), fr=(.12, -.16, -.76), tl=40.0)),
-            (1.10, dict(P=(-.02, hold - (.44 if tall else .50), h - .30), rot=(8 if tall else 18, -5, 0), spine=(14 if tall else 24, -4, 0), head=(-20, 0, -6), fl=(.12, -.20, -.74), fr=(.14, -.06, -.66), el=(1, -.3, .6), er=(1, -.3, .6), kr=(.4, 1, .1))),
+            (1.10, dict(P=(-.02, hold - (.44 if tall else .50), h - .30), rot=(8 if tall else 18, -5, 0), spine=(14 if tall else 24, -4, 0), head=(-20, 0, -6), fl=(.12, -.20, -.74), fr=(.14, -.16, -.66), el=(1, -.3, .6), er=(1, -.3, .6), kr=(.4, 1, .1))),
             (1.36, dict(P=(0, on - .32, flat + .03), rot=(48, 4, 0), spine=(20, 4, 0), head=(-26, 8, 0), fl=(.13, -.22, -.72), fr=(.20, -.16, -.68), tl=70.0, tr=70.0)),
             (1.49, dict(P=(.03, on - .20, flat + .14), Al=(.27, (hold + on + .38) / 2, flat + .12), Gl=.6, fr=(.30, .04, -.35), tr=100.0)),
             (1.62, dict(P=(.05, on - .10, flat + .22), rot=(66, 6, 8), spine=(8, 4, 0), head=(-26, 0, 0), Al=far(.27, .38), Gl=1.0, cl=.4, Wr=1.0, Fr=(-.30, on - .16, H(-.26, on) + .04), tr=120.0, kr=(1, .5, .2))),
             (1.74, dict(P=(.04, on + .02, flat + .33), Ar=(-.27, (hold + on + .54) / 2, flat + .12), Gr=.6)),
             (1.86, dict(P=(.03, on + .14, flat + .42), rot=(64, 0, 4), spine=(14, 0, 0), head=(-22, -8, 0), Ar=far(-.27, .54), Gr=1.0, Fr=(-.17, on, H(-.17, on) + .075), tr=150.0, kr=(.3, 1, -.2), Wl=1.0, Fl=(.15, on - .30, flat - .16), tl=110.0)),
-            (2.06, dict(P=(0, on + .28, flat + .47), rot=(66, 0, 0), spine=(14, 0, 0), Fl=(.14, on + .04, H(.14, on + .04) + .075), tl=float(BACK), tr=float(BACK), kl=(.2, 1, -.4)))]
+            (2.06, dict(P=(0, on + .213, flat + .484), rot=(66, 0, 0), spine=(14, 0, 0), Fl=(.14, on + .04, H(.14, on + .04) + .075), tl=float(BACK), tr=float(BACK), kl=(.65, 1, -.4), kr=(.65, 1, -.2)))]
         roots = {0: (0, 0), .25: (0, 0), .46: (0, 0), .60: (.02, .1), .84: (.03, .16), 1.10: (.12, h * .35), 1.36: (on * .6, flat * .62), 1.49: (on * .8, flat * .76), 1.62: (on, flat * .88), 1.74: (on + .12, flat * .95), 1.86: (on + .24, flat), 2.06: (on + .36, H(0, on + .3))}
         for x, s in steps:
             s['way'] = (0, *map(float, roots[x]), 0, 0)
@@ -441,7 +457,7 @@ class Rider(Climber):
         put = lambda p: tuple(Q.rot(q, np.array([p[0], -p[1], p[2]], float)) * (1, -1, 1) + (o, f, z))
         out = dict(P=put((0, -.14, .135)), rot=(86, 0, 0), spine=(4, 0, 0), head=(62, 0, 0))
         for s, k in (('l', 1), ('r', -1)):
-            out.update({f'A{s}': put((.20 * k, .84, -.36)), f'a{s}': (.20, .84, -.36), f'G{s}': 0.0, f'd{s}': (.1, .1, -1), f'n{s}': (-.3, -1, 0), f'c{s}': .5, f'e{s}': (1, .5, .1),
+            out.update({f'A{s}': put((.37 * k, 1.04, -.23)), f'a{s}': (.37, 1.04, -.23), f'G{s}': 0.0, f'd{s}': (.1, .1, -1), f'n{s}': (.15, 1, 0), f'c{s}': .5, f'e{s}': (1, .5, .1),
                         f'F{s}': put((.17 * k, -.98, -.12)), f'W{s}': 1.0, f't{s}': 160.0, f'k{s}': (.5, .4, -1)})
         return out
 
@@ -450,8 +466,8 @@ class Rider(Climber):
             return self._sight
         pl = Place(BTR, np.add(TURRET, SLOTS[BTR][5]['turret']), 0)
         a = {**self.base_pose(), **self.lie((0, 0, 0, 0, 0))}
-        steps = [(0, a), (.36, dict(rot=(86, 5, 3), head=(50, 16, 0), al=(.26, .86, -.22), ar=(.12, .84, -.42), cr=.8)), (.80, dict(rot=(86, 0, 0), head=(66, -8, 0), al=(.10, .84, -.40), ar=(.24, .88, -.24), cl=.8, cr=.4)),
-                 (1.20, dict(rot=(86, -5, -3), head=(54, -16, 0), al=(.16, .84, -.44), ar=(.26, .84, -.30))), (1.6, a)]
+        steps = [(0, a), (.36, dict(rot=(86, 5, 3), head=(50, 16, 0), al=(.38, 1.01, -.18), ar=(.35, 1.06, -.26), cr=.8)), (.80, dict(rot=(86, 0, 0), head=(66, -8, 0), al=(.35, 1.06, -.25), ar=(.35, 1.02, -.18), cl=.8, cr=.4)),
+                 (1.20, dict(rot=(86, -5, -3), head=(54, -16, 0), al=(.37, 1.04, -.27), ar=(.37, .98, -.24))), (1.6, a)]
         self._sight = self.clear(lambda: self.ride(1.6, steps, pl, None, None, shake=(2, 3, 5), seed=61, loop=True), pl).close()
         return self._sight
 
@@ -476,37 +492,44 @@ class Rider(Climber):
             (.86, dict(P=(.02, -.23, .30), rot=(46, 5, 3), spine=(22, 6, 0), head=(-22, 12, 8))),
             (1.12, dict(P=(0, -.23, .31), rot=(46, -3, 0), spine=(26, -4, 0), head=(-14, -10, 0), Gl=.6, Gr=.6, Al=(.22, .38, .025), Ar=(-.22, .38, .025), cl=.5, cr=.5))], 71)
 
+    def brace(self, x):
+        """Keep the other knee on the roof when one shoulder winds back.
+        A planted fist beyond reach would pull the whole pelvis forward."""
+        return (x, .68 * self.r.arm, .025)
+
     def fists(self):
         """One fist after the other, quick."""
         def arm(s, k, t):
             return [(t - .16, dict(P=(0, -.24, .37), rot=(50, -8 * k, 0), spine=(24, -20 * k, 0), head=(-6, 8 * k, 0), **{f'G{s}': 0.0, f'a{s}': (.30, .02, 1.10), f'd{s}': (.1, -.2, 1), f'n{s}': (0, 1, .2), f'c{s}': 1.0})),
-                    (t, dict(P=(0, -.24, .30), rot=(49, 8 * k, 0), spine=(32, 12 * k, 0), head=(0, -4 * k, 0), **{f'G{s}': 1.0, f'A{s}': (.12 * k, .42, .025)})),
+                    (t, dict(P=(0, -.24, .30), rot=(49, 8 * k, 0), spine=(32, 12 * k, 0), head=(0, -4 * k, 0), **{f'G{s}': 1.0, f'A{s}': self.brace(.12 * k)})),
                     (t + .09, dict(P=(0, -.24, .30), rot=(50, 9 * k, 0)))]
         return self.flat(1.06, arm('r', -1, HITS[0]) + arm('l', 1, HITS[1]), 73)
 
     def hold(self):
         """The vehicle moves: flat on the plate, the fingers seek an edge, the head up."""
-        low = dict(P=(0, -.20, .27), rot=(62, 0, 0), spine=(16, 0, 0), head=(-34, 0, 0), Al=(.31, .42, 0), Ar=(-.31, .40, 0), cl=.75, cr=.75, Fl=(.17, -.28, .075), Fr=(-.17, -.26, .075), kl=(.7, 1, -.1), kr=(.7, 1, -.1))
+        low = dict(P=(0, -.20, .27), rot=(62, 0, 0), spine=(16, 0, 0), head=(-34, 0, 0), Al=(.31, .33, .004), Ar=(-.31, .31, .004), Dl=(.72, .62, 0), Dr=(.72, .62, 0), cl=.48, cr=.48, Fl=(.17, -.28, .075), Fr=(-.17, -.26, .075), kl=(.7, 1, -.1), kr=(.7, 1, -.1))
         pl = Place(None, (0, 0, 0), 0)
         self.push = None
         s = {**self.base_pose(), **self.seat((0, 0, 0, 0, 0), pl), **low}
-        return self.ride(1.6, [(0, s), (.34, dict(P=(.05, -.19, .27), rot=(62, 5, 5), head=(-30, 14, 0))), (.74, dict(P=(.0, -.22, .28), rot=(60, -3, 0), Ar=(-.33, .44, 0), head=(-38, 0, 0))),
+        return self.ride(1.6, [(0, s), (.34, dict(P=(.05, -.19, .27), rot=(62, 5, 5), head=(-30, 14, 0))), (.74, dict(P=(.0, -.22, .28), rot=(60, -3, 0), Ar=(-.33, .35, .004), head=(-38, 0, 0))),
                                (1.16, dict(P=(-.05, -.19, .27), rot=(63, -6, -5), head=(-30, -14, 0))), (1.6, s)], pl, None, None, shake=(2, 3, 4), seed=77, loop=True).close()
 
     def slide(self, k):
         """`k` 1 = to its left, -1 = to its right, 0 = back: the legs go over the edge first, the fingers scrape along the plate, then it falls on its back."""
         T = 1.0
+        # Pull the boot up before the toes turn down. The local targets
+        # start at the same height as the releasing feet on the plate.
         lie = self.lying
         tuck = dict(Wl=0.0, Wr=0.0, kl=(.6, 1, 0), kr=(.6, 1, 0), tl=30.0, tr=30.0)
         fly = dict(Gl=0.0, Gr=0.0, cl=.1, cr=.1)
         if k:
             a, b = ('l', 'r') if k > 0 else ('r', 'l')
-            steps = [(.12, dict(P=(.05 * k, -.16, .50), rot=(48, 8 * k, -14 * k), spine=(22, -8 * k, -8 * k), head=(-24, -14 * k, 0), cl=.8, cr=.8, Fl=(.15, -.26, .15), Fr=(-.15, -.26, .15))),
+            steps = [(.12, dict(P=(.05 * k, -.16, .50), rot=(48, 8 * k, -14 * k), spine=(22, -8 * k, -8 * k), head=(-24, -14 * k, 0), cl=.47, cr=.47, Al=self.brace(.22), Ar=self.brace(-.22), Fl=(.15, -.22, .28), Fr=(-.15, -.22, .28), fl=(.16, -.10, -.23), fr=(.16, -.10, -.23))),
                      (LEAVES - .10, dict(tuck, P=(.10 * k, -.14, .54), rot=(38, 24 * k, -36 * k), spine=(16, -14 * k, -14 * k), head=(-20, -20 * k, 0), fl=(.22, .20, -.18), fr=(.22, .16, -.20), G=0,
                                          **{f'G{a}': 0.0, f'a{a}': (.62, .20, .50), f'd{a}': (.8, .3, .2), f'n{a}': (0, .2, -1), f'A{b}': (-.12 * k, .36, 0)})),
                      (.60, dict(fly, P=(.10 * k, -.02, .52), rot=(-6, 20 * k, -26 * k), spine=(14, 0, 0), head=(20, 0, 0), al=(.50, .20, .95), ar=(.50, .16, .98), dl=(.5, .4, .8), dr=(.5, .4, .8), fl=(.20, .46, -.46), fr=(.20, .30, -.56)))]
         else:
-            steps = [(.14, dict(P=(0, -.24, .46), rot=(56, 0, 0), spine=(22, 0, 0), head=(-30, 0, 0), cl=.8, cr=.8, Fl=(.15, -.30, .15), Fr=(-.15, -.30, .15), Al=(.24, .33, 0), Ar=(-.24, .33, 0))),
+            steps = [(.14, dict(P=(0, -.24, .46), rot=(56, 0, 0), spine=(22, 0, 0), head=(-30, 0, 0), cl=.8, cr=.8, Fl=(.15, -.30, .27), Fr=(-.15, -.30, .27), Al=(.24, .33, 0), Ar=(-.24, .33, 0))),
                      (LEAVES - .10, dict(tuck, P=(0, -.30, .53), rot=(40, 0, 6), spine=(24, 6, 0), head=(-34, 0, 0), Gl=0.0, Gr=0.0, al=(.26, .46, .26), ar=(.26, .42, .30), dl=(0, .8, -.2), dr=(0, .8, -.2), fl=(.20, .16, -.20), fr=(.20, .10, -.22))),
                      (.60, dict(fly, P=(0, -.20, .52), rot=(-12, 0, 6), spine=(16, 0, 0), head=(16, 0, 0), al=(.40, .40, 1.05), ar=(.44, .36, 1.10), dl=(.3, .6, .7), dr=(.3, .6, .7), fl=(.18, .48, -.44), fr=(.18, .32, -.56)))]
         for _, x in steps:
@@ -517,7 +540,7 @@ class Rider(Climber):
     def thrown(self):
         """The plate goes away under it: it flies with arms and legs in the air, over the back, and falls on it."""
         T = 1.0
-        steps = [(.12, dict(P=(0, -.10, .48), rot=(16, 10, 10), spine=(0, 10, 0), head=(-20, 0, 0), Gl=0.0, Gr=0.0, al=(.46, .36, .66), ar=(.50, .30, .74), cl=.05, cr=.05, Fl=(.16, -.24, .16), Fr=(-.16, -.24, .16))),
+        steps = [(.12, dict(P=(0, -.10, .48), rot=(16, 10, 10), spine=(0, 10, 0), head=(-20, 0, 0), Gl=0.0, Gr=0.0, al=(.46, .36, .66), ar=(.50, .30, .74), cl=.05, cr=.05, Fl=(.16, -.24, .255), Fr=(-.16, -.24, .255))),
                  (.30, dict(P=(0, -.06, .66), rot=(-20, 20, 22), spine=(-14, 14, 8), head=(-10, 10, 0), al=(.66, .06, 1.10), ar=(.60, .22, 1.30), dl=(.8, 0, .6), dr=(.6, .3, .8), Wl=0.0, Wr=0.0, fl=(.22, .26, -.34), fr=(.28, .02, -.40), tl=30.0, tr=60.0, kl=(.4, 1, 0), kr=(.6, 1, 0))),
                  (.60, dict(P=(0, 0, .60), rot=(-62, 10, 10), spine=(10, -8, 0), head=(26, 0, 0), al=(.62, .30, .70), ar=(.66, .10, .80), fl=(.24, .52, -.40), fr=(.20, .30, -.58), kl=(.2, 1, .4))),
                  (T, dict(P=(0, 0, .30), rot=(-86, 0, 0), spine=(4, 0, 0)))]

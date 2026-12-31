@@ -4,6 +4,8 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-30
 
+- The Glutton shifts its weight to spare the open side of its belly. Its fingers brace the torn ribs before it spits. [Details](changelog/2026-12-30-zombie-glutton.md)
+
 - The Siren hides one cheek behind her wrist. A parting in her wet hair shows the other eye and the torn mouth. [Details](changelog/2026-12-30-zombie-siren.md)
 
 - The Brute carries a plated right shoulder into its charge. Its slam hits the ground at the time of the shock, and the other hand catches the fall one frame later. [Details](changelog/2026-12-30-zombie-brute.md)

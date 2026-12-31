@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-// Run through agent_queue.py run chrome (exclusive for bench). Arguments: Godot checkout, output directory, shots|before|range|cuts|portraits|bench, optional look(s).
+// Run through agent_queue.py run chrome (exclusive for bench). Arguments: Godot checkout, output directory, shots|before|range|cuts|portraits|lineup|bench, optional look(s).
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
@@ -117,6 +117,39 @@ async function shots() {
   }
 }
 
+// All roots lie on the same 15 m arc. Leave the sights between two actors.
+async function lineup() {
+  const groups = [
+    ['avg_worker', 'avg_vest', 'avg_jacket', 'avg_suit', 'avg_maimed', 'avg_crawler'],
+    ['thin_ribs', 'thin_jaw', 'thin_lurker', 'fem_sport', 'fem_blouse', 'fem_scream'],
+    ['fat_shirt', 'fat_bare', 'brute', 'siren', 'glutton'],
+  ];
+  await hour(12);
+  for (const yaw of [.18, -2.35]) {
+    const ex = x + 15 * Math.sin(yaw), ez = z + 15 * Math.cos(yaw);
+    const ey = await floor(ex, ez);
+    await gd(`player.place(Vector3(${ex},${ey},${ez}),${yaw})`);
+    await gd(`player.set("pitch",${Math.atan2(await floor(x, z) - 1 - ey - 1.6, 15)})`);
+    await Bun.sleep(850);
+    for (const [row, group] of groups.entries()) {
+      await gd(`${zs}.clear()`);
+      for (const [i, id] of group.entries()) {
+        const [k, v] = choose(looks.find(l => l.id === id));
+        const angle = yaw - Math.asin((i - 2.5) * 1.7 / 15);
+        const a = ex - 15 * Math.sin(angle), d = ez - 15 * Math.cos(angle);
+        const y = await floor(a, d);
+        const body = `${h}.bodies[${i}]`;
+        await gd(`${h}.create(${k},${v})`);
+        await gd(`${body}.pose("${k === 3 ? 'CrawlIdle' : 'Idle1'}",0.0)`);
+        await gd(`${h}.move(${body},0.12,Vector3(${a},${y},${d}),${angle + Math.PI})`);
+        if (await gd(`${body}.look.id`) !== id) throw Error(`Wrong look for ${id}`);
+        console.log('lineup', id, 'root', a, y, d, 'level', await gd(`${body}.level`));
+      }
+      await shot(`lineup-${yaw > 0 ? 'north' : 'south'}-${row}`);
+    }
+  }
+}
+
 async function bench() {
   const y = await floor(x, z);
   await hour(12);
@@ -143,10 +176,18 @@ async function bench() {
   console.log('visible LOD 0/1/2', distribution, 'bodies', await gd(`${h}.bodies.size()`));
   if (distribution.reduce((a, b) => a + b) !== 128) throw Error('Some actors are off camera');
   await shot('crowd');
+  // The HUD can stay at 1280 × 720 while the game lowers the 3D resolution.
+  // Read the actual world viewport outside each timed interval.
+  const fullSize = async () => {
+    const size = await gd('module("environment").view.size');
+    if (size !== '(1280, 720)') throw Error('Crowd rendered at ' + size);
+  };
+  await fullSize();
   for (let run = 0; run < 7; run++) {
     const f = await page.frames(500);
     console.log('bench', run, 'median', f[250], 'p95', f[475], 'primitives', await gd('RenderingServer.get_rendering_info(1)'), 'draws', await gd('RenderingServer.get_rendering_info(2)'));
     await Bun.write(join(out, `frames-${run}.json`), JSON.stringify(f));
+    await fullSize();
   }
 }
 try {
@@ -161,6 +202,7 @@ try {
   console.log(await page.eval(`(() => {const g=document.querySelector("canvas").getContext("webgl2");
     return g.getParameter(g.getExtension("WEBGL_debug_renderer_info").UNMASKED_RENDERER_WEBGL);})()`));
   if (mode === 'bench') await bench();
+  else if (mode === 'lineup') await lineup();
   else await shots();
   if (page.faults.length) throw Error(page.faults.join('\n'));
   if (page.sockets().some(url => !url.startsWith('ws://127.0.0.1:'))) throw Error('Unexpected nonlocal socket');

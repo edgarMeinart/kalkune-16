@@ -126,4 +126,4 @@ if __name__ == '__main__':
     elif args[0] == 'make':
         make(*args[1:3])
     else:
-        sys.exit(check(args[1]) > 0)
+        sys.exit(int(check(args[1]) > 0))
