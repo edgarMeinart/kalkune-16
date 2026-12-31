@@ -608,45 +608,74 @@ class Maker:
 
     # ---- the bosses
     def weep(self):
-        """Stands bent, the hands before the face, the shoulders shake."""
+        """Breathe in twice, shake, then look out past the covering hand."""
         c = self.new(4.0, True)
         n = c.n
-        sob = np.abs(wave(n, 6)) * keys(n, {0: .3, .25: 1, .5: .4, .75: 1}, True)
-        c.P[:, 2] = -(.06 + .012 * sob) * self.k
-        c.P[:, 0] = .02 * wave(n, 1) * self.k
-        c.turn('pelvis', X, 8)
-        c.spine(28 + 4 * sob + 2 * wave(n, 1), 5 * wave(n, 1, .2), 3 * wave(n, 1))
-        c.neck(28 + 5 * sob, 5 * wave(n, 1, .4), 6)
-        H = c.heads()
+        queen = self.name == 'siren'
+        pull, cover, peer = keys(n, {
+            0: (.11, .26, 0), .13: (.84, .63, 0), .17: (.31, .75, .04), .216: (.71, .89, 0),
+            .33: (.10, 1, 0), .42: (.37, .88, 0), .49: (.25, .6, .3),
+            .69: (.03, .12, 1), .79: (.12, .21, .89), .85: (.94, .36, .34), .914: (.29, .65, .04)
+        }, True).T
+        pulse = locomotion.delay(pull, 2) + .21 * np.abs(wave(n, 12)) * cover
+        sway = keys(n, {0: .45, .29: 1, .52: -.36, .74: -.89, .91: .18}, True)
+        if queen:
+            sway = -locomotion.delay(sway, 20)
+            peer = locomotion.delay(peer, -14)
+        c.P[:, 2] = -(.066 + .033 * cover - .009 * pull) * self.k
+        c.P[:, 0] = .054 * sway * self.k
+        c.P[:, 1] = self.k * (.038 * cover - .026 * peer)
+        c.turn('pelvis', X, 6 + 8 * cover).turn('pelvis', Y, -5 * sway)
+        c.spine(16 + 13 * cover + 5 * pulse, 9 * sway + 12 * peer, 6 * locomotion.delay(sway, 3))
+        c.neck(17 + 10 * locomotion.delay(pulse, 3) - (47 if queen else 30) * peer,
+               (-26 if queen else 19) * peer, (-15 if queen else 10) + 6 * pulse)
         r = self.r
-        face = H[:, r.idx['head']] + Q.rot(c.g('head'), np.array([0, -.165, .035]) * (r.h('head')[2] / 1.5))
-        for s in 'lr':
-            k = 1 if s == 'l' else -1
-            up = Q.rot(c.g('head'), np.array([k * .055, .0, -.10]) * (r.h('head')[2] / 1.5))
-            self.hand_on(c, s, face + up, (.55, .5, -1), False)
-            f = r.way(f'hand_{s}')
-            across = Q.unit(r.h(f'index_01_{s}') - r.h(f'pinky_01_{s}'))
-            pn = Q.unit(np.cross(f, across)) * k
-            up1 = Q.rot(c.g('head'), np.array([-k * .25, .10, 1.0]))
-            back = Q.rot(c.g('head'), np.array([-k * .3, 1.0, 0]))
-            c.set(f'hand_{s}', Q.mul(Q.frame(up1, back), Q.conj(Q.frame(f, pn))))
-            c.fingers(s, .10 + .06 * sob, .35, .12, 21)
+        scale = r.h('head')[2] / 1.5
+        face = c.heads()[:, r.idx['head']]
+        for side, sign in (('l', 1), ('r', -1)):
+            part = peer if (side == 'r') == queen else peer * .19
+            shake = locomotion.delay(pulse, 1 if sign == 1 else 4)
+            palm = np.stack((sign * (.054 + .121 * part + .008 * shake), -.17 + .031 * part,
+                             -.067 + .024 * shake - .105 * part), 1)
+            self.hand_on(c, side, face + Q.rot(c.g('head'), palm * scale), (.55, .5, -1), False)
+            way = r.way(f'hand_{side}')
+            across = Q.unit(r.h(f'index_01_{side}') - r.h(f'pinky_01_{side}'))
+            normal = Q.unit(np.cross(way, across)) * sign
+            fingers = Q.rot(c.g('head'), np.array([-sign * .25, .10, 1.0]))
+            back = Q.rot(c.g('head'), np.array([-sign * .3, 1.0, 0]))
+            c.set(f'hand_{side}', Q.mul(Q.frame(fingers, back), Q.conj(Q.frame(way, normal))))
+            c.grasp(side, .08 + .11 * shake + .16 * part, .31, .14, 21 + sign)
         return self.plant(c.close())
 
     def siren_run(self):
+        """The screamer catches with the left foot. The Siren hooks a long arm round the prey."""
         c = self.new(.6333, True)
         n = c.n
-        b = wave(n, 2, .10)
-        c.P[:, 2] = (-.07 + .035 * b) * self.k
-        c.turn('pelvis', X, 20).turn('pelvis', Z, -12 * wave(n, 1, .22))
-        c.spine(20 + 4 * b, 20 * wave(n, 1, .24), 8 * wave(n, 1))
-        c.level(.85, 6)
-        c.neck(7 * wave(n, 4), 9 * wave(n, 3, .2), 24 + 5 * wave(n, 2))
-        for s, o in (('l', .22), ('r', .72)):
-            w = wave(n, 1, o)
-            c.hand_to(s, np.stack([.20 - .05 * w, .82 + .13 * w, -.05 + .15 * wave(n, 1, o + .25)], 1), (.9, -.1, -.35))
-            c.wrist(s, -25 + 20 * w, 0).fingers(s, .05 - .05 * w, 1.0, .7, 22)
-        return self.gait(c, 5.0 / self.k ** .5, .34, .5, .7, (.18, .18), (44, 44), (4, 4), (2, 2), ahead=.04, soft=.5).close()
+        queen = self.name == 'siren'
+        q = .448 if queen else .542
+        swing = keys(n, {0: -1., q - .08: .76, q: 1., .9: -.77}, True)
+        load, drop = keys(n, {0: (.47, .32), .112: (1, 1), .258: (.77, .23),
+                              q - .064: (-.1, -.24), q + .112: (-1, .82),
+                              q + .264: (-.4, .11), .93: (.05, -.17)}, True).T
+        lag = locomotion.delay
+        c.P[:, 0] = .041 * self.k * load
+        c.P[:, 1] = -.028 * self.k * lag(drop, 1)
+        c.P[:, 2] = -(.047 + .081 * drop) * self.k
+        c.turn('pelvis', X, 14 + 8 * drop).turn('pelvis', Z, 14 * swing).turn('pelvis', Y, -8 * load)
+        c.spine((26 if queen else 17) + 6 * lag(drop, 1), -22 * lag(swing, 1), 11 * lag(load, 1))
+        c.level(.89, 3 + 9 * lag(drop, 3), -9 * lag(swing, 3), (-26 if queen else 13) + 6 * lag(load, 3))
+        walker.shoulders(c, 'Zombie_Walk_Fwd_Loop', .16, .21)
+        for j, side in enumerate('lr'):
+            w = (1 - 2 * j) * lag(swing, 1 + j)
+            if queen:
+                path = (.42 + .17 * w, .71 - .12 * w, .32 * lag(w, 1) - .18 * drop)
+            elif j:
+                path = (.29 + .09 * w, .32 + .39 * w, -.62 + .25 * lag(w, 1))
+            else:
+                path = (.32 - .07 * w, .81 + .08 * w, -.12 + .26 * lag(w, 1))
+            walker.hand(c, side, np.stack(path, 1), -6 + 21 * lag(w, 2), .21 - .12 * w)
+        return self.gait(c, 5.0 / self.k ** .5, (.318, .35), q, .75, (.16, .232),
+                         (39, 47), (3, 5), (5, 11), ahead=.04, soft=.63).close()
 
     def brute_walk(self):
         c = self.new(1.2, True)

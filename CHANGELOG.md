@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2026-12-30
+
+- The three women in the horde have different hairlines, posture and clothes. The screamer looks through her hands before she runs. [Details](changelog/2026-12-30-zombie-fem.md)
+
 ## 2026-12-29
 
 - The runners wear rust trousers and a washed green jersey. The lurker carries its bald head low and to one side. [Details](changelog/2026-12-29-zombie-thin.md)
