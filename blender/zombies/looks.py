@@ -260,23 +260,24 @@ def look(**kw):
 @look(rig='thin', kinds=['runner'], skin='middleage_caucasian_male', age=.62, clothes=['male_casualsuit04'],
       targets={**GAUNT, 'nose/nose-hump-incr': .9, 'nose/nose-scale-vert-incr': .5, 'chin/chin-prominent-incr': .7,
                'head/head-rectangular': .8, 'asym/asym-jaw-1-l': .9, 'ears/l-ear-wing-incr': .8},
-      budget=dict(body=9000, cloth=1500, locks=1000, teeth=800, tongue=60, bone=700),
+      posture=(1.79, .041, 8, -9),
+      budget=dict(body=8400, cloth=1810, locks=1730, teeth=650, tongue=60, bone=750),
       paint=dict(tone='grey', veins=.8, sores=.6, peel=.5, sink=.7, sockets=1, dirt=.9,
-                 cloth=dict(legs=(.47, .44, .35), grime=.8, mud=.45), hair=dict(colour=(.13, .10, .075), thin=.55)))
+                 cloth=dict(legs=(.49, .31, .19), grime=.75, mud=.46, contrast=.62), hair=dict(colour=(.13, .085, .06), rough=.82)))
 def thin_ribs(st):
     """Bare chest, the ribs open on the left flank, no left cheek, torn trousers, barefoot."""
     bony(st)
     hollow(st, 1.2)
-    st.jaw(22, 3)
-    st.refine()
+    st.jaw(9, 4)
+    sculpt.tailor(st)
     rib_relief(st, .0075)
     st.keep_skin()
-    st.tufts(scalp(st), 110, .050, 7, .018)
+    st.locks(142, scalp(st, .025), .064, .013, 7, 3, start=(.65, .18, -.4), stick=.005)
     c, n = st.at('spine_03', -.25, (.95, -.42, 0))
     st.crater(c, n, .088, .030, 5, stretch=(Z, 1.25), limb='spine')
     st.rib_cage(c, side=1, rows=range(1, 6), top=st.H['spine_03'][2] + .075, gap=.033)
     m = mouth(st)
-    face_hole(st, m + (.036, .010, .004), .021, 4, (1, 1.3, 1))
+    face_hole(st, m + (.039, .010, .010), .019, 4, (1, 1.3, 1))
     c, n = st.at('upperarm_r', .45, (-.6, -.7, .3))
     st.crater(c, n, .034, .013, 9, stretch=(st.T['upperarm_r'] - st.H['upperarm_r'], 1.5), limb='upperarm_r')
     c, n = st.at('thigh_r', .55, (-.4, -.9, 0))
@@ -289,18 +290,27 @@ def thin_ribs(st):
       targets={**GAUNT, 'head/head-oval': .9, 'nose/nose-hump-decr': .7, 'nose/nose-width1-incr': .8, 'nose/nose-point-down': .8,
                'chin/chin-prognathism-incr': .9, 'chin/chin-triangle': .8, 'eyebrows/eyebrows-angle-down': .7, 'asym/asym-nose-2-r': .9,
                'mouth/mouth-scale-horiz-incr': .8},
-      budget=dict(socket=170, body=5600, cloth=3400, shoes=900, locks=1000, teeth=700, tongue=110, bone=300, flesh=300),
+      posture=(1.80, .017, -6, 14),
+      budget=dict(socket=170, body=5700, cloth=3540, shoes=900, locks=1700, teeth=760, tongue=110, bone=320, flesh=300),
       paint=dict(tone='purple', veins=.7, sores=.5, peel=.35, sink=.6, dirt=.8, sockets=.95,
-                 cloth=dict(top=(.40, .43, .36), legs=(.42, .40, .40), grime=.75, mud=.35, logo='tint', contrast=.4), hair=dict(colour=(.32, .30, .27), thin=.4)))
+                 cloth=dict(top=(.39, .46, .31), legs=(.26, .30, .30), grime=.75, mud=.35, logo='tint', contrast=.4), hair=dict(colour=(.48, .45, .405), rough=.7)))
 def thin_jaw(st):
     """A ragged jersey, the jaw hangs torn off on one side, the bones of the right forearm are bare."""
     bony(st, .9)
     hollow(st, .9)
-    st.jaw(30, 9, .008)
-    st.refine()
+    st.jaw(27, 11, .008)
+    sculpt.tailor(st, sleeve=True)
     rib_relief(st, .0065)
     st.keep_skin()
-    st.tufts(scalp(st), 130, .045, 15, .018)
+    # A receding, uneven widow’s peak and a longer fringe behind the ears.
+    hairline = scalp(st, .032)
+
+    def fringe(p, n):
+        x, y, z = (p - st.H['head']).T
+        edge = .61 + .22 * np.cos(x * 91 + z * 35) + .17 * N.fbm(p, 18, 19, 3)
+        return hairline(p, n) & ((n[:, 2] < edge) | (y > .046))
+
+    st.locks(141, fringe, .071, .011, 15, 3, start=(-.51, .38, -.7), stick=.0048)
     st.eye_out(1, 15)
     m = mouth(st)
     face_hole(st, m + (-.040, .022, -.012), .024, 14, (1, 1.5, 1.2))
@@ -325,20 +335,22 @@ def thin_jaw(st):
                'eyes/r-eye-scale-incr': 1.0, 'nose/nose-volume-decr': 1.0, 'nose/nose-compression-compress': .9,
                'ears/l-ear-shape-pointed': 1.0, 'ears/r-ear-shape-pointed': 1.0, 'ears/l-ear-scale-decr': .6, 'chin/chin-width-decr': .9,
                **both('hands/*hand-fingers-length-incr', 1.0), 'mouth/mouth-scale-horiz-incr': 1.0},
-      budget=dict(body=9800, cloth=900, teeth=900, tongue=120),
+      posture=(1.79, .061, -10, -16),
+      budget=dict(body=11100, cloth=1360, teeth=380, tongue=60),
       paint=dict(tone='pale', veins=1.0, sores=.25, peel=.2, sink=.35, dirt=.55, sockets=1.0, eyes=dict(black=True),
-                 cloth=dict(legs=(.58, .54, .45), grime=1.0, mud=.5)))
+                 cloth=dict(legs=(.36, .44, .48), grime=.7, mud=.46)))
 def thin_lurker(st):
-    """Bald and white, almost naked, black eyes, no lips, long fingers."""
+    """A taut white scalp, deep sockets and a clenched, asymmetric mouth."""
     bony(st, 1.15)
     hollow(st, 1.5)
-    st.jaw(20)
-    st.refine()
+    sculpt.tailor(st)
+    sculpt.clench(st, mouth(st), -.009)
     rib_relief(st, .0085, .011)
     st.keep_skin()
     st.nose_out(31)
-    m = mouth(st)
-    face_hole(st, m + (0, .006, -.012), .030, 31, (1.35, 1.2, 1.0), .003)
+    # Scalp missing in an arc towards the ear, the face almost intact.
+    c, n = st.at('head', .55, (.85, -.2, .3))
+    bare_skull(st, c, n, .031, 34)
     c, n = st.at('spine_02', .6, (-.8, .5, 0))
     st.crater(c, n, .045, .012, 32, limb='spine')
     c, n = st.at('thigh_l', .35, (.8, -.5, 0))

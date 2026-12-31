@@ -4,6 +4,8 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-29
 
+- The runners wear rust trousers and a washed green jersey. The lurker carries its bald head low and to one side. [Details](changelog/2026-12-29-zombie-thin.md)
+
 - The worker, jacket, vest, suit, one-armed walker and crawler have individual faces, clothing and stance. The walking feet roll over the heel and toe. [Details](changelog/2026-12-29-zombie-avg.md)
 
 ## 2026-12-28
