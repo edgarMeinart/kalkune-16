@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#cfc5b4",
+  "colour": "#b3a794",
   "colour2": "#e8e4da",
   "wear": 1
  },
@@ -252,6 +252,27 @@
  ],
  "notes": [],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.2,
+   "w": 5,
+   "d": 4,
+   "h": 2.6,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "gable",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#b3a794"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

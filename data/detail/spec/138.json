@@ -15,8 +15,8 @@
  "storeys": 1,
  "attic": true,
  "wall": {
-  "mat": "silicate",
-  "colour": "#e8e0c8",
+  "mat": "plaster",
+  "colour": "#d8c9a0",
   "colour2": null,
   "wear": 2
  },
@@ -34,8 +34,9 @@
   {
    "kind": "dormer",
    "side": "street",
-   "u": 0.75,
-   "w": 2.0
+   "u": 0.7,
+   "w": 2.5,
+   "roof": "gable"
   },
   {
    "kind": "antenna",

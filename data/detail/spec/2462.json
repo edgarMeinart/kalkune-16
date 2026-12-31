@@ -45,7 +45,7 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.6,
+  "h": 1.2,
   "colour": "#3f7a4a",
   "setback": 2.0,
   "gate_u": 0.25
@@ -118,13 +118,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.55,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

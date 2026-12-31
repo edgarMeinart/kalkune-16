@@ -24,13 +24,20 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#4d4c46",
+  "colour": "#3a3a36",
   "ridge": "along",
   "chimneys": 0
  },
  "frame_colour": "#6b4a2a",
  "nalichnik": false,
- "features": [],
+ "features": [
+  {
+   "kind": "stair_door",
+   "side": "street",
+   "u": 0.9,
+   "colour": "#2a7a64"
+  }
+ ],
  "fence": {
   "type": "picket",
   "h": 1.5,

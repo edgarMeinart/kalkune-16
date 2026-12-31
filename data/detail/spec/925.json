@@ -70,15 +70,27 @@
      "type": "two_sash",
      "u": 0.25,
      "floor": 0
+    },
+    {
+     "u": 0.6,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.5,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.2,
+     "sill": 0.5,
+     "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.75,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -158,6 +170,27 @@
   "left: window at u 0.75, floor 0 left out (no room)"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.3,
+   "w": 3,
+   "d": 1.5,
+   "h": 2.6,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "gable",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#e6e6e2"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

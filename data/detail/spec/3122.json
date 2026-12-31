@@ -26,7 +26,8 @@
   "mat": "tile",
   "colour": "#4a3a30",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "fall": "left"
  },
  "frame_colour": "#ffffff",
  "nalichnik": false,

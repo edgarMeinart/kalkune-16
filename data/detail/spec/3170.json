@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.45,
  "kind": "house",
- "storeys": 2,
+ "storeys": 1,
  "attic": false,
  "wall": {
   "mat": "plaster",
@@ -190,11 +190,7 @@
      "type": "one_sash"
     }
    ],
-   "door": {
-    "u": 0.9,
-    "style": "board",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -233,5 +229,27 @@
  ],
  "notes": [
   "door on the street side: no photo shows one"
+ ],
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.9,
+   "w": 4,
+   "d": 5,
+   "h": 3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#b0a595"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
  ]
 }

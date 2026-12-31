@@ -26,7 +26,11 @@
   "mat": "tile",
   "colour": "#2e4a33",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#594b42"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -35,7 +39,8 @@
    "kind": "dormer",
    "side": "street",
    "u": 0.25,
-   "w": 1.6
+   "w": 1.6,
+   "roof": "gable"
   },
   {
    "kind": "dormer",
@@ -252,5 +257,7 @@
  ],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [
+  "right"
+ ]
 }

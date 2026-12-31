@@ -22,14 +22,14 @@
  },
  "plinth_h": 0.5,
  "roof": {
-  "shape": "gable",
+  "shape": "hip",
   "mat": "slate",
   "colour": "#6b6b6b",
   "ridge": "along",
   "chimneys": 3
  },
  "frame_colour": "#f2f2f0",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "gas_pipe",

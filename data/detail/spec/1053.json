@@ -24,10 +24,9 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#4a5550",
-  "ridge": "along",
-  "chimneys": 1,
-  "peak": 0.3
+  "colour": "#6c6a64",
+  "ridge": "across",
+  "chimneys": 1
  },
  "frame_colour": "#3f6b4f",
  "nalichnik": false,
@@ -182,7 +181,11 @@
   "door on the right side: no photo shows one",
   "ridge across -> along: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#5e4636"
+ },
  "parts": [],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

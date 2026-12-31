@@ -16,8 +16,8 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8c9b4",
-  "colour2": null,
+  "colour": "#c9b090",
+  "colour2": "#3a9a94",
   "wear": 1
  },
  "plinth_h": 0.3,
@@ -27,7 +27,11 @@
   "colour": "#4a4f45",
   "ridge": "along",
   "chimneys": 1,
-  "peak": 0.35
+  "peak": 0.35,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#69594a"
+  }
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,

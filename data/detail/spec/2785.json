@@ -28,8 +28,8 @@
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#6b3f22",
- "nalichnik": false,
+ "frame_colour": "#1f5a3a",
+ "nalichnik": true,
  "features": [
   {
    "kind": "downpipe",
@@ -74,26 +74,34 @@
    "side": "street",
    "win": [
     {
-     "u": 0.25,
+     "u": 0.15,
      "floor": 0,
-     "w": 0.9,
-     "h": 1.5,
+     "w": 0.55,
+     "h": 1.25,
      "sill": 0.9,
      "type": "two_sash"
     },
     {
-     "u": 0.5,
+     "u": 0.38,
      "floor": 0,
-     "w": 0.9,
-     "h": 1.5,
+     "w": 0.7,
+     "h": 1.35,
      "sill": 0.9,
      "type": "two_sash"
     },
     {
-     "u": 0.75,
+     "u": 0.62,
+     "floor": 0,
+     "w": 0.75,
+     "h": 1.35,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.87,
      "floor": 0,
      "w": 0.9,
-     "h": 1.5,
+     "h": 1.45,
      "sill": 0.9,
      "type": "two_sash"
     }

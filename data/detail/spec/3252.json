@@ -17,14 +17,14 @@
  "wall": {
   "mat": "silicate",
   "colour": "#d8cfbf",
-  "colour2": "#d9d3c4",
+  "colour2": "#ad4638",
   "wear": 1
  },
  "plinth_h": 0.5,
  "roof": {
   "shape": "gable",
   "mat": "metal",
-  "colour": "#4a2f33",
+  "colour": "#7a2e2e",
   "ridge": "across",
   "chimneys": 1
  },

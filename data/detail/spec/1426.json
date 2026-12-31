@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#c9b9a6",
+  "colour": "#c4a48c",
   "colour2": null,
   "wear": 2
  },
@@ -59,8 +59,8 @@
     {
      "u": 0.75,
      "floor": 0,
-     "w": 1.4,
-     "h": 1.4,
+     "w": 2.2,
+     "h": 1.8,
      "sill": 0.9,
      "type": "small_panes"
     }

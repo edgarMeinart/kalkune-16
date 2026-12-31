@@ -11,8 +11,8 @@
  "width": 86.35,
  "visible": true,
  "confidence": 0.5,
- "kind": "flats",
- "storeys": 3,
+ "kind": "industrial",
+ "storeys": 2,
  "attic": false,
  "wall": {
   "mat": "silicate",
@@ -347,7 +347,9 @@
    "dist": 25.3
   }
  ],
- "notes": [],
+ "notes": [
+  "detail_brick.py: the hall of grey blocks at the south gate (photo bs1): a works, not flats"
+ ],
  "gable": null,
  "parts": [],
  "bare": []

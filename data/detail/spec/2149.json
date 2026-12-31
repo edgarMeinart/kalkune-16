@@ -16,8 +16,8 @@
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#f2f2ee",
-  "colour2": "#e8d2a8",
+  "colour": "#f2eee0",
+  "colour2": "#e0c49a",
   "wear": 1
  },
  "plinth_h": 0.5,
@@ -93,8 +93,8 @@
     {
      "u": 0.5,
      "floor": 1,
-     "w": 1.2,
-     "h": 1.0,
+     "w": 2.2,
+     "h": 1.4,
      "sill": 0.9,
      "type": "two_sash"
     }

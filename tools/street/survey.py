@@ -143,7 +143,7 @@ def house_request(h, shots, frame):
         where = 'in front of the street facade' if abs(a) < 12 else f'{abs(a):.0f} degrees to the {"right" if a > 0 else "left"} of its middle'
         content += [text(f'Photo of {s["date"]}, {wide:.0f} degrees wide; the camera stands {s["dist"]:.0f} m from the facade, {where}.'),
                     api.picture(os.path.join(PHOTOS, s['file']))]
-    return api.request(api.SURVEY, HOUSE_SYSTEM, content, 8000, schema.HOUSE_ANSWER, 'low')
+    return api.request(api.SURVEY, HOUSE_SYSTEM, content, 8000, schema.HOUSE_ANSWER, 'low', loose=True)         # as a form the API refuses it: "grammar too large"
 
 
 def pale(colour):
@@ -218,23 +218,26 @@ def length_of(h, side, spec):
 
 
 def scan_ridge(h, spec, notes):
-    """The scan sees the ridge from above: its direction and its place win over a guess from the street, but not over an
-    attic window that a photo shows in the wall under the ridge of the spec."""
+    """The scan sees the ridge from above: its direction and its place win over a guess from the street. Only
+    a strong scan wins over an attic window that a photo shows in the wall under the ridge of the spec."""
     r, roof = h.roof, spec['roof']
     if roof['shape'] not in ('gable', 'half_hip', 'hip') or not scan_roof.clear(r):
         return
     if r['ridge'] != roof['ridge']:
-        ends = ('left', 'right') if roof['ridge'] == 'along' else ('street', 'back')
-        if roof['shape'] != 'hip' and any(w['floor'] >= spec['storeys'] for f in spec['facades'] if f['side'] in ends and not f.get('inferred') for w in f['win']):
+        of = lambda ridge: ('left', 'right') if ridge == 'along' else ('street', 'back')
+        high = {f['side']: [w for w in f['win'] if w['floor'] >= spec['storeys']] for f in spec['facades']}
+        seen = {f['side'] for f in spec['facades'] if not f.get('inferred')}
+        shown = max((len(high.get(n, ())) for n in of(roof['ridge']) if n in seen), default=0)          # two in one wall: that is its gable
+        if roof['shape'] != 'hip' and (shown > 1 or shown and not scan_roof.strong(r)):
             return
         notes.append(f'ridge {roof["ridge"]} -> {r["ridge"]}: the scan')
+        # the attic windows go to the new ends (a view at an angle: the end of the house was taken for its street side)
+        attic = next((q for n in (*seen, *high) if (q := high.get(n))), [])
         roof['ridge'] = r['ridge']
-        ends = ('left', 'right') if r['ridge'] == 'along' else ('street', 'back')
-        attic = [w for f in spec['facades'] if f.get('inferred') for w in f['win'] if w['floor'] >= spec['storeys']]
-        for f in spec['facades']:                       # the attic windows that the code had made go to the new ends
-            if f.get('inferred'):
-                f['win'] = [w for w in f['win'] if w['floor'] < spec['storeys']] + ([dict(attic[0])] if attic and f['side'] in ends else [])
-    if roof['shape'] != 'hip' and 'peak' not in roof and abs(r['peak'] - 0.5) > 0.05 and not any(p['inside'] for p in spec['parts']):
+        ends = [n for n in of(r['ridge']) if n in seen] or of(r['ridge'])
+        for f in spec['facades']:
+            f['win'] = [w for w in f['win'] if w['floor'] < spec['storeys']] + ([dict(w) for w in attic] if f['side'] in ends else [])
+    if roof['shape'] != 'hip' and 'peak' not in roof and r['error'] < 0.15 and abs(r['peak'] - 0.5) > 0.05 and not any(p['inside'] for p in spec['parts']):
         roof['peak'] = r['peak']
 
 
@@ -375,22 +378,36 @@ def fresh(town, frame, block, views):
     return [i for i, s in old.items() if {v['file'] for v in shots[i]} - {p['file'] for p in s['photos']}]
 
 
+def sound(answers):
+    """The answers of the houses inside the ranges of the schema; one that does not fit it is no answer."""
+    out = {}
+    for k, a in answers.items():
+        if isinstance(a, dict):
+            try:
+                a = schema.clamp(a, schema.HOUSE_ANSWER)
+                bad = schema.errors(a, schema.HOUSE_ANSWER)
+            except (KeyError, TypeError, AttributeError, ValueError) as e:
+                bad = [f'not the form: {e!r}']
+            a = api.Refused(bad[0]) if bad else a
+        out[k] = a
+    return out
+
+
 def survey_houses(town, frame, block, views, ids, rules):
     houses, taken, shots = clear_shots(town, frame, views, ids)
     ask = {} if rules else {f'h{i}': house_request(houses[i], shots[i], frame) for i in ids if shots[i]}
     client = api.Api()
     first = os.environ.get('K16_DESCRIBE', api.SURVEY)
-    answers = client.batch({k: {**p, 'model': first} for k, p in ask.items()}, block['id'], 'survey')
+    answers = sound(client.batch({k: {**p, 'model': first} for k, p in ask.items()}, block['id'], 'survey'))
     if first != api.SURVEY:                             # the cheap model first, the better one where it is in doubt
         why = {k: second_look(houses[int(k[1:])], answers.get(k)) for k in ask}
         again = {k: ask[k] for k, w in why.items() if w}
         print(f'{len(again)} of {len(ask)} houses go to {api.SURVEY}: ' + ', '.join(f'{k[1:]} ({why[k]})' for k in again))
-        answers.update(client.batch(again, block['id'], 'survey'))
+        answers.update(sound(client.batch(again, block['id'], 'survey')))
     known, todo = [s for s in known_specs() if s['id'] not in ids], []
     for i in ids:
         a = answers.get(f'h{i}')
         if isinstance(a, dict):
-            a = schema.clamp(a, schema.HOUSE_ANSWER)
             if a['wall']['mat'] == 'brick_red' and pale(a['wall']['colour']):
                 a['wall']['mat'] = 'silicate'
         if not isinstance(a, dict) or not a['visible']:

@@ -40,6 +40,14 @@
    "kind": "downpipe",
    "side": "street",
    "u": 0.97
+  },
+  {
+   "kind": "dormer",
+   "side": "street",
+   "u": 0.5,
+   "w": 7,
+   "roof": "shed",
+   "colour": "#d8d8d8"
   }
  ],
  "fence": null,
@@ -186,5 +194,6 @@
  ],
  "notes": [
   "door on the right side: no photo shows one"
- ]
+ ],
+ "gable": null
 }

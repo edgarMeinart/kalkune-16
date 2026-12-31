@@ -102,36 +102,24 @@
    "win": [
     {
      "w": 1.2,
-     "h": 1.4,
+     "h": 1.6,
      "sill": 0.9,
      "type": "plastic",
-     "u": 0.167,
-     "floor": 0
-    },
-    {
-     "w": 1.2,
-     "h": 1.4,
-     "sill": 0.9,
-     "type": "plastic",
-     "u": 0.833,
+     "u": 0.35,
      "floor": 0
     },
     {
      "u": 0.5,
      "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
+     "w": 1.2,
+     "h": 1.6,
      "sill": 0.8,
-     "type": "attic"
+     "type": "plastic"
     }
    ],
-   "door": {
-    "u": 0.32,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

@@ -30,7 +30,14 @@
  },
  "frame_colour": "#8a4a2a",
  "nalichnik": false,
- "features": [],
+ "features": [
+  {
+   "kind": "dormer",
+   "side": "street",
+   "u": 0.55,
+   "roof": "gable"
+  }
+ ],
  "fence": {
   "type": "sheet",
   "h": 1.8,

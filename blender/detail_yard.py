@@ -113,6 +113,8 @@ def build_parts(add):
 _LAND = {}
 front_doors = None            # build_detail.py puts its function here: house -> [(foot, door way, porches)] of the outside doors of a
                              # house one can enter: where one stands before the steps, the points from there to the door, the outlines of all its steps
+built_rings = None            # and here: house -> the rings of its walls as it is built
+AJAR = 1.35                                                              # rad: how far a wicket stands open (`AJAR` of the game)
 OPENING = {'brick_posts': 1.55, 'wall': 1.5, 'concrete': 1.35}         # m from post to post of a wicket, else 1.25: a body is 0.7 m wide, and nobody aims well
 BODY = 0.35
 STEP, FLIGHT = 0.14, 0.22    # m: the player of the game stops at a higher edge (measured); he gets over the front of a flight of steps
@@ -130,6 +132,10 @@ def land():
         for p in sorted(glob.glob(os.path.join(os.environ.get('K16_YARDS') or os.path.join(DETAIL, 'yards'), '*.json'))):          # K16_YARDS: test data
             y = json.load(open(p, encoding='utf-8'))
             _LAND['yards'][y['plot']] = y
+        hand = os.path.join(DETAIL, 'fences_hand.json')                 # fences on land that is no plot: read by a person in the photos
+        rows = json.load(open(hand, encoding='utf-8')) if os.path.exists(hand) else []
+        _LAND['borders'].update({f['id']: dict(id=f['id'], line=f['line'], a=f.get('plot'), b=None, kind='street') for f in rows})
+        _LAND['hand'] = [{**dict(gate=None, wicket=None, gap=None, inferred=False), **{k: v for k, v in f.items() if k not in ('line', 'why', 'plot')}} for f in rows]
         _LAND['glass'] = _greenhouses(_LAND['yards'])
     return _LAND
 
@@ -138,10 +144,21 @@ def fence_lines():
     """(A, B): the segments of all borders with a fence."""
     L = land()
     if 'lines' not in L:
-        on = {f['id'] for y in L['yards'].values() for f in y.get('fences') or [] if f['type'] != 'none' and f['id'] in L['borders']}
+        on = {f['id'] for q in (*(y.get('fences') or [] for y in L['yards'].values()), L['hand']) for f in q if f['type'] != 'none' and f['id'] in L['borders']}
         S = np.array([s for k in sorted(on) for s in zip(L['borders'][k]['line'], L['borders'][k]['line'][1:])], np.float64).reshape(-1, 2, 2)
         L['lines'] = S[:, 0], S[:, 1]
     return L['lines']
+
+
+def over_road(P):
+    """The points at a fence whose gate stands on the drive itself (`over` in fences_hand.json)."""
+    L = land()
+    on = np.zeros(len(P), bool)
+    for f in L['hand']:
+        if f.get('over'):
+            line = np.array(L['borders'][f['id']]['line'], np.float64)
+            on |= seg_dist(P, line[:-1], line[1:]) < 0.4
+    return on
 
 
 def _greenhouses(yards):
@@ -183,6 +200,7 @@ class Yards:
         self.yards = {c: L['yards'][c] for c in self.plots if c in L['yards']}
         self.houses = {h for c in self.yards for h in self.plots[c]['houses']}
         self.built = [(np.asarray(h, np.float64), ring_segs(h)) for h in houses if len(h) > 2]
+        self.boxes = None                                             # of `built`, for `_free`
         self.green = greenery_of(tile)
         self.panels, self.posts, self.runs, self.trunks, self.roads_in, self.ways = [], {}, [], [], [], []
         self.reserved, self.shut, self.landings, self.free = [], [], [], []                 # the ways from the doors to the road, their segments
@@ -205,6 +223,10 @@ class Yards:
                     key = (bool(f.get('inferred')), c)               # what a photo shows wins, then the lower code
                     if f['id'] not in rows or key < rows[f['id']][0]:
                         rows[f['id']] = (key, f)
+        x0, z0, x1, z1 = self.rect
+        for f in L['hand']:
+            if any(x0 - 60 < x < x1 + 60 and z0 - 60 < z < z1 + 60 for x, z in L['borders'][f['id']]['line']):
+                rows[f['id']] = ((False, ''), f)
         rows = {k: f for k, (_, f) in sorted(rows.items()) if f['type'] != 'none'}
         if not rows:
             return
@@ -214,6 +236,17 @@ class Yards:
         self.rails = [np.asarray(r['pts'], np.float64) for r in near(self.town['rails'], box, 14)]
         self.walls = [(np.asarray(b['pts'], np.float64), ring_segs(b['pts'])) for b in near([b for b in self.town['buildings'] if len(b['pts']) > 2 and not b.get('gone')], box, 3)]
         self.hedges = []
+        self.porches = [np.asarray(q, np.float64) for h in sorted({h for p in self.plots.values() for h in p['houses']}) for q in {tuple(map(tuple, q)) for d in front_doors(h) for q in d[2]}] if front_doors else []
+        # the cadastre can have a part that the house does not get: with the steps of a door in it nobody finds a way out of that wall
+        self.solid = self.walls
+        if front_doors:
+            own = {}
+            for h in sorted({h for p in self.plots.values() for h in p['houses']}):
+                ring = self.town['buildings'][h]['pts']
+                if any(in_poly(ring, np.array([d[0][0]]), np.array([d[0][1]]))[0] for d in front_doors(h)):
+                    own[tuple(map(tuple, ring))] = [(np.asarray(r, np.float64), ring_segs(r)) for r in built_rings(h)]
+            if own:
+                self.solid = [w for H, segs in self.walls for w in own.get(tuple(map(tuple, H.tolist())), [(H, segs)])]
         # the corners of all borders there: those nearer than 0.5 m are one corner (the first in the order of x, z)
         lo, hi = P.min(0) - 2, P.max(0) + 2
         N = sorted({(float(p[0]), float(p[1])) for b in L['borders'].values() for p in b['line'] if lo[0] < p[0] < hi[0] and lo[1] < p[1] < hi[1]})
@@ -302,11 +335,22 @@ class Yards:
         step = 0.25
         o = np.floor((p - pad) / step) * step
         m = int(2 * pad / step)
-        X, Z = np.meshgrid(o[0] + step * np.arange(m), o[1] + step * np.arange(m))
+        ax, az = o[0] + step * np.arange(m), o[1] + step * np.arange(m)
+        X, Z = np.meshgrid(ax, az)
         P = np.stack([X.ravel(), Z.ravel()], 1)
-        near_ = lambda lo, hi, r: np.nonzero((P > np.asarray(lo) - r).all(1) & (P < np.asarray(hi) + r).all(1))[0]
+
+        def near_(lo, hi, r):
+            """The numbers of the points of the grid inside the box lo-hi with r more on each side."""
+            i0, i1 = ax.searchsorted(lo[0] - r, 'right'), ax.searchsorted(hi[0] + r, 'left')
+            j0, j1 = az.searchsorted(lo[1] - r, 'right'), az.searchsorted(hi[1] + r, 'left')
+            return (np.arange(j0, max(j0, j1))[:, None] * m + np.arange(i0, max(i0, i1))).ravel()
+
+        def round_(x, z, r):
+            """The numbers of the points nearer to (x, z) than r."""
+            k = near_((x, z), (x, z), r + 0.01)
+            return k[np.hypot(P[k, 0] - x, P[k, 1] - z) < r]
         cost, wall, goal = np.ones(len(P)), np.zeros(len(P), bool), np.zeros(len(P), bool)
-        for H, (a, b) in self.walls:
+        for H, (a, b) in self.solid:
             if (H.min(0) > p + pad + 1).any() or (H.max(0) < p - pad - 1).any():
                 continue
             k = near_(H.min(0), H.max(0), 0.8)
@@ -343,14 +387,15 @@ class Yards:
                     cost[k[seg_dist(P[k], L[:-1], L[1:]) < ln['w'] / 2]] *= 0.6
             for t in y.get('things') or []:
                 if t['kind'] in props.COL:
-                    q = P - (t['x'], t['z'])
+                    k = near_((t['x'], t['z']), (t['x'], t['z']), math.hypot(t['l'], t['w']) / 2 + 0.8)
+                    q = P[k] - (t['x'], t['z'])
                     u, v = math.cos(t['yaw']) * q[:, 0] - math.sin(t['yaw']) * q[:, 1], math.sin(t['yaw']) * q[:, 0] + math.cos(t['yaw']) * q[:, 1]
-                    cost[(np.abs(u) < t['l'] / 2 + 0.5) & (np.abs(v) < t['w'] / 2 + 0.5)] += 6.0
+                    cost[k[(np.abs(u) < t['l'] / 2 + 0.5) & (np.abs(v) < t['w'] / 2 + 0.5)]] += 6.0
             for t in y.get('trees') or []:
-                cost[np.hypot(P[:, 0] - t['x'], P[:, 1] - t['z']) < 0.7] += 5.0
+                cost[round_(t['x'], t['z'], 0.7)] += 5.0
         for t in [*(self.green or {}).get('trees', ()), *(self.green or {}).get('shrubs', ())]:
             if abs(t[0] - p[0]) < pad and abs(t[1] - p[1]) < pad:
-                cost[np.hypot(P[:, 0] - t[0], P[:, 1] - t[1]) < 0.7] += 4.0
+                cost[round_(t[0], t[1], 0.7)] += 4.0
         for g in (*((self.green or {}).get('hedges') or ()), *(q for y in self.yards.values() for q in y.get('hedges') or ())):
             L = np.array(g['line'], np.float64)
             k = near_(L.min(0), L.max(0), g['w'] / 2 + 0.6)
@@ -358,7 +403,7 @@ class Yards:
                 cost[k[seg_dist(P[k], L[:-1], L[1:]) < g['w'] / 2 + BODY + 0.15]] += 40.0
         for t in self.R.pave.things if self.R.pave else ():             # the measured poles and signs of the street
             if t['kind'] in ('pole', 'lamp', 'sign', 'bin', 'signal') and abs(t['x'] - p[0]) < pad and abs(t['z'] - p[1]) < pad:
-                wall[np.hypot(P[:, 0] - t['x'], P[:, 1] - t['z']) < BODY + 0.25] = True
+                wall[round_(t['x'], t['z'], BODY + 0.25)] = True
         streets = land()['borders']
         for a, b, k_ in self.runs:
             if (np.minimum(a, b) > p + pad + 1).any() or (np.maximum(a, b) < p - pad - 1).any():
@@ -383,8 +428,9 @@ class Yards:
         if make:
             holes += [(x, next(((b - a) / np.hypot(*(b - a)) for a, b, k_ in self.runs if k_ == bk and seg_dist(x[None], a[None], b[None])[0] < 0.05), np.array([1.0, 0.0]))) for bk, xs in need.items() for x in xs]
         for c, u in holes:
-            q = P - c
-            k = (np.abs(q @ u) < 0.20) & (np.abs(q @ np.array([-u[1], u[0]])) < 0.7)
+            k = near_(c, c, 0.8)
+            q = P[k] - c
+            k = k[(np.abs(q @ u) < 0.20) & (np.abs(q @ np.array([-u[1], u[0]])) < 0.7)]
             wall[k], cost[k] = False, 1.0
         k = np.hypot(*(P - p).T)
         k[wall] = 1e9
@@ -453,6 +499,8 @@ class Yards:
         bad |= (P > (x0 - 0.15, z0 - 0.15)).all(1) & (P < (x1 + 0.15, z1 + 0.15)).all(1)
         for r in self.rails:
             bad |= seg_dist(P, r[:-1], r[1:]) < 2.6
+        for H in self.porches:                                       # the steps before a door that come up to the road: the fence ends at them
+            bad |= in_poly(H.tolist(), P[:, 0], P[:, 1])
         return bad
 
     def _border(self, k, b, f, line, more=()):
@@ -497,7 +545,7 @@ class Yards:
                 if d <= 0 or a >= ln:
                     continue
                 m = (s > a + 1e-6) & (s < d - 1e-6)
-                if what and not bad[m].any():
+                if what and (f.get('over') or not bad[m].any()):          # over: a gate that a person read in a photo stands on the drive itself
                     self._part(what, p0 + u * max(a, 0), p0 + u * min(d, ln), look if kind != 'hedge' else {**look, 'kind': 'picket', 'h': min(look['h'], 1.4)})
                 bad |= m
             free = ~bad
@@ -723,6 +771,8 @@ class Yards:
                 gone.add(id(q))
                 continue
             a, b = ends
+            if q['what'] == 'wicket' and self._leaf_hits(a, b) > self._leaf_hits(b, a):
+                a, b, q = b, a, {**q, 'a': q['b'], 'b': q['a'], 'u': -q['u']}
             cut = np.hypot(*(a - q['a'])) > 0.01, np.hypot(*(b - q['b'])) > 0.01
             ln = float(np.hypot(*(b - a)))
             T = np.linspace(0, 1, 13)
@@ -735,7 +785,7 @@ class Yards:
             name = {'panel': 'yf', 'gate': 'yg', 'wicket': 'yw'}[q['what']] + '_' + q['kind']
             open_ = q['what'] == 'wicket'
             shear = (y[-1] - y[0]) / ln
-            inst.setdefault(name, []).append([round(float(a[0]), 3), round(float(y[0] + down), 3), round(float(a[1]), 3), round(yaw - (1.35 if open_ else 0.0), 4), 1.0,
+            inst.setdefault(name, []).append([round(float(a[0]), 3), round(float(y[0] + down), 3), round(float(a[1]), 3), round(yaw - (AJAR if open_ else 0.0), 4), 1.0,
                                               round(ln / wide, 4), round(q['h'] / h0, 3), 1.0, 0.0 if open_ else round(float(shear), 4), *self.tint(q['kind'], q['colour'])])
             for p, k in ((a, 0), (b, 1)):
                 if cut[k]:                                             # a new end before a wall
@@ -757,6 +807,20 @@ class Yards:
             inst.setdefault(f"yp_{p['kind']}", []).append([round(x, 3), round(y, 3), round(z, 3), round(yaw, 4), 1.0, 1.0, round(p['h'] / KINDS[p['kind']][0], 3), 1.0, 0.0, *tint])
             keep.points.append((x, z, 0.1))
             keep.posts.append((x, z))
+
+    def _leaf_hits(self, a, b):
+        """How much is in the way of the open leaf of a wicket with its hinge at a: the steps of a door or a house.
+        With a and b exchanged the leaf hangs on the other post and opens to the other side."""
+        u, ln = (b - a) / np.hypot(*(b - a)), float(np.hypot(*(b - a)))
+        yaw = math.atan2(-u[1], u[0]) - AJAR
+        P = a + np.array([math.cos(yaw), -math.sin(yaw)]) * np.linspace(0.1, ln, 12)[:, None]
+        hits = 0
+        for H in self.porches:
+            hits += int((in_poly(H.tolist(), P[:, 0], P[:, 1]) | (seg_dist(P, *ring_segs(H)) < 0.05)).sum())
+        for H, (A, B) in self.walls:
+            if (P > H.min(0) - 0.1).all(1).any() and (P < H.max(0) + 0.1).all(1).any():
+                hits += int((in_poly(H.tolist(), P[:, 0], P[:, 1]) | (seg_dist(P, A, B) < 0.05)).sum())
+        return hits
 
     def _used(self, x, z, ends):
         """A post stands where a panel ends, in this tile or beyond its edge."""
@@ -859,7 +923,11 @@ class Yards:
 
     def _free(self, P, keep, L, paths):
         lo, hi = P.min(0) - 0.5, P.max(0) + 0.5
-        if _in_house([(H, s) for H, s in self.built if (H.min(0) < hi).all() and (H.max(0) > lo).all()], P, 0.04).any() or any(_in_house([(H, s)], P, 0.12).any() for H, s, _ in self.stuff):
+        if self.boxes is None or len(self.boxes) != len(self.built):
+            self.boxes = np.array([(*H.min(0), *H.max(0)) for H, _ in self.built]).reshape(-1, 4)
+        b = self.boxes
+        close = np.nonzero((b[:, 0] < hi[0]) & (b[:, 1] < hi[1]) & (b[:, 2] > lo[0]) & (b[:, 3] > lo[1]))[0]
+        if _in_house([self.built[q] for q in close], P, 0.04).any() or any(_in_house([(H, s)], P, 0.12).any() for H, s, _ in self.stuff):
             return False
         # a corner of another thing inside this one is found by the points of the other: the grid is 25 cm
         near_ = (np.minimum(L[:, 0], L[:, 1]) < hi).all(1) & (np.maximum(L[:, 0], L[:, 1]) > lo).all(1)
@@ -1140,7 +1208,7 @@ class Yards:
                 err.append(f'yards: {0.25 * hole.sum():.1f} m of planned fence are missing, e.g. at {S[hole][0].round(1).tolist()}')
             P = np.concatenate([a + (b - a) * np.linspace(0.02, 0.98, 14)[:, None] for a, b, _ in D])
             own = np.repeat(np.arange(len(D)), 14)
-            for what, bad in (('in a house', _in_house(self.built, P, 0.05)), ('on a road', ds._on_road(self.R, P))):
+            for what, bad in (('in a house', _in_house(self.built, P, 0.05)), ('on a road', ds._on_road(self.R, P) & ~over_road(P))):
                 if bad.any():
                     err.append(f'yards: {len(set(own[bad].tolist()))} panels {what}, e.g. border {D[own[bad][0]][2]["border"]} at {P[bad][0].round(1).tolist()}')
             twice = []
@@ -1447,7 +1515,7 @@ def no_way(yards, doors, rings, meshes, trees, steps, rails, flights):
                 m = (u >= 0) & (u < nx) & (v >= 0) & (v < nz)
                 m[m] = np.hypot(x0 + step * u[m] - Q[m, 0], z0 + step * v[m] - Q[m, 1]) < r
                 stuff[v[m], u[m]] = True
-    # the colliders between the knee and the head
+    # the colliders between a step that the player can take and his head (tools of the harness: bot.js wayOut)
     S = []
     for name, _, V, F, *_ in meshes:
         if not name.startswith('col__'):
@@ -1466,7 +1534,7 @@ def no_way(yards, doors, rings, meshes, trees, steps, rails, flights):
     if S:
         S = np.concatenate(S)
         g = yards.height(S[:, [0, 2]])
-        mark(S[~((S[:, 1] < g + 0.35) | (S[:, 1] > g + 1.75))][:, [0, 2]])
+        mark(S[~((S[:, 1] < g + STEP + 0.03) | (S[:, 1] > g + 1.75))][:, [0, 2]])
     # what stands beyond the edge of the tile is not in these meshes: the plan of the neighbour
     for q in yards.panels:
         if q['what'] != 'wicket' and not yards.mine(q['m']):

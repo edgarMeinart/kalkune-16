@@ -1397,6 +1397,49 @@
    ],
    "code": "701",
    "post": "steel"
+  },
+  {
+   "id": "sign:-1381_1333",
+   "kind": "sign",
+   "x": -1380.84,
+   "z": 1333.38,
+   "yaw": 8.9,
+   "h": 2.8,
+   "source": "photo",
+   "photos": [
+    "r1405199304_1f_2011-09.webp"
+   ],
+   "code": "701",
+   "post": "steel",
+   "text": "ILŪKSTE 19 SUBATE 49 RĪGA 225"
+  },
+  {
+   "id": "sign:-1429_1322",
+   "kind": "sign",
+   "x": -1428.67,
+   "z": 1322.38,
+   "yaw": 210.3,
+   "h": 2.8,
+   "source": "photo",
+   "photos": [
+    "r1453748933_0b_2011-09.webp"
+   ],
+   "code": "701",
+   "post": "steel"
+  },
+  {
+   "id": "sign:-1426_1351",
+   "kind": "sign",
+   "x": -1425.79,
+   "z": 1350.9,
+   "yaw": 353.8,
+   "h": 2.8,
+   "source": "photo",
+   "photos": [
+    "r1453748933_0f_2011-09.webp"
+   ],
+   "code": "206",
+   "post": "steel"
   }
  ],
  "drop": []

@@ -43,12 +43,6 @@
    "side": "street",
    "u": 0.75,
    "colour": "#2e5e4e"
-  },
-  {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.3,
-   "w": 1.2
   }
  ],
  "fence": {

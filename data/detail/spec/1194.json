@@ -77,11 +77,7 @@
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.3,
-    "style": "glazed",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -163,7 +159,10 @@
   }
  ],
  "notes": [],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#6f8a4f"
+ },
  "parts": [],
  "bare": []
 }

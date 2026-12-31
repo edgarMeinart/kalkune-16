@@ -45,6 +45,69 @@
    ]
   },
   {
+   "id": 107180808,
+   "s0": 250.0,
+   "s1": 275.0,
+   "road": {
+    "surface": "gravel",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": []
+  },
+  {
+   "id": 107180808,
+   "s0": 275.0,
+   "s1": 300.0,
+   "road": {
+    "surface": "gravel",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": []
+  },
+  {
+   "id": 107216413,
+   "s0": 200.0,
+   "s1": 225.0,
+   "road": {
+    "surface": "gravel",
+    "width": null,
+    "wear": null,
+    "potholes": null,
+    "ruts": null,
+    "puddles": null,
+    "shoulder": null,
+    "loose_stone": null,
+    "marking": null
+   },
+   "curb": null,
+   "rail": null,
+   "left": null,
+   "right": null,
+   "photos": []
+  },
+  {
    "id": 107216417,
    "s0": 375.0,
    "s1": 387.01,
@@ -169,6 +232,21 @@
    ]
   }
  ],
- "things": [],
+ "things": [
+  {
+   "id": "pole:-764_-880",
+   "kind": "pole",
+   "x": -764.18,
+   "z": -879.91,
+   "yaw": 18.1,
+   "h": 8,
+   "source": "photo",
+   "photos": [
+    "r107180808_12f_2011-09.webp"
+   ],
+   "post": "wood",
+   "wires": []
+  }
+ ],
  "drop": []
 }

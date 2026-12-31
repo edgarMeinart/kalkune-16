@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "tile",
   "colour": "#2e4a3a",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 0
  },
  "frame_colour": "#c8862a",
@@ -35,7 +35,7 @@
    "kind": "dormer",
    "side": "street",
    "u": 0.5,
-   "w": 2.0
+   "w": 2.4
   },
   {
    "kind": "downpipe",
@@ -183,7 +183,8 @@
  ],
  "notes": [
   "door on the left side: no photo shows one",
-  "left: window at u 0.75, floor 0 left out (no room)"
+  "left: window at u 0.75, floor 0 left out (no room)",
+  "ridge across -> along: the scan"
  ],
  "gable": null,
  "parts": [],

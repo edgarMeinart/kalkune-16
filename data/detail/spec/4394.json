@@ -30,20 +30,7 @@
  },
  "frame_colour": "#9a9a92",
  "nalichnik": false,
- "features": [
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.3,
-   "colour": "#5a4632"
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.7,
-   "colour": "#5a4632"
-  }
- ],
+ "features": [],
  "fence": null,
  "plants": [
   {
@@ -67,17 +54,17 @@
     {
      "u": 0.3,
      "floor": 0,
-     "w": 1.0,
-     "h": 0.9,
-     "sill": 1.4,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 2.2,
      "type": "small_panes"
     },
     {
      "u": 0.7,
      "floor": 0,
-     "w": 1.0,
-     "h": 0.9,
-     "sill": 1.4,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 2.2,
      "type": "small_panes"
     }
    ],

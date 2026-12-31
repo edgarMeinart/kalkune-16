@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": false,
  "wall": {
   "mat": "silicate",
@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#6e6e6a",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 1
  },
  "frame_colour": "#f2f2f0",

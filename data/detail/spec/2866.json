@@ -26,7 +26,7 @@
   "mat": "slate",
   "colour": "#7d7b75",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 2
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -203,5 +203,40 @@
  "notes": [
   "door on the left side: no photo shows one",
   "left: window at u 0.70, floor 0 left out (no room)"
- ]
+ ],
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.1,
+   "w": 4,
+   "d": 2.5,
+   "h": 2.5,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_v",
+    "colour": "#6b3a30"
+   },
+   "face": "street",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.8,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "plastic"
+    }
+   ],
+   "door": null
+  }
+ ],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#5a4a3a"
+ }
 }

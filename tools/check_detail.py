@@ -418,6 +418,12 @@ def rooms(h):
     if not h.plan:
         return out
     F = bd.k16.FURN
+    # a door or a window that the wall of its room does not know: the room is shut there, no ray leaves it
+    for f in h.plan.floors:
+        for what, r, side, a in [('door', d.room_a, d.side, sum(d.span) / 2) for d in f.doors if d.kind == 'outer'] + [('window', w.room, w.side, (w.a0 + w.a1) / 2) for w in f.windows]:
+            q = h.rooms[h.rid[(f.level, r)]]
+            if not any(s[0] < a < s[1] for s in q['sides'][side][1]):
+                out.append(f'house {h.bid}: room {q["name"]} has a wall behind its {what} on {side} at {a:.1f}')
     for i, q in enumerate(h.rooms):
         if q['c'] < 0:
             continue
@@ -585,7 +591,7 @@ def locked(i, j, ground, houses, meshes, ex, yards):
                 continue
             c, s = math.cos(d['yaw']), math.sin(d['yaw'])
             x, z = d['at'][0] + c * d['w'] / 2, d['at'][2] - s * d['w'] / 2
-            out = [sg for sg in (1, -1) if not any(inside(r, x + sg * s * 0.4, z + sg * c * 0.4) for r in h.outline())]
+            out = [sg for sg in (1, -1) if not any(inside(r, x + sg * s * 0.4, z + sg * c * 0.4) for r in h.closed())]
             if out:
                 doors.append((h.bid, x, d['at'][1], z, out[0] * s, out[0] * c, h.g))
     steps = []
@@ -604,7 +610,7 @@ def locked(i, j, ground, houses, meshes, ex, yards):
             if sum(q[0] - 0.12 < m[0] < q[1] + 0.12 and q[2] - 0.12 < m[1] < q[3] + 0.12 for q in h.porch) < 2:
                 rails.append((h.world((*a, 0))[::2], h.world((*b, 0))[::2]))
     own = {h.bid for h in houses} | bd.greenhouses() | bd.GONE
-    rings = [r for h in houses for r in h.outline()] + [b['pts'] for b in bd.TOWN['buildings'] if b['id'] not in own and b.get('rect') and max(abs(i - bd.tile_of(b)[0]), abs(j - bd.tile_of(b)[1])) < 2]
+    rings = [r for h in houses for r in h.closed()] + [b['pts'] for b in bd.TOWN['buildings'] if b['id'] not in own and b.get('rect') and max(abs(i - bd.tile_of(b)[0]), abs(j - bd.tile_of(b)[1])) < 2]
     gone = ex.get('clear') or []
     base = [(t[1], t[3]) for t in ground.data.get('trees') or [] if not any(c[0] < t[1] < c[2] and c[1] < t[3] < c[3] for c in gone)]
     return detail_yard.no_way(yards, doors, rings, meshes, base + [(t[1], t[3]) for t in ex.get('trees') or []], steps,
@@ -689,10 +695,11 @@ def main():
             # the chunk against the outer shell (seen together) and against the chunks beside it
             allg = [(f'outside {n}', g) for n, g in ext] + [(f'chunk {c} {n}', g[n]) for c, g in h.chunks.items() for n in ('solid', 'deco')]
             faults['coplanar'] += [x for x in coplanar(allg, f'{w} all') if x.count('chunk') + x.count('outside') == 2 and len({p.split()[0] + p.split()[1] for p in x.split(': ', 1)[1].split(' | ')}) == 2]
-            faults['normals'] += normals(h)
-            faults['gaps'] += gaps(h)
             faults['doors'] += doors(h)
-            faults['rooms'] += rooms(h)
+            for q in getattr(h, 'wings', None) or [h]:             # detail_kita.py: a house of several rectangles
+                faults['normals'] += normals(q)
+                faults['gaps'] += gaps(q)
+                faults['rooms'] += rooms(q)
             h.peers = houses
             faults['touching'] += touching(h)
         if only != 'street':

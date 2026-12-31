@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#8a7a6a",
+  "colour": "#5e4c40",
   "ridge": "across",
   "chimneys": 2
  },
@@ -37,12 +37,6 @@
    "u": 0.95
   },
   {
-   "kind": "dormer",
-   "side": "left",
-   "u": 0.5,
-   "w": 0.9
-  },
-  {
    "kind": "antenna",
    "side": "street",
    "u": 0.7
@@ -50,7 +44,7 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.2,
+  "h": 0.9,
   "colour": "#5a5a5a",
   "setback": 8,
   "gate_u": 0.1
@@ -139,13 +133,9 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.28,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

@@ -12,17 +12,17 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 1,
- "attic": true,
+ "storeys": 2,
+ "attic": false,
  "wall": {
   "mat": "silicate",
   "colour": "#d9c4a8",
-  "colour2": null,
+  "colour2": "#a8452f",
   "wear": 1
  },
  "plinth_h": 0.4,
  "roof": {
-  "shape": "half_hip",
+  "shape": "hip",
   "mat": "slate",
   "colour": "#7d7d7a",
   "ridge": "across",
@@ -166,5 +166,6 @@
   "street: window at u 0.30, floor 1 left out (no room)",
   "left: window at u 0.25, floor 0 left out (no room)"
  ],
- "needs_review": true
+ "needs_review": true,
+ "gable": null
 }

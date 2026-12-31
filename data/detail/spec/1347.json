@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8cfc0",
+  "colour": "#b8a590",
   "colour2": "#5a4a3c",
   "wear": 2
  },
@@ -197,7 +197,31 @@
  "notes": [
   "door on the left side: no photo shows one"
  ],
- "gable": null,
- "parts": [],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#5a4a3c"
+ },
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.9,
+   "w": 3,
+   "d": 2.5,
+   "h": 2.3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#b8a590"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

@@ -474,6 +474,21 @@
   }
  ],
  "junctions": [],
- "things": [],
+ "things": [
+  {
+   "id": "pole:-1988_1964",
+   "kind": "pole",
+   "x": -1988.12,
+   "z": 1963.97,
+   "yaw": 344.0,
+   "h": 7.5,
+   "source": "photo",
+   "photos": [
+    "r825339939_61f_2011-09.webp"
+   ],
+   "post": "concrete",
+   "wires": []
+  }
+ ],
  "drop": []
 }

@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8cfc2",
+  "colour": "#b8aa98",
   "colour2": null,
   "wear": 1
  },
@@ -97,11 +97,7 @@
      "type": "one_sash"
     }
    ],
-   "door": {
-    "u": 0.52,
-    "style": "panel",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -229,7 +225,31 @@
  "notes": [
   "ridge across -> along: the scan"
  ],
- "gable": null,
- "parts": [],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#2f5a45"
+ },
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.5,
+   "w": 4,
+   "d": 3,
+   "h": 2.4,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_h",
+    "colour": "#9aa5a8"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

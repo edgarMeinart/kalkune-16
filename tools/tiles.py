@@ -12,7 +12,7 @@ first 16 digits of the SHA-256 of its content and its size, and the host serves 
                             each new file by content, each other file by size. --dry-run only counts
   tiles.py verify [--all]   the check alone (--all: every file by content)
   tiles.py clean [--delete] the files on the host that no release needs (remote-files.sh of the server repository
-                            has the rules); the live index comes from the live site and from origin/main
+                            has the rules); the live index comes from the live site, from the game on Godot (repository Kalkune) and from origin/main
   tiles.py resolve          after a merge with a conflict in web/tiles.json: joins both sides file by file
   tiles.py status
 
@@ -44,6 +44,7 @@ PUB, INDEX = ROOT / 'web' / 'public', ROOT / 'web' / 'tiles.json'
 STORE = pathlib.Path(os.environ.get('K16_STORE') or pathlib.Path.home() / '.cache' / 'k16-tiles')
 HOST, BASE = os.environ.get('K16_HOST', 'vult'), os.environ.get('K16_ROOT', '/opt/k16')
 LIVE = os.environ.get('K16_LIVE', 'https://edgarmeinart.github.io/kalkune-16/tiles.json')
+PORT = 'https://raw.githubusercontent.com/edgarMeinart/Kalkune/main/web/tiles.json'      # the game of the players asks for these files
 BATCH = 64 << 20                 # bytes of files in one upload
 STORE_DAYS = 60
 
@@ -310,7 +311,7 @@ def live_names(source):
         docs = [pathlib.Path(source).read_text(encoding='utf-8')]
     else:
         subprocess.run(['git', 'fetch', '-q', 'origin', 'main'], cwd=ROOT, check=True)
-        docs = [urllib.request.urlopen(f'{LIVE}?t={time.time():.0f}', timeout=30).read().decode(),
+        docs = [*(urllib.request.urlopen(f'{u}?t={time.time():.0f}', timeout=30).read().decode() for u in (LIVE, PORT)),
                 subprocess.run(['git', 'show', 'origin/main:web/tiles.json'], cwd=ROOT, check=True, capture_output=True, text=True).stdout]
     return {remote(n, m) for d in docs for n, m in read_index(d)['files'].items()}
 

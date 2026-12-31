@@ -16,15 +16,15 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#e8d9a0",
+  "colour": "#d9b87a",
   "colour2": "#a4502e",
   "wear": 1
  },
  "plinth_h": 0.4,
  "roof": {
   "shape": "gable",
-  "mat": "tile",
-  "colour": "#5a3a30",
+  "mat": "slate",
+  "colour": "#4a4a48",
   "ridge": "across",
   "chimneys": 1
  },
@@ -35,12 +35,6 @@
    "kind": "porch",
    "side": "street",
    "u": 0.25
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.25,
-   "colour": "#7a4a2a"
   },
   {
    "kind": "gas_pipe",
@@ -122,11 +116,7 @@
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.55,
-    "style": "metal",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [
     {
      "u": 0.5,

@@ -30,14 +30,7 @@
  },
  "frame_colour": "#e8ecec",
  "nalichnik": false,
- "features": [
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.5,
-   "colour": "#8a9aa8"
-  }
- ],
+ "features": [],
  "fence": {
   "type": "sheet",
   "h": 1.6,
@@ -227,6 +220,27 @@
   "left: window at u 0.38, floor 0 left out (no room)"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.4,
+   "w": 3,
+   "d": 2.2,
+   "h": 2.4,
+   "inside": false,
+   "open": true,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_v",
+    "colour": "#e8ecec"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

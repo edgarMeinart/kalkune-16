@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.8,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": false,
  "wall": {
   "mat": "silicate",
@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#4a4d47",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 1
  },
  "frame_colour": "#f2f2f2",
@@ -55,8 +55,8 @@
   }
  ],
  "fence": {
-  "type": "picket",
-  "h": 1.6,
+  "type": "sheet",
+  "h": 2.2,
   "colour": "#6b7a72",
   "setback": 4,
   "gate_u": -0.4
@@ -100,6 +100,22 @@
      "u": 0.88,
      "floor": 0,
      "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.28,
+     "floor": 1,
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.68,
+     "floor": 1,
+     "w": 1.1,
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash"

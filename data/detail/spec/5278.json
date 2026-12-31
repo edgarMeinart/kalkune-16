@@ -30,14 +30,54 @@
  },
  "frame_colour": "#a0524f",
  "nalichnik": false,
- "features": [],
+ "features": [
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.5,
+   "colour": "#a0524f"
+  }
+ ],
  "fence": null,
  "plants": [],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
-   "win": [],
+   "win": [
+    {
+     "w": 0.8,
+     "h": 2.0,
+     "sill": 0.3,
+     "type": "one_sash",
+     "u": 0.1,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 2.0,
+     "sill": 0.3,
+     "type": "one_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 2.0,
+     "sill": 0.3,
+     "type": "one_sash",
+     "u": 0.75,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 2.0,
+     "sill": 0.3,
+     "type": "one_sash",
+     "u": 0.9,
+     "floor": 0
+    }
+   ],
    "door": {
     "u": 0.5,
     "style": "metal",

@@ -1,0 +1,131 @@
+{
+ "tile": [
+  21,
+  6
+ ],
+ "segments": [
+  {
+   "id": 39066578,
+   "s0": 1775.0,
+   "s1": 1800.0,
+   "road": {
+    "surface": "gravel",
+    "width": null,
+    "wear": 2,
+    "potholes": 0,
+    "ruts": {
+     "depth": 0.03,
+     "gauge": 1.5,
+     "grass_mid": false
+    },
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "centre": "none",
+   "edges": "none",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r39066578_71f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "-QDgyqt6WM7zFdPZ92kIyg",
+     "dist": 3.7
+    },
+    {
+     "file": "r39066578_71b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "-QDgyqt6WM7zFdPZ92kIyg",
+     "dist": 3.7
+    }
+   ]
+  },
+  {
+   "id": 39066578,
+   "s0": 1800.0,
+   "s1": 1825.0,
+   "road": {
+    "surface": "gravel",
+    "width": null,
+    "wear": 2,
+    "potholes": 0,
+    "ruts": {
+     "depth": 0.02,
+     "gauge": 1.5,
+     "grass_mid": false
+    },
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "centre": "none",
+   "edges": "none",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r39066578_72f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "bs8wr7OX5XmB3XcAxIUtzA",
+     "dist": 1.1
+    },
+    {
+     "file": "r39066578_72b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "bs8wr7OX5XmB3XcAxIUtzA",
+     "dist": 1.1
+    }
+   ]
+  },
+  {
+   "id": 845377260,
+   "s0": 1800.0,
+   "s1": 1825.0,
+   "road": {
+    "surface": "dirt",
+    "width": null,
+    "wear": 2,
+    "potholes": 0,
+    "ruts": {
+     "depth": 0.06,
+     "gauge": 1.5,
+     "grass_mid": false
+    },
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "none"
+   },
+   "centre": "none",
+   "edges": "none",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r845377260_72f_2012-05.webp",
+     "date": "2012-05",
+     "pano": "n71v3ssLAxUz9grM0HnHQA",
+     "dist": 0.6
+    },
+    {
+     "file": "r845377260_72b_2012-05.webp",
+     "date": "2012-05",
+     "pano": "n71v3ssLAxUz9grM0HnHQA",
+     "dist": 0.6
+    }
+   ]
+  }
+ ],
+ "junctions": [],
+ "things": [],
+ "drop": []
+}

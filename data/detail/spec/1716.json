@@ -27,7 +27,7 @@
   "colour": "#7a7a78",
   "ridge": "along",
   "chimneys": 0,
-  "peak": 0.28
+  "peak": 0.2
  },
  "frame_colour": "#e8e8e8",
  "nalichnik": false,
@@ -44,9 +44,9 @@
   }
  ],
  "fence": {
-  "type": "picket",
-  "h": 1.6,
-  "colour": "#3f7a3f",
+  "type": "sheet",
+  "h": 1.8,
+  "colour": "#2f6a50",
   "setback": 1.5,
   "gate_u": 0.85
  },

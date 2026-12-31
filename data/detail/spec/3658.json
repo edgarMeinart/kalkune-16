@@ -17,7 +17,7 @@
  "wall": {
   "mat": "brick_red",
   "colour": "#b0603f",
-  "colour2": null,
+  "colour2": "#a9784f",
   "wear": 2
  },
  "plinth_h": 0.3,
@@ -133,13 +133,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.35,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

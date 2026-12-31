@@ -33,9 +33,14 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "porch",
-   "side": "right",
-   "u": 0.85
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.35
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.7
   }
  ],
  "fence": {

@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.45,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "plaster",
@@ -32,11 +32,6 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "lean_to",
-   "side": "street",
-   "u": 0.12
-  },
-  {
    "kind": "downpipe",
    "side": "street",
    "u": 0.1
@@ -46,6 +41,12 @@
    "side": "street",
    "u": 0.5,
    "colour": "#7a4a2a"
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.5,
+   "colour": "#4a3030"
   }
  ],
  "fence": {
@@ -91,11 +92,7 @@
      "type": "one_sash"
     }
    ],
-   "door": {
-    "u": 0.85,
-    "style": "board",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -171,7 +168,10 @@
   }
  ],
  "notes": [],
- "gable": null,
+ "gable": {
+  "mat": "plaster",
+  "colour": "#8a7a6a"
+ },
  "parts": [],
  "bare": []
 }

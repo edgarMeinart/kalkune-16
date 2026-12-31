@@ -15,8 +15,8 @@
  "storeys": 2,
  "attic": true,
  "wall": {
-  "mat": "silicate",
-  "colour": "#c9c5ba",
+  "mat": "boards_h",
+  "colour": "#5f7a52",
   "colour2": null,
   "wear": 1
  },
@@ -29,7 +29,7 @@
   "chimneys": 1
  },
  "frame_colour": "#e8e6df",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [],
  "fence": null,
  "plants": [],
@@ -270,6 +270,24 @@
    "date": "2011-09",
    "pano": "oreuZIItefeEs2coojV9jw",
    "dist": 6.8
+  },
+  {
+   "file": "3212_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "oreuZIItefeEs2coojV9jw",
+   "dist": 13.7
+  },
+  {
+   "file": "3212_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "KQiz1ikhiQ7qZk4HT7RBEg",
+   "dist": 14
+  },
+  {
+   "file": "3212_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "mLSR4DVz3Lky3Fi1mxX_3w",
+   "dist": 40.2
   }
  ],
  "notes": [

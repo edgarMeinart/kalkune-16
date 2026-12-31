@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.3,
  "roof": {
-  "shape": "half_hip",
+  "shape": "gable",
   "mat": "metal",
   "colour": "#5a5a5a",
   "ridge": "across",
@@ -50,9 +50,9 @@
  ],
  "fence": {
   "type": "brick_posts",
-  "h": 1.6,
-  "colour": "#5b3e2b",
-  "setback": 3.0,
+  "h": 1.4,
+  "colour": "#4a3226",
+  "setback": 0,
   "gate_u": 0.7
  },
  "plants": [

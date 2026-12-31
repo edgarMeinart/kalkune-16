@@ -17,12 +17,12 @@
  "wall": {
   "mat": "silicate",
   "colour": "#b8aa94",
-  "colour2": null,
+  "colour2": "#9a3f2f",
   "wear": 1
  },
  "plinth_h": 0.5,
  "roof": {
-  "shape": "gable",
+  "shape": "half_hip",
   "mat": "slate",
   "colour": "#4a4d44",
   "ridge": "across",
@@ -209,5 +209,6 @@
  "notes": [],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

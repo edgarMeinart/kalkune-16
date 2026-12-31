@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d3c6",
+  "colour": "#c9bfa8",
   "colour2": null,
   "wear": 2
  },
@@ -27,7 +27,7 @@
   "colour": "#4a4d45",
   "ridge": "along",
   "chimneys": 1,
-  "peak": 0.28
+  "peak": 0.42
  },
  "frame_colour": "#e8e8e4",
  "nalichnik": false,
@@ -48,7 +48,7 @@
   "h": 1.5,
   "colour": "#7a8478",
   "setback": 3,
-  "gate_u": -0.3
+  "gate_u": 0.85
  },
  "plants": [
   {
@@ -140,11 +140,19 @@
      "h": 1.0,
      "sill": 0.8,
      "type": "attic"
+    },
+    {
+     "u": 0.8,
+     "floor": 0,
+     "w": 0.9,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

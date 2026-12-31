@@ -18,7 +18,7 @@
   "mat": "plaster",
   "colour": "#857d70",
   "colour2": null,
-  "wear": 2
+  "wear": 3
  },
  "plinth_h": 0.6,
  "roof": {
@@ -26,7 +26,11 @@
   "mat": "slate",
   "colour": "#4a4a48",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#c8bfa0"
+  }
  },
  "frame_colour": "#e8e8e4",
  "nalichnik": false,
@@ -110,11 +114,19 @@
      "type": "plastic",
      "u": 0.75,
      "floor": 0
+    },
+    {
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "plastic",
+     "u": 0.35,
+     "floor": 0
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -151,5 +163,27 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
+ ],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.2,
+   "w": 3.5,
+   "d": 2.5,
+   "h": 2.8,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#b5ad9c"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
  ]
 }

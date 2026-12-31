@@ -30,14 +30,7 @@
  },
  "frame_colour": "#6b4a3a",
  "nalichnik": true,
- "features": [
-  {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.5,
-   "w": 1.0
-  }
- ],
+ "features": [],
  "fence": {
   "type": "picket",
   "h": 1.6,
@@ -200,7 +193,31 @@
   "door on the left side: no photo shows one",
   "left: window at u 0.75, floor 0 left out (no room)"
  ],
- "gable": null,
- "parts": [],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#6b2a25"
+ },
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.5,
+   "w": 3,
+   "d": 2.5,
+   "h": 2.3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_v",
+    "colour": "#6b2a25"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

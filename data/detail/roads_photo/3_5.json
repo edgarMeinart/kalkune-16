@@ -12,11 +12,11 @@
     "surface": "asphalt_patched",
     "width": null,
     "wear": 2,
-    "potholes": 2,
+    "potholes": 1,
     "ruts": null,
     "puddles": 1,
     "shoulder": "grass",
-    "loose_stone": 1,
+    "loose_stone": 0,
     "marking": "none"
    },
    "centre": "none",

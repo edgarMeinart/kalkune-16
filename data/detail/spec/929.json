@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d0c0",
+  "colour": "#c9b08a",
   "colour2": "#9a6b3c",
   "wear": 1
  },
@@ -251,7 +251,10 @@
   "right: window at u 0.50, floor 0 left out (no room)",
   "ridge across -> along: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#a8622f"
+ },
  "parts": [],
  "bare": []
 }

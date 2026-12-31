@@ -27,7 +27,11 @@
   "colour": "#6f8a82",
   "ridge": "along",
   "chimneys": 2,
-  "peak": 0.35
+  "peak": 0.35,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#b8bcbc"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -197,6 +201,27 @@
   "ridge across -> along: the scan"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.8,
+   "w": 4,
+   "d": 3,
+   "h": 2.4,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#e8e0e0"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

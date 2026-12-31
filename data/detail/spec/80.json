@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "metal",
   "colour": "#6d4a3d",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 1
  },
  "frame_colour": "#e8e6df",
@@ -182,7 +182,8 @@
   "the photos do not show the house",
   "storeys 2 -> 1: the scan gives 7.2 m",
   "door on the street side: no photo shows one",
-  "street: window at u 0.62, floor 0 left out (no room)"
+  "street: window at u 0.62, floor 0 left out (no room)",
+  "ridge along -> across: the scan"
  ],
  "gable": null,
  "parts": [],

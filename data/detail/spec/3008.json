@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#8c8a78",
+  "colour": "#5a5248",
   "colour2": "#5e4a3a",
   "wear": 3
  },
@@ -212,5 +212,28 @@
    "dist": 20.9
   }
  ],
- "notes": []
+ "notes": [],
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.72,
+   "w": 7,
+   "d": 2,
+   "h": 2.2,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_h",
+    "colour": "#625b50"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
+ "gable": null
 }

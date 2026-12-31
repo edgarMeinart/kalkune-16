@@ -40,6 +40,11 @@
    "kind": "number_plate",
    "side": "street",
    "u": 0.97
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.2
   }
  ],
  "fence": {
@@ -218,7 +223,10 @@
   "door on the right side: no photo shows one",
   "right: window at u 0.75, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#40322f"
+ },
  "parts": [],
  "bare": []
 }

@@ -20,7 +20,7 @@
   "colour2": "#8f9bb0",
   "wear": 2
  },
- "plinth_h": 0.9,
+ "plinth_h": 0.5,
  "roof": {
   "shape": "gable",
   "mat": "slate",
@@ -47,7 +47,7 @@
   "h": 1.2,
   "colour": "#5b7fb0",
   "setback": 5,
-  "gate_u": -0.1
+  "gate_u": 0.2
  },
  "plants": [
   {
@@ -178,5 +178,6 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "gable": null
 }

@@ -164,6 +164,27 @@
  ],
  "notes": [],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.7,
+   "w": 4,
+   "d": 2.5,
+   "h": 2.6,
+   "inside": false,
+   "open": true,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "brick_red",
+    "colour": "#b0502f"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

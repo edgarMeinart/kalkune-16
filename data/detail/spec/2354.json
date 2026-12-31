@@ -24,8 +24,8 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#6e5a4e",
-  "ridge": "across",
+  "colour": "#7c8085",
+  "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#e8e4dc",
@@ -83,14 +83,6 @@
      "h": 1.3,
      "sill": 0.9,
      "type": "two_sash"
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.8,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "attic"
     }
    ],
    "door": {
@@ -119,11 +111,19 @@
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.8,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "attic"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -143,6 +143,14 @@
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.8,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -159,14 +167,6 @@
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -206,8 +206,31 @@
    "dist": 41.3
   }
  ],
- "notes": [],
+ "notes": [
+  "ridge across -> along: the scan"
+ ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.8,
+   "w": 4,
+   "d": 3,
+   "h": 2.4,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_v",
+    "colour": "#7a7a60"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

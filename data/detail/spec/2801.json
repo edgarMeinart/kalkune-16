@@ -102,7 +102,7 @@
    "door": {
     "u": 0.35,
     "style": "panel",
-    "canopy": true
+    "canopy": false
    },
    "balcony": [],
    "inferred": false
@@ -188,5 +188,6 @@
    "dist": 18
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null
 }

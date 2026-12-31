@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#c9c2b4",
+  "colour": "#c9b79a",
   "colour2": null,
   "wear": 1
  },
@@ -29,7 +29,7 @@
   "chimneys": 1
  },
  "frame_colour": "#f0f0ec",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "downpipe",
@@ -136,7 +136,7 @@
    "door": {
     "u": 0.8,
     "style": "board",
-    "canopy": false
+    "canopy": true
    },
    "balcony": [],
    "inferred": false

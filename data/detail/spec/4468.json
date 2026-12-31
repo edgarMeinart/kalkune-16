@@ -26,7 +26,11 @@
   "mat": "metal",
   "colour": "#7a3b2e",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#b8bbbd"
+  }
  },
  "frame_colour": "#f4f4f4",
  "nalichnik": false,

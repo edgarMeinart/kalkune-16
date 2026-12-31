@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#8a4a35",
+  "colour": "#7a4a38",
   "colour2": null,
   "wear": 2
  },
@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#7a7a78",
+  "colour": "#5f605e",
   "ridge": "along",
   "chimneys": 1
  },

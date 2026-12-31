@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#8a8a85",
+  "colour": "#85847f",
   "ridge": "across",
   "chimneys": 1
  },
@@ -81,9 +81,9 @@
     {
      "u": 0.8,
      "floor": 0,
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.9,
+     "w": 0.55,
+     "h": 0.35,
+     "sill": 1.2,
      "type": "two_sash"
     },
     {
@@ -92,6 +92,14 @@
      "w": 1,
      "h": 1.4,
      "sill": 0.5,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.94,
+     "floor": 0,
+     "w": 0.55,
+     "h": 0.35,
+     "sill": 1.2,
      "type": "two_sash"
     }
    ],

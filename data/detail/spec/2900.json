@@ -24,9 +24,9 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#5f6f5f",
+  "colour": "#7a7d7a",
   "ridge": "across",
-  "chimneys": 0
+  "chimneys": 2
  },
  "frame_colour": "#7a2a24",
  "nalichnik": true,
@@ -35,13 +35,13 @@
    "kind": "shutters",
    "side": "street",
    "u": 0.25,
-   "colour": "#4f9a72"
+   "colour": "#3f6849"
   },
   {
    "kind": "shutters",
    "side": "street",
    "u": 0.63,
-   "colour": "#4f9a72"
+   "colour": "#3f6849"
   },
   {
    "kind": "number_plate",
@@ -73,7 +73,7 @@
   "type": "sheet",
   "h": 1.2,
   "colour": "#5a2a28",
-  "setback": 8,
+  "setback": 12,
   "gate_u": 1.1
  },
  "plants": [
@@ -108,7 +108,7 @@
     {
      "u": 0.5,
      "floor": 1,
-     "w": 1.0,
+     "w": 0.65,
      "h": 1.5,
      "sill": 0.5,
      "type": "attic"
@@ -213,5 +213,27 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
+ ],
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.5,
+   "w": 4,
+   "d": 3,
+   "h": 2.4,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#c9a77a"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
  ]
 }

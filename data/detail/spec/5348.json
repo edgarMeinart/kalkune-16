@@ -45,6 +45,16 @@
    "kind": "steps",
    "side": "street",
    "u": 0.74
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.2
+  },
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.5
   }
  ],
  "fence": null,

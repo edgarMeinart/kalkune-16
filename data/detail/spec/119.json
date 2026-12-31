@@ -62,7 +62,7 @@
     }
    ],
    "door": {
-    "u": 0.5,
+    "u": 0.78,
     "style": "panel",
     "canopy": false
    },

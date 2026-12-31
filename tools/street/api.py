@@ -41,8 +41,15 @@ def picture(path, side=1365):
     return {'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/webp', 'data': base64.b64encode(buf.getvalue()).decode()}}
 
 
-def request(model, system, content, max_tokens, schema=None, effort=None):
-    """The parameters of `messages.create`. `content`: a string, a list of content blocks, or a list of messages."""
+LOOSE = 'Answer with one JSON object and nothing else. It must fit this JSON schema:'
+
+
+def request(model, system, content, max_tokens, schema=None, effort=None, loose=False):
+    """The parameters of `messages.create`. `content`: a string, a list of content blocks, or a list of messages.
+    loose: the schema goes as text, for one that the API refuses as too large; the caller checks the answer."""
+    if schema and loose:
+        from schema import for_api
+        system, schema = f'{system}\n{LOOSE}\n{json.dumps(for_api(schema), ensure_ascii=False)}', None
     p = {'model': model, 'max_tokens': max_tokens,
          'system': [{'type': 'text', 'text': system, 'cache_control': {'type': 'ephemeral'}}],
          'messages': content if isinstance(content, list) and content and 'role' in content[0] else [{'role': 'user', 'content': content}]}
@@ -190,6 +197,8 @@ class Api:
         if m.stop_reason not in ('end_turn', 'stop_sequence'):
             raise Refused(f'stop_reason {m.stop_reason}')
         text = ''.join(b.text for b in m.content if b.type == 'text')
+        if LOOSE in params['system'][0]['text']:
+            return json.loads(text[text.index('{'):text.rindex('}') + 1])          # without the fence that some models put round it
         return json.loads(text) if 'format' in params.get('output_config', {}) else text
 
     def batch(self, requests, block, task, poll=20, patience=None):

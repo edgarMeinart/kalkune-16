@@ -5,22 +5,19 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 ## 2026-12-30
 
 - Build eleven new opponents for a local siege, from a sprinter and a bog frog to the winged pair and the swamp witch. [Details](changelog/2026-12-30-zombie-specialists.md)
-
 - The Glutton shifts its weight to spare the open side of its belly. Its fingers brace the torn ribs before it spits. [Details](changelog/2026-12-30-zombie-glutton.md)
-
 - The Siren hides one cheek behind her wrist. A parting in her wet hair shows the other eye and the torn mouth. [Details](changelog/2026-12-30-zombie-siren.md)
-
 - The Brute carries a plated right shoulder into its charge. Its slam hits the ground at the time of the shock, and the other hand catches the fall one frame later. [Details](changelog/2026-12-30-zombie-brute.md)
-
 - The man in the ochre jersey hangs over his belt. The balding man drags a bare foot and shows his teeth. Their weight follows each uneven step. [Details](changelog/2026-12-30-zombie-fat.md)
-
 - The three women in the horde have different hairlines, posture and clothes. The screamer looks through her hands before she runs. [Details](changelog/2026-12-30-zombie-fem.md)
+- The brick works at Ķieģeļu iela stand where the map had blocks of flats: the ruin of 2 halls, the bins with stairs to their deck, a kiln, the trestle and 2 water towers. A player can go into each part. [Details](changelog/2026-12-30-brick-works.md)
+- 229 houses of Grīva and Lower Kalkūni look more like their photos: roofs, storeys, walls, windows, chimneys and annexes. [Details](changelog/2026-12-30-town-photos.md) For its makers: a tile builds about twice as fast, and a pair of cheap models compares the houses.
 
 ## 2026-12-29
 
 - The runners wear rust trousers and a washed green jersey. The lurker carries its bald head low and to one side. [Details](changelog/2026-12-29-zombie-thin.md)
-
 - The worker, jacket, vest, suit, one-armed walker and crawler have individual faces, clothing and stance. The walking feet roll over the heel and toe. [Details](changelog/2026-12-29-zombie-avg.md)
+- The town for the new game: 4813 detailed buildings, 1575 interiors, the waters under the new roads. Each door gets a way from the road, also under a roof on posts and beside a part that is not built. [Details](changelog/2026-12-29-town.md)
 
 ## 2026-12-28
 

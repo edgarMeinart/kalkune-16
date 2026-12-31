@@ -13,7 +13,7 @@
  "confidence": 0.6,
  "kind": "house",
  "storeys": 2,
- "attic": false,
+ "attic": true,
  "wall": {
   "mat": "silicate",
   "colour": "#d8c28a",
@@ -27,7 +27,11 @@
   "colour": "#3d3a38",
   "ridge": "across",
   "chimneys": 1,
-  "peak": 0.43
+  "peak": 0.43,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#a34f35"
+  }
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,
@@ -126,11 +130,7 @@
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.66,
-    "style": "panel",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

@@ -119,7 +119,7 @@
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -191,7 +191,10 @@
   }
  ],
  "notes": [],
- "gable": null,
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#e8e8e8"
+ },
  "parts": [],
  "bare": []
 }

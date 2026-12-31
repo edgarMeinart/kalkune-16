@@ -521,7 +521,7 @@
    "s0": 975.0,
    "s1": 1000.0,
    "road": {
-    "surface": "dirt",
+    "surface": "asphalt_patched",
     "width": null,
     "wear": 2,
     "potholes": 2,
@@ -905,23 +905,6 @@
  ],
  "things": [
   {
-   "id": "pole:95_-218",
-   "kind": "pole",
-   "x": 95.4,
-   "z": -217.53,
-   "yaw": 45.5,
-   "h": 8.3,
-   "source": "photo",
-   "photos": [
-    "r265666782_0f_2011-09.webp",
-    "r265666782_0b_2011-09.webp",
-    "r265666782_1f_2011-09.webp",
-    "r265666782_1b_2011-09.webp"
-   ],
-   "post": "concrete",
-   "wires": []
-  },
-  {
    "id": "sign:19_-238",
    "kind": "sign",
    "x": 18.55,
@@ -939,5 +922,10 @@
    "post": "steel"
   }
  ],
- "drop": []
+ "drop": [
+  [
+   95.4,
+   -217.53
+  ]
+ ]
 }

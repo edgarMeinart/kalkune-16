@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8c7b2",
+  "colour": "#b8a690",
   "colour2": null,
   "wear": 1
  },
@@ -96,13 +96,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.3,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

@@ -26,7 +26,11 @@
   "mat": "metal",
   "colour": "#7d8794",
   "ridge": "across",
-  "chimneys": 2
+  "chimneys": 2,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#9a4a3a"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -208,5 +212,6 @@
  ],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

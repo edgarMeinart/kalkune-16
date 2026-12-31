@@ -22,15 +22,21 @@
  },
  "plinth_h": 0.3,
  "roof": {
-  "shape": "flat",
+  "shape": "hip",
   "mat": "metal",
   "colour": "#3a3a3e",
   "ridge": "along",
   "chimneys": 0
  },
  "frame_colour": "#5a3a30",
- "nalichnik": false,
- "features": [],
+ "nalichnik": true,
+ "features": [
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.35
+  }
+ ],
  "fence": {
   "type": "sheet",
   "h": 1.6,
@@ -106,13 +112,9 @@
      "floor": 1
     }
    ],
-   "door": {
-    "u": 0.32,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",

@@ -24,9 +24,9 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#8a8478",
+  "colour": "#5a5650",
   "ridge": "along",
-  "chimneys": 2
+  "chimneys": 3
  },
  "frame_colour": "#ffffff",
  "nalichnik": true,
@@ -45,7 +45,7 @@
  "fence": {
   "type": "sheet",
   "h": 2,
-  "colour": "#7f8a92",
+  "colour": "#7a5a3a",
   "setback": 1,
   "gate_u": 0.9
  },
@@ -229,5 +229,9 @@
   "door on the left side: no photo shows one",
   "left: window at u 0.52, floor 0 left out (no room)",
   "left: window at u 0.68, floor 0 left out (no room)"
- ]
+ ],
+ "gable": {
+  "mat": "sheet",
+  "colour": "#9aa5b5"
+ }
 }

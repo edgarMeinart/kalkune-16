@@ -15,7 +15,7 @@
  "storeys": 1,
  "attic": false,
  "wall": {
-  "mat": "sheet",
+  "mat": "plaster",
   "colour": "#f4f4f2",
   "colour2": "#1f4fa0",
   "wear": 1
@@ -58,11 +58,7 @@
      "type": "plastic"
     }
    ],
-   "door": {
-    "u": 0.8,
-    "style": "metal",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

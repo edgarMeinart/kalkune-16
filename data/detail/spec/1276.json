@@ -36,7 +36,8 @@
    "kind": "dormer",
    "side": "street",
    "u": 0.45,
-   "w": 3.0
+   "w": 3.0,
+   "roof": "gable"
   },
   {
    "kind": "number_plate",
@@ -135,13 +136,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.51,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

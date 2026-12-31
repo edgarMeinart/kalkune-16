@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#e8e0c8",
+  "colour": "#d4c4a4",
   "colour2": null,
   "wear": 1
  },
@@ -28,7 +28,7 @@
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#f4f4f0",
+ "frame_colour": "#8a3a30",
  "nalichnik": true,
  "features": [
   {
@@ -55,7 +55,7 @@
  "fence": {
   "type": "picket",
   "h": 1.5,
-  "colour": "#3a6b3a",
+  "colour": "#7a7a72",
   "setback": 3,
   "gate_u": 0.9
  },

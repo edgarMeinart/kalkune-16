@@ -24,20 +24,13 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#5b5f63",
+  "colour": "#4a4d50",
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#5a3a2a",
- "nalichnik": false,
- "features": [
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.92,
-   "colour": "#8a5a2b"
-  }
- ],
+ "frame_colour": "#d9cfc2",
+ "nalichnik": true,
+ "features": [],
  "fence": {
   "type": "picket",
   "h": 1.5,

@@ -16,8 +16,8 @@
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#e8d9c8",
-  "colour2": "#c9a58c",
+  "colour": "#d9bfae",
+  "colour2": "#c98f86",
   "wear": 1
  },
  "plinth_h": 0.3,

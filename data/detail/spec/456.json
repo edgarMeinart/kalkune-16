@@ -27,7 +27,11 @@
   "colour": "#5d5f5c",
   "ridge": "along",
   "chimneys": 1,
-  "peak": 0.33
+  "peak": 0.33,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#40352f"
+  }
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,
@@ -45,7 +49,7 @@
  ],
  "fence": {
   "type": "sheet",
-  "h": 1.8,
+  "h": 2,
   "colour": "#3f8f3a",
   "setback": 2.5,
   "gate_u": 0.75
@@ -72,7 +76,7 @@
     {
      "u": 0.2,
      "floor": 0,
-     "w": 0.9,
+     "w": 0.55,
      "h": 1.3,
      "sill": 0.8,
      "type": "one_sash"
@@ -80,7 +84,7 @@
     {
      "u": 0.5,
      "floor": 0,
-     "w": 0.9,
+     "w": 0.75,
      "h": 1.3,
      "sill": 0.8,
      "type": "one_sash"
@@ -88,7 +92,7 @@
     {
      "u": 0.8,
      "floor": 0,
-     "w": 0.9,
+     "w": 0.65,
      "h": 1.3,
      "sill": 0.8,
      "type": "one_sash"

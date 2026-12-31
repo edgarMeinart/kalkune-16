@@ -196,7 +196,10 @@
   }
  ],
  "notes": [],
- "gable": null,
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#6f7f93"
+ },
  "parts": [],
  "bare": []
 }

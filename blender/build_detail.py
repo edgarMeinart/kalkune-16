@@ -48,6 +48,8 @@ import detail_forms as forms  # noqa: E402
 import detail_furn as furn  # noqa: E402
 import detail_plans as plans  # noqa: E402
 import detail_loggia as loggia  # noqa: E402
+import detail_kita as kita  # noqa: E402
+import detail_brick as brick  # noqa: E402
 import detail_mill as mill  # noqa: E402
 import detail_parts as parts
 import detail_sheds as sheds  # noqa: E402
@@ -61,7 +63,7 @@ h01 = furn.h01
 TOWN = json.load(open(os.path.join(ROOT, 'data', 'town', 'town.json'), encoding='utf-8'))
 TX0, TZ0, TILE = TOWN['tiles']['x0'], TOWN['tiles']['z0'], TOWN['tiles']['size']
 # in the map, but not there in 2011 (`gone` of town.json says why): only the box in the base tile must go, nothing keeps away from it
-GONE = frozenset(b['id'] for b in TOWN['buildings'] if b.get('gone')) | mill.HAND      # mill.HAND: detail_mill.py makes them another way
+GONE = frozenset(b['id'] for b in TOWN['buildings'] if b.get('gone')) | mill.HAND | kita.HAND | brick.HAND      # HAND: detail_mill.py, detail_kita.py and detail_brick.py make them another way
 CENTRES = np.array([b['rect'][:2] if b.get('rect') and b['id'] not in GONE else (1e9, 1e9) for b in TOWN['buildings']])
 STREET = os.path.join(os.path.dirname(ROOT), '.street')
 SPEC_DIRS = [os.path.join(ROOT, 'data', 'detail', 'spec')]
@@ -113,6 +115,16 @@ class Ground:
                     self._set(np.concatenate([self.T, self._tris(json.load(open(path, encoding='utf-8')))]))
                 else:
                     print(f'ground: no {os.path.basename(path)} for a house at the border')
+
+    def asphalt(self, ring, but):
+        """Asphalt lies in the ring (x, z), 0.35 m or more outside of the ring `but` (check_detail.outside)."""
+        if self.hard is None:
+            self.hard = np.concatenate([np.zeros((0, 3, 3)), *(np.array(m['pos'], np.float64).reshape(-1, 3)[np.array(m['idx'], int).reshape(-1, 3)] for m in self.data['meshes'] if 'asphalt' in m['material'])])[:, :, (0, 2)].mean(1)
+        lo, hi = np.min(ring, 0), np.max(ring, 0)
+        P = self.hard[((self.hard > lo) & (self.hard < hi)).all(1)].tolist()
+        return any(inside(ring, *p) and not inside(but, *p) and min(seg_dist(*p, *a, *b)[0] for a, b in zip(but, but[1:] + but[:1])) > 0.35 for p in P)
+
+    hard = None
 
     def near(self, x0, z0, x1, z1):
         return self.T[(self.lo[:, 0] <= x1) & (self.hi[:, 0] >= x0) & (self.lo[:, 1] <= z1) & (self.hi[:, 1] >= z0)]
@@ -254,6 +266,8 @@ def spec_path(bid):
 
 
 def load_spec(b):
+    if 'spec_' in b:                        # a wing of detail_kita.py
+        return b['spec_']
     p = spec_path(b['id'])
     if p:
         return json.load(open(p, encoding='utf-8'))
@@ -269,10 +283,10 @@ def load_spec(b):
         return {**rule_spec(b), 'visible': False}
     c = np.array(b['rect'][:2])
     around = np.nonzero(np.hypot(*(CENTRES - c).T) < 60)[0].tolist()
-    if any(k in outbuildings() or spec_path(k) for k in around if k != b['id'] and holds(TOWN['buildings'][k], b, 0.5)):          # a shed that stands mostly in a house stood in its rooms
+    if any(k in outbuildings() or spec_path(k) or TOWN['buildings'][k]['type'] in KIND and k not in GONE for k in around if k != b['id'] and holds(TOWN['buildings'][k], b, 0.5)):          # a shed that stands mostly in a house stood in its rooms
         return {**sheds.spec_of(b, []), 'hidden': True}
     near = [TOWN['buildings'][i] for i in np.nonzero(np.hypot(*(CENTRES - c).T) < 40)[0].tolist() if i != b['id']]
-    return sheds.spec_of(b, [(q['pts'], q['type'] in KIND) for q in near])
+    return {**sheds.spec_of(b, [(q['pts'], q['type'] in KIND) for q in near]), **kita.SHEDS.get(b['id'], {})}
 
 
 DOOR_ROOM = 1.2             # m: the least free depth before a street door, a person gets out between two walls
@@ -429,8 +443,16 @@ def footing(b, s):
     return main[2] - main[0], main[3] - main[1], U, f, O, ring, main, rest
 
 
+@functools.lru_cache(None)
+def on_border(bid):
+    """The concrete fence of the world goes through the house: it would stand in its rooms."""
+    side = lambda p, q, r: (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+    ring, fence = TOWN['buildings'][bid]['pts'], TOWN['polygon']
+    return any(side(p, q, a) * side(p, q, c) < 0 and side(a, c, p) * side(a, c, q) < 0 for p, q in zip(fence, fence[1:] + fence[:1]) for a, c in zip(ring, ring[1:] + ring[:1]))
+
+
 def can_enter(b, s, L, W):
-    return s['visible'] and b['type'] in KIND and min(L, W) >= 3.4 and L * W >= 14
+    return s['visible'] and b['type'] in KIND and min(L, W) >= 3.4 and L * W >= 14 and not on_border(b['id'])
 
 
 @functools.lru_cache(None)
@@ -463,6 +485,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         self.geo = {n: DGeo() for n in ('solid', 'deco', 'glass', 'blind')}
         self.chunks = {}
         self.rooms, self.panes, self.doors, self.inst, self.notes = [], [], [], defaultdict(list), []
+        self.ground = ground
         self._heights(ground)
         self.fronts = []                # what stands before the facades at the doors, canopies and porches: (side, a0, a1, y0, y1)
         self._lights = []
@@ -670,7 +693,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
             rows = defaultdict(list)
             for w in self._loggia_doors(sd, fc):
                 if w['type'] == 'attic' or w['floor'] >= self.storeys:
-                    attic.append((fc['side'], sd.at(w['u']), w))
+                    if not any(q[0] == fc['side'] and abs(q[1] - sd.at(w['u'])) < (q[2]['w'] + w['w']) / 2 + 0.2 for q in attic):       # the gable has one row of them
+                        attic.append((fc['side'], sd.at(w['u']), w))
                     continue
                 wd = min(max(w['w'], 0.5 if self.enter else 0.0), sd.len - 1.4)          # a room takes no narrower one (`validate` of the plans)
                 a = min(max(sd.at(w['u']), sd.lo + 0.65 + wd / 2), sd.hi - 0.65 - wd / 2)
@@ -781,7 +805,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
             hin = plans.HouseIn(self.bid, self.L, self.W, self.t, self.kind, self.storeys, self.sh, [w for w, _ in wins], [(d[0], d[1]) for d in to], None)
             plan = plans.make_plan(hin)
             if plan.floors and not plans.validate(plan, hin) and not self._blind_doors(plan) and not self._stray_doors(plan):
-                self.notes.append(f'street door on {name}: no plan with the door of the photo')
+                if any(f['side'] == doors[0][0] and f['door'] and not f.get('inferred') for f in self.spec['facades']) if doors else False:        # a door that no photo shows may stand elsewhere
+                    self.notes.append(f'street door on {name}: no plan with the door of the photo')
                 doors[:] = to
                 return 0.0, plan, wins, hin, []
         return None
@@ -921,11 +946,10 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
             self._flat_roof(rect, eave, sides)
         else:
             self._pitched(rect, planes, roof)
-            if roof is None:
-                for side, a, w in attic:
-                    if any(q[0] == side for q in self.dormers):
-                        continue
-                    self._attic_window(sides.get(side), a, w, planes)
+            for side, a, w in attic:
+                if roof is None and any(q[0] == side for q in self.dormers):
+                    continue
+                self._attic_window(sides.get(side), a, w, planes, eave)
         for n, a0, a1 in stubs:
             sd = Side(n, rect)
             sd.quad(g, a0, a1, 0, self.gmin - self.y0 - 0.8, foot, A('ex_plinth', '#7b786f'))
@@ -1237,7 +1261,11 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         pick = h01(*key, 'cur')
         col = ('#a8674a', '#8c8f5a', '#b59a5c', '#7d6a80', '#9a4a42', '#6f8590')[int(h01(*key, 'c') * 6)]
         if kind in ('kitchen', 'bath') or (kind is None and pick < 0.3):
-            self._cloth(d, sd, a0, a1, dm, y0, y0 + (y1 - y0) * (0.45 if kind != 'bath' else 0.72), tul, 0.012)
+            low = (y1 - y0) * (0.45 if kind != 'bath' else 0.72)
+            if kind != 'bath':                          # a low window: one cloth, the two would hang in each other
+                low = min(low, y1 - y0 - 0.26)
+            if low > 0.1:
+                self._cloth(d, sd, a0, a1, dm, y0, y0 + low, tul, 0.012)
             if kind != 'bath':
                 self._cloth(d, sd, a0, a1, dm, y1 - 0.22, y1, tul if pick < 0.5 else A('in_fabric', col), 0.012)
             return
@@ -1262,11 +1290,11 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
     def _cuv(sd, s, y, g, p, q):
         return [(s[0] / 0.5, y[0] / 0.5), (s[1] / 0.5, y[0] / 0.5), (s[1] / 0.5, y[1] / 0.5), (s[0] / 0.5, y[1] / 0.5)]
 
-    def _attic_window(self, sd, a, w, planes):
+    def _attic_window(self, sd, a, w, planes, eave):
         """A window in the gable: nobody can enter the attic, its blind stays."""
         if sd is None:
             return
-        y0 = self.eave + 0.45
+        y0 = eave + 0.45
         wd, ht = min(w['w'], 1.1), min(w['h'], 1.1)
         a = min(max(a, sd.lo + 0.6), sd.hi - 0.6)
         top = min(self._under(planes, *sd.P(q, 0, 0)[:2]) for q in (a - wd / 2 - 0.12, a + wd / 2 + 0.12))
@@ -2161,7 +2189,16 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         """The rings (game x, z) of the house and its annexes."""
         if self.bid in GONE:
             return []
-        return [[self.world((u, v, 0))[::2] for u, v in ((q[0], q[1]), (q[2], q[1]), (q[2], q[3]), (q[0], q[3]))] for q in [self.rect, *self.annex, *(b['rect'] for b in self.bays)]]
+        return self._rings([self.rect, *self.annex, *(b['rect'] for b in self.bays)])
+
+    def closed(self):
+        """The rings of `outline` that have walls: a roof on posts is no wall, a door under it leads outside."""
+        if self.bid in GONE:
+            return []
+        return self._rings([self.rect, *(q for i, q in enumerate(self.annex) if not (i in self.part_at and self.part_at[i]['open'])), *(b['rect'] for b in self.bays)])
+
+    def _rings(self, rects):
+        return [[self.world((u, v, 0))[::2] for u, v in ((q[0], q[1]), (q[2], q[1]), (q[2], q[3]), (q[0], q[3]))] for q in rects]
 
 
 class _Local:
@@ -2407,7 +2444,7 @@ def front_doors(bid):
             continue
         c, s = math.cos(d['yaw']), math.sin(d['yaw'])
         p = (d['at'][0] + c * d['w'] / 2, d['at'][2] - s * d['w'] / 2)
-        n = next(((q * s, q * c) for q in (1, -1) if not any(inside(r, p[0] + q * s * 0.4, p[1] + q * c * 0.4) for r in h.outline())), None)
+        n = next(((q * s, q * c) for q in (1, -1) if not any(inside(r, p[0] + q * s * 0.4, p[1] + q * c * 0.4) for r in h.closed())), None)
         if n is None:
             continue
         front = (p[0] + n[0] * 0.65, p[1] + n[1] * 0.65)
@@ -2431,6 +2468,9 @@ def houses_of(i, j, extra=()):
 
 
 def make_house(b, ground):
+    if b['id'] == kita.BID:
+        _BUILT[b['id']] = kita.house(House, b, ground)
+        return _BUILT[b['id']]
     h = House.__new__(House)
     h.porch = []
     h.__init__(b, ground)
@@ -2492,7 +2532,7 @@ def keep_clear(i, j, houses):
     # the hand-made buildings of the quarter (AGENTS.md section 2p) and their court
     import kv_site
     near = lambda r: any(x0 - 40 < x < x0 + TILE + 40 and z0 - 40 < z < z0 + TILE + 40 for x, z in r)
-    return out + [r for r in [kv_site.corners(p) for p in kv_site.PADS + kv_site.CLEAR] + [kv_site.COURT] if near(r)]
+    return out + [r for r in [kv_site.corners(p) for p in kv_site.PADS + kv_site.CLEAR] + [kv_site.COURT] if near(r)] + brick.outlines(x0, z0, x0 + TILE, z0 + TILE)
 
 
 def has_street(i, j):
@@ -2508,8 +2548,13 @@ def street_of(i, j, ground, houses, add, report=None):
     import detail_street
     import detail_yard
     detail_yard.front_doors = front_doors
+    detail_yard.built_rings = lambda bid: _BUILT[bid].closed()
     _FORCED.update(h.bid for h in houses if h.enter)
-    return detail_street.build_street((i, j), json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None, ground.data, keep_clear(i, j, houses), add, report) or {}
+    sx = detail_street.build_street((i, j), json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None, ground.data, keep_clear(i, j, houses), add, report) or {}
+    bare = brick.build(i, j, ground, add, detail_street.Shape)                # the brick works at Ķieģeļu iela
+    if bare:
+        sx['clear'] = sx.get('clear', []) + bare
+    return sx
 
 
 def build_tile(i, j, extra, coll, mats, out_dir):

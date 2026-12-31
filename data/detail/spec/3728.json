@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "boards_h",
-  "colour": "#9a7a45",
+  "colour": "#8a6c3c",
   "colour2": null,
   "wear": 2
  },
@@ -34,19 +34,25 @@
   {
    "kind": "shutters",
    "side": "street",
+   "u": 0.05,
+   "colour": "#c9a23c"
+  },
+  {
+   "kind": "shutters",
+   "side": "street",
    "u": 0.3,
    "colour": "#c9a23c"
   },
   {
    "kind": "shutters",
    "side": "street",
-   "u": 0.65,
+   "u": 0.62,
    "colour": "#c9a23c"
   },
   {
    "kind": "shutters",
    "side": "street",
-   "u": 0.9,
+   "u": 0.82,
    "colour": "#c9a23c"
   },
   {
@@ -82,7 +88,7 @@
     {
      "u": 0.05,
      "floor": 0,
-     "w": 1.2,
+     "w": 0.75,
      "h": 1.5,
      "sill": 0.9,
      "type": "two_sash"
@@ -90,7 +96,7 @@
     {
      "u": 0.3,
      "floor": 0,
-     "w": 1.2,
+     "w": 0.75,
      "h": 1.5,
      "sill": 0.9,
      "type": "two_sash"
@@ -98,7 +104,7 @@
     {
      "u": 0.62,
      "floor": 0,
-     "w": 1.2,
+     "w": 0.75,
      "h": 1.5,
      "sill": 0.9,
      "type": "two_sash"
@@ -106,7 +112,7 @@
     {
      "u": 0.82,
      "floor": 0,
-     "w": 1.2,
+     "w": 0.75,
      "h": 1.5,
      "sill": 0.9,
      "type": "two_sash"

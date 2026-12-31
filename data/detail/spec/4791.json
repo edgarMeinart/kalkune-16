@@ -11,7 +11,7 @@
  "width": 53.59,
  "visible": false,
  "confidence": 0.2,
- "kind": "house",
+ "kind": "industrial",
  "storeys": 1,
  "attic": false,
  "wall": {
@@ -26,7 +26,7 @@
   "mat": "slate",
   "colour": "#83847f",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 0
  },
  "frame_colour": "#e8e6df",
  "nalichnik": false,
@@ -43,12 +43,20 @@
      "h": 1.4,
      "sill": 0.85,
      "type": "two_sash",
+     "u": 0.167,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
      "u": 0.833,
      "floor": 0
     }
    ],
    "door": {
-    "u": 0.63,
+    "u": 0.5,
     "style": "board",
     "canopy": true
    },
@@ -64,6 +72,14 @@
      "sill": 0.85,
      "type": "two_sash",
      "u": 0.031,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.094,
      "floor": 0
     },
     {
@@ -95,6 +111,14 @@
      "h": 1.4,
      "sill": 0.85,
      "type": "two_sash",
+     "u": 0.344,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
      "u": 0.406,
      "floor": 0
     },
@@ -104,6 +128,14 @@
      "sill": 0.85,
      "type": "two_sash",
      "u": 0.469,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.531,
      "floor": 0
     },
     {
@@ -199,6 +231,14 @@
      "h": 1.4,
      "sill": 0.85,
      "type": "two_sash",
+     "u": 0.219,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
      "u": 0.281,
      "floor": 0
     },
@@ -255,6 +295,14 @@
      "h": 1.4,
      "sill": 0.85,
      "type": "two_sash",
+     "u": 0.719,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
      "u": 0.781,
      "floor": 0
     },
@@ -263,7 +311,23 @@
      "h": 1.4,
      "sill": 0.85,
      "type": "two_sash",
+     "u": 0.844,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
      "u": 0.906,
+     "floor": 0
+    },
+    {
+     "w": 1.3,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash",
+     "u": 0.969,
      "floor": 0
     }
    ],
@@ -310,6 +374,18 @@
    "date": "2023-05",
    "pano": "hLmDDFFTy3QD5g4dRXz8lQ",
    "dist": 8.5
+  },
+  {
+   "file": "4791_w1_2023-05.webp",
+   "date": "2023-05",
+   "pano": "lV1s-QkM7uqBf4NLMqJV1A",
+   "dist": 44.7
+  },
+  {
+   "file": "4791_w2_2023-05.webp",
+   "date": "2023-05",
+   "pano": "sGbAu3eXB7KpxZevMDuIQw",
+   "dist": 42.1
   }
  ],
  "notes": [

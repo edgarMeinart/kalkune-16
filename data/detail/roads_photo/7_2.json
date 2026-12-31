@@ -1,0 +1,117 @@
+{
+ "tile": [
+  7,
+  2
+ ],
+ "segments": [
+  {
+   "id": 39066557,
+   "s0": 250.0,
+   "s1": 262.78,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": null,
+    "wear": 2,
+    "potholes": 1,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 1,
+    "marking": "none"
+   },
+   "centre": "none",
+   "edges": "none",
+   "curb": null,
+   "rail": "none",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r39066557_10f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "snXfoMAISB04wA8jk26jiA",
+     "dist": 1.1
+    },
+    {
+     "file": "r39066557_10b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "snXfoMAISB04wA8jk26jiA",
+     "dist": 1.1
+    }
+   ]
+  },
+  {
+   "id": 694354733,
+   "s0": 250.0,
+   "s1": 275.0,
+   "road": {
+    "surface": "asphalt_patched",
+    "width": null,
+    "wear": 2,
+    "potholes": 0,
+    "ruts": null,
+    "puddles": 0,
+    "shoulder": "grass",
+    "loose_stone": 0,
+    "marking": "edge_lines"
+   },
+   "centre": "none",
+   "edges": "both",
+   "curb": null,
+   "rail": "right",
+   "left": null,
+   "right": null,
+   "photos": [
+    {
+     "file": "r694354733_10f_2011-09.webp",
+     "date": "2011-09",
+     "pano": "snXfoMAISB04wA8jk26jiA",
+     "dist": 4.6
+    },
+    {
+     "file": "r694354733_10b_2011-09.webp",
+     "date": "2011-09",
+     "pano": "snXfoMAISB04wA8jk26jiA",
+     "dist": 4.6
+    }
+   ]
+  }
+ ],
+ "junctions": [],
+ "things": [
+  {
+   "id": "lamp:-2545_-1541",
+   "kind": "lamp",
+   "x": -2544.84,
+   "z": -1540.97,
+   "yaw": 358.2,
+   "h": 10.2,
+   "source": "photo",
+   "photos": [
+    "r694354733_10f_2011-09.webp",
+    "r694354733_10b_2011-09.webp"
+   ],
+   "post": "concrete",
+   "arms": 1,
+   "reach": 1.6,
+   "head": "sodium",
+   "lit": true
+  },
+  {
+   "id": "sign:-2554_-1542",
+   "kind": "sign",
+   "x": -2554.23,
+   "z": -1542.16,
+   "yaw": 71.7,
+   "h": 2.8,
+   "source": "photo",
+   "photos": [
+    "r694354733_10f_2011-09.webp"
+   ],
+   "code": "323",
+   "post": "steel",
+   "text": "70"
+  }
+ ],
+ "drop": []
+}

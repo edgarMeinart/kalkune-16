@@ -144,9 +144,16 @@
    "inferred": true
   }
  ],
- "photos": [],
+ "photos": [
+  {
+   "file": "3379_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "juM_-KULvTMh4UOG-HwJ_w",
+   "dist": 39.5
+  }
+ ],
  "notes": [
-  "another house stands in front",
+  "the photos do not show the house",
   "door on the street side: no photo shows one",
   "street: window at u 0.75, floor 0 left out (no room)"
  ]

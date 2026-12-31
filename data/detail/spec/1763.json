@@ -12,11 +12,11 @@
  "visible": true,
  "confidence": 0.7,
  "kind": "house",
- "storeys": 1,
+ "storeys": 2,
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d3c3a6",
+  "colour": "#c4ad8c",
   "colour2": null,
   "wear": 1
  },
@@ -232,7 +232,10 @@
  "notes": [
   "door on the left side: no photo shows one"
  ],
- "gable": null,
+ "gable": {
+  "mat": "plaster",
+  "colour": "#f0f0ee"
+ },
  "parts": [],
  "bare": []
 }

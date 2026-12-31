@@ -1,7 +1,7 @@
 {
  "id": 2962,
  "addr": "Ābolu iela 4, Daugavpils",
- "inferred": true,
+ "inferred": false,
  "road": 39066600,
  "street_normal": [
   0.3689,
@@ -9,86 +9,95 @@
  ],
  "length": 10.85,
  "width": 8.43,
- "visible": false,
- "confidence": 0.2,
+ "visible": true,
+ "confidence": 0.4,
  "kind": "house",
  "storeys": 1,
- "attic": true,
+ "attic": false,
  "wall": {
-  "mat": "silicate",
-  "colour": "#c9c5ba",
-  "colour2": null,
-  "wear": 2
+  "mat": "boards_v",
+  "colour": "#6e6a62",
+  "colour2": "#a8a398",
+  "wear": 3
  },
- "plinth_h": 0.4,
+ "plinth_h": 0.8,
  "roof": {
   "shape": "gable",
-  "mat": "metal",
-  "colour": "#6d4a3d",
+  "mat": "slate",
+  "colour": "#6f6c68",
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#6b4a35",
+ "frame_colour": "#d8d8d0",
  "nalichnik": false,
- "features": [],
- "fence": null,
- "plants": [],
+ "features": [
+  {
+   "kind": "ladder",
+   "side": "left",
+   "u": 0.3
+  }
+ ],
+ "fence": {
+  "type": "sheet",
+  "h": 1.8,
+  "colour": "#1f5a4a",
+  "setback": 4,
+  "gate_u": 1.2
+ },
+ "plants": [
+  {
+   "kind": "shrub",
+   "u": 0.5,
+   "dist": 6,
+   "h": 2
+  },
+  {
+   "kind": "shrub",
+   "u": 0.2,
+   "dist": 8,
+   "h": 1.5
+  }
+ ],
  "entrances": 1,
  "facades": [
   {
    "side": "street",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.167,
-     "floor": 0
+     "u": 0.15,
+     "floor": 0,
+     "w": 0.6,
+     "h": 0.5,
+     "sill": 1.6,
+     "type": "one_sash"
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.5,
-     "floor": 0
+     "u": 0.55,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash"
     }
    ],
    "door": {
-    "u": 0.74,
+    "u": 0.82,
     "style": "board",
-    "canopy": true
+    "canopy": false
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.2,
+     "h": 1.2,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.75,
-     "floor": 0
-    },
-    {
      "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "floor": 0
     }
    ],
    "door": null,
@@ -99,28 +108,12 @@
    "side": "right",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.2,
+     "h": 1.2,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
-     "type": "two_sash",
-     "u": 0.75,
-     "floor": 0
-    },
-    {
      "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
+     "floor": 0
     }
    ],
    "door": null,
@@ -131,19 +124,19 @@
    "side": "back",
    "win": [
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.2,
+     "h": 1.2,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.167,
+     "u": 0.25,
      "floor": 0
     },
     {
-     "w": 1.3,
-     "h": 1.4,
-     "sill": 0.85,
+     "w": 1.2,
+     "h": 1.2,
+     "sill": 0.9,
      "type": "two_sash",
-     "u": 0.5,
+     "u": 0.75,
      "floor": 0
     }
    ],
@@ -152,10 +145,19 @@
    "inferred": true
   }
  ],
- "photos": [],
- "notes": [
-  "another house stands in front",
-  "door on the street side: no photo shows one",
-  "street: window at u 0.83, floor 0 left out (no room)"
- ]
+ "photos": [
+  {
+   "file": "2962_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "jzWckYNYgyzoNWDFw3Elbw",
+   "dist": 27.2
+  },
+  {
+   "file": "2962_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "kb486wexnbjly3GuvBwk-w",
+   "dist": 38.1
+  }
+ ],
+ "notes": []
 }

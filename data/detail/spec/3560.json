@@ -35,31 +35,31 @@
    "kind": "shutters",
    "side": "street",
    "u": 0.12,
-   "colour": "#c9a04a"
+   "colour": "#a8692f"
   },
   {
    "kind": "shutters",
    "side": "street",
    "u": 0.3,
-   "colour": "#c9a04a"
+   "colour": "#a8692f"
   },
   {
    "kind": "shutters",
    "side": "street",
    "u": 0.58,
-   "colour": "#c9a04a"
+   "colour": "#a8692f"
   },
   {
    "kind": "shutters",
    "side": "street",
    "u": 0.78,
-   "colour": "#c9a04a"
+   "colour": "#a8692f"
   },
   {
    "kind": "shutters",
    "side": "street",
    "u": 0.95,
-   "colour": "#c9a04a"
+   "colour": "#a8692f"
   }
  ],
  "fence": {

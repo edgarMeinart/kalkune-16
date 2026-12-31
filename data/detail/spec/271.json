@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#2f3a34",
+  "colour": "#3a3d3c",
   "ridge": "along",
   "chimneys": 1
  },
@@ -133,11 +133,7 @@
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.33,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -199,5 +195,6 @@
  ],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

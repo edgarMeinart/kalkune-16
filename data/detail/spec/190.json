@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d9d2c0",
+  "colour": "#c9bfa8",
   "colour2": null,
   "wear": 1
  },
@@ -26,7 +26,11 @@
   "mat": "slate",
   "colour": "#5a4e44",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#a9826b"
+  }
  },
  "frame_colour": "#6b3a2a",
  "nalichnik": false,
@@ -54,7 +58,7 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.6,
+  "h": 0.9,
   "colour": "#2f6b4a",
   "setback": 3,
   "gate_u": 0.25
@@ -85,35 +89,31 @@
    "side": "street",
    "win": [
     {
-     "u": 0.27,
-     "floor": 0,
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.8,
-     "type": "two_sash"
-    },
-    {
-     "u": 0.85,
-     "floor": 0,
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.8,
-     "type": "two_sash"
-    },
-    {
-     "u": 0.62,
+     "u": 0.55,
      "floor": 1,
-     "w": 0.9,
+     "w": 0.55,
      "h": 1.2,
+     "sill": 0.8,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.32,
+     "floor": 0,
+     "w": 0.8,
+     "h": 1.3,
+     "sill": 0.8,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.72,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.3,
      "sill": 0.8,
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.5,
-    "style": "panel",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

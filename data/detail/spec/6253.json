@@ -350,9 +350,22 @@
    "inferred": true
   }
  ],
- "photos": [],
+ "photos": [
+  {
+   "file": "6253_w3_2011-09.webp",
+   "date": "2011-09",
+   "pano": "n3Q74n1tWyOxCDAAFb65BQ",
+   "dist": 29.2
+  },
+  {
+   "file": "6253_w4_2011-09.webp",
+   "date": "2011-09",
+   "pano": "4XNrKLpx267frYbqiObd3g",
+   "dist": 36.7
+  }
+ ],
  "notes": [
-  "another house stands in front",
+  "the photos do not show the house",
   "door on the street side: no photo shows one",
   "street: window at u 0.50, floor 0 left out (no room)"
  ]

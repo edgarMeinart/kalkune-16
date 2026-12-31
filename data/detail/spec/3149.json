@@ -26,7 +26,11 @@
   "mat": "metal",
   "colour": "#9c4a4e",
   "ridge": "along",
-  "chimneys": 0
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#8a4a3a"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -65,7 +69,7 @@
     {
      "u": 0.2,
      "floor": 0,
-     "w": 1.3,
+     "w": 0.9,
      "h": 1.5,
      "sill": 0.9,
      "type": "two_sash"
@@ -73,7 +77,7 @@
     {
      "u": 0.72,
      "floor": 0,
-     "w": 1.0,
+     "w": 1.5,
      "h": 1.5,
      "sill": 0.9,
      "type": "two_sash"

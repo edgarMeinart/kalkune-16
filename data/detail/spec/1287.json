@@ -29,19 +29,12 @@
   "chimneys": 0
  },
  "frame_colour": "#e8e8e0",
- "nalichnik": false,
- "features": [
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.5,
-   "colour": "#7a8a8a"
-  }
- ],
+ "nalichnik": true,
+ "features": [],
  "fence": {
   "type": "picket",
   "h": 1.2,
-  "colour": "#5a6a4a",
+  "colour": "#3b3b35",
   "setback": 1.5,
   "gate_u": 0.7
  },
@@ -115,7 +108,7 @@
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -129,13 +122,9 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.32,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",
@@ -200,7 +189,10 @@
   "door on the right side: no photo shows one",
   "right: window at u 0.25, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#d8d8d0"
+ },
  "parts": [],
  "bare": []
 }

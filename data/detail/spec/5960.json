@@ -95,27 +95,10 @@
   },
   {
    "side": "right",
-   "win": [
-    {
-     "w": 2.2,
-     "h": 2.0,
-     "sill": 0.2,
-     "type": "shop",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 2.2,
-     "h": 2.0,
-     "sill": 0.2,
-     "type": "shop",
-     "u": 0.75,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

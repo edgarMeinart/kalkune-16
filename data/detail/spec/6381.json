@@ -102,7 +102,7 @@
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",
@@ -204,5 +204,9 @@
  "notes": [
   "door on the street side: no photo shows one",
   "street: window at u 0.17, floor 0 left out (no room)"
- ]
+ ],
+ "gable": {
+  "mat": "sheet",
+  "colour": "#a89a88"
+ }
 }

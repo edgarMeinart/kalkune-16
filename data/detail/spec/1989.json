@@ -16,9 +16,9 @@
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#e8d9b0",
+  "colour": "#b8b09c",
   "colour2": null,
-  "wear": 1
+  "wear": 3
  },
  "plinth_h": 0.3,
  "roof": {
@@ -156,13 +156,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.58,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

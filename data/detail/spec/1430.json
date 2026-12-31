@@ -27,7 +27,11 @@
   "colour": "#2e5e2a",
   "ridge": "along",
   "chimneys": 1,
-  "peak": 0.35
+  "peak": 0.35,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#2f3a30"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -86,12 +90,12 @@
      "type": "two_sash"
     },
     {
-     "u": 0.88,
-     "floor": 0,
+     "u": 0.5,
+     "floor": 1,
      "w": 0.6,
-     "h": 0.9,
-     "sill": 0.9,
-     "type": "attic"
+     "h": 0.8,
+     "sill": 0.8,
+     "type": "one_sash"
     }
    ],
    "door": null,

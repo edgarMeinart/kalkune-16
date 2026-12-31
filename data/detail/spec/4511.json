@@ -30,14 +30,7 @@
  },
  "frame_colour": "#8a8a7a",
  "nalichnik": false,
- "features": [
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.3,
-   "colour": "#8a7a3a"
-  }
- ],
+ "features": [],
  "fence": null,
  "plants": [
   {
@@ -108,24 +101,7 @@
   },
   {
    "side": "right",
-   "win": [
-    {
-     "u": 0.4,
-     "floor": 0,
-     "w": 1.2,
-     "h": 1.4,
-     "sill": 1.0,
-     "type": "one_sash"
-    },
-    {
-     "u": 0.6,
-     "floor": 0,
-     "w": 1.2,
-     "h": 1.4,
-     "sill": 1.0,
-     "type": "one_sash"
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
    "inferred": false

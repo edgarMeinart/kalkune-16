@@ -26,7 +26,11 @@
   "mat": "slate",
   "colour": "#8a8c8b",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#777776"
+  }
  },
  "frame_colour": "#3a2f27",
  "nalichnik": false,
@@ -58,6 +62,22 @@
      "h": 1.2,
      "sill": 0.3,
      "type": "attic"
+    },
+    {
+     "u": 0.35,
+     "floor": 0,
+     "w": 0.7,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.72,
+     "floor": 0,
+     "w": 0.7,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash"
     }
    ],
    "door": null,
@@ -158,5 +178,31 @@
   "door on the left side: no photo shows one",
   "left: window at u 0.30, floor 0 left out (no room)",
   "left: window at u 0.62, floor 0 left out (no room)"
- ]
+ ],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.5,
+   "w": 4,
+   "d": 2.5,
+   "h": 2.3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_v",
+    "colour": "#2f7a4a"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#2f7a4a"
+ }
 }

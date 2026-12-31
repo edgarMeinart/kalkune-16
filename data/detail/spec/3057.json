@@ -24,19 +24,13 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#7a5a50",
+  "colour": "#6e4a40",
   "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": true,
- "features": [
-  {
-   "kind": "number_plate",
-   "side": "street",
-   "u": 0.95
-  }
- ],
+ "features": [],
  "fence": null,
  "plants": [],
  "entrances": 1,
@@ -117,13 +111,9 @@
      "floor": 0
     }
    ],
-   "door": {
-    "u": 0.3,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

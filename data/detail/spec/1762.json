@@ -24,7 +24,7 @@
  "roof": {
   "shape": "hip",
   "mat": "tile",
-  "colour": "#6e2a2a",
+  "colour": "#8b3028",
   "ridge": "across",
   "chimneys": 1
  },
@@ -33,15 +33,17 @@
  "features": [
   {
    "kind": "dormer",
-   "side": "left",
+   "side": "street",
    "u": 0.3,
-   "w": 1.5
+   "w": 1.5,
+   "roof": "shed"
   },
   {
    "kind": "dormer",
-   "side": "left",
+   "side": "street",
    "u": 0.7,
-   "w": 1.5
+   "w": 1.5,
+   "roof": "shed"
   }
  ],
  "fence": {

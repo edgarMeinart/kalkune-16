@@ -26,7 +26,11 @@
   "mat": "metal",
   "colour": "#6e2e25",
   "ridge": "along",
-  "chimneys": 0
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#9a5a40"
+  }
  },
  "frame_colour": "#6b3a2a",
  "nalichnik": false,
@@ -35,6 +39,16 @@
    "kind": "downpipe",
    "side": "street",
    "u": 0.97
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.3
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.7
   }
  ],
  "fence": {
@@ -149,5 +163,9 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#efe8d8"
+ }
 }

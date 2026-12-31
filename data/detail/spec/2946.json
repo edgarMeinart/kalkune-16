@@ -22,14 +22,14 @@
  },
  "plinth_h": 0.5,
  "roof": {
-  "shape": "hip",
+  "shape": "gable",
   "mat": "slate",
   "colour": "#4a4540",
   "ridge": "along",
   "chimneys": 2
  },
  "frame_colour": "#e8e6e0",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "downpipe",
@@ -46,8 +46,8 @@
   "type": "sheet",
   "h": 1.8,
   "colour": "#6a2a22",
-  "setback": 4,
-  "gate_u": 1.3
+  "setback": 0,
+  "gate_u": 0.5
  },
  "plants": [
   {
@@ -398,5 +398,9 @@
   "door on the back side: no photo shows one",
   "back: window at u 0.44, floor 0 left out (no room)",
   "back: window at u 0.56, floor 0 left out (no room)"
- ]
+ ],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#4a3d35"
+ }
 }

@@ -32,14 +32,19 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "meter_box",
-   "side": "street",
-   "u": 0.9
-  },
-  {
    "kind": "downpipe",
    "side": "street",
    "u": 0.97
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.35
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.75
   }
  ],
  "fence": {
@@ -180,5 +185,27 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
+ ],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.08,
+   "w": 3.0,
+   "d": 2.5,
+   "h": 2.4,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#bdb7ad"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
  ]
 }

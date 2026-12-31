@@ -25,11 +25,11 @@
   "shape": "gable",
   "mat": "metal",
   "colour": "#5a5358",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#e8e8e4",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "meter_box",
@@ -45,6 +45,12 @@
    "kind": "antenna",
    "side": "street",
    "u": 0.5
+  },
+  {
+   "kind": "stair_door",
+   "side": "right",
+   "u": 0.7,
+   "colour": "#2a2a2a"
   }
  ],
  "fence": {
@@ -73,14 +79,6 @@
      "w": 1.2,
      "h": 1.2,
      "sill": 0.9,
-     "type": "one_sash"
-    },
-    {
-     "u": 0.2,
-     "floor": 1,
-     "w": 0.6,
-     "h": 1.0,
-     "sill": 0.8,
      "type": "one_sash"
     }
    ],
@@ -166,14 +164,6 @@
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -213,7 +203,9 @@
    "dist": 23.9
   }
  ],
- "notes": [],
+ "notes": [
+  "ridge across -> along: the scan"
+ ],
  "gable": null,
  "parts": [],
  "bare": []

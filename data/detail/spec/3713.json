@@ -70,9 +70,9 @@
  "fence": {
   "type": "picket",
   "h": 1.1,
-  "colour": "#6b5a45",
-  "setback": 6,
-  "gate_u": 0.5
+  "colour": "#477b62",
+  "setback": 1,
+  "gate_u": 0.15
  },
  "plants": [
   {
@@ -167,9 +167,9 @@
     }
    ],
    "door": {
-    "u": 0.69,
+    "u": 0.12,
     "style": "board",
-    "canopy": true
+    "canopy": false
    },
    "balcony": [],
    "inferred": false

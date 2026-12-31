@@ -157,7 +157,10 @@
  "notes": [
   "street: window at u 0.30, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#2e7a3a"
+ },
  "parts": [],
  "bare": []
 }

@@ -50,24 +50,7 @@
  "facades": [
   {
    "side": "street",
-   "win": [
-    {
-     "u": 0.12,
-     "floor": 0,
-     "w": 1.4,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "glass_block"
-    },
-    {
-     "u": 0.85,
-     "floor": 0,
-     "w": 1.4,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "glass_block"
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
    "inferred": false
@@ -92,27 +75,10 @@
   },
   {
    "side": "back",
-   "win": [
-    {
-     "w": 1.4,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "glass_block",
-     "u": 0.25,
-     "floor": 0
-    },
-    {
-     "w": 1.4,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "glass_block",
-     "u": 0.75,
-     "floor": 0
-    }
-   ],
+   "win": [],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   }
  ],
  "photos": [

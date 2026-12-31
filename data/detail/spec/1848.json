@@ -24,12 +24,12 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#4a4a4a",
+  "colour": "#6b6a62",
   "ridge": "across",
   "chimneys": 1,
   "peak": 0.63
  },
- "frame_colour": "#8a2a2a",
+ "frame_colour": "#5a2a22",
  "nalichnik": false,
  "features": [
   {
@@ -117,11 +117,19 @@
      "type": "two_sash",
      "u": 0.75,
      "floor": 0
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.7,
+     "h": 1.1,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -198,5 +206,6 @@
  ],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [],
+ "needs_review": true
 }

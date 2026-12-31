@@ -16,19 +16,19 @@
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#8a3b2c",
+  "colour": "#6e3a30",
   "colour2": null,
   "wear": 2
  },
  "plinth_h": 0.9,
  "roof": {
-  "shape": "half_hip",
+  "shape": "gable",
   "mat": "metal",
   "colour": "#6e3a2a",
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#6b4a2e",
+ "frame_colour": "#8a8a5a",
  "nalichnik": true,
  "features": [
   {
@@ -147,13 +147,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.47,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -308,7 +304,10 @@
   "door on the left side: no photo shows one",
   "left: window at u 0.38, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#4a4f45"
+ },
  "parts": [],
  "bare": []
 }

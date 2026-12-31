@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d9d0bf",
+  "colour": "#d8c9a8",
   "colour2": null,
   "wear": 1
  },
@@ -114,19 +114,11 @@
      "type": "one_sash",
      "u": 0.75,
      "floor": 1
-    },
-    {
-     "u": 0.5,
-     "floor": 2,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -172,13 +164,9 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.54,
-    "style": "board",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "back",

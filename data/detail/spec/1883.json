@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8c9a8",
+  "colour": "#b8a88a",
   "colour2": "#c9d3d8",
   "wear": 1
  },
@@ -189,7 +189,10 @@
   "door on the right side: no photo shows one"
  ],
  "needs_review": true,
- "gable": null,
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#c9d3d8"
+ },
  "parts": [],
  "bare": []
 }

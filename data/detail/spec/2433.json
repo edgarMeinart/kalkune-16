@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "brick_red",
-  "colour": "#6b5248",
+  "colour": "#5a4a42",
   "colour2": null,
   "wear": 2
  },
@@ -63,7 +63,7 @@
    "side": "street",
    "win": [
     {
-     "u": 0.12,
+     "u": 0.3,
      "floor": 0,
      "w": 1.0,
      "h": 1.4,
@@ -71,7 +71,7 @@
      "type": "two_sash"
     },
     {
-     "u": 0.42,
+     "u": 0.5,
      "floor": 0,
      "w": 1.0,
      "h": 1.4,
@@ -79,23 +79,7 @@
      "type": "two_sash"
     },
     {
-     "u": 0.58,
-     "floor": 0,
-     "w": 1.0,
-     "h": 1.4,
-     "sill": 0.9,
-     "type": "two_sash"
-    },
-    {
-     "u": 0.74,
-     "floor": 0,
-     "w": 1.0,
-     "h": 1.4,
-     "sill": 0.9,
-     "type": "two_sash"
-    },
-    {
-     "u": 0.9,
+     "u": 0.77,
      "floor": 0,
      "w": 1.0,
      "h": 1.4,

@@ -33,9 +33,9 @@
  "features": [],
  "fence": {
   "type": "picket",
-  "h": 1.8,
+  "h": 1.0,
   "colour": "#7a7a5a",
-  "setback": 4,
+  "setback": 1.5,
   "gate_u": 0.1
  },
  "plants": [],

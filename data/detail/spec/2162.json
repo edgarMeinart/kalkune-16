@@ -16,9 +16,9 @@
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#d8d2c4",
+  "colour": "#c9bfa6",
   "colour2": null,
-  "wear": 2
+  "wear": 3
  },
  "plinth_h": 0.5,
  "roof": {
@@ -28,8 +28,8 @@
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#f2f2f0",
- "nalichnik": false,
+ "frame_colour": "#b9b9b4",
+ "nalichnik": true,
  "features": [
   {
    "kind": "downpipe",
@@ -141,7 +141,15 @@
      "floor": 0
     },
     {
-     "u": 0.5,
+     "u": 0.25,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    },
+    {
+     "u": 0.7,
      "floor": 1,
      "w": 0.9,
      "h": 1.0,
@@ -151,7 +159,7 @@
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

@@ -26,7 +26,11 @@
   "mat": "slate",
   "colour": "#8c8a84",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#9b8a72"
+  }
  },
  "frame_colour": "#f0f0f0",
  "nalichnik": false,
@@ -180,5 +184,6 @@
  "notes": [
   "door on the street side: no photo shows one",
   "street: window at u 0.25, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null
 }

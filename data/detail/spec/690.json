@@ -24,8 +24,8 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#6b7060",
-  "ridge": "across",
+  "colour": "#4a4a40",
+  "ridge": "along",
   "chimneys": 2
  },
  "frame_colour": "#f4f4f4",
@@ -93,14 +93,6 @@
      "h": 1.2,
      "sill": 0.8,
      "type": "two_sash"
-    },
-    {
-     "u": 0.9,
-     "floor": 1,
-     "w": 0.6,
-     "h": 0.9,
-     "sill": 0.5,
-     "type": "attic"
     }
    ],
    "door": {
@@ -129,6 +121,14 @@
      "type": "two_sash",
      "u": 0.5,
      "floor": 0
+    },
+    {
+     "u": 0.9,
+     "floor": 1,
+     "w": 0.6,
+     "h": 0.9,
+     "sill": 0.5,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -161,6 +161,14 @@
      "type": "two_sash",
      "u": 0.833,
      "floor": 0
+    },
+    {
+     "u": 0.9,
+     "floor": 1,
+     "w": 0.6,
+     "h": 0.9,
+     "sill": 0.5,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -193,14 +201,6 @@
      "type": "two_sash",
      "u": 0.833,
      "floor": 0
-    },
-    {
-     "u": 0.5,
-     "floor": 1,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
-     "type": "attic"
     }
    ],
    "door": null,
@@ -235,7 +235,8 @@
   }
  ],
  "notes": [
-  "street: window at u 0.22, floor 0 left out (no room)"
+  "street: window at u 0.22, floor 0 left out (no room)",
+  "ridge across -> along: the scan"
  ],
  "gable": null,
  "parts": [],

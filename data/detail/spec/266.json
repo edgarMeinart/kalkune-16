@@ -12,8 +12,8 @@
  "visible": true,
  "confidence": 0.6,
  "kind": "house",
- "storeys": 1,
- "attic": true,
+ "storeys": 2,
+ "attic": false,
  "wall": {
   "mat": "silicate",
   "colour": "#c9bba3",
@@ -27,7 +27,7 @@
   "colour": "#2e6b35",
   "ridge": "along",
   "chimneys": 1,
-  "peak": 0.45
+  "peak": 0.25
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,
@@ -170,7 +170,7 @@
     }
    ],
    "door": {
-    "u": 0.6,
+    "u": 0.45,
     "style": "panel",
     "canopy": true
    },

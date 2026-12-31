@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.55,
  "kind": "house",
- "storeys": 2,
+ "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "silicate",
@@ -26,7 +26,11 @@
   "mat": "slate",
   "colour": "#6b6e70",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#7a5a48"
+  }
  },
  "frame_colour": "#f0f0ee",
  "nalichnik": false,
@@ -58,18 +62,18 @@
    "side": "street",
    "win": [
     {
-     "u": 0.75,
+     "u": 0.72,
      "floor": 0,
-     "w": 1.0,
-     "h": 1.3,
-     "sill": 0.9,
-     "type": "one_sash"
+     "w": 1.1,
+     "h": 1.4,
+     "sill": 0.85,
+     "type": "two_sash"
     },
     {
      "u": 0.5,
      "floor": 1,
-     "w": 0.8,
-     "h": 1.2,
+     "w": 1.1,
+     "h": 1.3,
      "sill": 0.8,
      "type": "attic"
     }
@@ -171,6 +175,27 @@
   "door on the right side: no photo shows one"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.5,
+   "w": 5,
+   "d": 4,
+   "h": 2.6,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "sheet",
+    "colour": "#8a8f94"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

@@ -27,7 +27,11 @@
   "colour": "#7a2a24",
   "ridge": "along",
   "chimneys": 1,
-  "peak": 0.35
+  "peak": 0.35,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#a8743a"
+  }
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,
@@ -239,7 +243,40 @@
   }
  ],
  "notes": [],
- "gable": null,
- "parts": [],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#4a2a22"
+ },
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.75,
+   "w": 3.5,
+   "d": 2.5,
+   "h": 2.4,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_h",
+    "colour": "#d8d1c5"
+   },
+   "face": "street",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 2.2,
+     "h": 2.0,
+     "sill": 0.2,
+     "type": "plastic"
+    }
+   ],
+   "door": null
+  }
+ ],
  "bare": []
 }

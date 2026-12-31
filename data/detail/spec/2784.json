@@ -26,10 +26,10 @@
   "mat": "metal",
   "colour": "#8a3a2a",
   "ridge": "across",
-  "chimneys": 2
+  "chimneys": 1
  },
  "frame_colour": "#f2f2f2",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "meter_box",
@@ -182,5 +182,27 @@
    "dist": 16
   }
  ],
- "notes": []
+ "notes": [],
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.5,
+   "w": 4,
+   "d": 3,
+   "h": 9,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "hip",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "brick_red",
+    "colour": "#a8523a"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ]
 }
