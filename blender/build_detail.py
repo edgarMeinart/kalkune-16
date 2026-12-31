@@ -50,6 +50,7 @@ import detail_plans as plans  # noqa: E402
 import detail_loggia as loggia  # noqa: E402
 import detail_kita as kita  # noqa: E402
 import detail_brick as brick  # noqa: E402
+import build_selhoz as selhoz  # noqa: E402
 import detail_mill as mill  # noqa: E402
 import detail_parts as parts
 import detail_sheds as sheds  # noqa: E402
@@ -2532,7 +2533,7 @@ def keep_clear(i, j, houses):
     # the hand-made buildings of the quarter (AGENTS.md section 2p) and their court
     import kv_site
     near = lambda r: any(x0 - 40 < x < x0 + TILE + 40 and z0 - 40 < z < z0 + TILE + 40 for x, z in r)
-    return out + [r for r in [kv_site.corners(p) for p in kv_site.PADS + kv_site.CLEAR] + [kv_site.COURT] if near(r)] + brick.outlines(x0, z0, x0 + TILE, z0 + TILE)
+    return out + [r for r in [kv_site.corners(p) for p in kv_site.PADS + kv_site.CLEAR] + [kv_site.COURT] if near(r)] + brick.outlines(x0, z0, x0 + TILE, z0 + TILE) + selhoz.outlines(x0, z0, x0 + TILE, z0 + TILE)
 
 
 def has_street(i, j):
@@ -2552,6 +2553,7 @@ def street_of(i, j, ground, houses, add, report=None):
     _FORCED.update(h.bid for h in houses if h.enter)
     sx = detail_street.build_street((i, j), json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None, ground.data, keep_clear(i, j, houses), add, report) or {}
     bare = brick.build(i, j, ground, add, detail_street.Shape)                # the brick works at Ķieģeļu iela
+    bare = (bare or []) + selhoz.clear(TX0 + TILE * i, TZ0 + TILE * j, TX0 + TILE * (i + 1), TZ0 + TILE * (j + 1))      # Selhoztekhnika: its parts east of the site
     if bare:
         sx['clear'] = sx.get('clear', []) + bare
     return sx
