@@ -376,6 +376,13 @@ def cloth(t, name):
         if key in cfg and on.any():
             lum = grey[on] / max(float(np.median(grey[on])), .03)
             col[on] = rgb(*cfg[key]) * 1.12 * np.clip(lum, .25, 2.6) ** cfg.get('contrast', .55)
+    if 'bands' in cfg:
+        # The dye follows the sag of a wide jersey. The thin line wears away first.
+        x, y, z = p.T
+        phase = (z + .076 * y - .38 * x*x + .009 * N.fbm(p, 8, t.seed, 3)) / .102
+        stripe = np.abs((phase + .5) % 1 - .5)
+        dye = N.step(.125, .088, stripe) + .57 * N.step(.044, .014, np.abs(stripe - .22))
+        col = N.mix(col, rgb(*cfg['bands']), dye * upper * .79)
     big, mid = N.fbm(p, 4.2, t.seed, 4), N.fbm(p, 24, t.seed + 1, 4)
     col = col * (1 + .13 * mid)[:, None]
     t.c = np.clip(col, 0, 1)

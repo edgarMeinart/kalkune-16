@@ -646,48 +646,56 @@ def fem_scream(st):
 @look(rig='fat', kinds=['fat'], skin='middleage_caucasian_male', age=.65, clothes=['male_casualsuit04', 'shoes02'],
       targets={'head/head-fat-incr': 1.0, 'neck/neck-double-incr': 1.0, **both('cheek/*cheek-volume-incr', 1.0), 'nose/nose-volume-incr': 1.0,
                'eyes/l-eye-scale-decr': .8, 'eyes/r-eye-scale-decr': .8, 'mouth/mouth-lowerlip-volume-incr': 1.0, 'asym/asym-cheek-2-r': 1.0},
-      budget=dict(socket=170, body=6200, cloth=3700, shoes=800, locks=1000, teeth=800, tongue=60, flesh=500),
+      posture=(1.78, .032, -9, 8),
+      budget=dict(socket=175, body=6480, cloth=3860, shoes=785, locks=1260, teeth=650, tongue=60, flesh=510),
       paint=dict(tone='green', veins=1.0, sores=1.0, peel=.4, sockets=.8, sink=.8,
-                 cloth=dict(top=(.66, .60, .47), legs=(.38, .42, .50), grime=.75, mud=.3, logo='tint', contrast=.4), hair=dict(colour=(.16, .12, .08), thin=.45)))
+                 cloth=dict(top=(.61, .398, .219), bands=(.124, .14, .16), legs=(.24, .28, .34), grime=.81, mud=.42, logo='tint', contrast=.38),
+                 hair=dict(colour=(.235, .18, .155), thin=.28, rough=.82)))
 def fat_shirt(st):
     """The shirt burst over the swollen belly."""
-    st.bloat(.365, .43, .36, .26)
-    swell(st, 'upperarm', .38)
+    st.bloat(.321, .377, .35, .239, face=.137)
+    swell(st, 'upperarm', .26)
     swell(st, 'lowerarm', .20)
     swell(st, 'thigh', .30)
     swell(st, 'calf', .22)
-    st.jaw(22)
-    st.refine()
+    sculpt.tailor(st, sleeve=True)
+    sculpt.belly(st)
+    sculpt.clench(st, mouth(st), .011)
     st.keep_skin()
-    st.tufts(scalp(st), 140, .045, 138, .020)
+    # A wet comb-over leaves the front of the scalp visible.
+    st.locks(146, scalp(st, .034), .063, .013, 138, 3, start=(.54, .87, .04), stick=.004)
     st.eye_out(-1, 139)
     for i, (b, t, w, r) in enumerate((('spine_01', .4, (.45, -.9, 0), .050), ('spine_01', .0, (-.35, -1, 0), .038), ('spine_02', .4, (-.75, -.6, 0), .042),
                                       ('pelvis', .5, (.1, -1, 0), .030), ('spine_01', .8, (-.05, -1, 0), .026))):
         c, n = st.at(b, t, w)
         st.crater(c, n, r, .012, 131 + i, rim=.45, limb=('spine', 'pelvis'))
-    f, n = st.at('head', .35, (.75, -.6, 0), outside=True)
-    st.crater(f, n, .036, .011, 137, limb='head')
-    rags(st, 'male_casualsuit04', hem=.690, sleeve=(.62, .45), holes=[(st.at('spine_03', .2, (.2, -1, 0))[0], .05), (st.at('spine_02', .5, (-.4, 1, 0))[0], .09, (1, 1, 1.4)),
+    f, n = st.at('head', .35, (.74, -.79, -.09), outside=True)
+    st.crater(f, n, .026, .009, 137, limb='head')
+    rags(st, 'male_casualsuit04', hem=.637, sleeve=(.72, .4), holes=[(st.at('spine_03', .2, (.2, -1, 0))[0], .05), (st.at('spine_02', .5, (-.4, 1, 0))[0], .09, (1, 1, 1.4)),
          (st.at('calf_r', .05, FRONT)[0], .07)], legs=(.09, .05), seed=67, rough=.075)
-    st.stain(mouth(st) + (0, -.02, -.16), .15, .9)
+    st.stain(mouth(st) + (-.03, -.02, -.19), .095, .83)
 
 
 @look(rig='fat', kinds=['fat'], skin='old_caucasian_male', age=.85, clothes=['male_casualsuit02'],
       targets={'head/head-fat-incr': 1.0, 'head/head-square': 1.0, 'neck/neck-double-incr': 1.0, 'nose/nose-point-down': .9, 'nose/nose-width1-incr': 1.0,
                **both('eyes/*eye-bag-incr', 1.0), 'chin/chin-prognathism-incr': .9, 'mouth/mouth-angles-down': 1.0, 'ears/l-ear-scale-incr': 1.0, 'ears/r-ear-scale-incr': 1.0},
-      budget=dict(body=9200, cloth=2100, teeth=800, tongue=80, flesh=800),
+      posture=(1.76, .007, 6, -11),
+      budget=dict(body=8850, cloth=2270, teeth=920, tongue=96, flesh=825, locks=430),
       paint=dict(tone='yellow', veins=1.0, sores=1.0, peel=.7, sockets=.9, sink=1.0,
-                 cloth=dict(legs=(.50, .43, .33), grime=.8, mud=.45)))
+                 cloth=dict(legs=(.31, .33, .18), grime=.72, mud=.56), hair=dict(colour=(.49, .47, .40), thin=.64)))
 def fat_bare(st):
-    """Bald, bare to the belt: a marbled bloated body, a sore opened on the side."""
-    st.bloat(.40, .47, .38, .29, .03, .06)
+    """A balding man with a swollen, marbled torso and a deep sore on the flank."""
+    st.bloat(.354, .410, .338, .256, .044, .056, face=.145)
     swell(st, 'upperarm', .45)
     swell(st, 'lowerarm', .25)
     swell(st, 'thigh', .34)
     swell(st, 'calf', .28)
-    st.jaw(22, 4)
-    st.refine()
+    st.jaw(15, 3)
+    sculpt.tailor(st)
+    sculpt.belly(st)
     st.keep_skin()
+    grow = scalp(st, .013)
+    st.tufts(lambda p, n: grow(p, n) & (n[:, 1] > -.04) & (n[:, 2] < .6), 54, .034, 147, .012)
     c, n = st.at('spine_01', .5, (.75, -.7, 0))
     st.crater(c, n, .085, .040, 141, stretch=(Z, 1.3), limb=('spine', 'pelvis'), rim=.5)
     guts(st, c, n, 9, 2, .017, .13, .05, name='flesh')
@@ -698,9 +706,9 @@ def fat_bare(st):
     f, n = st.at('head', .70, (-.6, -.6, .5), outside=True)
     bare_skull(st, f, n, .042, 148)
     m = mouth(st)
-    face_hole(st, m + (.006, .006, -.004), .026, 149, (1.4, 1.3, 1.0), .003)
+    sculpt.snarl(st, m, 149)
     rags(st, 'male_casualsuit02', up=False, legs=(.26, .10), holes=[(st.at('thigh_l', .5, (.5, -.9, 0))[0], .06, (1, 1, 1.5))], seed=71, rough=.07)
-    st.stain(mouth(st) + (0, -.02, -.15), .14, 1.0)
+    st.stain(m + (.04, -.01, -.113), .068, .72)
 
 
 @look(rig='brute', kinds=['brute'], skin='middleage_caucasian_male', age=.55, clothes=['male_casualsuit04'], res=2048, tris=(4200, 1300),

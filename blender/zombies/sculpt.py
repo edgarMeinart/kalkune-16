@@ -91,6 +91,27 @@ def drape(st, part):
     st.push(part)
 
 
+def belly(st):
+    """The lower belly hangs over a belt. The skin creases under the ribs."""
+    s = st.S / 1.77
+    for part in st.parts:
+        if st.kind[part] not in ('body', 'cloth'):
+            continue
+        x, y, z = (st.co[part] / s).T
+        n = st.nr[part]
+        front = N.step(-.04, -.24, y)
+        distance = z - .935 - .9 * x ** 2 + .081 * front
+        belt = .018 * bell(distance + .016, .045) - .019 * bell(distance - .053, .020)
+        under = z - 1.23 - .65 * x ** 2 - .12 * x
+        crease = .012 * bell(under, .023) - .005 * bell(under + .040, .028)
+        torso = np.clip(st.weight(part, 'spine', 'pelvis'), 0, 1)
+        st.co[part] -= n * (s * torso * front * (belt + crease))[:, None]
+        if st.kind[part] == 'cloth':
+            seam = bell(z - 1.375, .075) * bell(abs(x) - .30, .055)
+            st.co[part][:, 2] -= .024 * s * seam
+        st.push(part)
+
+
 def under_sleeve(st):
     """Keep the deltoid under the cloth where a short sleeve bends with the arm."""
     p = st.co['body']
