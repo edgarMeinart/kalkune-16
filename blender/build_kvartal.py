@@ -11,7 +11,7 @@ import importlib, json, math, os, struct, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [HERE, os.path.join(ROOT, 'tools')]
-import build_yards, kv_lib
+import build_selhoz, build_yards, kv_lib
 from kv_lib import Building, Frame, Side
 
 INF = 99.0
@@ -51,6 +51,7 @@ MAT = {
     'wall_white': ('wt_concrete.jpg', (3, 3), '#b9bdbb', .6, .1), 'tank': ('wt_tank.jpg', (3, 3), '#a3a29a', .45, .5),
 }
 MAT.update(build_yards.MAT)
+MAT.update(build_selhoz.MAT)
 TILE = {k: v[1] for k, v in MAT.items() if v[1]}
 OUT = []
 
@@ -1048,6 +1049,7 @@ def build_all(ground, game_ground=None):
     house('H7', 34.24, -241.15, 109.72, 'Kalkūnes iela 7 (1956)', 'Kalkūnes iela 7', patch=True)
     youth(); shop(); boiler(); hangar(); water_tower(); bunker(); august(); august_fence(ground); sheds()
     build_yards.build(sys.modules[__name__], game_ground or ground)      # last: the numbers of the parts above stay
+    build_selhoz.build(sys.modules[__name__], game_ground or ground)     # after the yards, for the same reason
     return OUT
 
 

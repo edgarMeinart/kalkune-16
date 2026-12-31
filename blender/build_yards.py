@@ -938,12 +938,12 @@ def yards(K, ground):
     # the gate of the factory: white steel leaves with a pattern, then the concrete fence along the street
     p0, p1 = g19.game(5.2, .6), g19.game(11.4, .6)
     for e in (p0, p1): u, v = at(b, *e); b.box(u - .2, u + .2, v - .2, v + .2, gz(*e) - .4, gz(*e) + 2.1, 'brick_old')
-    for k0, k1 in ((.05, .49), (.51, .95)):
-        s, e = [[p0[i] + (p1[i] - p0[i]) * k for i in (0, 1)] for k in (k0, k1)]; us, ue = at(b, *s), at(b, *e); g = gz(*s); nn = ((ue[1] - us[1]), -(ue[0] - us[0]), 0)
+    for k0, k1, turn in ((.05, .49, -100), (.95, .51, 78)):               # the leaves stand open into the yard: each one turned about its post
+        s, e = [[p0[i] + (p1[i] - p0[i]) * k for i in (0, 1)] for k in (k0, k1)]; q = math.radians(turn); d = (e[0] - s[0], e[1] - s[1]); e = [s[0] + d[0] * math.cos(q) - d[1] * math.sin(q), s[1] + d[0] * math.sin(q) + d[1] * math.cos(q)]
+        us, ue = at(b, *s), at(b, *e); g = gz(*s); nn = ((ue[1] - us[1]), -(ue[0] - us[0]), 0)
         for h in (.15, .95, 1.75): b.rod((*us, g + h), (*ue, g + h), .025, 'gate_white', 6)
         for k in range(10): m = [us[i] + (ue[i] - us[i]) * k / 9 for i in (0, 1)]; b.rod((*m, g + .15), (*m, g + 1.75 + .15 * math.sin(math.pi * k / 9)), .014, 'gate_white', 5)
         for h0, h1 in ((.95, 1.75), (1.75, .95)): b.rod((*us, g + h0), (*ue, g + h1), .014, 'gate_white', 5)
-        b.block(min(us[0], ue[0]) - .03, max(us[0], ue[0]) + .03, min(us[1], ue[1]) - .03, min(us[1], ue[1]) + .03, g, g + .1)
         for q_ in (1, -1): b.col.add(b.f, [(*us, g), (*ue, g), (*ue, g + 1.8), (*us, g + 1.8)], 'col', tuple(q_ * c for c in nn))
     fence_ = [g19.game(11.9, .6), g19.game(24.0, .4)]
     a, c = fence_; n = 6
