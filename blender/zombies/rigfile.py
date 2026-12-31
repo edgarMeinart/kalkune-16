@@ -178,7 +178,7 @@ def inject(g, clips, rig, node, R, T):
     g.j['animations'] = anims
 
 
-def meshes(rig, looks):
+def meshes(rig, looks, *, cache_as=None):
     """Exports the meshes of a rig (in Blender) to <cache>/mesh_<rig>.glb."""
     import bpy
 
@@ -192,7 +192,7 @@ def meshes(rig, looks):
             o.parent = arm
             o.modifiers.new('armature', 'ARMATURE').object = arm
             obs.append(o)
-    path = os.path.join(CACHE, f'mesh_{rig}.glb')
+    path = os.path.join(CACHE, f'mesh_{cache_as or rig}.glb')
     export(path, obs, arm)
     for b in (bpy.data.images, bpy.data.materials):
         for d in list(b):
@@ -225,18 +225,22 @@ def ground(g, r, clips):
                 floor.palms(c, fixed)
 
 
-def animate(rig, only=()):
+def animate(rig, only=(), *, name=None, adjust=None, output=RAW):
     """Adds the clips to the exported meshes (no Blender needed). Returns the part of zombies_meta.json."""
-    g = Glb(os.path.join(CACHE, f'mesh_{rig}.glb'))
+    name = name or rig
+    g = Glb(os.path.join(CACHE, f'mesh_{name}.glb'))
     patch(g)
     r, node, R, T = rig_of(g)
     skin = Skin(g, r, ('siren_hair',))
-    clips = K.Maker(r, rig, skin).make(only)
+    maker = K.Maker(r, rig, skin)
+    clips = maker.make(only)
+    if adjust:
+        adjust(maker, clips)
     ground(g, r, clips)
-    if 'Leap' in clips and 'LeapLand' in clips:
-        gather(clips['Leap'], clips['LeapLand'], lunge=rig == 'thin')
+    if 'Leap' in clips and 'LeapLand' in clips and not getattr(clips['Leap'], 'lands', False):
+        gather(clips['Leap'], clips['LeapLand'], lunge=name == 'thin')
     inject(g, clips, r, node, R, T)
-    g.save(os.path.join(RAW, f'zombies_{rig}.glb'))
+    g.save(os.path.join(output, f'zombies_{name}.glb'))
     top = {}
     for n in g.nodes:
         if 'mesh' in n:

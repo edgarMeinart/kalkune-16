@@ -48,6 +48,8 @@ def build_look(i):
         from zombies.sculpt import soles
         for o in obs:
             soles(o, st)
+    if 'secondary' in lk:
+        lk['secondary'](st, obs)
     bake.save(st, obs, maps)
     log(i, 'levels', [sum(len(p.vertices) - 2 for p in o.data.polygons) for o in obs], f'{time.time() - t:.1f}s')
 

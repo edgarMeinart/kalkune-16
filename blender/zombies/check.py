@@ -114,7 +114,7 @@ def geometry(d, look):
         ok(image['name'] == look['id'] + '_' + key and dims == (1024, 1024), image['name'], dims)
 
 
-def skeleton(d, live, rig):
+def skeleton(d, live, rig, keep=()):
     from build_clips import MOST_ROWS, old_rows
     r = d.r
     with open(os.path.join(PUB, f'clips_{rig}.bin'), 'rb') as f:
@@ -131,8 +131,13 @@ def skeleton(d, live, rig):
     ok(gap <= .5 and deg < .01, 'rest pose', gap, deg)
     rows = sum(a['rows'] for a in extra['clips'])
     total = old_rows(live) + rows
-    print('rows with bin', old_rows(d) + rows, 'with full rig', total, 'of', MOST_ROWS)
-    ok(max(total, old_rows(d) + rows) <= MOST_ROWS, 'clip budget')
+    # Match the web worker, including tracks that a specialist retains despite
+    # the family exclusion list in the shipped binary.
+    omitted = set(extra['out']) - set(keep)
+    actual = rows + sum(1 + (d.frames(k) // 2 if k in extra['slow'] else d.frames(k) - 1)
+                        for k in d.old if k not in omitted)
+    print('rows with bin', actual, 'with full rig', total, 'of', MOST_ROWS)
+    ok(max(total, actual) <= MOST_ROWS, 'clip budget')
 
 
 def check_slice(look):
@@ -293,7 +298,12 @@ def contract(rig, meta, reference):
     fields = ('id', 'rig', 'kinds', 'h', 'r')
     ok([[a[k] for k in fields] for a in specs] == [[a[k] for k in fields] for a in old], rig, 'look metadata')
     ok(meta['clips'][rig] == reference['clips'][rig], rig, 'changed event, duration, loop or speed')
-    ok(set(d.old) == set(live.old) == set(meta['clips'][rig]) and len(d.old) == len(d.g.j['animations']), rig, 'clip set')
+    check_motion(d, live, rig, specs, meta['clips'][rig])
+
+
+def check_motion(d, live, rig, specs, timings):
+    """Check the exported meshes and tracks against their source family."""
+    ok(set(d.old) == set(live.old) == set(timings) and len(d.old) == len(d.g.j['animations']), rig, 'clip set')
     ok({n['name'] for n in d.g.nodes if 'mesh' in n} == {'z_' + a['id'] + s for a in specs for s in ('', '_1', '_2')},
        rig, 'mesh set')
     patches = {}
@@ -310,7 +320,7 @@ def contract(rig, meta, reference):
                     continue
                 share = (np.isin(skin.j, d.r.desc[bone]) * skin.w).sum(1)
                 ok(np.any(share > .99) and np.any((share > .01) & (share < .99)), name + suf, 'cut weights', bone)
-    moves = [k for k, v in meta['clips'][rig].items() if 'speed' in v and k != 'Crawl']
+    moves = [k for k, v in timings.items() if 'speed' in v and k != 'Crawl']
     authored = K.Maker(d.r, rig).make(moves)
     idle = d.clip('Idle1')
     support = Skin(d.g, d.r, near=True)
@@ -318,7 +328,7 @@ def contract(rig, meta, reference):
                  'FallCrawl': ('CrawlIdle', (-1,)), 'CrawlAttack': ('CrawlIdle', (0, -1)),
                  'Leap': ('LeapLand', (0, -1))}
     start = live.g.world(live.old['Idle1'], [0.])[0]
-    for name, info in meta['clips'][rig].items():
+    for name, info in timings.items():
         c = d.clip(name)
         dur = max(d.g.array(s['input']).max() for s in d.old[name]['samplers'])
         ok(abs(dur - info['dur']) < .00005 and c.n == live.frames(name), rig, name, 'duration')

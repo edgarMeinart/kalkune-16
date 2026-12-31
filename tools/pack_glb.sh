@@ -28,6 +28,19 @@ pack() {
     bun "$ROOT/tools/pack_zombie_normals.mjs" "$PUB/$name"
   fi
 }
+# Specialists have their own output tree. Even a full ordinary pack skips them.
+if [[ ${1:-} == --specialists ]]; then
+  shift
+  RAW="$RAW/specialists"
+  PUB="$RAW/pack"
+  mkdir -p "$PUB"
+  ONLY=()
+  for role in "$@"; do
+    [[ "$role" =~ ^[a-z]+$ ]] || exit 1
+    pack "zombies_$role.glb" -tu normal -tq normal 6 -ac -af 30 -ar 14
+  done
+  exit 0
+fi
 pack k16.glb     -tu normal,attrib
 pack kvartal.glb -tu normal,attrib
 pack lights.glb  -tu normal,attrib

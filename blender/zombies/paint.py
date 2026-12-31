@@ -376,6 +376,19 @@ def cloth(t, name):
         if key in cfg and on.any():
             lum = grey[on] / max(float(np.median(grey[on])), .03)
             col[on] = rgb(*cfg[key]) * 1.12 * np.clip(lum, .25, 2.6) ** cfg.get('contrast', .55)
+    if cfg.get('safety'):
+        # The bands follow the folds all the way round the shirt, including
+        # the two short sleeves. Scuff the exposed glass beads first.
+        x, y, z = (p * (1.77 / t.S)).T
+        height = z - .32 * x*x + .094 * y + .009 * N.fbm(p, 14, t.seed, 3)
+        strap = np.abs(np.abs(x) - (.094 + .087 * (z - 1.17) + .13 * y))
+        width = np.minimum(np.abs(height - 1.136), np.abs(height - 1.226))
+        distance = np.minimum(width, strap + .08 * N.step(1.23, 1.17, height))
+        ink = N.step(.031, .025, distance) * upper
+        tape = N.step(.019, .015, distance) * upper
+        wear = N.step(-.82, -.22, N.fbm(p, 84, t.seed + 8, 3))
+        col = N.mix(col, rgb(.96, .72, .12), ink * wear)
+        col = N.mix(col, rgb(.79, .84, .795), tape * wear * .89)
     if 'bands' in cfg:
         # The dye follows the sag of a wide jersey. The thin line wears away first.
         x, y, z = p.T
@@ -404,6 +417,19 @@ def cloth(t, name):
         canvas(t)
         runoff(t, True)
     bleed(t, soak=True)
+    if cfg.get('acid'):
+        # Dried bile around the collar. Fresh rivulets cut a glossier
+        # path down the front, tapering into a few thin drops on the belly.
+        x, y, z = (p * (1.77 / t.S)).T
+        warp = N.fbm(p, (46, 22, 8), t.seed + 11, 3)
+        trail = N.fbm(p, (229, 24, 9), t.seed + 13, 3)
+        edge = np.abs(x - .026 + .04 * warp) + .38 * (1.51 - z) - .06 * mid
+        bib = N.step(.246, .094, edge) * N.step(-.076, -.182, y) * upper
+        wet = N.step(-.21, .22, trail + .45 * warp) * bib
+        t.mix(rgb(.302, .196, .05), .75 * bib)
+        t.mix(rgb(.374, .373, .115), .87 * wet)
+        t.h += .0009 * wet
+        t.r = N.mix(t.r, .27, wet)
     # the torn edge: threads
     a = t.alpha + .34 * N.fbm(p, (140, 140, 300), t.seed + 5, 3) * (1 - np.abs(t.alpha - .5) * 2)
     fray = N.step(.95, .6, a) * (t.alpha < .999)
@@ -605,8 +631,10 @@ def paint(look):
     save_png(os.path.join(CACHE, f'{look}_nrm.png'), spread(nrm * .5 + .5, on, 10))
     save_png(os.path.join(CACHE, f'{look}_orm.png'), spread(orm, on, 10))
     glow = np.zeros((res, res, 3), np.float32)
-    if 'eyes' in info['order']:
-        e = part == info['order'].index('eyes')
+    lights = info['paint'].get('luminous', ['eyes'])
+    indices = [info['order'].index(k) for k in lights if k in info['order']]
+    if indices:
+        e = np.isin(part, indices)
         glow[e] = col[e][:, :3]
         glow = spread(glow, e, 3) * spread(e[..., None].astype(np.float32), e, 3)
         glow[~e & (np.abs(glow - glow[0, 0]).sum(-1) < 1e-6)] = 0
