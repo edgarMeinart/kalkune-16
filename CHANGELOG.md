@@ -4,6 +4,8 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2026-12-30
 
+- The Brute carries a plated right shoulder into its charge. Its slam hits the ground at the time of the shock, and the other hand catches the fall one frame later. [Details](changelog/2026-12-30-zombie-brute.md)
+
 - The man in the ochre jersey hangs over his belt. The balding man drags a bare foot and shows his teeth. Their weight follows each uneven step. [Details](changelog/2026-12-30-zombie-fat.md)
 
 - The three women in the horde have different hairlines, posture and clothes. The screamer looks through her hands before she runs. [Details](changelog/2026-12-30-zombie-fem.md)

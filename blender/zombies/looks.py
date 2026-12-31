@@ -711,18 +711,19 @@ def fat_bare(st):
     st.stain(m + (.04, -.01, -.113), .068, .72)
 
 
-@look(rig='brute', kinds=['brute'], skin='middleage_caucasian_male', age=.55, clothes=['male_casualsuit04'], res=2048, tris=(4200, 1300),
+@look(rig='brute', kinds=['brute'], skin='middleage_caucasian_male', age=.55, clothes=['male_casualsuit04'], res=1024, tris=(4200, 1300),
       targets={'head/head-square': 1.0, 'chin/chin-width-incr': 1.0, 'chin/chin-prominent-incr': 1.0, 'chin/chin-bones-incr': 1.0, 'eyebrows/eyebrows-trans-down': 1.0,
                'forehead/forehead-nubian-incr': 1.0, 'nose/nose-compression-compress': 1.0, 'nose/nose-volume-decr': .8, 'eyes/l-eye-scale-decr': 1.0,
                'eyes/r-eye-scale-decr': .8, 'torso/torso-muscle-pectoral-incr': 1.0, 'torso/torso-muscle-dorsi-incr': 1.0, 'asym/asym-jaw-1-l': 1.0},
-      budget=dict(body=9000, cloth=2600, teeth=800, tongue=80, bone=1700, flesh=600),
-      paint=dict(tone='purple', veins=1.0, sores=.7, peel=.8, sockets=1.0, sink=.6, fresh=.9, bone_blood=.0,
-                 cloth=dict(top=(.55, .50, .42), legs=(.42, .45, .42), grime=.9, mud=.4, logo='tint', contrast=.5)))
+      posture=(2.44, .054, -10, -6),
+      budget=dict(body=7790, cloth=2330, teeth=770, tongue=80, bone=1660, flesh=560, locks=780),
+      paint=dict(tone='purple', veins=1.0, sores=.7, peel=.8, sockets=1.0, sink=.6, fresh=.9, bone_blood=.22, hair=dict(colour=(.14, .088, .07), thin=.46, rough=.88),
+                 cloth=dict(top=(.34, .27, .17), legs=(.164, .212, .24), grime=.9, mud=.4, logo='tint', contrast=.5)))
 def brute(st):
     """A mountain of muscle with one huge arm: the skin burst, bone plates grow through it."""
     s = st.S / 1.77
-    swell(st, 'upperarm', .34, 'r')
-    swell(st, 'lowerarm', .22, 'r')
+    swell(st, 'upperarm', .43, 'r')
+    swell(st, 'lowerarm', .34, 'r')
     swell(st, 'upperarm', .20, 'l')
     swell(st, 'thigh', .10)
 
@@ -733,9 +734,11 @@ def brute(st):
         g = np.exp(-(d ** 2).sum(1)) * w
         return co + (co - c + (0, .02, .06)) * (g * .42)[:, None]
     st.shape(hump)
-    st.jaw(12, 5)
-    st.refine()
+    st.jaw(17, 7)
+    sculpt.tailor(st)
     st.keep_skin()
+    grow = scalp(st, .021)
+    st.tufts(lambda p, n: grow(p, n) & (n[:, 0] > -.35), 84, .030, 151, .018)
 
     def raw(co, nr):            # the great arm, the chest on its side and the back have no skin
         arm = st.weight('body', 'upperarm_r', 'lowerarm_r') * .62
@@ -745,7 +748,9 @@ def brute(st):
         return np.maximum(np.maximum(arm, chest), back)
     flay(st, raw, 151, .007 * s)
     m = mouth(st)
-    face_hole(st, m + (0, .008, .0), .026, 152, (1.6, 1.3, .9), .005)
+    sculpt.snarl(st, m, 152)
+    f, n = st.at('head', .65, (-.9, -.42, .3), outside=True)
+    bare_skull(st, f, n, .031 * s, 154)
     c, n = st.at('spine_02', .4, (.8, -.6, 0))
     st.crater(c, n, .075 * s, .035 * s, 153, limb='spine')
     st.rib_cage(c, side=1, rows=range(2, 6), top=st.H['spine_03'][2] + .08 * s, gap=.040 * s, r=.0085 * s, inset=.012 * s)
@@ -767,7 +772,7 @@ def brute(st):
         st.tube('bone', 'bone', [p - o * .01, p + o * .035 + d * .02, p + o * .07 + d * .055], np.array([.022, .016, .003]), {f'{k}_01_r': 1.0}, 180 + i, 6, .2)
     rags(st, 'male_casualsuit04', hem=.64, legs=(.20, .11), sleeve=(.10, -.25), holes=[(st.at('thigh_l', .55, (.5, -1, 0))[0], .10, (1, 1, 1.6)),
          (st.at('spine_01', .5, (.2, -1, 0))[0], .16), (st.at('thigh_r', .5, (-.4, .8, 0))[0], .09)], seed=79, rough=.10)
-    st.stain(m + (0, -.02, -.20), .20, 1.0)
+    st.stain(m + (-.042, -.03, -.18), .112, .83)
 
 
 @look(rig='siren', kinds=['siren'], skin='young_caucasian_female', age=.6, clothes=[], gown=True, res=2048, tris=(4000, 1300),
