@@ -41,6 +41,15 @@ export default {
     'name.black': 'Black', 'name.sand': 'Sand', 'name.olive': 'Olive', 'name.winter': 'Winter', 'name.gold': 'Gold',
     'name.f1': 'F-1', 'name.rgd5': 'RGD-5', 'name.rdg2': 'RDG-2', 'name.vest': 'Vest', 'name.shopGarages': 'Garages',
     'name.shopYard22': 'Yard of the unfinished house', 'name.shopEast': 'East field',
+    // Selhoztekhnika (build_selhoz.py)
+    'name.repairShop': 'Repair shop', 'name.drive': 'Driveway', 'name.dispatcher': 'Dispatcher\'s room', 'name.showers': 'Showers',
+    'name.storeParts': 'Spare parts store', 'name.accounts': 'Accounts office', 'name.reception': 'Reception', 'name.redCorner': 'Red corner',
+    'name.personnel': 'Personnel office', 'name.drawing': 'Drawing office', 'name.radioRoom': 'Radio room', 'name.assembly': 'Assembly hall',
+    'name.union': 'Trade union office', 'name.engineShop': 'Engine shop', 'name.batteries': 'Battery room', 'name.compressor': 'Compressor room',
+    'name.storeOil': 'Oil store', 'name.smithy': 'Smithy', 'name.fitters': 'Fitters\' shop', 'name.machineShop': 'Machine shop',
+    'name.combineShop': 'Combine repair shop', 'name.storeMaterials': 'Materials store', 'name.storeTyres': 'Tyre store', 'name.assemblyShop': 'Assembly shop',
+    'name.paintShop': 'Paint shop', 'name.selhozMain': 'Selhoztekhnika — repair works', 'name.selhozWing': 'Selhoztekhnika — unfinished block', 'name.selhozNorth': 'Selhoztekhnika — garages and stores',
+    'name.selhozStore': 'Selhoztekhnika — store', 'name.selhozSE': 'Selhoztekhnika — assembly shop', 'name.selhozYard': 'Selhoztekhnika — yard',
   },
   lv: {
     'name.room': 'Istaba', 'name.kitchen': 'Virtuve', 'name.hall': 'Priekšnams', 'name.corridor': 'Gaitenis', 'name.lobby': 'Halle',
@@ -82,6 +91,15 @@ export default {
     'name.black': 'Melna', 'name.sand': 'Smilšu', 'name.olive': 'Olīvu', 'name.winter': 'Ziemas', 'name.gold': 'Zelta',
     'name.f1': 'F-1', 'name.rgd5': 'RGD-5', 'name.rdg2': 'RDG-2', 'name.vest': 'Bruņuveste', 'name.shopGarages': 'Garāžas',
     'name.shopYard22': 'Nepabeigtās ēkas pagalms', 'name.shopEast': 'Austrumu lauks',
+    // Selhoztekhnika (build_selhoz.py)
+    'name.repairShop': 'Remonta cehs', 'name.drive': 'Caurbrauktuve', 'name.dispatcher': 'Dispečeru telpa', 'name.showers': 'Dušas telpa',
+    'name.storeParts': 'Rezerves daļu noliktava', 'name.accounts': 'Grāmatvedība', 'name.reception': 'Pieņemamā telpa', 'name.redCorner': 'Sarkanais stūrītis',
+    'name.personnel': 'Kadru daļa', 'name.drawing': 'Rasētava', 'name.radioRoom': 'Radiomezgls', 'name.assembly': 'Aktu zāle',
+    'name.union': 'Arodkomiteja', 'name.engineShop': 'Motoru iecirknis', 'name.batteries': 'Akumulatoru telpa', 'name.compressor': 'Kompresoru telpa',
+    'name.storeOil': 'Eļļu noliktava', 'name.smithy': 'Kalve', 'name.fitters': 'Atslēdznieku darbnīca', 'name.machineShop': 'Mehāniskais cehs',
+    'name.combineShop': 'Kombainu remonta cehs', 'name.storeMaterials': 'Materiālu noliktava', 'name.storeTyres': 'Riepu noliktava', 'name.assemblyShop': 'Montāžas cehs',
+    'name.paintShop': 'Krāsotava', 'name.selhozMain': 'Lauktehnika — remonta darbnīcas', 'name.selhozWing': 'Lauktehnika — nepabeigtais korpuss', 'name.selhozNorth': 'Lauktehnika — garāžas un noliktavas',
+    'name.selhozStore': 'Lauktehnika — noliktava', 'name.selhozSE': 'Lauktehnika — montāžas cehs', 'name.selhozYard': 'Lauktehnika — pagalms',
   },
   ru: {
     'name.room': 'Комната', 'name.kitchen': 'Кухня', 'name.hall': 'Прихожая', 'name.corridor': 'Коридор', 'name.lobby': 'Холл',
@@ -123,5 +141,14 @@ export default {
     'name.black': 'Чёрный', 'name.sand': 'Песочный', 'name.olive': 'Олива', 'name.winter': 'Зима', 'name.gold': 'Золото',
     'name.f1': 'Ф-1', 'name.rgd5': 'РГД-5', 'name.rdg2': 'РДГ-2', 'name.vest': 'Бронежилет', 'name.shopGarages': 'Гаражи',
     'name.shopYard22': 'Двор недостроя', 'name.shopEast': 'Восточное поле',
+    // Selhoztekhnika (build_selhoz.py)
+    'name.repairShop': 'Ремонтный цех', 'name.drive': 'Проезд', 'name.dispatcher': 'Диспетчерская', 'name.showers': 'Душевая',
+    'name.storeParts': 'Склад запчастей', 'name.accounts': 'Бухгалтерия', 'name.reception': 'Приёмная', 'name.redCorner': 'Красный уголок',
+    'name.personnel': 'Отдел кадров', 'name.drawing': 'Чертёжная', 'name.radioRoom': 'Радиоузел', 'name.assembly': 'Актовый зал',
+    'name.union': 'Профком', 'name.engineShop': 'Моторный участок', 'name.batteries': 'Аккумуляторная', 'name.compressor': 'Компрессорная',
+    'name.storeOil': 'Склад масел', 'name.smithy': 'Кузница', 'name.fitters': 'Слесарная', 'name.machineShop': 'Механический цех',
+    'name.combineShop': 'Цех ремонта комбайнов', 'name.storeMaterials': 'Материальный склад', 'name.storeTyres': 'Склад резины', 'name.assemblyShop': 'Сборочный цех',
+    'name.paintShop': 'Покрасочная', 'name.selhozMain': 'Сельхозтехника — ремонтные мастерские', 'name.selhozWing': 'Сельхозтехника — недостроенный корпус', 'name.selhozNorth': 'Сельхозтехника — гаражи и склады',
+    'name.selhozStore': 'Сельхозтехника — склад', 'name.selhozSE': 'Сельхозтехника — сборочный цех', 'name.selhozYard': 'Сельхозтехника — двор',
   },
 };

@@ -863,7 +863,7 @@ function makeSky(time, shared, city = null) {
 
 // Rain streaks and snow flakes in a box round the camera. `u` = { uFog, uLight } of setupAutumn.
 const HOUSE_ROWS = 4;                 // the nearest detailed houses of the territory (setHouses)
-const DROPS = 16000, ROW_MAX = 56 + HOUSE_ROWS;
+const DROPS = 16000, ROW_MAX = 72 + HOUSE_ROWS;
 function makePrecipitation(u) {
   const N = DROPS;
   const BOX = new THREE.Vector3(46, 22, 46);

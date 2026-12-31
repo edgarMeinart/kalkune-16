@@ -40,6 +40,7 @@ SHARE = {'town_wall_plaster.jpg': 'town_wall_plaster', 'town_wall_panel.jpg': 't
 SRC = {'wt_tank.jpg': 'wt_booth.jpg'}
 SMALL = {'goods1', 'goods2', 'goods3', 'goods4', 'paper', 'casing', 'metal', 'black', 'screen', 'white', 'opal', 'coal'}      # hidden far away (main.js SMALL)
 TREES = os.path.join(ROOT, 'data', 'yards.json')          # the trees of the yards (tools/extract_yards.py)
+TREES2 = os.path.join(ROOT, 'data', 'selhoz.json')        # those of the yard of Selhoztekhnika (tools/extract_selhoz.py): after the others
 KIND = dict(street='street', shade='abazhur', bulb='bulb_ceiling', tablet='plafond', tube='fluor_flat', bell='bell', wall='bulb_wall')
 DOOR = dict(room='door', apt='apt_door', blast='door', shed='door', entrance='entrance', gate='gate', balcony='balcony')
 srgb = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
@@ -193,10 +194,17 @@ def game_ground():
 def trees(ground):
     """The trees of the yards as rows of k16_meta.json `trees` with the name of the kind; `clear` = no random tree there."""
     import random
-    src = json.load(open(TREES)); table = json.load(open(os.path.join(ROOT, 'web', 'public', 'trees', 'trees.json')))['kinds']; rnd = random.Random(2011); rows = []
+    src = json.load(open(TREES)); more = json.load(open(TREES2))
+    def inside(ring, x, z):
+        hit = False
+        for (ax, az), (bx, bz) in zip(ring, ring[1:] + ring[:1]):
+            if (az > z) != (bz > z) and x < ax + (z - az) / (bz - az) * (bx - ax): hit = not hit
+        return hit
+    # in the place of the second file its trees stand alone: the first one is older than the buildings there
+    src = dict(clear=src['clear'] + more['clear'], trees=[t for t in src['trees'] if not any(inside(r, t[0], t[1]) for r in more['clear'])] + more['trees']); table = json.load(open(os.path.join(ROOT, 'web', 'public', 'trees', 'trees.json')))['kinds']; rnd = random.Random(2011); rows = []
     for x, z, h, c in src['trees']:
         pick = lambda *k: rnd.choices([n for n, _ in k], [w for _, w in k])[0]
-        n = {'w': 'willow', 'b': 'birch', 'm': 'maple', 'e': 'spruce', 's': pick(('lilac', 5), ('sallow', 3), ('cherry', 2), ('rowan', 1))}.get(c) or (pick(('linden', 5), ('maple', 4), ('birch', 1)) if h > 9 else pick(('maple', 3), ('rowan', 2), ('cherry', 3), ('boxelder', 2)))
+        n = {'w': 'willow', 'b': 'birch', 'm': 'maple', 'e': 'spruce', 'l': 'linden', 's': pick(('lilac', 5), ('sallow', 3), ('cherry', 2), ('rowan', 1))}.get(c) or (pick(('linden', 5), ('maple', 4), ('birch', 1)) if h > 9 else pick(('maple', 3), ('rowan', 2), ('cherry', 3), ('boxelder', 2)))
         rows.append([n, x, round(ground(x, z) - kv_site.F1 - .1, 2), z, round(rnd.uniform(0, 6.283), 3), round(min(1.7, max(.35, h / table[n]['h'])), 3)])
     return dict(clear=src['clear'], list=rows)
 
@@ -257,6 +265,7 @@ def main():
             else:
                 k = lamps[own]['_'][2] if own is not None else room_of(s['x'] + s['n'][0] * .3, s['y'] + s['n'][1] * .3, s['z'])
                 ids = [i for i in range(first, len(lamps)) if lamps[i]['sw'] < 0 and (i == own or (k >= 0 and lamps[i]['_'][2] == k and not any('lamp' in t and first + t['lamp'] == i for t in b.switches)))]
+            ids += [first + j for j in s.get('also', []) if lamps[first + j]['sw'] < 0 and first + j not in ids]   # lamps of other rooms on the same switch
             assert ids, (b.name, s)
             for i in ids: lamps[i]['sw'] = len(switches)
             switches.append(dict(p=r3(pt[0], pt[2], -pt[1]), r=round(math.atan2(n[0], -n[1]), 5), lamps=ids))

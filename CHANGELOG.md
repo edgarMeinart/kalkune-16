@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2026-12-31
+
+- Selhoztekhnika at Kalkūnes iela 19 stands opposite the houses 16 and 18: the repair works with an office block, a brick shell that nobody finished, garages, stores, columns of a hall without walls, the fence and the yard with its machines. A player can go into each building. [Details](changelog/2026-12-31-selhoztekhnika.md)
+
 ## 2026-12-30
 
 - The brick works at Ķieģeļu iela stand where the map had blocks of flats: the ruin of 2 halls, the bins with stairs to their deck, a kiln, the trestle and 2 water towers. A player can go into each part. [Details](changelog/2026-12-30-brick-works.md)

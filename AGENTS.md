@@ -670,7 +670,7 @@ The owner asked for the requirements 64 and 65 and approved the models. The othe
 5. The 15 buildings at Jubilejas iela have no wall holes: a blast leaves a pit in the wall (section 2z). The parts with `cut` (section 2r) break; the plan `KV` (`plans.js`) has the rules only for them.
 6. Lamps. `zones` of `kvartal.json` are the grids in the axes of the buildings (`kvPlan`, `zoneCell` in `lights.js`): each cell has the 2 nearest lamps of its room; a surface takes the cell in front of it. Only materials with the define `K16L_KV` have this code (the quarter, and all that moves). Give `patch` or `patchTree` the argument `still` for a material that never comes into the quarter. A lamp without a switch has the hours of the stair halls; the shelter has one switch.
 7. Materials (`export_kvartal.py`). `SAME`: a material of `k16.glb` by its name. `SHARE`: the texture of a material of `k16.glb` or `town_parts.glb` with a tint. The plain colours are cells of one palette (`kv_paint`, `kv_metal`, `kv_small`; `kv_small` is not drawn far away).
-8. Rain stops under turned roofs (`setRows` in `autumn.js`, at most `ROW_MAX` = 56; now 52).
+8. Rain stops under turned roofs (`setRows` in `autumn.js`, at most `ROW_MAX` = 72; now 66). The new game has the same limit (`ROW_MAX` in `game/environment/environment.gd` and the 3 numbers in `rain.gdshader`): a new rectangle of `rects` needs a look at both.
 9. Carpets (`blender/carpets.py`): 128 × 64 pixels, own drawings. `_carpet_places` in `build_furniture.py`: along the bed, else over its head; over the sofa in a flat with one room.
 10. After a change of the model, do the flood fill of section 5.2i.
 
@@ -702,7 +702,16 @@ The owner asked for requirement 68. The decisions in this section are agent deci
 4. Floors stand above the highest ground under the building, walls go 0.95 m below the ground height of the part, and `apron` makes a slope that one can see up to each door. The layers on the ground (`quad`, `strip`) lie 5 cm above it: the mesh of the ground has nodes at 1 and 2 m. The kerb of the drive is in `k16.glb`; the ways into the parking places go over it (`way`).
 5. Holes. A part with `cut` breaks as a garage (`planKV` in `plans.js`): all above `cut.floor` is cut, also the slabs and the roofs. `cut.walls` give the wall ends their depth and material (concrete, brick, wood), `cut.slabs` those of the slabs, `cut.keep` the stair halls of house 12, which stay. No reinforcement. The yards and the lamps on posts do not break. The server has a turned box for each rectangle of `rects` (`kvartal_boxes` in `tools/points.py`).
 6. Trees. `trees` of `kvartal.json` replaces the trees of the meta inside the `clear` rings at the load (`kvartal.js`); `k16_meta.json` keeps the old ones.
-7. Not in the model: the industrial buildings east of Kalkūnes iela (x > 190), Komunālā iela 79, 81, 83 and 104, Kalkūnes iela 4 and 6. The pavilion at (11.3, −19.2) was not there in 2011. Parked cars of the pictures are left out: a new car moves the car numbers of the server.
+7. Not in the model: Komunālā iela 79, 81, 83 and 104, Kalkūnes iela 4 and 6. The pavilion at (11.3, −19.2) was not there in 2011. Parked cars of the pictures are left out: a new car moves the car numbers of the server.
+8. Selhoztekhnika, Kalkūnes iela 19 (`blender/build_selhoz.py`, called after `build_yards.py`; issue 304 of `Kalkune`). The owner asked for the place; the decisions are agent decisions.
+   - Sources. The laser scan (tile 2443-42-21): the outline and the height of each roof. The orthophoto of 2010-2011 (LĢIA, open data): which roofs stood in 2011, the columns. Google Street View of September 2011 from Kalkūnes iela and of 2022-2023 from the yard and the side road (a reference only, not in git): the faces, the gates, the fence. All insides are inventions: no source shows them.
+   - Frame of the works: origin (257, −34), turn 48.75°; x runs along Kalkūnes iela to the side road, y to the street. The fence stands at y 47, the lane from the gate at x −65, the side road at x 78.
+   - Parts, in this order: `SH_MAIN` (the repair works of white brick, 45 × 86 m: the nave with 3 gates to the lane and a bridge crane, the office block of 3 storeys with a stair, the engine shop, the battery room, the compressor house, the oil store, the smithy, the tool room, the machine shop), `SH_WING` (a shell of red brick of 2 storeys without windows and doors; its middle has no roof), `SH_NORTH` (5 garages, a hall for combines with a boiler room, a store with a slate roof), `SH_STORE`, `SH_SE` (a hall of 2 heights with stepped gables), `SH_YARD` (a yard: the fence of concrete panels along the street and the side road, 38 columns of a hall that nobody built, the gravel, lorries, trailers, farm machines, a ramp for repairs, a fuel tank, 4 lamps).
+   - Floors and gates. The game keeps the ground of the scan under each roof, so a floor stands above the highest ground under its building, and a slope of concrete (`ramp`, 1:5) goes from the ground to each gate. A gate is 2 leaves of the kind `gate`; the lorries and the machines inside are a part of the mesh, not cars of the server.
+   - The gate of the works (`YSTREET` of `build_yards.py`) stands open: its leaves were across the way.
+   - `rects`: one rectangle can cover roofs of 2 heights and has the height of the higher one (13 rectangles; see the limit in section 2p, no. 8). `zones` have cells of 0.3 to 0.5 m in the halls and 0.2 m in the office block.
+   - Trees: `tools/extract_selhoz.py` writes `data/selhoz.json` (the format of `data/yards.json`; `export_kvartal.py` reads both). The old lime trees between the fence and the street are `l`. East of the site border (x 304) the plants are those of the tile 18 × 8.
+   - Not in the model: the inspection pits as holes (the ground of the site has no hole there; a pit is a dark rectangle under boards), the white building at the side road (327.8, −4.7), the sheet fence, the tent hangars and the steel frame of 2023, the lorries of the photos as cars.
 
 ## 2s. The detailed streets
 
@@ -997,8 +1006,10 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`web/src/garages.js`|The garages in the game: gates, light of the day, colliders, hidden cars, HUD. The gates that fly off at a wall hole. Debug: `k16.garages.state()` (`holed`: the boxes with a hole, `torn`: the door numbers of the leaves that are gone), `k16.garages.at(x, y, z)`; after a local `k16.destruction.blast(p, …)` call `k16.garages.wreck(new k16.THREE.Vector3(...p), hole)`.|
 |`blender/build_kvartal.py`, `kv_lib.py`, `kv_boulder.py`, `kv_render.py`, `kv_views.py`|The models of the quarter, their tools, the drawn stone wall, the review renders (section 2p).|
 |`blender/build_yards.py`|The yards of 2011: 10 buildings and 3 yards, called by `build_kvartal.py` (section 2r).|
+|`blender/build_selhoz.py`|Selhoztekhnika, Kalkūnes iela 19: 5 buildings and their yard, called by `build_kvartal.py` after the yards (section 2r, no. 8).|
 |`tools/extract_yards.py`, `data/yards.json`|The trees and the bushes of the yards from the laser scan and the pictures of 2011.|
-|`blender/export_kvartal.py`|The quarter and the yards for the game: `data/glb/kvartal.glb`, `web/public/kvartal.json`. It needs `data/town/ground.*` and `data/yards.json`.|
+|`tools/extract_selhoz.py`, `data/selhoz.json`|The same for the yard of Selhoztekhnika.|
+|`blender/export_kvartal.py`|The quarter and the yards for the game: `data/glb/kvartal.glb`, `web/public/kvartal.json`. It needs `data/town/ground.*`, `data/yards.json` and `data/selhoz.json`.|
 |`blender/kv_site.py`|The ground of the quarter for `build_site.py` and `build_town.py`.|
 |`blender/carpets.py`|The 2 Soviet carpets as pixel art.|
 |`web/src/kvartal.js`|The quarter in the game: numbers, materials, rooms, roofs, HUD. Debug: `k16.kvartal.at(x, z)`, `.level(x, z, feet)`, `.parts`.|
@@ -1289,7 +1300,7 @@ tools/pack_glb.sh kvartal.glb
 ```
 
 It prints the counts and each room without a lamp (`KV dark room`): there must be none. Start `bunx vite` again after it (the asset hashes). Check: a flood fill on `k16.world` from the street into each room of `k16.kvartal.parts` (steps of 0.13 m, 3 spheres of 0.27 m for the body, a step up of 0.19 m at most). In a turned building a lattice of 0.13 m can miss the clear part of a door: if a room is not reached, move the lattice by 0.065 m on both axes before you change the model.
-After a change of a part with `cut` or of a count, run `tools/points.py` of the server and deploy both. Trees of the yards: `uv run --no-project --with numpy --with pillow python tools/extract_yards.py [--check /tmp/trees.png]` (needs `data/lidar`), then the export.
+After a change of a part with `cut` or of a count, run `tools/points.py` of the server and deploy both. Trees of the yards: `uv run --no-project --with numpy --with pillow python tools/extract_yards.py [--check /tmp/trees.png]` (needs `data/lidar`; `tools/extract_selhoz.py` for the yard of Selhoztekhnika), then the export.
 
 ### 5.2j Rebuild the sands
 
