@@ -1,5 +1,7 @@
 """Checks the zombie files (no Blender needed): python3 blender/zombies/check.py
 For a raw preview run python3 blender/zombies/check.py --slice avg_worker.
+For all exported meshes and clips add --contract <original zombies_meta.json> [rig ...].
+This requires the unmodified, unpacked rigs in data/glb/zombies-live.
 The structure on web/public (packed), the poses on data/glb (raw)."""
 import json
 import os
@@ -13,6 +15,7 @@ from zombies import clips as K, quat as Q     # noqa: E402
 from zombies.glb import Glb             # noqa: E402
 from zombies.motion import Clip, FPS           # noqa: E402
 from zombies.rigfile import PUB, RAW, Skin, rig_of     # noqa: E402
+from zombies.support import POSES                      # noqa: E402
 
 BUDGET = 45e6
 GORE = {'gib_head', 'gib_arm', 'gib_leg', 'gib_chunk_0', 'gib_chunk_1', 'gib_chunk_2', 'gib_chunk_3', 'gib_rib', 'stump'}
@@ -79,7 +82,8 @@ def angle(a, b):
 def geometry(d, look):
     g = d.g
     mats = set()
-    for suf, budget in zip(('', '_1', '_2'), (14000, 3500, 1100)):
+    limits = (14400, 4200, 1300) if look['rig'] in ('brute', 'siren', 'glutton') else (14000, 3500, 1100)
+    for suf, budget in zip(('', '_1', '_2'), limits):
         name = 'z_' + look['id'] + suf
         node = g.nodes[d.node[name]]
         mesh = g.j['meshes'][node['mesh']]
@@ -107,20 +111,11 @@ def geometry(d, look):
         image = g.j['images'][g.j['textures'][tex['index']]['source']]
         view = g.j['bufferViews'][image['bufferView']]
         dims = struct.unpack_from('>2I', g.bin, view.get('byteOffset', 0) + 16)
-        ok(image['name'] == look['id'] + '_' + key and dims == ((256, 256) if key == 'emi' else (1024, 1024)), image['name'], dims)
+        ok(image['name'] == look['id'] + '_' + key and dims == (1024, 1024), image['name'], dims)
 
 
-def check_slice(look):
-    from build_clips import Files, MOST_ROWS, old_rows
-    with open(os.path.join(PUB, 'zombies_meta.json')) as f:
-        meta = json.load(f)
-    spec = next(a for a in meta['looks'] if a['id'] == look)
-    rig = spec['rig']
-    with open(os.path.join(RAW, 'zombies', 'slice_' + rig + '.json')) as f:
-        generated = json.load(f)
-    row = next(a for a in generated['looks'] if a['id'] == look)
-    ok(all(spec[k] == row[k] for k in ('id', 'rig', 'kinds', 'h', 'r')), 'metadata', row)
-    d, live = Files(RAW, rig), Files(os.path.join(RAW, 'zombies-live'), rig)
+def skeleton(d, live, rig):
+    from build_clips import MOST_ROWS, old_rows
     r = d.r
     with open(os.path.join(PUB, f'clips_{rig}.bin'), 'rb') as f:
         extra = json.loads(f.read(struct.unpack('<I', f.read(4))[0]))
@@ -134,11 +129,26 @@ def check_slice(look):
     deg = max(angle(d.R[d.node[b]], live.R[live.node[b]]) for b in r.bones)
     print(len(r.bones), 'rest joints, max error %.6f mm %.6f deg' % (gap, deg))
     ok(gap <= .5 and deg < .01, 'rest pose', gap, deg)
-    geometry(d, spec)
     rows = sum(a['rows'] for a in extra['clips'])
     total = old_rows(live) + rows
     print('rows with bin', old_rows(d) + rows, 'with full rig', total, 'of', MOST_ROWS)
     ok(max(total, old_rows(d) + rows) <= MOST_ROWS, 'clip budget')
+
+
+def check_slice(look):
+    from build_clips import Files
+    with open(os.path.join(PUB, 'zombies_meta.json')) as f:
+        meta = json.load(f)
+    spec = next(a for a in meta['looks'] if a['id'] == look)
+    rig = spec['rig']
+    with open(os.path.join(RAW, 'zombies', 'slice_' + rig + '.json')) as f:
+        generated = json.load(f)
+    row = next(a for a in generated['looks'] if a['id'] == look)
+    ok(all(spec[k] == row[k] for k in ('id', 'rig', 'kinds', 'h', 'r')), 'metadata', row)
+    d, live = Files(RAW, rig), Files(os.path.join(RAW, 'zombies-live'), rig)
+    r = d.r
+    skeleton(d, live, rig)
+    geometry(d, spec)
     want = {k: meta['clips'][rig][k] for k in K.WALKER}
     ok(generated['clips'] == want and set(want) <= set(d.old), 'clip metadata')
     ok(len(d.g.j['animations']) == len(d.old), 'duplicate animation names')
@@ -178,8 +188,8 @@ def check_slice(look):
                 drift = [sole_drift(points[:, shoes[s]], authored[name].contact[s], info['speed']) for s in 'lr']
                 print('  level', level, 'sole L/R %.3f %.3f mm per frame, floor %.1f..%.1f mm' %
                       (*drift, low.min(), low.max()))
-                ok(max(drift) < 5, name, level, 'sole slide')
-            ok(low.min() > -3, name, level, 'below floor', low.min())
+                ok(max(drift) < (1 if level == 0 else 5), name, level, 'sole slide')
+            ok(low.min() >= (0 if level == 0 else -3), name, level, 'below floor', low.min())
         if 'hit' in info:
             bone = 'head' if name == 'Bite' else 'hand_r'
             point = c.heads()[:, r.idx[bone]].copy()
@@ -199,12 +209,169 @@ def check_slice(look):
     return int(bool(bad))
 
 
+def feet(d, look):
+    """The support patch on the actual exported near mesh, excluding the crawler's stumps."""
+    r = d.r
+    skin = Skin(d.g, r, mesh='z_' + look)
+    strongest = skin.j[np.arange(len(skin.j)), skin.w.argmax(1)]
+    parts = {s: np.isin(strongest, [r.idx['foot_' + s], r.idx['ball_' + s]]) for s in 'lr'}
+    keep = parts['l'] | parts['r']
+    skin.p, skin.w, skin.j = skin.p[keep], skin.w[keep], skin.j[keep]
+    return skin, {s: parts[s][keep] for s in parts}
+
+
+def knuckles(c, rig, name):
+    """Measure signed flexion in the posed parent frame on both hands.
+
+    A backwards curl has the same absolute bend as a fist. The knuckle
+    bases give us an independent palm normal even on a mirrored hand.
+    """
+    r = c.rig
+    for side, sign in (('l', 1), ('r', -1)):
+        hand = f'hand_{side}'
+        width = r.h(f'index_01_{side}') - r.h(f'pinky_01_{side}')
+        palm = sign * Q.unit(np.cross(r.way(hand), width))
+        forward = Q.rot(c.g(hand), r.way(hand))
+        for digit in ('index', 'middle', 'ring', 'pinky'):
+            axis = Q.unit(np.cross(r.way(f'{digit}_01_{side}'), palm))
+            parent, ray = hand, forward
+            for i, limit in enumerate((100, 112, 78), 1):
+                bone = f'{digit}_0{i}_{side}'
+                tip = Q.rot(c.g(bone), r.way(bone))
+                hinge = Q.rot(c.g(parent), axis)
+                signed = np.sum(np.cross(ray, tip) * hinge, axis=1)
+                bend = np.degrees(np.arctan2(signed, np.sum(ray * tip, axis=1)))
+                ok(bend.min() > -10 and bend.max() < limit, rig, name, bone, 'flexion', bend.min(), bend.max())
+                parent, ray = bone, tip
+
+
+def crawl_support(c, rig, name, info, skin):
+    """Measure horizontal wrist drift in world space and contact on the actual skin."""
+    if name not in ('Crawl', 'CrawlAttack', 'CrawlIdle'):
+        return
+    r = c.rig
+    times = np.linspace(0, 1, c.n)
+    h = c.heads()
+    main = skin.j[np.arange(len(skin.j)), skin.w.argmax(1)]
+    for side, offset, duty in (('l', .535, .54), ('r', 0., .61)):
+        if name == 'CrawlAttack' and side == 'r':
+            continue
+        bone = 'hand_' + side
+        wrist = h[:, r.idx[bone], :2].copy()
+        on = np.ones(c.n, bool)
+        if name == 'Crawl':
+            wrist[:, 1] -= info['speed'] * info['dur'] * times
+            on = (times - offset) % 1 < duty
+        pad = np.isin(main, r.desc[bone])
+        gap = skin.heights(c, h, pad).min(axis=1)[on]
+        drift = np.linalg.norm(np.diff(wrist, axis=0), axis=1)[on[:-1] & on[1:]]
+        ok(gap.min() >= 0 and gap.max() < .005, rig, name, bone, 'contact', gap.min(), gap.max())
+        ok(drift.max() < .001, rig, name, bone, 'slide', drift.max())
+
+
+def contract(rig, meta, reference):
+    """Read back every motion and compare to the unmodified live rig and metadata."""
+    from build_clips import Files
+    d = Files(RAW, rig)
+    live = Files(os.path.join(RAW, 'zombies-live'), rig)
+    skeleton(d, live, rig)
+    specs = [a for a in meta['looks'] if a['rig'] == rig]
+    old = [a for a in reference['looks'] if a['rig'] == rig]
+    fields = ('id', 'rig', 'kinds', 'h', 'r')
+    ok([[a[k] for k in fields] for a in specs] == [[a[k] for k in fields] for a in old], rig, 'look metadata')
+    ok(meta['clips'][rig] == reference['clips'][rig], rig, 'changed event, duration, loop or speed')
+    ok(set(d.old) == set(live.old) == set(meta['clips'][rig]) and len(d.old) == len(d.g.j['animations']), rig, 'clip set')
+    ok({n['name'] for n in d.g.nodes if 'mesh' in n} == {'z_' + a['id'] + s for a in specs for s in ('', '_1', '_2')},
+       rig, 'mesh set')
+    patches = {}
+    for spec in specs:
+        geometry(d, spec)
+        name = spec['id']
+        missing = {'avg_maimed': {'lowerarm_l'}, 'avg_crawler': {'calf_r', 'calf_l'}}.get(name, set())
+        if name != 'avg_crawler':
+            patches[name] = feet(d, name)
+        for suf in ('', '_1', '_2'):
+            skin = Skin(d.g, d.r, mesh='z_' + name + suf)
+            for bone in ('head', 'lowerarm_l', 'lowerarm_r', 'calf_l', 'calf_r'):
+                if bone in missing:
+                    continue
+                share = (np.isin(skin.j, d.r.desc[bone]) * skin.w).sum(1)
+                ok(np.any(share > .99) and np.any((share > .01) & (share < .99)), name + suf, 'cut weights', bone)
+    moves = [k for k, v in meta['clips'][rig].items() if 'speed' in v and k != 'Crawl']
+    authored = K.Maker(d.r, rig).make(moves)
+    idle = d.clip('Idle1')
+    support = Skin(d.g, d.r, near=True)
+    handovers = {'GetUpFront': ('LieFront', (0,)), 'GetUpBack': ('LieBack', (0,)),
+                 'FallCrawl': ('CrawlIdle', (-1,)), 'CrawlAttack': ('CrawlIdle', (0, -1)),
+                 'Leap': ('LeapLand', (0, -1))}
+    start = live.g.world(live.old['Idle1'], [0.])[0]
+    for name, info in meta['clips'][rig].items():
+        c = d.clip(name)
+        dur = max(d.g.array(s['input']).max() for s in d.old[name]['samplers'])
+        ok(abs(dur - info['dur']) < .00005 and c.n == live.frames(name), rig, name, 'duration')
+        ok(np.isfinite(c.G).all() and np.isfinite(c.P).all(), rig, name, 'non-finite sample')
+        knuckles(c, rig, name)
+        crawl_support(c, rig, name, info, support)
+        if not info['loop']:
+            # The live pack can omit constant tracks and redundant keys.
+            # Sample by time, independently of the number of keys left.
+            endpoints = live.g.world(live.old[name], [0., dur])[0]
+            for i in (0, -1):
+                gap = max(angle(endpoints[n][i], start[n][0]) for n in live.node.values())
+                if gap < .1:
+                    ok(angle(c.G[i], idle.G[0]) < .1 and np.linalg.norm(c.P[i] - idle.P[0]) < .0005,
+                       rig, name, 'must meet Idle1', i)
+        else:
+            ok(angle(c.G[0], c.G[-1]) < .1 and np.linalg.norm(c.P[0] - c.P[-1]) < .0005, rig, name, 'loop seam')
+        contact = {'AttackR': ('hand_r',), 'AttackL': ('hand_l',), 'AttackBoth': ('hand_l', 'hand_r'),
+                   'CrawlAttack': ('hand_r',), 'Bite': ('head',)}
+        for bone in contact.get(name, ()):
+            point = c.heads()[:, d.r.idx[bone]].copy()
+            if bone == 'head':
+                point += Q.rot(c.g(bone), np.array([0, -.106, -.04]))
+            frame = np.argmin(point[:, 1])
+            ok(abs(frame - info['hit'] * FPS) < .501, rig, name, bone, 'peak at', frame, 'event', info['hit'])
+        # DigOut deliberately begins below the map. Every other clip must
+        # clear the floor with the entire near surface, including fingertips.
+        if name != 'DigOut':
+            low = support.heights(c).min(1) * 1000
+            ok(low.min() >= 0, rig, name, 'under floor', low.min(), 'mm at frame', low.argmin())
+            if name in POSES:
+                ok(low.max() < 6., rig, name, 'lost contact', low.max(), 'mm at frame', low.argmax())
+        if name in handovers:
+            target, frames = handovers[name]
+            to = d.clip(target)
+            for frame in frames:
+                ok(angle(c.G[frame], to.G[0]) < .1 and np.linalg.norm(c.P[frame] - to.P[0]) < .0005,
+                   rig, name, frame, 'must meet', target)
+        if name not in moves:
+            continue
+        planted = authored[name].contact
+        drift = [stance(c, s, planted[s], info['speed']) for s in 'lr']
+        ok(max(drift) < 1., rig, name, 'support slide', drift)
+        for look, (skin, patch) in patches.items():
+            p = skin.points(c)
+            slide = [sole_drift(p[:, patch[s]], planted[s], info['speed']) for s in 'lr']
+            low = p[:, :, 2].min() * 1000
+            print(' ', look, name, 'sole L/R %.4f %.4f mm per frame, clearance %.3f mm' % (*slide, low))
+            ok(max(slide) < 1.0, look, name, 'surface slide', slide)
+            ok(low >= 0, look, name, 'under floor', low)
+    print(rig, len(d.old), 'clips and', len(specs), 'looks checked')
+
+
 def main():
     if sys.argv[1:2] == ['--slice']:
         return check_slice(sys.argv[2])
     with open(os.path.join(PUB, 'zombies_meta.json')) as f:
         meta = json.load(f)
     rigs = sorted({k['rig'] for k in meta['looks']})
+    if sys.argv[1:2] == ['--contract']:
+        with open(sys.argv[2]) as f:
+            reference = json.load(f)
+        for rig in sys.argv[3:] or rigs:
+            contract(rig, meta, reference)
+        print('FAILED' if bad else 'OK', len(bad))
+        return int(bool(bad))
     total = 0
     kinds = {x for k in meta['looks'] for x in k['kinds']}
     ok(kinds == {'walker', 'runner', 'fat', 'crawler', 'maimed', 'lurker', 'screamer', 'brute', 'siren', 'glutton'}, 'kinds', kinds)

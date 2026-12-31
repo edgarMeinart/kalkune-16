@@ -6,7 +6,8 @@ import numpy as np
 
 from . import clips as K, quat as Q
 from .glb import DOWN, Glb
-from .motion import FPS, Rig
+from .motion import FPS, Rig, ease
+from .support import Floor, POSES, gather
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CACHE = os.path.join(ROOT, 'data', 'glb', 'zombies')
@@ -77,9 +78,9 @@ def patch(g):
 
 
 class Skin:
-    """Points of the middle levels or a named mesh, to find the lowest one in a pose."""
+    """Points of the middle or near levels or of a named mesh."""
 
-    def __init__(self, g, rig, skip=(), mesh=None):
+    def __init__(self, g, rig, skip=(), mesh=None, near=False):
         self.rig = rig
         P, J, W = [], [], []
         up = Q.conj(DOWN)
@@ -87,6 +88,8 @@ class Skin:
             if 'mesh' not in n or any(s in n['name'] for s in skip):
                 continue
             match = n['name'] == mesh if mesh else n['name'].endswith('_1')
+            if near:
+                match = not n['name'].endswith(('_1', '_2'))
             if not match:
                 continue
             a = g.j['meshes'][n['mesh']]['primitives'][0]['attributes']
@@ -104,6 +107,19 @@ class Skin:
         for i, f in enumerate(fr):
             out[i] = ((H[f][self.j] + Q.rot(c.G[f][self.j], off)) * self.w[..., None]).sum(1)
         return out
+
+    def heights(self, c, h=None, ids=slice(None)):
+        """Vertical component of skinning for all frames, without building XYZ arrays."""
+        if h is None:
+            h = c.heads()
+        up = Q.rot(Q.conj(c.G), np.array([0., 0., 1.]))
+        shift = h[:, :, 2] - np.einsum('tib,ib->ti', up, self.rig.head)
+        p, j, w = self.p[ids], self.j[ids], self.w[ids]
+        z = np.zeros((c.n, len(p)))
+        for k in range(4):
+            i = j[:, k]
+            z += (np.einsum('tib,ib->ti', up[:, i], p) + shift[:, i]) * w[:, k]
+        return z
 
     def lowest(self, c, skip=None, only=None):
         """The height of the lowest points in each frame, without the skin of the bones `skip` or with that of `only`."""
@@ -184,6 +200,31 @@ def meshes(rig, looks):
     return path
 
 
+def ground(g, r, clips):
+    """Fit the near skin without opening seams or disturbing planted gaits."""
+    if not any(name in clips for name in POSES):
+        return
+    floor = Floor(Skin(g, r, near=True))
+    seams = {'GetUpBack': ('LieBack', 'Idle1'), 'GetUpFront': ('LieFront', 'Idle1'),
+             'FallCrawl': ('Idle1', 'CrawlIdle'), 'CrawlAttack': ('CrawlIdle', 'CrawlIdle'),
+             'LeapLand': (None, 'Idle1'), 'DigOut': (None, 'Idle1')}
+    for name in (*POSES, 'DigOut'):
+        if name not in clips:
+            continue
+        c = clips[name]
+        fixed = np.zeros(c.n, bool)
+        if name in seams:
+            start, end = seams[name]
+            for at, target, t in ((0, start, c.t), (-1, end, 1 - c.t)):
+                if target in clips:
+                    c.blend(clips[target].frame(0, c.n), 1 - ease(t / .076))
+                    fixed[at] = True
+        if name != 'DigOut':
+            floor.fit(c, fixed, name in ('LieBack', 'LieFront'))
+            if hasattr(c, 'palms'):
+                floor.palms(c, fixed)
+
+
 def animate(rig, only=()):
     """Adds the clips to the exported meshes (no Blender needed). Returns the part of zombies_meta.json."""
     g = Glb(os.path.join(CACHE, f'mesh_{rig}.glb'))
@@ -191,6 +232,9 @@ def animate(rig, only=()):
     r, node, R, T = rig_of(g)
     skin = Skin(g, r, ('siren_hair',))
     clips = K.Maker(r, rig, skin).make(only)
+    ground(g, r, clips)
+    if 'Leap' in clips and 'LeapLand' in clips:
+        gather(clips['Leap'], clips['LeapLand'], lunge=rig == 'thin')
     inject(g, clips, r, node, R, T)
     g.save(os.path.join(RAW, f'zombies_{rig}.glb'))
     top = {}

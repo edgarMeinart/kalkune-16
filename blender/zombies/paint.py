@@ -149,7 +149,10 @@ def raw_flesh(t, k, fat=True):
         rim = k * (1 - k) * 4
         col = N.mix(col, FAT * (.8 + .25 * f)[:, None], rim * N.step(-.1, .4, g) * .8)
     if t.cfg.get('decay') and fat:
-        fibre = np.sin(p[:, 2] * 1180 + p[:, 0] * 408 + f * 3)
+        # Bundles of muscle read across the torso. On the thinner tissue
+        # of the scalp they break up and give way to the exposed bone.
+        skull = N.step(t.info['head'][2], t.info['head'][2] + .043, p[:, 2])
+        fibre = np.sin(p[:, 2] * 876 + p[:, 0] * 408 + f * 4) * (1 - .86 * skull)
         col *= (1 + .28 * fibre)[:, None]
         t.h += .0009 * k * fibre
         col = N.mix(col, FAT, N.step(.2, .75, f) * N.step(1, .55, k))
@@ -196,7 +199,22 @@ def weathered(t):
     grease = face * bell(x, .022) * bell(z - .026, .056)
     t.r -= .37 * grease
     beard = face * N.step(.008, -.037, z + .009 * f) * N.step(-.112, -.078, z)
-    t.mix(rgb(.12, .102, .084), beard * (.22 + .48 * N.step(.16, .7, pore)))
+    if t.cfg.get('stubble', True):
+        t.mix(rgb(.12, .102, .084), beard * (.22 + .48 * N.step(.16, .7, pore)))
+    # Short stubble visible in the gaps. Use the actual roots, including
+    # bald patches and the hairline of the individual head.
+    roots = t.info['notes'].get('locks', {}).get('roots')
+    if roots:
+        scalp = (z > -.084) & (u < .16)
+        pts = p[scalp]
+        nearest = np.full(len(pts), .1, np.float32)
+        for root in np.asarray(roots, np.float32):
+            d = pts - root
+            np.minimum(nearest, np.einsum('ij,ij->i', d, d), out=nearest)
+        cover = np.zeros(len(p), np.float32)
+        cover[scalp] = N.step(.029, .009, np.sqrt(nearest) / s + .004 * detail[scalp])
+        tint = rgb(*t.cfg['hair']['colour'])
+        t.mix(tint * (1.04 + .36 * pore)[:, None], cover * (.86 + .10 * f))
     lips = sample(os.path.join(MASKS, 'mpfb_lips.jpg'), t.uv)[:, 0]
     t.mix(rgb(.265, .13, .14), lips * .82)
     t.r = N.mix(t.r, .88, lips)
@@ -208,14 +226,18 @@ def canvas(t):
     x, y, z = (p / (t.S / 1.77)).T
     f = N.fbm(p, 39, t.seed + 22, 4)
     lint = N.fbm(p, 240, t.seed + 23, 2)
-    worn = N.step(.78, .98, t.ao) * N.step(.02, .65, f + .3 * lint)
-    t.mix(rgb(.61, .545, .43), worn * .33)
-    grime = N.step(.96, .45, t.ao) * (.78 + .35 * f)
-    dirt(t, grime)
-    t.c *= (1 + .13 * lint - .24 * grime)[:, None]
-    knee = np.exp(-((z - .518) / .096) ** 2) * N.step(-.014, -.096, y)
-    mud = N.step(.29, .16, z + .046 * f) + knee + N.step(.93, .41, t.alpha) * .55
-    t.mix(rgb(.165, .109, .058), mud * N.step(-.55, .4, f + .5 * lint))
+    knee = np.exp(-((z - .518 + .038 * x) / .098) ** 2) * N.step(-.014, -.096, y)
+    seat = np.exp(-((z - .869) / .108) ** 2) * N.step(.055, .155, y)
+    edge = N.step(.98, .6, t.alpha)
+    cuff = N.step(.207, .31, abs(x)) * N.step(1.46, 1.27, z)
+    scuff = np.maximum.reduce((knee, seat * .78, cuff * .65, edge, N.step(.31, .13, z + .041 * f)))
+    worn = N.step(.80, .99, t.ao) * (.12 + scuff * .56) * N.step(-.32, .62, f + .28 * lint)
+    t.c = N.mix(t.c, t.c * .68 + rgb(.32, .30, .27), worn)
+    grime = N.step(.88, .37, t.ao) * (.42 + .18 * f)
+    dirt(t, grime + scuff * (.37 + .15 * f))
+    t.c *= (1 + .064 * lint - .19 * grime)[:, None]
+    mud = scuff * N.step(-.45, .40, f + .36 * lint)
+    t.mix(rgb(.165, .109, .058), mud * .88)
     t.r -= .26 * np.clip(mud * N.step(-.1, .6, f), 0, 1)
     weave = np.sin(uv[:, 0] * 2280) * np.sin(uv[:, 1] * 2150)
     t.h += .00035 * weave + .00043 * lint
@@ -319,7 +341,8 @@ def skin(t):
     bare = N.step(.25, .6, -t.dark + .18 * mid)
     t.mix(N.mix(rgb(.74, .66, .49), rgb(.42, .24, .14), N.step(-.2, .7, N.fbm(p, 45, t.seed + 17, 4))), bare)
     t.mix(rgb(.25, .03, .02), bare * N.step(.1, .6, N.fbm(p, 24, t.seed + 18, 4)) * .8)
-    t.r = N.mix(t.r, .45, bare)
+    t.r = N.mix(t.r, .67, bare)
+    t.h *= 1 - .78 * bare
     t.alpha[:] = 1
 
 
@@ -358,6 +381,8 @@ def cloth(t, name):
     t.c = np.clip(col, 0, 1)
     t.r = .86 + .06 * mid
     grime = cfg.get('grime', .7)
+    if t.cfg.get('decay'):
+        grime *= .21
     dirt(t, grime * N.step(-.35, .8, big + .4 * mid))
     dust = N.fbm(p, 8.5, t.seed + 9, 5)
     t.c = N.mix(t.c, t.c * .62 + rgb(.30, .265, .20) * .38, np.clip(grime * N.step(-.15, .55, dust), 0, 1))
@@ -400,7 +425,7 @@ def shoes(t, name):
 
 
 def locks(t, name):
-    """The ribbons of long hair: strands along v, the ends are thin."""
+    """Fibres follow v from root (1) to matted, split tip (0)."""
     cfg = t.cfg.get('hair', {})
     u, v = t.uv[:, 0], t.uv[:, 1]
     no = np.floor(u / 1.5 + .01)
@@ -414,11 +439,23 @@ def locks(t, name):
     end = N.step(.45, .0, v)
     t.alpha = N.step(.05, .35, .52 + .75 * fine + .5 * thick - 1.25 * end - 1.1 * np.abs(w * 2 - 1) ** 3 - .1 - .5 * cfg.get('thin', 0))
     if t.cfg.get('decay'):
-        t.r = .8 + .08 * fine
-        t.ridge = (w - .5) * 1.28 + .24 * fine
-        edge = np.abs(2 * w - 1 + .11 * np.sin(5 * v + no))
-        t.alpha = N.step(.05, .28, .77 - edge ** 2 - 1.1 * end + .76 * fine + .42 * thick - .56 * N.step(.77, 1, v))
-        t.c *= (.67 + .26 * (1 - v) + .13 * (no % 3))[:, None]
+        t.r = cfg.get('rough', .74) + .07 * fine
+        edge = np.abs(2 * w - 1 + .095 * np.sin(5 * v + no))
+        fibre = np.sin(62 * w + no * 3.2 + 1.8 * np.sin(4 * v + no))
+        t.ridge = (w - .5) * 1.48 + .21 * fine + .13 * fibre
+        length = .12 + .14 * edge + .10 * thick + .075 * fine + .04 * fibre
+        density = .78 - edge ** 2 + .34 * fine + .11 * thick + .26 * fibre
+        t.alpha = N.step(.08, .31, density) * N.step(length - .08, length + .07, v)
+        t.alpha *= N.step(1, .75, edge) * N.step(1, .82, v)
+        t.alpha *= N.step(-.96, -.31, .76 * fibre + .34 * fine)
+        t.c *= (.57 + .39 * (1 - v) + .12 * (no % 3) + .25 * fibre)[:, None]
+        if t.info['notes'].get(name, {}).get('solid'):
+            # Break up the tip and split each matted bundle into fine
+            # trailing hairs without perforating the root.
+            t.alpha = N.step(-.04, .065, v - .11 + .16 * fibre + .19 * fine - .11 * edge)
+            t.ridge = .26 * fibre + .23 * fine
+            t.r = .83 + .06 * fine
+            t.c *= (.85 + .25 * fine + .24 * fibre)[:, None]
     t.h += .0005 * fine
     bleed(t, True)
 
@@ -560,14 +597,13 @@ def paint(look):
     save_png(os.path.join(CACHE, f'{look}_col.png'), spread(col, on, 10))
     save_png(os.path.join(CACHE, f'{look}_nrm.png'), spread(nrm * .5 + .5, on, 10))
     save_png(os.path.join(CACHE, f'{look}_orm.png'), spread(orm, on, 10))
-    k = max(res // 256, 1)
     glow = np.zeros((res, res, 3), np.float32)
     if 'eyes' in info['order']:
         e = part == info['order'].index('eyes')
         glow[e] = col[e][:, :3]
         glow = spread(glow, e, 3) * spread(e[..., None].astype(np.float32), e, 3)
         glow[~e & (np.abs(glow - glow[0, 0]).sum(-1) < 1e-6)] = 0
-    save_png(os.path.join(CACHE, f'{look}_emi.png'), glow.reshape(res // k, k, res // k, k, 3).max((1, 3)))
+    save_png(os.path.join(CACHE, f'{look}_emi.png'), glow)
     _tex.clear()        # up to 270 MB for each source texture
 
 

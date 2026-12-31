@@ -247,6 +247,11 @@ def look(**kw):
         kw['wound'] = fn
         kw['id'] = fn.__name__
         kw.setdefault('seed', len(LOOKS) * 7 + 3)
+        if 'posture' in kw:
+            kw.setdefault('soles', 'crawler' not in kw['kinds'])
+            kw.setdefault('hem', .004)
+            kw.setdefault('density', dict(body=1.22, teeth=1.4))
+            kw['paint'].update(decay=True, stubble=bool(RIGS[kw['rig']]['gender']))
         LOOKS[fn.__name__] = kw
         return fn
     return add
@@ -346,16 +351,17 @@ def thin_lurker(st):
                'eyebrows/eyebrows-trans-down': .85, 'asym/asym-brown-1-l': .9, 'asym/asym-jaw-1-l': .85,
                'asym/asym-nose-2-r': .85, 'mouth/mouth-angles-down': .8, 'mouth/mouth-scale-horiz-incr': .8,
                **both('hands/*hand-fingers-diameter-decr', .7)},
-      budget=dict(socket=165, body=5050, cloth=4610, shoes=740, locks=1100, teeth=850, tongue=70, flesh=560),
+      budget=dict(socket=165, body=5190, cloth=4460, shoes=740, locks=1260, teeth=720, tongue=70, flesh=560),
       hem=.006, soles=True, density=dict(body=1.27, teeth=1.5),
       paint=dict(tone='grey', veins=.78, sores=.67, peel=.48, sockets=.94, decay=True,
                  cloth=dict(top=(.55, .50, .395), legs=(.25, .315, .34), contrast=.75, grime=.86, mud=.30),
                  hair=dict(colour=(.14, .108, .08), thin=.08, rough=.69)))
 def avg_worker(st):
     """Overalls of a worker, the belly is torn open."""
-    st.jaw(23, -5)
+    st.jaw(12, -4)
     st.refine(105000)
     sculpt.anatomy(st)
+    sculpt.under_sleeve(st)
     sculpt.drape(st, 'male_worksuit01')
     sculpt.footwear(st, 'shoes03')
     sculpt.snarl(st, mouth(st), 40)
@@ -377,14 +383,15 @@ def avg_worker(st):
 @look(rig='avg', kinds=['walker'], skin='young_caucasian_male', age=.55, clothes=['male_casualsuit05', 'shoes02'],
       targets={'head/head-rectangular': 1.0, 'nose/nose-scale-vert-incr': .9, 'nose/nose-hump-incr': .8, 'nose/nose-point-width-decr': .8,
                **both('cheek/*cheek-bones-incr', .9), **both('cheek/*cheek-volume-decr', .8), 'asym/asym-eye-3-r': .8, 'eyebrows/eyebrows-angle-up': .8},
-      budget=dict(body=3600, cloth=4900, shoes=800, locks=1000, teeth=1000, tongue=300, flesh=900),
+      posture=(1.79, .027, -5, -12),
+      budget=dict(body=4870, cloth=4660, shoes=820, locks=1164, teeth=920, flesh=1000),
       paint=dict(tone='grey', veins=.6, sores=.4, peel=.4, sockets=.9,
-                 cloth=dict(top=(.43, .335, .25), legs=(.42, .46, .54), grime=.6, mud=.3, contrast=.6), hair=dict(colour=(.10, .085, .07), thin=.2)))
+                 cloth=dict(top=(.50, .226, .13), legs=(.27, .285, .29), grime=.65, mud=.43, contrast=.76), hair=dict(colour=(.10, .085, .07), thin=.2)))
 def avg_jacket(st):
     """A man in a jacket: the lower jaw is gone, the tongue hangs on the throat."""
-    st.refine()
+    sculpt.tailor(st, sleeve=True)
     st.keep_skin()
-    st.tufts(scalp(st), 160, .070, 55, .022)
+    st.locks(97, scalp(st, .026), .097, .019, 55, 3, start=(-.8, .51, .08), stick=.006)
     t = st.co['teeth']
     m = mouth(st)
     st.show['teeth'] = st.show['tongue'] = True
@@ -407,7 +414,7 @@ def avg_jacket(st):
     vs = [v + .004 * N.fbm(np.array([v]), 60, 5, 3)[0] for v in vs] + [np.array([0, base[1] + .012, mid - .056])]
     fs = [(i * 14 + j, i * 14 + (j + 1) % 14, (i + 1) * 14 + (j + 1) % 14, (i + 1) * 14 + j) for i in range(3) for j in range(14)]
     fs += [(3 * 14 + j, 3 * 14 + (j + 1) % 14, len(vs) - 1) for j in range(14)]
-    st.add('flesh', 'flesh', vs, fs, {'head': .6, 'neck_01': .4})
+    st.add('flesh', 'flesh', vs, fs, {'head': 1.0})
     p = [(0.0, .050, -.026), (.002, .022, -.030), (.006, .000, -.046), (.010, -.010, -.072), (.012, -.012, -.100), (.010, -.010, -.122)]
     st.tube('flesh', 'flesh', [np.array([x, m[1] + y, mid + z]) for x, y, z in p], np.array([.017, .018, .017, .015, .012, .006]),
             {'head': 1.0}, 52, 9, .12, .5)
@@ -417,7 +424,7 @@ def avg_jacket(st):
         p0 = np.array([.045 * w, m[1] + .030 + .03 * abs(w), mid - .030])
         ln = .035 + .022 * ((i * 7) % 3)
         st.tube('flesh', 'flesh', [p0 + np.array([.004 * math.sin(4 * x + i), -.010 * x, -ln * x]) for x in np.linspace(0, 1, 5)],
-                np.array([.015, .014, .011, .010, .005]), {'head': .7, 'neck_01': .3}, 60 + i, 6, .4, .35)
+                np.array([.015, .014, .011, .010, .005]), {'head': 1.0}, 60 + i, 6, .4, .35)
     st.marks.append((np.array([0, m[1] + .03, mid - .05]), FRONT, .06, 1.0))
     st.stain(np.array([0, m[1] + .02, mid - .20]), .13, 1.0)
     c, n = st.at('spine_02', .3, (-.7, -.8, 0))
@@ -430,16 +437,20 @@ def avg_jacket(st):
       targets={'head/head-round': 1.0, 'head/head-fat-incr': .3, 'nose/nose-curve-concave': 1.0, 'nose/nose-point-up': .8, 'nose/nose-scale-vert-decr': .7,
                'chin/chin-prominent-decr': .9, 'chin/chin-height-decr': .6, 'eyes/l-eye-trans-down': .5, 'ears/r-ear-wing-incr': 1.0, 'ears/l-ear-wing-incr': 1.0,
                'asym/asym-cheek-1-l': .8, 'mouth/mouth-lowerlip-volume-incr': .9},
-      budget=dict(body=7000, cloth=3200, locks=1000, teeth=800, tongue=60, bone=700),
+      posture=(1.78, -.013, 6, 8),
+      budget=dict(body=8180, cloth=3650, locks=864, bone=780),
       paint=dict(tone='yellow', veins=.9, sores=.8, peel=.5, sockets=.9,
                  cloth=dict(top=(.78, .71, .52), legs=(.47, .42, .34), grime=.7, mud=.35, logo='white'), hair=dict(colour=(.24, .20, .15), thin=.5)))
 def avg_vest(st):
     """A torn white undershirt, the shoulder bitten to the bone, ribs on the right side, barefoot."""
-    st.jaw(25, 4)
-    st.refine()
+    sculpt.tailor(st)
+    sculpt.clench(st, mouth(st), .007)
     rib_relief(st, .003, .003)
     st.keep_skin()
-    st.tufts(scalp(st), 130, .035, 65, .018)
+    # A balding close crop with a horseshoe of hair around the ears.
+    h = st.H['head']
+    st.tufts(lambda p, n: (p[:, 2] > h[2] + .034) & (p[:, 1] > h[1] - .009)
+             & (p[:, 2] < h[2] + .108), 72, .031, 65, .014)
     c, n = st.at('spine_02', .55, (-.95, -.45, 0))
     st.crater(c, n, .080, .030, 61, stretch=(Z, 1.15), limb='spine')
     st.rib_cage(c, side=-1, rows=range(2, 6), top=st.H['spine_03'][2] + .07, gap=.034, r=.0068)
@@ -449,8 +460,7 @@ def avg_vest(st):
     st.tube('bone', 'bone', [a + (b - a) * t for t in np.linspace(0, 1.1, 7)], .0085, 'skin', 63, 7, .2)
     f, n = st.at('head', .30, (.8, -.55, 0), outside=True)
     st.crater(f, n, .028, .009, 64, limb='head')
-    m = mouth(st)
-    face_hole(st, m + (.034, .012, .006), .024, 66, (1, 1.4, 1.1))
+    st.stain(mouth(st) + (.024, .002, -.012), .029, .58)
     rags(st, 'male_casualsuit06', hem=.565, sleeve=(.12, .16), holes=[(c, .10), (s, .085), (st.at('spine_01', .4, (.6, -.8, 0))[0], .045),
          (st.at('calf_r', .05, FRONT)[0], .06), (st.at('spine_02', .3, BACK)[0], .06, (1, 1, 1.6))], legs=(.13, .06), seed=29, rough=.045)
     st.stain(mouth(st) + (.01, -.01, -.12), .11, 1.0)
@@ -460,17 +470,20 @@ def avg_vest(st):
       targets={'head/head-oval': 1.0, 'head/head-fat-decr': .8, 'nose/nose-hump-incr': 1.0, 'nose/nose-point-down': 1.0, **both('cheek/*cheek-volume-decr', 1.0),
                'chin/chin-prominent-incr': .9, 'forehead/forehead-scale-vert-incr': .9, 'forehead/forehead-temple-decr': 1.0, **both('eyes/*eye-bag-incr', 1.0),
                'asym/asym-mouth-1-r': 1.0},
-      budget=dict(body=3700, cloth=5000, shoes=700, locks=1000, teeth=900, tongue=80),
+      posture=(1.83, .038, 3, 10),
+      budget=dict(body=5410, cloth=4920, shoes=780, locks=1176, teeth=850, tongue=90),
       paint=dict(tone='purple', veins=.7, sores=.5, peel=.7, sink=.9, sockets=1.0,
-                 cloth=dict(top=(.50, .50, .53), legs=(.46, .46, .49), grime=.75, mud=.5, damp=.6, contrast=.45), hair=dict(colour=(.42, .41, .38), thin=.5)))
+                 cloth=dict(top=(.21, .235, .29), legs=(.23, .24, .26), grime=.75, mud=.5, damp=.6, contrast=.45), hair=dict(colour=(.42, .41, .38), thin=.5)))
 def avg_suit(st):
     """Buried in his suit: the skull is bare on one side, no lips, earth all over."""
-    st.jaw(18, -5)
-    st.refine()
+    st.jaw(7, -5)
+    sculpt.tailor(st, sleeve=True)
     st.keep_skin()
     f, n = st.at('head', .72, (.75, -.45, .45), outside=True)
     bare_skull(st, f, n, .062, 71)
-    st.tufts(scalp(st), 130, .060, 75, .020, bald=(f, .072))
+    grow = scalp(st, .032)
+    st.locks(98, lambda p, n: grow(p, n) & (np.linalg.norm(p - f, axis=1) > .070),
+             .082, .016, 75, 3, start=(1.1, .06, -.06), stick=.008)
     st.nose_out(76)
     m = mouth(st)
     face_hole(st, m + (.016, .004, -.002), .025, 72, (1.35, 1.3, 1.0), .003)
@@ -483,20 +496,20 @@ def avg_suit(st):
 @look(rig='avg', kinds=['maimed'], skin='young_caucasian_male2', age=.6, clothes=['male_casualsuit03', 'shoes05'],
       targets={'head/head-diamond': 1.0, 'nose/nose-width1-incr': 1.0, 'nose/nose-flaring-incr': .9, 'nose/nose-base-down': .7, 'chin/chin-cleft-incr': 1.0,
                'chin/chin-height-incr': .8, 'eyes/l-eye-corner1-down': .9, 'asym/asym-jaw-2-r': 1.0, 'asym/asym-eye-5-l': .9, 'mouth/mouth-cupidsbow-incr': .8},
-      budget=dict(body=4600, cloth=4300, shoes=800, locks=1000, teeth=800, tongue=60, flesh=900, bone=260),
+      posture=(1.79, .019, 9, -15),
+      budget=dict(body=5540, cloth=4260, shoes=810, locks=1260, flesh=900, bone=310),
       paint=dict(tone='grey', veins=.7, sores=.6, peel=.5, sockets=.85, fresh=.9,
                  cloth=dict(tint=(1, .90, .80), fade=.35, light=1.55, legs=(.44, .48, .54), grime=.65, mud=.3), hair=dict(colour=(.23, .15, .085), thin=.35)))
 def avg_maimed(st):
     """The left arm is torn off over the elbow."""
-    st.jaw(23, 6)
-    st.refine()
+    sculpt.tailor(st, sleeve=True)
+    sculpt.clench(st, mouth(st), -.009)
     st.keep_skin()
-    st.tufts(scalp(st), 160, .080, 85, .022)
+    st.locks(105, scalp(st, .040), .118, .021, 85, 3, start=(-.18, -.90, .10), stick=.007)
     st.stump('upperarm_l', .62, 81, .055, 8, .11)
     f, n = st.at('head', .40, (.7, -.7, 0), outside=True)
     st.crater(f, n, .034, .016, 82, limb='head')
-    m = mouth(st)
-    face_hole(st, m + (.030, .010, .006), .020, 86, (1, 1.4, 1.1))
+    st.stain(mouth(st) + (-.016, .008, -.003), .022, .72)
     c, n = st.at('spine_02', .2, (.75, -.6, 0))
     st.crater(c, n, .065, .024, 83, limb='spine')
     rags(st, 'male_casualsuit03', sleeve=(None, 1.3), holes=[(c, .085), (st.at('thigh_r', .8, (-.3, -1, 0))[0], .06, (1, 1, 1.5)),
@@ -509,15 +522,16 @@ def avg_maimed(st):
       targets={'head/head-triangular': 1.0, 'nose/nose-greek-incr': 1.0, 'nose/nose-scale-horiz-incr': .9, 'chin/chin-width-incr': 1.0, 'chin/chin-jaw-drop-incr': .8,
                **both('cheek/*cheek-volume-decr', .9), 'eyebrows/eyebrows-angle-down': 1.0, 'asym/asym-brown-2-r': 1.0, 'forehead/forehead-nubian-incr': 1.0,
                'neck/neck-scale-horiz-decr': .6},
-      budget=dict(socket=170, body=4700, cloth=3300, locks=1000, teeth=900, tongue=100, flesh=1700, bone=420, guts=1300),
+      posture=(1.82, .032, -7, 12),
+      budget=dict(socket=170, body=4870, cloth=3180, locks=864, teeth=880, tongue=100, flesh=1630, bone=420, guts=1280),
       paint=dict(tone='green', veins=.7, sores=.8, peel=.6, sockets=1.0, fresh=.9, dirt=1.0,
                  cloth=dict(top=(.52, .47, .30), legs=(.40, .38, .35), grime=.8, mud=.45), hair=dict(colour=(.12, .10, .08), thin=.45)))
 def avg_crawler(st):
     """The legs are torn off, one in the thigh, one at the knee; the flesh and the bowels trail behind."""
-    st.jaw(20, -6)
-    st.refine()
+    st.jaw(21, -6)
+    sculpt.tailor(st, sleeve=True)
     st.keep_skin()
-    st.tufts(scalp(st), 140, .060, 96, .020)
+    st.locks(72, scalp(st, .029), .046, .016, 96, 3, start=(.44, .6, .9), stick=.009)
     st.eye_out(1, 97)
     st.stump('thigh_r', .52, 91, .07, 9, .20)
     st.stump('calf_l', .16, 92, .05, 8, .17, bones=2)

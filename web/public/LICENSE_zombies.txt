@@ -4,3 +4,6 @@ zombies_*.glb, zombies_meta.json: made for this game by blender/build_zombies.py
 The wounds, the painted textures, the dress, the long hair and the key posed clips are made by the scripts of this repository.
 clips_*.bin: the climb out of a burrow, the breaking of a door, the dodges, the fall before a vehicle and the pull out of a car, made for this game by blender/build_clips.py: key poses and inverse kinematics of the scripts of this
 repository (no motion capture of their own), on the skeletons of zombies_*.glb; the last pose of a climb is Idle1 or CrawlIdle of those files (CC0 1.0).
+Realism study for Kalkune #274 (CC0 1.0): the scalp fibres, cloth folds, contact patches,
+surface wear, facial relief and the additional performances are original procedural work
+in blender/zombies. The capture details use the same Quaternius libraries listed above.

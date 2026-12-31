@@ -71,16 +71,36 @@ def drape(st, part):
     pleat = np.sin(6 * angle + 8 * z + 1.6 * crease)
     loose = .013 + .008 * bell(z - .29, .16) + rolls + .005 * pleat
     waist = phase - 1.025 + .19 * u + .07 * x
-    shirt = .007 + .004 * crease + .010 * pinch(waist, .023) + .008 * pinch(waist - .075, .017)
+    shirt = .003 + .002 * crease + .009 * pinch(waist, .023) + .006 * pinch(waist - .075, .017)
     shirt += .008 * pinch(phase - 1.19 + .52 * u, .024) * bell(u - .12, .09)
     shirt += .007 * pinch(u - .13 + .24 * (phase - 1.3), .018) * bell(z - 1.32, .14)
     sleeve = st.weight(part, 'upperarm', 'lowerarm')
-    shirt += sleeve * (.008 + .008 * pinch(phase - 1.375 + .47 * (u - .21), .016)
-                       + .006 * np.sin(y * 90 + 28 * u + crease))
-    amount = np.maximum(.003, leg * loose + (1 - leg) * shirt)
+    # The source already has room for a sleeve. Let the cloth fall from the acromion,
+    # then draw it in towards the arm. Keep the armpit free when the arm swings.
+    cap = bell(u - .218, .103) * bell(z - 1.414, .128)
+    shirt += sleeve * (.005 * pinch(phase - 1.375 + .47 * (u - .21), .016)
+                       + .003 * np.sin(y * 90 + 28 * u + crease))
+    amount = np.maximum(.001, leg * loose + (1 - leg) * shirt)
+    amount += cap * .003
+    p[:, 2] -= .009 * cap * N.step(.125, .255, u)
+    p[:, 0] -= side * .005 * cap
+    p[:, 1] *= 1 - .04 * cap
+    st.co[part] = p * size
     amount *= 1 - .85 * N.step(.065, .005, u) * leg
     st.co[part] += n * (size * amount)[:, None]
     st.push(part)
+
+
+def under_sleeve(st):
+    """Keep the deltoid under the cloth where a short sleeve bends with the arm."""
+    p = st.co['body']
+    s = st.S / 1.77
+    x, y, z = (p / s).T
+    cap = bell(abs(x) - .208, .108) * bell(z - 1.443, .090)
+    arm = st.weight('body', 'upperarm', 'clavicle')
+    p -= st.nr['body'] * (.013 * s * arm * cap)[:, None]
+    p[:, 2] -= .012 * s * cap
+    st.push('body')
 
 
 def footwear(st, part):
@@ -89,12 +109,25 @@ def footwear(st, part):
     st.push(part)
 
 
+def clench(st, lip, pull):
+    """Press the lips together and pull one corner up towards the cheek."""
+    s = st.S / 1.77
+    p = st.co['body']
+    x, y, z = ((p - lip) / s).T
+    line = z - .002 * np.sin(x * 74)
+    press = bell(line, .015) * bell(x, .031) * N.step(.022, .003, y)
+    corner = bell(x - np.sign(pull) * .026, .016) * bell(z, .024) * N.step(.03, 0, y)
+    p[:, 2] += s * (-.36 * line * press + abs(pull) * corner)
+    p[:, 1] += s * (.003 * corner - .002 * press)
+    st.push('body')
+
+
 def snarl(st, mouth, seed):
     """Retract the lips and expose the incisors through an uneven opening."""
     s = st.S / 1.77
     p = st.co['body']
     x, y, z = ((p - mouth) / s).T
-    d = np.hypot((x + .002) / .028, (z - .002 - .11 * x) / .022)
+    d = np.hypot((x + .002) / .025, (z - .002 - .14 * x) / .012)
     edge = d + .17 * N.fbm(p, 95, seed, 3)
     front = N.step(.022, .006, y)
     st.m['body'][:, 1] = np.maximum(st.m['body'][:, 1], front * N.step(1.38, .82, edge) * .8)
@@ -108,6 +141,45 @@ def snarl(st, mouth, seed):
     st.marks.append((mouth - (0, .003, .005), (0, -1, 0), .033, .7))
 
 
+def tailor(st, sleeve=False):
+    """Model the face and the layers above the skin before cutting the wounds."""
+    st.refine(96000)
+    anatomy(st)
+    if sleeve:
+        under_sleeve(st)
+    for part in st.parts:
+        if st.kind[part] == 'cloth':
+            drape(st, part)
+        elif st.kind[part] == 'shoes':
+            footwear(st, part)
+
+
+def posture(st, height, stoop, drop, tilt):
+    """An individual slouch over the common rig. Metres, then signed angles in degrees."""
+    s = st.S / 1.77
+    neck = st.H['neck_01']
+
+    def move(p):
+        q = p.copy()
+        x, y, z = (p / s).T
+        chest = N.step(.98, 1.48, z) * bell(x, .38)
+        shoulder = N.step(1.02, 1.38, z) * N.step(.54, .24, abs(x))
+        q[:, 1] -= stoop * chest * s
+        q[:, 2] -= np.sin(np.radians(drop)) * p[:, 0] * shoulder
+        turn = Q.axis((0, 1, 0), tilt * N.step(-.036, .064, (p[:, 2] - neck[2]) / s))
+        q += Q.rot(turn, p - neck) - (p - neck)
+        return q
+
+    for part in st.co:
+        st.co[part] = move(st.co[part])
+        st.push(part)
+        if st.kind[part] == 'locks':
+            roots = st.notes[part]['roots']
+            st.notes[part]['roots'] = move(np.asarray(roots)).tolist()
+    st.marks = [(move(np.asarray(c)[None])[0], n, r, b) for c, n, r, b in st.marks]
+    crown(st, height)
+
+
 def crop(st, length, seed, ceiling):
     """Receding temples, hair swept across the crown and down over one ear."""
     eye = st.co['eyes'].mean(0)
@@ -118,10 +190,28 @@ def crop(st, length, seed, ceiling):
         edge = .083 - .76 * y + .024 * bell(abs(x) - .056, .019) - .25 * x
         return (z > np.maximum(-.058, edge) + .008 * N.fbm(p, 24, seed, 3)) & (nr[:, 2] > -.66)
 
-    st.locks(182, grows, length, .022, seed, 3, start=(.75, .24, .26), stick=.009)
-    z = st.co['locks'][:, 2]
-    z += (ceiling - z.max()) * N.step(ceiling - .057, z.max(), z)
-    st.push('locks')
+    st.locks(105, grows, length, .019, seed, 3, start=(.85, .27, .05), stick=.0065)
+    crown(st, ceiling)
+
+
+def crown(st, ceiling):
+    """Fit the crown to the published height, carrying the roots with the scalp."""
+    parts = [k for k in st.co if st.show[k]]
+    top = max(st.co[k][:, 2].max() for k in parts)
+    if abs(top - ceiling) < .0001:
+        return
+
+    def shape(p):
+        z = p[:, 2]
+        z += (ceiling - top) * N.step(top - .059 * st.S / 1.77, top - .003, z)
+
+    for part in parts:
+        shape(st.co[part])
+        st.push(part)
+        if st.kind[part] == 'locks':
+            roots = np.array(st.notes[part]['roots'])
+            shape(roots)
+            st.notes[part]['roots'] = roots.tolist()
 
 
 def hems(ob, st, thickness):
@@ -191,5 +281,16 @@ def soles(ob, st):
         weights[on, st.bones.index(ball)] += blend * toe
         sole = N.step(.40, .15, z / ankle) * N.step(arch - .95 * ankle, arch - .45 * ankle, y)
         p[on, 2] -= sole * np.minimum(z - .001, ankle * .20)
+        # Re-establish a heel and a toe contact patch even on the coarsest
+        # mesh. A collapsed heel can otherwise rest on a single high point.
+        for front, region in ((True, y < arch - .20 * ankle), (False, y > st.H[foot][1] + .1 * ankle)):
+            candidates = np.flatnonzero(on)[region]
+            if len(candidates):
+                patch = candidates[np.argsort(p[candidates, 2])[:3]]
+                # The forefoot bears the last part of the stride. Its tread
+                # extends 0.45 mm past the arch and follows the ball alone.
+                p[patch, 2] = .00055 if front else .001
+                weights[patch] = 0
+                weights[patch, st.bones.index(ball if front else foot)] = 1
     set_co(ob, p)
     set_weights(ob, weights, st.bones)
