@@ -392,6 +392,9 @@ def build(K, ground):
         b.rooms.append(dict(name='Площадка', flat='', rect=[sx0, yi0, sx1, -34.6], z=[f, c], area=round((sx1 - sx0) * (-34.6 - yi0), 1)))
         b.poly([(sx0, yi0, c), (sx1, yi0, c), (sx1, -34.6, c), (sx0, -34.6, c)], 'whitewash', (0, 0, -1)) if k == 2 else None
         b.lamp(sm, -36.4, c, 'Лестница', 'tablet', 40, (sx0 + 1.2, CY0 - TI / 2, 0, -1, f) if k == 0 else None)
+        if K.kv_lib.GAME:                         # one switch at the foot of the stair for the lamps of the 3 storeys
+            if k == 0: stair_sw = b.switches[-1]
+            else: stair_sw.setdefault('also', []).append(len(b.lamps) - 1)
         if k < 2:
             K.flight(b, sx0, sm - .08, -34.9, f, -38.2, f + 1.65, 11); K.flight(b, sm + .08, sx1, -37.9, f + 1.65, -34.6, f + 3.3, 11)
             b.box(sx0, sx1, yi0, -38.2, f + 1.5, f + 1.65, 'terrazzo')

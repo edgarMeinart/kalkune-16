@@ -12,7 +12,7 @@ Date: 2026-12-31. Pull request: [#106](https://github.com/edgarMeinart/kalkune-1
 - At the north side: 5 garages, a hall for combines with a boiler room, a store with a slate roof. At the east side: a store for parts and tyres, a hall of 2 heights with stepped gables.
 - The fence of concrete panels along the street and the side road; 2 of its panels lie in the grass.
 - In the yard: lorries, trailers, a combine, a seed drill, ploughs, a ramp for repairs, a fuel tank on 2 walls, 4 lamps.
-- The rooms of 4 buildings have lamps and switches. The shell has no electricity: its 11 bulbs never come on, and it is dark at night. A blast makes a hole in the walls, the slabs and the roofs.
+- The rooms of 4 buildings have lamps and switches; the stair of the office block has one switch at its foot for the lamps of the 3 storeys. The shell has no electricity: its 11 bulbs never come on, and it is dark at night. A blast makes a hole in the walls, the slabs and the roofs.
 - The names of the rooms are in English, Latvian and Russian.
 
 ## What is real and what is not

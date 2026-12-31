@@ -265,6 +265,7 @@ def main():
             else:
                 k = lamps[own]['_'][2] if own is not None else room_of(s['x'] + s['n'][0] * .3, s['y'] + s['n'][1] * .3, s['z'])
                 ids = [i for i in range(first, len(lamps)) if lamps[i]['sw'] < 0 and (i == own or (k >= 0 and lamps[i]['_'][2] == k and not any('lamp' in t and first + t['lamp'] == i for t in b.switches)))]
+            ids += [first + j for j in s.get('also', []) if lamps[first + j]['sw'] < 0 and first + j not in ids]   # lamps of other rooms on the same switch
             assert ids, (b.name, s)
             for i in ids: lamps[i]['sw'] = len(switches)
             switches.append(dict(p=r3(pt[0], pt[2], -pt[1]), r=round(math.atan2(n[0], -n[1]), 5), lamps=ids))
