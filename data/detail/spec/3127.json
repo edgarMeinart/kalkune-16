@@ -13,7 +13,7 @@
  "confidence": 0.55,
  "kind": "house",
  "storeys": 1,
- "attic": false,
+ "attic": true,
  "wall": {
   "mat": "log",
   "colour": "#d8b878",
@@ -22,7 +22,7 @@
  },
  "plinth_h": 0.3,
  "roof": {
-  "shape": "hip",
+  "shape": "gable",
   "mat": "metal",
   "colour": "#4a3a40",
   "ridge": "along",
@@ -62,8 +62,8 @@
    ],
    "door": {
     "u": 0.3,
-    "style": "board",
-    "canopy": false
+    "style": "panel",
+    "canopy": true
    },
    "balcony": [],
    "inferred": false

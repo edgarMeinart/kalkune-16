@@ -101,7 +101,8 @@
    "door": {
     "u": 0.1,
     "style": "board",
-    "canopy": false
+    "colour": "#684333",
+    "canopy": true
    },
    "balcony": [],
    "inferred": false

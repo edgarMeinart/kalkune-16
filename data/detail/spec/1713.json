@@ -44,10 +44,10 @@
   }
  ],
  "fence": {
-  "type": "picket",
-  "h": 1.6,
-  "colour": "#c9c9c4",
-  "setback": 6,
+  "type": "sheet",
+  "h": 1.4,
+  "colour": "#d4d4cc",
+  "setback": 0,
   "gate_u": 0.25
  },
  "plants": [
@@ -193,6 +193,36 @@
   "right: window at u 0.25, floor 0 left out (no room)"
  ],
  "gable": null,
- "parts": [],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.5,
+   "w": 4,
+   "d": 2.5,
+   "h": 2.3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#c8c4bc"
+   },
+   "face": "street",
+   "win": [
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 0.6,
+     "h": 0.6,
+     "sill": 0.7,
+     "type": "one_sash"
+    }
+   ],
+   "door": null
+  }
+ ],
  "bare": []
 }

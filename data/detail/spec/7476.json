@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "plaster",
-  "colour": "#c8b49a",
+  "colour": "#7a6e64",
   "colour2": "#8a7a6a",
   "wear": 1
  },
@@ -37,12 +37,6 @@
    "u": 0.1
   },
   {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.5,
-   "colour": "#7a4a2a"
-  },
-  {
    "kind": "gate",
    "side": "street",
    "u": 0.5,
@@ -53,7 +47,7 @@
   "type": "picket",
   "h": 1.6,
   "colour": "#6b4226",
-  "setback": 2.5,
+  "setback": 0.5,
   "gate_u": 0.9
  },
  "plants": [

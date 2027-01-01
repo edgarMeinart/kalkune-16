@@ -28,19 +28,13 @@
   "ridge": "across",
   "chimneys": 1
  },
- "frame_colour": "#2f8f85",
+ "frame_colour": "#f0ece4",
  "nalichnik": true,
  "features": [
   {
    "kind": "number_plate",
    "side": "street",
    "u": 0.5
-  },
-  {
-   "kind": "shutters",
-   "side": "street",
-   "u": 0.2,
-   "colour": "#2f8f85"
   }
  ],
  "fence": {
@@ -195,7 +189,10 @@
   "door on the right side: no photo shows one",
   "right: window at u 0.25, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#2f8f85"
+ },
  "parts": [],
  "bare": []
 }

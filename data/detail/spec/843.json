@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8cfc4",
+  "colour": "#c9b8ad",
   "colour2": null,
   "wear": 1
  },
@@ -185,7 +185,10 @@
  "notes": [
   "street: window at u 0.62, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#593b32"
+ },
  "parts": [],
  "bare": []
 }

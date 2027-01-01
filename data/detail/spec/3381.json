@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "boards_h",
-  "colour": "#cfc5ae",
+  "colour": "#e3dccb",
   "colour2": null,
   "wear": 1
  },
@@ -26,7 +26,11 @@
   "mat": "metal",
   "colour": "#8e4a3c",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 2,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#55483d"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -54,6 +58,14 @@
     },
     {
      "u": 0.6,
+     "floor": 0,
+     "w": 1.6,
+     "h": 1.5,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.9,
      "floor": 0,
      "w": 1.1,
      "h": 1.6,
@@ -137,5 +149,9 @@
  "notes": [
   "door on the right side: no photo shows one",
   "right: window at u 0.75, floor 0 left out (no room)"
- ]
+ ],
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#754333"
+ }
 }

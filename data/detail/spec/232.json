@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "brick_red",
-  "colour": "#c9a074",
+  "colour": "#9b7958",
   "colour2": null,
   "wear": 1
  },
@@ -54,7 +54,7 @@
  ],
  "fence": {
   "type": "chainlink",
-  "h": 1.2,
+  "h": 1.0,
   "colour": "#7a7a7a",
   "setback": 6,
   "gate_u": 0.9

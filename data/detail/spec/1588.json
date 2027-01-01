@@ -54,9 +54,9 @@
  ],
  "fence": {
   "type": "chainlink",
-  "h": 1.4,
+  "h": 1.0,
   "colour": "#7a8a5a",
-  "setback": 5,
+  "setback": 3,
   "gate_u": 0.85
  },
  "plants": [
@@ -232,7 +232,10 @@
   "door on the left side: no photo shows one",
   "left: window at u 0.50, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "silicate",
+  "colour": "#b9b6aa"
+ },
  "parts": [],
  "bare": []
 }

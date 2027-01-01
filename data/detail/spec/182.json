@@ -55,7 +55,7 @@
  ],
  "fence": {
   "type": "brick_posts",
-  "h": 1.5,
+  "h": 1.0,
   "colour": "#6b3a2a",
   "setback": 4,
   "gate_u": 0.7

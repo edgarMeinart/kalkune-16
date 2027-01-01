@@ -26,7 +26,11 @@
   "mat": "metal",
   "colour": "#8a4a3a",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#a64f3d"
+  }
  },
  "frame_colour": "#f2f2f0",
  "nalichnik": false,
@@ -266,7 +270,10 @@
  "notes": [
   "ridge across -> along: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "plaster",
+  "colour": "#e8e6e0"
+ },
  "parts": [],
  "bare": []
 }

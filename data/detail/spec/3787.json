@@ -68,17 +68,33 @@
    "side": "street",
    "win": [
     {
-     "w": 1.0,
-     "h": 1.5,
+     "w": 0.8,
+     "h": 1.7,
      "sill": 0.9,
      "type": "two_sash",
      "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 1.7,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.55,
+     "floor": 0
+    },
+    {
+     "w": 0.8,
+     "h": 1.7,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.82,
      "floor": 0
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",

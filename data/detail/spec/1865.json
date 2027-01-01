@@ -1,0 +1,210 @@
+{
+ "id": 1865,
+ "addr": "Bišu iela 5, Daugavpils",
+ "inferred": false,
+ "road": 39066572,
+ "street_normal": [
+  -0.2554,
+  0.9668
+ ],
+ "length": 8.15,
+ "width": 10.94,
+ "visible": true,
+ "confidence": 0.75,
+ "kind": "house",
+ "storeys": 2,
+ "attic": true,
+ "wall": {
+  "mat": "silicate",
+  "colour": "#c9c4b8",
+  "colour2": null,
+  "wear": 2,
+  "low": {
+   "h": 3.0,
+   "mat": "silicate",
+   "colour": "#cfc8b8"
+  }
+ },
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#d9b87a"
+ },
+ "plinth_h": 0.5,
+ "roof": {
+  "shape": "half_hip",
+  "mat": "slate",
+  "colour": "#5a5552",
+  "ridge": "along",
+  "chimneys": 1,
+  "peak": 0.33,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#9a4a3a"
+  }
+ },
+ "parts": [],
+ "bare": [
+  "street"
+ ],
+ "frame_colour": "#f0f0f0",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "antenna",
+   "side": "right",
+   "u": 0.3
+  }
+ ],
+ "fence": {
+  "type": "chainlink",
+  "h": 1.0,
+  "colour": "#7a2530",
+  "setback": 3,
+  "gate_u": 0.9
+ },
+ "plants": [
+  {
+   "kind": "birch",
+   "u": 0.1,
+   "dist": 4,
+   "h": 9
+  },
+  {
+   "kind": "flowers",
+   "u": 0.8,
+   "dist": 3,
+   "h": 1
+  }
+ ],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.18,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.6,
+     "floor": 0,
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.22,
+     "floor": 1,
+     "w": 1.4,
+     "h": 1.5,
+     "sill": 0.8,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.62,
+     "floor": 1,
+     "w": 1.5,
+     "h": 1.5,
+     "sill": 0.8,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": false
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": {
+    "u": 0.33,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.25,
+     "floor": 0
+    },
+    {
+     "w": 1.4,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash",
+     "u": 0.75,
+     "floor": 0
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [
+  {
+   "file": "1865_0_2011-09.webp",
+   "date": "2011-09",
+   "pano": "HmfE6AMc0-9m6ykRadwAjw",
+   "dist": 11
+  },
+  {
+   "file": "1865_w1_2011-09.webp",
+   "date": "2011-09",
+   "pano": "mNBiNboggdRpdMkVM7-BJA",
+   "dist": 22.8
+  },
+  {
+   "file": "1865_w2_2011-09.webp",
+   "date": "2011-09",
+   "pano": "seOwhR9JeA1npLFd1bwWsg",
+   "dist": 21.1
+  }
+ ],
+ "notes": [
+  "storeys 2 -> 1: the scan gives 7.06 m",
+  "door on the right side: no photo shows one",
+  "street: window at u 0.18, floor 1 left out (no room)",
+  "street: window at u 0.60, floor 1 left out (no room)",
+  "left: window at u 0.30, floor 1 left out (no room)",
+  "right: window at u 0.25, floor 0 left out (no room)"
+ ]
+}

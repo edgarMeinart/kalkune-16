@@ -16,8 +16,8 @@
  "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#8f4f3f",
-  "colour2": "#a8452f",
+  "colour": "#e8e5dc",
+  "colour2": "#8f4f3f",
   "wear": 3
  },
  "plinth_h": 0.3,
@@ -263,5 +263,9 @@
  ],
  "notes": [
   "door on the street side: no photo shows one"
- ]
+ ],
+ "gable": {
+  "mat": "sheet",
+  "colour": "#8a4a35"
+ }
 }

@@ -77,14 +77,6 @@
      "type": "two_sash"
     },
     {
-     "u": 0.5,
-     "floor": 0,
-     "w": 1.2,
-     "h": 1.4,
-     "sill": 0.8,
-     "type": "two_sash"
-    },
-    {
      "u": 0.85,
      "floor": 0,
      "w": 1.2,

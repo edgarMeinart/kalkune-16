@@ -16,8 +16,8 @@
  "attic": false,
  "wall": {
   "mat": "panel",
-  "colour": "#b5b5af",
-  "colour2": "#a8452f",
+  "colour": "#a8452f",
+  "colour2": null,
   "wear": 2
  },
  "plinth_h": 0.3,
@@ -65,9 +65,9 @@
     }
    ],
    "door": {
-    "u": 0.12,
+    "u": 0.65,
     "style": "metal",
-    "canopy": false
+    "canopy": true
    },
    "balcony": [],
    "inferred": false
@@ -241,5 +241,6 @@
    "dist": 44.4
   }
  ],
- "notes": []
+ "notes": [],
+ "gable": null
 }

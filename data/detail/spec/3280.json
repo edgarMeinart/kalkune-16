@@ -148,5 +148,9 @@
  "notes": [
   "door on the street side: no photo shows one",
   "street: window at u 0.50, floor 0 left out (no room)"
- ]
+ ],
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#b7cdbb"
+ }
 }

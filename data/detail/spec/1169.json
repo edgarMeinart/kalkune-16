@@ -15,7 +15,7 @@
  "storeys": 1,
  "attic": false,
  "wall": {
-  "mat": "log",
+  "mat": "boards_h",
   "colour": "#6b5a4a",
   "colour2": null,
   "wear": 3

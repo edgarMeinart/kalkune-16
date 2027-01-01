@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d9d0bf",
+  "colour": "#c9bfae",
   "colour2": "#cbbfa6",
   "wear": 1
  },
@@ -204,7 +204,7 @@
  ],
  "gable": {
   "mat": "boards_h",
-  "colour": "#c9bf9f"
+  "colour": "#d4cbb8"
  },
  "parts": [],
  "bare": []

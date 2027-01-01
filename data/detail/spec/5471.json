@@ -26,7 +26,11 @@
   "mat": "felt",
   "colour": "#4a2420",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#76604b"
+  }
  },
  "frame_colour": "#f0f0f0",
  "nalichnik": false,
@@ -153,6 +157,5 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ],
- "needs_review": true
+ ]
 }

@@ -128,7 +128,15 @@
      "floor": 0
     },
     {
-     "u": 0.5,
+     "u": 0.36,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
+    },
+    {
+     "u": 0.64,
      "floor": 1,
      "w": 0.9,
      "h": 1.0,
@@ -142,7 +150,7 @@
     "canopy": true
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
@@ -260,7 +268,31 @@
  "notes": [
   "door on the left side: no photo shows one"
  ],
- "gable": null,
- "parts": [],
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#e6e5df"
+ },
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.08,
+   "w": 2.5,
+   "d": 1.5,
+   "h": 2.2,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "boards_v",
+    "colour": "#9a8065"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": []
 }

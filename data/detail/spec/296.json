@@ -27,7 +27,11 @@
   "colour": "#4a4a48",
   "ridge": "across",
   "chimneys": 1,
-  "peak": 0.49
+  "peak": 0.49,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#3b3b38"
+  }
  },
  "frame_colour": "#e8e8e8",
  "nalichnik": false,
@@ -40,7 +44,7 @@
  ],
  "fence": {
   "type": "chainlink",
-  "h": 1.2,
+  "h": 1.0,
   "colour": "#3a3a3a",
   "setback": 2.5,
   "gate_u": 0.5
