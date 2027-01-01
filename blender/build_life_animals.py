@@ -761,8 +761,21 @@ def main():
     os.makedirs(os.path.dirname(out),exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     groups = {'crow':crows(), 'cat':beast(False), 'dog':beast(True)}
+    # the shader of the game reads the colours of the points as sRGB
+    linear = {}
+    for me in bpy.data.meshes:
+        data = me.color_attributes['Coat'].data
+        c = np.empty(len(data)*4, 'f')
+        data.foreach_get('color', c)
+        linear[me.name] = c.copy()
+        rgba = c.reshape(-1, 4)
+        v = np.clip(rgba[:, :3], 0, 1)
+        rgba[:, :3] = np.where(v > .0031308, 1.055*v**(1/2.4)-.055, 12.92*v)
+        data.foreach_set('color', c)
     bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_yup=True, export_animations=False,
                               export_skins=False, export_vertex_color='ACTIVE', export_all_vertex_colors=False)
+    for me in bpy.data.meshes:
+        me.color_attributes['Coat'].data.foreach_set('color', linear[me.name])
     if len(args)>1:
         folder = os.path.abspath(args[1])
         os.makedirs(folder,exist_ok=True)
