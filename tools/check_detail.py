@@ -651,7 +651,7 @@ def street(i, j, ground, houses):
         g = SimpleNamespace(V=[(p[0] - x0, -(p[2] - z0), p[1]) for p in v], F=[], M=[])
         for q in f:
             c = v[q[0]]
-            if any(b[0] < c[0] < b[2] and b[1] < c[2] < b[3] for b in box) or not name.startswith(('solid__rd_', 'deco__dec')):
+            if any(b[0] < c[0] < b[2] and b[1] < c[2] < b[3] for b in box) or not name.startswith(('solid__rd_', 'deco__dec')) or name.endswith('_soil'):
                 g.F.append(q)
                 g.M.append(mat)
         G.append((name, g))

@@ -172,8 +172,9 @@ def build(tile, R, F, keep, inst, trees, clear, solid, deco, col):
     rect   (x0, z0, x1, z1) of the tile: a module builds only what stands in it
     y(x, z)                                 the height of the ground (nan: none)
     put(kind, x, z, yaw=0, **more)          as a row of `things`
-    wiped  a list for more rows of `wipe`"""
-    c = SimpleNamespace(tile=tuple(tile), R=R, F=F, keep=keep, inst=inst, trees=trees, clear=clear, solid=solid, deco=deco, col=col, rect=R.rect, own=set(), faults=[], wiped=[])
+    wiped  a list for more rows of `wipe`
+    soil                                    a Shape for trodden ground that lies 2 to 5 cm over the grass: no blade grows through it"""
+    c = SimpleNamespace(tile=tuple(tile), R=R, F=F, keep=keep, inst=inst, trees=trees, clear=clear, solid=solid, deco=deco, col=col, rect=R.rect, own=set(), faults=[], wiped=[], soil=ds.Shape())
     c.y = lambda x, z: float(F.height([x], [z])[0])
     known = parts()
 

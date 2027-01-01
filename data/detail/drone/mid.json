@@ -1,0 +1,25 @@
+{
+ "free": [
+  {"scene": "roadblock", "x": -1388, "z": 1301.6, "yaw": -0.62, "half": 3.6},
+  {"scene": "memorial", "x": -1052, "z": -925, "yaw": 1.571},
+  {"scene": "barricade", "x": -1271.5, "z": -1199.5, "yaw": 1.35, "half": 3.2},
+  {"scene": "playground", "x": -1096, "z": 1216, "yaw": 0.7},
+  {"scene": "pipes", "x": -1124, "z": 1174, "yaw": 0.0, "line": [[-1142, 1157.5], [-1133, 1165.5], [-1106, 1189.5]], "loop": 1, "bed": [-1138, 1163.2, 0.72]},
+  {"scene": "helicopter", "x": -1400, "z": 640, "yaw": 0.5},
+  {"scene": "hayfort", "x": -930, "z": 400, "yaw": 0.8},
+  {"scene": "washing", "x": -1104, "z": 121, "yaw": 0.0},
+  {"scene": "dump", "x": -1179, "z": -793, "yaw": -0.3},
+  {"scene": "graves", "x": -935, "z": 150, "yaw": 0.3},
+  {"scene": "milk", "x": -962.0, "z": 778.6, "yaw": 0.899},
+  {"scene": "aid", "x": -1195, "z": 1190, "yaw": 0.8},
+  {"scene": "camp", "x": -1107, "z": -540, "yaw": 1.4},
+  {"scene": "substation", "x": -975, "z": 1330, "yaw": -0.9},
+  {"scene": "ferry", "x": -1330, "z": -1690, "yaw": 0.0, "crest": -3.6},
+  {"scene": "allotment", "x": -1233.7, "z": -672, "yaw": 1.277, "plots": 3},
+  {"scene": "halt", "x": -1193.7, "z": -165.0, "yaw": -2.724},
+  {"scene": "quarantine", "x": -1322, "z": 74, "yaw": 2.9},
+  {"scene": "column", "x": -1245, "z": -106, "yaw": 1.994, "half": 3.4},
+  {"scene": "glasshouse", "x": -1336, "z": 344, "yaw": 0.35},
+  {"scene": "lookout", "x": -1495, "z": 720, "yaw": 1.9}
+ ]
+}

@@ -14,7 +14,7 @@ import zlib
 import numpy as np
 
 import detail_field_props as props
-from detail_street import (ASPHALT, CLEAR, DITCH, GRASS, RD, RELIEF, ROOT, TILE_M, Shape, Way, area2, h01, in_poly, noise, ring_segs, seg_dist, smooth)
+from detail_street import (ASPHALT, CLEAR, DITCH, EDGE, GRASS, RD, RELIEF, ROOT, TILE_M, Shape, Way, area2, h01, in_poly, mean_of, mix01, noise, ring_segs, seg_dist, smooth)
 
 FADE = 9.0                              # m: a track that leads nowhere runs out over this length
 MIX = 0.17                              # m: the strip where bare ground changes into grass
@@ -648,6 +648,14 @@ class Field:
             return np.stack([X @ self.u / t, X @ self.v / t], 2)
         return np.stack([V[f, 0] / t, -V[f, 2] / t], 2)
 
+    def colour(self, X):
+        """The vertex colour of the crop at the points X, as detail_street.emit makes it."""
+        x, z = X[:, 0], X[:, 1]
+        big, small = noise(x * 0.35, z * 0.35, seed=21), noise(x * 2.3, z * 2.3, seed=22)
+        v, warm, mean = (0.86 + 0.18 * big + 0.12 * small) * self.stain(x, z), 0.03 * (big - 0.5), mean_of(self.crop)
+        rim = np.clip(self.to_edge(X, 2.0) / 0.4, 0, 1)[:, None]
+        return (mean * np.stack([v * (1 + warm), v, v * (1 - warm)], 1) * rim + np.array(EDGE) * (1 - rim)) / mean
+
     def stain(self, x, z):
         """Wet hollows, bare patches, the strips of the sower: tones of some metres, longer along the rows."""
         p = np.stack([x, z], 1)
@@ -696,7 +704,7 @@ def field_things(R, town, G, keep, inst, trees, ground):
 
     for f in R.farms:
         spent = [ground.get(f.k, 0)]
-        r = f.r
+        r = lambda *key: mix01(f.seed, *key)                  # h01 (f.r) would set all islands, bales and bushes at the same place of their cells
         axes = [(m.w.P, 1.35 if m.kind == WHEELS else 0.4) for m in f.marks] + [(w.P, 1.2) for w in f.ditches]
         on_track = lambda x, z, gap: any(seg_dist(np.array([[x, z]]), P[:-1], P[1:])[0] < h + gap for P, h in axes)
         own = []                                              # what this field has put: (x, z, radius)
