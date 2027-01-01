@@ -886,7 +886,7 @@ class Typical:
             union(g, [(u - 0.55, u + 0.55, v - 0.5, v + 0.5, yd, yd + 0.45, A('ex_roof_metal', '#6f7476'))], [(u - 0.55, u + 0.55, v - 0.5, v + 0.5, yd - 1, yd)])
             if s % 2 == 0:
                 c, m = (self.ua(s, 11.5), self.vb(5.6)), A('ex_metal', '#9aa0a2')
-                k16.cylinder(d, *c, yd, yd + 3.0, 0.02, m, 6)
+                k16.cylinder(d, *c, yd - 0.02, yd + 3.0, 0.02, m, 6)        # its foot is under the felt
                 k16.beam(d, (c[0] - 0.6, c[1] + 0.042, yd + 2.7), (c[0] + 0.7, c[1] + 0.042, yd + 2.7), 0.02, 0.02, m)
                 for i in range(7):
                     x, l = c[0] - 0.55 + i * 0.19, 0.42 - i * 0.03
