@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2027-01-01
 
+- `blender/build_nest.py` makes the heavy machine gun of the sandbag nest for the new game: an NSV-12.7 on a welded pedestal with a steel shield. [Details](changelog/2027-01-01-nest.md)
 - 477 more houses of Grīva and Lower Kalkūni look more like their photos, and block `z5-h40` has real houses with rooms and yards. [Details](changelog/2027-01-01-town-photos.md)
 
 ## 2026-12-31
