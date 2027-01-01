@@ -12,7 +12,7 @@ import drone_an2
 from detail_field_props import BRICK, CONCRETE, DARK, GREY, HAY, METAL, MESH, OLD, RUST, WIRE, WOOD, _mound, h01, lin, shade
 from detail_yard_props import BLACK, STEEL, WHITE, ZINC, boards, gable
 
-LOG, SHEET, CLOTH = 'k16_dt_ex_log', 'k16_dt_ex_roof_metal', 'k16_dt_in_fabric'
+LOG, SHEET, CLOTH = 'k16_dt_ex_log', 'k16_dt_ex_roof_metal', 'k16_dt_ex_plaster'
 OLIVE, KHAKI, SAND = lin('#4d5236'), lin('#77704f'), lin('#8d8468')
 RED, CREAM, BLUE = lin('#8a2a22'), lin('#d8d0b8'), lin('#3a6488')
 TAU = 2 * math.pi
