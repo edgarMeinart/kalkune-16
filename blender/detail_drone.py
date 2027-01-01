@@ -12,6 +12,7 @@ data/detail/drone/<zone>.json, each key is optional:
     trees   [[kind, x, z, height m]]
     decals  [{"cell": a name of ds.CELLS, "x", "z", "w", "h", "yaw"} or {"row": a name of ds.ROWS, "pts": [[x, z], ...], "w"}], "tint": [r, g, b]
     scenes  [{"name", "x", "z", "yaw", and the four other lists in the frame of the scene: x to the right, +z to its front}]: moves as one piece
+    settled [[i, j]]              the tiles where each box of the base tile becomes a closed house by rule, with its plot (tools/street/gardens.py <zone>)
     wipe    [{"x", "z", "r"}]     what the generator put there goes: trees, weeds, things (not fences, not the scenes)
 
 The parts of these files are baked into the meshes of the tile, so detail_parts.glb stays as it is: no download for the tiles
@@ -76,9 +77,10 @@ def _placed(sc):
         else:
             x, z = at(d['x'], d['z'])
             yield 'decals', dict(d, x=x, z=z, yaw=(d.get('yaw') or 0.0) + turn)
-    for w in sc.get('wipe') or []:
-        x, z = at(w['x'], w['z'])
-        yield 'wipe', dict(w, x=x, z=z)
+    for key in ('wipe',):
+        for w in sc.get(key) or []:
+            x, z = at(w['x'], w['z'])
+            yield key, dict(w, x=x, z=z, yaw=(w.get('yaw') or 0.0) + turn)
 
 
 def rows(tile):
@@ -94,6 +96,10 @@ def rows(tile):
                     x, z = r[1:3] if key == 'trees' else r['pts'][0] if 'pts' in r else (r['x'], r['z'])
                     by.setdefault(cell_of(x, z), {}).setdefault(key, []).append(r)
     return _CACHE['rows'].get(tuple(tile), {})
+
+
+def settled():
+    return {tuple(t) for p in glob.glob(os.path.join(DATA, '*.json')) for t in json.load(open(p, encoding='utf-8')).get('settled') or []}
 
 
 def field_boxes():
@@ -151,8 +157,9 @@ def build(tile, R, F, keep, inst, trees, clear, solid, deco, col):
     """Puts the things of the files and of the modules on the final ground F. A module gets c = the arguments and
     rect   (x0, z0, x1, z1) of the tile: a module builds only what stands in it
     y(x, z)                                 the height of the ground (nan: none)
-    put(kind, x, z, yaw=0, **more)          as a row of `things`"""
-    c = SimpleNamespace(tile=tuple(tile), R=R, F=F, keep=keep, inst=inst, trees=trees, clear=clear, solid=solid, deco=deco, col=col, rect=R.rect, own=set(), faults=[])
+    put(kind, x, z, yaw=0, **more)          as a row of `things`
+    soil                                    a Shape for trodden ground that lies 2 to 5 cm over the grass: no blade grows through it"""
+    c = SimpleNamespace(tile=tuple(tile), R=R, F=F, keep=keep, inst=inst, trees=trees, clear=clear, solid=solid, deco=deco, col=col, rect=R.rect, own=set(), faults=[], soil=ds.Shape())
     c.y = lambda x, z: float(F.height([x], [z])[0])
     known = parts()
 
@@ -247,3 +254,15 @@ def wipe(c, ground):
 def in_tile(i, j):
     """The files have something in the tile."""
     return bool(rows((i, j)))
+
+
+def check(tile):
+    """Faces in one plane inside of the baked parts of the tile: they would flicker."""
+    err, known = [], parts()
+    for name in sorted({t['kind'] for t in rows(tile).get('things') or [] if known.get(t['kind'], (0, 0, 0, False))[3]}):
+        g = ds.Shape()
+        known[name][0](g)
+        bad = ds.coplanar([(mat, [m['V'][q] for q in f]) for mat, m in g.by.items() for f in m['F']])
+        if bad:
+            err.append(f'{name}: {len(bad)} pairs of faces in one plane, e.g. at {bad[0][2]}')
+    return err

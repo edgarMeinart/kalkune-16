@@ -136,6 +136,11 @@ def land():
         rows = json.load(open(hand, encoding='utf-8')) if os.path.exists(hand) else []
         _LAND['borders'].update({f['id']: dict(id=f['id'], line=f['line'], a=f.get('plot'), b=None, kind='street') for f in rows})
         _LAND['hand'] = [{**dict(gate=None, wicket=None, gap=None, inferred=False), **{k: v for k, v in f.items() if k not in ('line', 'why', 'plot')}} for f in rows]
+        for p in sorted(glob.glob(os.path.join(DETAIL, 'gardens', '*.json'))):          # the plots that no photo shows, by rule (tools/street/gardens.py)
+            g = json.load(open(p, encoding='utf-8'))
+            _LAND['plots'].update({c: q for c, q in g['plots'].items() if c not in _LAND['plots']})
+            _LAND['borders'].update({b['id']: b for b in g['borders']})
+            _LAND['yards'].update({y['plot']: y for y in g['yards'] if y['plot'] not in _LAND['yards']})
         _LAND['glass'] = _greenhouses(_LAND['yards'])
     return _LAND
 

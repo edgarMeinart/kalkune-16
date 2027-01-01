@@ -48,13 +48,12 @@ def parcels(frame, box):
                 yield code, Polygon(rings[0], rings[1:]).buffer(0)
 
 
-def main():
+def network(frame, town, street, taken=(), first=0, big=BIG):
+    """({code: plot}, [border], plots x houses found, houses on no parcel) round the houses `street`. `taken`: the codes of plots that have
+    their borders already (another file): what they share with a plot of this network is theirs. `first`: the first number of a border."""
     from shapely import STRtree, node, set_precision, unary_union
     from shapely.geometry import LineString, MultiLineString, Point
     from shapely.ops import linemerge
-    frame, town = Frame(), route.Town()
-    blocks = json.load(open(route.BLOCKS, encoding='utf-8'))['blocks']
-    street = [i for b in blocks for i in b['houses']]
     E, N = zip(*[frame.to_lks(*town.houses[i]['rect'][:2]) for i in street])
     land = list(parcels(frame, (min(E) - 100, min(N) - 100, max(E) + 100, max(N) + 100)))
     codes, shapes = [c for c, _ in land], [set_precision(p, 0.05) for _, p in land]
@@ -65,7 +64,7 @@ def main():
         k = at(*town.houses[i]['rect'][:2])
         if k is None:
             lost += 1
-        elif shapes[k].area < BIG:
+        elif shapes[k].area < big and codes[k] not in taken:
             homes[k].append(i)
     # the network: the outlines of the yards and of all that touches them, cut at each corner
     near = sorted({q for k in homes for q in tree.query(shapes[k].buffer(0.3))})
@@ -80,7 +79,7 @@ def main():
             m, n = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), ((b[1] - a[1]) / d * 0.2, (a[0] - b[0]) / d * 0.2)
             sides = {at(m[0] + n[0] * s, m[1] + n[1] * s) for s in (1, -1)}
             own = sorted(k for k in sides if k in homes)
-            if own and len(sides) == 2:
+            if own and len(sides) == 2 and not any(k is not None and codes[k] in taken for k in sides):
                 other = next(iter(sides - {own[0]}))
                 runs[own[0], other if other in homes else None, own[0] if other is None else other].append((a, b))
     borders, plots = [], {codes[k]: dict(ring=[[round(v, 2) for v in p] for p in shapes[k].simplify(0.05).exterior.coords[:-1]] if shapes[k].geom_type == 'Polygon' else [],
@@ -96,13 +95,24 @@ def main():
                     continue
                 mid = g.interpolate(0.5, normalized=True)
                 kind = 'between' if b is not None else 'street' if min(roads(*g.interpolate(t, normalized=True).coords[0]) for t in (0.2, 0.5, 0.8)) < 9 else 'back'
-                borders.append(dict(id=len(borders), line=[[round(v, 2) for v in p] for p in g.coords], a=codes[a], b=codes[b] if b is not None else None, kind=kind))
+                borders.append(dict(id=first + len(borders), line=[[round(v, 2) for v in p] for p in g.coords], a=codes[a], b=codes[b] if b is not None else None, kind=kind))
                 for k in (a, b):
                     if k is not None:
                         plots[codes[k]]['borders'].append(borders[-1]['id'])
-    with open(OUT, 'w', encoding='utf-8') as f:
+    return plots, borders, homes, lost
+
+
+def save(path, plots, borders):
+    with open(path, 'w', encoding='utf-8') as f:
         rows = lambda it: ',\n'.join(json.dumps(v, separators=(',', ':')) for v in it)
         f.write('{"plots":{\n' + ',\n'.join(f'"{c}":' + json.dumps(p, separators=(',', ':')) for c, p in sorted(plots.items())) + '\n},"borders":[\n' + rows(borders) + '\n]}\n')
+
+
+def main():
+    from shapely.geometry import LineString
+    street = [i for b in json.load(open(route.BLOCKS, encoding='utf-8'))['blocks'] for i in b['houses']]
+    plots, borders, homes, lost = network(Frame(), route.Town(), street)
+    save(OUT, plots, borders)
     n = collections.Counter(b['kind'] for b in borders)
     print(f'{len(plots)} plots with {sum(map(len, homes.values()))} of {len(street)} houses ({lost} on no parcel), {len(borders)} borders {dict(n)}, '
           f'{sum(LineString(b["line"]).length for b in borders) / 1000:.1f} km, {os.path.getsize(OUT) / 1024:.0f} KiB')

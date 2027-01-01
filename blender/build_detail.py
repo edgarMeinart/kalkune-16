@@ -317,7 +317,7 @@ def outline_dist(p, q):
 @functools.lru_cache(None)
 def outbuildings():
     """The buildings without a spec that stand in the yards of the detailed houses: the sheds, the garages and the houses that are
-    in no block. They still have a box in the base tile; it goes, as those of the houses. What touches one of them comes too: a
+    in no block, and all others of the `settled` tiles (detail_drone.py). They still have a box in the base tile; it goes, as those of the houses. What touches one of them comes too: a
     detailed wall and a box in one plane flicker."""
     import kv_site
     B = TOWN['buildings']
@@ -335,7 +335,9 @@ def outbuildings():
             continue
         free.add(i)
     R = np.array([math.hypot(*b['rect'][3:]) / 2 for b in B])
-    out = free & set(ROOFS)
+    import detail_drone
+    tiles = detail_drone.settled()                       # the tiles whose boxes all become houses by rule
+    out = free & (set(ROOFS) | {i for i in free if tile_of(B[i]) in tiles})
     todo = [(i, YARD) for i in sorted(done)] + [(i, TOUCH) for i in sorted(out)]
     out |= {i for i in GONE & boxes if inside(fence, *B[i]['rect'][:2])}
     while todo:
