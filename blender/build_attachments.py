@@ -1144,14 +1144,16 @@ def check_view(r, bases):
     return bad / n
 
 
-def charts(ob):
+def charts(ob, step=0):
     """Cuts a mesh into charts (faces that look at most 52 degrees away from the first, largest face) and projects each on
-    the plane of its mean normal. Returns [(loop indices, their 2D points in mm), ...]."""
+    the plane of its mean normal. Returns [(loop indices, their 2D points in mm), ...]. `step`: no chart goes over a plane
+    y = n * step (mm), so that a long barrel does not set the scale of the atlas."""
     bm = bmesh.new()
     bm.from_mesh(ob.data)
     bm.faces.ensure_lookup_table()
     nor = [f.normal.copy() for f in bm.faces]
     area = [f.calc_area() * 1e6 for f in bm.faces]
+    zone = [math.floor(f.calc_center_median().y * 1000 / step) if step else 0 for f in bm.faces]
     chart = [-1] * len(nor)
     out = []
     lim = math.cos(math.radians(52))
@@ -1165,7 +1167,7 @@ def charts(ob):
             faces.append(f.index)
             for e in f.edges:
                 for g in e.link_faces:
-                    if chart[g.index] < 0 and nor[g.index].dot(nor[seed]) > lim:
+                    if chart[g.index] < 0 and zone[g.index] == zone[seed] and nor[g.index].dot(nor[seed]) > lim:
                         chart[g.index] = len(out)
                         todo.append(g)
         out.append(faces)
@@ -1294,16 +1296,16 @@ def skyline(sizes, side):
     return at
 
 
-def unwrap(parts):
-    """One atlas for all parts at one scale, with gaps of 3 px (of the colour map)."""
+def unwrap(parts, step=0, gap=3):
+    """One atlas for all parts at one scale, with gaps of `gap` px (of the colour map)."""
     todo = []
     for ob in parts:
         uvs = ob.data.uv_layers
         while len(uvs):
             uvs.remove(uvs[0])
         uvs.new(name='UVMap')
-        todo += [(ob, loops, *flat_box(p)) for loops, p in charts(ob)]
-    side, gap = 2048, 3
+        todo += [(ob, loops, *flat_box(p)) for loops, p in charts(ob, step)]
+    side = 2048
 
     def boxes(scale):
         return [(int(math.ceil(d[0] * scale)) + gap, int(math.ceil(d[1] * scale)) + gap) for _, _, _, d in todo]

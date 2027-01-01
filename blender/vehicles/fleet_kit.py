@@ -877,7 +877,7 @@ class Kit:
         try:
             run(**kw)
         except RuntimeError as e:
-            if 'GPU' not in str(e):
+            if not any(w in str(e) for w in ('GPU', 'CUDA', 'OptiX', 'memory')):
                 raise
             log('  no memory on the GPU: on the processor')
             bpy.context.scene.cycles.device = 'CPU'
@@ -919,9 +919,17 @@ class Kit:
                 d['tgt'].image = img
                 nt.nodes.active = d['tgt']
             sc.cycles.samples = spp
-            self._on_gpu(bpy.ops.object.bake, **(dict(type='NORMAL', normal_space='TANGENT') if p == 'normal' else dict(type='AO' if p == 'ao' else 'EMIT')))
+            kind = dict(type='NORMAL', normal_space='TANGENT') if p == 'normal' else dict(type='AO' if p == 'ao' else 'EMIT')
             a = np.empty(res * res * 4, np.float32)
-            img.pixels.foreach_get(a)
+            for device in (sc.cycles.device, 'CPU'):
+                sc.cycles.device = device
+                self._on_gpu(bpy.ops.object.bake, **kind)
+                img.pixels.foreach_get(a)
+                if a.reshape(-1, 4)[:, :3].max() > 0.01:
+                    break
+                log(f'  bake {p}: black, a full GPU gives no error: again on the processor')
+            else:
+                raise RuntimeError(f'the bake of {p} is black')
             px[p] = a.reshape(res, res, 4)
             px[p + '_img'] = img
             log(f'  bake {p} {res}px {time.time() - t:.1f}s')
@@ -1141,7 +1149,7 @@ class Kit:
         """Pictures for the eye: blender/previews/veh_<name>_<view>.png. `doors` = how far the doors stand open (rad)."""
         sc = bpy.context.scene
         sc.render.engine, sc.cycles.device = 'CYCLES', self._gpu()
-        sc.cycles.samples, sc.cycles.use_denoising = samples, True
+        sc.cycles.samples, sc.cycles.use_denoising = samples if sc.cycles.device == 'GPU' else 12, True
         sc.view_settings.view_transform = 'AgX'
         sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = *size, 100
         sc.render.image_settings.file_format = 'PNG'

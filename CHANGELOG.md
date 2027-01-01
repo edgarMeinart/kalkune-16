@@ -6,6 +6,8 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 - Six more cars, made from numbers: VAZ-2107, Niva, Volga, RAF-2203, Audi 80 and VW Golf II. [Details](changelog/2027-01-01-six-cars.md)
 - Four new vehicles are made from numbers: the tractor MTZ-80, the VAZ-2106, the van UAZ-452 and the truck GAZ-53A, each with its cabin and its instruments. [Details](changelog/2027-01-01-tractor-van-truck.md)
+- Eight guns are modelled here: АКМ, СКС, the Mosin rifle with the PU, ТОЗ-34, Сайга-12, ППШ-41, ДП-27 and РГ-6, with their own poses and reloads of the arms. They are for the new game. [Details](changelog/2027-01-01-gun-models.md)
+- The models of the small life of the map for the new game: a well, a swing, a radio, bottles of gas, laundry, letters, and a crow, a cat and a dog with a mesh for each pose. [Details](changelog/2027-01-01-life-models.md)
 - `blender/build_nest.py` makes the heavy machine gun of the sandbag nest for the new game: an NSV-12.7 on a welded pedestal with a steel shield. [Details](changelog/2027-01-01-nest.md)
 - 477 more houses of Grīva and Lower Kalkūni look more like their photos, and block `z5-h40` has real houses with rooms and yards. [Details](changelog/2027-01-01-town-photos.md)
 
