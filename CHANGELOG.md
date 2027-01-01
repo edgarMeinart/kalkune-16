@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2027-01-01
+
+- The middle of the town after a flight over it: a road block, a barricade, a crashed helicopter, a quarantine camp, a lookout tower, a ferry and 15 more places; the tracks through the fields have no saw edge any more. [Details](changelog/2027-01-01-drone-mid.md)
+
 ## 2026-12-31
 
 - The files of the new zombies are in `web/public/`, with libraries of clips that fit them. [Details](changelog/2026-12-31-zombies-published.md)

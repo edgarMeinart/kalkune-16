@@ -308,10 +308,10 @@ def papers(g, W=1.7, H=1.15, low=1.0, key='p'):
             w, t = 0.15 + 0.07 * h01(key, k, 'w'), h01(key, k)
             if t < 0.86:
                 y, hh, a = low + 0.06 + row * 0.27 + 0.03 * h01(key, k, 'y'), 0.20, 0.16 * (h01(key, k, 'a') - 0.5)
-                c, s, z = math.cos(a), math.sin(a), 0.078 + 0.004 * (k % 3)
+                c, s, z = math.cos(a), math.sin(a), 0.078 + 0.012 * (k % 3)
                 P = [(x + c * p - s * q, y + s * p + c * q, z) for p, q in ((0, 0), (w, 0), (w, hh), (0, hh))]
                 g.quad(P, METAL, vary(paint(('#d8d3c3', '#cfcab9', '#d9d9d6', '#c8bd9e')[k % 4]), key, k))
-                m = [(x + c * p - s * q, y + s * p + c * q, z + 0.003) for p, q in ((0.02, 0.09), (w - 0.02, 0.09), (w - 0.02, hh - 0.02), (0.02, hh - 0.02))]
+                m = [(x + c * p - s * q, y + s * p + c * q, z + 0.006) for p, q in ((0.02, 0.09), (w - 0.02, 0.09), (w - 0.02, hh - 0.02), (0.02, hh - 0.02))]
                 if t < 0.5:
                     g.quad(m, METAL, paint('#6c675e' if t < 0.3 else '#3e4246'))           # a photo
             x += w + 0.03
@@ -574,7 +574,7 @@ def memorial(g):
     for text, y, h in (('1941 - 1945', 1.95, 0.12), ('KRITUSAJIEM', 1.66, 0.10)):
         b = Shape()
         things._name_plate(b, text, y, h)
-        g.add(b, 0, 0, -1.145 + 0.018 * (1.95 - y), pitch=-0.03 * 0)
+        g.add(b, 0, 0, -1.145 + 0.018 * (1.95 - y))
     for s in (-1, 1):
         k = Kit()
         k.box(-0.75, 0.05, -0.16, 0.75, 0.95, 0.16, CONCRETE, vary(gran, s, 'n'), skip='y')
@@ -836,7 +836,7 @@ def heli_tail(g):
         g.sheet(f if s > 0 else f[::-1], METAL, paint('#5c6250'), t=0.03)
     for k in range(3):
         a = 2.094 * k + 0.4
-        g.beam((7.05, 2.75, 0.22), (7.05 + 1.85 * math.cos(a), 2.75 + 1.85 * math.sin(a), 0.24 + 0.1 * (k == 1)), 0.26, 0.03, METAL, paint('#c6b23c' if False else '#4a4d49'), up=(0, 0, 1))
+        g.beam((7.05, 2.75, 0.22), (7.05 + 1.85 * math.cos(a), 2.75 + 1.85 * math.sin(a), 0.24 + 0.1 * (k == 1)), 0.26, 0.03, METAL, paint('#4a4d49'), up=(0, 0, 1))
     g.rod((7.05, 2.75, 0.0), (7.05, 2.75, 0.30), 0.14, METAL, paint('#3a3c38'), 8)
     g.hit(-0.3, 0.1, -0.5, 2.4, 1.2, 0.5)
     g.hit(2.4, 0.35, -0.38, 6.2, 1.25, 0.38)
@@ -869,7 +869,6 @@ def slide(g):
         for s in (-1, 1):
             f = [(s * 0.25, y0 - 0.02, z0), (s * 0.25, y1 - 0.02, z1), (s * 0.25, y1 + 0.15, z1), (s * 0.25, y0 + 0.15, z0)]
             g.sheet(f[::-1] if s > 0 else f, METAL, b, t=0.02)
-        w = Kit()
         g.hits.append(np.array([(-0.27, y0 - 0.1, z0), (0.27, y0 - 0.1, z0), (0.27, y1 - 0.1, z1), (-0.27, y1 - 0.1, z1), (-0.27, y0, z0), (0.27, y0, z0), (0.27, y1, z1), (-0.27, y1, z1)], float))
     g.rod((0, -0.2, 2.9), (0, 0.33, 2.9), 0.025, METAL, b, 6)
 
@@ -1197,11 +1196,11 @@ class Scene:
 
     def part(self):
         """No two faces in one plane: of two that look at each other the smaller one goes when it lies wholly in the other
-        (nobody sees it), else it comes out by 4 mm."""
-        for turn in range(5):
+        (nobody sees it), else it comes out by 6 mm."""
+        for turn in range(12):
             at = [(m, k) for m in self.g.by.values() for k in range(len(m['F']))]
             faces = [('', [m['V'][q] for q in m['F'][k]]) for m, k in at]
-            pairs = ds.coplanar(faces, tol=0.003)
+            pairs = ds.coplanar(faces, tol=0.0045)
             if not pairs:
                 return 0
             gone, moved = set(), set()
@@ -1216,7 +1215,7 @@ class Scene:
                 moved.add(small)
                 m, k = at[small]
                 u = n[0 if small == a else 1]
-                u = u / np.linalg.norm(u) * (0.004 + 0.002 * turn)
+                u = u / np.linalg.norm(u) * (0.006 + 0.0023 * turn)
                 for q in m['F'][k]:
                     m['V'][q] = tuple(np.add(m['V'][q], u).tolist())
             drop = {}
