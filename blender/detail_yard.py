@@ -115,6 +115,7 @@ front_doors = None            # build_detail.py puts its function here: house ->
                              # house one can enter: where one stands before the steps, the points from there to the door, the outlines of all its steps
 built_rings = None            # and here: house -> the rings of its walls as it is built
 AJAR = 1.35                                                              # rad: how far a wicket stands open (`AJAR` of the game)
+HAND_MADE = ((1090, -470, 1290, -250), (1650, -20, 2300, 455))        # the sands and the lake: their plants are in the base tiles
 OPENING = {'brick_posts': 1.55, 'wall': 1.5, 'concrete': 1.35}         # m from post to post of a wicket, else 1.25: a body is 0.7 m wide, and nobody aims well
 BODY = 0.35
 STEP, FLIGHT = 0.14, 0.22    # m: the player of the game stops at a higher edge (measured); he gets over the front of a flight of steps
@@ -136,6 +137,11 @@ def land():
         rows = json.load(open(hand, encoding='utf-8')) if os.path.exists(hand) else []
         _LAND['borders'].update({f['id']: dict(id=f['id'], line=f['line'], a=f.get('plot'), b=None, kind='street') for f in rows})
         _LAND['hand'] = [{**dict(gate=None, wicket=None, gap=None, inferred=False), **{k: v for k, v in f.items() if k not in ('line', 'why', 'plot')}} for f in rows]
+        for p in sorted(glob.glob(os.path.join(DETAIL, 'gardens', '*.json'))):          # the plots that no photo shows, by rule (tools/street/gardens.py)
+            g = json.load(open(p, encoding='utf-8'))
+            _LAND['plots'].update({c: q for c, q in g['plots'].items() if c not in _LAND['plots']})
+            _LAND['borders'].update({b['id']: b for b in g['borders']})
+            _LAND['yards'].update({y['plot']: y for y in g['yards'] if y['plot'] not in _LAND['yards']})
         _LAND['glass'] = _greenhouses(_LAND['yards'])
     return _LAND
 
@@ -987,9 +993,30 @@ class Yards:
                 out[m] |= in_poly(H.tolist(), P[m, 0], P[m, 1]) | ((seg_dist(P[m], *ring_segs(H)) < pad) if pad else False)
         return out
 
+    def open_land(self, P):
+        """The meadows, fallows, orchards and banks: the scan has each tree there. Not on a crop, a track, the water, the places made by hand."""
+        out = np.full(len(P), self.green is not None)
+        for x0, z0, x1, z1 in HAND_MADE:
+            out &= ~((P[:, 0] > x0) & (P[:, 0] < x1) & (P[:, 1] > z0) & (P[:, 1] < z1))
+        for f in self.R.farms:
+            m = np.nonzero(out)[0]
+            x, z = P[m, 0], P[m, 1]
+            out[m] &= ~((f.inside(x, z) if f.crop else np.zeros(len(m), bool)) | (f.bare(x, z) > -0.6))
+        if out.any():
+            m = np.nonzero(out)[0]
+            out[m] &= self.R.waters.near(P[m])['sd'] > 0.3
+        return out
+
+    def in_orchard(self, P):
+        out = np.zeros(len(P), bool)
+        for f in self.R.farms:
+            if f.kind == 'orchard':
+                out |= f.inside(P[:, 0], P[:, 1])
+        return out
+
     def zone(self, P):
-        """Where the measured plants replace the random ones: the plots with 6 m round them, 10 m beside the roads; no forest."""
-        out = self.in_plots(P, 6.0)
+        """Where the measured plants replace the random ones: the plots with 6 m round them, 10 m beside the roads, the open land; no forest."""
+        out = self.in_plots(P, 6.0) | self.open_land(P)
         for w in self.R.ways:
             if w.cls in ('path', 'track'):
                 continue
@@ -1120,7 +1147,7 @@ class Yards:
         N = np.array([t[:2] for t in named]).reshape(-1, 2)
         D = np.array(drop).reshape(-1, 2)
         P = np.array([t[:2] for t in rows]).reshape(-1, 2)
-        zone, garden = (self.zone(P), self.in_plots(P)) if len(P) else (np.zeros(0, bool), np.zeros(0, bool))
+        zone, garden = (self.zone(P), self.in_plots(P) | self.in_orchard(P)) if len(P) else (np.zeros(0, bool), np.zeros(0, bool))
         H = [(h['line'][q], h['line'][q + 1]) for h in self.hedges for q in range(len(h['line']) - 1)]
         for k, (x, z, h, r, kind, bush) in enumerate(rows):
             if kind is None:
@@ -1148,7 +1175,8 @@ class Yards:
     def _hedge(self, h, trees, keep, col):
         """A closed row of bushes, two crowns in each other's half."""
         kind = {'thuja': 'thuja', 'lilac': 'lilac', None: 'shrub'}.get(h['kind'], 'hedge')
-        shut = lambda P: seg_dist(P, *map(np.array, zip(*self.free))) < BODY + 0.1 + 0.3 * h['w'] if self.free else np.zeros(len(P), bool)         # a way to a door goes through it
+        # a way to a door goes through it, and a road: no bush there, and no wall that nobody sees
+        shut = lambda P: (seg_dist(P, *map(np.array, zip(*self.free))) < BODY + 0.1 + 0.3 * h['w'] if self.free else np.zeros(len(P), bool)) | ds._on_road(self.R, P)
         for a, b in zip(h['line'], h['line'][1:]):
             ln = float(np.hypot(*(b - a)))
             if ln < 0.3:
@@ -1156,7 +1184,7 @@ class Yards:
             n = max(1, int(math.ceil(ln / float(np.clip(h['w'] * 0.75, 0.45, 1.1)))))
             for q in range(n):
                 p = a + (b - a) * (q + 0.5) / n
-                if not self.mine(p) or shut(p[None])[0] or any(self._inside(p, s[0], *s[1]) for s in self.built + self.stuff) or ds._on_road(self.R, np.array([p]))[0]:
+                if not self.mine(p) or shut(p[None])[0] or any(self._inside(p, s[0], *s[1]) for s in self.built + self.stuff):
                     continue
                 key = (round(float(p[0]), 1), round(float(p[1]), 1), 'hedge')
                 high = h['h'] * (0.92 + 0.16 * h01(key, 'h'))

@@ -2,7 +2,7 @@ name: Tiles
 # Builds and checks tiles of the detail layer on many runners at the same time: one tile needs 2 GB of memory and up to 9 minutes.
 # Push a branch `tiles/<name>` with the file `tiles.txt` (one `i,j` in a line, the heaviest first). `gh run download <run> --pattern 'raw-*'`
 # gives the raw GLBs for `data/glb/detail/`; then `tools/pack_detail.sh` packs them. The inputs outside git are the asset `inputs.tar.zst` of the release
-# `tile-inputs` (`g_*.json` and `s_*.json` of `tools/town_ground.mjs`).
+# `tile-inputs` (`tools/tile_inputs.sh`).
 on:
   push:
     branches: ['tiles/**']
@@ -20,7 +20,7 @@ jobs:
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'E'
           import json
-          t = open('tiles.txt').read().split(); n = min(20, len(t))
+          t = open('tiles.txt').read().split(); n = min(14, len(t))
           print('parts=' + json.dumps([' '.join(t[k::n]) for k in range(n)]))
           E
   build:
@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 20
+      max-parallel: 14
       matrix:
         part: ${{ fromJson(needs.plan.outputs.parts) }}
     env: { OMP_NUM_THREADS: '1', OPENBLAS_NUM_THREADS: '1', GH_TOKEN: '${{ github.token }}' }
@@ -43,12 +43,14 @@ jobs:
           mkdir blender .street && tar -xf blender.tar.xz -C blender --strip-components 1
           sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 > /dev/null
           gh release download tile-inputs -R "$GITHUB_REPOSITORY" -p inputs.tar.zst -O - | tar --zstd -xf - -C .street
+          mkdir -p kalkune-16/web/public/detail && gh release download tile-inputs -R "$GITHUB_REPOSITORY" -p heads.tar.zst -O - | tar --zstd -xf - -C kalkune-16/web/public
       - name: Build and check
         working-directory: kalkune-16
         run: |
           export PATH="$GITHUB_WORKSPACE/blender:$PATH"; mkdir -p data/glb/detail ../logs; B="blender -b --factory-startup --python-exit-code 1"
           one() { n=${1/,/_}; $B -P blender/build_detail.py -- --tiles $1 > ../logs/build_$n.log 2>&1; echo $? > ../logs/build_$n.code; $B -P tools/check_detail.py -- --tiles $1 > ../logs/check_$n.log 2>&1; echo $? > ../logs/check_$n.code; echo "$1 build $(cat ../logs/build_$n.code) check $(cat ../logs/check_$n.code)"; }
-          export -f one; export B; printf '%s\n' $PART | xargs -P3 -I{} bash -c 'one {}'
+          export -f one; export B; printf '%s\n' $PART | xargs -P4 -I{} bash -c 'one {}'
+          ! cat ../logs/build_*.code | grep -qv '^0$'      # a tile that was not built is a fault of the run; the faults of a check are in the logs
         env: { PART: '${{ matrix.part }}' }
       - uses: actions/upload-artifact@v4
         if: always()

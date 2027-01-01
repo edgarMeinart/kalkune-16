@@ -56,12 +56,20 @@ import build_selhoz as selhoz  # noqa: E402
 import detail_mill as mill  # noqa: E402
 import detail_parts as parts
 import detail_sheds as sheds  # noqa: E402
+import detail_typical as typical  # noqa: E402
 import detail_tex as tex  # noqa: E402
+import detail_yard  # noqa: E402
 
 tex.init(k16)
 furn.setup(k16, tex)
 A = tex.alias
 h01 = furn.h01
+
+
+def detail_mix(*key):
+    from detail_street import mix01
+    return mix01(*key)
+
 
 TOWN = json.load(open(os.path.join(ROOT, 'data', 'town', 'town.json'), encoding='utf-8'))
 TX0, TZ0, TILE = TOWN['tiles']['x0'], TOWN['tiles']['z0'], TOWN['tiles']['size']
@@ -295,7 +303,7 @@ def load_spec(b):
 
 
 DOOR_ROOM = 1.2             # m: the least free depth before a street door, a person gets out between two walls
-HAND_MADE = ((1090, -470, 1290, -250), (1650, -20, 2300, 455))        # the sands and the lake with its dachas (tools/street/route.py)
+HAND_MADE = detail_yard.HAND_MADE        # the sands and the lake with its dachas (tools/street/route.py)
 # `building=roof` of the map: a roof on posts, free under it. (roof, its colour, slope)
 ROOFS = {2451: ('metal', '#8b989e', 0.03), 4496: ('slate', '#7d6660', 0.14)}
 YARD = 30.0                 # m: how far from a detailed house its outbuildings are
@@ -321,7 +329,7 @@ def outline_dist(p, q):
 @functools.lru_cache(None)
 def outbuildings():
     """The buildings without a spec that stand in the yards of the detailed houses: the sheds, the garages and the houses that are
-    in no block. They still have a box in the base tile; it goes, as those of the houses. What touches one of them comes too: a
+    in no block, and all others of the `settled` tiles (detail_drone.py). They still have a box in the base tile; it goes, as those of the houses. What touches one of them comes too: a
     detailed wall and a box in one plane flicker."""
     import kv_site
     B = TOWN['buildings']
@@ -339,7 +347,9 @@ def outbuildings():
             continue
         free.add(i)
     R = np.array([math.hypot(*b['rect'][3:]) / 2 for b in B])
-    out = free & set(ROOFS)
+    import detail_drone
+    tiles = detail_drone.settled()                       # the tiles whose boxes all become houses by rule
+    out = free & (set(ROOFS) | {i for i in free if tile_of(B[i]) in tiles})
     todo = [(i, YARD) for i in sorted(done)] + [(i, TOUCH) for i in sorted(out)]
     out |= {i for i in GONE & boxes if inside(fence, *B[i]['rect'][:2])}
     while todo:
@@ -460,6 +470,8 @@ def footing(b, s):
         main, *rest = [(r[0] + cut[0], r[1] + cut[1], r[2] + cut[0], r[3] + cut[1]) for r in (main, *rest)]
     else:
         main, rest = split_outline(ring, L, W) if not s.get('layout') else ((0.0, 0.0, L, W), [])       # hero.py draws in the whole rectangle
+    if s.get('typical'):                    # what stands before its walls are the canopies and the balconies of the project
+        rest = []
     O = (O[0] + U[0] * main[0] + f[0] * main[1], O[1] + U[1] * main[0] + f[1] * main[1])
     return main[2] - main[0], main[3] - main[1], U, f, O, ring, main, rest
 
@@ -937,6 +949,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         low = s['wall'].get('low') if roof is None else None
         if low:
             ycuts = sorted({*ycuts, round(min(low['h'], base - 0.1), 4)})
+        more = {n: self._skin_cuts(n) for n in sides} if roof is None else {}
+        ycuts = self._thin(sorted({*ycuts, *(round(y, 4) for _, ys in more.values() for y in ys if foot < y < base)}))
         if 'gable' in s:
             gable_mat = parts.cover(s['gable']) if s['gable'] and roof is None else mat
         elif s['wall'].get('colour2') and not flat and self.kind == 'house':       # boards in the gable: a works has its brick up to the roof
@@ -946,7 +960,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         for n, sd in sides.items():
             hs = [h for h in holes if h['side'] == n]
             vs = [q[1:] for q in voids if q[0] == n]
-            acuts = {sd.lo, sd.hi} | {round(q[e], 4) for q in vs for e in (0, 1)} | {round(h[q], 4) for h in hs for q in ('a0', 'a1')}
+            acuts = {sd.lo, sd.hi} | {round(a, 4) for a in more.get(n, ((),))[0] if sd.lo < a < sd.hi} | {round(q[e], 4) for q in vs for e in (0, 1)} | {round(h[q], 4) for h in hs for q in ('a0', 'a1')}
             prof = lambda a: self._under(planes, *sd.P(a, 0, 0)[:2])
             if not flat:
                 acuts |= {a for a in self._breaks(planes, sd) if sd.lo < a < sd.hi}
@@ -955,7 +969,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
                 for y0, y1 in zip(ycuts, ycuts[1:]):
                     m = ((a0 + a1) / 2, (y0 + y1) / 2)
                     if not any(h['a0'] < m[0] < h['a1'] and h['y0'] < m[1] < h['y1'] for h in hs) and not any(q[0] < m[0] < q[1] and m[1] < q[2] for q in vs):
-                        sd.quad(g, a0, a1, 0, y0, y1, parts.cover(low) if low and m[1] < low['h'] else mat)
+                        sd.quad(g, a0, a1, 0, y0, y1, parts.cover(low) if low and m[1] < low['h'] else self._skin(n, *m, mat) if roof is None else mat)
                 if not flat and not any(q[0] < (a0 + a1) / 2 < q[1] and q[2] > 50 for q in vs):
                     # the part under the roof: 2 cm into its thickness
                     p0, p1 = prof(a0) + 0.02, prof(a1) + 0.02
@@ -987,6 +1001,13 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
             po = plinth_out
             for q in range(0, 8, 2):
                 union(self.geo['deco'], bx[q:q + 2], [(u0, u1, v0, v1, -5, 50), (u0 - po, u1 + po, v0 - po, v1 + po, -5, PLINTH_TOP)])
+
+    def _skin_cuts(self, side):
+        """The places (along the facade, heights) where the wall of the main body changes its cover (`_skin`)."""
+        return (), ()
+
+    def _skin(self, side, a, y, mat):
+        return mat
 
     @staticmethod
     def _thin(cuts):
@@ -1130,12 +1151,41 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         union(g, b, [(a[0] - hw - 0.04, a[0] + hw + 0.04, a[1] - hd - 0.04, a[1] + hd + 0.04, yb - 1, yb)])
         self.chim.append((a[0] - hw, a[0] + hw, a[1] - hd, a[1] + hd))
 
+    def _felt(self, g, u0, v0, u1, v1, y):
+        """The felt of a flat roof. On a hall one picture of 2 m lay a thousand times side by side: there each repair has its own tone and its own turn
+        of the picture, and ventilators stand in two rows."""
+        L, W = u1 - u0, v1 - v0
+        if L * W < 320:
+            g.poly([(u0, v0, y), (u1, v0, y), (u1, v1, y), (u0, v1, y)], 'dt_ex_roof_felt', (0, 0, 1))
+            return
+        r = lambda *k: detail_mix(self.bid, 'felt', *k)
+        nu, nv = (max(2, round(a / 5.0)) for a in (L, W))
+        cut = lambda a, n, key: [0.0] + [a * (k + 0.5 * (r(key, k) - 0.5)) / n for k in range(1, n)] + [a]
+        U, V = cut(L, nu, 'u'), cut(W, nv, 'v')
+        tones = ('#3a3835', '#45433f', '#4f4c47', '#57544e', '#3f3d3b', '#4a4742', '#625e56')
+        for i in range(nu):
+            for j in range(nv):
+                a, b, c, d = u0 + U[i], v0 + V[j], u0 + U[i + 1], v0 + V[j + 1]
+                su, sv, ou, ov = (1 if r(i, j, 'a') < 0.5 else -1), (1 if r(i, j, 'b') < 0.5 else -1), r(i, j, 'c'), r(i, j, 'd')
+                uv = [(ou + su * x / 2.0, ov + sv * z / 2.0) for x, z in ((a, b), (c, b), (c, d), (a, d))]
+                wide = 0.62 * r('row', j) + 0.38 * r(i, j)                                             # a strip of one age along the roof, some patches in it
+                g.poly([(a, b, y), (c, b, y), (c, d, y), (a, d, y)], A('ex_roof_felt', tones[int(wide * len(tones))]), (0, 0, 1), uv=[(p, q) for p, q in (uv if su * sv > 0 else [(q, p) for p, q in uv])])
+        if self.kind == 'industrial':
+            dark = A('ex_metal', '#6b6f70')
+            for k in range(max(1, int(L // 14))):
+                for w in (0.3, 0.7):
+                    a, b = u0 + L * (k + 0.5) / max(1, int(L // 14)), v0 + W * w
+                    if r('vent', k, w) < 0.8:
+                        k16.cylinder(self.geo['deco'], a, b, y - 0.02, y + 0.75, 0.24, dark, 8)
+                        k16.cylinder(self.geo['deco'], a, b, y + 0.80, y + 0.98, 0.42, dark, 8)
+                        k16.cylinder(self.geo['deco'], a, b, y + 0.745, y + 0.805, 0.15, dark, 6)
+
     def _flat_roof(self, rect, eave, sides):
         g = self.geo['solid']
         u0, v0, u1, v1 = rect
         t, yd, yt = 0.25, eave + 0.1, eave + PARAPET
         q = t - TUCK
-        g.poly([(u0 + q, v0 + q, yd), (u1 - q, v0 + q, yd), (u1 - q, v1 - q, yd), (u0 + q, v1 - q, yd)], 'dt_ex_roof_felt', (0, 0, 1))
+        self._felt(g, u0 + q, v0 + q, u1 - q, v1 - q, yd)
         inner = (u0 + t, v0 + t, u1 - t, v1 - t)
         for n in sides:
             si = Side(n, inner)
@@ -2494,9 +2544,12 @@ def make_house(b, ground):
     if b['id'] == kita.BID:
         _BUILT[b['id']] = kita.house(House, b, ground)
         return _BUILT[b['id']]
-    h = House.__new__(House)
-    h.porch = []
-    h.__init__(b, ground)
+    if load_spec(b).get('typical'):
+        h = typical.house(House, b, ground)
+    else:
+        h = House.__new__(House)
+        h.porch = []
+        h.__init__(b, ground)
     _BUILT[b['id']] = h.build()
     return _BUILT[b['id']]
 
@@ -2584,7 +2637,22 @@ def street_of(i, j, ground, houses, add, report=None):
             sx['lit'] = sx.get('lit', []) + q['lit']
     if bare:
         sx['clear'] = sx.get('clear', []) + bare
+    sx['gcut'] = typical.dig(ground, pits(i, j), sx.get('gcut') or {}, add)
     return sx
+
+
+def pits(i, j):
+    """The rings (game x, z) of the basements of the typical project that reach into the tile, also from a house of the tile beside it."""
+    x0, z0, e, out = TX0 + TILE * i, TZ0 + TILE * j, typical.PIT, []
+    for b in TOWN['buildings']:
+        if not b.get('rect') or not (x0 - 60 < b['rect'][0] < x0 + TILE + 60 and z0 - 60 < b['rect'][1] < z0 + TILE + 60) or not spec_path(b['id']):
+            continue
+        s = load_spec(b)
+        if s.get('typical'):
+            L, W, U, f, O = footing(b, s)[:5]
+            if can_enter(b, s, L, W):
+                out.append([(O[0] + U[0] * u + f[0] * v, O[1] + U[1] * u + f[1] * v) for u, v in ((e, e), (L - e, e), (L - e, W - e), (e, W - e))])
+    return out
 
 
 def build_tile(i, j, extra, coll, mats, out_dir):
