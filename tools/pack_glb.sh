@@ -55,6 +55,8 @@ pack job_kit.glb -tu color,normal,attrib
 pack job_outfits.glb -tu normal,attrib
 pack car.glb     -tu normal,attrib
 pack btr.glb     -tu normal
+# the vehicles made from numbers (blender/build_fleet.py)
+for car in mtz80 vaz2106 uaz452 gaz53; do pack veh_$car.glb -tu normal -ts normal,attrib 0.5; done
 pack trees.glb   -tu normal
 pack sacks.glb   -tu normal
 # the small life of the map (blender/build_life_props.py, build_life_animals.py)
