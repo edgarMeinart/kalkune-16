@@ -308,10 +308,10 @@ def papers(g, W=1.7, H=1.15, low=1.0, key='p'):
             w, t = 0.15 + 0.07 * h01(key, k, 'w'), h01(key, k)
             if t < 0.86:
                 y, hh, a = low + 0.06 + row * 0.27 + 0.03 * h01(key, k, 'y'), 0.20, 0.16 * (h01(key, k, 'a') - 0.5)
-                c, s, z = math.cos(a), math.sin(a), 0.078 + 0.004 * (k % 3)
+                c, s, z = math.cos(a), math.sin(a), 0.078 + 0.012 * (k % 3)
                 P = [(x + c * p - s * q, y + s * p + c * q, z) for p, q in ((0, 0), (w, 0), (w, hh), (0, hh))]
                 g.quad(P, METAL, vary(paint(('#d8d3c3', '#cfcab9', '#d9d9d6', '#c8bd9e')[k % 4]), key, k))
-                m = [(x + c * p - s * q, y + s * p + c * q, z + 0.003) for p, q in ((0.02, 0.09), (w - 0.02, 0.09), (w - 0.02, hh - 0.02), (0.02, hh - 0.02))]
+                m = [(x + c * p - s * q, y + s * p + c * q, z + 0.006) for p, q in ((0.02, 0.09), (w - 0.02, 0.09), (w - 0.02, hh - 0.02), (0.02, hh - 0.02))]
                 if t < 0.5:
                     g.quad(m, METAL, paint('#6c675e' if t < 0.3 else '#3e4246'))           # a photo
             x += w + 0.03
@@ -574,7 +574,7 @@ def memorial(g):
     for text, y, h in (('1941 - 1945', 1.95, 0.12), ('KRITUSAJIEM', 1.66, 0.10)):
         b = Shape()
         things._name_plate(b, text, y, h)
-        g.add(b, 0, 0, -1.145 + 0.018 * (1.95 - y), pitch=-0.03 * 0)
+        g.add(b, 0, 0, -1.145 + 0.018 * (1.95 - y))
     for s in (-1, 1):
         k = Kit()
         k.box(-0.75, 0.05, -0.16, 0.75, 0.95, 0.16, CONCRETE, vary(gran, s, 'n'), skip='y')
@@ -836,7 +836,7 @@ def heli_tail(g):
         g.sheet(f if s > 0 else f[::-1], METAL, paint('#5c6250'), t=0.03)
     for k in range(3):
         a = 2.094 * k + 0.4
-        g.beam((7.05, 2.75, 0.22), (7.05 + 1.85 * math.cos(a), 2.75 + 1.85 * math.sin(a), 0.24 + 0.1 * (k == 1)), 0.26, 0.03, METAL, paint('#c6b23c' if False else '#4a4d49'), up=(0, 0, 1))
+        g.beam((7.05, 2.75, 0.22), (7.05 + 1.85 * math.cos(a), 2.75 + 1.85 * math.sin(a), 0.24 + 0.1 * (k == 1)), 0.26, 0.03, METAL, paint('#4a4d49'), up=(0, 0, 1))
     g.rod((7.05, 2.75, 0.0), (7.05, 2.75, 0.30), 0.14, METAL, paint('#3a3c38'), 8)
     g.hit(-0.3, 0.1, -0.5, 2.4, 1.2, 0.5)
     g.hit(2.4, 0.35, -0.38, 6.2, 1.25, 0.38)
@@ -869,7 +869,6 @@ def slide(g):
         for s in (-1, 1):
             f = [(s * 0.25, y0 - 0.02, z0), (s * 0.25, y1 - 0.02, z1), (s * 0.25, y1 + 0.15, z1), (s * 0.25, y0 + 0.15, z0)]
             g.sheet(f[::-1] if s > 0 else f, METAL, b, t=0.02)
-        w = Kit()
         g.hits.append(np.array([(-0.27, y0 - 0.1, z0), (0.27, y0 - 0.1, z0), (0.27, y1 - 0.1, z1), (-0.27, y1 - 0.1, z1), (-0.27, y0, z0), (0.27, y0, z0), (0.27, y1, z1), (-0.27, y1, z1)], float))
     g.rod((0, -0.2, 2.9), (0, 0.33, 2.9), 0.025, METAL, b, 6)
 
@@ -1177,7 +1176,7 @@ class Scene:
             for m in range(len(prof) - 1):
                 f = [a[m], b[m], b[m + 1], a[m + 1]]
                 n = np.cross(np.subtract(f[1], f[0]), np.subtract(f[2], f[0]))
-                self.soil.quad(f if n[1] > 0 else f[::-1], mat, vary(t, self.key, k, m), uv=[(p[0] / SCALE[mat], p[2] / SCALE[mat]) for p in (f if n[1] > 0 else f[::-1])])
+                self.soil.quad(f if n[1] > 0 else f[::-1], mat, vary(t, self.key, k, m, by=0.07), uv=[(p[0] / SCALE[mat], p[2] / SCALE[mat]) for p in (f if n[1] > 0 else f[::-1])])
 
     def shore(self, reach=25.0):
         """(z of the edge of the water before the scene (-z), its level over the scene, its width there)."""
@@ -1197,11 +1196,11 @@ class Scene:
 
     def part(self):
         """No two faces in one plane: of two that look at each other the smaller one goes when it lies wholly in the other
-        (nobody sees it), else it comes out by 4 mm."""
-        for turn in range(5):
+        (nobody sees it), else it comes out by 6 mm."""
+        for turn in range(12):
             at = [(m, k) for m in self.g.by.values() for k in range(len(m['F']))]
             faces = [('', [m['V'][q] for q in m['F'][k]]) for m, k in at]
-            pairs = ds.coplanar(faces, tol=0.003)
+            pairs = ds.coplanar(faces, tol=0.0045)
             if not pairs:
                 return 0
             gone, moved = set(), set()
@@ -1216,7 +1215,7 @@ class Scene:
                 moved.add(small)
                 m, k = at[small]
                 u = n[0 if small == a else 1]
-                u = u / np.linalg.norm(u) * (0.004 + 0.002 * turn)
+                u = u / np.linalg.norm(u) * (0.006 + 0.0023 * turn)
                 for q in m['F'][k]:
                     m['V'][q] = tuple(np.add(m['V'][q], u).tolist())
             drop = {}
@@ -2098,6 +2097,227 @@ def scene_lookout(s):
     s.patch(-0.6, 1.4, 5.6, 5.0, 0, DIRT, '#6b5c42', 0.03)
     s.strip([(0, 6), (1.2, 11), (4, 17)], 0.5, DIRT, '#6b5c42', 0.03)
     s.free(6.5, -0.5, 1)
+
+
+def hoist(g):
+    """Three poles with a chain, an engine of a Zhiguli on it."""
+    for k in range(3):
+        a = 2.094 * k + 0.3
+        g.rod((1.15 * math.cos(a), -0.1, 1.15 * math.sin(a)), (0.05 * math.cos(a), 2.6, 0.05 * math.sin(a)), 0.045, WOOD, vary((0.8, 0.74, 0.66), k), 6)
+        g.hit(1.0 * math.cos(a) - 0.06, 0, 1.0 * math.sin(a) - 0.06, 1.0 * math.cos(a) + 0.06, 1.2, 1.0 * math.sin(a) + 0.06)
+    g.rod((0, 2.5, 0), (0, 1.25, 0), 0.014, METAL, paint('#3a3c3d'), 4, cap=False)
+    g.box(-0.30, 0.72, -0.17, 0.26, 1.10, 0.17, RUST, (1.4, 1.3, 1.3))
+    g.box(-0.24, 1.09, -0.10, 0.20, 1.26, 0.13, METAL, paint('#5f6466'), skip='y')
+    g.box(0.25, 0.80, -0.13, 0.52, 1.04, 0.13, METAL, paint('#7d8183'), skip='x')
+    g.wheel(-0.33, 0.90, -0.02, 0.02, 0.12, METAL, paint('#4a4d4e'), 10)
+    g.hit(-0.35, 0.6, -0.2, 0.5, 1.3, 0.2)
+
+
+def bench_vice(g):
+    """A workbench with a vice, tools and a lamp of a car on it."""
+    for x in (-0.8, 0.8):
+        for z in (-0.25, 0.25):
+            g.box(x - 0.04, -0.1, z - 0.04, x + 0.04, 0.80, z + 0.04, WOOD, (0.7, 0.66, 0.6), skip='y')
+    for k in range(3):
+        g.box(-0.95, 0.795, -0.33 + 0.22 * k, 0.95, 0.845, -0.12 + 0.22 * k, WOOD, vary((0.72, 0.66, 0.58), k))
+    g.box(-0.85, 0.20, -0.27, 0.85, 0.23, 0.27, WOOD, (0.68, 0.62, 0.55))
+    b = paint('#2f4a63')
+    g.box(0.52, 0.84, -0.02, 0.72, 0.98, 0.16, METAL, b, skip='y')
+    g.box(0.50, 0.975, 0.02, 0.74, 1.06, 0.07, METAL, vary(b, 1))
+    g.box(0.50, 0.975, 0.11, 0.74, 1.06, 0.155, METAL, vary(b, 2))
+    g.rod((0.62, 0.95, 0.15), (0.62, 0.95, 0.36), 0.014, METAL, paint('#8d9292'), 5)
+    for k, (x, z, a) in enumerate(((-0.6, 0.1, 0.3), (-0.35, -0.1, 1.1), (-0.1, 0.12, -0.4))):
+        g.rod((x - 0.12 * math.cos(a), 0.858, z - 0.12 * math.sin(a)), (x + 0.12 * math.cos(a), 0.858, z + 0.12 * math.sin(a)), 0.011, METAL, vary(paint('#8d9292'), k), 5)
+    g.tube(-0.70, -0.15, 0.84, 1.0, 0.07, 0.07, METAL, paint('#8a3b2c'), n=9)
+    for k in range(3):
+        g.box(-0.55 + 0.42 * k, 0.228, -0.16, -0.25 + 0.42 * k, 0.42, 0.14, METAL, vary(paint(('#5a5f4a', '#6b6f72', '#7a5a3a')[k]), k), skip='y')
+    g.hit(-0.95, 0, -0.34, 0.95, 0.85, 0.34)
+
+
+def car_seat(g, key):
+    t = paint(('#3a2f2a', '#2c3440')[int(2 * h01(key))], CANVAS)
+    g.box(-0.27, 0.0, -0.05, 0.27, 0.20, 0.47, CANVAS, t, skip='y')
+    b = Kit()
+    b.box(-0.26, 0.0, -0.07, 0.26, 0.62, 0.07, CANVAS, vary(t, 1))
+    b.box(-0.14, 0.61, -0.05, 0.14, 0.78, 0.05, CANVAS, vary(t, 2), skip='y')
+    g.add(b, 0, 0.14, -0.05, pitch=-0.28)
+    g.hit(-0.27, 0, -0.1, 0.27, 0.22, 0.47)
+
+
+def scene_garages(s):
+    """The lanes between the rows of garages: oil, an engine on three poles, a bench, seats round a barrel where men sat each evening.
+    `lanes` [x], `half` their half length, `link` a way to the road [[x, z], …] in the world."""
+    H = s.row.get('half', 23.0)
+    lanes = s.row.get('lanes', [0.0])
+    for x in lanes:
+        s.strip([(x, -H - 3), (x + 0.3, -H / 2), (x - 0.3, 0), (x + 0.2, H / 2), (x, H + 5)], 3.6, DIRT, '#5c5344', 0.03)
+    if len(lanes) > 1:
+        s.strip([(min(lanes) - 2, H + 4.2), (max(lanes) + 2, H + 4.2)], 2.2, DIRT, '#574e40', 0.045)
+    if s.row.get('link'):
+        a, b = math.cos(s.yaw), math.sin(s.yaw)
+        P = [(a * (x - s.x) - b * (z - s.z), b * (x - s.x) + a * (z - s.z)) for x, z in s.row['link']]
+        for o in (-0.85, 0.85):
+            s.strip([(x + o, z + 0.3 * o) for x, z in P], 0.5, MUD, '#54483a', 0.055)
+    for n, x in enumerate(lanes):
+        r = lambda *k: h01(s.key, n, *k)
+        m = 1 if r('side') < 0.5 else -1
+        z = (r('z') - 0.5) * H
+        s.put(hoist, x + m * 1.6, z, r('a') * 6, r=0.8)
+        s.patch(x + m * 1.6, z, 1.1, 0.9, r('b') * 3, MUD, '#211d1a', 0.05)
+        s.put(bench_vice, x - m * 2.6, z + 1.4, math.pi / 2 * m, r=0.4)
+        for k in range(3):
+            scrap_tyre(s.g, x + m * 2.9, s.h(x + m * 2.9, z - 3) + 0.19 * k - 0.02, z - 3 + 0.05 * k, (s.key, n, k))
+        s.inst('barrel', x - m * 2.9, z - 2.3, r('bar') * 6)
+        s.inst('yt_scrap', x + m * 2.6, z + 5.2, r('sc') * 6)
+        s.put(lambda g: g.beam((-0.65, 0.03, 0), (0.65, 0.42, 0), 0.95, 0.03, METAL, paint(('#7a2a22', '#c9c2a8', '#2f4a6a')[n % 3])), x - m * 3.0, z + 4.4, 1.3 * m)      # a bonnet
+        if n == len(lanes) // 2:
+            q = -z / abs(z or 1) * H * 0.45
+            s.inst('barrel', x, q, 1.0)
+            for k in range(4):
+                a = 1.5708 * k + 0.4
+                if k < 2:
+                    s.put(car_seat, x + 1.25 * math.sin(a), q + 1.25 * math.cos(a), a + math.pi, key=(s.key, k))
+                else:
+                    s.put(crate, x + 1.3 * math.sin(a), q + 1.3 * math.cos(a), a, key=(s.key, k), L=0.5, H=0.35, W=0.35, hexa='#7c6a4c')
+            s.put(text_board, x + 2.6, H + 7.0, 0.1, text='GARĀŽAS', y=1.9, h=0.2)
+        s.free(4.5, x, z)
+        s.free(4.5, x, z + 8)
+        s.free(4.5, x, z - 8)
+
+
+def scene_farm(s):
+    """The yard of a house that stands alone in the fields: what each such yard has (a well, wood, the dog's house, beds) and one sign of
+    its last days. The front wall of the house is at z = -4. `L` = its length, `way` = the path to the road [[x, z], …] in the world."""
+    L, r = s.row.get('L', 10.0), lambda *k: h01(s.key, *k)
+    m = 1 if r('side') < 0.5 else -1
+    gone, taken = [], list(s.c.keep.points)
+
+    def free(x, z, d=1.2):
+        p = np.array([s.world(x, z)])
+        ok = not (s.c.keep.house(p, d)[0] or s.c.keep.road(p, 0.6)[0]) and all(math.hypot(p[0, 0] - a, p[0, 1] - b) > d + e for a, b, e in taken) and all(math.hypot(x - a, z - b) > d + e for a, b, e in gone)
+        if ok:
+            gone.append((x, z, d))
+        return ok
+
+    def inst(name, x, z, yaw=0.0, d=1.2, **kw):
+        if free(x, z, d):
+            s.inst(name, x, z, yaw, **kw)
+            return True
+    s.patch(0, -0.6, min(6.0, L / 2 + 0.6), 3.0, 0, DIRT, '#6b5b44', 0.03)
+    gone.append((0.0, -2.0, 1.6))                                # the way to the door
+    a, b = math.cos(s.yaw), math.sin(s.yaw)
+    P = [(a * (x - s.x) - b * (z - s.z), b * (x - s.x) + a * (z - s.z)) for x, z in s.row.get('way') or ()]
+    gone += [(x, z, 0.7) for x, z in (ds_dense(P, 1.0) if P else ())]
+    inst('yt_well', m * (L / 2 + 2.5), 1.6, 0.4 * (r('w') - 0.5), 1.4)
+    inst('yt_woodpile', -m * (L / 2 + 2.6), -1.2, 0.1, 1.7)
+    inst('yt_dog_house', m * 3.4, -1.8, 0.5 * m, 1.0)
+    inst('yt_bench', -m * 2.6, -2.9, 0.0, 0.9)
+    inst('yt_clothes_line', -m * 5.4, 4.2, 0.2 * m, 2.4)
+    extras = ['yt_scrap', 'yt_compost', 'yt_rabbit_hutch', 'yt_bath_tub', 'yt_table', 'yt_timber_pile', 'cart', 'yt_trailer', 'yt_concrete_rings', 'yt_grill']
+    for k in range(4):
+        name = extras[int((r('first') + 0.1 * k * 3) * len(extras)) % len(extras)]
+        inst(name, m * (4.5 + 3.2 * k) * (1 if k % 2 else -1), 3.2 + 2.6 * (k // 2) + r(k, 'z'), 6.28 * r(k, 'yaw'), 1.9)
+    inst('yt_outhouse', -m * (L / 2 + 6.5), 1.0, 1.571 * m, 1.2)
+    bx = m * 3.2
+    if free(bx, 9.5, 3.2):                                       # the beds
+        s.patch(bx, 9.5, 3.9, 3.0, 0, DIRT, '#66573f', 0.03, square=0.85)
+        for q in range(3):
+            s.patch(bx, 7.6 + 1.9 * q, 3.2, 0.6, 0, DIRT, '#3b2e22', 0.075, square=0.8)
+            for e in (-2.2, -0.7, 0.8, 2.3):
+                s.inst(('yb_haulm', 'yb_cabbage', 'yb_stakes', 'yb_dill')[int(4 * r(q, 'bed'))], bx + e, 7.6 + 1.9 * q, e, dy=0.04)
+        if r('crow') < 0.5:
+            s.inst('scarecrow', bx, 11.6, 0.2)
+    if r('hives') < 0.35:
+        for k in range(4):
+            inst('yt_beehive', -m * (7.0 + 1.6 * k), 8.0 + 0.5 * (k % 2), 0.1 * k, 0.7)
+    end = r('end')
+    if end < 0.3 and free(-m * 2.4, 7.6, 1.5):                   # two graves under the apple tree
+        for k in range(2):
+            s.put(grave, -m * (1.8 + 1.5 * k), 7.6, 0.1, key=(s.key, k), s=0.95)
+        s.patch(-m * 2.5, 7.6, 2.1, 1.7, 0, DIRT, '#6a5a43', 0.03)
+    elif end < 0.55 and free(1.0, 3.2, 1.3):                     # packed, never left
+        for k in range(4):
+            s.put(suitcase if k % 2 else bundle, 0.4 + 0.5 * k, 3.0 + 0.4 * (k % 2), 1.7 * k, key=(s.key, k))
+        s.patch(1.0, 3.2, 1.6, 1.0, 0, DIRT, '#6b5b44', 0.03)
+    elif end < 0.8:                                              # it was defended
+        sandbags(s.g, [(-1.6, -0.2), (-0.9, 0.6), (1.4, 0.7)], 5, s.key, s.h)
+        s.put(crate, 1.9, -0.6, 0.3, key=s.key, r=0.3)
+    else:                                                        # a mattress was carried out and burnt
+        s.put(mattress, 2.2 * m, 2.4, 0.6, key=s.key, dy=0.02)
+        s.patch(2.2 * m, 2.4, 1.6, 1.3, 0, DIRT, '#1f1c1a', 0.03)
+    for o in (-0.8, 0.8) if P else ():
+        s.strip([(x + o * (0.5 if k == 0 else 1), z) for k, (x, z) in enumerate(P)], 0.42, DIRT, '#6b5b44', 0.03)
+    s.free(4.0, 0, 0)
+    s.free(3.5, bx, 9.5)
+
+
+def stall(g, key, kind=0, hexa='#7a7f55'):
+    """A stall of a door on two boxes under a tarpaulin; kind: 0 jars and food, 1 clothes and boots, 2 tools, radio, batteries."""
+    for x in (-0.7, 0.7):
+        b = Kit()
+        crate(b, (key, x), L=0.5, H=0.62, W=0.55, hexa='#8a7a5c', lid=False)
+        g.add(b, x, 0, 0)
+    d = Kit()
+    door_leaf(d, (key, 'door'))
+    d.hits = []
+    g.add(d, -1.0, 0.655, 0.0, math.pi / 2, pitch=1.5708)
+    g.hit(-1.02, 0, -0.42, 1.02, 0.69, 0.42)
+    y, r = 0.69, lambda *k: h01(key, *k)
+    if kind == 0:
+        for k in range(14):
+            x, z = -0.85 + 0.13 * k + 0.03 * r(k), -0.18 + 0.30 * r(k, 'z')
+            if k % 5 == 4:
+                g.box(x - 0.05, y - 0.005, z - 0.04, x + 0.05, y + 0.07, z + 0.04, METAL, paint('#a9a9a4'), skip='y')
+            else:
+                c = paint(('#6b7a3a', '#8a2f22', '#a07a2e', '#5a3030')[int(4 * r(k, 'c'))])
+                g.tube(x, z, y - 0.005, y + 0.15, 0.045, 0.045, METAL, c, n=8, cap=False)
+                g.tube(x, z, y + 0.15, y + 0.17, 0.035, 0.035, METAL, paint('#b8b4a4'), n=8)
+    elif kind == 1:
+        for k in range(5):
+            b = Kit()
+            bag(b, 0, 0, 0, 0, (key, k), 0.38, 0.07 + 0.05 * r(k), 0.30, ('#5b4a5e', '#6a6f5a', '#7c5345', '#4a5560', '#8d8676')[k])
+            g.add(b, -0.78 + 0.36 * k, y - 0.005, 0.02 * k, 0.3 * (r(k, 'y') - 0.5))
+        for k in range(3):                                     # boots before the stall
+            for q in (-0.06, 0.06):
+                x = -0.5 + 0.45 * k + q
+                g.box(x - 0.045, 0, 0.52, x + 0.045, 0.09, 0.78, METAL, paint('#2a211b'), skip='y')
+                g.box(x - 0.045, 0.085, 0.52, x + 0.045, 0.30, 0.64, METAL, paint('#2f251e'), skip='y')
+    else:
+        g.box(-0.85, y - 0.005, -0.15, -0.45, y + 0.24, 0.05, METAL, paint('#5a3b2a'), skip='y')                # a radio
+        g.box(-0.82, y + 0.05, 0.048, -0.62, y + 0.20, 0.058, METAL, paint('#a89a6a'), skip='z')
+        g.rod((-0.5, y + 0.23, -0.1), (-0.35, y + 0.75, -0.12), 0.005, METAL, paint('#b0b4b4'), 4)
+        for k in range(8):
+            g.box(-0.25 + 0.07 * k, y - 0.005, -0.1, -0.20 + 0.07 * k, y + 0.06, 0.0, METAL, paint(('#a9852e', '#2b2d2c')[k % 2]), skip='y')
+        for k in range(4):
+            a = 0.3 + 0.5 * r(k)
+            x = -0.15 + 0.28 * k
+            g.rod((x - 0.1 * math.cos(a), y + 0.012, 0.2 - 0.1 * math.sin(a)), (x + 0.1 * math.cos(a), y + 0.012, 0.2 + 0.1 * math.sin(a)), 0.012, METAL, vary(paint('#8d9292'), k), 5)
+        g.box(0.62, y - 0.005, -0.18, 0.9, y + 0.16, 0.12, METAL, paint('#4d5138'), skip='y')
+    t = paint(hexa, CANVAS)
+    for x in (-1.15, 1.15):
+        for z, h in ((-0.75, 1.95), (0.75, 2.2)):
+            g.rod((x, -0.2, z), (x * 1.01, h, z), 0.022, WOOD, (0.85, 0.8, 0.72), 5)
+            g.hit(x - 0.04, 0, z - 0.04, x + 0.04, h, z + 0.04)
+    for k in range(4):
+        x0, x1 = -1.3 + 0.65 * k, -0.65 + 0.65 * k
+        s0, s1 = (0.10 * math.sin(math.pi * q / 4) for q in (k, k + 1))
+        g.sheet([(x0, 2.22 - s0, 0.95), (x1, 2.22 - s1, 0.95), (x1, 1.96 - s1, -0.9), (x0, 1.96 - s0, -0.9)], CANVAS, vary(t, key, k))
+
+
+def scene_barter(s):
+    """The place where the street trades since money is worth nothing: three stalls, a drum with a fire, benches, a board with what is wanted."""
+    for k, (x, z, yw, c) in enumerate(((-3.4, 0.2, 0.35, '#4d6b7a'), (0.0, -1.3, 0.0, '#7a7f55'), (3.4, 0.0, -0.4, '#8a5a3a'))):
+        s.put(stall, x, z, yw, key=(s.key, k), kind=k, hexa=c, r=0.5)
+    s.inst('barrel', 0.4, 2.6, 0.5)
+    s.inst('yt_bench', -2.0, 3.6, 2.7)
+    s.inst('yt_bench', 2.6, 3.7, -2.7)
+    s.put(papers, -5.6, 2.2, 0.8, key=s.key, W=1.3, H=0.9)
+    s.put(text_board, 0.0, -2.6, 0.0, text='MAIŅA', y=2.65, h=0.26)
+    s.put(barrow, 5.2, 2.4, 2.2, key=s.key)
+    s.inst('sacks', -4.9, -1.2, 0.6)
+    s.put(crate, 1.9, -2.2, 0.2, key=(s.key, 7), hexa='#7c6a4c')
+    s.patch(0, 0.8, 6.2, 3.9, 0, DIRT, '#6b5b44', 0.03)
+    s.free(5.5, 0, 0.5)
 
 
 SCENES = {k[6:]: v for k, v in list(globals().items()) if k.startswith('scene_')}
