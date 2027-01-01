@@ -114,9 +114,9 @@ def stack(kit, n):
     obox(kit.col, fr, -L / 2, L / 2, -HALF, HALF, 0.0, top, CONCRETE)
     if steps:
         e = -1 if steps == 'w' else 1
-        x0, x1 = e * L / 2, e * (L / 2 + ext + 0.1)
+        x0, x1 = e * L / 2, e * (L / 2 + (top + 0.12) * run / LAYER)      # to the ground: the first step alone is too high for a player
         c = [(x0, -HALF), (x1, -HALF), (x1, HALF), (x0, HALF)]
-        hexa(kit.col, [fr.P(*q, -0.3) for q in c] + [fr.P(*q, v) for q, v in zip(c, (top, 0.2, 0.2, top))], CONCRETE, (1, 1, 1))
+        hexa(kit.col, [fr.P(*q, -0.3) for q in c] + [fr.P(*q, v) for q, v in zip(c, (top, -0.12, -0.12, top))], CONCRETE, (1, 1, 1))
         kit.clear.append(fr.box(min(x0, x1) - 3.0, max(x0, x1) + 3.0, -HALF, HALF))
     kit.clear.append(fr.box(west - 0.6, east + 0.6, -HALF - 1.0, HALF + 1.0))
 
