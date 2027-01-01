@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2027-01-01
+
+- Eight guns are modelled here: АКМ, СКС, the Mosin rifle with the PU, ТОЗ-34, Сайга-12, ППШ-41, ДП-27 and РГ-6, with their own poses and reloads of the arms. They are for the new game. [Details](changelog/2027-01-01-gun-models.md)
+
 ## 2026-12-31
 
 - The files of the new zombies are in `web/public/`, with libraries of clips that fit them. [Details](changelog/2026-12-31-zombies-published.md)

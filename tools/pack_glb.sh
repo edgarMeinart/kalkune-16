@@ -47,6 +47,7 @@ pack lights.glb  -tu normal,attrib
 pack c4.glb      -tu color,normal,attrib
 pack weapons.glb -tu color,normal,attrib
 pack arsenal.glb -tu color,normal,attrib
+pack arsenal2.glb -tu color,normal,attrib
 pack attachments.glb -tu color,normal,attrib
 pack car.glb     -tu normal,attrib
 pack btr.glb     -tu normal

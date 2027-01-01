@@ -46,3 +46,6 @@ RPK-74M, PKP Pecheneg and M249 clips: the AK-74M clips above (LokitoBlu), moved 
 First-person arms (hands and jacket sleeves of the Mixamo character Ch08): "AK74U | FREE ANIMATION." by
   Alexander_Ovelar, https://sketchfab.com/3d-models/ak74u-free-animation-2ab66220c48b465e9501067667965569
   (fitted onto the bones of the game characters)
+AKM, SKS, Mosin-Nagant 1891/30 with the PU, TOZ-34, Saiga-12, PPSh-41, DP-27 and RG-6 (arsenal2.glb): modelled for this game
+  (blender/build_guns.py), no outside model or texture. Their clips are made for this game, with the sway of the AK-74M clips above
+  (LokitoBlu); the AKM and the Saiga-12 use the AK-74M clips

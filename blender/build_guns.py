@@ -3,7 +3,9 @@
     blender -b -P blender/build_guns.py            all guns: textures, data/glb/arsenal2.glb, previews
     GUNS_ONLY=w_akm,w_sks                          only these (previews, no GLB)
     GUNS_FAST=1                                    no textures: the previews show the source materials (20 s for a gun)
-    GUNS_VIEWS=side,eye                            only these previews: left, side, quarter, rear, top, front, eye, parts, or x,y,z,size:name (mm, a close-up)
+    GUNS_BAKE=w_ppsh                               all guns and the GLB, but only these get new textures: the others keep those of blender/tex/props
+    GUNS_VIEWS=side,eye                            only these previews: left, side, quarter, rear, top, front, eye, parts, or x,y,z,size[,dx,dy,dz]:name (mm, a close-up);
+                                                   + before a view: the moving parts stand at the end of their way
 
 blender/weapons/<root>.py has `model()` with the tools of blender/weapons/gun_kit.py. It makes the parts (`take`) and returns, in mm in
 the weapon frame, what blender/weapons/README.md asks for: muzzle, sight, eye, mounts, rail, grips (+ lens, sight_iron, eye_iron for a
@@ -22,12 +24,13 @@ import gun_kit as G
 A, P = G.A, G.P
 link, bbox, select_only = P['link'], P['bbox'], P['select_only']
 GUNS = ['w_akm', 'w_sks', 'w_mosin', 'w_toz34', 'w_saiga12', 'w_ppsh', 'w_dp27', 'w_gl6']
+BAKE = [r for r in os.environ.get('GUNS_BAKE', '').split(',') if r]
 ONLY = [r for r in os.environ.get('GUNS_ONLY', '').split(',') if r]
 FAST = os.environ.get('GUNS_FAST') == '1'
 VIEWS = [v for v in os.environ.get('GUNS_VIEWS', 'side,left,quarter,rear,top,eye').split(';' if ';' in os.environ.get('GUNS_VIEWS', '') or ':' in os.environ.get('GUNS_VIEWS', '') else ',') if v]
 RES = (2048, 1024, 1024)
 CUT = 300.0        # mm: no chart of the atlas is longer
-HIDDEN = ('clip',)      # parts that the game shows only for a moment
+HIDDEN = ('clip', 'round')      # parts that the game shows only for a moment
 
 
 def build(root):
@@ -97,6 +100,7 @@ def sights(parts, info):
         far = (Vector(info['lens']['pos']) - a).length - 2e-4 if optic else 3.0
         up = Vector((0, 0, 0 if optic else 4e-4))
         way = Vector((0, 1, 0)) if optic else (b - a).normalized()
+        tip = False
         for ob in parts:
             if ob['role'] in HIDDEN or (who == 'irons' and ob['role'] == 'scope'):
                 continue
@@ -104,14 +108,17 @@ def sights(parts, info):
             hit = t.ray_cast(a + up, way, far)
             if hit[0] is not None:
                 print(f'  BAD the {who} are blocked by {ob["role"]} at {[round(c * 1000, 1) for c in hit[0]]}')
-            if not optic and ob['role'] == 'body':
-                h = t.ray_cast(b - Vector((0, 0.02, 3e-4)), Vector((0, 1, 0)), 0.04)
-                print(f'  {"ok " if h[0] is not None else "BAD"} the tip of the front sight is at the point `{aim}`')
+            tip |= t.ray_cast(b - Vector((0, 0.02, 3e-4)), Vector((0, 1, 0)), 0.04)[0] is not None
+        if not optic:
+            print(f'  {"ok " if tip else "BAD"} the tip of the front sight is at the point `{aim}`')
 
 
 def texture(r):
     parts, root = r['parts'], r['root'].name
     A['unwrap'](parts, CUT, 8)
+    if BAKE and root not in BAKE:
+        paint(parts, root, {k: os.path.join(P['TEX'], f'{root}_{n}') for k, n in (('col', 'color.jpg'), ('orm', 'orm.png'), ('nrm', 'normal.png'))})
+        return
     # one joined copy: Blender lays the margin of each baked object over the charts of the others. Parts that move stand apart,
     # so that the shadow of the closed bolt is not on the open one
     copies = []
@@ -128,11 +135,34 @@ def texture(r):
     P['FAST'] = False
     paths = P['bake'](one, root, RES)
     bpy.data.objects.remove(one, do_unlink=True)
+    # without free memory on the graphics card Cycles writes an empty picture and only logs an error
+    a = bpy.data.images.load(paths['orm'])
+    mean = P['pixels'](a)[..., :3].mean((0, 1))
+    bpy.data.images.remove(a)
+    if min(mean) < 0.02:
+        raise SystemExit(f'{root}: an empty map {mean}: is the memory of the graphics card full?')
+    paint(parts, root, paths)
+
+
+def paint(parts, root, paths):
     m = P['export_material'](root, paths)
     for ob in parts:
         ob.data.materials.clear()
         ob.data.materials.append(m)
         ob.data.polygons.foreach_set('material_index', [0] * len(ob.data.polygons))
+
+
+def stand(r, opened):
+    """The moving parts at rest, or at the end of their way with the hidden parts shown."""
+    for o in r['parts']:
+        o.hide_render = o['role'] in HIDDEN and not opened
+        m = Matrix()
+        if opened and 'hinge' in o and 'travel' in o:
+            at = Matrix.Translation(Vector(o['hinge']))
+            m = at @ Matrix.Rotation(math.radians(o['travel']), 4, Vector(o['axis']) if 'axis' in o else 'X') @ at.inverted()
+        elif opened and 'travel' in o and o['role'] == 'bolt':
+            m = Matrix.Translation((0, -o['travel'], 0)) @ Matrix.Rotation(math.radians(o['lift'] if 'lift' in o else 0), 4, 'Y')
+        o.matrix_world = m
 
 
 def preview(results):
@@ -165,7 +195,12 @@ def preview(results):
             lo_.rotation_euler = (c - lo_.location).to_track_quat('-Z', 'Y').to_euler()
             lo_.data.energy, lo_.data.size = pw * 0.30, sz * 0.9
         for v in VIEWS:
+            opened = v.startswith('+')
+            v = v.lstrip('+')
+            if v == 'irons' and 'eye_iron' not in r['info']:
+                continue
             at, tag = c, v
+            stand(r, opened)
             sc.render.resolution_x, sc.render.resolution_y = 1800, 620
             cam.data.type = 'ORTHO'
             cam.data.ortho_scale = max(size.y * 1.04, size.z * 1.06 * 1800 / 620)
@@ -200,8 +235,7 @@ def preview(results):
             sc.render.filepath = p
             bpy.ops.render.render(write_still=True)
             print('  preview', p, flush=True)
-            for o in r['parts']:
-                o.hide_render = o['role'] in HIDDEN
+        stand(r, False)
     for o in sc.objects:
         o.hide_render = False
     for lo_, *_ in lights:

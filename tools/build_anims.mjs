@@ -12,6 +12,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { FPS, Pose, THREE, readFile, retargeter, sample, skeleton, writeClips } from './anim_lib.mjs';
 import { grasper } from './grasp.mjs';
+import { gunClips } from './gun_clips.mjs';
+import { GUNS } from './gun_moves.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const V = (x, y, z) => new THREE.Vector3(x, y, z), Q = THREE.Quaternion;
@@ -248,9 +250,20 @@ function build(body, file) {
     }, LOWER);
   }
 
+  // ---- the guns that are modelled by us: their poses and clips (gun_moves.mjs)
+  const ours = gunClips(body, S, C, chars, { grip: G_REF, arm });
+  for (const [name, frames] of Object.entries(ours.frames)) out[name] = { frames, only: ours.only };
+  Object.assign(C, ours.tracks);
+  for (const [id, { fps, clips }] of Object.entries(ours.parts)) {
+    const into = ((parts[id] ??= { fps, clips: {} }));
+    // the way of the gun is for each body, the parts are the same for both
+    for (const [name, c] of Object.entries(clips)) into.clips[name] = { ...c, W: { ...(body === 'f' ? into.clips[name]?.W : {}), ...c.W } };
+  }
+  const held = [...guns, ...Object.keys(ours.parts).filter((id) => !guns.some((g) => g.id === id)).map((id) => ({ id, cls: GUNS[id].cls ?? 'rifle' }))];
+
   // ---- the gun in a run: the hands on the gun as in Aim_<w>, the gun across the chest, the chest of the sprint
   const run = C.Sprint, chest0 = idle.fk().spine_03;
-  for (const g of guns) {
+  for (const g of held) {
     const at = CARRY[g.cls], aim = C[`Aim_${g.id}`];
     if (!at || !aim) continue;
     const A = idle.clone(), still = sample(S, aim, 0);
@@ -337,7 +350,7 @@ function build(body, file) {
   // place of AimProne_<w>, turns its magazine to the left hand and moves only half as much
   const guns3 = {}, mat = (p, q) => new THREE.Matrix4().compose(p, q, V(1, 1, 1)), of = (o) => mat(o.p, o.q);
   const split = (m) => { const p = V(0, 0, 0), q = new Q(); m.decompose(p, q, V(0, 0, 0)); return { p, q }; };
-  for (const g of guns) {
+  for (const g of held) {
     const lies = C[`AimProne_${g.id}`];
     if (!lies || !parts[g.id]) continue;
     const upper = (P, c, t) => { const F = sample(S, c, t); for (const n in c.tracks) P.q[n].copy(F.q[n]); return P; };
@@ -560,6 +573,8 @@ export async function buildAll() {
     thrown[body] = res[body].thrown;
   }
   writeFileSync(`${ROOT}web/public/anims_meta.json`, JSON.stringify({ speeds, turn: TURN, rung: RUNG, sills: SILLS, car, prone, charge, throw: thrown }));
+  writeFileSync(`${ROOT}web/public/chars_meta.json`, JSON.stringify(chars, null, 1));
+  writeFileSync(`${ROOT}web/public/weapon_anims.json`, JSON.stringify(parts));
   return res;
 }
 
