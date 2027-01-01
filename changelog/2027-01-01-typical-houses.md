@@ -47,6 +47,7 @@ After these pictures the stair halls got more light by day, the house 18 a warme
 - The bot of `tools/walk.mjs` (the player of the game with the real physics) went from the road to the door, up the stairs to the highest storey and into the flats, by one entrance of each house: 55 of 55 rooms in the houses 18, 19 and 17, 44 of 44 in 12, 33 of 33 in 6, 8, 10 and 16. A hole of a rocket came and went.
 - The bot went down to the basements of the houses 6, 10 and 18. In the house 6 the new lawn beside the roads first lay across the stairs of the basement. The builder now cuts the ground of the roads at each basement. The way was proved with the lawn taken out of the made tile.
 - `tools/check_detail.py` on GitHub (run 53160645835): 0 faults in the tiles 19,8, 18,7 and 19,7, one gap in 17,7 (house 6). The gap, the lawn, the light, the colour and the red panels were changed after this run: the tiles must be built and checked again.
+- The house checks of the builder (Blender) after these changes: 0 faults in the houses 6, 8 and 12.
 
 ## Known limits
 
