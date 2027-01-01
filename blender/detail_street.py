@@ -3171,6 +3171,8 @@ def check(tile, ground, houses, meshes, extras, rep):
         if len(left):
             err.append(f'{len(left)} triangles of old curbs on a new carriageway or beside a road that is not there, e.g. at {left[0].round(1).tolist()}')
     err += rep['yards'].check(extras['inst'], extras['trees'])
+    import detail_drone
+    err += detail_drone.check(tile)
     n = sum(v for k, v in rep['tris'].items() if k != 'col')               # what is drawn
     if n > 2 * BUDGET:                                           # the build thins what it can; far beyond that something is wrong
         err.append(f'{n} triangles')

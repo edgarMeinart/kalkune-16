@@ -14,6 +14,7 @@ data/detail/drone/<zone>.json, each key is optional:
     ground  [{"kind": "mud" | "dirt" | "straw", "x", "z", "rx", "rz", "yaw"}: trodden ground under the things, or {"kind": "wheels" | "foot", "pts": [[x, z], ...],
              "fade": [m, m] (the length over which each end runs out, 0 = it joins something)}]: a part of the field of the tile (detail_field.py)
     scenes  [{"name", "x", "z", "yaw", and the other lists in the frame of the scene: x to the right, +z to its front}]: moves as one piece
+    settled [[i, j]]              the tiles where each box of the base tile becomes a closed house by rule, with its plot (tools/street/gardens.py <zone>)
     wipe    [{"x", "z", "r"}]     what the generator put there goes: trees, weeds, things (not fences, not the scenes)
 
 The parts of these files are baked into the meshes of the tile, so detail_parts.glb stays as it is: no download for the tiles
@@ -103,6 +104,10 @@ def rows(tile):
                     for c in {cell_of(*p) for p in over}:
                         by.setdefault(c, {}).setdefault(key, []).append(r)
     return _CACHE['rows'].get(tuple(tile), {})
+
+
+def settled():
+    return {tuple(t) for p in glob.glob(os.path.join(DATA, '*.json')) for t in json.load(open(p, encoding='utf-8')).get('settled') or []}
 
 
 def fields(tile, have):
@@ -269,3 +274,15 @@ def wipe(c, ground):
 def in_tile(i, j):
     """The files have something in the tile."""
     return bool(rows((i, j)))
+
+
+def check(tile):
+    """Faces in one plane inside of the baked parts of the tile: they would flicker."""
+    err, known = [], parts()
+    for name in sorted({t['kind'] for t in rows(tile).get('things') or [] if known.get(t['kind'], (0, 0, 0, False))[3]}):
+        g = ds.Shape()
+        known[name][0](g)
+        bad = ds.coplanar([(mat, [m['V'][q] for q in f]) for mat, m in g.by.items() for f in m['F']], 0.003)
+        if bad:
+            err.append(f'{name}: {len(bad)} pairs of faces in one plane, e.g. at {bad[0][2]}')
+    return err

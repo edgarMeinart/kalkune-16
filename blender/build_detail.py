@@ -64,6 +64,12 @@ furn.setup(k16, tex)
 A = tex.alias
 h01 = furn.h01
 
+
+def detail_mix(*key):
+    from detail_street import mix01
+    return mix01(*key)
+
+
 TOWN = json.load(open(os.path.join(ROOT, 'data', 'town', 'town.json'), encoding='utf-8'))
 TX0, TZ0, TILE = TOWN['tiles']['x0'], TOWN['tiles']['z0'], TOWN['tiles']['size']
 # in the map, but not there in 2011 (`gone` of town.json says why): only the box in the base tile must go, nothing keeps away from it
@@ -320,7 +326,7 @@ def outline_dist(p, q):
 @functools.lru_cache(None)
 def outbuildings():
     """The buildings without a spec that stand in the yards of the detailed houses: the sheds, the garages and the houses that are
-    in no block. They still have a box in the base tile; it goes, as those of the houses. What touches one of them comes too: a
+    in no block, and all others of the `settled` tiles (detail_drone.py). They still have a box in the base tile; it goes, as those of the houses. What touches one of them comes too: a
     detailed wall and a box in one plane flicker."""
     import kv_site
     B = TOWN['buildings']
@@ -338,7 +344,9 @@ def outbuildings():
             continue
         free.add(i)
     R = np.array([math.hypot(*b['rect'][3:]) / 2 for b in B])
-    out = free & set(ROOFS)
+    import detail_drone
+    tiles = detail_drone.settled()                       # the tiles whose boxes all become houses by rule
+    out = free & (set(ROOFS) | {i for i in free if tile_of(B[i]) in tiles})
     todo = [(i, YARD) for i in sorted(done)] + [(i, TOUCH) for i in sorted(out)]
     out |= {i for i in GONE & boxes if inside(fence, *B[i]['rect'][:2])}
     while todo:
@@ -1113,12 +1121,41 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         union(g, b, [(a[0] - hw - 0.04, a[0] + hw + 0.04, a[1] - hd - 0.04, a[1] + hd + 0.04, yb - 1, yb)])
         self.chim.append((a[0] - hw, a[0] + hw, a[1] - hd, a[1] + hd))
 
+    def _felt(self, g, u0, v0, u1, v1, y):
+        """The felt of a flat roof. On a hall one picture of 2 m lay a thousand times side by side: there each repair has its own tone and its own turn
+        of the picture, and ventilators stand in two rows."""
+        L, W = u1 - u0, v1 - v0
+        if L * W < 320:
+            g.poly([(u0, v0, y), (u1, v0, y), (u1, v1, y), (u0, v1, y)], 'dt_ex_roof_felt', (0, 0, 1))
+            return
+        r = lambda *k: detail_mix(self.bid, 'felt', *k)
+        nu, nv = (max(2, round(a / 5.0)) for a in (L, W))
+        cut = lambda a, n, key: [0.0] + [a * (k + 0.5 * (r(key, k) - 0.5)) / n for k in range(1, n)] + [a]
+        U, V = cut(L, nu, 'u'), cut(W, nv, 'v')
+        tones = ('#3a3835', '#45433f', '#4f4c47', '#57544e', '#3f3d3b', '#4a4742', '#625e56')
+        for i in range(nu):
+            for j in range(nv):
+                a, b, c, d = u0 + U[i], v0 + V[j], u0 + U[i + 1], v0 + V[j + 1]
+                su, sv, ou, ov = (1 if r(i, j, 'a') < 0.5 else -1), (1 if r(i, j, 'b') < 0.5 else -1), r(i, j, 'c'), r(i, j, 'd')
+                uv = [(ou + su * x / 2.0, ov + sv * z / 2.0) for x, z in ((a, b), (c, b), (c, d), (a, d))]
+                wide = 0.62 * r('row', j) + 0.38 * r(i, j)                                             # a strip of one age along the roof, some patches in it
+                g.poly([(a, b, y), (c, b, y), (c, d, y), (a, d, y)], A('ex_roof_felt', tones[int(wide * len(tones))]), (0, 0, 1), uv=[(p, q) for p, q in (uv if su * sv > 0 else [(q, p) for p, q in uv])])
+        if self.kind == 'industrial':
+            dark = A('ex_metal', '#6b6f70')
+            for k in range(max(1, int(L // 14))):
+                for w in (0.3, 0.7):
+                    a, b = u0 + L * (k + 0.5) / max(1, int(L // 14)), v0 + W * w
+                    if r('vent', k, w) < 0.8:
+                        k16.cylinder(self.geo['deco'], a, b, y - 0.02, y + 0.75, 0.24, dark, 8)
+                        k16.cylinder(self.geo['deco'], a, b, y + 0.80, y + 0.98, 0.42, dark, 8)
+                        k16.cylinder(self.geo['deco'], a, b, y + 0.745, y + 0.805, 0.15, dark, 6)
+
     def _flat_roof(self, rect, eave, sides):
         g = self.geo['solid']
         u0, v0, u1, v1 = rect
         t, yd, yt = 0.25, eave + 0.1, eave + PARAPET
         q = t - TUCK
-        g.poly([(u0 + q, v0 + q, yd), (u1 - q, v0 + q, yd), (u1 - q, v1 - q, yd), (u0 + q, v1 - q, yd)], 'dt_ex_roof_felt', (0, 0, 1))
+        self._felt(g, u0 + q, v0 + q, u1 - q, v1 - q, yd)
         inner = (u0 + t, v0 + t, u1 - t, v1 - t)
         for n in sides:
             si = Side(n, inner)

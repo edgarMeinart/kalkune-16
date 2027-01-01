@@ -750,8 +750,12 @@ The owner asked for the requirements 69 to 73 and answered the questions of the 
    - Both places give the page `extras.lit` = [[x, y, z, kind], …]: lights of the night that are not street lamps. The page lights the nearest 8 of these and of the street lamps (`territory.gd` of `Kalkune`). An old page leaves them out.
    - No static cars, tractors or trucks stand there: they are vehicles of the server.
    - `db.emit` of `detail_brick.py` writes the meshes of such a place and its part of the extras. A new place needs `HAND`, `outlines` and `build` and 3 lines in `build_detail.py`.
-
-16. The scenes of the zone Mid (`blender/detail_drone_mid.py`, `data/detail/drone/mid.json`, tiles i = 11 to 13; owner request of 2027-01-01). Each row of the list `free` is one scene: its kind, its place and its turn. All of it is invented.
+18. The scenes of the flights over the map (`blender/detail_drone.py`, owner instruction of 2027-01-01: "проходи по карте будто дроном … поправляй и добавляй контента"). `build_street` calls it once for each tile and for the site.
+   - Data: `data/detail/drone/<zone>.json` (zones west, mid, centre, east). A scene has a place and a turn; its things, trees, decals and ground are in its own frame, so it moves as one piece. The head of `detail_drone.py` has all keys.
+   - Parts: `blender/detail_drone_<zone>.py`. They are baked into the meshes of the tile: `detail_parts.glb` does not change. A part that `detail_parts.glb` has is an instance and can fall. On a carriageway use `bake`.
+   - Houses without a photo: the tiles in `settled` get a closed house by rule for each box of the base tile. `tools/street/gardens.py <zone>` writes their plots: real borders of the cadastre; fences, gates, beds, greenhouses and sheds by rule (`data/detail/gardens/<zone>.json`). Run it again after a change of `settled`.
+   - Check of one tile without its houses: `blender -b --factory-startup -P blender/detail_street.py -- i,j`.
+19. The scenes of the zone Mid (`blender/detail_drone_mid.py`, `data/detail/drone/mid.json`, tiles i = 11 to 13; owner request of 2027-01-01). Each row of the list `free` is one scene: its kind, its place and its turn. All of it is invented.
    - A scene is built in a frame of its own (+z = the side where people come from). `Scene.part` takes care that no two faces lie in one plane. What a player meets are simple boxes (`hit`).
    - `soil` of the hook (`c.soil`, mesh `solid__rd_<i>_<j>_soil`) is trodden ground 2 to 5 cm over the lawn. The client lets no grass grow there: grass is 0.5 to 0.8 m high and hides small things. Put it under each scene.
    - `mix01` (`detail_street.py`) is the hash for rows of things. `h01(…, n, 'x')` gives neighbours nearly the same number: the islands, bales and bushes of the fields stood in a grid.
@@ -1121,6 +1125,7 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`tools/round_glb.py`|Rounds normals and texture coordinates before gltfpack: smaller detail files, exact positions.|
 |`blender/detail_street.py`, `detail_field.py`, `detail_field_props.py`, `detail_props/`|The roads, fences, plants, railway and fields of the detail layer, and their props.|
 |`tools/agent_queue.py`, `tools/test_agent_queue.py`|The queue of the agents for the QA Chrome and the heavy builds (section 5.9), and its tests.|
+|`blender/detail_drone.py`, `detail_drone_<zone>.py`, `tools/street/gardens.py`|The scenes of the flights over the map, their parts; the plots and yards of the houses that no photo shows (section 2s, no. 18).|
 |`blender/detail_yard.py`, `detail_yard_props.py`|The yards of the plots: fences on the borders of the cadastre, measured trees, beds, paths, things, the way from the road to each door.|
 |`blender/detail_mill.py`, `blender/detail_mill_store.py`|The water mill: the ruin on the stream, the yard, the brick store (section 2w, no. 10).|
 |`blender/detail_brick.py`|The brick works at Ķieģeļu iela: the ruin of the halls, the bins, the kiln, the trestle, the water towers (section 2s, no. 15).|
