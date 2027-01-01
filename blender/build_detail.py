@@ -2109,6 +2109,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         sx = min(1.0, width / 2 / max(w, 1e-3))
         f = 1 if sd.left_first() else -1
         for t in me.loop_triangles:
+            if t.area * sx < 2e-7:          # a splinter in the curve of a number
+                continue
             g.poly([sd.P(a + f * me.vertices[i].co.x * sx, depth, y + me.vertices[i].co.y) for i in t.vertices], mat, sd.n)
         ob.to_mesh_clear()
         bpy.data.objects.remove(ob)
