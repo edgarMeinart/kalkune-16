@@ -232,6 +232,11 @@ class Field:
             for x, z, rx, rz, yaw, kind in sc['mud']:
                 wx, wz = self.world(sc, x, z)
                 self.patches.append(Patch(wx, wz, rx, rz, yaw + sc['yaw'], kind))
+        for g in f.get('ground') or []:       # under the scenes of detail_drone.py, the ways to lonely houses
+            if g['kind'] in (WHEELS, FOOT):
+                self.marks.append(Mark(f"{R.tile}:{self.k}:g{g['pts'][0]}", rounded(g['pts']), g['kind'], *(g.get('fade') or (0.0, 0.0)), wet=g['kind'] == WHEELS, depth=0.065 if g['kind'] == WHEELS else 0.025))
+            else:
+                self.patches.append(Patch(g['x'], g['z'], g['rx'], g['rz'], math.radians(g.get('yaw') or 0.0), g['kind']))
         self._plan_pools()
 
     @staticmethod

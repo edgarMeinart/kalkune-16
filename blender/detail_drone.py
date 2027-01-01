@@ -11,7 +11,9 @@ data/detail/drone/<zone>.json, each key is optional:
              lies or leans), "bake" (bool), "tint" (colour of the paint: a yard part, or any baked part, which it multiplies)}]
     trees   [[kind, x, z, height m]]
     decals  [{"cell": a name of ds.CELLS, "x", "z", "w", "h", "yaw"} or {"row": a name of ds.ROWS, "pts": [[x, z], ...], "w"}], "tint": [r, g, b]
-    scenes  [{"name", "x", "z", "yaw", and the four other lists in the frame of the scene: x to the right, +z to its front}]: moves as one piece
+    ground  [{"kind": "mud" | "dirt" | "straw", "x", "z", "rx", "rz", "yaw"}: trodden ground under the things, or {"kind": "wheels" | "foot", "pts": [[x, z], ...],
+             "fade": [m, m] (the length over which each end runs out, 0 = it joins something)}]: a part of the field of the tile (detail_field.py)
+    scenes  [{"name", "x", "z", "yaw", and the other lists in the frame of the scene: x to the right, +z to its front}]: moves as one piece
     wipe    [{"x", "z", "r"}]     what the generator put there goes: trees, weeds, things (not fences, not the scenes)
 
 The parts of these files are baked into the meshes of the tile, so detail_parts.glb stays as it is: no download for the tiles
@@ -76,9 +78,13 @@ def _placed(sc):
         else:
             x, z = at(d['x'], d['z'])
             yield 'decals', dict(d, x=x, z=z, yaw=(d.get('yaw') or 0.0) + turn)
-    for w in sc.get('wipe') or []:
-        x, z = at(w['x'], w['z'])
-        yield 'wipe', dict(w, x=x, z=z)
+    for key in ('wipe', 'ground'):
+        for w in sc.get(key) or []:
+            if 'pts' in w:
+                yield key, dict(w, pts=[at(*p) for p in w['pts']])
+            else:
+                x, z = at(w['x'], w['z'])
+                yield key, dict(w, x=x, z=z, yaw=(w.get('yaw') or 0.0) + turn)
 
 
 def rows(tile):
@@ -92,8 +98,22 @@ def rows(tile):
             for sc in [loose, *(data.get('scenes') or [])]:
                 for key, r in _placed(sc):
                     x, z = r[1:3] if key == 'trees' else r['pts'][0] if 'pts' in r else (r['x'], r['z'])
-                    by.setdefault(cell_of(x, z), {}).setdefault(key, []).append(r)
+                    # a track goes through all the tiles on its way, trodden ground at a border belongs to both sides
+                    over = [(x, z)] if key != 'ground' else r['pts'] if 'pts' in r else [(x + a * r['rx'], z + b * r['rx']) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+                    for c in {cell_of(*p) for p in over}:
+                        by.setdefault(c, {}).setdefault(key, []).append(r)
     return _CACHE['rows'].get(tuple(tile), {})
+
+
+def fields(tile, have):
+    """The fields of the survey of a tile with the `ground` of the files in the first one; a tile without a field gets a field that is only this."""
+    more = rows(tile).get('ground')
+    if not more:
+        return have
+    if not have:
+        x, z = more[0]['pts'][0] if 'pts' in more[0] else (more[0]['x'], more[0]['z'])
+        have = [dict(kind='meadow', ring=[[x, z], [x + 0.6, z], [x + 0.6, z + 0.6], [x, z + 0.6]], story='drone')]
+    return [dict(have[0], ground=more), *have[1:]]
 
 
 def field_boxes():

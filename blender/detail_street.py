@@ -501,9 +501,11 @@ class Roads:
         from detail_water import Waters
         self.waters = Waters(self.rect)               # the beds of the waters are a layer of their own (detail_water.py)
         self.fields = []
-        if (street or {}).get('fields'):
+        import detail_drone
+        fields = detail_drone.fields(tile, (street or {}).get('fields') or [])
+        if fields:
             from detail_field import Field
-            self.fields = [Field(self, k, f, neighbours or {}) for k, f in enumerate(street['fields'])]
+            self.fields = [Field(self, k, f, neighbours or {}) for k, f in enumerate(fields)]
         self.beds = None
         # the yards: their fences, plants and things (detail_yard.py), their beds and paths as one more field
         from detail_yard import YardGround, Yards
