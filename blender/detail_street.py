@@ -62,6 +62,14 @@ def h01(*parts):
     return zlib.crc32(':'.join(str(p) for p in parts).encode()) / 2 ** 32
 
 
+def mix01(*parts):
+    """As h01, for a row of things. The CRC alone gives (…, 1, 'x'), (…, 2, 'x'), (…, 3, 'x') nearly the same number."""
+    v = zlib.crc32(':'.join(str(p) for p in parts).encode())
+    for m in (0x85EBCA6B, 0xC2B2AE35):
+        v = ((v ^ v >> 15) * m) & 0xFFFFFFFF
+    return (v ^ v >> 16) / 2 ** 32
+
+
 _means = {}
 
 
@@ -500,9 +508,11 @@ class Roads:
         from detail_water import Waters
         self.waters = Waters(self.rect)               # the beds of the waters are a layer of their own (detail_water.py)
         self.fields = []
-        if (street or {}).get('fields'):
+        import detail_drone
+        fields = detail_drone.fields(tile, (street or {}).get('fields') or [])
+        if fields:
             from detail_field import Field
-            self.fields = [Field(self, k, f, neighbours or {}) for k, f in enumerate(street['fields'])]
+            self.fields = [Field(self, k, f, neighbours or {}) for k, f in enumerate(fields)]
         self.beds = None
         # the yards: their fences, plants and things (detail_yard.py), their beds and paths as one more field
         from detail_yard import YardGround, Yards
@@ -1980,6 +1990,11 @@ def decal_atlas(size=1024):
 
 # ============================================================================= meshes of boxes
 
+# The colours of the parts are meant on these grounds: metal on white, the others on the picture they were made with
+GROUNDS = {ST + 'metal': (1.0, 1.0, 1.0), ST + 'concrete': (0.27, 0.26, 0.24), ST + 'wood': (0.33, 0.29, 0.24), ST + 'brick': (0.38, 0.17, 0.11), ST + 'mesh': (0.8, 0.8, 0.8), ST + 'wire': (0.13, 0.13, 0.13),
+          ST + 'hay': (0.31, 0.25, 0.15), ST + 'rust': (0.15, 0.07, 0.04)}
+
+
 class Shape:
     """Faces by material; the UVs in repeats of the texture along the edges of each face."""
 
@@ -2053,10 +2068,8 @@ class Shape:
         self.quad(a[::-1], mat, tint)
 
     def emit(self, name, add):
-        # the colours of the parts are meant on these grounds: metal on white, the others on the picture they were made with
         for mat, g in sorted(self.by.items()):
-            k = {ST + 'metal': (1.0, 1.0, 1.0), ST + 'concrete': (0.27, 0.26, 0.24), ST + 'wood': (0.33, 0.29, 0.24), ST + 'brick': (0.38, 0.17, 0.11), ST + 'mesh': (0.8, 0.8, 0.8), ST + 'wire': (0.13, 0.13, 0.13),
-                 ST + 'hay': (0.31, 0.25, 0.15), ST + 'rust': (0.15, 0.07, 0.04)}.get(mat)
+            k = GROUNDS.get(mat)
             k = np.array(k) / mean_of(mat) if k else np.ones(3)
             add(name, mat, g['V'], g['F'], g['uv'], np.clip(np.array(g['col']) * k, 0, 1).tolist())
 
@@ -2825,6 +2838,10 @@ def build_street(tile, street, ground, houses, add, report=None):
     if R.pave and not quick:
         more = R.pave.decals(F, 26000)
         D = _join(D, more)
+    import detail_drone
+    drone_decals = None if quick else detail_drone.decals(tile, F)
+    if drone_decals:
+        D = _join(D, drone_decals) if D.F else drone_decals
     if D.F:
         add(f'deco__decal_{i}_{j}', DECAL, D.V, D.F, D.uv, D.col, normals=_decal_normals(D))
     tris['decals'] = len(D.F)
@@ -2841,6 +2858,8 @@ def build_street(tile, street, ground, houses, add, report=None):
             report['no_part'] = report_
     else:
         roadside(R, town, F, keep, inst, street)
+    drone = detail_drone.build(tile, R, F, keep, inst, trees, clear, solid, deco, col)
+    drone.soil.emit(f'solid__rd_{i}_{j}_soil', add)
     if R.farms:
         from detail_field import field_things
         field_things(R, town, F, keep, inst, trees, added)
@@ -2858,6 +2877,7 @@ def build_street(tile, street, ground, houses, add, report=None):
         inst['stone'] = inst.get('stone', []) + R.pave.stones([r for r in regions if r.get('pave')])
         if not inst['stone']:
             del inst['stone']
+    detail_drone.wipe(drone, ground)
     if not quick:
         settle(inst)
     if not R.pave:                                             # the measured poles have wires of their own
@@ -3020,7 +3040,7 @@ def check(tile, ground, houses, meshes, extras, rep):
     ids, P = {}, []
     faces = []
     for name, mat, V, T, *_ in meshes:
-        if name.startswith('solid__rd_') and '_pv_' not in name and '_dig_' not in name:           # the measured roads have checks of their own; `_dig_`: the ground round a basement (detail_typical.py)
+        if name.startswith('solid__rd_') and '_pv_' not in name and '_dig_' not in name and not name.endswith('_soil'):      # the measured roads have checks of their own; `_dig_`: the ground round a basement (detail_typical.py); the soil of a scene lies on the ground
             f32 = np.asarray(V, np.float32)
             n = [ids.setdefault(tuple(v), len(ids)) for v in f32.tolist()]
             faces += [[n[q] for q in f] for f in T]

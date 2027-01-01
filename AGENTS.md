@@ -745,6 +745,18 @@ The owner asked for the requirements 69 to 73 and answered the questions of the 
    - The parts have no lamps, no rooms of the plan (key M) and no parts that a blast takes away: nobody tested a blast at them. The houses 7396, 7397 and 4460 of the map are these parts (`HAND`): only their boxes in the base tile go. The halls of the south half are houses with specs (4456, 4465, 4458: `industrial`, the windows by rule).
    - A tile may have 60 nodes × materials. The works use 6 materials in `solid` and only `k16_dt_st_rust` in `deco`: paint and wood are `ex_roof_metal` with a colour.
    - Not built: the fences, the low concrete wall along the west road, the shop opposite the works, the chimney of the plant (its place is not measured), wagons (the photos show an empty siding).
+16. The sleeper depot on the railway sidings (`blender/detail_rail.py`, its vehicles in `blender/detail_rail_stock.py`; order of the owner of 2027-01-01). A place to fight in the sector `sidings`, mostly in tile 15 × 7. The stacks of concrete sleepers along the tracks are on the photos of the road of September 2011: 3.1 m high (measured on two photos), in blocks with gaps. Invented: how the stacks stand in rows, the steps and the boards on them, and the work train of a track gang (living coach, crane UK-25, platforms, wagons, tanks), the camp, the mast. Coordinates: s along the tracks, b across them, from `ORIGIN`; a vehicle stands on the line of its track (`on_track`). The railway builder puts its own closed wagons only where no ring of `outlines` lies. The sleepers are in `deco`, a box in `col` holds the player: a stack is 5 collision faces, not 3000.
+17. The farm yard at Dārza iela in Randene (`blender/detail_farm.py`; the same order). A place to fight in the sector `zemnieku`, tiles 12 × 12 and 12 × 13. Measured on the scan and the orthophoto: the 2 barns (houses 6731, 6851), the arched hangar (6950), the silage clamp (6824), the pump house in its round plot (7008, 6612), the concrete yard and the lanes (areas `yard:…` in the road files; `roads.py` keeps them). Invented: all insides, the openings, the things. House 7037 (31 × 31 m, a block of flats on the map) is the repair hall, with a spec by rule.
+   - Both places give the page `extras.lit` = [[x, y, z, kind], …]: lights of the night that are not street lamps. The page lights the nearest 8 of these and of the street lamps (`territory.gd` of `Kalkune`). An old page leaves them out.
+   - No static cars, tractors or trucks stand there: they are vehicles of the server.
+   - `db.emit` of `detail_brick.py` writes the meshes of such a place and its part of the extras. A new place needs `HAND`, `outlines` and `build` and 3 lines in `build_detail.py`.
+
+16. The scenes of the zone Mid (`blender/detail_drone_mid.py`, `data/detail/drone/mid.json`, tiles i = 11 to 13; owner request of 2027-01-01). Each row of the list `free` is one scene: its kind, its place and its turn. All of it is invented.
+   - A scene is built in a frame of its own (+z = the side where people come from). `Scene.part` takes care that no two faces lie in one plane. What a player meets are simple boxes (`hit`).
+   - `soil` of the hook (`c.soil`, mesh `solid__rd_<i>_<j>_soil`) is trodden ground 2 to 5 cm over the lawn. The client lets no grass grow there: grass is 0.5 to 0.8 m high and hides small things. Put it under each scene.
+   - `mix01` (`detail_street.py`) is the hash for rows of things. `h01(…, n, 'x')` gives neighbours nearly the same number: the islands, bales and bushes of the fields stood in a grid.
+   - `Pave.crops` (`detail_pave.py`): where the edge of a crop runs over the triangles that a measured road took, the road mesh has the crop too. Before, each track through a field had a saw edge with teeth of 2 m.
+   - `tools/test_drone_mid.py` builds all scenes without Blender.
 
 ## 2t. The menus and the HUD
 
@@ -1099,6 +1111,7 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`web/src/grenades.js`, `web/src/grenadeFlight.js`, `web/src/throwView.js`|The hand grenades: the world, the flight, the first-person hands (section 2y).|
 |`blender/build_gear.py`|Builds the grenades and the tent of a dealer: `gear.glb`, `gear_meta.json`.|
 |`blender/build_sacks.py`|Builds the sacks of the sandbag walls for the new game (issue 123 of `Kalkune`): `data/glb/sacks.glb`, then `tools/pack_glb.sh sacks.glb`. It fails when a mesh is outside of its limits. This page does not load the file.|
+|`blender/build_nest.py`|Builds the machine gun of the sandbag nest for the new game: `data/glb/nest.glb`, then `tools/pack_glb.sh nest.glb`. It fails when a level is outside of its limits. This page does not load the file.|
 |`web/src/start.js`|The entry of the page: the start page, the graphics options, the loading of `main.js` (section 2t).|
 |`web/src/menu.js`, `web/src/binds.js`|The menus with the options of the player, and the keys (section 2t).|
 |`web/public/ui/`, `web/src/font/`|The pictures of the menus, the silhouettes of the guns, the font (section 2t).|

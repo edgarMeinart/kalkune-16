@@ -50,6 +50,8 @@ import detail_plans as plans  # noqa: E402
 import detail_loggia as loggia  # noqa: E402
 import detail_kita as kita  # noqa: E402
 import detail_brick as brick  # noqa: E402
+import detail_rail as rail  # noqa: E402
+import detail_farm as farm  # noqa: E402
 import build_selhoz as selhoz  # noqa: E402
 import detail_mill as mill  # noqa: E402
 import detail_parts as parts
@@ -65,7 +67,7 @@ h01 = furn.h01
 TOWN = json.load(open(os.path.join(ROOT, 'data', 'town', 'town.json'), encoding='utf-8'))
 TX0, TZ0, TILE = TOWN['tiles']['x0'], TOWN['tiles']['z0'], TOWN['tiles']['size']
 # in the map, but not there in 2011 (`gone` of town.json says why): only the box in the base tile must go, nothing keeps away from it
-GONE = frozenset(b['id'] for b in TOWN['buildings'] if b.get('gone')) | mill.HAND | kita.HAND | brick.HAND      # HAND: detail_mill.py, detail_kita.py and detail_brick.py make them another way
+GONE = frozenset(b['id'] for b in TOWN['buildings'] if b.get('gone')) | mill.HAND | kita.HAND | brick.HAND | farm.HAND      # HAND: detail_mill.py, detail_kita.py and detail_brick.py make them another way
 CENTRES = np.array([b['rect'][:2] if b.get('rect') and b['id'] not in GONE else (1e9, 1e9) for b in TOWN['buildings']])
 STREET = os.path.join(os.path.dirname(ROOT), '.street')
 SPEC_DIRS = [os.path.join(ROOT, 'data', 'detail', 'spec')]
@@ -2548,12 +2550,13 @@ def keep_clear(i, j, houses):
     # the hand-made buildings of the quarter (AGENTS.md section 2p) and their court
     import kv_site
     near = lambda r: any(x0 - 40 < x < x0 + TILE + 40 and z0 - 40 < z < z0 + TILE + 40 for x, z in r)
-    return out + [r for r in [kv_site.corners(p) for p in kv_site.PADS + kv_site.CLEAR] + [kv_site.COURT] if near(r)] + brick.outlines(x0, z0, x0 + TILE, z0 + TILE) + selhoz.outlines(x0, z0, x0 + TILE, z0 + TILE)
+    return out + [r for r in [kv_site.corners(p) for p in kv_site.PADS + kv_site.CLEAR] + [kv_site.COURT] if near(r)] + brick.outlines(x0, z0, x0 + TILE, z0 + TILE) + rail.outlines(x0, z0, x0 + TILE, z0 + TILE) + farm.outlines(x0, z0, x0 + TILE, z0 + TILE) + selhoz.outlines(x0, z0, x0 + TILE, z0 + TILE)
 
 
 def has_street(i, j):
-    """The tile has a survey of its streets (`street`) or measured roads (`roads`)."""
-    return any(os.path.exists(os.path.join(ROOT, 'data', 'detail', d, f'{i}_{j}.json')) for d in ('street', 'roads'))
+    """The tile has a survey of its streets (`street`), measured roads (`roads`) or a scene of detail_drone.py."""
+    import detail_drone
+    return detail_drone.in_tile(i, j) or any(os.path.exists(os.path.join(ROOT, 'data', 'detail', d, f'{i}_{j}.json')) for d in ('street', 'roads'))
 
 
 def street_of(i, j, ground, houses, add, report=None):
@@ -2569,6 +2572,11 @@ def street_of(i, j, ground, houses, add, report=None):
     sx = detail_street.build_street((i, j), json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None, ground.data, keep_clear(i, j, houses), add, report) or {}
     bare = brick.build(i, j, ground, add, detail_street.Shape)                # the brick works at Ķieģeļu iela
     bare = (bare or []) + selhoz.clear(TX0 + TILE * i, TZ0 + TILE * j, TX0 + TILE * (i + 1), TZ0 + TILE * (j + 1))      # Selhoztekhnika: its parts east of the site
+    for place in (rail, farm):                                               # the places made by hand: the sleeper depot, the farm yard
+        q = place.build(i, j, ground, add, detail_street.Shape)
+        bare += q.get('clear', [])
+        if q.get('lit'):
+            sx['lit'] = sx.get('lit', []) + q['lit']
     if bare:
         sx['clear'] = sx.get('clear', []) + bare
     sx['gcut'] = typical.dig(ground, pits(i, j), sx.get('gcut') or {}, add)
@@ -2610,7 +2618,7 @@ def build_tile(i, j, extra, coll, mats, out_dir):
     for src in [h.inst for h in houses] + [sx.get('inst', {})]:
         for n, rows in src.items():
             ex['inst'][n] += rows
-    ex.update({q: sx[q] for q in ('icut', 'ccut', 'brk', 'spans') if sx.get(q)})             # the measured roads (detail_pave.py, detail_things.py)
+    ex.update({q: sx[q] for q in ('icut', 'ccut', 'brk', 'spans', 'lit') if sx.get(q)})             # the measured roads (detail_pave.py, detail_things.py)
     e = bpy.data.objects.new('detail_extras', None)
     if ex['gcut']:
         import detail_street
