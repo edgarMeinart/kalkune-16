@@ -1148,7 +1148,8 @@ class Yards:
     def _hedge(self, h, trees, keep, col):
         """A closed row of bushes, two crowns in each other's half."""
         kind = {'thuja': 'thuja', 'lilac': 'lilac', None: 'shrub'}.get(h['kind'], 'hedge')
-        shut = lambda P: seg_dist(P, *map(np.array, zip(*self.free))) < BODY + 0.1 + 0.3 * h['w'] if self.free else np.zeros(len(P), bool)         # a way to a door goes through it
+        # a way to a door goes through it, and a road: no bush there, and no wall that nobody sees
+        shut = lambda P: (seg_dist(P, *map(np.array, zip(*self.free))) < BODY + 0.1 + 0.3 * h['w'] if self.free else np.zeros(len(P), bool)) | ds._on_road(self.R, P)
         for a, b in zip(h['line'], h['line'][1:]):
             ln = float(np.hypot(*(b - a)))
             if ln < 0.3:
@@ -1156,7 +1157,7 @@ class Yards:
             n = max(1, int(math.ceil(ln / float(np.clip(h['w'] * 0.75, 0.45, 1.1)))))
             for q in range(n):
                 p = a + (b - a) * (q + 0.5) / n
-                if not self.mine(p) or shut(p[None])[0] or any(self._inside(p, s[0], *s[1]) for s in self.built + self.stuff) or ds._on_road(self.R, np.array([p]))[0]:
+                if not self.mine(p) or shut(p[None])[0] or any(self._inside(p, s[0], *s[1]) for s in self.built + self.stuff):
                     continue
                 key = (round(float(p[0]), 1), round(float(p[1]), 1), 'hedge')
                 high = h['h'] * (0.92 + 0.16 * h01(key, 'h'))
