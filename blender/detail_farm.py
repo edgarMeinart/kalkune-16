@@ -350,7 +350,7 @@ def shell(kit, fr, tag, E, R, doors, more, bare=None, gone=(), tri=(BOARDS, SILI
     i0, i1, sl = L / 2 - T, W / 2 - T, (R - E) / (W / 2)
     hu = lambda b: R - abs(b) * sl
     end = i0 if bare is None else bare
-    brick = lambda *k: tone(SILICATE, ('#bdb8ab', '#b0aa9b', '#c4bfb2', '#a39d8e')[int(4 * h01(tag, 'hue', *k))], 0.68 + 0.36 * h01(tag, *k))
+    brick = lambda *k: tone(SILICATE, ('#bfb198', '#b2a389', '#c6b99f', '#a5977f')[int(4 * h01(tag, 'hue', *k))], 0.68 + 0.36 * h01(tag, *k))
     white = lambda *k: tone(SILICATE, '#cdcabd', 0.72 + 0.3 * h01(tag, 'lime', *k))       # the inside: what is left of the whitewash
     obox(so, fr, -L / 2 - 0.1, L / 2 + 0.1, -W / 2 - 0.1, W / 2 + 0.1, -1.9, 0.0, CONCRETE, grey(0.55, 0.2), 'Y')
     for q in ((-L / 2 - 0.1, L / 2 + 0.1, -W / 2 - 0.1, -i1), (-L / 2 - 0.1, L / 2 + 0.1, i1, W / 2 + 0.1), (-L / 2 - 0.1, -i0, -i1, i1), (i0, L / 2 + 0.1, -i1, i1)):
@@ -933,7 +933,7 @@ def pump(kit, fr=None):
         return
     so, de = kit.solid, kit.deco
     fr.y = kit.floor(fr, -2.1, 2.1, -2.0, 2.0, 3, 0.8) + 0.12
-    brick = lambda *k: tone(SILICATE, '#c2bdb0', 0.74 + 0.3 * h01('pump', *k))
+    brick = lambda *k: tone(SILICATE, '#c0b39b', 0.74 + 0.3 * h01('pump', *k))
     H, t = 2.7, 0.25
     obox(so, fr, -2.2, 2.2, -2.1, 2.1, -1.0, 0.0, CONCRETE, grey(0.55, 0.2), 'Y')
     flat(so, fr, -2.2, 2.2, -2.1, 2.1, 0.0, CONCRETE, grey(0.5, 0.3))
@@ -973,12 +973,13 @@ def pump(kit, fr=None):
     f = turned(fr, -0.9, 2.0, 0, 1)                             # the lamp over the door
     obox(de, f, 0.0, 0.07, -0.05, 0.05, 2.2, 2.55, RUST, (0.5, 0.42, 0.36), '3')
     lamp(kit, f, 0.55, 0.0, 2.3, (0.05, 0.0, 2.5))
-    # the stairs to the roof at the end -a: 3 short flights; one leaves the last landing at its side, onto the roof
+    # the stairs to the roof at the end -a: one flight, so that the head of a player is free; one leaves its landing at its side, onto the roof
     top = H + 0.16
-    S = turned(fr, -2.32 - 1.67, 1.2, 0, -1)
-    g = min(ground(kit, S, 0.0, 0.0), ground(kit, S, 1.6, 0.6))
-    stairs(kit, S, 0.0, 0.0, g, top, flight=7, ahead=False)
-    kit.free(S, -2.0, 3.6, -1.5, 1.7)
+    n = max(1, round((top - ground(kit, fr, -4.0, 4.0)) / db.STEP))
+    S = turned(fr, -2.32 - 1.67, n * 0.27 - 0.42, 0, -1)
+    g = ground(kit, S, 0.0, 0.0)
+    stairs(kit, S, 0.0, 0.0, g, top, flight=40, ahead=False)
+    kit.free(S, -2.0, n * 0.27 + 1.6, -1.5, 1.7)
     # the fence of pipes round the plot: 18 posts on a circle of 6.9 m; most rails are gone, some hang
     for k in range(18):
         t0, t1 = (2 * math.pi * q / 18 + 0.1 for q in (k, k + 1))
@@ -1163,6 +1164,21 @@ def cattle_ramp(kit, fr=None):
     kit.clear.append(fr.box(-1.0, 8.0, -1.4, 1.4))
 
 
+def poles(kit, fr=None):
+    """2 wooden posts with a lamp: at the crossroads, and at the west end of the court. At night they show the way."""
+    kit = _own(kit)
+    for k, (x, z, ux, uz) in enumerate(((-1187.6, 961.2, 1.0, 0.1), (-1254.5, 926.5, 0.764, -0.645))):
+        fr = Frame(x, z, ux, uz)
+        if not kit.mine(x, z):
+            continue
+        fr.y = kit.h(x, z)
+        kit.solid.rod(fr.P(0, 0, -0.6), fr.P(0.06, 0.04, 6.4), 0.11, WOOD, tone(WOOD, '#6d6252', 0.8 + 0.2 * k), 8)
+        obox(kit.solid, fr, 0.1, 0.34, -0.13, 0.13, -0.5, 1.5, CONCRETE, grey(0.7), 'y')
+        kit.deco.rod(fr.P(0.04, 0.0, 5.6), fr.P(1.0, 0.0, 6.1), 0.022, RUST, (0.5, 0.42, 0.36), 5)
+        lamp(kit, fr, 1.0, 0.0, 5.75, (1.0, 0.0, 6.1))
+        kit.clear.append([x - 0.8, z - 0.8, x + 0.8, z + 0.8])
+
+
 def notice(kit, fr=None):
     """The notice board at the crossroads of the yard, grey from the wind: 2 posts, a small roof, what is left of the papers."""
     kit = _own(kit)
@@ -1194,7 +1210,7 @@ def round_bales(kit, fr=None):
         kit.clear.append(fr.box(-0.9, 0.9, -0.9, 0.9))
 
 
-PARTS = (barn1, barn2, hangar, clamp, pump, manure, troughs, diesel, implements, pipes, cattle_ramp, notice, round_bales)
+PARTS = (barn1, barn2, hangar, clamp, pump, manure, troughs, diesel, implements, pipes, cattle_ramp, notice, round_bales, poles)
 
 
 def yard(kit, fr=None):
