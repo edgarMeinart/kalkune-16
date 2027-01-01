@@ -48,6 +48,7 @@ LOOSE = {'gravel': (0.465, 0.312, 0.176), 'dirt': (0.385, 0.224, 0.112)}
 EDGE = (0.128, 0.115, 0.062)    # grass that ends in soil: what autumn.js makes of the grass at the border of two materials
 SOFT = (RD_DIRT, RD_MUD, RD_GRAVEL) = tuple('k16_dt_rd_' + n for n in ('dirt', 'mud', 'gravel'))
 PAVED = -3                      # the tag of the ground that detail_pave.py makes
+LAID = -4                       # the same triangles in another material, cut along a line (detail_drone_west.lay)
 VERGE = 0.24                    # m: the strip where the ground of a road changes into grass
 # the tag `surface` of OpenStreetMap -> the surface of a road without a photo
 OSM_SURFACE = {'asphalt': 'asphalt', 'paved': 'asphalt', 'gravel': 'gravel', 'fine_gravel': 'gravel', 'compacted': 'gravel', 'pebblestone': 'gravel',
@@ -3043,7 +3044,7 @@ def check(tile, ground, houses, meshes, extras, rep):
         if any(c > 2 for c in count.values()):
             err.append(f'an edge with more than two faces: {[(pos[a], pos[b]) for (a, b), c in count.items() if c > 2][:3]}')
         return {tuple(sorted((pos[a], pos[b]))) for (a, b), c in count.items() if c == 1}
-    mine = R.cut & (R.tag != PAVED)
+    mine = R.cut & (R.tag != PAVED) & (R.tag != LAID)
     old = rim(G.T[mine], [tuple(np.float32(v).tolist()) for v in G.V])
     new = rim(faces, list(ids))
     if old != new:
