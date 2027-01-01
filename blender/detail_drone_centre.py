@@ -73,7 +73,7 @@ def crate(g, x, z, yaw, L=0.8, W=0.5, H=0.4, tint=OLIVE, y=0.0, lid=True):
         plank(g, *(_at(at, p) for p in ((L / 2 + 0.25, 0.03, -W / 2), (L / 2 + 0.05, H * 0.9, W / 2))), 0.45, 0.02, shade(tint, 'lid'))
     for sx in (-0.33, 0.33):
         for sz in (-1, 1):
-            a, b = sorted((sz * W / 2 - sz * 0.001, sz * (W / 2 + 0.022)))
+            a, b = sorted((sz * (W / 2 - 0.012), sz * (W / 2 + 0.022)))
             g.box(sx * L - 0.035, 0.0, a, sx * L + 0.035, H - 0.02, b, WOOD, shade(tint, sx, sz, by=0.12), at=at, skip='y')
 
 
@@ -106,9 +106,9 @@ def crucifix(g):
         c, s = ((1, 0), (0, 1), (-1, 0), (0, -1))[k]
         P = lambda u, v: (c * u + s * v, -s * u + c * v)
         for h in (0.32, 0.74):
-            (x0, z0), (x1, z1) = P(-a, a - 0.03), P(a, a - 0.03)
+            (x0, z0), (x1, z1) = P(0.02 - a, a - 0.03), P(a - 0.02, a - 0.03)
             if k or h:
-                plank(g, (x0, h, z0), (x1, h, z1), 0.05, 0.03, (0.72, 0.73, 0.72), flat=False)
+                plank(g, (x0, h + 0.009 * k, z0), (x1, h + 0.009 * k, z1), 0.05, 0.03, (0.72, 0.73, 0.72), flat=False)
         for q in range(14):
             u = -a + 0.10 + q * (2 * a - 0.2) / 13
             if k == 0 and q in (6, 7):
@@ -117,7 +117,7 @@ def crucifix(g):
             y = 0.98 + 0.05 * (q % 2) - (0.3 if h01('cr', k, q) < 0.06 else 0)
             g.box(-0.035, 0.05, -0.011, 0.035, y, 0.011, WOOD, shade((0.80, 0.82, 0.82), 'cr', k, q, by=0.10), at=(x, 0, z, k * math.pi / 2), skip='y')
         x, z = P(-a, a - 0.045)
-        g.box(-0.045, -0.3, -0.045, 0.045, 1.08, 0.045, WOOD, (0.66, 0.67, 0.66), at=(x, 0, z, 0), skip='y')
+        g.box(-0.052, -0.3, -0.052, 0.052, 1.08, 0.052, WOOD, (0.66, 0.67, 0.66), at=(x, 0, z, 0), skip='y')
     # a wreath at the foot, bunches, glasses of candles
     for q in range(12):
         t = TAU * q / 12
@@ -130,9 +130,9 @@ def crucifix(g):
     for q in range(5):
         x, z = -0.5 + 0.27 * q, 0.84
         for k in range(4):
-            e = (x + 0.14 * (h01(q, k) - 0.5), 0.26 + 0.06 * h01(q, k, 1), z + 0.14 * (h01(q, k, 2) - 0.5))
-            g.rod((x, 0.0, z), e, 0.007, HAY, (0.3, 0.5, 0.25), 3, cap=False)
-            lathe(g, [(0.0, e[1] - 0.01), (0.045, e[1] + 0.015), (0.0, e[1] + 0.045)], METAL, ((0.75, 0.72, 0.62), (0.55, 0.12, 0.30), (0.80, 0.50, 0.08))[q % 3], 6, e[0], e[2], (q, k))
+            e = (x + 0.14 * (h01(q, k) - 0.5), 0.25 + 0.016 * k + 0.012 * h01(q, k, 1), z + 0.14 * (h01(q, k, 2) - 0.5))
+            g.rod((x + 0.012 * (k - 1.5), 0.0, z), e, 0.006 + 0.0012 * k, HAY, (0.3, 0.5, 0.25), 3 + k, cap=False)
+            lathe(g, [(0.0, e[1] - 0.01), (0.034 + 0.005 * k, e[1] + 0.015), (0.0, e[1] + 0.03 + 0.006 * k)], METAL, ((0.75, 0.72, 0.62), (0.55, 0.12, 0.30), (0.80, 0.50, 0.08))[q % 3], 6, e[0], e[2], (q, k))
 
 
 def stork_nest(g):
@@ -155,7 +155,7 @@ def stork_nest(g):
         d, u = 1.2 + 1.0 * h01('n', q, 3), 0.28 + 0.34 * h01('n', q, 4)
         c, s = math.cos(t), math.sin(t)
         f = lambda k: (r * c + k * u * math.cos(t + d), y + k * 0.14 * (h01('n', q, 5) - 0.5), r * s + k * u * math.sin(t + d))
-        g.rod(f(-1), f(1), 0.012, WOOD, shade(DARK, 'n', q, by=0.4), 3)
+        g.rod(f(-1), f(1), 0.011 + 0.0006 * (q % 6), WOOD, shade(DARK, 'n', q, by=0.4), 3)
     for q in range(6):
         t = TAU * q / 6 + 0.4
         g.quad([(0.108 * math.cos(t) + 0.0, H - 0.4 - 0.5 * h01(q), 0.108 * math.sin(t)), (0.112 * math.cos(t + 0.35), H - 0.6, 0.112 * math.sin(t + 0.35)), (0.112 * math.cos(t + 0.3), H - 0.1, 0.112 * math.sin(t + 0.3)), (0.108 * math.cos(t), H - 0.1, 0.108 * math.sin(t))][::-1],
@@ -299,7 +299,7 @@ def sauna(g):
     g.box(1.25, 0.14, -1.20, 1.95, 1.05, -0.35, BRICK, (0.95, 0.9, 0.85), skip='y')          # the stove
     g.box(1.235, 0.34, -0.95, 1.26, 0.66, -0.58, RUST, WHITE, skip='X')
     for q in range(16):
-        g.box(-0.09, 0, -0.08, 0.09, 0.15, 0.08, CONCRETE, shade((0.30, 0.29, 0.28), 'hot', q, by=0.3), at=(1.40 + 0.14 * (q % 4), 1.03 + 0.05 * h01(q), -1.05 + 0.18 * (q // 4), 6 * h01('s', q)), skip='y')
+        g.box(-0.09, 0, -0.08, 0.09, 0.15, 0.08, CONCRETE, shade((0.30, 0.29, 0.28), 'hot', q, by=0.3), at=(1.40 + 0.14 * (q % 4), 1.02 + 0.006 * (q * 7 % 16), -1.05 + 0.18 * (q // 4), 6 * h01('s', q)), skip='y')
     for y, z, w in ((0.58, 0.72, 0.5), (1.02, 1.18, 0.55)):       # two steps of the bench
         for q in range(4):
             plank(g, (0.95, y, z + w * (q - 1.5) / 4), (L / 2 - t - 0.12, y, z + w * (q - 1.5) / 4), w / 4 - 0.015, 0.03, shade((0.72, 0.60, 0.46), y, q))
@@ -323,7 +323,7 @@ def jetty(g):
         z = 0.3 + 1.6 * q
         for sg in (-1, 1):
             g.rod((sg * 0.62, -2.2, z), (sg * 0.60, 0.44 + (0.55 if q in (2, 4) else 0), z), 0.06, WOOD, shade(DARK, q, sg), 6)
-        plank(g, (-0.72, 0.30, z), (0.72, 0.30, z), 0.10, 0.10, DARK)
+        plank(g, (-0.72, 0.29, z), (0.72, 0.29, z), 0.10, 0.10, DARK)
     for q in range(33):
         if q in (11, 24):
             continue
@@ -366,7 +366,7 @@ def table_tennis(g):
     g.quad([(x, 0.68, z) for x, z in o][::-1], CONCRETE, (0.4, 0.4, 0.4))
     for x in (-0.85, 0.85):
         g.box(x - 0.09, -0.2, -0.45, x + 0.09, 0.68, 0.45, CONCRETE, shade(GREY, x), skip='yY')
-    g.box(-0.006, 0.765, -0.80, 0.006, 0.91, 0.80, 'k16_dt_ex_metal', (0.45, 0.50, 0.50))
+    g.box(-0.006, 0.772, -0.775, 0.006, 0.91, 0.775, 'k16_dt_ex_metal', (0.45, 0.50, 0.50))
     for z in (-0.79, 0.79):
         g.rod((0, 0.60, z), (0, 0.93, z), 0.014, RUST, WHITE, 5)
     g.box(-1.33, 0.762, -0.012, 1.33, 0.765, 0.012, CONCRETE, WHITE, skip='yxXzZ')
@@ -383,14 +383,14 @@ def kiosk(g):
     for x in (-L / 2 + 0.03, L / 2 - 0.03):
         g.box(x - 0.03, 0.10, -W / 2, x + 0.03, h, -W / 2 + 0.06, METAL, rim, skip='yY')
     t = 0.025
-    g.box(-L / 2 + 0.06, 0.12, W / 2 - 0.045, L / 2 - 0.06, 0.95, W / 2 - 0.045 + t, EX, body)
+    g.box(-L / 2 + 0.05, 0.12, W / 2 - 0.045, L / 2 - 0.05, 0.95, W / 2 - 0.045 + t, EX, body)
     for q in range(8):                                            # ribs of the sheet under the counter
         x = -1.4 + 0.4 * q
         g.box(x - 0.02, 0.16, W / 2 - 0.021, x + 0.02, 0.92, W / 2 - 0.008, EX, shade(body, q), skip='z')
     for sg in (-1, 1):
-        g.box(-W / 2 + 0.06, 0.12, L / 2 - 0.045, W / 2 - 0.06, h - 0.02, L / 2 - 0.02, EX, shade(body, sg), at=(0, 0, 0, sg * math.pi / 2))
-    g.box(-L / 2 + 0.06, 0.12, -W / 2 + 0.02, 0.35, h - 0.02, -W / 2 + 0.045, EX, body)
-    g.box(1.25, 0.12, -W / 2 + 0.02, L / 2 - 0.06, h - 0.02, -W / 2 + 0.045, EX, body)
+        g.box(-W / 2 + 0.05, 0.12, L / 2 - 0.045, W / 2 - 0.05, h - 0.02, L / 2 - 0.02, EX, shade(body, sg), at=(0, 0, 0, sg * math.pi / 2))
+    g.box(-L / 2 + 0.05, 0.12, -W / 2 + 0.02, 0.35, h - 0.02, -W / 2 + 0.045, EX, body)
+    g.box(1.25, 0.12, -W / 2 + 0.02, L / 2 - 0.05, h - 0.02, -W / 2 + 0.045, EX, body)
     g.box(0.35, 2.1, -W / 2 + 0.02, 1.25, h - 0.02, -W / 2 + 0.045, EX, body, skip='xX')
     g.box(0.0, 0.14, -0.015, 0.88, 2.06, 0.015, EX, shade(body, 'door'), at=(1.25, 0, -W / 2 + 0.01, 2.0))
     # the shutter: the left half down, the middle torn up, the right one gone
@@ -413,10 +413,10 @@ def kiosk(g):
                 x, hh = -L / 2 + 0.18 + 0.19 * q, 0.10 + 0.16 * h01('ki', y, q, 1)
                 g.box(x, y + 0.027, -W / 2 + 0.10, x + 0.12, y + 0.027 + hh, -W / 2 + 0.10 + 0.05 + 0.12 * h01('ki', y, q, 2), METAL, ((0.55, 0.12, 0.10), (0.10, 0.25, 0.45), (0.70, 0.60, 0.20), (0.75, 0.74, 0.70))[int(4 * h01('ki', y, q, 3))], skip='y')
     for q in range(26):                                           # newspapers and packs on the ground
-        x, z = -2.0 + 4.2 * h01('pa', q), 1.3 + 2.0 * h01('pa', q, 1)
+        x, z = -2.0 + 4.2 * h01('pn', q), 1.3 + 2.0 * h01('pn', q, 1)
         if q > 17:
-            x, z = -1.2 + 2.2 * h01('pa', q), -0.7 + 1.2 * h01('pa', q, 1)
-        a, s, y = TAU * h01('pa', q, 2), 0.10 + 0.13 * h01('pa', q, 3), (0.115 if q > 17 else 0.02) + 0.0045 * q
+            x, z = -1.2 + 2.2 * h01('pn', q), -0.7 + 1.2 * h01('pn', q, 1)
+        a, s, y = TAU * h01('pn', q, 2), 0.10 + 0.13 * h01('pn', q, 3), (0.115 if q > 17 else 0.02) + (0.0065 if q > 17 else 0.009) * q
         c, n = math.cos(a) * s, math.sin(a) * s
         g.quad([(x - c, y, z - n), (x + 0.7 * n, y + 0.012, z - 0.7 * c), (x + c, y, z + n), (x - 0.7 * n, y + 0.02, z + 0.7 * c)][::-1], METAL, ((0.75, 0.74, 0.70), (0.62, 0.60, 0.54), (0.50, 0.16, 0.13))[q % 3])
     g.tube(1.95, 0.9, 0.0, 0.62, 0.17, 0.20, RUST, WHITE, 9, cap=False)
@@ -427,23 +427,23 @@ def kiosk(g):
 def supply_drop(g):
     """A load from the air: a pallet box of 1.3 m under straps, burst on one side, its parachute of 9 m on the grass beside it."""
     for z in (-0.5, 0.0, 0.5):
-        g.box(-0.65, -0.05, z - 0.05, 0.65, 0.10, z + 0.05, WOOD, OLD, skip='y')
+        g.box(-0.65, -0.05, z - 0.05, 0.65, 0.094, z + 0.05, WOOD, OLD, skip='y')
     for q in range(6):
         g.box(-0.66 + 0.222 * q, 0.10, -0.62, -0.66 + 0.222 * q + 0.19, 0.125, 0.62, WOOD, shade(OLD, q))
-    g.box(-0.6, 0.125, -0.56, 0.6, 1.15, 0.56, WOOD, (0.48, 0.50, 0.32), skip='yZ')
+    g.box(-0.6, 0.13, -0.56, 0.6, 1.15, 0.56, WOOD, (0.48, 0.50, 0.32), skip='yZ')
     for q in range(7):
-        y = 0.13 + 0.145 * q
+        y = 0.135 + 0.144 * q
         if q in (2, 3):
             plank(g, (-0.6, 0.04, 0.95 + 0.25 * q), (0.45, 0.06, 0.75 + 0.3 * q), 0.14, 0.02, (0.48, 0.50, 0.32))
             continue
-        g.box(-0.6, y, 0.54, 0.6, y + 0.138, 0.565, WOOD, shade((0.48, 0.50, 0.32), q))
+        g.box(-0.606, y, 0.54, 0.606, y + 0.138, 0.567, WOOD, shade((0.48, 0.50, 0.32), q))
     g.box(-0.57, 0.14, -0.3, 0.57, 0.15, 0.53, WOOD, DARK, skip='yxXzZ')
     for q in range(4):
         g.box(-0.5 + 0.27 * q, 0.155, 0.10, -0.28 + 0.27 * q, 0.62 - 0.1 * (q % 2), 0.45, METAL, (KHAKI, OLIVE, CREAM, KHAKI)[q])
     for x in (-0.35, 0.35):
-        g.box(x - 0.03, 0.09, -0.585, x + 0.03, 1.175, -0.562, METAL, BLACK)
-        g.box(x - 0.03, 1.152, -0.584, x + 0.03, 1.176, 0.60, METAL, BLACK)
-        g.box(x - 0.03, 0.09, 0.567, x + 0.03, 1.15, 0.59, METAL, BLACK)
+        g.box(x - 0.03, 0.09, -0.59, x + 0.03, 1.166, -0.544, METAL, BLACK)
+        g.box(x - 0.026, 1.129, -0.583, x + 0.026, 1.172, 0.588, METAL, BLACK)
+        g.box(x - 0.03, 0.09, 0.555, x + 0.03, 1.16, 0.594, METAL, BLACK)
     # the canopy: gores that lie in folds over the grass, the vent in the middle
     cx, cz, n = 5.6, -2.2, 32
     ring = []
@@ -578,9 +578,9 @@ def radio_post(g):
         plank(g, (tx - 0.8, 0.74, tz - 0.27 + 0.18 * q), (tx + 0.8, 0.74, tz - 0.27 + 0.18 * q), 0.17, 0.03, shade(OLD, 'rt', q))
     for x in (-0.7, 0.7):
         for z in (-0.25, 0.25):
-            g.rod((tx + x, -0.1, tz + z), (tx + x, 0.725, tz + z), 0.028, WOOD, DARK, 4)
+            g.rod((tx + x, -0.1, tz + z), (tx + x, 0.718, tz + z), 0.028, WOOD, DARK, 4)
     g.box(-0.24, 0.755, -0.16, 0.24, 0.98, 0.16, METAL, (0.22, 0.24, 0.20), at=(tx - 0.3, 0, tz - 0.05, 0.1), skip='y')
-    g.box(-0.20, 0.80, 0.161, 0.05, 0.93, 0.172, METAL, (0.55, 0.50, 0.25), at=(tx - 0.3, 0, tz - 0.05, 0.1))
+    g.box(-0.20, 0.80, 0.161, 0.05, 0.93, 0.172, METAL, (0.55, 0.50, 0.25), at=(tx - 0.3, 0, tz - 0.05, 0.1), skip='z')
     for q, x in enumerate((0.10, 0.18)):
         g.wheel(tx - 0.3 + x, 0.84, tz + 0.10, tz + 0.15, 0.028, METAL, BLACK, 8)
     for q in range(2):
@@ -600,12 +600,12 @@ def dugout(g):
     for k in range(8):
         y = 0.05 + 0.215 * k
         for sg in (-1, 1):
-            parts = [(-X - 0.1, -0.45), (0.45, X + 0.1)] if sg > 0 and y < 1.62 else [(-X - 0.1, X + 0.1)]
+            parts = [(-X - 0.13, -0.45), (0.45, X + 0.13)] if sg > 0 and y < 1.62 else [(-X - 0.13, X + 0.13)]
             if sg > 0 and 1.0 < y < 1.3:
-                parts = [(-X - 0.1, -X + 0.25), (-0.72, -0.45), (0.45, 0.72), (X - 0.25, X + 0.1)]
+                parts = [(-X - 0.13, -X + 0.25), (-0.72, -0.45), (0.45, 0.72), (X - 0.25, X + 0.13)]
             for a, b in parts:
-                g.rod((a, y, sg * Z), (b, y, sg * Z), r, LOG, shade(log, k, sg, a), 7)
-            g.rod((sg * X, y + 0.02, -Z + 0.1), (sg * X, y + 0.02, Z - 0.1), r, LOG, shade(log, k, sg, 'x'), 7)
+                g.rod((a, y, sg * (Z + 0.008 * (k % 2))), (b, y, sg * (Z + 0.008 * (k % 2))), r, LOG, shade(log, k, sg, a), 7)
+            g.rod((sg * (X + 0.008 * (k % 2)), y + 0.02, -Z + 0.05), (sg * (X + 0.008 * (k % 2)), y + 0.02, Z - 0.05), r, LOG, shade(log, k, sg, 'x'), 7)
     for q in range(14):
         x = -X - 0.15 + q * (2 * X + 0.3) / 13
         g.rod((x, h, -Z - 0.35), (x, h, Z + 0.55), 0.115, LOG, shade(log, 'r', q), 7)
@@ -713,7 +713,7 @@ def guard_fire(g):
     lathe(g, [(0.10, 0.0), (0.12, 0.03), (0.11, 0.14), (0.05, 0.18), (0.0, 0.19)], METAL, (0.25, 0.32, 0.36), 9, 0.75, 0.55, 'ket')
     g.rod((0.85, 0.08, 0.55), (0.94, 0.15, 0.55), 0.014, METAL, (0.25, 0.32, 0.36), 5)
     for q in range(7):
-        x, z = 0.3 + 1.1 * h01('ti', q), 1.55 + 0.6 * h01('ti', q, 1)
+        x, z = 0.25 + 0.17 * q, 1.55 + 0.6 * h01('ti', q, 1)
         g.tube(x, z, 0.0, 0.11, 0.045, 0.045, METAL, shade(ZINC, q), 7, cap=q % 2 == 0)
 
 
@@ -749,7 +749,7 @@ def conveyor(g):
         g.wheel(0.4, 0.42, sg * 0.95 - 0.10, sg * 0.95 + 0.10, 0.20, METAL, RED, 9)
         g.rod((0.4, 0.42, sg * 0.84), tuple(a + (b - a) * 0.72 + up * -0.2 + (0, 0, sg * 0.34)), 0.032, RUST, rust, 6)
         g.rod((0.4, 0.42, sg * 0.84), tuple(a + (b - a) * 0.16 + up * -0.4 + (0, 0, sg * 0.34)), 0.032, RUST, rust, 6)
-    g.rod((0.4, 0.42, -0.86), (0.4, 0.42, 0.86), 0.04, RUST, rust, 7)
+    g.rod((0.4, 0.42, -0.9), (0.4, 0.42, 0.9), 0.04, RUST, rust, 7)
     g.box(-4.1, 0.0, -0.7, -3.2, 0.12, 0.7, METAL, green, skip='y')                     # the trough at the foot
     for sg in (-1, 1):
         g.quad([(-4.1, 0.12, sg * 0.7), (-3.2, 0.12, sg * 0.7), (-3.05, 0.55, sg * 0.95), (-4.35, 0.55, sg * 0.95)], METAL, shade(green, sg))
@@ -779,7 +779,7 @@ def fuel_tank(g):
     for q in range(7):                                            # the spill below the valve
         t = TAU * q / 7
     g.rod((2.3, 0.95, 0.3), (2.3, 0.5, 0.9), 0.035, RUST, WHITE, 6)
-    g.rod((2.3, 0.5, 0.9), (2.3, 0.5, 1.35), 0.035, RUST, WHITE, 6)
+    g.rod((2.3, 0.5, 0.9), (2.3, 0.5, 1.38), 0.035, RUST, WHITE, 6)
     g.box(2.15, 0.0, 1.35, 2.45, 1.05, 1.60, METAL, RED, skip='y')
     g.rod((2.3, 0.8, 1.62), (2.62, 1.12, 1.66), 0.016, METAL, STEEL, 5)
     pts = [(2.15, 0.6, 1.5), (1.7, 0.15, 1.75), (1.2, 0.04, 2.1), (1.35, 0.035, 2.5), (1.9, 0.04, 2.4)]
@@ -797,7 +797,7 @@ def stall(g):
         plank(g, (-1.15, 0.78, -0.32 + 0.16 * q), (1.15, 0.78, -0.32 + 0.16 * q), 0.15, 0.03, shade(OLD, 'sl', q))
     for x in (-1.0, 1.0):
         for z in (-0.3, 0.3):
-            g.rod((x, -0.15, z), (x, 0.765, z), 0.035, WOOD, DARK, 5)
+            g.rod((x, -0.15, z), (x, 0.758, z), 0.035, WOOD, DARK, 5)
     for x, y in ((-1.1, 2.15), (1.1, 2.15)):
         g.rod((x, -0.3, -0.42), (x, y, -0.42), 0.035, WOOD, DARK, 5)
         g.rod((x, -0.3, 0.55), (x, y - 0.30, 0.55), 0.03, WOOD, DARK, 5)
@@ -873,7 +873,7 @@ def bus_wait(g):
         if H > W:
             g.rod(_at(at, (-0.09, H + 0.045, 0)), _at(at, (0.09, H + 0.045, 0)), 0.012, METAL, BLACK, 5)
             for sx in (-0.09, 0.09):
-                g.rod(_at(at, (sx, H, 0)), _at(at, (sx, H + 0.05, 0)), 0.01, METAL, BLACK, 4)
+                g.rod(_at(at, (sx, H - 0.02, 0)), _at(at, (sx, H + 0.045, 0)), 0.009, METAL, BLACK, 4)
     for q, (x, z) in enumerate(((1.15, 0.35), (1.0, -0.35), (-1.45, 0.45))):   # bags and a bundle
         lathe(g, [(0.15, 0.0), (0.23, 0.10), (0.22, 0.26), (0.13, 0.38), (0.045, 0.43), (0.09, 0.50)], CLOTH, ((0.20, 0.24, 0.34), (0.38, 0.32, 0.24), (0.32, 0.15, 0.16))[q], 9, x, z, ('bag', q), 0.14)
     for sg in (-1, 1):                                            # the sledge
