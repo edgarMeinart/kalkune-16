@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "panel",
-  "colour": "#93897c",
+  "colour": "#a08f78",
   "colour2": null,
   "wear": 2
  },
@@ -790,7 +790,7 @@
   "skin": {
    "wall": [
     "ex_concrete",
-    "#8f8578"
+    "#a08f78"
    ],
    "end": [
     "ex_concrete",
@@ -798,7 +798,7 @@
    ],
    "gate": [
     "ex_concrete",
-    "#7c7268"
+    "#857664"
    ],
    "plinth": "#a69d90",
    "joint": "#b9b2a5",

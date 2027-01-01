@@ -4,6 +4,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2027-01-01
 
+- Eight blocks of flats of Lower Kalkūni (Ķieģeļu iela 6, 8, 10, 12, 16, 17, 18, 19) have the flats, the stairs and the basement of Kalkūnes iela 16 behind their own walls. A player goes in from the street. [Details](changelog/2027-01-01-typical-houses.md)
 - The east of the town after a flight over it: 215 gardens with fences, gates, beds and greenhouses where 600 grey boxes stood on a lawn; a cordon at each road that leaves the territory, a field hospital of the army, a camp and a watch post in the yard of the houses 14 to 22, and 14 more places. [Details](changelog/2027-01-01-drone-east.md)
 - The west of the town after a flight over it: the prison of Grīva with its walls, towers and a breach, the unfinished marshalling yard, an evacuation point, a field hospital, the post at the bridge, the boatmen and 12 more places. Asphalt, gravel and sand can take the place of grass. [Details](changelog/2027-01-01-drone-west.md)
 - The 26 houses that stand alone in the fields of the zone Mid have rooms, yards and paths; rows of garages and lonely sheds are garages and sheds, not houses with windows. [Details](changelog/2027-01-01-drone-mid-houses.md)

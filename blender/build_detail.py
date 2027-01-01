@@ -2627,7 +2627,13 @@ def street_of(i, j, ground, houses, add, report=None):
     detail_yard.front_doors = front_doors
     detail_yard.built_rings = lambda bid: _BUILT[bid].closed()
     _FORCED.update(h.bid for h in houses if h.enter)
-    sx = detail_street.build_street((i, j), json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None, ground.data, keep_clear(i, j, houses), add, report) or {}
+    holes, put = pits(i, j), add
+    if holes:
+        put = typical.spared(add, holes)
+        if report is not None:                  # the checks of the street look at its meshes as they were made
+            report['whole'], cut = [], put
+            put = lambda *a, **k: (report['whole'].append((*a[:6], k.get('normals', a[7] if len(a) > 7 else None))), cut(*a, **k))[1]
+    sx = detail_street.build_street((i, j), json.load(open(path, encoding='utf-8')) if os.path.exists(path) else None, ground.data, keep_clear(i, j, houses), put, report) or {}
     bare = brick.build(i, j, ground, add, detail_street.Shape)                # the brick works at Ķieģeļu iela
     bare = (bare or []) + selhoz.clear(TX0 + TILE * i, TZ0 + TILE * j, TX0 + TILE * (i + 1), TZ0 + TILE * (j + 1))      # Selhoztekhnika: its parts east of the site
     for place in (rail, farm):                                               # the places made by hand: the sleeper depot, the farm yard
@@ -2637,7 +2643,7 @@ def street_of(i, j, ground, houses, add, report=None):
             sx['lit'] = sx.get('lit', []) + q['lit']
     if bare:
         sx['clear'] = sx.get('clear', []) + bare
-    sx['gcut'] = typical.dig(ground, pits(i, j), sx.get('gcut') or {}, add)
+    sx['gcut'] = typical.dig(ground, holes, sx.get('gcut') or {}, add)
     return sx
 
 
