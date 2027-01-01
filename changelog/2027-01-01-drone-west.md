@@ -1,5 +1,7 @@
 # A flight over the west: the prison, the river, the new marshalling yard
 
+Pull request: [#118](https://github.com/edgarMeinart/kalkune-16/pull/118)
+
 Owner request of 2027-01-01: fly over the map, take pictures, repair, and add places with a story. This page is the zone West (the tiles with `i` at most 10).
 
 ## What the flight showed
