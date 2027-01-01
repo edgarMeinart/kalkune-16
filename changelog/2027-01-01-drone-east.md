@@ -170,4 +170,4 @@ The burial place beside the southern road:
 
 `tools/test_gardens.py`: the numbers of the borders, no fence on a carriageway or in a water, gates that fit. `build_site_roads.py --check`: 0 faults. `check_detail.py` on the finished tiles: 0 faults in 22,8 (84 houses), 22,9 (116 houses), 21,9 and 19,8. The size of `d_22_8.glb` goes from 1.1 to 4.4 MB and of `d_22_9.glb` from 1.4 to 5.6 MB: as the other tiles with many houses.
 
-The tiles of the large fields (17,10 17,11 17,12 17,17 18,12 19,8 19,9 20,10 20,12 22,10): 0 faults in nine; in 17,11 the ends of the pipes of the wheel line lay in one plane, this is repaired in the part and not yet built again.
+The tiles of the large fields (17,10 17,11 17,12 17,17 18,12 19,8 19,9 20,10 20,12 22,10): 0 faults in nine; in 17,11 the ends of the pipes of the wheel line lay in one plane, this is repaired in the part, and the build of the whole map after it contains the repair.
