@@ -26,7 +26,7 @@ from zlib import crc32
 
 import detail_plans as plans
 import detail_tex as tex
-from detail_geo import PARAPET, PLINTH_OUT, PLINTH_TOP, DGeo, Side, clip_half, k16, union
+from detail_geo import PARAPET, PLINTH_OUT, PLINTH_TOP, TUCK, DGeo, Side, clip_half, k16, union
 
 A = tex.alias
 SEC, DEEP, HALL = 16.0, 9.8, 3.2        # the section of the project, its stair hall
@@ -509,6 +509,11 @@ class Typical:
                     k16.box(d, a - 0.009, a + 0.009, v - 0.009, v + 0.009, z, z + 0.915, A('in_metal', '#5f6f6a'), skip=('-z', '+z'))
             k16.box(col, a0, a1, v - 0.02, v + 0.02, z, z + 1.1, 'dt_in_concrete')
 
+        def slabs(a0, a1, b1, z):
+            """The floor and the underside of a half landing: 2 cm into the walls, no crack of light at the edges."""
+            for y_, m, nz in ((z, conc, 1), (z - 0.2, edge, -1)):
+                g.poly([(a0, v0 - TUCK, y_), (a1, v0 - TUCK, y_), (a1, b1, y_), (a0, b1, y_)], m, (0, 0, nz))
+
         holes = self.holes_of_halls(plans.Room('', 'stair', *hall))
         pit = lambda ys, hs=(): wall([('street', hall[0], hall[2]), ('left', v0, vm), ('right', v0, vm)], ys, hs)
         p0, p1 = ua(PART[0]), ua(PART[1])
@@ -519,8 +524,7 @@ class Typical:
             flight(L, vm, y, v1, y + half, int(round(half / 0.1556)), L[1])
             flight(R, v1, y + half, vm, y + self.sh, int(round(half / 0.1556)), R[0])
             z = y + half
-            g.poly([(hall[0], v0, z), (hall[2], v0, z), (hall[2], v1, z), (hall[0], v1, z)], conc, (0, 0, 1))
-            g.poly([(hall[0], v0, z - 0.2), (hall[2], v0, z - 0.2), (hall[2], v1, z - 0.2), (hall[0], v1, z - 0.2)], edge, (0, 0, -1))
+            slabs(hall[0] - TUCK, hall[2] + TUCK, v1, z)
             g.poly([(hall[0], v1, z - 0.2), (hall[2], v1, z - 0.2), (hall[2], v1, z), (hall[0], v1, z)], edge, (0, 1, 0))
             rail(L[1], R[0], vm, y)
             rail(L[1], R[0], v1, z)
@@ -528,7 +532,7 @@ class Typical:
                 rail(hall[0] + 0.01, R[0], vm, y + self.sh)
         if k == 0:                              # the lowest flight, from the right street door
             wall([('street', p1, hall[2]), ('right', v0, vm)], (ENTRY, 0.0), holes)
-            g.poly([(p1, v0, ENTRY), (hall[2], v0, ENTRY), (hall[2], vl, ENTRY), (p1, vl, ENTRY)], conc, (0, 0, 1))
+            g.poly([(p1 - TUCK, v0 - TUCK, ENTRY), (hall[2] + TUCK, v0 - TUCK, ENTRY), (hall[2] + TUCK, vl, ENTRY), (p1 - TUCK, vl, ENTRY)], conc, (0, 0, 1))
             flight(R, vl, ENTRY, vm, 0.0, 6, R[0])
             g.poly([(p1, vl, ENTRY), (R[0], vl, ENTRY), (R[0], vm, 0.0), (p1, vm, 0.0)], conc, (0, 0, 1))
             # the partition over the stairs to the basement: under the half landing and along the flight
@@ -549,8 +553,7 @@ class Typical:
             n = 10
             flight((hall[0] + 0.005, p0 - 0.02), vm, CELLAR, v1, ENTRY, n, p0 - 0.07)
             z = ENTRY
-            g.poly([(hall[0], v0, z), (p0, v0, z), (p0, v1, z), (hall[0], v1, z)], conc, (0, 0, 1))
-            g.poly([(hall[0], v0, z - 0.2), (p0, v0, z - 0.2), (p0, v1, z - 0.2), (hall[0], v1, z - 0.2)], edge, (0, 0, -1))
+            slabs(hall[0] - TUCK, p0 + TUCK, v1, z)
             g.poly([(hall[0], v1, z - 0.2), (p0, v1, z - 0.2), (p0, v1, z), (hall[0], v1, z)], edge, (0, 1, 0))
             # the pipes of the heating under the ceiling of the passage
             p = next(q for q in fl.rooms if q.name == 'Подвал' and q.chunk == st.chunk)
