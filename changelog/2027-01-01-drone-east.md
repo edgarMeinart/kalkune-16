@@ -34,7 +34,17 @@ All of it is invented. Each scene gives cover, a way or a place to search.
 | 17,14 | 206, 1404 | A supply drop of the army in the field, its parachute, and who was first there |
 | 18,14 | 398, 1301 | The fuel place at the end of a road that ended in nothing |
 | 21,9 | 1187, 56 | The last stop: the bus loop with a telephone box and those who waited |
-| site | the yard of the houses 14 to 22 | The camp before house 16, a watch post at the corner of the yards, raised beds and a greenhouse behind house 18, a climbing arch, graves at the park, the closed drive of house 14, rubbish and carpets behind house 16 (`site.glb`: with the next models) |
+| 17,11 | 240, 580 | The field where small aeroplanes landed: a windsock, tyres along the strip, a tent, fuel |
+| 18,12 (17,12) | 180, 760 | The wheel line of the kolkhoz, 75 m of pipe on wheels, one length broken off |
+| 17,10 | 140, 440 | Eight scarecrows in a circle round a fire and a grave |
+| 18,12 | 258, 1000 | Two positions for mortars, a radio post; the mortars are gone |
+| 19,9 | 556, 22 | The cemetery of the Old Believers under birches, two fresh graves |
+| 20,10 | 940, 282 | The signal of the surveyors, 11 m of logs, and who camped under it |
+| 20,12 | 918, 958 | The fold of the shepherd with his wagon |
+| 20,10 | 918, 442 | The potato harvest that nobody took home |
+| 22,10 | 1418, 378 | The place of the midsummer fire |
+| 17,17 | 229, 2193 | The burial place beside the southern road |
+| site | the yard of the houses 14 to 22 | The camp south of house 22, a watch post at the corner of the yards, raised beds and a greenhouse behind house 18, a climbing arch, graves at the park, a post at the western drive, rubbish and carpets at house 16 (`site.glb`: with the next models) |
 
 ## Before and after
 
@@ -107,7 +117,7 @@ The washing gate of the field hospital from the road:
 ## How it is made
 
 - `blender/detail_drone.py` is the common hook of the four agents who flew: one call in `build_street`, data in `data/detail/drone/<zone>.json`, parts in `blender/detail_drone_<zone>.py`. The parts are baked into the tiles, `detail_parts.glb` does not change.
-- `blender/detail_drone_east.py`: 33 parts, modelled from their real sizes.
+- `blender/detail_drone_east.py`: 38 parts, modelled from their real sizes.
 - `tools/street/gardens.py`: the plots. A border that lies in a carriageway of the map goes along its edge; nothing stands in a water.
 
 ## Checks
