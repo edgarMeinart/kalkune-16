@@ -2537,8 +2537,9 @@ def keep_clear(i, j, houses):
 
 
 def has_street(i, j):
-    """The tile has a survey of its streets (`street`) or measured roads (`roads`)."""
-    return any(os.path.exists(os.path.join(ROOT, 'data', 'detail', d, f'{i}_{j}.json')) for d in ('street', 'roads'))
+    """The tile has a survey of its streets (`street`), measured roads (`roads`) or a scene of detail_drone.py."""
+    import detail_drone
+    return detail_drone.in_tile(i, j) or any(os.path.exists(os.path.join(ROOT, 'data', 'detail', d, f'{i}_{j}.json')) for d in ('street', 'roads'))
 
 
 def street_of(i, j, ground, houses, add, report=None):
