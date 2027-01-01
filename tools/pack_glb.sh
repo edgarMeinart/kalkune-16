@@ -52,6 +52,9 @@ pack car.glb     -tu normal,attrib
 pack btr.glb     -tu normal
 pack trees.glb   -tu normal
 pack sacks.glb   -tu normal
+# the small life of the map (blender/build_life_props.py, build_life_animals.py)
+pack life_props.glb -tu normal,attrib
+pack life_animals.glb
 # characters: keep the constant tracks, the frame rate of the export (FPS = 30 in build_chars.py), 16-bit rotations
 pack chars_m.glb -tu normal,attrib -ac -af 30 -ar 16
 pack chars_f.glb -tu normal,attrib -ac -af 30 -ar 16

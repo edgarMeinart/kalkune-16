@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2027-01-01
+
+- The models of the small life of the map for the new game: a well, a swing, a radio, bottles of gas, laundry, letters, and a crow, a cat and a dog with a mesh for each pose. [Details](changelog/2027-01-01-life-models.md)
+
 ## 2026-12-31
 
 - The files of the new zombies are in `web/public/`, with libraries of clips that fit them. [Details](changelog/2026-12-31-zombies-published.md)
