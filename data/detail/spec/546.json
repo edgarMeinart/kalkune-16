@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#d9b98a",
+  "colour": "#d8c49a",
   "colour2": null,
   "wear": 1
  },
@@ -26,7 +26,11 @@
   "mat": "metal",
   "colour": "#c0604a",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#9b8a78"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -44,7 +48,7 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.6,
+  "h": 1.2,
   "colour": "#5a3a2a",
   "setback": 2.5,
   "gate_u": 0.1

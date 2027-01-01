@@ -15,7 +15,7 @@
  "storeys": 1,
  "attic": true,
  "wall": {
-  "mat": "silicate",
+  "mat": "plaster",
   "colour": "#f2f0ea",
   "colour2": null,
   "wear": 1
@@ -226,7 +226,40 @@
   }
  ],
  "notes": [],
- "gable": null,
- "parts": [],
+ "gable": {
+  "mat": "plaster",
+  "colour": "#d5c5a5"
+ },
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.9,
+   "w": 3,
+   "d": 2,
+   "h": 2.3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#f2f0ea"
+   },
+   "face": "street",
+   "win": [
+    {
+     "u": 0.6,
+     "floor": 0,
+     "w": 0.8,
+     "h": 0.7,
+     "sill": 0.8,
+     "type": "two_sash"
+    }
+   ],
+   "door": null
+  }
+ ],
  "bare": []
 }

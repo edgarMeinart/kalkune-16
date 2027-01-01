@@ -25,11 +25,15 @@
   "shape": "gable",
   "mat": "metal",
   "colour": "#4a5a4a",
-  "ridge": "along",
-  "chimneys": 1
+  "ridge": "across",
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#a55a45"
+  }
  },
- "frame_colour": "#8a8a80",
- "nalichnik": false,
+ "frame_colour": "#704f39",
+ "nalichnik": true,
  "features": [
   {
    "kind": "porch",

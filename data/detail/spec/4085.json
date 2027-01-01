@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d9c9a8",
+  "colour": "#b89478",
   "colour2": "#c99a72",
   "wear": 1
  },
@@ -52,8 +52,8 @@
   "type": "sheet",
   "h": 1.8,
   "colour": "#2e5a34",
-  "setback": 1.5,
-  "gate_u": 0.9
+  "setback": 0,
+  "gate_u": 1
  },
  "plants": [
   {
@@ -91,21 +91,9 @@
      "h": 1.4,
      "sill": 0.8,
      "type": "plastic"
-    },
-    {
-     "u": 0.6,
-     "floor": 1,
-     "w": 0.6,
-     "h": 1.2,
-     "sill": 0.9,
-     "type": "plastic"
     }
    ],
-   "door": {
-    "u": 0.35,
-    "style": "panel",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

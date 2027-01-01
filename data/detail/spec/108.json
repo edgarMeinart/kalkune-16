@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#7a4a3a",
+  "colour": "#4a4a4a",
   "ridge": "along",
   "chimneys": 2
  },
@@ -298,7 +298,10 @@
   "door on the right side: no photo shows one",
   "ridge across -> along: the scan"
  ],
- "gable": null,
+ "gable": {
+  "mat": "plaster",
+  "colour": "#9b806f"
+ },
  "parts": [],
  "bare": []
 }

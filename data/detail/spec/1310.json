@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#b08a62",
+  "colour": "#9b8067",
   "colour2": null,
   "wear": 1
  },
@@ -50,7 +50,7 @@
    "kind": "dormer",
    "side": "street",
    "u": 0.55,
-   "roof": "shed"
+   "roof": "gable"
   }
  ],
  "fence": {
@@ -93,7 +93,7 @@
     {
      "u": 0.55,
      "floor": 1,
-     "w": 1.0,
+     "w": 1.5,
      "h": 1.2,
      "sill": 0.3,
      "type": "attic"

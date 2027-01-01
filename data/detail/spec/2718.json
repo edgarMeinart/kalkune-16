@@ -27,7 +27,7 @@
   "colour": "#7d7a73",
   "ridge": null,
   "chimneys": 0,
-  "fall": "left"
+  "fall": "right"
  },
  "frame_colour": "#6b2b22",
  "nalichnik": false,

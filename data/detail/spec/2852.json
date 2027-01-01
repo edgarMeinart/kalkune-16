@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#b0654a",
+  "colour": "#a8714f",
   "colour2": "#3a2f28",
   "wear": 3
  },
@@ -24,12 +24,12 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#7d7a74",
+  "colour": "#5a5a55",
   "ridge": "across",
   "chimneys": 1
  },
  "frame_colour": "#e8e8e4",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "antenna",

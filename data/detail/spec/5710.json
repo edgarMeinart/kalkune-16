@@ -195,5 +195,8 @@
  "notes": [
   "door on the right side: no photo shows one"
  ],
- "gable": null
+ "gable": {
+  "mat": "plaster",
+  "colour": "#eeeeee"
+ }
 }

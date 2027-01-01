@@ -27,7 +27,11 @@
   "colour": "#7a4a2a",
   "ridge": "across",
   "chimneys": 1,
-  "peak": 0.3
+  "peak": 0.3,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#594b42"
+  }
  },
  "frame_colour": "#f0f0f0",
  "nalichnik": false,

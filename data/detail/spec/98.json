@@ -177,8 +177,21 @@
     "colour": "#cfc3a8"
    },
    "face": "street",
-   "win": [],
-   "door": null
+   "win": [
+    {
+     "u": 0.55,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.1,
+     "sill": 0.8,
+     "type": "two_sash"
+    }
+   ],
+   "door": {
+    "u": 0.5,
+    "style": "gate",
+    "colour": "#427b63"
+   }
   }
  ],
  "bare": []

@@ -28,8 +28,8 @@
   "ridge": "across",
   "chimneys": 1,
   "chimney": {
-   "kind": "brick",
-   "colour": "#6b3a2a"
+   "kind": "pipe",
+   "colour": "#242321"
   }
  },
  "frame_colour": "#e8e8e0",
@@ -197,7 +197,10 @@
   }
  ],
  "notes": [],
- "gable": null,
+ "gable": {
+  "mat": "brick_red",
+  "colour": "#8f4a35"
+ },
  "parts": [],
  "bare": []
 }

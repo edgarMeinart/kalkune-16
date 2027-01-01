@@ -15,8 +15,8 @@
  "storeys": 1,
  "attic": true,
  "wall": {
-  "mat": "boards_h",
-  "colour": "#d8c27a",
+  "mat": "plaster",
+  "colour": "#e6d9b8",
   "colour2": null,
   "wear": 2
  },
@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#6e6e6a",
+  "colour": "#5a3a32",
   "ridge": "across",
   "chimneys": 1
  },
@@ -43,8 +43,8 @@
   }
  ],
  "fence": {
-  "type": "sheet",
-  "h": 1.8,
+  "type": "picket",
+  "h": 1.0,
   "colour": "#5a2e26",
   "setback": 2.5,
   "gate_u": 0.5
@@ -90,6 +90,22 @@
      "w": 0.9,
      "h": 1.2,
      "sill": 0.8,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.4,
+     "floor": 1,
+     "w": 0.8,
+     "h": 1.2,
+     "sill": 2.0,
+     "type": "one_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 1,
+     "w": 0.8,
+     "h": 1.2,
+     "sill": 2.0,
      "type": "one_sash"
     }
    ],
