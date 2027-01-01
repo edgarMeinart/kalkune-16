@@ -772,6 +772,9 @@ class Writer:
                     a['id'] = self.names[n]
                     areas.append(dict(a, ring=[list(p) for p in e], holes=[[list(p) for p in h] for h in hs]))
             path = os.path.join(OUT, f'{t[0]}_{t[1]}.json')
+            if os.path.exists(path):                                # the yards drawn by hand stay
+                with open(path, encoding='utf-8') as f:
+                    areas += [a for a in json.load(f)['areas'] if a['id'].startswith('yard:')]
             if not areas:
                 if os.path.exists(path):
                     os.remove(path)

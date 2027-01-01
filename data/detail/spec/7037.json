@@ -1,0 +1,256 @@
+{
+ "id": 7037,
+ "addr": null,
+ "inferred": true,
+ "road": 207329983,
+ "street_normal": [
+  0.7608,
+  0.6489
+ ],
+ "length": 31.3,
+ "width": 31.1,
+ "visible": true,
+ "confidence": 0.2,
+ "kind": "industrial",
+ "storeys": 1,
+ "attic": false,
+ "wall": {
+  "mat": "panel",
+  "colour": "#aaa69a",
+  "colour2": null,
+  "wear": 3
+ },
+ "plinth_h": 0.25,
+ "roof": {
+  "shape": "flat",
+  "mat": "felt",
+  "colour": "#4a4a48",
+  "ridge": null,
+  "chimneys": 0
+ },
+ "frame_colour": "#5a6b62",
+ "nalichnik": false,
+ "features": [
+  {
+   "kind": "gate",
+   "side": "street",
+   "u": 0.3,
+   "w": 3.4
+  },
+  {
+   "kind": "gate",
+   "side": "back",
+   "u": 0.7,
+   "w": 3.4
+  }
+ ],
+ "fence": null,
+ "plants": [],
+ "entrances": 1,
+ "facades": [
+  {
+   "side": "street",
+   "win": [
+    {
+     "u": 0.1,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    },
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    },
+    {
+     "u": 0.9,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    }
+   ],
+   "door": {
+    "u": 0.62,
+    "style": "metal",
+    "canopy": true
+   },
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "left",
+   "win": [
+    {
+     "u": 0.1,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    },
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    },
+    {
+     "u": 0.9,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "right",
+   "win": [
+    {
+     "u": 0.1,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    },
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    },
+    {
+     "u": 0.9,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  },
+  {
+   "side": "back",
+   "win": [
+    {
+     "u": 0.1,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    },
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    },
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    },
+    {
+     "u": 0.9,
+     "floor": 0,
+     "w": 3.0,
+     "h": 2.2,
+     "sill": 3.2,
+     "type": "three_sash"
+    }
+   ],
+   "door": null,
+   "balcony": [],
+   "inferred": true
+  }
+ ],
+ "photos": [],
+ "notes": [
+  "no photo",
+  "the repair hall of the farm yard (detail_farm.py): scan 31 x 31 m, a flat roof at 8.6 m (one hall: the builder makes it about 1.5 m lower); the map had it as flats; the openings are invented"
+ ],
+ "gable": null,
+ "parts": [],
+ "bare": []
+}
