@@ -52,6 +52,24 @@ def loft(g, rings, mat, tint, seed='l', by=0.08, caps=True):
         g.quad(rings[-1], mat, tint)
 
 
+def bar(g, pts, r, mat, tint, n=3, close=False):
+    """A bent wire or pipe through the points, its corners mitred: two rods that end in each other have faces almost in one plane there."""
+    P = np.asarray(pts, np.float64)
+    m = len(P)
+    way = [P[(k + 1) % m] - P[k - 1] if close or 0 < k < m - 1 else P[1] - P[0] if k == 0 else P[-1] - P[-2] for k in range(m)]
+    side = np.cross(way[0], (0.0, 1.0, 0.0) if abs(way[0][1]) < 0.9 * np.linalg.norm(way[0]) else (1.0, 0.0, 0.0))
+    rings = []
+    for c, d in zip(P, way):
+        d = d / np.linalg.norm(d)
+        side = side - d * (side @ d)
+        side = side / np.linalg.norm(side)
+        up = np.cross(d, side)
+        rings.append([tuple(c + r * (math.cos(6.283 * q / n) * side + math.sin(6.283 * q / n) * up)) for q in range(n)])
+    for a, b in zip(rings, rings[1:] + (rings[:1] if close else [])):
+        for q in range(n):
+            g.quad([a[q], a[(q + 1) % n], b[(q + 1) % n], b[q]], mat, tint)
+
+
 def heap(g, rx, rz, h, mat, tint, seed, x=0.0, y=0.0, z=0.0, n=14):
     """A round heap with soft shoulders: a grave, a folded blanket."""
     R = [[(x + rx * r * (1 + 0.10 * (h01(seed, q) - 0.5)) * math.cos(6.283 * q / n), y + h * t * (1 + 0.16 * (h01(seed, q, r) - 0.5)) - (0.05 if t == 0 else 0), z - rz * r * (1 + 0.10 * (h01(seed, q) - 0.5)) * math.sin(6.283 * q / n)) for q in range(n)]
@@ -74,7 +92,7 @@ def _bag_row(g, x0, x1, z, rows, seed, step=0.55, gap=()):
         k = 0
         while x < x1 - 0.12 - shift * 0.5:
             if not any(a < x < b and r >= q for a, b, q in gap):
-                _bag(g, x, r * 0.158 - 0.03, z + 0.03 * (h01(seed, r, k) - 0.5), 0.10 * (h01(seed, k, r) - 0.5), f'{seed}{r}{k}')
+                _bag(g, x, r * 0.158 - 0.03 + 0.008 * h01(seed, k, r, 'y'), z + 0.03 * (h01(seed, r, k) - 0.5), 0.10 * (h01(seed, k, r) - 0.5), f'{seed}{r}{k}', L=0.535)
             x += step
             k += 1
 
@@ -82,7 +100,7 @@ def _bag_row(g, x0, x1, z, rows, seed, step=0.55, gap=()):
 def sandbags(g):
     """A breastwork of sand bags, 3.3 m long and 1.1 m high, with a notch for a weapon."""
     _bag_row(g, -1.65, 1.65, 0.0, 7, 'sb', gap=((-0.3, 0.3, 5),))
-    _bag_row(g, -1.65, 1.65, 0.34, 2, 'sc')
+    _bag_row(g, -1.65, 1.65, 0.385, 2, 'sc')
     _bag(g, 0.9, 0.0, -0.62, 1.1, 'loose')
 
 
@@ -95,7 +113,7 @@ def sandbag_nest(g):
             a = -2.25 + 4.5 * (k + 0.5 * (r % 2) + 0.25) / n
             if r == 6 and k in (6, 7):
                 continue
-            _bag(g, R * math.sin(a), r * 0.158 - 0.03, R * math.cos(a), a, f'n{r}{k}', L=0.60)
+            _bag(g, R * math.sin(a), r * 0.158 - 0.03 + 0.008 * h01('n', k, r), R * math.cos(a), a, f'n{r}{k}', L=0.545)
     for k in range(4):                                           # a pallet as the floor
         g.box(-0.6, 0.06, -0.55 + 0.29 * k, 0.6, 0.09, -0.33 + 0.29 * k, WOOD, shade(OLD, k), skip='y')
     for x in (-0.5, 0.5):
@@ -108,13 +126,13 @@ def hedgehog(g):
     for k in range(3):
         a = k * 2.0944
         d = np.array([math.cos(a) * 0.79, 0.613, math.sin(a) * 0.79])
-        c = np.array([0.055 * math.cos(a + 1.57), h, 0.055 * math.sin(a + 1.57)])
+        c = np.array([0.063 * math.cos(a + 1.57), h, 0.063 * math.sin(a + 1.57)])
         A, B = c - d * 0.98, c + d * 0.98
         u = np.cross(d, (0, 1, 0))
         u /= np.linalg.norm(u)
         w = np.cross(d, u)
         t = shade((0.85, 0.78, 0.72), k)
-        for p, q, r, s in ((0.07, 0.008, 0, 0), (0.008, 0.055, 0, 0), (0.07, 0.008, 0, 0.11)):           # the web and the two flanges of the beam
+        for p, q, r, s in ((0.07, 0.008, 0, 0), (0.008, 0.051, 0, 0), (0.07, 0.008, 0, 0.11)):           # the web and the two flanges of the beam
             o = w * (0.055 if s else -0.055 if p > 0.05 else 0.0)
             f = lambda i, j: (o + u * i * p + w * j * q)
             C = [f(-1, -1), f(1, -1), f(1, 1), f(-1, 1)]
@@ -172,7 +190,7 @@ def tent(g):
             g.rod((sg * (W + 1.10), 0.16, z * 1.08), (sg * (W + 1.22), -0.2, z * 1.08), 0.018, WOOD, OLD, 4)
     for z in (-L + 0.04, L - 0.04):
         g.rod((0, -0.2, z), (0, r + 0.10, z), 0.032, WOOD, OLD, 6)
-    g.rod((0, r - 0.03, -L), (0, r - 0.03, L), 0.026, WOOD, OLD, 6)
+    g.rod((0, r - 0.03, 0.02 - L), (0, r - 0.03, L - 0.02), 0.026, WOOD, OLD, 6)
     z = -L
     g.quad([(-W, -0.03, z), (W, -0.03, z), (W, e, z), (0, r, z), (-W, e, z)], CONCRETE, dark)
     z = L                                                                          # the front: the two flaps are tied to the sides
@@ -186,7 +204,7 @@ def cot(g):
     for x in (-0.9, 0.9):
         for sg in (-1, 1):
             g.rod((x, -0.03, sg * 0.34), (x, 0.38, -sg * 0.30), 0.014, METAL, STEEL, 5)
-        g.rod((x, 0.38, -0.34), (x, 0.38, 0.34), 0.014, METAL, STEEL, 5)
+        g.rod((x * 1.03, 0.372, -0.34), (x * 1.03, 0.372, 0.34), 0.012, METAL, STEEL, 6)
     for z in (-0.34, 0.34):
         g.rod((-0.95, 0.38, z), (0.95, 0.38, z), 0.016, METAL, STEEL, 5)
     n = 5
@@ -241,8 +259,8 @@ def field_kitchen(g):
     v = turned(g, (-0.25, 1.33, -0.50, 0, -1.2))                                          # the lid on its hinge
     v.tube(0, 0.5, 0.0, 0.05, 0.50, 0.46, METAL, shade(gr, 3), 14)
     v.quad([(0.5 * math.cos(6.283 * q / 14), -0.002, 0.5 + 0.5 * math.sin(6.283 * q / 14)) for q in range(14)], METAL, STEEL)
-    g.box(0.45, 0.62, -0.55, 1.05, 1.18, 0.55, METAL, shade(gr, 4))
-    g.box(0.55, 0.70, 0.552, 0.95, 1.02, 0.57, METAL, BLACK)
+    g.box(0.45, 0.60, -0.55, 1.05, 1.18, 0.55, METAL, shade(gr, 4), skip='y')
+    g.box(0.55, 0.70, 0.54, 0.95, 1.02, 0.57, METAL, BLACK, skip='z')
     g.tube(0.62, -0.35, 1.18, 2.35, 0.07, 0.07, RUST, RUSTY, 8)
     g.tube(0.62, -0.35, 2.40, 2.52, 0.14, 0.02, RUST, RUSTY, 8)
     g.rod((-2.3, 0.45, 0), (-2.3, -0.1, 0), 0.03, METAL, gr, 5)
@@ -305,7 +323,7 @@ def suitcases(g):
     _case(g, (0, 0, 0, 0.2), 0.68, 0.46, 0.20, '#5a3a24', 1)
     _case(g, (0.10, 0, 0.30, -0.15), 0.60, 0.40, 0.18, '#3d4a58', 2)
     _case(g, (-0.72, 0.19, 0.15, 0.9, -1.571), 0.62, 0.42, 0.19, '#6a2e24', 3)
-    _case(g, (-0.70, 0.385, 0.18, 0.5, -1.571), 0.50, 0.34, 0.17, '#7a6a48', 4)
+    _case(g, (-0.70, 0.392, 0.18, 0.5, -1.571), 0.50, 0.34, 0.17, '#7a6a48', 4)
     fp._mound(g, 0.34, 0.30, 0.40, CONCRETE, cloth('#7c7466'), 9, x=0.72, z=0.05, seed='bundle')
     g.rod((0.58, 0.36, 0.05), (0.66, 0.50, 0.12), 0.035, CONCRETE, cloth('#8d8576'), 5)
     g.rod((0.86, 0.36, 0.05), (0.78, 0.50, 0.0), 0.035, CONCRETE, cloth('#8d8576'), 5)
@@ -371,8 +389,8 @@ def bicycle(g):
             t = 0.5236 * q
             v.rod((x - 0.32 * math.cos(t), 0.34 - 0.32 * math.sin(t), 0), (x + 0.32 * math.cos(t), 0.34 + 0.32 * math.sin(t), 0), 0.0028, METAL, ZINC, 3, cap=False)
     F = dict(r=(-0.53, 0.34), b=(-0.08, 0.28), s=(-0.20, 0.82), h=(0.36, 0.84), f=(0.53, 0.34), bar=(0.33, 1.0), seat=(-0.23, 0.94))
-    for a, b, r in (('r', 'b', 0.010), ('r', 's', 0.009), ('b', 's', 0.015), ('b', 'h', 0.016), ('s', 'h', 0.015), ('h', 'f', 0.013), ('h', 'bar', 0.012), ('s', 'seat', 0.012)):
-        v.rod((*F[a], 0), (*F[b], 0), r, METAL, c, 5)
+    for k, (a, b, r) in enumerate((('r', 'b', 0.010), ('r', 's', 0.009), ('b', 's', 0.015), ('b', 'h', 0.016), ('s', 'h', 0.015), ('h', 'f', 0.013), ('h', 'bar', 0.012), ('s', 'seat', 0.012))):
+        v.rod((*F[a], 0), (*F[b], 0), r, METAL, c, 4 + k % 4)
     v.rod((0.30, 1.0, -0.26), (0.30, 1.0, 0.26), 0.011, METAL, ZINC, 5)
     v.box(-0.36, 0.94, -0.07, -0.10, 0.99, 0.07, METAL, BLACK)
     v.box(-0.78, 0.70, -0.06, -0.28, 0.715, 0.06, METAL, STEEL)
@@ -410,7 +428,7 @@ def stove(g):
     for x in (-0.3, 0.3):
         for sg in (-1, 1):
             g.rod((x, 0.25, sg * 0.2), (x, -0.05, sg * 0.3), 0.014, RUST, RUSTY, 4)
-    g.box(0.43, 0.34, -0.14, 0.445, 0.60, 0.14, METAL, BLACK)
+    g.box(0.40, 0.34, -0.14, 0.445, 0.60, 0.14, METAL, BLACK, skip='x')
     g.tube(-0.25, 0, 0.72, 1.55, 0.055, 0.055, RUST, (0.7, 0.62, 0.58), 8)
     g.rod((-0.25, 1.52, 0), (-0.62, 1.72, 0), 0.055, RUST, (0.7, 0.62, 0.58), 8)
     g.tube(0.12, 0, 0.765, 0.92, 0.12, 0.13, METAL, lin('#6a7074'), 10)
@@ -453,11 +471,10 @@ def grave(g):
     """A fresh grave: a mound of sand, a cross of two boards, a wreath of fir."""
     heap(g, 0.50, 1.0, 0.30, CONCRETE, tuple(v / 0.26 for v in (0.17, 0.115, 0.07)), 'gr')
     g.box(-0.045, -0.35, -1.10, 0.045, 1.25, -1.05, WOOD, shade(OLD, 'c1'), skip='y')
-    g.box(-0.36, 0.86, -1.048, 0.36, 0.95, -1.016, WOOD, shade(OLD, 'c2'))
+    g.box(-0.36, 0.86, -1.060, 0.36, 0.95, -1.016, WOOD, shade(OLD, 'c2'))
     m = 12
     P = [(0.17 * math.cos(6.283 * q / m), 0.46 + 0.17 * math.sin(6.283 * q / m), -1.02) for q in range(m)]
-    for k, (p, q) in enumerate(zip(P, P[1:] + P[:1])):
-        g.rod(p, q, 0.045, HAY, shade((0.16, 0.30, 0.14), k), 5, cap=False)
+    bar(g, P, 0.045, HAY, (0.16, 0.30, 0.14), 6, close=True)
 
 
 def grave_helmet(g):
@@ -522,7 +539,7 @@ def pier(g):
             g.tube(x, z, -2.6, 0.62 if z > 4 else 0.40, 0.075, 0.070, WOOD, shade(DARK, x, z), 7)
         g.box(-0.72, 0.20, z - 0.06, 0.72, 0.32, z + 0.06, WOOD, DARK)
     for x in (-0.5, 0.5):
-        g.box(x - 0.05, 0.322, -0.4, x + 0.05, 0.40, 9.0, WOOD, DARK, skip='Y')
+        g.box(x - 0.05, 0.305, -0.4, x + 0.05, 0.40, 9.0, WOOD, DARK, skip='Y')
     n = 48
     for q in range(n):
         if q in (21, 22, 37):                                   # boards that broke
@@ -540,7 +557,7 @@ def boat(g):
     st = [(-1.9, 0.46, 0.30), (-1.2, 0.60, 0.36), (-0.2, 0.66, 0.38), (0.9, 0.56, 0.40), (1.6, 0.30, 0.46), (2.05, 0.03, 0.54)]
     prof = lambda z, w, h, k: [(-w * k, h, z), (-0.86 * w * k, 0.02, z), (-0.5 * w * k, -0.16 * k, z), (0.5 * w * k, -0.16 * k, z), (0.86 * w * k, 0.02, z), (w * k, h, z)]
     for k, paint in ((1.0, c), (0.93, (0.30, 0.25, 0.19))):
-        R = [prof(*s, k) for s in st]
+        R = [prof(s[0] + (0.04 if k < 1 and not i else 0.0), *s[1:], k) for i, s in enumerate(st)]
         for i, (a, b) in enumerate(zip(R, R[1:])):
             for q in range(5):
                 f = [a[q], a[q + 1], b[q + 1], b[q]]
@@ -649,7 +666,7 @@ def carousel(g):
         a = 1.0472 * q
         c, s = math.cos(a), math.sin(a)
         b = (math.cos(a + 1.0472), math.sin(a + 1.0472))
-        v.rod((0, 0.42, 0), (1.15 * c, 0.42, 1.15 * s), 0.02, METAL, lin('#2f5f86'), 5)
+        v.rod((0.05 * c, 0.42, 0.05 * s), (1.15 * c, 0.42, 1.15 * s), 0.02, METAL, lin('#2f5f86'), 5)
         v.rod((0.7 * c, 0.42, 0.7 * s), (0.72 * c, 0.85, 0.72 * s), 0.014, METAL, lin('#8f2f28'), 5)
         v.rod((0.72 * c, 0.85, 0.72 * s), (0.72 * b[0], 0.85, 0.72 * b[1]), 0.014, METAL, lin('#8f2f28'), 4)
         if q != 4:
@@ -667,7 +684,7 @@ def handcar(g):
         g.rod((-0.86, 0.25, z), (0.86, 0.25, z), 0.035, METAL, STEEL, 6)
         for sg in (-1, 1):
             m = 14
-            for x0, x1, r in ((0.755, 0.80, 0.27), (0.70, 0.755, 0.25)):
+            for x0, x1, r in ((0.755, 0.80, 0.27), (0.70, 0.765, 0.25)):
                 a = [(sg * x0, 0.25 + r * math.sin(6.283 * q / m), z + r * math.cos(6.283 * q / m)) for q in range(m)]
                 b = [(sg * x1, p[1], p[2]) for p in a]
                 for q in range(m):
@@ -686,7 +703,7 @@ def handcar(g):
     g.rod((0, 1.12, -0.95), (0, 1.42, 0.95), 0.025, METAL, y, 6)
     for z, h in ((-0.95, 1.12), (0.95, 1.42)):
         g.rod((-0.35, h, z), (0.35, h, z), 0.018, WOOD, OLD, 6)
-    _case(g, (0.55, 0.46, -0.85, 1.2), 0.60, 0.40, 0.18, '#4a5a48', 9)
+    _case(g, (0.55, 0.472, -0.85, 1.2), 0.60, 0.40, 0.18, '#4a5a48', 9)
 
 
 def sleepers(g):
@@ -696,11 +713,11 @@ def sleepers(g):
             o = -0.62 + 0.31 * q
             t = shade((0.34, 0.27, 0.22), r, q)
             if r % 2:
-                g.box(-1.32, 0.16 * r, o - 0.12, 1.32, 0.16 * r + 0.157, o + 0.12, WOOD, t)
+                g.box(-1.32, 0.16 * r, o - 0.12, 1.32, 0.16 * r + 0.150, o + 0.12, WOOD, t)
             else:
                 for s in (-0.65, 0.65):
                     if q == 0:
-                        g.box(s - 0.12, 0.16 * r - (0.05 if r == 0 else 0), -1.3, s + 0.12, 0.16 * r + 0.157, 1.3, WOOD, t)
+                        g.box(s - 0.12, 0.16 * r - (0.05 if r == 0 else 0), -1.3, s + 0.12, 0.16 * r + 0.150, 1.3, WOOD, t)
     g.box(-1.32, 0.0, 0.0, 1.32, 0.15, 0.25, WOOD, shade((0.34, 0.27, 0.22), 'fell'), at=(0.3, 0, 1.55, 0.35))
 
 
@@ -728,13 +745,15 @@ def heat_pipe(g):
             r = 0.11 if bare else 0.20
             n = 10
             P = lambda x, rr: [(x, 0.72 + rr * math.sin(6.283 * k / n), z + rr * math.cos(6.283 * k / n)) for k in range(n)]
-            loft(g, [P(a, r), P(b, r)], RUST if bare else METAL, RUSTY if bare else shade((0.42, 0.43, 0.43), z, q, by=0.15), (q, z), 0.06, caps=not bare)
+            loft(g, [P(a, r), P(b, r)], RUST if bare else METAL, RUSTY if bare else shade((0.42, 0.43, 0.43), z, q, by=0.15), (q, z), 0.06, caps=False)
+            if q in (0, 5):
+                g.quad(P(a if q == 0 else b, r), METAL, (0.30, 0.30, 0.30))
             if bare:
                 fp._mound(g, 0.40, 0.20, 0.20, HAY, (1.5, 1.25, 0.6), 8, y=0.0, x=a + 0.5, z=z, seed=f'wool{z}')
     for x in (-1.5, 1.5):
         g.box(x - 0.15, -0.3, -0.62, x + 0.15, 0.46, 0.62, CONCRETE, (0.95, 0.95, 0.92), skip='y')
         for z in (-0.34, 0.34):
-            g.box(x - 0.08, 0.461, z - 0.10, x + 0.08, 0.53, z + 0.10, RUST, RUSTY, skip='y')
+            g.box(x - 0.08, 0.461, z - 0.10, x + 0.08, 0.545, z + 0.10, RUST, RUSTY, skip='y')
 
 
 def watch_tower(g):
@@ -758,7 +777,8 @@ def watch_tower(g):
             boards(v, 0.35, 1.25, H + 0.09, H + 1.1, 1.25, 4, c, yaw)
         else:
             boards(v, -1.25, 1.25, H + 0.09, H + 1.1, 1.25, 11, c, yaw)
-        v.box(-1.29, H + 1.1, 1.21, 1.29, H + 1.16, 1.29, WOOD, OLD)
+        e = 1.29 - 0.10 * (yaw % 2)
+        v.box(-e, H + 1.1, 1.21, e, H + 1.16, 1.29, WOOD, OLD)
         v.box(1.20, H + 0.09, 1.20, 1.28, H + 2.15, 1.28, WOOD, OLD, skip='yY')
     for sg in (-1, 1):
         g.quad([(-1.6, H + 2.45, 0), (1.6, H + 2.45, 0), (1.6, H + 2.08, sg * 1.65), (-1.6, H + 2.08, sg * 1.65)], METAL, (0.34, 0.33, 0.32))
@@ -809,7 +829,7 @@ def dump(g):
     m = turned(g, (0.3, 0.42, -0.85, 0.2, 0.95))
     m.box(-0.95, 0.0, -0.07, 0.95, 0.85, 0.07, CONCRETE, cloth('#8c8a80'))
     for q in range(5):
-        m.box(-0.90 + 0.38 * q, 0.02, 0.071, -0.76 + 0.38 * q, 0.83, 0.073, CONCRETE, cloth('#5a6678'), skip='z')
+        m.box(-0.90 + 0.38 * q, 0.02, 0.060, -0.76 + 0.38 * q, 0.83, 0.0745, CONCRETE, cloth('#5a6678'), skip='z')
 
 
 def drum_fire(g):
@@ -986,8 +1006,7 @@ def _wall_panel(g, L, seed, out):
         t = 0.25 + 0.35 * k
         y, z = WALL_H + 0.05 + 0.5 * t, 0.38 * out * t
         m = 0.05 + 0.05 * h01(seed, k, 'sag')
-        g.rod((0, y, z), (L / 2, y - m, z), 0.006, RUST, (1.2, 1.1, 1.0), 3, cap=False)
-        g.rod((L / 2, y - m, z), (L, y, z), 0.006, RUST, (1.2, 1.1, 1.0), 3, cap=False)
+        bar(g, [(0, y, z), (L / 2, y - m, z), (L, y, z)], 0.006, RUST, (1.2, 1.1, 1.0))
 
 
 def _slab(c, x, z, yaw, L, W, lean, seed):
@@ -1069,7 +1088,7 @@ def prison(c):
 # ============================================================================= grounds of other places
 
 GROUND = {'asphalt': ('k16_dt_rd_asphalt_old', (0.150, 0.145, 0.136)), 'concrete': ('k16_dt_rd_concrete_slab', (0.33, 0.31, 0.28)), 'sand': ('k16_dt_rd_dirt', (0.44, 0.31, 0.175)),
-          'gravel': ('k16_dt_rd_gravel', (0.40, 0.37, 0.32)), 'yard': ('k16_dt_rd_gravel', (0.36, 0.32, 0.265)), 'dirt': ('k16_dt_rd_dirt', (0.30, 0.185, 0.10)), 'mud': ('k16_dt_rd_mud', (0.115, 0.083, 0.056))}
+          'gravel': ('k16_dt_rd_gravel', (0.285, 0.255, 0.21)), 'yard': ('k16_dt_rd_gravel', (0.29, 0.25, 0.20)), 'dirt': ('k16_dt_rd_dirt', (0.30, 0.185, 0.10)), 'mud': ('k16_dt_rd_mud', (0.115, 0.083, 0.056))}
 
 
 def hull(pts):
