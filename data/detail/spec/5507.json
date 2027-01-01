@@ -15,12 +15,12 @@
  "storeys": 4,
  "attic": false,
  "wall": {
-  "mat": "brick_red",
-  "colour": "#c9c6bd",
-  "colour2": "#b8b2a6",
-  "wear": 1
+  "mat": "panel",
+  "colour": "#9b988f",
+  "colour2": null,
+  "wear": 2
  },
- "plinth_h": 0.8,
+ "plinth_h": 0.9,
  "roof": {
   "shape": "flat",
   "mat": "felt",
@@ -32,14 +32,9 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "downpipe",
+   "kind": "number_plate",
    "side": "street",
-   "u": 0.5
-  },
-  {
-   "kind": "bench",
-   "side": "street",
-   "u": 0.92
+   "u": 0.985
   }
  ],
  "fence": null,
@@ -610,5 +605,87 @@
    "dist": 25.5
   }
  ],
- "notes": []
+ "notes": [],
+ "parts": [],
+ "typical": {
+  "balconies": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "rear": [
+   1,
+   2
+  ],
+  "ends": [
+   0,
+   0
+  ],
+  "stair": {
+   "w": 2.0,
+   "type": "louvre",
+   "flank": null,
+   "sill": 0.55,
+   "head": 1.38
+  },
+  "pvc": 0.6,
+  "skin": {
+   "wall": [
+    "ex_concrete",
+    "#9b988f"
+   ],
+   "paint": [
+    "ex_brick_red",
+    "#a14b35"
+   ],
+   "end": [
+    "ex_brick_silicate",
+    "#cbbfae"
+   ],
+   "plinth": "#8f8c84",
+   "gate": [
+    "ex_brick_red",
+    "#9a4833"
+   ],
+   "band": {
+    "a0": 0,
+    "y0": 0.72,
+    "y1": 2.42,
+    "back": true
+   }
+  },
+  "fins": {
+   "mat": [
+    "ex_brick_red",
+    "#a14b35"
+   ],
+   "dep": 1.35
+  },
+  "screens": [
+   "#8f9390",
+   "#a8a294",
+   "#7d6a50"
+  ],
+  "entrance": {
+   "door": "#5a2a24",
+   "frame": "#5a2a24",
+   "canopy": "#4e5154",
+   "dep": 2.0,
+   "posts": false
+  }
+ },
+ "bays": []
 }

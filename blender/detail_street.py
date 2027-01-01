@@ -3020,7 +3020,7 @@ def check(tile, ground, houses, meshes, extras, rep):
     ids, P = {}, []
     faces = []
     for name, mat, V, T, *_ in meshes:
-        if name.startswith('solid__rd_') and '_pv_' not in name:           # the measured roads have checks of their own
+        if name.startswith('solid__rd_') and '_pv_' not in name and '_dig_' not in name:           # the measured roads have checks of their own; `_dig_`: the ground round a basement (detail_typical.py)
             f32 = np.asarray(V, np.float32)
             n = [ids.setdefault(tuple(v), len(ids)) for v in f32.tolist()]
             faces += [[n[q] for q in f] for f in T]
