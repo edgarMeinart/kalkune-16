@@ -60,7 +60,7 @@
     {
      "u": 0.16,
      "floor": 0,
-     "w": 1.2,
+     "w": 0.8,
      "h": 1.5,
      "sill": 0.9,
      "type": "two_sash"
@@ -197,5 +197,9 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#7a7a72"
+ }
 }

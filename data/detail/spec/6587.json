@@ -15,8 +15,8 @@
  "storeys": 1,
  "attic": true,
  "wall": {
-  "mat": "plaster",
-  "colour": "#b9b6ac",
+  "mat": "boards_v",
+  "colour": "#8f9293",
   "colour2": "#3f6a2a",
   "wear": 1
  },
@@ -24,9 +24,13 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#9a8f85",
+  "colour": "#4a5058",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#62615e"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -112,10 +116,10 @@
    "door": {
     "u": 0.71,
     "style": "board",
-    "canopy": true
+    "canopy": false
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

@@ -15,7 +15,7 @@
  "storeys": 1,
  "attic": true,
  "wall": {
-  "mat": "silicate",
+  "mat": "plaster",
   "colour": "#e8e6dc",
   "colour2": "#d9c9a8",
   "wear": 2
@@ -215,10 +215,7 @@
   }
  ],
  "notes": [],
- "gable": {
-  "mat": "boards_v",
-  "colour": "#4a3228"
- },
+ "gable": null,
  "parts": [],
  "bare": []
 }

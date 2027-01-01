@@ -15,7 +15,7 @@
  "storeys": 1,
  "attic": true,
  "wall": {
-  "mat": "boards_h",
+  "mat": "plaster",
   "colour": "#3fb0b0",
   "colour2": null,
   "wear": 2
@@ -28,8 +28,8 @@
   "ridge": "along",
   "chimneys": 1
  },
- "frame_colour": "#b87a3a",
- "nalichnik": true,
+ "frame_colour": "#8b6038",
+ "nalichnik": false,
  "features": [
   {
    "kind": "number_plate",
@@ -153,6 +153,5 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ],
- "needs_review": true
+ ]
 }

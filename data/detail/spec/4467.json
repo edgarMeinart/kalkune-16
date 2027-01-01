@@ -17,8 +17,8 @@
  "wall": {
   "mat": "brick_red",
   "colour": "#b05a40",
-  "colour2": "#d9d6cc",
-  "wear": 2
+  "colour2": null,
+  "wear": 3
  },
  "plinth_h": 0.3,
  "roof": {

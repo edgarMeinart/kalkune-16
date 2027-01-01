@@ -26,7 +26,11 @@
   "mat": "slate",
   "colour": "#8f8f88",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#70584b"
+  }
  },
  "frame_colour": "#e8e8e0",
  "nalichnik": false,
@@ -64,7 +68,15 @@
    "side": "street",
    "win": [
     {
-     "u": 0.2,
+     "u": 0.17,
+     "floor": 0,
+     "w": 0.75,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.4,
      "floor": 0,
      "w": 1.1,
      "h": 1.4,
@@ -72,7 +84,7 @@
      "type": "two_sash"
     },
     {
-     "u": 0.48,
+     "u": 0.65,
      "floor": 0,
      "w": 1.1,
      "h": 1.4,
@@ -80,10 +92,10 @@
      "type": "two_sash"
     },
     {
-     "u": 0.82,
+     "u": 0.86,
      "floor": 0,
-     "w": 1.0,
-     "h": 1.3,
+     "w": 0.75,
+     "h": 1.2,
      "sill": 0.9,
      "type": "two_sash"
     }

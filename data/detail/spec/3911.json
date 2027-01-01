@@ -20,7 +20,7 @@
   "colour2": null,
   "wear": 2
  },
- "plinth_h": 0.6,
+ "plinth_h": 0.9,
  "roof": {
   "shape": "gable",
   "mat": "slate",

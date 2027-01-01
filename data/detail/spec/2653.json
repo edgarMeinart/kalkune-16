@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#c9a9a0",
+  "colour": "#e0c4c0",
   "colour2": "#b5694f",
   "wear": 2
  },
@@ -126,5 +126,6 @@
  "notes": [
   "door on the right side: no photo shows one",
   "right: window at u 0.50, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null
 }

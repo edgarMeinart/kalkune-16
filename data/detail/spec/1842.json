@@ -26,8 +26,12 @@
   "mat": "slate",
   "colour": "#4a4a48",
   "ridge": "across",
-  "chimneys": 1,
-  "peak": 0.38
+  "chimneys": 2,
+  "peak": 0.38,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#d5d5d0"
+  }
  },
  "frame_colour": "#f2f2ee",
  "nalichnik": false,

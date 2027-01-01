@@ -84,7 +84,9 @@
    "balcony": [
     {
      "u": 0.5,
-     "floor": 1
+     "floor": 1,
+     "w": 2.2,
+     "rail": "bars"
     }
    ],
    "inferred": false
@@ -165,6 +167,5 @@
  "notes": [
   "door on the left side: no photo shows one"
  ],
- "needs_review": true,
  "gable": null
 }

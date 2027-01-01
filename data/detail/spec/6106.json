@@ -130,6 +130,14 @@
      "h": 1.2,
      "sill": 0.5,
      "type": "attic"
+    },
+    {
+     "u": 0.82,
+     "floor": 0,
+     "w": 1.2,
+     "h": 1.4,
+     "sill": 0.9,
+     "type": "two_sash"
     }
    ],
    "door": null,
@@ -195,6 +203,5 @@
  ],
  "notes": [
   "door on the street side: no photo shows one"
- ],
- "needs_review": true
+ ]
 }

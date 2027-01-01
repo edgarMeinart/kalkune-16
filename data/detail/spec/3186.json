@@ -218,5 +218,9 @@
  ],
  "notes": [
   "door on the street side: no photo shows one"
- ]
+ ],
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#6f7f92"
+ }
 }

@@ -24,9 +24,13 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#6b6e70",
+  "colour": "#7a6050",
   "ridge": "across",
-  "chimneys": 0
+  "chimneys": 0,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#4a4b4c"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -86,14 +90,6 @@
      "w": 1.3,
      "h": 1.6,
      "sill": 0.5,
-     "type": "two_sash"
-    },
-    {
-     "u": 0.2,
-     "floor": 0,
-     "w": 1.0,
-     "h": 1.6,
-     "sill": 0.8,
      "type": "two_sash"
     }
    ],
@@ -180,5 +176,9 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "gable": {
+  "mat": "boards_h",
+  "colour": "#6e231f"
+ }
 }

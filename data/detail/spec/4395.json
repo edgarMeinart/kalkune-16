@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#d9d2bf",
+  "colour": "#c9b899",
   "colour2": null,
   "wear": 3
  },
@@ -69,7 +69,11 @@
   {
    "side": "right",
    "win": [],
-   "door": null,
+   "door": {
+    "u": 0.7,
+    "style": "metal",
+    "canopy": false
+   },
    "balcony": [],
    "inferred": false
   },

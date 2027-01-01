@@ -44,7 +44,7 @@
  ],
  "fence": {
   "type": "chainlink",
-  "h": 1.5,
+  "h": 1.0,
   "colour": "#2a2a2a",
   "setback": 3,
   "gate_u": 0.7
@@ -127,7 +127,7 @@
     {
      "u": 0.5,
      "floor": 1,
-     "w": 0.9,
+     "w": 0.5,
      "h": 1.0,
      "sill": 0.8,
      "type": "attic"
@@ -135,7 +135,7 @@
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",

@@ -26,7 +26,7 @@
   "mat": "metal",
   "colour": "#6f7b88",
   "ridge": "along",
-  "chimneys": 2
+  "chimneys": 0
  },
  "frame_colour": "#e8e8e8",
  "nalichnik": false,

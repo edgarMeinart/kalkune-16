@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8d8d0",
+  "colour": "#b8b8b0",
   "colour2": null,
   "wear": 2
  },
@@ -25,8 +25,12 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#6b6b68",
-  "ridge": "across",
-  "chimneys": 1
+  "ridge": "along",
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#625d55"
+  }
  },
  "frame_colour": "#f0f0ee",
  "nalichnik": false,
@@ -44,10 +48,10 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.6,
+  "h": 2.0,
   "colour": "#8a8a80",
   "setback": 1.5,
-  "gate_u": 0.8
+  "gate_u": 0.25
  },
  "plants": [
   {
