@@ -1,0 +1,48 @@
+name: Vehicles
+# Bakes, packs and draws the vehicles of blender/build_fleet.py, one runner for each: the bake needs up to 3 GB of memory.
+# Push a branch `vehicles/<name>` with the file `vehicles.txt` (the names of blender/vehicles/<name>.py). `gh run download <run>` gives for
+# each vehicle the packed file for web/public/, the raw one, the log and the pictures.
+on:
+  push:
+    branches: ['vehicles/**']
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      names: ${{ steps.p.outputs.names }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: vehicles.txt, sparse-checkout-cone-mode: false }
+      - id: p
+        run: echo "names=$(jq -Rsc 'split("\\s+"; "") | map(select(. != ""))' vehicles.txt)" >> "$GITHUB_OUTPUT"
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        name: ${{ fromJson(needs.plan.outputs.names) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: blender.tar.xz, key: blender-5.3.0 }
+      - run: |
+          [ -f blender.tar.xz ] || curl -fsSL --retry 5 -o blender.tar.xz https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
+          mkdir "$RUNNER_TEMP/blender" && tar -xf blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components 1
+          curl -fsSL --retry 5 -o "$RUNNER_TEMP/g.zip" https://github.com/zeux/meshoptimizer/releases/download/v1.3/gltfpack-ubuntu.zip
+          unzip -q "$RUNNER_TEMP/g.zip" -d "$RUNNER_TEMP/blender" && chmod +x "$RUNNER_TEMP/blender/gltfpack"
+          echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
+          sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 > /dev/null
+      - name: Bake, pack, draw
+        run: |
+          set -o pipefail; mkdir out
+          blender -b --factory-startup --python-exit-code 1 -P blender/build_fleet.py -- "$NAME" 2>&1 | grep -v "^Fra\|^$\|^Info" | tee out/log.txt
+          tools/pack_glb.sh "veh_$NAME.glb"
+          cp "web/public/veh_$NAME.glb" out/; cp "data/glb/veh_$NAME.glb" "out/raw_$NAME.glb"; cp "blender/previews/veh_$NAME"_*.png "blender/tex/props/veh_${NAME}_color.jpg" out/
+        env: { NAME: '${{ matrix.name }}', PYTHONUNBUFFERED: '1' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: '${{ matrix.name }}', path: out, retention-days: 5 }

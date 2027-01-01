@@ -62,3 +62,5 @@ web/public/water/*.glb
 # unpacked by tools/fetch_assets.py
 data/ual/*.zip
 data/ual/UAL2_Standard.glb
+# the baked maps of the vehicles: blender/build_fleet.py makes them again
+blender/tex/props/veh_*

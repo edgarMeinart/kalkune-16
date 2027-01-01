@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2027-01-01
+
+- Four new vehicles are made from numbers: the tractor MTZ-80, the VAZ-2106, the van UAZ-452 and the truck GAZ-53A, each with its cabin and its instruments. [Details](changelog/2027-01-01-tractor-van-truck.md)
+
 ## 2026-12-31
 
 - The files of the new zombies are in `web/public/`, with libraries of clips that fit them. [Details](changelog/2026-12-31-zombies-published.md)
