@@ -2825,6 +2825,10 @@ def build_street(tile, street, ground, houses, add, report=None):
     if R.pave and not quick:
         more = R.pave.decals(F, 26000)
         D = _join(D, more)
+    import detail_drone
+    drone_decals = None if quick else detail_drone.decals(tile, F)
+    if drone_decals:
+        D = _join(D, drone_decals) if D.F else drone_decals
     if D.F:
         add(f'deco__decal_{i}_{j}', DECAL, D.V, D.F, D.uv, D.col, normals=_decal_normals(D))
     tris['decals'] = len(D.F)
@@ -2841,6 +2845,7 @@ def build_street(tile, street, ground, houses, add, report=None):
             report['no_part'] = report_
     else:
         roadside(R, town, F, keep, inst, street)
+    drone = detail_drone.build(tile, R, F, keep, inst, trees, clear, solid, deco, col)
     if R.farms:
         from detail_field import field_things
         field_things(R, town, F, keep, inst, trees, added)
@@ -2858,6 +2863,7 @@ def build_street(tile, street, ground, houses, add, report=None):
         inst['stone'] = inst.get('stone', []) + R.pave.stones([r for r in regions if r.get('pave')])
         if not inst['stone']:
             del inst['stone']
+    detail_drone.wipe(drone, ground)
     if not quick:
         settle(inst)
     if not R.pave:                                             # the measured poles have wires of their own
