@@ -41,13 +41,6 @@
    "u": 0.5,
    "w": 2.2,
    "roof": "gable"
-  },
-  {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.5,
-   "roof": "gable",
-   "colour": "#5f8a9a"
   }
  ],
  "fence": null,

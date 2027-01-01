@@ -42,28 +42,7 @@
    "colour": "#9a4a3a"
   }
  },
- "parts": [
-  {
-   "side": "right",
-   "u": 0.6,
-   "w": 5,
-   "d": 4,
-   "h": 2.8,
-   "inside": false,
-   "open": false,
-   "roof": {
-    "shape": "shed",
-    "ridge": "out"
-   },
-   "wall": {
-    "mat": "plaster",
-    "colour": "#d8d4c8"
-   },
-   "face": "out",
-   "win": [],
-   "door": null
-  }
- ],
+ "parts": [],
  "bare": [
   "street"
  ],
