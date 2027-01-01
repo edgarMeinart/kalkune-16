@@ -193,8 +193,8 @@ def mast(kit, s, b, H=17.0):
             bar(de, fr.P(*p), fr.P(*q), fr.dir(-n[1], n[0]), 0.46, 0.4, METAL, tone(METAL, '#5b6164'))
             e = np.array(q) + 0.006 * np.array((n[0], n[1], -0.5))
             bar(de, fr.P(*e), fr.P(*(e + 0.02 * np.array((n[0], n[1], -0.5)))), fr.dir(-n[1], n[0]), 0.4, 0.34, LAMP, (1.0, 0.95, 0.82))
-    kit.light(fr, 0.0, -7.0, 9.5, 'led')
-    kit.light(fr, 3.0, 7.0, 9.5, 'led')
+    for a, b in ((-9.0, -6.0), (4.0, -6.5), (-7.0, 7.0)):                        # a lamp of the page reaches about 12 m: its beams end here
+        kit.light(fr, a, b, 5.5, 'led')
 
 
 def rails(kit, s, b, n, turn=0.0):
