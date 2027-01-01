@@ -60,7 +60,7 @@
     "canopy": true
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",

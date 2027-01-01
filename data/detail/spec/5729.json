@@ -99,7 +99,9 @@
    "balcony": [
     {
      "u": 0.3,
-     "floor": 1
+     "floor": 1,
+     "w": 1.5,
+     "rail": "wood"
     }
    ],
    "inferred": false

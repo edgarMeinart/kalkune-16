@@ -33,7 +33,7 @@
  "features": [
   {
    "kind": "porch",
-   "side": "left",
+   "side": "street",
    "u": 0.2
   },
   {
@@ -157,28 +157,22 @@
    "door": null,
    "balcony": [
     {
-     "u": 0.5,
-     "floor": 3
+     "u": 0.18,
+     "floor": 1,
+     "w": 2.2,
+     "rail": "sheet"
     },
     {
-     "u": 0.85,
-     "floor": 2
+     "u": 0.52,
+     "floor": 2,
+     "w": 2.2,
+     "rail": "sheet"
     },
     {
-     "u": 0.3,
-     "floor": 1
-    },
-    {
-     "u": 0.3,
-     "floor": 3
-    },
-    {
-     "u": 0.7,
-     "floor": 2
-    },
-    {
-     "u": 0.7,
-     "floor": 4
+     "u": 0.82,
+     "floor": 3,
+     "w": 2.2,
+     "rail": "sheet"
     }
    ],
    "inferred": false

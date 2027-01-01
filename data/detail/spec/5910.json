@@ -196,7 +196,8 @@
    "door": {
     "u": 0.2,
     "style": "panel",
-    "canopy": true
+    "canopy": true,
+    "colour": "#713b3d"
    },
    "balcony": [],
    "inferred": false

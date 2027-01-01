@@ -38,7 +38,7 @@
   }
  ],
  "fence": {
-  "type": "sheet",
+  "type": "picket",
   "h": 1.8,
   "colour": "#7a3b2e",
   "setback": 4,
@@ -189,5 +189,9 @@
  ],
  "notes": [
   "door on the street side: no photo shows one"
- ]
+ ],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#d2c2a0"
+ }
 }

@@ -46,6 +46,12 @@
    "kind": "gas_pipe",
    "side": "street",
    "u": 0.7
+  },
+  {
+   "kind": "stair_door",
+   "side": "street",
+   "u": 0.72,
+   "colour": "#744c39"
   }
  ],
  "fence": {
@@ -107,11 +113,7 @@
      "type": "attic"
     }
    ],
-   "door": {
-    "u": 0.35,
-    "style": "panel",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

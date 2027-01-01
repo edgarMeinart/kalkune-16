@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#b08a68",
+  "colour": "#817366",
   "colour2": null,
   "wear": 2
  },
@@ -52,17 +52,17 @@
    "side": "street",
    "win": [
     {
-     "u": 0.2,
+     "u": 0.62,
      "floor": 0,
-     "w": 1.2,
+     "w": 0.8,
      "h": 1.4,
      "sill": 0.9,
      "type": "one_sash"
     },
     {
-     "u": 0.45,
+     "u": 0.87,
      "floor": 0,
-     "w": 1.2,
+     "w": 0.8,
      "h": 1.4,
      "sill": 0.9,
      "type": "one_sash"

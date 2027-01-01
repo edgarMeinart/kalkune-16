@@ -26,7 +26,11 @@
   "mat": "slate",
   "colour": "#4f4a46",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#8b3c2b"
+  }
  },
  "frame_colour": "#f0f0f0",
  "nalichnik": false,
@@ -39,7 +43,7 @@
  ],
  "fence": {
   "type": "concrete",
-  "h": 1.0,
+  "h": 0.9,
   "colour": "#9a9890",
   "setback": 4,
   "gate_u": 1.3

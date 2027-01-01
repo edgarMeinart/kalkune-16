@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8cfbf",
+  "colour": "#cfc2a8",
   "colour2": null,
   "wear": 1
  },
@@ -44,9 +44,9 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.2,
+  "h": 0.8,
   "colour": "#8a7a60",
-  "setback": 3,
+  "setback": 1,
   "gate_u": 0.5
  },
  "plants": [

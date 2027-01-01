@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "brick_red",
-  "colour": "#b0553c",
+  "colour": "#8b5948",
   "colour2": null,
   "wear": 2
  },
@@ -152,5 +152,6 @@
  "notes": [
   "door on the street side: no photo shows one",
   "street: window at u 0.50, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null
 }

@@ -26,7 +26,11 @@
   "mat": "felt",
   "colour": "#555555",
   "ridge": null,
-  "chimneys": 0
+  "chimneys": 0,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#3a3a3a"
+  }
  },
  "frame_colour": "#e8e6e0",
  "nalichnik": true,
@@ -163,6 +167,5 @@
    "dist": 23.1
   }
  ],
- "notes": [],
- "needs_review": true
+ "notes": []
 }

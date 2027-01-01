@@ -17,7 +17,7 @@
  "wall": {
   "mat": "silicate",
   "colour": "#d8cdb4",
-  "colour2": "#b5543a",
+  "colour2": null,
   "wear": 1
  },
  "plinth_h": 0.5,
@@ -26,10 +26,14 @@
   "mat": "tile",
   "colour": "#4d5f55",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#403b37"
+  }
  },
  "frame_colour": "#5a4a3a",
- "nalichnik": false,
+ "nalichnik": true,
  "features": [
   {
    "kind": "ladder",

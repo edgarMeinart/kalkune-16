@@ -33,12 +33,6 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "dormer",
-   "side": "street",
-   "u": 0.6,
-   "w": 1.0
-  },
-  {
    "kind": "steps",
    "side": "street",
    "u": 0.5

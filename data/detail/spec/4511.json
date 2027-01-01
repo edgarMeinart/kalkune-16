@@ -76,12 +76,20 @@
      "type": "small_panes"
     },
     {
-     "u": 0.93,
+     "u": 0.78,
      "floor": 0,
-     "w": 1.2,
-     "h": 1.4,
-     "sill": 1.0,
-     "type": "one_sash"
+     "w": 0.5,
+     "h": 0.9,
+     "sill": 1.2,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.88,
+     "floor": 0,
+     "w": 0.5,
+     "h": 0.9,
+     "sill": 1.2,
+     "type": "small_panes"
     }
    ],
    "door": {

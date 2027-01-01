@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#6a6c6a",
+  "colour": "#4d504f",
   "ridge": "along",
   "chimneys": 1
  },

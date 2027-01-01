@@ -80,41 +80,33 @@
    "side": "left",
    "win": [
     {
-     "w": 1,
+     "w": 1.1,
      "h": 1.55,
      "sill": 0.9,
      "type": "plastic",
-     "u": 0.125,
+     "u": 0.2,
      "floor": 0
     },
     {
-     "w": 1,
+     "w": 0.65,
      "h": 1.55,
      "sill": 0.9,
      "type": "plastic",
-     "u": 0.375,
+     "u": 0.55,
      "floor": 0
     },
     {
-     "w": 1,
+     "w": 0.65,
      "h": 1.55,
      "sill": 0.9,
      "type": "plastic",
-     "u": 0.625,
-     "floor": 0
-    },
-    {
-     "w": 1,
-     "h": 1.55,
-     "sill": 0.9,
-     "type": "plastic",
-     "u": 0.875,
+     "u": 0.78,
      "floor": 0
     }
    ],
    "door": null,
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "right",
