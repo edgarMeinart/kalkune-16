@@ -62,6 +62,14 @@ def h01(*parts):
     return zlib.crc32(':'.join(str(p) for p in parts).encode()) / 2 ** 32
 
 
+def mix01(*parts):
+    """As h01, for a row of things. The CRC alone gives (…, 1, 'x'), (…, 2, 'x'), (…, 3, 'x') nearly the same number."""
+    v = zlib.crc32(':'.join(str(p) for p in parts).encode())
+    for m in (0x85EBCA6B, 0xC2B2AE35):
+        v = ((v ^ v >> 15) * m) & 0xFFFFFFFF
+    return (v ^ v >> 16) / 2 ** 32
+
+
 _means = {}
 
 
@@ -2846,6 +2854,7 @@ def build_street(tile, street, ground, houses, add, report=None):
     else:
         roadside(R, town, F, keep, inst, street)
     drone = detail_drone.build(tile, R, F, keep, inst, trees, clear, solid, deco, col)
+    drone.soil.emit(f'solid__rd_{i}_{j}_soil', add)
     if R.farms:
         from detail_field import field_things
         field_things(R, town, F, keep, inst, trees, added)
@@ -3026,7 +3035,7 @@ def check(tile, ground, houses, meshes, extras, rep):
     ids, P = {}, []
     faces = []
     for name, mat, V, T, *_ in meshes:
-        if name.startswith('solid__rd_') and '_pv_' not in name:           # the measured roads have checks of their own
+        if name.startswith('solid__rd_') and '_pv_' not in name and not name.endswith('_soil'):           # the measured roads have checks of their own; the soil of a scene lies on the ground
             f32 = np.asarray(V, np.float32)
             n = [ids.setdefault(tuple(v), len(ids)) for v in f32.tolist()]
             faces += [[n[q] for q in f] for f in T]

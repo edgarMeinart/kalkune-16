@@ -31,6 +31,7 @@ HARD = ('asphalt', 'asphalt_patched', 'concrete_slab', 'paver', 'paver_red', 'se
 GREEN = ('grass', 'flowerbed')
 CURB_MAT = RD + 'curb'
 TAR = RD + 'tar'
+CROP = 100000                             # the piece of a face of a crop: this + the number of its field
 MAT = {'asphalt': TAR, 'asphalt_patched': TAR, 'concrete_slab': RD + 'concrete_slab', 'paver': RD + 'paver', 'gravel': RD + 'gravel',
        'paver_red': RD + 'paver', 'flowerbed': RD + 'mud', 'dirt': RD + 'dirt', 'dirt_grass': RD + 'dirt', 'sett': RD + 'sett', 'grass': GRASS}
 # linear colours of the dry surfaces; autumn.js makes them darker in the wet
@@ -755,6 +756,14 @@ class Pave:
     def isles(self):
         return [n for n, a in enumerate(self.areas) if a.kind == 'island']
 
+    def crops(self):
+        """The fields with a crop: their number in the piece of a face is CROP + their place here."""
+        return [f for f in getattr(self.R, 'fields', ()) if getattr(f, 'crop', None)]
+
+    def _at_road(self, P):
+        """On an area of the road map or so near to one that no crop grows there."""
+        return (self.area_of(P) >= 0) | (seg_dist(P, self.A, self.B, 1.0) < 0.6)
+
     def relief(self, X, rim):
         """The new surface over the base ground at the points X; rim: the distance to the old ground."""
         R = self.R
@@ -928,6 +937,15 @@ class Pave:
                     part = part[out_[part]]
                     if len(part) > 1:
                         lines.append((P[part], 0.03))
+        # the edge of a crop beside the road, where it runs over triangles that the road took
+        for f in self.crops():
+            for ring in [f.edge] + f.edges:
+                P = np.array(ring + ring[:1])
+                out_ = ~self._at_road(P) & ~self._on_rect(P, 0.6)
+                for part in np.split(np.arange(len(P)), np.nonzero(~out_)[0]):
+                    part = part[out_[part]]
+                    if len(part) > 1:
+                        lines.append((P[part], 0.10))
         for ring, _, _ in self.pieces:
             P = np.concatenate([ring, ring[:1]])
             lines.append((np.concatenate([*(np.linspace(x, y, max(1, int(math.ceil(math.dist(x, y) / 1.6))) + 1)[:-1] for x, y in zip(P, P[1:])), P[-1:]]), 0.03))
@@ -1196,6 +1214,9 @@ class Pave:
         for q, (ring, _, _) in enumerate(self.pieces):
             f = np.nonzero((M > ring.min(0)).all(1) & (M < ring.max(0)).all(1) & (mat == TAR))[0]
             piece[f[in_poly(ring.tolist(), M[f, 0], M[f, 1])]] = q
+        for q, c in enumerate(self.crops()):
+            f = np.nonzero(kind == 'crop')[0]
+            piece[f[c.inside(M[f, 0], M[f, 1])]] = CROP + q
         dc = closest(X, self.CA, self.CB, 1.0)[0]
         for ring, _ in shores:
             sh = closest(X, ring, np.roll(ring, -1, 0), 1.0)[0] < 1e-3
@@ -1399,6 +1420,11 @@ class Pave:
             f = np.nonzero((n < 0) & (M > b.lo).all(1) & (M < b.hi).all(1))[0]
             f = f[b.raw(M[f, 0], M[f, 1]) > 0] if len(f) else f
             mat[f], kind[f] = b.mat, 'bed'
+        for c in self.crops():                                      # the plough did not stop at the triangles of the base: a saw edge along each track
+            f = np.nonzero((n < 0) & (kind == 'verge'))[0]
+            f = f[c.inside(M[f, 0], M[f, 1])] if len(f) else f
+            f = f[~self._at_road(M[f])] if len(f) else f
+            mat[f], kind[f] = c.crop, 'crop'
         low = (n >= 0) & np.array([a.low for a in self.areas])[np.maximum(n, 0)]
         d, k, _ = closest(M, self.CA, self.CB, 0.5)
         zone = ~low & (d < CURB) & (k >= 0)
@@ -1534,6 +1560,10 @@ class Pave:
             bare, wide, soil = self.shoulder(X)
             sand = np.clip(1.9 - bare / np.maximum(wide + 0.35, 0.05), 0, 1) * (wide > 0) * soil
             thin = np.clip((bare / np.maximum(wide, 0.05)) ** 1.25 * 0.72, 0, 1) + np.clip((bare - wide) / 0.5, 0, 1) * 0.3
+            crops = self.crops()
+            for c in crops:                                              # and the grass ends at a crop as it does in a field
+                v = np.nonzero(~(has & rest[np.maximum(r['base'], 0)]))[0]
+                edge[v] = np.minimum(edge[v], 1.5 * c.to_edge(X[v], 1.0) + 0.02)
             fixed_ = has & rest[np.maximum(r['base'], 0)]
             edge = np.where((wide > 0) & ~fixed_, np.minimum(np.maximum(edge * (wide < 0.15), thin), 1.0), edge)
             on = self.area_of(X)
@@ -1564,6 +1594,8 @@ class Pave:
                         dc = closest(Y[:, [0, 2]], self.CA, self.CB, 1.0)[0]
                         c = np.where((dc < FACE / 2)[:, None], 0.45 * c + 0.4 * SILT, c)
                     c = c / mean_of(name)
+                elif piece >= CROP:
+                    c = np.minimum(1.0, crops[piece - CROP].colour(Y[:, [0, 2]]))
                 else:
                     if a >= 0:
                         c = self.tint(self.areas[a], Y[:, [0, 2]]) * (self.pieces[piece][1] if piece >= 0 else 1.0)
@@ -1595,7 +1627,7 @@ class Pave:
                 q['n'] += len(used)
                 q['V'].append(Y)
                 q['N'].append(N[g][used])
-                q['uv'].append(R.beds.uv(name, V, F[sel]) if (kind[sel] == 'bed').all() else self._uv(name, V, F[sel], a, g))
+                q['uv'].append(crops[piece - CROP].uv(name, V, F[sel]) if piece >= CROP else R.beds.uv(name, V, F[sel]) if (kind[sel] == 'bed').all() else self._uv(name, V, F[sel], a, g))
                 q['col'].append(np.clip(c, 0, 1)[back])
         total = 0
         for name, q in sorted(out.items()):

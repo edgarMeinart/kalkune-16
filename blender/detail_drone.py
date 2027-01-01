@@ -151,8 +151,9 @@ def build(tile, R, F, keep, inst, trees, clear, solid, deco, col):
     """Puts the things of the files and of the modules on the final ground F. A module gets c = the arguments and
     rect   (x0, z0, x1, z1) of the tile: a module builds only what stands in it
     y(x, z)                                 the height of the ground (nan: none)
-    put(kind, x, z, yaw=0, **more)          as a row of `things`"""
-    c = SimpleNamespace(tile=tuple(tile), R=R, F=F, keep=keep, inst=inst, trees=trees, clear=clear, solid=solid, deco=deco, col=col, rect=R.rect, own=set(), faults=[])
+    put(kind, x, z, yaw=0, **more)          as a row of `things`
+    soil                                    a Shape for trodden ground that lies 2 to 5 cm over the grass: no blade grows through it"""
+    c = SimpleNamespace(tile=tuple(tile), R=R, F=F, keep=keep, inst=inst, trees=trees, clear=clear, solid=solid, deco=deco, col=col, rect=R.rect, own=set(), faults=[], soil=ds.Shape())
     c.y = lambda x, z: float(F.height([x], [z])[0])
     known = parts()
 
