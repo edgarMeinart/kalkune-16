@@ -44,15 +44,14 @@ After these pictures the stair halls got more light by day, the house 18 a warme
 
 ## Checks
 
-- The bot of `tools/walk.mjs` (the player of the game with the real physics) went from the road to the door, up the stairs to the highest storey and into the flats, by one entrance of each house: 55 of 55 rooms in the houses 18, 19 and 17, 44 of 44 in 12, 33 of 33 in 6, 8, 10 and 16. A hole of a rocket came and went.
-- The bot went down to the basements of the houses 6, 10 and 18. In the house 6 the new lawn beside the roads first lay across the stairs of the basement. The builder now cuts the ground of the roads at each basement. The way was proved with the lawn taken out of the made tile.
-- `tools/check_detail.py` on GitHub (run 53160645835): 0 faults in the tiles 19,8, 18,7 and 19,7, one gap in 17,7 (house 6). The gap, the lawn, the light, the colour and the red panels were changed after this run: the tiles must be built and checked again.
-- The house checks of the builder (Blender) after these changes: 0 faults in the houses 6, 8 and 12.
+- The bot of `tools/walk.mjs` (the player of the game with the real physics, without a picture) went through all eight houses on the final tiles, by one entrance of each: from the road to the door, up the stairs to the highest storey, into the flats (55 of 55 rooms in 17, 18 and 19, 44 of 44 in 12, 33 of 33 in 6, 8, 10 and 16), and down to the basement. 0 faults. A hole of a rocket came and went.
+- `tools/check_detail.py` on GitHub (run 53175135683): 0 faults in the tiles 17,7, 18,7, 19,7 and 19,8.
+- An earlier walk found the new lawn beside the roads across the stairs of the basement of the house 6. The builder now cuts the ground of the roads at each basement.
 
 ## Known limits
 
 - There is no way to the roof.
-- The bot did not go down to the basements of the houses 8, 12, 16, 17 and 19.
+- There are no pictures of the game after the last changes of light and colour.
 - The tiles go out with the next release of the tiles. Then the list of the doors of the server (`tools/doors.mjs`) must be made again.
 
 ## Files
