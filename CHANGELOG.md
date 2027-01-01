@@ -2,6 +2,10 @@
 
 The newest entry is at the top. Each entry links to a page in [`changelog/`](changelog/) with the details and the screenshots.
 
+## 2027-01-01
+
+- Two new places to fight, made by hand: the sleeper depot on the railway sidings with a track-laying crane and a work train, and the farm yard at Dārza iela in Randene with 2 barns, a hay loft, an arched hangar, a silage clamp and a pump house. A player can go into each part. [Details](changelog/2027-01-01-places.md)
+
 ## 2026-12-31
 
 - The files of the new zombies are in `web/public/`, with libraries of clips that fit them. [Details](changelog/2026-12-31-zombies-published.md)
