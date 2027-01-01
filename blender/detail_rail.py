@@ -114,9 +114,9 @@ def stack(kit, n):
     obox(kit.col, fr, -L / 2, L / 2, -HALF, HALF, 0.0, top, CONCRETE)
     if steps:
         e = -1 if steps == 'w' else 1
-        x0, x1 = e * L / 2, e * (L / 2 + ext + 0.1)
+        x0, x1 = e * L / 2, e * (L / 2 + (top + 0.12) * run / LAYER)      # to the ground: the first step alone is too high for a player
         c = [(x0, -HALF), (x1, -HALF), (x1, HALF), (x0, HALF)]
-        hexa(kit.col, [fr.P(*q, -0.3) for q in c] + [fr.P(*q, v) for q, v in zip(c, (top, 0.2, 0.2, top))], CONCRETE, (1, 1, 1))
+        hexa(kit.col, [fr.P(*q, -0.3) for q in c] + [fr.P(*q, v) for q, v in zip(c, (top, -0.12, -0.12, top))], CONCRETE, (1, 1, 1))
         kit.clear.append(fr.box(min(x0, x1) - 3.0, max(x0, x1) + 3.0, -HALF, HALF))
     kit.clear.append(fr.box(west - 0.6, east + 0.6, -HALF - 1.0, HALF + 1.0))
 
@@ -193,8 +193,8 @@ def mast(kit, s, b, H=17.0):
             bar(de, fr.P(*p), fr.P(*q), fr.dir(-n[1], n[0]), 0.46, 0.4, METAL, tone(METAL, '#5b6164'))
             e = np.array(q) + 0.006 * np.array((n[0], n[1], -0.5))
             bar(de, fr.P(*e), fr.P(*(e + 0.02 * np.array((n[0], n[1], -0.5)))), fr.dir(-n[1], n[0]), 0.4, 0.34, LAMP, (1.0, 0.95, 0.82))
-    kit.light(fr, 0.0, -7.0, 9.5, 'led')
-    kit.light(fr, 3.0, 7.0, 9.5, 'led')
+    for a, b in ((-9.0, -6.0), (4.0, -6.5), (-7.0, 7.0)):                        # a lamp of the page reaches about 12 m: its beams end here
+        kit.light(fr, a, b, 5.5, 'led')
 
 
 def rails(kit, s, b, n, turn=0.0):
