@@ -46,9 +46,11 @@ jobs:
       - name: Build and check
         working-directory: kalkune-16
         run: |
+          python3 tools/tiles.py pull        # the published tiles: a build reads which houses are in them
           export PATH="$GITHUB_WORKSPACE/blender:$PATH"; mkdir -p data/glb/detail ../logs; B="blender -b --factory-startup --python-exit-code 1"
           one() { n=${1/,/_}; $B -P blender/build_detail.py -- --tiles $1 > ../logs/build_$n.log 2>&1; echo $? > ../logs/build_$n.code; $B -P tools/check_detail.py -- --tiles $1 > ../logs/check_$n.log 2>&1; echo $? > ../logs/check_$n.code; echo "$1 build $(cat ../logs/build_$n.code) check $(cat ../logs/check_$n.code)"; }
           export -f one; export B; printf '%s\n' $PART | xargs -P3 -I{} bash -c 'one {}'
+          ! grep -Lx 0 ../logs/*.code | grep .       # a tile that failed makes the job red
         env: { PART: '${{ matrix.part }}' }
       - uses: actions/upload-artifact@v4
         if: always()

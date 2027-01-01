@@ -22,6 +22,8 @@ Pictures from 38 m, 150 m apart, and from the eyes of a player. The list, by its
 | −2264, −1571; −3152, −1170; −2178, 720 | banks without a use | nothing was there | the bathing place with a landing, the fisherman at the pond, the washing place of the village |
 | −1958, −976; −2001, −939; −2742, −1061 | meadows without the vegetable plots of the orthophoto | the survey took them for meadow | the plots with their huts, a watch on a ladder |
 | −2262, 22 | a copse without a use | nothing was there | the dugout of the deserters |
+| −1700, 450 | the orchard of the kolkhoz had 7 trees in a square of 256 m | see below: the scan has 403 | the orchard, with the crates of the last pickers |
+| −2561, −428 | an empty loading place at the line | nothing was there | the piles of logs and the wagon of somebody who sold the forest |
 | −1637, −1521 | tyres on a lawn | nothing was there | the playground with its rocket |
 
 ## A ground can change
@@ -30,11 +32,12 @@ Pictures from 38 m, 150 m apart, and from the eyes of a player. The list, by its
 
 ## Repairs for the whole map
 
+- **The real trees of the open land.** `data/detail/greenery` has each tree and bush of the laser scan, 89 000 trees in 242 tiles. The generator used only those in a plot and beside a road. In the meadows, the fallows, the orchards and on the banks it left them out and put some invented bushes there. `Yards.open_land` in `blender/detail_yard.py` now takes them all; a forest, a crop, a track, the water, the sands and the lake stay as they were. Each tile gets its trees when it is built again.
 - The laths of a greenhouse are one bent bar. Before, two bars ended in each other with faces almost in one plane, and the long ones flickered. This part is in `detail_parts.glb`: `build_detail.py -- --parts` and `tools/pack_detail.sh`.
 
 ## Files
 
-`blender/detail_drone_west.py` (41 parts, the prison, the grounds), `data/detail/drone/west.json` (34 scenes), `data/detail/yards/05000133502.json` (the square of the school), `data/detail/spec/4491.json` (the roof of the barracks is zinc), `blender/detail_yard_props.py`, `tools/test_drone_ground.py`.
+`blender/detail_drone_west.py` (41 parts, the prison, the grounds), `data/detail/drone/west.json` (36 scenes), `data/detail/yards/05000133502.json` (the square of the school), `data/detail/spec/4491.json` (the roof of the barracks is zinc), `blender/detail_yard_props.py`, `tools/test_drone_ground.py`.
 
 Changed tiles: TILES
 
