@@ -290,6 +290,8 @@ def load_spec(b):
         x, z = b['rect'][:2]
         lanes = [r['pts'] for r in TOWN['roads'] if r['cls'] != 'path' and any(seg_dist(x, z, *p, *q)[0] < 20 for p, q in zip(r['pts'], r['pts'][1:]))]
         return {**sheds.spec_of(b, []), 'open': ROOFS[b['id']], 'lanes': lanes}
+    if row_of_sheds(b) or b['type'] in KIND and b['rect'][3] * b['rect'][4] < 45 and spec_path(b['id']) is None and not near_detailed(b):
+        b = {**b, 'type': 'garage' if row_of_sheds(b) else 'shed'}
     if b['type'] in KIND:                   # a house that is in no block: shut
         return {**rule_spec(b), 'visible': False}
     c = np.array(b['rect'][:2])
@@ -356,7 +358,23 @@ def outbuildings():
             if k in free and k not in out and outline_dist(B[i]['pts'], B[k]['pts']) < far:
                 out.add(k)
                 todo.append((k, TOUCH))
-    return frozenset(out)
+    return frozenset(out | lone_sheds(free - out))
+
+
+def near_detailed(b):
+    c = np.array(b['rect'][:2])
+    return any(spec_path(k) for k in np.nonzero(np.hypot(*(CENTRES - c).T) < YARD + 25)[0].tolist())
+
+
+def lone_sheds(free):
+    """Sheds and garages far from each detailed house: the base tile shows them as small houses with windows. `row`: the long rows of
+    garages and wood sheds, which the cadastre calls dwelling houses."""
+    return {i for i in free if TOWN['buildings'][i]['type'] in ('shed', 'garage') or row_of_sheds(TOWN['buildings'][i]) or TOWN['buildings'][i]['rect'][3] * TOWN['buildings'][i]['rect'][4] < 45}
+
+
+def row_of_sheds(b):
+    L, W = max(b['rect'][3:]), min(b['rect'][3:])
+    return W <= 7.5 and L >= 4 * W
 
 
 def long_front(s, b):

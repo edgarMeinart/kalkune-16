@@ -1613,6 +1613,10 @@ def no_way(yards, doors, rings, meshes, trees, steps, rails, flights):
             m = (i > 0) & (i < nx - 1) & (j > 0) & (j < nz - 1)
             seen[(j * nx + i)[m]] = True
     seen &= free
+    if not seen.any():                                                  # a tile of fields without a road: people come over the open land
+        m = np.zeros((nz, nx), bool)
+        m[[1, -2], 1:-1] = m[1:-1, [1, -2]] = True
+        seen = m.ravel() & free
     edge = np.nonzero(seen)[0]
     rim = np.zeros((nz, nx), bool)
     rim[[0, -1]] = rim[:, [0, -1]] = True
