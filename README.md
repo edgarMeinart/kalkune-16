@@ -531,6 +531,9 @@ wickets open with the key F. All players see the same, also those who come later
    `/Applications/Blender.app/Contents/MacOS/Blender -b -P blender/build_car.py` — writes `data/glb/car.glb` (the
    Moskvich-2140 from the Sketchfab model of `blender/vehicles/sources.json`) and the previews
    `blender/previews/car_*.png`; `CAR_FAST=1` bakes at 512 px.
+   `blender -b -P blender/build_fleet.py -- mtz80,vaz2106,uaz452,gaz53,vaz2107,vaz2121,gaz24,raf2203,audi80,golf2` — writes `data/glb/veh_<name>.glb`, vehicles that are
+   made from numbers (`blender/vehicles/<name>.py` with the kit `fleet_kit.py`), and the previews; `look` after the names
+   makes only the pictures.
 7. `tools/pack_glb.sh` — packs each GLB of `data/glb/` into `web/public/` (KTX2 textures, meshopt buffers). It needs
    gltfpack 1.3 (the macOS binary of https://github.com/zeux/meshoptimizer/releases; on `PATH`, in
    `~/.local/bin/`, or `GLTFPACK=<path>`). Run it after each Blender build of steps 3–6.

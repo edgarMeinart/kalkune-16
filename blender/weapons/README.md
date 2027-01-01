@@ -61,6 +61,22 @@ the glTF importer gives them) and their first UV map; `build_props.py` applies t
 - Triangles: keep the source mesh (the game makes its levels of detail). Remove hidden insides that are larger than
   1000 triangles (rounds inside a magazine, the inner parts of a receiver).
 
+## The guns that are modelled by us: `arsenal2.glb`
+
+АКМ, СКС, винтовка Мосина with the PU, ТОЗ-34, Сайга-12, ППШ-41, ДП-27, РГ-6 (`w_akm`, `w_sks`, `w_mosin`, `w_toz34`, `w_saiga12`, `w_ppsh`, `w_dp27`,
+`w_gl6`) have no outside model. `<root>.py` has `model()`, which builds the gun in mm with the tools of `gun_kit.py`; `blender/build_guns.py` makes the
+atlas, bakes the maps and writes `data/glb/arsenal2.glb` with the same nodes as above (its head comment has the switches for a fast
+preview and for close-ups).
+
+More roles of parts: `barrels` (the barrels of the ТОЗ-34, the front of the РГ-6), `trigger`, `trigger2`, `selector`, and `clip` and `round` (a stripper
+clip, one round or grenade), which the game shows only in the times `show` of a clip. Extras: `hinge` (a point in m, Blender axes), `axis`
+(default X), `travel` (degrees about it; of a `bolt` m to the rear; of a `clip` and a `round` m of its way into the gun), `lift` (the turn of a bolt
+about Y before it goes back), `step` (degrees of a cylinder or a pan at a shot).
+
+The arms on these guns: `tools/gun_moves.mjs` has the places of the hands and the keys of the clips, `tools/gun_clips.mjs` makes the poses and the
+clips from them, in the run of `bun tools/build_anims.mjs` (it writes `anims_*.glb`, and adds rows to `weapon_anims.json` and `chars_meta.json`). АКМ and
+Сайга-12 use the clips of the АК-74М.
+
 ## First-person clips: `<root>_fp.json`
 
 The arm and part motion of the first-person animations of the source, written by `<root>_fp.py`
