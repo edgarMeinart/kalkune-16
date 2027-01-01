@@ -36,8 +36,12 @@ The levels of detail come from the game (`ImporterMesh`), as for the Moskvich.
 
 ![vaz2106](img/2027-01-01-tractor-van-truck/vaz2106.webp)
 
+In the game (Kalkune `full/fleet`, two players, all four drive):
+
+![game](img/2027-01-01-tractor-van-truck/game.webp)
+
 ## Known limits
 
-- The pictures have the sun and the light of Blender, not of the game.
 - The tractor has a tachometer and a speedometer side by side; the real one has both in one instrument.
-- The wear of the truck, the van and the tractor is light; a later bake gives them more mud and rust.
+- The triangles are more than those of the Moskvich (21 000); the levels of detail take them away from a distance.
+- Parts that stand in one another have faces in one plane inside the sheet, where nobody sees them.
