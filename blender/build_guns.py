@@ -4,6 +4,7 @@
     GUNS_ONLY=w_akm,w_sks                          only these (previews, no GLB)
     GUNS_FAST=1                                    no textures: the previews show the source materials (20 s for a gun)
     GUNS_BAKE=w_ppsh                               all guns and the GLB, but only these get new textures: the others keep those of blender/tex/props
+                                                   (only on the computer that made them: another one packs the UV islands in another way, so bake all guns there)
     GUNS_VIEWS=side,eye                            only these previews: left, side, quarter, rear, top, front, eye, parts, or x,y,z,size[,dx,dy,dz]:name (mm, a close-up);
                                                    + before a view: the moving parts stand at the end of their way
 

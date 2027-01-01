@@ -257,7 +257,7 @@ function build(body, file) {
   for (const [id, { fps, clips }] of Object.entries(ours.parts)) {
     const into = ((parts[id] ??= { fps, clips: {} }));
     // the way of the gun is for each body, the parts are the same for both
-    for (const [name, c] of Object.entries(clips)) into.clips[name] = { ...c, W: { ...(body === 'f' ? into.clips[name]?.W : {}), ...c.W } };
+    for (const [name, c] of Object.entries(clips)) into.clips[name] = { ...c, ...(c.W ? { W: { ...(body === 'f' ? into.clips[name]?.W : {}), ...c.W } } : {}) };
   }
   const held = [...guns, ...Object.keys(ours.parts).filter((id) => !guns.some((g) => g.id === id)).map((id) => ({ id, cls: GUNS[id].cls ?? 'rifle' }))];
 

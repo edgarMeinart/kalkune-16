@@ -41,5 +41,6 @@ The build sends a ray from the eye over the tip of each front sight: no line is 
 - The sight radius of the Mosin rifle follows the photo (596 mm), not the data sheet (622 mm).
 - The chambers of the РГ-6 look empty: the front disc covers them, and the grenades show only in the hand.
 - The textures are 2048 px in the file; the game shows 512 px, as for all guns (requirement 80).
+- `GUNS_BAKE` with some guns is only for the computer that baked the others: another one packs the UV islands in another way. Bake all guns there.
 
 The photos for the proportions come from Wikimedia Commons (Armémuseum and others). They are not in the repository.

@@ -73,7 +73,7 @@ export function gunClips(body, S, C, chars, { grip, arm }) {
       return P;
     };
     const G = G0.clone().multiply(shift), at = split(G);
-    still(`Aim_${id}`, A, G);
+    const gripped = of(still(`Aim_${id}`, A, G).fk().hand_r).invert().multiply(G);      // the gun in the right hand at rest
     chars.aim[body][id] = { pos: at.p.toArray().map((x) => +x.toFixed(5)), quat: at.q.toArray().map((x) => +x.toFixed(6)) };
     const prone = upper(sample(S, C.ProneIdle, 0), C[`AimProne_${src}`], 0);
     still(`AimProne_${id}`, prone, of(prone.fk().hand_r).multiply(hold).multiply(shift));
@@ -83,12 +83,16 @@ export function gunClips(body, S, C, chars, { grip, arm }) {
     const gunOf = (P) => of(P.fk().hand_r).multiply(hold).multiply(shift);
     const write = (name, dur, loop, frame, events = [], show = null) => {
       const n = Math.round(dur * FPS), own = { W: { [body]: track() } }, frames = [];
+      let leaves = false;      // the right hand leaves the grip: only then the gun has a way of its own
       for (let i = 0; i <= n; i++) {
         const t = Math.min(dur, i / FPS), f = frame(t);
         frames.push(f.P);
         put(own.W[body], f.G);
+        const held = split(of(f.P.fk().hand_r).multiply(gripped)), now = split(f.G);
+        leaves ||= held.p.distanceTo(now.p) > 0.001 || held.q.angleTo(now.q) > 0.01;
         for (const [role, m] of Object.entries(f.parts ?? {})) put(own[role] ??= track(), m);
       }
+      if (!leaves) delete own.W;
       clips[`FP_${id}_${name}`] = frames;
       info.clips[name] = { duration: +(n / FPS).toFixed(4), loop, events, ...(show ? { show } : {}), ...own };
     };
