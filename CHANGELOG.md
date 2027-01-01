@@ -5,6 +5,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 ## 2027-01-01
 
 - Two new places to fight, made by hand: the sleeper depot on the railway sidings with a track-laying crane and a work train, and the farm yard at Dārza iela in Randene with 2 barns, a hay loft, an arched hangar, a silage clamp and a pump house. A player can go into each part. [Details](changelog/2027-01-01-places.md)
+- 477 more houses of Grīva and Lower Kalkūni look more like their photos, and block `z5-h40` has real houses with rooms and yards. [Details](changelog/2027-01-01-town-photos.md)
 
 ## 2026-12-31
 
