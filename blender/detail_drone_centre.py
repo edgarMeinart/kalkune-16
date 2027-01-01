@@ -1046,8 +1046,186 @@ def firing_bench(g):
         g.quad([(-1.84, 1.58 - 0.13 * q, 0.006), (-1.84 + 0.12 + 0.35 * h01('sc', q), 1.58 - 0.13 * q, 0.006), (-1.84 + 0.12 + 0.35 * h01('sc', q), 1.61 - 0.13 * q, 0.006), (-1.84, 1.61 - 0.13 * q, 0.006)], METAL, (0.10, 0.09, 0.09))
 
 
+def street_gate(g):
+    """The people of a street made a gate of farm gates and sheet: two leaves over 6 m of road, one of them open, barbed wire, a lamp, tins that rattle."""
+    def leaf(x, z, yaw, L, key):
+        at = (x, 0.0, z, yaw)
+        for y in (0.30, 0.75, 1.20, 1.62):
+            g.rod(_at(at, (0.05, y, 0)), _at(at, (L, y, 0)), 0.024, METAL, STEEL, 6)
+        for u in (0.05, L / 2, L - 0.02):
+            g.rod(_at(at, (u, 0.16, 0)), _at(at, (u, 1.68, 0)), 0.03, METAL, STEEL, 6)
+        g.rod(_at(at, (0.1, 0.34, 0)), _at(at, (L / 2 - 0.05, 1.58, 0)), 0.018, METAL, STEEL, 5)
+        n = max(2, int(L / 0.62))
+        for q in range(n):                                        # sheets of an old roof on it
+            if h01(key, q, 'no') < 0.18:
+                continue
+            a, b = 0.08 + (L - 0.12) * q / n, 0.08 + (L - 0.12) * (q + 1) / n - 0.015
+            g.box(a, 0.24 + 0.09 * h01(key, q), 0.034 + 0.008 * (q % 2), b, 1.42 + 0.22 * h01(key, q, 1), 0.042 + 0.008 * (q % 2), (SHEET, RUST, SHEET)[q % 3], shade((0.62, 0.62, 0.58), key, q, by=0.25), at=at)
+        for u in np.linspace(0.3, L - 0.3, 4):
+            g.tube(*(_at(at, (u, 0, -0.07))[i] for i in (0, 2)), 0.86, 0.97, 0.04, 0.04, METAL, shade(ZINC, key, u), 7)
+            g.rod(_at(at, (u, 0.97, -0.07)), _at(at, (u, 1.19, -0.03)), 0.004, WIRE, STEEL, 3, cap=False)
+    for x in (-3.3, 3.3):
+        g.rod((x, -0.5, 0), (x, 2.15, 0), 0.11, LOG, (0.33, 0.28, 0.23), 8)
+        g.rod((x, 1.5, -0.05), (x * 1.06, -0.1, -1.25), 0.06, LOG, (0.33, 0.28, 0.23), 6)
+    leaf(-3.18, 0.0, 0.0, 3.05, 'la')
+    leaf(3.18, 0.0, math.pi - 1.42, 2.95, 'lb')                   # a car goes through
+    for k in range(2):                                            # wire in coils over the closed leaf
+        P = [(-3.15 + 3.0 * q / 40, 1.82 + 0.17 * math.sin(0.95 * q + 2 * k), 0.17 * math.cos(0.95 * q + 2 * k)) for q in range(41)]
+        for a, b in zip(P, P[1:]):
+            g.rod(a, b, 0.006, WIRE, STEEL, 3, cap=False)
+    g.rod((3.3, 2.0, 0.08), (3.3, 2.0, 0.38), 0.014, RUST, WHITE, 5)
+    lathe(g, [(0.05, 1.62), (0.06, 1.65), (0.045, 1.70), (0.05, 1.86), (0.065, 1.89), (0.02, 1.96)], METAL, (0.45, 0.10, 0.07), 8, 3.3, 0.36, 'lamp')
+    for sg in (-1, 1):                                            # boards and a bed net from the post to the fence
+        for q in range(3):
+            plank(g, (sg * 3.35, 0.35 + 0.42 * q, 0.13), (sg * 4.6, 0.30 + 0.42 * q + 0.08 * h01('sb', sg, q), 0.10), 0.19, 0.028, shade(OLD, 'sb', sg, q, by=0.2), flat=False)
+        g.rod((sg * 4.5, -0.3, 0.03), (sg * 4.5, 1.45, 0.03), 0.05, WOOD, DARK, 6)
+    for q in range(3):
+        sack(g, -2.5 + 0.56 * q, 0.0, -0.45, 0.05 * q, ('sg', q))
+    sack(g, -2.2, 0.172, -0.45, 0.1, ('sg', 9))
+
+
+def household_heap(g):
+    """What somebody threw out of a house in an hour: a sofa on its back, a wardrobe with open doors, a television, chairs, a carpet, boxes. 4.5 x 2.6 m."""
+    FAB, WD = CLOTH, 'k16_dt_ex_boards_v'
+    at = (-1.0, 0.0, 0.1, 0.35)                                   # the sofa
+    brown = (0.30, 0.17, 0.11)
+    for x0, y0, z0, x1, y1, z1 in ((-0.95, 0.10, -0.40, 0.95, 0.44, 0.42), (-0.95, 0.44, -0.42, 0.95, 0.92, -0.20), (-1.12, 0.06, -0.43, -0.955, 0.66, 0.44), (0.955, 0.06, -0.43, 1.12, 0.66, 0.44)):
+        g.box(x0, y0, z0, x1, y1, z1, FAB, shade(brown, x0, y0), at=at, skip='y' if y0 > 0.4 else '')
+    for q in range(2):
+        g.box(-0.93 + 0.95 * q, 0.446, -0.19, -0.03 + 0.95 * q, 0.57 - 0.05 * q, 0.43, FAB, shade(brown, 'cu', q, by=0.25), at=at, skip='y')
+    for x in (-1.0, 1.0):
+        g.box(x - 0.04, -0.05, 0.28, x + 0.04, 0.056, 0.36, WOOD, DARK, at=at, skip='yY')
+    at = (1.15, 0.0, -0.45, -0.25)                                # the wardrobe lies on its back, one door up
+    wood = (0.42, 0.28, 0.17)
+    g.box(-0.95, 0.0, -0.6, 0.95, 0.05, 0.6, WD, wood, at=at, skip='y')
+    for a, b in (((-0.95, -0.6), (0.95, -0.57)), ((-0.95, 0.57), (0.95, 0.6)), ((-0.95, -0.565), (-0.92, 0.565)), ((0.92, -0.565), (0.95, 0.565))):
+        g.box(a[0], 0.05, a[1], b[0], 0.55, b[1], WD, shade(wood, a), at=at, skip='y')
+    g.box(-0.94, 0.555, 0.01, 0.94, 0.575, 0.59, WD, shade(wood, 'd1'), at=at)
+    P = [_at(at, p) for p in ((-0.94, 0.57, -0.59), (0.94, 0.57, -0.59), (0.94, 1.10, -0.80), (-0.94, 1.10, -0.80))]
+    g.quad(P, WD, shade(wood, 'd2'))
+    g.quad([(x, y, z - 0.022) for x, y, z in P][::-1], WD, shade(wood, 'd3'))
+    cloth(g, [[_at(at, (-0.75 + 0.3 * q, 0.10 + 0.30 * h01('cl', k, q), -0.5 + 0.28 * k)) for q in range(6)] for k in range(4)], FAB, (0.34, 0.20, 0.26), 'cl', by=0.3)
+    at = (0.1, 0.0, 1.15, 2.7)                                    # the television, its glass broken
+    g.box(-0.33, 0.0, -0.22, 0.33, 0.48, 0.2, WOOD, (0.25, 0.16, 0.10), at=at, skip='y')
+    g.box(-0.29, 0.05, 0.19, 0.15, 0.43, 0.215, METAL, (0.10, 0.11, 0.11), at=at, skip='z')
+    g.box(0.18, 0.05, 0.19, 0.30, 0.43, 0.21, METAL, (0.35, 0.34, 0.31), at=at, skip='z')
+    for x, a in ((-0.1, 2.2), (0.1, 0.9)):
+        g.rod(_at(at, (x * 0.3, 0.47, -0.05)), _at(at, (x * 5, 1.0, -0.05)), 0.005, METAL, ZINC, 4)
+    for k, (x, z, yaw, lie) in enumerate(((-2.0, 1.1, 0.6, False), (2.15, 0.75, 2.2, True))):
+        c = (0.36, 0.24, 0.15)                                    # two chairs of a kitchen, one on its side
+        R = (lambda p: _at((x, 0.0, z, yaw), p)) if not lie else (lambda p: _at((x, 0.21, z, yaw), (p[1] - 0.4, p[0], p[2])))
+        for lx in (-0.18, 0.18):
+            g.rod(R((lx, 0.0, 0.18)), R((lx, 0.44, 0.17)), 0.017, WOOD, c, 5)
+            g.rod(R((lx, 0.0, -0.20)), R((lx * 0.95, 0.90, -0.22)), 0.018, WOOD, c, 5)
+        plank(g, R((0, 0.455, -0.20)), R((0, 0.455, 0.20)), 0.42, 0.028, shade(c, k), flat=not lie)
+        for h in (0.66, 0.82):
+            g.rod(R((-0.175, h, -0.212)), R((0.175, h, -0.212)), 0.02, WOOD, c, 5)
+    g.rod((-2.35, 0.13, -0.95), (-0.35, 0.14, -1.25), 0.13, FAB, (0.42, 0.13, 0.10), 11)          # the carpet, rolled
+    g.rod((-2.36, 0.13, -0.948), (-0.34, 0.14, -1.252), 0.05, FAB, (0.55, 0.42, 0.25), 8)
+    for q, (x, z, a, w) in enumerate(((-0.35, -0.75, 0.3, 0.42), (-2.15, 0.35, 1.0, 0.38), (1.05, 1.35, 0.1, 0.46))):
+        g.box(-w / 2, 0.0, -w * 0.4, w / 2, 0.32, w * 0.4, WOOD, (0.52, 0.42, 0.29), at=(x, 0.0, z, a), skip='yY')
+        cloth(g, [[_at((x, 0, z, a), (-w * 0.46 + w * 0.46 * i, 0.27 + 0.10 * h01('bx', q, i, j), w * 0.37 * (j - 1))) for i in range(3)] for j in range(3)], FAB, ((0.5, 0.5, 0.45), (0.25, 0.30, 0.42), (0.55, 0.50, 0.30))[q], ('bx', q), by=0.25)
+    for q in range(12):                                           # photos, papers
+        x, z, t = -2.2 + 4.6 * h01('ph', q), 1.5 + 0.9 * h01('ph', q, 1), TAU * h01('ph', q, 2)
+        c, n, r = math.cos(t) * 0.07, math.sin(t) * 0.07, 0.016 + 0.006 * q
+        g.quad([(x - c, r, z - n), (x + 0.7 * n, r, z - 0.7 * c), (x + c, r, z + n), (x - 0.7 * n, r, z + 0.7 * c)][::-1], METAL, ((0.75, 0.74, 0.70), (0.45, 0.42, 0.38))[q % 2])
+
+
+def watch_post(g):
+    """A deck of boards on four posts, 2.8 m up, at the corner of a street: sheets of iron as a parapet, a chair, a rail to beat the alarm, a ladder."""
+    H, a = 2.8, 1.05
+    for x in (-a, a):
+        for z in (-a, a):
+            g.rod((x * 1.12, -0.5, z * 1.12), (x, H + 1.0 + (1.15 if z < 0 else 0.9), z), 0.075, LOG, shade((0.34, 0.29, 0.24), x, z), 7)
+    for k in range(4):
+        c, s = ((1, 0), (0, 1), (-1, 0), (0, -1))[k]
+        P = lambda u, v, y: (c * u + s * v, y, -s * u + c * v)
+        g.rod(P(-a - 0.15, a, H - 0.13 - 0.02 * (k % 2)), P(a + 0.15, a, H - 0.13 - 0.02 * (k % 2)), 0.06, LOG, shade((0.34, 0.29, 0.24), k), 6)
+        if k != 2:
+            g.rod(P(-a * 1.1, a * 1.1, 0.45), P(a, a, H - 0.5), 0.035, WOOD, shade(DARK, k), 5)
+            n = 3
+            for q in range(n):
+                x0, x1 = -a + 2 * a * q / n + 0.01, -a + 2 * a * (q + 1) / n - 0.01
+                lo, hi = H + 0.10 + 0.05 * h01('wp', k, q), H + 0.98 + 0.12 * h01('wp', k, q, 1)
+                g.box(x0, lo, a + 0.085 + 0.006 * (q % 2), x1, hi, a + 0.093 + 0.006 * (q % 2), (SHEET, RUST)[(q + k) % 2], shade((0.6, 0.6, 0.56), 'wp', k, q, by=0.2), at=(0, 0, 0, k * math.pi / 2))
+        g.rod(P(-a, a, H + 1.02 + 0.012 * k), P(a, a, H + 1.02 + 0.012 * k), 0.03, WOOD, OLD, 5)
+    for q in range(11):
+        z = -a + 0.02 + 2 * a * q / 10.6
+        plank(g, (-a - 0.05 * h01('dk', q), H - 0.03, z), (a + 0.06 * h01('dk', q, 1), H - 0.03, z), 0.18, 0.035, shade(OLD, 'dk', q, by=0.2))
+    top = [(-a - 0.3, H + 2.14, -a - 0.3), (a + 0.3, H + 2.14, -a - 0.3), (a + 0.3, H + 1.86, a + 0.35), (-a - 0.3, H + 1.86, a + 0.35)]
+    g.quad(top[::-1], SHEET, (0.48, 0.50, 0.48))
+    g.quad([(x, y - 0.03, z) for x, y, z in top], WOOD, DARK)
+    for x in (-0.28, 0.28):
+        g.rod((x - 0.35, -0.1, -a - 1.0), (x - 0.35, H + 0.95, -a - 0.12), 0.032, WOOD, OLD, 5)
+    for q in range(10):
+        t = (q + 0.8) / 12.5
+        y, z = -0.1 + (H + 1.05) * t, -a - 1.0 + 0.88 * t
+        g.rod((-0.63, y, z), (-0.07, y, z), 0.02, WOOD, shade(OLD, q), 5)
+    g.rod((a + 0.02, H + 1.75, a + 0.25), (a - 0.42, H + 1.74, a + 0.26), 0.012, RUST, WHITE, 5)
+    for x in (a - 0.3, a - 0.1):
+        g.rod((x, H + 1.74, a + 0.255), (x, H + 1.45, a + 0.255), 0.004, WIRE, STEEL, 3, cap=False)
+    g.rod((a - 0.38, H + 1.42, a + 0.255), (a - 0.02, H + 1.42, a + 0.255), 0.035, RUST, WHITE, 6)
+    for lx in (-0.18, 0.18):                                      # a chair of a school
+        for lz in (-0.17, 0.17):
+            g.rod((0.4 + lx, H - 0.02, 0.1 + lz), (0.4 + lx, H + 0.424, 0.1 + lz), 0.012, METAL, STEEL, 5)
+        g.rod((0.4 + lx, H + 0.44, -0.07), (0.4 + lx, H + 0.82, -0.12), 0.012, METAL, STEEL, 5)
+    g.box(0.19, H + 0.43, -0.09, 0.61, H + 0.45, 0.30, WOOD, (0.55, 0.42, 0.26))
+    g.box(0.21, H + 0.62, -0.125, 0.59, H + 0.80, -0.105, WOOD, (0.55, 0.42, 0.26))
+    for q in range(5):
+        sack(g, -1.1 + 0.55 * q, 0.0, a + 0.55, 0.06 * q, ('ws', q))
+    for q in range(4):
+        sack(g, -0.82 + 0.55 * q, 0.172, a + 0.55, -0.05 * q, ('wt', q))
+
+
+def covered_body(g):
+    """One who did not get home: a body under a curtain, shoes beside it, two candles, a bunch of asters."""
+    L = [(0.0, 0.12, 0.10), (0.30, 0.20, 0.25), (0.75, 0.24, 0.28), (1.2, 0.18, 0.22), (1.62, 0.12, 0.17), (1.78, 0.19, 0.12)]
+    rows = [[(-0.9 + s, max(0.018 + 0.004 * (i % 2), hh * math.sin(math.pi * k / 6)), (w + 0.12 + 0.05 * h01('cb', i, k)) * math.cos(math.pi * k / 6)) for k in range(7)] for i, (s, hh, w) in enumerate(L)]
+    cloth(g, rows, CLOTH, (0.56, 0.50, 0.42), 'cb', by=0.08)
+    for e in (rows[0], rows[-1]):
+        g.quad(e, CLOTH, (0.42, 0.37, 0.31))
+    for q, (x, z, a) in enumerate(((1.15, 0.25, 0.4), (1.22, 0.02, 1.5))):
+        at = (x, 0.0, z, a)
+        g.box(-0.13, 0.0, -0.045, 0.13, 0.055, 0.045, METAL, (0.06, 0.05, 0.05), at=at, skip='y')
+        g.box(-0.13, 0.055, -0.042, 0.0, 0.10, 0.042, METAL, (0.07, 0.06, 0.05), at=at, skip='y')
+    for x, z, h in ((-1.15, 0.2, 0.12), (-1.2, -0.12, 0.09)):
+        g.tube(x, z, 0.0, h, 0.032, 0.036, METAL, (0.50, 0.05, 0.04), 7)
+    for q in range(5):
+        g.rod((-0.25 + 0.02 * q, 0.235 + 0.006 * q, 0.05 * (q - 2)), (0.1, 0.25 + 0.007 * q, 0.02 * (q - 2)), 0.005, HAY, (0.3, 0.45, 0.22), 3, cap=False)
+        lathe(g, [(0.0, 0.225 + 0.006 * q), (0.030 + 0.002 * q, 0.245 + 0.006 * q), (0.0, 0.27 + 0.006 * q)], METAL, ((0.35, 0.16, 0.42), (0.70, 0.68, 0.62))[q % 2], 6, -0.27 + 0.02 * q, 0.065 * (q - 2), ('as', q))
+
+
+def dropped_things(g):
+    """A trail of 12 m along a road (z) of what people could not carry any more."""
+    def case(x, z, yaw, L, W, H, t, open_=False):
+        at = (x, 0.0, z, yaw)
+        g.box(-L / 2, 0.0, -W / 2, L / 2, H, W / 2, METAL, t, at=at, skip='y')
+        if open_:
+            P = [_at(at, p) for p in ((-L / 2, H - 0.01, -W / 2 - 0.005), (L / 2, H - 0.01, -W / 2 - 0.005), (L / 2, H + 0.36, -W / 2 - 0.20), (-L / 2, H + 0.36, -W / 2 - 0.20))]
+            g.quad(P, METAL, t)
+            cloth(g, [[_at(at, (-L / 2 - 0.05 + (L + 0.1) * i / 4, H + 0.02 + 0.09 * h01('dt', i, j), -W / 2 + 0.05 + (W + 0.25) * j / 3 if j < 3 else W / 2 + 0.35)) for i in range(5)] for j in range(4)], CLOTH, (0.32, 0.36, 0.44), 'dt', by=0.3)
+    case(0.2, -5.4, 0.5, 0.66, 0.44, 0.17, lin('#5b3a26'), True)
+    case(-0.5, 0.9, 1.9, 0.60, 0.40, 0.16, lin('#3a4a3a'))
+    case(0.5, 4.6, 2.5, 0.52, 0.18, 0.38, lin('#7a2a24'))
+    lathe(g, [(0.14, 0.0), (0.22, 0.09), (0.20, 0.24), (0.12, 0.35), (0.04, 0.40), (0.08, 0.46)], CLOTH, (0.38, 0.32, 0.24), 9, -0.3, -3.1, 'db', 0.14)
+    g.rod((0.5, 0.13, -1.4), (0.78, 0.15, -1.25), 0.13, METAL, ZINC, 9)
+    cloth(g, [[(-0.9 + 0.28 * i, 0.03 + 0.09 * h01('bk', i, j), 2.3 + 0.28 * j) for i in range(6)] for j in range(5)], CLOTH, (0.42, 0.20, 0.17), 'bk')
+    for k, (x, z, a) in enumerate(((0.3, -4.2, 0.2), (-0.1, -2.1, 2.0), (0.6, 0.0, 1.0), (-0.6, 3.9, 2.8), (0.1, 5.7, 0.9))):
+        at = (x, 0.0, z, a)
+        g.box(-0.12, 0.0, -0.042, 0.12, 0.05, 0.042, METAL, ((0.07, 0.06, 0.05), (0.35, 0.10, 0.08), (0.12, 0.14, 0.22))[k % 3], at=at, skip='y')
+        g.box(-0.12, 0.05, -0.039, 0.0, 0.09, 0.039, METAL, ((0.07, 0.06, 0.05), (0.35, 0.10, 0.08), (0.12, 0.14, 0.22))[k % 3], at=at, skip='y')
+    x, z = -0.2, 1.9                                              # a bear
+    for px, py, r in ((x, 0.10, 0.10), (x + 0.15, 0.09, 0.07)):
+        lathe(g, [(0.0, py - r), (r * 0.8, py - r * 0.5), (r, py), (r * 0.8, py + r * 0.5), (0.0, py + r)], HAY, (0.85, 0.60, 0.40), 8, px, z, ('be', r))
+    for dx, dz in ((-0.05, 0.11), (-0.05, -0.11), (0.06, 0.12), (0.06, -0.12), (0.19, 0.055), (0.19, -0.055)):
+        lathe(g, [(0.0, 0.03), (0.03, 0.05), (0.03, 0.09), (0.0, 0.11)], HAY, (0.80, 0.56, 0.38), 6, x + dx, z + dz, ('bl', dx, dz))
+    g.box(-0.25, 0.0, -0.17, 0.25, 0.30, 0.17, WOOD, (0.50, 0.40, 0.28), at=(0.75, 0, 3.1, 0.7), skip='yY')
+    for q in range(8):
+        g.tube(0.62 + 0.09 * (q % 4), 3.03 + 0.11 * (q // 4), 0.02, 0.26, 0.036, 0.034, METAL, ((0.20, 0.28, 0.10), (0.35, 0.12, 0.06), (0.45, 0.30, 0.08))[q % 3], 7)
+
+
 PARTS = {f'dc_{f.__name__}': f for f in (crucifix, stork_nest, well_sweep, water_tower, hay_rack, sauna, jetty, changing_cabin, table_tennis, kiosk, supply_drop, sheet_sign, tape_post, burial, water_point, radio_post, dugout,
-                                        log_barrier, guard_fire, conveyor, fuel_tank, stall, bonfire_pole, footbridge, bus_wait, burnt_house, pole_barn, breastwork, target, firing_bench)}
+                                        log_barrier, guard_fire, conveyor, fuel_tank, stall, bonfire_pole, footbridge, bus_wait, burnt_house, pole_barn, breastwork, target, firing_bench, street_gate, household_heap, watch_post, covered_body, dropped_things)}
 PARTS.update(drone_an2.PARTS)
 # what stops a player or a car: boxes (x0, y0, z0, x1, y1, z1)
 COL = {'dc_crucifix': [(-0.1, 0, -0.1, 0.1, 4.3, 0.1), (-1.18, 0, -1.18, 1.18, 1.0, -1.10), (-1.18, 0, -1.1, -1.10, 1.0, 1.18), (1.10, 0, -1.1, 1.18, 1.0, 1.18), (-1.1, 0, 1.10, -0.2, 1.0, 1.18), (0.2, 0, 1.10, 1.1, 1.0, 1.18)],
@@ -1073,8 +1251,13 @@ COL.update({'dc_burnt_house': [(-4.7, 0, -3.45, 4.7, 0.4, -3.05), (-4.7, 0.4, -3
             'dc_pole_barn': [(x - 0.1, 0, sg * 2.3 - 0.1, x + 0.1, 2.9, sg * 2.3 + 0.1) for x in (-3.9, -1.95, 0.0, 1.95, 3.9) for sg in (-1, 1)] + [(-3.9, 0, -2.45, 3.9, 2.7, -2.38), (-3.65, 0, -2.1, 1.0, 1.9, 0.3), (2.4, 0, 0.6, 3.4, 0.5, 1.2), (-4.55, 3.0, -3.1, 4.55, 3.2, -1.9), (-4.55, 3.0, 1.9, 4.55, 3.2, 3.1), (-4.55, 4.2, -0.6, 4.55, 4.5, 0.6)],
             'dc_breastwork': [(-4.7, 0, -0.27, 4.7, 1.08, 1.0), (-4.6, 1.0, 0.0, -2.65, 1.42, 0.34), (-1.75, 1.0, 0.0, 1.85, 1.42, 0.34), (2.75, 1.0, 0.0, 4.5, 1.42, 0.34), (-4.3, 0, -1.12, 4.3, 0.26, -0.5), (-1.05, 0, -1.98, 1.0, 0.33, -1.45)],
             'dc_target': [(-0.22, 0, -0.05, 0.22, 1.8, 0.03)], 'dc_firing_bench': [(-0.9, 0, -0.38, 0.9, 0.82, 0.38), (1.4, 0, 0.14, 3.4, 1.09, 0.26), (-1.9, 0.9, -0.06, -1.3, 1.7, 0.02)]})
+COL.update({'dc_street_gate': [(-3.42, 0, -0.12, -3.18, 2.1, 0.12), (3.18, 0, -0.12, 3.42, 2.1, 0.12), (-3.18, 0.1, -0.06, -0.12, 1.7, 0.08), (2.66, 0.1, -3.0, 3.24, 1.7, -0.05), (-4.65, 0, 0.0, -3.4, 1.4, 0.16), (3.4, 0, 0.0, 4.65, 1.4, 0.16), (-2.8, 0, -0.62, -1.1, 0.34, -0.28)],
+            'dc_household_heap': [(-2.0, 0, -0.55, 0.05, 0.75, 0.75), (0.15, 0, -1.25, 2.15, 0.6, 0.35), (-0.3, 0, 0.9, 0.5, 0.5, 1.4), (-2.4, 0, -1.3, -0.3, 0.27, -0.85)],
+            'dc_watch_post': [(x - 0.09, 0, z - 0.09, x + 0.09, 4.8, z + 0.09) for x in (-1.1, 1.1) for z in (-1.1, 1.1)] + [(-1.1, 2.72, -1.1, 1.1, 2.82, 1.1), (-1.1, 2.82, 1.05, 1.1, 3.85, 1.16), (-1.16, 2.82, -1.05, -1.05, 3.85, 1.1), (1.05, 2.82, -1.05, 1.16, 3.85, 1.1), (-1.4, 0, 1.4, 1.4, 0.34, 1.8)],
+            'dc_covered_body': [], 'dc_dropped_things': []})
 COL.update(drone_an2.COL)
 RADIUS = {'dc_crucifix': 1.8, 'dc_stork_nest': 0.5, 'dc_well_sweep': 3.2, 'dc_water_tower': 1.6, 'dc_hay_rack': 2.9, 'dc_sauna': 3.4, 'dc_jetty': 0.9, 'dc_changing_cabin': 1.7, 'dc_table_tennis': 1.9, 'dc_kiosk': 2.3, 'dc_supply_drop': 1.2, 'dc_sheet_sign': 1.0, 'dc_tape_post': 0.3,
           'dc_burial': 3.6, 'dc_water_point': 2.4, 'dc_radio_post': 2.0, 'dc_dugout': 4.4, 'dc_log_barrier': 3.0, 'dc_guard_fire': 1.8, 'dc_conveyor': 4.4, 'dc_fuel_tank': 3.4, 'dc_stall': 1.5, 'dc_bonfire_pole': 2.5, 'dc_footbridge': 1.2, 'dc_bus_wait': 1.6}
 RADIUS.update({'dc_burnt_house': 6.2, 'dc_pole_barn': 5.2, 'dc_breastwork': 4.6, 'dc_target': 0.4, 'dc_firing_bench': 1.8})
+RADIUS.update({'dc_street_gate': 3.0, 'dc_household_heap': 2.3, 'dc_watch_post': 1.8, 'dc_covered_body': 1.0, 'dc_dropped_things': 0.9})
 RADIUS.update(drone_an2.RADIUS)
