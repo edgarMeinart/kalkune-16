@@ -39,15 +39,65 @@ Pictures from 38 m, 150 m apart, and from the eyes of a player. The list, by its
 
 `blender/detail_drone_west.py` (41 parts, the prison, the grounds), `data/detail/drone/west.json` (36 scenes), `data/detail/yards/05000133502.json` (the square of the school), `data/detail/spec/4491.json` (the roof of the barracks is zinc), `blender/detail_yard_props.py`, `tools/test_drone_ground.py`.
 
-Changed tiles: TILES
+Changed tiles: `2,3; 2,4; 3,2; 3,3; 3,4; 4,2; 4,3; 4,4; 5,2; 5,3; 6,4; 6,5; 6,6; 6,7; 6,8; 7,4; 7,5; 7,7; 7,8; 7,11; 7,12; 8,2; 8,3; 8,7; 8,9; 8,10; 8,11; 8,12; 9,5; 9,7; 9,8; 9,11; 9,12; 10,3; 10,7; 10,8; 10,10; 10,11; 10,12`. The pull request has no `web/tiles.json` and no `web/public/detail.json`.
 
 ## Checks
 
-CHECKS
+- `tools/check_detail.py`, all parts, for each of the 39 changed tiles on GitHub: 0 faults.
+- `tools/test_drone_ground.py`: OK. No two faces of a new part lie in one plane.
+- Greenhouse: the joints of its laths were measured for two surfaces in one pixel: 210 before, 0 now.
 
 ## Pictures
 
-PICTURES
+Before on the left, after on the right: the same point and the same weather in the web build. The colour of the meadow is Kalkune #323. The pictures are from a build before the last two repairs: the gravel of the yard is darker now, and the open land has more trees.
+
+The prison of Grīva from the air:
+
+![The prison of Grīva from the air: before, after](img/2027-01-01-drone-west/prison_air.webp)
+
+The breach in its walls:
+
+![The breach in its walls: before, after](img/2027-01-01-drone-west/prison_breach.webp)
+
+The raked strip between the walls:
+
+![The raked strip between the walls: before, after](img/2027-01-01-drone-west/prison_strip.webp)
+
+The post at the railway bridge:
+
+![The post at the railway bridge: before, after](img/2027-01-01-drone-west/bridge_post.webp)
+
+The landing of the boatmen:
+
+![The landing of the boatmen: before, after](img/2027-01-01-drone-west/boatmen.webp)
+
+The barricade at the fork:
+
+![The barricade at the fork: before, after](img/2027-01-01-drone-west/fork.webp)
+
+The fisherman at the pond:
+
+![The fisherman at the pond: before, after](img/2027-01-01-drone-west/pond.webp)
+
+The field hospital:
+
+![The field hospital: before, after](img/2027-01-01-drone-west/hospital.webp)
+
+Its graves:
+
+![Its graves: before, after](img/2027-01-01-drone-west/hospital_graves.webp)
+
+The camp at the line:
+
+![The camp at the line: before, after](img/2027-01-01-drone-west/line_camp.webp)
+
+The camp of the builders of the yard:
+
+![The camp of the builders of the yard: before, after](img/2027-01-01-drone-west/yard_camp.webp)
+
+The marshalling yard from the air:
+
+![The marshalling yard from the air: before, after](img/2027-01-01-drone-west/yard_air.webp)
 
 ## Known limits
 
