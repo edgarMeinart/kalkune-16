@@ -66,7 +66,7 @@
   "type": "chainlink",
   "h": 1.4,
   "colour": "#6b6e6a",
-  "setback": 6,
+  "setback": 3,
   "gate_u": 0.2
  },
  "plants": [
@@ -91,8 +91,8 @@
     {
      "u": 0.15,
      "floor": 0,
-     "w": 0.7,
-     "h": 1,
+     "w": 0.5,
+     "h": 0.8,
      "sill": 1,
      "type": "one_sash"
     },

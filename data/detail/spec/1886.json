@@ -48,7 +48,7 @@
   "h": 1.5,
   "colour": "#8a7a5c",
   "setback": 2.5,
-  "gate_u": -1
+  "gate_u": 0.15
  },
  "plants": [
   {
@@ -197,7 +197,10 @@
   "door on the right side: no photo shows one",
   "right: window at u 0.25, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#6b7451"
+ },
  "parts": [],
  "bare": []
 }

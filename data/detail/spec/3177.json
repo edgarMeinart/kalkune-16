@@ -65,7 +65,7 @@
     {
      "u": 0.17,
      "floor": 0,
-     "w": 1.2,
+     "w": 1.4,
      "h": 1.4,
      "sill": 0.9,
      "type": "three_sash"
@@ -183,5 +183,8 @@
  "notes": [
   "door on the left side: no photo shows one"
  ],
- "gable": null
+ "gable": {
+  "mat": "plaster",
+  "colour": "#b9b3aa"
+ }
 }

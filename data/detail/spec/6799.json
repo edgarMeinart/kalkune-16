@@ -195,5 +195,27 @@
    "dist": 22.5
   }
  ],
- "notes": []
+ "notes": [],
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.7,
+   "w": 4,
+   "d": 3,
+   "h": 2.8,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#e8c9bf"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ]
 }

@@ -62,7 +62,7 @@
     }
    ],
    "door": {
-    "u": 0.6,
+    "u": 0.82,
     "style": "glazed",
     "canopy": false
    },
@@ -139,6 +139,5 @@
    "dist": 22.6
   }
  ],
- "notes": [],
- "needs_review": true
+ "notes": []
 }

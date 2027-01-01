@@ -39,7 +39,7 @@
   {
    "kind": "lean_to",
    "side": "left",
-   "u": 0.2
+   "u": 0.5
   }
  ],
  "fence": {
@@ -171,5 +171,6 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "gable": null
 }

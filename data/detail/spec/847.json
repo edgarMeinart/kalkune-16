@@ -46,6 +46,12 @@
    "side": "street",
    "u": 0.6,
    "w": 1.4
+  },
+  {
+   "kind": "skylight",
+   "side": "street",
+   "u": 0.68,
+   "w": 1.4
   }
  ],
  "fence": {

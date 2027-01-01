@@ -68,17 +68,9 @@
    "side": "street",
    "win": [
     {
-     "u": 0.25,
+     "u": 0.72,
      "floor": 0,
-     "w": 0.9,
-     "h": 1.3,
-     "sill": 0.8,
-     "type": "two_sash"
-    },
-    {
-     "u": 0.6,
-     "floor": 0,
-     "w": 1.2,
+     "w": 1.4,
      "h": 1.3,
      "sill": 0.8,
      "type": "two_sash"

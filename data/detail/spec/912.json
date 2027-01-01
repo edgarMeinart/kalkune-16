@@ -20,11 +20,11 @@
   "colour2": "#4a2420",
   "wear": 2
  },
- "plinth_h": 0.9,
+ "plinth_h": 0.55,
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#5a3a2e",
+  "colour": "#4a4a40",
   "ridge": "across",
   "chimneys": 2,
   "peak": 0.43

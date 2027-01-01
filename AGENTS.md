@@ -1094,6 +1094,7 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`blender/build_gear.py`|Builds the grenades and the tent of a dealer: `gear.glb`, `gear_meta.json`.|
 |`blender/build_life_props.py`, `blender/build_life_animals.py`|The small life of the map for the new game: a swing, a well, a radio, a bottle of gas, laundry, letters, leaves; crow, cat and dog with a mesh for each pose. Then `tools/pack_glb.sh life_props.glb life_animals.glb` (copy the GLBs to `data/glb/` first). This page does not load the files.|
 |`blender/build_sacks.py`|Builds the sacks of the sandbag walls for the new game (issue 123 of `Kalkune`): `data/glb/sacks.glb`, then `tools/pack_glb.sh sacks.glb`. It fails when a mesh is outside of its limits. This page does not load the file.|
+|`blender/build_nest.py`|Builds the machine gun of the sandbag nest for the new game: `data/glb/nest.glb`, then `tools/pack_glb.sh nest.glb`. It fails when a level is outside of its limits. This page does not load the file.|
 |`web/src/start.js`|The entry of the page: the start page, the graphics options, the loading of `main.js` (section 2t).|
 |`web/src/menu.js`, `web/src/binds.js`|The menus with the options of the player, and the keys (section 2t).|
 |`web/public/ui/`, `web/src/font/`|The pictures of the menus, the silhouettes of the guns, the font (section 2t).|

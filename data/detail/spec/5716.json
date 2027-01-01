@@ -74,7 +74,7 @@
     }
    ],
    "door": {
-    "u": 0.1,
+    "u": 0.3,
     "style": "glazed",
     "canopy": false
    },

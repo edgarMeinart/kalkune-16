@@ -26,10 +26,10 @@
   "mat": "slate",
   "colour": "#6b6e70",
   "ridge": "across",
-  "chimneys": 1,
+  "chimneys": 2,
   "chimney": {
    "kind": "pipe",
-   "colour": "#7a5a48"
+   "colour": "#8a5a40"
   }
  },
  "frame_colour": "#f0f0ee",
@@ -43,7 +43,7 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.5,
+  "h": 1.0,
   "colour": "#b5502f",
   "setback": 4,
   "gate_u": 1.2

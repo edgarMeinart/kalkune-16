@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "metal",
-  "colour": "#7a2a25",
+  "colour": "#4a4a48",
   "ridge": "along",
   "chimneys": 1
  },
@@ -35,7 +35,8 @@
    "kind": "dormer",
    "side": "street",
    "u": 0.42,
-   "w": 3.2
+   "w": 3.2,
+   "roof": "gable"
   },
   {
    "kind": "downpipe",
@@ -97,17 +98,9 @@
      "type": "one_sash"
     },
     {
-     "u": 0.36,
+     "u": 0.5,
      "floor": 1,
-     "w": 0.5,
-     "h": 1.2,
-     "sill": 0.8,
-     "type": "three_sash"
-    },
-    {
-     "u": 0.6,
-     "floor": 1,
-     "w": 1.2,
+     "w": 1.8,
      "h": 1.2,
      "sill": 0.8,
      "type": "three_sash"
@@ -206,7 +199,10 @@
  "notes": [
   "door on the right side: no photo shows one"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#f0efe9"
+ },
  "parts": [],
  "bare": []
 }

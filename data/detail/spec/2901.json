@@ -16,8 +16,8 @@
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#7d746a",
-  "colour2": "#3f8a73",
+  "colour": "#3f8a73",
+  "colour2": null,
   "wear": 3
  },
  "plinth_h": 0.3,

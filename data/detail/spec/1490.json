@@ -26,7 +26,11 @@
   "mat": "slate",
   "colour": "#3a3d3f",
   "ridge": "across",
-  "chimneys": 1
+  "chimneys": 0,
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#45484a"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -54,7 +58,7 @@
  ],
  "fence": {
   "type": "chainlink",
-  "h": 1.2,
+  "h": 0.9,
   "colour": "#2e6b4a",
   "setback": 3,
   "gate_u": 0.5
@@ -85,18 +89,10 @@
    "side": "street",
    "win": [
     {
-     "u": 0.82,
+     "u": 0.68,
      "floor": 0,
      "w": 1.2,
      "h": 1.3,
-     "sill": 0.9,
-     "type": "one_sash"
-    },
-    {
-     "u": 0.5,
-     "floor": 0,
-     "w": 1.2,
-     "h": 1.4,
      "sill": 0.9,
      "type": "one_sash"
     },

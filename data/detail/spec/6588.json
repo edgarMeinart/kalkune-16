@@ -110,6 +110,54 @@
      "h": 1.2,
      "sill": 0.9,
      "type": "small_panes"
+    },
+    {
+     "u": 0.12,
+     "floor": 1,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.78,
+     "floor": 1,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.1,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.3,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.5,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.7,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.2,
+     "sill": 0.9,
+     "type": "small_panes"
     }
    ],
    "door": {

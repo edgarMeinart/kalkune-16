@@ -26,7 +26,11 @@
   "mat": "metal",
   "colour": "#6a3a30",
   "ridge": "across",
-  "chimneys": 0
+  "chimneys": 1,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#8b5945"
+  }
  },
  "frame_colour": "#f0f0f0",
  "nalichnik": false,
@@ -41,8 +45,8 @@
   "type": "sheet",
   "h": 1.8,
   "colour": "#7a1a24",
-  "setback": 1,
-  "gate_u": -0.3
+  "setback": 0,
+  "gate_u": 0.9
  },
  "plants": [
   {
@@ -199,5 +203,6 @@
  ],
  "notes": [
   "door on the street side: no photo shows one"
- ]
+ ],
+ "gable": null
 }

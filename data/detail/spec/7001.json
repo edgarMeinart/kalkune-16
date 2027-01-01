@@ -70,67 +70,35 @@
    "side": "street",
    "win": [
     {
-     "w": 1.0,
+     "u": 0.28,
+     "floor": 1,
+     "w": 1.5,
      "h": 1.5,
      "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.125,
-     "floor": 0
+     "type": "two_sash"
     },
     {
-     "w": 1.0,
+     "u": 0.5,
+     "floor": 1,
+     "w": 1.5,
      "h": 1.5,
      "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.375,
-     "floor": 0
+     "type": "two_sash"
     },
     {
-     "w": 1.0,
+     "u": 0.72,
+     "floor": 1,
+     "w": 1.5,
      "h": 1.5,
      "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.625,
-     "floor": 0
-    },
-    {
-     "w": 1.0,
-     "h": 1.5,
-     "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.875,
-     "floor": 0
-    },
-    {
-     "w": 1.0,
-     "h": 1.5,
-     "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.125,
-     "floor": 1
-    },
-    {
-     "w": 1.0,
-     "h": 1.5,
-     "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.375,
-     "floor": 1
-    },
-    {
-     "w": 1.0,
-     "h": 1.5,
-     "sill": 0.9,
-     "type": "two_sash",
-     "u": 0.875,
-     "floor": 1
+     "type": "two_sash"
     },
     {
      "u": 0.5,
      "floor": 2,
-     "w": 0.9,
-     "h": 1.0,
-     "sill": 0.8,
+     "w": 0.6,
+     "h": 0.8,
+     "sill": 0.6,
      "type": "attic"
     }
    ],
@@ -140,7 +108,7 @@
     "canopy": true
    },
    "balcony": [],
-   "inferred": true
+   "inferred": false
   },
   {
    "side": "left",

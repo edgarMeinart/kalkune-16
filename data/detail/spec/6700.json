@@ -52,27 +52,31 @@
    "side": "street",
    "win": [
     {
-     "u": 0.4,
+     "u": 0.28,
      "floor": 0,
-     "w": 1.0,
-     "h": 1.0,
+     "w": 0.8,
+     "h": 0.8,
      "sill": 1.8,
      "type": "small_panes"
     },
     {
-     "u": 0.68,
+     "u": 0.53,
      "floor": 0,
-     "w": 1.2,
-     "h": 1.2,
-     "sill": 1.8,
+     "w": 1.1,
+     "h": 1.1,
+     "sill": 1.6,
+     "type": "small_panes"
+    },
+    {
+     "u": 0.72,
+     "floor": 0,
+     "w": 0.9,
+     "h": 0.9,
+     "sill": 1.6,
      "type": "small_panes"
     }
    ],
-   "door": {
-    "u": 0.5,
-    "style": "metal",
-    "canopy": false
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },
@@ -205,5 +209,27 @@
    "dist": 27
   }
  ],
- "notes": []
+ "notes": [],
+ "parts": [
+  {
+   "side": "left",
+   "u": 0,
+   "w": 8,
+   "d": 5,
+   "h": 5,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "gable",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "silicate",
+    "colour": "#c9b8a0"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ]
 }
