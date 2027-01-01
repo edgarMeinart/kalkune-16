@@ -1079,6 +1079,7 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`web/src/attachments.js`|The modules, the paints and the extended magazine on a weapon model.|
 |`web/src/devices.js`|The lasers and the lights on the guns of all players.|
 |`web/src/inventory.js`|The inventory (key I). Debug: `k16.inv.open()`, `.close()`, `.state()`, `.set(gun, slot, id)`, `.carry(slot, gun)`, `.select(gun)`.|
+|`blender/build_guns.py`, `blender/weapons/gun_kit.py`|The guns that are modelled by us: `arsenal2.glb` (`blender/weapons/README.md`). Their poses and clips: `tools/gun_moves.mjs`, `tools/gun_clips.mjs`, in the run of `tools/build_anims.mjs`.|
 |`blender/build_attachments.py`|The models of the modules. Writes `data/glb/attachments.glb`.|
 |`web/src/hud.js`, `web/src/glyphs.js`|The HUD and its pictograms (section 2t).|
 |`web/src/soot.js`|The soot of the blasts, cut to the surface that is left (section 2z, no. 10).|
