@@ -886,8 +886,168 @@ def bus_wait(g):
         plank(g, (1.75, 0.21, 0.78 + 0.08 * q), (2.5, 0.21, 0.78 + 0.08 * q), 0.06, 0.018, ((0.6, 0.12, 0.08), (0.65, 0.5, 0.2))[q % 2])
 
 
+def burnt_house(g):
+    """A farm house that burnt down in October, 9 x 6.5 m: the plinth, the stove with its chimney, two walls of charred logs, fallen rafters. One can go through it."""
+    L, W = 9.0, 6.5
+    coal, ash = (0.07, 0.06, 0.055), (0.30, 0.29, 0.28)
+    for a, b in (((-L / 2, -W / 2), (L / 2, -W / 2)), ((L / 2, -W / 2), (L / 2, W / 2)), ((L / 2, W / 2), (0.9, W / 2)), ((-0.5, W / 2), (-L / 2, W / 2)), ((-L / 2, W / 2), (-L / 2, -W / 2)), ((-0.6, -W / 2), (-0.6, 0.4))):
+        ln, yaw = math.dist(a, b), math.atan2(-(b[1] - a[1]), b[0] - a[0])
+        n = max(1, round(ln / 1.1))
+        for q in range(n):
+            g.box(ln * q / n + (0.012 if q else -0.16), -0.4, -0.2, ln * (q + 1) / n + (0 if q < n - 1 else 0.16), 0.34 + 0.07 * h01('bh', a, q), 0.2 - 0.02 * h01('bd', a, q), CONCRETE, shade((0.48, 0.47, 0.45), 'bh', a, q), at=(a[0], 0, a[1], yaw), skip='y')
+    for k, x0 in enumerate((-L / 2 + 0.2, 0.0)):                  # the floor fell in: ash between the walls
+        _mound(g, 1.9, 2.3, 0.26, CONCRETE, ash, 11, x=x0 + 2.0, z=0.2 - 0.6 * k, seed=('ash', k))
+    step = 0.2
+    for k in range(9):                                            # the corner that stood in the lee of the wind
+        y = 0.52 + step * k
+        a, b = 3.6 - 0.36 * k - 0.5 * h01('bw', k), 4.4 - 0.45 * k - 0.6 * h01('bx', k)
+        g.rod((-L / 2 - 0.15, y, -W / 2), (-L / 2 + a, y, -W / 2), 0.103, LOG, shade(coal, k, by=0.3), 7)
+        g.rod((-L / 2, y + step / 2, -W / 2 - 0.15), (-L / 2, y + step / 2, -W / 2 + b), 0.103, LOG, shade(coal, k, 1, by=0.3), 7)
+    bx, bz = 1.3, -0.9                                            # the stove and its chimney
+    g.box(bx - 0.75, -0.1, bz - 1.0, bx + 0.75, 1.55, bz + 1.0, 'k16_dt_ex_plaster_worn', (0.52, 0.48, 0.44), skip='y')
+    g.box(bx - 0.66, 1.55, bz - 0.15, bx + 0.62, 2.1, bz + 0.92, BRICK, (0.8, 0.72, 0.66), skip='y')
+    g.box(bx - 0.36, 2.1, bz + 0.1, bx + 0.34, 5.6, bz + 0.72, BRICK, (0.9, 0.82, 0.76), skip='y')
+    g.box(bx - 0.43, 5.35, bz + 0.03, bx + 0.41, 5.5, bz + 0.79, BRICK, (0.8, 0.72, 0.66))
+    g.box(bx - 0.3, 0.45, bz + 0.97, bx + 0.3, 0.95, bz + 1.02, METAL, (0.03, 0.03, 0.03), skip='z')
+    g.box(bx - 0.26, 0.12, bz + 0.985, bx + 0.26, 0.34, bz + 1.03, RUST, (0.7, 0.65, 0.6), skip='z')
+    g.box(bx - 0.4, 1.0, bz + 0.98, bx + 0.42, 1.12, bz + 1.12, BRICK, (0.7, 0.62, 0.56))
+    for q in range(13):                                           # rafters and beams as they fell
+        x, z, t = -3.6 + 7.2 * h01('rf', q), -2.2 + 4.4 * h01('rf', q, 1), TAU * h01('rf', q, 2)
+        ln, y0, y1 = 1.1 + 1.3 * h01('rf', q, 3), 0.16 + 0.02 * q, 0.35 + 1.0 * h01('rf', q, 4) * (q % 3 == 0)
+        g.rod((x - ln * math.cos(t), y0, z - ln * math.sin(t)), (x + ln * math.cos(t), y0 + y1, z + ln * math.sin(t)), 0.055 + 0.004 * (q % 7), WOOD, shade(coal, 'rf', q, by=0.35), 5)
+    for sg in (-1, 1):                                            # the bed: only the iron of it
+        for z in (-2.5, -1.7):
+            g.rod((-2.4 + sg * 0.95, 0.1, z), (-2.4 + sg * 0.95, 0.95, z), 0.02, RUST, WHITE, 6)
+        for y in (0.55, 0.92):
+            g.rod((-2.4 + sg * 0.95, y, -2.5), (-2.4 + sg * 0.95, y, -1.7), 0.014, RUST, WHITE, 5)
+    for z in (-2.5, -1.7):
+        g.rod((-3.35, 0.5, z), (-1.45, 0.47, z), 0.02, RUST, WHITE, 5)
+    for q in range(7):
+        g.rod((-3.1 + 0.24 * q, 0.485, -2.5), (-3.1 + 0.24 * q, 0.46 - 0.02 * (q % 3), -1.7), 0.006, RUST, WHITE, 3)
+    for q in range(3):                                            # sheets of the roof on the grass in front
+        w = 1.0 + 0.2 * q
+        x, z, y = -3.0 + 2.9 * q, W / 2 + 1.3 + 0.5 * (q % 2), 0.05 + 0.03 * q
+        cloth(g, [[(x + w * (c / 4 - 0.5) * 1.5, y + 0.07 * (c % 2) + 0.18 * h01('rs', q, c, k), z + 0.55 * (k - 1)) for c in range(5)] for k in range(3)], RUST, (0.9, 0.8, 0.75), ('rs', q))
+    g.box(0.9 - 1.25, -0.3, W / 2 + 0.25, 0.75, 0.16, W / 2 + 0.95, CONCRETE, GREY, skip='y')
+
+
+def pole_barn(g):
+    """An open barn for hay on ten posts, 8.4 x 5.2 m: a roof of slate with holes, hay on one side, a ladder to it, a lantern on a nail."""
+    L, W, h = 8.4, 5.2, 2.9
+    post, X, Z = (0.34, 0.30, 0.25), L / 2 - 0.3, W / 2 - 0.3
+    for q in range(5):
+        x = -X + 2 * X * q / 4
+        for sg in (-1, 1):
+            g.rod((x, -0.5, sg * Z), (x, h, sg * Z), 0.10, LOG, shade(post, q, sg), 7)
+            if q in (0, 4):
+                g.rod((x, h - 0.9, sg * Z), (x - (1 if q else -1) * 0.8, h - 0.06, sg * Z), 0.05, WOOD, shade(post, q, sg, 'b'), 5)
+        g.rod((x, h + 0.02, -Z - 0.25), (x, h + 0.02, Z + 0.25), 0.075, LOG, shade(post, q, 't'), 6)
+        g.rod((x, h, 0), (x, h + 1.55, 0), 0.06, WOOD, shade(post, q, 'k'), 5)
+        for sg in (-1, 1):
+            g.rod((x, h + 1.58, 0), (x, h - 0.15, sg * (W / 2 + 0.4)), 0.05, WOOD, shade(post, q, sg, 'r'), 5)
+    for sg in (-1, 1):
+        g.rod((-L / 2 - 0.2, h - 0.10, sg * Z), (L / 2 + 0.2, h - 0.10, sg * Z), 0.08, LOG, shade(post, sg, 'p'), 6)
+        P = lambda u, v, d=0.0: (-L / 2 - 0.35 + (L + 0.7) * u, h + 1.66 - 1.85 * v + d, sg * (W / 2 + 0.55) * v)
+        n, m = 9, 4                                               # the sheets of slate, each a little over the next one; three are gone
+        for a in range(n):
+            for b in range(m):
+                if (a, b) in (((2, 1), (6, 2)) if sg > 0 else ((4, 0), (4, 1))):
+                    continue
+                d = 0.012 * (b % 2) + 0.007 * (a % 2)
+                g.quad([P(a / n, b / m, 0.02 + d), P((a + 1) / n, b / m, 0.02 + d), P((a + 1) / n, (b + 1.08) / m, 0.045 + d), P(a / n, (b + 1.08) / m, 0.045 + d)], 'k16_dt_ex_roof_slate', shade((0.46, 0.47, 0.44), sg, a, b, by=0.12))
+    for q in range(24):                                           # boards at the weather side
+        if q in (7, 15, 16):
+            continue
+        x = -X + 2 * X * q / 24
+        g.box(x, 0.12 + 0.1 * h01('pb', q), -Z - 0.135, x + 2 * X / 24 - 0.02, h - 0.2, -Z - 0.108, WOOD, shade(OLD, 'pb', q, by=0.2))
+    rows = []
+    for v, (y, z) in enumerate(((0.0, 0.55), (1.25, 0.35), (1.95, -0.25), (2.3, -1.2), (2.2, -2.05))):
+        rows.append([(-X + 0.25 + 4.6 * q / 9, max(0.0, y + (0.22 * (h01('hb', v, q) - 0.5) if v else 0)) * (1.0 - 0.30 * (q / 9) ** 3), z + 0.3 * (h01('hc', v, q) - 0.5)) for q in range(10)])
+    cloth(g, rows, HAY, (1.0, 0.88, 0.60), 'hb', by=0.16)
+    for c in (0, 9):
+        g.quad([r[c] for r in rows] + [(rows[-1][c][0], 0.0, -2.05)], HAY, (0.80, 0.70, 0.48))
+    for x in (0.9, 1.3):
+        g.rod((x, 0.0, 0.9), (x, 2.75, -0.35), 0.03, WOOD, OLD, 5)
+    for q in range(8):
+        t = (q + 0.7) / 8.5
+        g.rod((0.9, 2.75 * t, 0.9 - 1.25 * t), (1.3, 2.75 * t, 0.9 - 1.25 * t), 0.018, WOOD, OLD, 4)
+    crate(g, 2.9, 0.9, 0.3, 0.9, 0.55, 0.5, KHAKI)
+    crate(g, 2.2, 1.35, 1.2, 0.7, 0.45, 0.4, OLD)
+    cloth(g, [[(2.1 + 0.45 * q, 0.10 + 0.05 * h01('pl', k, q), -1.9 + 0.3 * k) for q in range(5)] for k in range(4)], CLOTH, (0.30, 0.27, 0.34), 'pl')        # somebody sleeps here
+    g.tube(X - 0.02, Z - 0.16, 1.55, 1.75, 0.05, 0.05, METAL, (0.5, 0.42, 0.18), 8)
+    g.rod((X - 0.02, 1.75, Z - 0.16), (X - 0.02, 1.95, Z - 0.05), 0.006, WIRE, STEEL, 3)
+
+
+def breastwork(g):
+    """A firing line of the guard, 9 m: a bank of earth before a wall of stakes and boards, a row of sandbags with two gaps, boxes, a step to shoot from. The enemy comes from +z."""
+    for q in range(9):
+        _mound(g, 1.15, 1.25, 0.90 - 0.08 * h01('bk', q), 'k16_dt_rd_dirt', (0.34, 0.27, 0.21), 11, x=-4.2 + 1.05 * q, z=0.75 + 0.14 * (q % 2), seed=('bk', q))
+    for q in range(10):
+        x = -4.55 + 9.1 * q / 9
+        g.rod((x, -0.3, -0.24), (x + 0.03, 0.98 + 0.08 * h01('sk', q), -0.19), 0.045, WOOD, shade((0.45, 0.38, 0.30), q), 6)
+    for k in range(4):
+        for a, b in ((-4.6, -1.52), (-1.505, 1.505), (1.52, 4.6)):
+            plank(g, (a, 0.12 + 0.225 * k, -0.135 + 0.008 * (k % 2)), (b, 0.12 + 0.225 * k + 0.008 * (h01('bp', k, a) - 0.5), -0.135 + 0.008 * (k % 2)), 0.21, 0.03, shade(OLD, 'bp', k, a, by=0.2), flat=False)
+    for k in range(3):
+        for q in range(16 - k):
+            x = -4.3 + 0.565 * q + 0.28 * (k % 2)
+            if k and (abs(x + 2.2) < 0.45 or abs(x - 2.3) < 0.45):
+                continue
+            sack(g, x, 0.90 + 0.168 * k, 0.16 + 0.02 * (q % 2), 0.10 * (h01('bs', k, q) - 0.5), ('bs', k, q))
+    for q in range(3):
+        plank(g, (-4.3, 0.24, -0.62 - 0.2 * q), (4.3, 0.24, -0.62 - 0.2 * q), 0.185, 0.04, shade(OLD, 'st', q))
+    for x in (-3.9, -1.4, 1.2, 3.9):
+        g.box(x - 0.06, -0.1, -1.1, x + 0.06, 0.218, -0.5, WOOD, DARK, skip='yY')
+    crate(g, -0.6, -1.75, 0.15, 0.9, 0.42, 0.32, OLIVE, lid=False)
+    crate(g, 0.55, -1.65, -0.2, 0.9, 0.42, 0.32, OLIVE)
+    for q in range(34):                                           # empty cases on the step and behind it
+        x, z = -3.6 + 7.2 * h01('cs', q), -0.55 - 0.9 * h01('cs', q, 1)
+        y, t = (0.268 if z > -1.1 else 0.012), TAU * h01('cs', q, 2)
+        g.rod((x, y, z), (x + 0.04 * math.cos(t), y, z + 0.04 * math.sin(t)), 0.006, METAL, (0.60, 0.45, 0.14), 4)
+
+
+def target(g):
+    """A man cut out of a board, on two stakes, full of holes."""
+    for x in (-0.16, 0.16):
+        g.rod((x, -0.3, -0.03), (x, 0.95, -0.03), 0.02, WOOD, DARK, 5)
+    pts = [(-0.22, 0.45), (0.22, 0.45), (0.25, 1.35), (0.13, 1.47), (0.06, 1.50), (0.12, 1.60), (0.11, 1.74), (0.0, 1.82), (-0.11, 1.74), (-0.12, 1.60), (-0.06, 1.50), (-0.13, 1.47), (-0.25, 1.35)]
+    g.quad([(x, y, 0.012) for x, y in pts], WOOD, (0.55, 0.52, 0.46))
+    g.quad([(x, y, -0.006) for x, y in pts][::-1], WOOD, (0.40, 0.36, 0.30))
+    ring = [(0.13 * math.cos(TAU * k / 12), 1.12 + 0.13 * math.sin(TAU * k / 12), 0.017) for k in range(12)]
+    g.quad(ring, METAL, (0.50, 0.06, 0.05))
+    for q in range(11):
+        x, y, r = 0.36 * (h01('tg', q) - 0.5), 0.75 + 0.95 * h01('tg', q, 1), 0.009 + 0.004 * h01('tg', q, 2)
+        if abs(x) > 0.1 and y > 1.4:
+            continue
+        g.quad([(x + r * math.cos(TAU * k / 6), y + r * math.sin(TAU * k / 6), 0.022) for k in range(6)], METAL, BLACK)
+
+
+def firing_bench(g):
+    """A table to shoot from, a seat, tins on a rail, a board with the shots of each man."""
+    for q in range(4):
+        plank(g, (-0.9, 0.80, -0.28 + 0.19 * q), (0.9, 0.80, -0.28 + 0.19 * q), 0.18, 0.04, shade(OLD, 'fb', q))
+    for x in (-0.75, 0.75):
+        for z in (-0.25, 0.25):
+            g.rod((x * 1.05, -0.2, z * 1.1), (x, 0.775, z), 0.04, WOOD, DARK, 5)
+    for k, (x, y) in enumerate(((-0.1, 0.0), (0.45, 0.0), (0.18, 0.17))):
+        sack(g, x, 0.822 + y, 0.10, 0.08 * k, ('fs', k))
+    plank(g, (-0.5, 0.45, -0.95), (0.5, 0.45, -0.95), 0.26, 0.04, OLD)
+    for x in (-0.4, 0.4):
+        g.box(x - 0.04, -0.1, -1.05, x + 0.04, 0.428, -0.85, WOOD, DARK, skip='yY')
+    for x in (1.5, 3.3):
+        g.rod((x, -0.3, 0.2), (x, 1.045, 0.2), 0.035, WOOD, DARK, 5)
+    plank(g, (1.4, 1.07, 0.2), (3.4, 1.07, 0.2), 0.12, 0.035, OLD)
+    for q in range(7):
+        g.tube(1.6 + 0.26 * q, 0.2, 1.088, 1.20, 0.04, 0.04, METAL, shade((ZINC, RED, ZINC, BLUE)[q % 4], q), 8)
+    g.box(-1.9, 0.9, -0.02, -1.3, 1.7, 0.0, WOOD, CREAM)
+    for x in (-1.85, -1.35):
+        g.rod((x, -0.3, -0.045), (x, 1.75, -0.045), 0.025, WOOD, DARK, 5)
+    for q in range(5):
+        g.quad([(-1.84, 1.58 - 0.13 * q, 0.006), (-1.84 + 0.12 + 0.35 * h01('sc', q), 1.58 - 0.13 * q, 0.006), (-1.84 + 0.12 + 0.35 * h01('sc', q), 1.61 - 0.13 * q, 0.006), (-1.84, 1.61 - 0.13 * q, 0.006)], METAL, (0.10, 0.09, 0.09))
+
+
 PARTS = {f'dc_{f.__name__}': f for f in (crucifix, stork_nest, well_sweep, water_tower, hay_rack, sauna, jetty, changing_cabin, table_tennis, kiosk, supply_drop, sheet_sign, tape_post, burial, water_point, radio_post, dugout,
-                                        log_barrier, guard_fire, conveyor, fuel_tank, stall, bonfire_pole, footbridge, bus_wait)}
+                                        log_barrier, guard_fire, conveyor, fuel_tank, stall, bonfire_pole, footbridge, bus_wait, burnt_house, pole_barn, breastwork, target, firing_bench)}
 PARTS.update(drone_an2.PARTS)
 # what stops a player or a car: boxes (x0, y0, z0, x1, y1, z1)
 COL = {'dc_crucifix': [(-0.1, 0, -0.1, 0.1, 4.3, 0.1), (-1.18, 0, -1.18, 1.18, 1.0, -1.10), (-1.18, 0, -1.1, -1.10, 1.0, 1.18), (1.10, 0, -1.1, 1.18, 1.0, 1.18), (-1.1, 0, 1.10, -0.2, 1.0, 1.18), (0.2, 0, 1.10, 1.1, 1.0, 1.18)],
@@ -908,7 +1068,13 @@ COL = {'dc_crucifix': [(-0.1, 0, -0.1, 0.1, 4.3, 0.1), (-1.18, 0, -1.18, 1.18, 1
        'dc_conveyor': [(-4.3, 0, -0.9, -2.9, 0.7, 0.9), (-3.0, 0.3, -0.35, -1.0, 1.7, 0.35), (-1.0, 0.9, -0.35, 1.0, 2.7, 0.35), (0.0, 0, -1.05, 0.82, 0.84, 1.05), (3.3, 0, -0.9, 5.7, 0.55, 1.1)],
        'dc_fuel_tank': [(-2.7, 0.95, -1.0, 2.7, 3.0, 1.0), (-1.9, 0, -0.85, -1.4, 1.1, 0.85), (1.4, 0, -0.85, 1.9, 1.1, 0.85), (2.15, 0, 1.35, 2.45, 1.05, 1.6), (3.0, 0, -0.9, 4.25, 0.88, 0.4)],
        'dc_stall': [(-1.15, 0, -0.4, 1.15, 0.8, 0.4)], 'dc_bonfire_pole': [(-0.12, 0, -0.12, 0.12, 6.4, 0.12)], 'dc_footbridge': [(-0.68, 0.0, -2.9, 0.68, 0.28, 2.9), (0.55, 0.28, -2.8, 0.65, 1.15, 2.8)], 'dc_bus_wait': [(-1.2, 0, -0.3, 0.9, 0.5, 0.75)]}
+COL.update({'dc_burnt_house': [(-4.7, 0, -3.45, 4.7, 0.4, -3.05), (-4.7, 0.4, -3.38, -1.6, 2.2, -3.12), (-4.7, 0, -3.45, -4.3, 0.4, 3.45), (-4.63, 0.4, -3.4, -4.37, 2.2, -0.4), (4.3, 0, -3.45, 4.7, 0.4, 3.45), (0.9, 0, 3.05, 4.7, 0.4, 3.45), (-4.7, 0, 3.05, -0.5, 0.4, 3.45), (-0.8, 0, -3.25, -0.4, 0.4, 0.4),
+                                (0.55, 0, -1.9, 2.05, 1.55, 0.1), (0.94, 1.55, -0.8, 1.64, 5.6, -0.18), (-3.4, 0, -2.6, -1.4, 0.55, -1.6)],
+            'dc_pole_barn': [(x - 0.1, 0, sg * 2.3 - 0.1, x + 0.1, 2.9, sg * 2.3 + 0.1) for x in (-3.9, -1.95, 0.0, 1.95, 3.9) for sg in (-1, 1)] + [(-3.9, 0, -2.45, 3.9, 2.7, -2.38), (-3.65, 0, -2.1, 1.0, 1.9, 0.3), (2.4, 0, 0.6, 3.4, 0.5, 1.2), (-4.55, 3.0, -3.1, 4.55, 3.2, -1.9), (-4.55, 3.0, 1.9, 4.55, 3.2, 3.1), (-4.55, 4.2, -0.6, 4.55, 4.5, 0.6)],
+            'dc_breastwork': [(-4.7, 0, -0.27, 4.7, 1.08, 1.0), (-4.6, 1.0, 0.0, -2.65, 1.42, 0.34), (-1.75, 1.0, 0.0, 1.85, 1.42, 0.34), (2.75, 1.0, 0.0, 4.5, 1.42, 0.34), (-4.3, 0, -1.12, 4.3, 0.26, -0.5), (-1.05, 0, -1.98, 1.0, 0.33, -1.45)],
+            'dc_target': [(-0.22, 0, -0.05, 0.22, 1.8, 0.03)], 'dc_firing_bench': [(-0.9, 0, -0.38, 0.9, 0.82, 0.38), (1.4, 0, 0.14, 3.4, 1.09, 0.26), (-1.9, 0.9, -0.06, -1.3, 1.7, 0.02)]})
 COL.update(drone_an2.COL)
 RADIUS = {'dc_crucifix': 1.8, 'dc_stork_nest': 0.5, 'dc_well_sweep': 3.2, 'dc_water_tower': 1.6, 'dc_hay_rack': 2.9, 'dc_sauna': 3.4, 'dc_jetty': 0.9, 'dc_changing_cabin': 1.7, 'dc_table_tennis': 1.9, 'dc_kiosk': 2.3, 'dc_supply_drop': 1.2, 'dc_sheet_sign': 1.0, 'dc_tape_post': 0.3,
           'dc_burial': 3.6, 'dc_water_point': 2.4, 'dc_radio_post': 2.0, 'dc_dugout': 4.4, 'dc_log_barrier': 3.0, 'dc_guard_fire': 1.8, 'dc_conveyor': 4.4, 'dc_fuel_tank': 3.4, 'dc_stall': 1.5, 'dc_bonfire_pole': 2.5, 'dc_footbridge': 1.2, 'dc_bus_wait': 1.6}
+RADIUS.update({'dc_burnt_house': 6.2, 'dc_pole_barn': 5.2, 'dc_breastwork': 4.6, 'dc_target': 0.4, 'dc_firing_bench': 1.8})
 RADIUS.update(drone_an2.RADIUS)
