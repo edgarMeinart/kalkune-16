@@ -631,7 +631,7 @@ def street(i, j, ground, houses):
     ex = bd.street_of(i, j, ground, houses, lambda name, mat, v, f, uv, c, keep=1, normals=None: meshes.append((name, mat, v, f, uv, c, normals)), rep)
     if not meshes:
         return []
-    out = [f'tile {i} {j}: {e}' for e in detail_street.check((i, j), ground.data, bd.keep_clear(i, j, houses), meshes, ex, rep) + edges(rep['R'], rep['F']) + (curbs(rep['R'], meshes, ground.data.get('curbs') or []) if not rep['R'].pave else [])]
+    out = [f'tile {i} {j}: {e}' for e in detail_street.check((i, j), ground.data, bd.keep_clear(i, j, houses), rep.get('whole') or meshes, ex, rep) + edges(rep['R'], rep['F']) + (curbs(rep['R'], meshes, ground.data.get('curbs') or []) if not rep['R'].pave else [])]
     # a NaN in the extras: the browser does not read the file, the whole tile stays without its detail
     for what, rows in [('trees', ex.get('trees') or []), ('clear', ex.get('clear') or []), *(ex.get('inst') or {}).items()]:
         n = sum(any(isinstance(v, float) and not math.isfinite(v) for v in r) for r in rows)

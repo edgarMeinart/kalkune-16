@@ -173,6 +173,8 @@ class Typical:
         for fl in self.plan.floors:
             self._floor(fl)
         for q in self.rooms:                    # the lowest hall goes down to the street doors
+            if q['kind'] == 'stair' and q['level'] >= 0:
+                q['sky'] = 0.34                 # the day comes through the windows over the half landings
             if q['kind'] == 'stair' and q['level'] == 0:
                 q['y'], q['h'] = ENTRY, q['h'] - ENTRY
         lin = tex.k.srgb_to_linear(tex.k.rgb('#6f5540')) / tex.np.array(tex.MEANS.get('ex_boards_v', (0.8, 0.8, 0.8)))
@@ -722,13 +724,15 @@ class Typical:
                     sd.quad(d, *((a0, a1, -0.006, p, r) if up else (p, r, -0.006, y0, y1)), mat)
 
     def _between(self, side, s, k):
-        """The wall between the two windows of a flat that stand nearest to each other, at most 2 m: (a0, a1, y0, y1)."""
+        """The panels between the two windows of a flat that stand nearest to each other: (a0, a1, y0, y1)."""
         y, out = k * self.sh, []
         lo, hi = self.ua(s, 0), self.ua(s, SEC)
         ws = sorted((h['a0'], h['a1']) for h in self.holes if h['side'] == side and h['kind'] == 'win' and h['floor'] == k and not h.get('stair') and h['y0'] > y and lo < h['a0'] < hi)
         for (_, a), (b, _) in zip(ws, ws[1:]):
-            if 0.5 < b - a < 1.2 * max(1.0, self.ku) and not a < self.ua(s, 8.0) < b:
-                out.append((a + 0.06, b - 0.06, y + SILL, y + HEAD))
+            # a gap between two windows grows with the flats: 1.35 m and the part of the middles of the windows
+            if 0.5 < b - a < 1.4 * self.ku + 1.5 * (self.ku - 1) and not a < self.ua(s, 8.0) < b:
+                rows = [(a + 0.06, b - 0.06)] if b - a < 1.7 else [(a + 0.06, a + 0.86), (b - 0.86, b - 0.06)]
+                out += [(p, r, y + SILL, y + HEAD) for p, r in rows]
         return out
 
     def _panel(self, d, sd, a0, a1, y0, y1, relief):
@@ -936,6 +940,50 @@ def dig(ground, rings, gcut, add):
             if fs:
                 add(f'solid__rd_dig_{ground.ij[0]}_{ground.ij[1]}', m['material'], V, fs, [UV[i] for f in fs for i in f], [C[i] for f in fs for i in f])
     return gcut
+
+
+def spared(add, rings):
+    """The `add` of a street that leaves the `rings` out: the new ground beside the roads goes through under a house as the old one
+    did; in a basement it would be a lawn at the height of the windows."""
+    boxes = [(min(p[0] for p in r), min(p[1] for p in r), max(p[0] for p in r), max(p[1] for p in r)) for r in rings]
+
+    def put(name, material, verts, faces, uvs, colours, keep=1, normals=None):
+        if not name.startswith('solid__rd_'):
+            return add(name, material, verts, faces, uvs, colours, keep, normals)
+        verts, F, UV, C, at = list(verts), [], [], [], 0
+        normals = None if normals is None else list(normals)
+        for f in faces:
+            n, uv, col = len(f), uvs[at:at + len(f)], colours[at:at + len(f)]
+            at += n
+            p = [tuple(float(v) for v in verts[i]) for i in f]
+            parts = [p]
+            for ring, b in zip(rings, boxes):
+                if max(q[0] for q in p) > b[0] and min(q[0] for q in p) < b[2] and max(q[2] for q in p) > b[1] and min(q[2] for q in p) < b[3]:
+                    parts = [q for poly in parts for q in _outside(poly, ring)]
+            if len(parts) == 1 and parts[0] is p:
+                F.append(f)
+                UV += list(uv)
+                C += list(col)
+                continue
+            (ax, _, az), (bx, _, bz), (cx, _, cz) = p[:3]
+            den = (bx - ax) * (cz - az) - (bz - az) * (cx - ax)
+            for poly in parts:
+                for k in range(1, len(poly) - 1):
+                    t = [poly[0], poly[k], poly[k + 1]]
+                    if _area(t, (0, 1, 2)) < 1e-5:
+                        continue
+                    m = len(verts)
+                    F.append((m, m + 1, m + 2))
+                    for q in t:
+                        v, w = ((q[0] - ax) * (cz - az) - (q[2] - az) * (cx - ax)) / den, ((bx - ax) * (q[2] - az) - (bz - az) * (q[0] - ax)) / den
+                        mix = lambda rows: tuple(x * (1 - v - w) + y * v + z * w for x, y, z in zip(*rows[:3]))
+                        verts.append(q)
+                        UV.append(mix(uv))
+                        C.append(mix(col))
+                        if normals is not None:
+                            normals.append(mix([normals[i] for i in f]))
+        add(name, material, verts, F, UV, C, keep, normals)
+    return put
 
 
 def _area2(q):
