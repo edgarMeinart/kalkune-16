@@ -738,6 +738,366 @@
    "ground": [
     {"kind": "dirt", "x": 0, "z": 2.8, "rx": 4.6, "rz": 1.6, "yaw": 0}
    ]
+  },
+  {
+   "name": "The field where small aeroplanes landed",
+   "x": 240.0,
+   "z": 580.0,
+   "yaw": 25,
+   "things": [
+    {"kind": "de_windsock", "x": 9, "z": -26},
+    {"kind": "tyres", "x": -8.5, "z": -30},
+    {"kind": "tyres", "x": -8.5, "z": -18, "yaw": 40},
+    {"kind": "tyres", "x": -8.5, "z": -6, "yaw": 80},
+    {"kind": "tyres", "x": -8.5, "z": 6, "yaw": 120},
+    {"kind": "tyres", "x": -8.5, "z": 18, "yaw": 160},
+    {"kind": "tyres", "x": -8.5, "z": 30, "yaw": 200},
+    {"kind": "tyres", "x": 8.5, "z": -30},
+    {"kind": "tyres", "x": 8.5, "z": -18, "yaw": 40},
+    {"kind": "tyres", "x": 8.5, "z": -6, "yaw": 80},
+    {"kind": "tyres", "x": 8.5, "z": 6, "yaw": 120},
+    {"kind": "tyres", "x": 8.5, "z": 18, "yaw": 160},
+    {"kind": "tyres", "x": 8.5, "z": 30, "yaw": 200},
+    {"kind": "de_army_tent", "x": 17, "z": -16, "yaw": -90},
+    {"kind": "barrel", "x": 15.5, "z": -8},
+    {"kind": "barrel", "x": 16.3, "z": -7.6, "yaw": 1},
+    {"kind": "barrel", "x": 15.9, "z": -6.8, "yaw": 2},
+    {"kind": "yt_table", "x": 13.5, "z": -20},
+    {"kind": "yt_bench", "x": 12.2, "z": -24, "yaw": -90},
+    {"kind": "de_fire_drum", "x": 14.5, "z": -25},
+    {"kind": "de_bags", "x": 10.5, "z": -12, "yaw": 40},
+    {"kind": "crate", "x": 19.5, "z": -9.5, "yaw": 10}
+   ],
+   "ground": [
+    {"kind": "dirt", "x": 14.5, "z": -22, "rx": 2.6, "rz": 3.0, "yaw": 0},
+    {"kind": "dirt", "x": 15.5, "z": -8, "rx": 2.2, "rz": 2.0, "yaw": 0},
+    {
+     "kind": "wheels",
+     "pts": [
+      [-1, -34],
+      [-0.5, 0],
+      [0, 34]
+     ],
+     "fade": [6, 6]
+    },
+    {
+     "kind": "foot",
+     "pts": [
+      [13, -17],
+      [11, -10],
+      [2, -4]
+     ],
+     "fade": [0, 3]
+    }
+   ]
+  },
+  {
+   "name": "The wheel line of the kolkhoz",
+   "x": 180.0,
+   "z": 760.0,
+   "yaw": 18,
+   "things": [
+    {"kind": "de_sprinkler", "x": -37.8, "z": 0},
+    {"kind": "de_sprinkler", "x": -25.199999999999996, "z": 0},
+    {"kind": "de_sprinkler", "x": -12.599999999999998, "z": 0},
+    {"kind": "de_sprinkler", "x": 0.0, "z": 0},
+    {"kind": "de_sprinkler", "x": 12.600000000000001, "z": 0},
+    {"kind": "de_sprinkler", "x": 24.6, "z": 4.2, "yaw": -38},
+    {"kind": "yt_scrap", "x": 20.5, "z": -2.0, "yaw": 30},
+    {"kind": "planks", "x": -43, "z": 2.0, "yaw": 80},
+    {"kind": "concrete_ring", "x": -46, "z": -1, "yaw": 20}
+   ],
+   "ground": [
+    {"kind": "mud", "x": -44.5, "z": 0, "rx": 2.6, "rz": 2.2, "yaw": 0}
+   ]
+  },
+  {
+   "name": "The circle of scarecrows",
+   "x": 140.0,
+   "z": 440.0,
+   "yaw": -60,
+   "things": [
+    {"kind": "scarecrow", "x": 0.0, "z": 6.2, "yaw": 180},
+    {"kind": "scarecrow", "x": 3.99, "z": 4.75, "yaw": 220},
+    {"kind": "scarecrow", "x": 6.11, "z": 1.08, "yaw": 260},
+    {"kind": "scarecrow", "x": 5.37, "z": -3.1, "yaw": 300},
+    {"kind": "scarecrow", "x": -2.12, "z": -5.83, "yaw": 380},
+    {"kind": "scarecrow", "x": -5.37, "z": -3.1, "yaw": 420},
+    {"kind": "scarecrow", "x": -6.11, "z": 1.08, "yaw": 460},
+    {"kind": "scarecrow", "x": -3.99, "z": 4.75, "yaw": 500},
+    {"kind": "campfire", "x": 0, "z": 0},
+    {"kind": "de_grave", "x": 0.2, "z": -2.9},
+    {"kind": "yt_bench", "x": 2.6, "z": 1.9, "yaw": -130},
+    {"kind": "crate", "x": -2.4, "z": 1.4, "yaw": 20}
+   ],
+   "ground": [
+    {"kind": "dirt", "x": 0, "z": 0, "rx": 3.6, "rz": 3.4, "yaw": 0},
+    {
+     "kind": "foot",
+     "pts": [
+      [0, 3.2],
+      [0.5, 9],
+      [-1, 18],
+      [-4, 30]
+     ],
+     "fade": [0, 8]
+    }
+   ]
+  },
+  {
+   "name": "The mortars on the waste land",
+   "x": 258.0,
+   "z": 1000.0,
+   "yaw": -60,
+   "things": [
+    {"kind": "de_mortar_pit", "x": -5.5, "z": 0},
+    {"kind": "de_mortar_pit", "x": 4.5, "z": 2.5, "yaw": 10},
+    {"kind": "dc_radio_post", "x": 0, "z": -9.5},
+    {"kind": "crate", "x": -0.8, "z": -2.8, "yaw": 20},
+    {"kind": "crate", "x": 0.4, "z": -3.6, "yaw": 80},
+    {"kind": "de_hedgehog", "x": -11, "z": 5},
+    {"kind": "de_chicane", "x": 12.5, "z": 7.5, "yaw": 15},
+    {"kind": "de_fire_drum", "x": -3.0, "z": -6.2},
+    {"kind": "bench_log", "x": -4.4, "z": -7.4, "yaw": 30},
+    {"kind": "barrel", "x": 5.2, "z": -7.0}
+   ],
+   "ground": [
+    {"kind": "mud", "x": -1, "z": -3, "rx": 6.0, "rz": 3.4, "yaw": 0},
+    {
+     "kind": "wheels",
+     "pts": [
+      [1, -6],
+      [4, -16],
+      [12, -28]
+     ],
+     "fade": [1, 8]
+    }
+   ]
+  },
+  {
+   "name": "The cemetery of the Old Believers",
+   "x": 556.0,
+   "z": 22.0,
+   "yaw": -40,
+   "things": [
+    {"kind": "de_old_cross", "x": -4.98, "z": -3.44, "yaw": 3, "s": 0.93, "rz": 0},
+    {"kind": "de_old_cross", "x": -5.1, "z": -0.36, "s": 1.01, "rz": 0},
+    {"kind": "de_old_cross", "x": -4.99, "z": 2.62, "yaw": -1, "s": 1.01, "rz": 0},
+    {"kind": "de_old_cross", "x": -1.87, "z": -2.93, "yaw": -9, "s": 1.02, "rz": 0},
+    {"kind": "de_old_cross", "x": -1.49, "z": -0.48, "s": 0.89, "rz": 6},
+    {"kind": "de_old_cross", "x": -1.38, "z": 2.81, "yaw": 2, "s": 0.84, "rz": -4},
+    {"kind": "de_old_cross", "x": 1.29, "z": -3.27, "yaw": -2, "s": 0.86, "rz": 3},
+    {"kind": "de_old_cross", "x": 1.25, "z": -0.03, "yaw": 8, "s": 1.02, "rz": 0},
+    {"kind": "de_old_cross", "x": 1.69, "z": 2.64, "s": 1.02, "rz": -4},
+    {"kind": "de_old_cross", "x": 4.29, "z": -3.25, "s": 0.92, "rz": 0},
+    {"kind": "de_old_cross", "x": 4.31, "z": -0.44, "yaw": -8, "s": 0.84, "rz": 3},
+    {"kind": "de_grave", "x": 5.0, "z": 3.4, "yaw": 4},
+    {"kind": "yt_bench", "x": -7.4, "z": 1.5, "yaw": 90},
+    {"kind": "pasture_fence", "x": -4.2, "z": 7.2},
+    {"kind": "pasture_fence", "x": -4.2, "z": -6.4},
+    {"kind": "pasture_fence", "x": 4.6, "z": -6.4}
+   ],
+   "ground": [
+    {
+     "kind": "foot",
+     "pts": [
+      [1.6, 12],
+      [0.4, 6],
+      [0, 0]
+     ],
+     "fade": [3, 1]
+    }
+   ],
+   "trees": [
+    [
+     "birch",
+     -7.6,
+     -4.6,
+     15
+    ],
+    [
+     "birch",
+     7.4,
+     -4.2,
+     17
+    ],
+    [
+     "birch",
+     7.9,
+     2.4,
+     13
+    ],
+    [
+     "birch",
+     -8.2,
+     5.0,
+     14
+    ],
+    [
+     "spruce",
+     0.4,
+     -8.4,
+     16
+    ],
+    [
+     "lilac",
+     -3.2,
+     8.8,
+     2.4
+    ],
+    [
+     "lilac",
+     5.6,
+     7.0,
+     2.2
+    ]
+   ]
+  },
+  {
+   "name": "The signal of the surveyors",
+   "x": 940.0,
+   "z": 282.0,
+   "yaw": 0,
+   "things": [
+    {"kind": "de_trig_tower", "x": 0, "z": 0},
+    {"kind": "trig_sign", "x": 4.6, "z": 1.0},
+    {"kind": "de_dome_tent", "x": -5.6, "z": 2.2, "yaw": 60},
+    {"kind": "campfire", "x": -3.2, "z": 5.0},
+    {"kind": "crate", "x": -4.9, "z": 5.9, "yaw": 30}
+   ],
+   "ground": [
+    {"kind": "dirt", "x": -3.2, "z": 4.6, "rx": 2.0, "rz": 1.7, "yaw": 0},
+    {
+     "kind": "foot",
+     "pts": [
+      [0, 3.4],
+      [1, 12],
+      [4, 26],
+      [12, 44]
+     ],
+     "fade": [0, 10]
+    }
+   ]
+  },
+  {
+   "name": "The fold of the shepherd",
+   "x": 918.0,
+   "z": 958.0,
+   "yaw": -110,
+   "things": [
+    {"kind": "pasture_fence", "x": -9.0, "z": -7},
+    {"kind": "pasture_fence", "x": -2.95, "z": -7},
+    {"kind": "pasture_fence", "x": 3.0999999999999996, "z": -7},
+    {"kind": "pasture_fence", "x": 9.149999999999999, "z": -7},
+    {"kind": "pasture_fence", "x": -12.1, "z": -4.0, "yaw": 90},
+    {"kind": "pasture_fence", "x": -12.1, "z": 2.05, "yaw": 90},
+    {"kind": "pasture_fence", "x": 12.2, "z": -4.0, "yaw": 90},
+    {"kind": "pasture_fence", "x": 12.2, "z": 2.05, "yaw": 90},
+    {"kind": "pasture_fence", "x": -9, "z": 5.2},
+    {"kind": "pasture_fence", "x": 9.1, "z": 5.2},
+    {"kind": "pasture_gate", "x": -1.6, "z": 5.2},
+    {"kind": "trough", "x": -4, "z": -4.5, "yaw": 5},
+    {"kind": "trough", "x": 2.5, "z": -4.8, "yaw": -4},
+    {"kind": "hay_roll", "x": 7.5, "z": -3.0, "yaw": 20},
+    {"kind": "hay_roll", "x": 9.3, "z": -3.4, "yaw": 80},
+    {"kind": "dc_wagon", "x": -17.5, "z": -1.5, "yaw": 70},
+    {"kind": "campfire", "x": -15.0, "z": 5.5},
+    {"kind": "bench_log", "x": -16.9, "z": 6.8, "yaw": 30},
+    {"kind": "yt_dog_house", "x": -10.4, "z": 8.6, "yaw": 160},
+    {"kind": "de_washing", "x": -19.5, "z": 8, "yaw": -60}
+   ],
+   "ground": [
+    {"kind": "mud", "x": -1, "z": -3.6, "rx": 7.5, "rz": 2.4, "yaw": 0},
+    {"kind": "mud", "x": 0.4, "z": 6.4, "rx": 3.0, "rz": 1.8, "yaw": 0},
+    {"kind": "dirt", "x": -15, "z": 5.4, "rx": 2.6, "rz": 2.2, "yaw": 0}
+   ]
+  },
+  {
+   "name": "The harvest that nobody took home",
+   "x": 918.0,
+   "z": 442.0,
+   "yaw": 35,
+   "things": [
+    {"kind": "potato_heap", "x": 0, "z": 0},
+    {"kind": "sacks", "x": 3.4, "z": 1.0, "yaw": 20},
+    {"kind": "sacks", "x": 4.6, "z": -0.6, "yaw": 90},
+    {"kind": "crate", "x": -3.0, "z": 1.8, "yaw": 10},
+    {"kind": "crate", "x": -3.4, "z": 0.4, "yaw": 70},
+    {"kind": "crate", "x": 1.0, "z": 2.6, "yaw": 40},
+    {"kind": "cart", "x": 6.6, "z": 2.6, "yaw": -50},
+    {"kind": "fork", "x": 1.9, "z": -1.4, "yaw": 1},
+    {"kind": "bucket", "x": -1.4, "z": 2.2},
+    {"kind": "campfire", "x": -5.8, "z": 4.4},
+    {"kind": "bench_log", "x": -7.0, "z": 3.2, "yaw": 60},
+    {"kind": "de_pram", "x": 5.4, "z": 5.2, "yaw": 120}
+   ],
+   "ground": [
+    {"kind": "mud", "x": 0.8, "z": 1.4, "rx": 5.0, "rz": 2.6, "yaw": 0},
+    {"kind": "dirt", "x": -5.8, "z": 4.2, "rx": 2.0, "rz": 1.8, "yaw": 0}
+   ]
+  },
+  {
+   "name": "The place of the midsummer fire",
+   "x": 1418.0,
+   "z": 378.0,
+   "yaw": -30,
+   "things": [
+    {"kind": "dc_bonfire_pole", "x": 0, "z": 0},
+    {"kind": "bench_log", "x": 3.0, "z": 5.2, "yaw": 30},
+    {"kind": "bench_log", "x": 6.0, "z": 0.0, "yaw": 90},
+    {"kind": "bench_log", "x": 3.0, "z": -5.2, "yaw": 150},
+    {"kind": "bench_log", "x": -3.0, "z": -5.2, "yaw": 210},
+    {"kind": "bench_log", "x": -6.0, "z": -0.0, "yaw": 270},
+    {"kind": "yt_table", "x": 9.5, "z": -3, "yaw": 40},
+    {"kind": "yt_table", "x": 10.8, "z": -0.6, "yaw": 35},
+    {"kind": "barrel", "x": 8.6, "z": -5.2},
+    {"kind": "log_pile", "x": -8.6, "z": -3.4, "yaw": 20}
+   ],
+   "ground": [
+    {"kind": "dirt", "x": 0, "z": 0, "rx": 3.4, "rz": 3.2, "yaw": 0},
+    {"kind": "dirt", "x": 9.9, "z": -1.8, "rx": 2.4, "rz": 2.8, "yaw": 0},
+    {
+     "kind": "foot",
+     "pts": [
+      [0, 3],
+      [-1, 12],
+      [-6, 30],
+      [-14, 52]
+     ],
+     "fade": [0, 10]
+    }
+   ],
+   "trees": [
+    [
+     "linden",
+     -10.5,
+     -6.5,
+     14
+    ],
+    [
+     "linden",
+     12.5,
+     -7.5,
+     15
+    ]
+   ]
+  },
+  {
+   "name": "The burial place beside the southern road",
+   "x": 229.5,
+   "z": 2193.0,
+   "yaw": -95,
+   "things": [
+    {"kind": "dc_burial", "x": 0, "z": 0},
+    {"kind": "sacks", "x": 5.6, "z": 1.2},
+    {"kind": "de_notice", "x": -5.4, "z": 4.4, "yaw": 10},
+    {"kind": "de_grave", "x": -6.4, "z": -1.2},
+    {"kind": "de_grave", "x": -8.0, "z": -1.0, "yaw": 3},
+    {"kind": "fork", "x": 4.8, "z": -2.6}
+   ],
+   "ground": [
+    {"kind": "mud", "x": 0.5, "z": 4.4, "rx": 4.6, "rz": 1.8, "yaw": 0}
+   ]
   }
  ]
 }
