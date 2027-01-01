@@ -148,8 +148,8 @@ def yard(code, plot, borders, town, hard):
             free = free.difference(best[4].buffer(gap))
             return best[1:4]
     if want_beds := not wild and h('beds') < 0.88:
-        most, area = (0.16 + 0.16 * h('share')) * P.area, 0.0
-        for q in range(4):
+        most, area = (0.11 + 0.13 * h('share')) * P.area, 0.0
+        for q in range(3):
             l, w = 5.5 + 7 * h('bl', q), 2.8 + 3.8 * h('bw', q)
             for shrink in (1.0, 0.7, 0.5):
                 at = place(l * shrink, w * max(shrink, 0.6), 'open' if q else 'back', ('bed', q), 0.7)
@@ -193,7 +193,7 @@ def off_the_road(plots, borders, data):
     longest = lambda g: max((q for q in getattr(linemerge(g) if g.geom_type == 'MultiLineString' else g, 'geoms', [linemerge(g) if g.geom_type == 'MultiLineString' else g]) if q.geom_type == 'LineString'), key=lambda q: q.length, default=None)
     largest = lambda g: max((q for q in getattr(g, 'geoms', [g]) if q.geom_type == 'Polygon'), key=lambda q: q.area, default=None)
     r2 = lambda c: [[round(v, 2) for v in p] for p in c]
-    by, cut = {b['id']: b for b in borders}, {}
+    cut, used = {}, {}
     for c, p in plots.items():
         P = Polygon(p['ring']).buffer(0)
         R = unary_union([roads[k] for k in hard.query(P, 'intersects')])
@@ -202,7 +202,7 @@ def off_the_road(plots, borders, data):
         cut[c] = (P, R, W, Q)
         if Q is not None:
             p['ring'] = r2(Q.exterior.coords[:-1])
-    for b in borders:
+    for b in sorted(borders, key=lambda b: -LineString(b['line']).length):
         P, R, W, Q = cut.get(b['a']) or (None,) * 4
         ln = LineString(b['line'])
         out = None
@@ -210,9 +210,13 @@ def off_the_road(plots, borders, data):
             left = ln.difference(R).difference(W) if not (R.is_empty and W.is_empty) else ln
             out = longest(left)
             if (out is None or out.length < 0.6 * ln.length) and not R.is_empty and b['b'] is None:
-                edge = longest(Q.exterior.intersection(ln.buffer(7.0)).intersection(R.buffer(0.15)))           # the new edge of the plot at the road
+                edge = longest(Q.exterior.intersection(ln.buffer(7.0)).intersection(R.buffer(0.15)).difference(used.get(b['a'], LineString()).buffer(0.4)))           # the new edge of the plot at the road
                 out = edge if edge is not None and (out is None or edge.length > out.length) else out
-        b['line'] = r2(out.simplify(0.06).coords) if out is not None and out.length > 1.0 else []
+        if out is not None and out.length < 2.6:                  # no place for one panel
+            out = None
+        if out is not None:
+            used[b['a']] = used.get(b['a'], LineString()).union(out)
+        b['line'] = r2(out.simplify(0.06).coords) if out is not None else []
     gone = {b['id'] for b in borders if not b['line']}
     for c in [c for c in plots if cut[c][3] is None or cut[c][3].area < 60]:
         del plots[c]

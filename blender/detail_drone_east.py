@@ -512,7 +512,7 @@ def hedgehog(g):
         u /= np.linalg.norm(u)
         v = np.cross(u, d)
         for w, h, o in ((0.065, 0.012, -0.065), (0.010, 0.046, 0.0), (0.032, 0.018, 0.065)):        # foot, web and head of the rail
-            off = c + v * o + u * 0.05 * (k - 1)
+            off = c + v * o + u * 0.05 * (k - 1) * 1.3
             P = [[off + s * L * d + i * w * u + j * h * v for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for s in (-1, 1)]
             for q in range(4):
                 g.quad([P[0][q], P[0][(q + 1) % 4], P[1][(q + 1) % 4], P[1][q]][::-1], RUST, shade((0.95, 0.85, 0.75), k, q))
