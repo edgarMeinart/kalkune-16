@@ -281,7 +281,7 @@ def check(tile):
     for name in sorted({t['kind'] for t in rows(tile).get('things') or [] if known.get(t['kind'], (0, 0, 0, False))[3]}):
         g = ds.Shape()
         known[name][0](g)
-        bad = ds.coplanar([(mat, [m['V'][q] for q in f]) for mat, m in g.by.items() for f in m['F']])
+        bad = ds.coplanar([(mat, [m['V'][q] for q in f]) for mat, m in g.by.items() for f in m['F']], 0.003)
         if bad:
             err.append(f'{name}: {len(bad)} pairs of faces in one plane, e.g. at {bad[0][2]}')
     return err

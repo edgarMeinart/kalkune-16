@@ -413,7 +413,7 @@ def notice(g):
         g.box(x - 0.045, -0.4, -0.045, x + 0.045, 2.15, 0.045, WOOD, wood('#5f5142'), skip='y')
     g.box(-0.80, 0.85, -0.03, 0.80, 2.0, 0.02, WOOD, BOARD)
     sheet(g, [(-1.0, 2.13, 0.26), (1.0, 2.13, 0.26), (1.0, 2.26, -0.20), (-1.0, 2.26, -0.20)], METAL, (0.30, 0.22, 0.17), 0.015)
-    things._name_plate(g, 'KARANTĪNA', 1.80, 0.24, 'town', 0.022)
+    things._name_plate(g, 'KARANTĪNA', 1.80, 0.24, 'town', 0.032)
     for q, (x, y, w, h, t) in enumerate(((-0.52, 1.28, 0.21, 0.29, 0.03), (-0.20, 1.22, 0.15, 0.21, -0.04), (0.10, 1.30, 0.21, 0.29, 0.0), (0.36, 1.12, 0.15, 0.21, 0.10), (0.60, 1.34, 0.15, 0.21, -0.07), (-0.05, 0.98, 0.15, 0.10, 0.05))):
         a, b = math.cos(t), math.sin(t)
         g.quad([(x + a * u * w / 2 - b * v * h / 2, y + b * u * w / 2 + a * v * h / 2, 0.026 + 0.004 * (q % 2)) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))], METAL, shade((0.66, 0.65, 0.60), q, by=0.1))
@@ -446,7 +446,7 @@ def army_tent(g):
         parts = [[(-W, 0, z), (W, 0, z), (W, H, z), (-W, H, z)], [(-W, H, z), (W, H, z), (0, R - 0.02, z)]] if out < 0 else [[(-W, 0, z), (-0.95, 0, z), (-0.95, H, z), (-W, H, z)], [(0.95, 0, z), (W, 0, z), (W, H, z), (0.95, H, z)], [(-W, H, z), (W, H, z), (0, R - 0.02, z)]]
         for k, f in enumerate(parts):
             sheet(g, f if out > 0 else f[::-1], CONCRETE, shade(OLIVE, z, k, by=0.08))
-    sheet(g, [(0.95, 0.0, L + 0.02), (1.35, 0.0, L + 0.55), (1.35, H - 0.1, L + 0.40), (0.95, H, L + 0.02)], CONCRETE, cloth('#4d5136'))          # the flap
+    sheet(g, [(0.95, 0.0, L + 0.03), (1.35, 0.0, L + 0.50), (1.35, H - 0.1, L + 0.50), (0.95, H, L + 0.03)], CONCRETE, cloth('#4d5136'))          # the flap
     for z in (-L + 0.06, 0.0, L - 0.06):
         g.rod((0, -0.1, z), (0, R - 0.03, z), 0.035, WOOD, BOARD, 6)
     g.rod((-1.3, 0.0, -2.6), (-1.3, 3.1, -2.6), 0.055, METAL, IRON, 8)
@@ -557,9 +557,9 @@ def hedgehog(g):
         u = np.cross(d, (0, 1, 0))
         u /= np.linalg.norm(u)
         v = np.cross(u, d)
-        for w, h, o in ((0.065, 0.012, -0.065), (0.010, 0.046, 0.0), (0.032, 0.018, 0.065)):        # foot, web and head of the rail
+        for w, h, o, e in ((0.065, 0.016, -0.065, 1.0), (0.010, 0.057, 0.0, 0.985), (0.032, 0.020, 0.065, 1.0)):        # foot, web and head of the rail
             off = c + v * o + u * 0.05 * (k - 1) * 1.3
-            P = [[off + s * L * d + i * w * u + j * h * v for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for s in (-1, 1)]
+            P = [[off + s * e * L * d + i * w * u + j * h * v for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for s in (-1, 1)]
             for q in range(4):
                 g.quad([P[0][q], P[0][(q + 1) % 4], P[1][(q + 1) % 4], P[1][q]][::-1], RUST, shade((0.95, 0.85, 0.75), k, q))
             g.quad(P[0], RUST, (0.8, 0.7, 0.6))
@@ -663,7 +663,7 @@ def dome_tent(g):
                 continue
             sheet(g, f, CONCRETE, shade(cloth('#2f5b66') if k else cloth('#8a5b33'), k, q, by=0.06), 0.01)
     lump(g, 0.1, 0.0, 0.3, 0.55, 0.22, 0.85, CONCRETE, cloth('#5d3442'), 'bag')
-    sheet(g, [(0.15, 0.01, 1.62), (0.85, 0.01, 2.05), (0.72, 0.35, 1.72), (0.38, 0.95, 1.10)], CONCRETE, cloth('#2f5b66'), 0.01)
+    sheet(g, [(0.15, 0.01, 1.62), (0.85, 0.01, 2.05), (0.50, 0.95, 1.10)], CONCRETE, cloth('#2f5b66'), 0.01)
     for x, z in ((-1.5, 1.3), (1.5, 1.3), (-1.5, -1.3), (1.5, -1.3)):
         g.rod((x * 0.62, 0.72, z * 0.62), (x * 1.12, 0.02, z * 1.12), 0.006, METAL, (0.45, 0.42, 0.30), 4)
 

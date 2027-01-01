@@ -745,6 +745,11 @@ The owner asked for the requirements 69 to 73 and answered the questions of the 
    - The parts have no lamps, no rooms of the plan (key M) and no parts that a blast takes away: nobody tested a blast at them. The houses 7396, 7397 and 4460 of the map are these parts (`HAND`): only their boxes in the base tile go. The halls of the south half are houses with specs (4456, 4465, 4458: `industrial`, the windows by rule).
    - A tile may have 60 nodes × materials. The works use 6 materials in `solid` and only `k16_dt_st_rust` in `deco`: paint and wood are `ex_roof_metal` with a colour.
    - Not built: the fences, the low concrete wall along the west road, the shop opposite the works, the chimney of the plant (its place is not measured), wagons (the photos show an empty siding).
+16. The scenes of the flights over the map (`blender/detail_drone.py`, owner instruction of 2027-01-01: "проходи по карте будто дроном … поправляй и добавляй контента"). `build_street` calls it once for each tile and for the site.
+   - Data: `data/detail/drone/<zone>.json` (zones west, mid, centre, east). A scene has a place and a turn; its things, trees, decals and ground are in its own frame, so it moves as one piece. The head of `detail_drone.py` has all keys.
+   - Parts: `blender/detail_drone_<zone>.py`. They are baked into the meshes of the tile: `detail_parts.glb` does not change. A part that `detail_parts.glb` has is an instance and can fall. On a carriageway use `bake`.
+   - Houses without a photo: the tiles in `settled` get a closed house by rule for each box of the base tile. `tools/street/gardens.py <zone>` writes their plots: real borders of the cadastre; fences, gates, beds, greenhouses and sheds by rule (`data/detail/gardens/<zone>.json`). Run it again after a change of `settled`.
+   - Check of one tile without its houses: `blender -b --factory-startup -P blender/detail_street.py -- i,j`.
 
 ## 2t. The menus and the HUD
 
@@ -1108,6 +1113,7 @@ A flat ID of house 18 is `<block>-<level>-<L/M/R>`, for example `B2-F2-L`. `L` i
 |`tools/round_glb.py`|Rounds normals and texture coordinates before gltfpack: smaller detail files, exact positions.|
 |`blender/detail_street.py`, `detail_field.py`, `detail_field_props.py`, `detail_props/`|The roads, fences, plants, railway and fields of the detail layer, and their props.|
 |`tools/agent_queue.py`, `tools/test_agent_queue.py`|The queue of the agents for the QA Chrome and the heavy builds (section 5.9), and its tests.|
+|`blender/detail_drone.py`, `detail_drone_<zone>.py`, `tools/street/gardens.py`|The scenes of the flights over the map, their parts; the plots and yards of the houses that no photo shows (section 2s, no. 16).|
 |`blender/detail_yard.py`, `detail_yard_props.py`|The yards of the plots: fences on the borders of the cadastre, measured trees, beds, paths, things, the way from the road to each door.|
 |`blender/detail_mill.py`, `blender/detail_mill_store.py`|The water mill: the ruin on the stream, the yard, the brick store (section 2w, no. 10).|
 |`blender/detail_brick.py`|The brick works at Ķieģeļu iela: the ruin of the halls, the bins, the kiln, the trestle, the water towers (section 2s, no. 15).|
