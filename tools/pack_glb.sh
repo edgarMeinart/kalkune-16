@@ -50,6 +50,8 @@ pack arsenal.glb -tu color,normal,attrib
 pack attachments.glb -tu color,normal,attrib
 # the tools of the professions (blender/build_job_kit.py)
 pack job_kit.glb -tu color,normal,attrib
+# their clothes (blender/build_job_outfits.py)
+pack job_outfits.glb -tu normal,attrib
 pack car.glb     -tu normal,attrib
 pack btr.glb     -tu normal
 pack trees.glb   -tu normal
