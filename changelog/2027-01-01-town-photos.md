@@ -1,6 +1,6 @@
 # 477 more houses closer to their photos
 
-Date: 2027-01-01. Pull request: PR_LINK. Made for the new game.
+Date: 2027-01-01. Pull request: [#108](https://github.com/edgarMeinart/kalkune-16/pull/108). Made for the new game.
 
 ## What changes for the player
 
