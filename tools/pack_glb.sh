@@ -51,10 +51,15 @@ pack arsenal2.glb -tu color,normal,attrib
 pack attachments.glb -tu color,normal,attrib
 # the tools of the professions (blender/build_job_kit.py)
 pack job_kit.glb -tu color,normal,attrib
+# their clothes (blender/build_job_outfits.py)
+pack job_outfits.glb -tu normal,attrib
 pack car.glb     -tu normal,attrib
 pack btr.glb     -tu normal
 pack trees.glb   -tu normal
 pack sacks.glb   -tu normal
+# the small life of the map (blender/build_life_props.py, build_life_animals.py)
+pack life_props.glb -tu normal,attrib
+pack life_animals.glb
 pack nest.glb    -tu normal
 # characters: keep the constant tracks, the frame rate of the export (FPS = 30 in build_chars.py), 16-bit rotations
 pack chars_m.glb -tu normal,attrib -ac -af 30 -ar 16
