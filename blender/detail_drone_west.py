@@ -1069,7 +1069,7 @@ def prison(c):
 # ============================================================================= grounds of other places
 
 GROUND = {'asphalt': ('k16_dt_rd_asphalt_old', (0.150, 0.145, 0.136)), 'concrete': ('k16_dt_rd_concrete_slab', (0.33, 0.31, 0.28)), 'sand': ('k16_dt_rd_dirt', (0.44, 0.31, 0.175)),
-          'dirt': ('k16_dt_rd_dirt', (0.30, 0.185, 0.10)), 'mud': ('k16_dt_rd_mud', (0.115, 0.083, 0.056))}
+          'gravel': ('k16_dt_rd_gravel', (0.40, 0.37, 0.32)), 'yard': ('k16_dt_rd_gravel', (0.36, 0.32, 0.265)), 'dirt': ('k16_dt_rd_dirt', (0.30, 0.185, 0.10)), 'mud': ('k16_dt_rd_mud', (0.115, 0.083, 0.056))}
 
 
 def hull(pts):
