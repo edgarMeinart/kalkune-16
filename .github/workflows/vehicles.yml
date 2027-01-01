@@ -30,12 +30,13 @@ jobs:
       - uses: actions/cache@v4
         with: { path: blender.tar.xz, key: blender-5.3.0 }
       - run: |
-          [ -f blender.tar.xz ] || curl -fsSL --retry 5 -o blender.tar.xz https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
+          [ -f blender.tar.xz ] || curl -fsSL --retry 5 -o blender.tar.xz https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz; tar -tf blender.tar.xz > /dev/null
           mkdir "$RUNNER_TEMP/blender" && tar -xf blender.tar.xz -C "$RUNNER_TEMP/blender" --strip-components 1
           curl -fsSL --retry 5 -o "$RUNNER_TEMP/g.zip" https://github.com/zeux/meshoptimizer/releases/download/v1.3/gltfpack-ubuntu.zip
           unzip -q "$RUNNER_TEMP/g.zip" -d "$RUNNER_TEMP/blender" && chmod +x "$RUNNER_TEMP/blender/gltfpack"
           echo "$RUNNER_TEMP/blender" >> "$GITHUB_PATH"
-          sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 > /dev/null
+          sudo apt-get update -qq || true
+          sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 > /dev/null
       - name: Bake, pack, draw
         run: |
           set -o pipefail; mkdir out

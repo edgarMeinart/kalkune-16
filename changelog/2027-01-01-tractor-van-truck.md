@@ -1,5 +1,7 @@
 # The tractor MTZ-80, the VAZ-2106, the van UAZ-452 and the truck GAZ-53A
 
+[Pull request #117](https://github.com/edgarMeinart/kalkune-16/pull/117)
+
 Four new vehicles for the game [`Kalkune`](https://github.com/edgarMeinart/Kalkune), made from numbers in Blender: no model of another author is in them.
 
 | File | Real machine | Size (m) | Triangles | Seats |
