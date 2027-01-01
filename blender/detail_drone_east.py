@@ -744,11 +744,142 @@ def lookout(g):
     g.tube(-1.0, 1.05, H + 0.95, H + 1.45, 0.12, 0.10, METAL, RED, 9)
 
 
+# ----------------------------------------------------------------------------- the fields
+
+def sprinkler(g):
+    """One length of a wheel line that watered the fields of the kolkhoz, 12.6 m along x: the pipe is the axle of a wheel of 1.9 m."""
+    R, y = 0.95, 0.93
+    alu, rim = (0.46, 0.47, 0.47), (0.36, 0.33, 0.29)
+    g.rod((-6.3, y, 0), (6.3, y, 0), 0.065, METAL, alu, 8)
+    n = 14
+    for x in (0.0,):
+        for q in range(n):
+            a, b = 2 * math.pi * q / n, 2 * math.pi * (q + 1) / n
+            p = lambda t, r, e: (x + e, y + r * math.sin(t), r * math.cos(t))
+            for r, sg in ((R, 1), (R - 0.03, -1)):
+                f = [p(a, r, -0.07), p(a, r, 0.07), p(b, r, 0.07), p(b, r, -0.07)]
+                g.quad(f if sg > 0 else f[::-1], METAL, shade(rim, q, sg))
+            for e, sg in ((0.07, 1), (-0.07, -1)):
+                f = [p(a, R - 0.03, e), p(b, R - 0.03, e), p(b, R, e), p(a, R, e)]
+                g.quad(f[::-1] if sg > 0 else f, METAL, rim)
+            if q % 2 == 0:
+                g.rod((x, y + 0.06 * math.sin(a), 0.06 * math.cos(a)), (x, y + (R - 0.02) * math.sin(a), (R - 0.02) * math.cos(a)), 0.012, METAL, rim, 4, cap=False)
+                f = [p(a - 0.03, R, -0.07), p(a - 0.03, R, 0.07), p(a - 0.03, R + 0.06, 0.07), p(a - 0.03, R + 0.06, -0.07)]
+                sheet(g, f, METAL, rim, 0.008)
+    for x in (-4.2, 4.2):                                            # the nozzles hang on weights
+        g.rod((x, y + 0.05, 0), (x, y + 0.34, 0), 0.016, METAL, alu, 5)
+        g.rod((x - 0.10, y + 0.352, 0), (x + 0.10, y + 0.352, 0), 0.022, METAL, paint('#a58f55'), 6)
+    for x in (-6.28, 6.28):
+        g.rod((x - 0.05, y, 0), (x + 0.05, y, 0), 0.095, METAL, rim, 8)
+
+
+def windsock(g):
+    """A pole of 5.5 m with a striped sock: somebody landed small aeroplanes here."""
+    g.tube(0, 0, -0.5, 5.5, 0.05, 0.035, METAL, (0.55, 0.55, 0.53), 8)
+    n, L = 8, 2.3
+    ring = lambda k: [(0.10 + L * k / 5 * math.cos(0.5), 5.25 - L * k / 5 * math.sin(0.5) + (0.24 - 0.022 * k) * math.sin(2 * math.pi * q / n), (0.24 - 0.022 * k) * math.cos(2 * math.pi * q / n)) for q in range(n)]
+    for k in range(5):
+        a, b = ring(k), ring(k + 1)
+        c = cloth('#b9452f') if k % 2 == 0 else (2.2, 2.15, 2.0)
+        for q in range(n):
+            f = [a[q], b[q], b[(q + 1) % n], a[(q + 1) % n]]
+            g.quad(f, CONCRETE, shade(c, k, q, by=0.06))
+            g.quad([tuple(np.array(v) * (1, 1, 0.96) - (0, 0.006, 0)) for v in f[::-1]], CONCRETE, [0.6 * v for v in c])
+    pipe(g, ring(0) + ring(0)[:1], 0.012, METAL, IRON, 4)
+
+
+def mortar_pit(g):
+    """A round position of sandbags, 4.4 m wide, its way in at the back (-z); a base plate, boxes of bombs, no mortar: they took it with them."""
+    for row in range(3):
+        for q in range(22):
+            a = 2 * math.pi * (q + 0.5 * (row % 2)) / 22
+            if abs(a - 1.5 * math.pi) < 0.34:
+                continue
+            x, z = (2.05 - 0.05 * row) * math.cos(a), (2.05 - 0.05 * row) * math.sin(a)
+            if row == 2 and h01('fall', q) < 0.2:
+                continue
+            lump(g, x, 0.20 * row - 0.03, z, 0.30, 0.24, 0.26, CONCRETE, shade(cloth('#8c8160'), row, q, by=0.12), ('mp', row, q), 7)
+    g.tube(0.1, 0.25, -0.05, 0.06, 0.42, 0.38, METAL, paint('#3e4431'), 12)
+    for q, (x, z, t, open_) in enumerate(((-1.15, 0.5, 0.3, False), (-1.0, -0.35, -0.2, True), (1.15, 0.75, 1.3, False))):
+        at = (x, 0.0, z, t)
+        g.box(-0.42, 0.0, -0.20, 0.42, 0.24 if not open_ else 0.20, 0.20, WOOD, wood('#5c6140'), at=at, skip='y' if open_ else 'yY')
+        if open_:
+            g.box(-0.42, 0.10, -0.50, 0.42, 0.13, -0.22, WOOD, wood('#666b48'), at=at)
+            for k in range(3):
+                c, n_ = math.cos(t), math.sin(t)
+                u = -0.25 + 0.25 * k
+                A, B = (x + c * u - n_ * 0.15, 0.235, z - n_ * u - c * 0.15), (x + c * u + n_ * 0.15, 0.235, z - n_ * u + c * 0.15)
+                g.rod(A, B, 0.045, METAL, paint('#4a5138'), 7)
+        else:
+            g.box(-0.43, 0.24, -0.21, 0.43, 0.265, 0.21, WOOD, wood('#666b48'), at=at)
+    for q in range(6):
+        g.rod((0.9 + 0.1 * h01(q), 0.03, -0.7 + 0.09 * q), (1.25 + 0.1 * h01(q, 1), 0.03, -0.72 + 0.09 * q), 0.032, CONCRETE, cloth('#8a7a55'), 6)
+
+
+def old_cross(g):
+    """The cross of the Old Believers with its eight ends, larch gone grey, 2.1 m, a small roof over it."""
+    c = wood('#77716a')
+    g.box(-0.07, -0.4, -0.045, 0.07, 2.02, 0.045, WOOD, c, skip='y')
+    for y, w in ((1.62, 0.30), (1.28, 0.52)):
+        g.box(-w, y, -0.030, -0.07, y + 0.12, 0.030, WOOD, shade(c, y), skip='X')
+        g.box(0.07, y, -0.030, w, y + 0.12, 0.030, WOOD, shade(c, y, 1), skip='x')
+    for sg in (-1, 1):                                               # the slanted bar for the feet, the end to the right of Christ is up
+        f = lambda x, h, z: (x, 0.66 - 0.35 * x + h, z)
+        x0, x1 = (-0.34, -0.07) if sg < 0 else (0.07, 0.34)
+        for z, t in ((0.030, 1), (-0.030, -1)):
+            q = [f(x0, 0, z), f(x1, 0, z), f(x1, 0.11, z), f(x0, 0.11, z)]
+            g.quad(q if t > 0 else q[::-1], WOOD, c)
+        g.quad([f(x0, 0.11, 0.03), f(x1, 0.11, 0.03), f(x1, 0.11, -0.03), f(x0, 0.11, -0.03)], WOOD, c)
+        g.quad([f(x0, 0, -0.03), f(x1, 0, -0.03), f(x1, 0, 0.03), f(x0, 0, 0.03)], WOOD, c)
+        e = x0 if sg < 0 else x1
+        q = [f(e, 0, -0.03), f(e, 0, 0.03), f(e, 0.11, 0.03), f(e, 0.11, -0.03)]
+        g.quad(q if sg < 0 else q[::-1], WOOD, c)
+        sheet(g, [(0, 2.16, 0.11), (0, 2.16, -0.11), (sg * 0.34, 1.90, -0.11), (sg * 0.34, 1.90, 0.11)][::sg], WOOD, shade(c, sg), 0.018)
+
+
+def trig_tower(g):
+    """A geodetic signal of 1958: four legs of logs that lean together, 11 m, a platform at 6.4 m, a barrel of slats on top; its ladder lost its lower rungs."""
+    H, a0, a1 = 9.6, 2.5, 0.42
+    c = wood('#7b7368')
+    at = lambda k, y: ((a0 + (a1 - a0) * y / H) * (1, -1, -1, 1)[k], y, (a0 + (a1 - a0) * y / H) * (1, 1, -1, -1)[k])
+    for k in range(4):
+        A, B = np.array(at(k, -0.5)), np.array(at(k, H))
+        g.rod(A, B, 0.10, WOOD, shade(c, k), 7)
+    for lv, (y0, y1) in enumerate(((0.9, 3.2), (3.4, 5.9), (6.5, 8.8))):
+        for k in range(4):
+            a, b, d, e = at(k, y0), at((k + 1) % 4, y1), at(k, y1), at((k + 1) % 4, y1)
+            g.rod(a, b, 0.045, WOOD, shade(c, lv, k), 5)
+            g.rod(d, e, 0.05, WOOD, shade(c, lv, k, 'h'), 5)
+    w = a0 + (a1 - a0) * 6.4 / H + 0.25
+    for q in range(8):
+        if q == 5:
+            continue
+        x = -w + 2 * w * q / 8
+        g.box(x, 6.40, -w, x + 2 * w / 8 - 0.03, 6.45, w, WOOD, shade(BOARD, q))
+    g.rod((0, H - 0.6, 0), (0, 11.2, 0), 0.06, WOOD, c, 7)
+    for q in range(12):                                               # the barrel that the instrument saw from 20 km
+        t = math.pi * q / 6
+        g.box(-0.05, 10.0, 0.40, 0.05, 11.0, 0.42, WOOD, (0.25, 0.22, 0.2), at=(0, 0, 0, t))
+    for y in (10.15, 10.8):
+        for k in range(2):
+            t = k * math.pi / 2
+            g.rod((-0.39 * math.cos(t), y + 0.07 * k, 0.39 * math.sin(t)), (0.39 * math.cos(t), y + 0.07 * k, -0.39 * math.sin(t)), 0.025, WOOD, c, 4)
+    for x in (-0.24, 0.24):
+        g.rod((x, 0.3, 2.62), (x, 6.9, 1.05), 0.035, WOOD, BOARD, 5)
+    for q in range(5, 18):
+        y = 0.5 + 0.35 * q
+        z = 2.62 - (y - 0.3) * 1.57 / 6.6
+        g.rod((-0.24, y, z), (0.24, y, z), 0.018, WOOD, shade(BOARD, q), 4)
+
+
 PARTS = {f'de_{n}': f for n, f in dict(slide=slide, seesaw=seesaw, climb_arc=climb_arc, swings=swings, mushroom=mushroom, carpet_rack=carpet_rack, milk_stand=milk_stand, pipe_gate=pipe_gate, pipe_run=pipe_run,
                                        memorial=memorial, hand_pump=hand_pump, phone_box=phone_box, bins=bins, garden_arch=garden_arch, notice=notice, army_tent=army_tent, floodlight=floodlight, decon=decon,
                                        latrine=latrine, chicane=chicane, dome_tent=dome_tent, cart=cart, washing=washing, lookout=lookout, block=block, hedgehog=hedgehog, boom=boom, fire_drum=fire_drum,
-                                       raised_bed=raised_bed, grave=grave, bags=bags, shelter_sheet=shelter_sheet, pram=pram).items()}
-COL = {'de_raised_bed': [(-1.6, 0, -0.65, 1.6, 0.36, 0.65)], 'de_grave': [(-0.4, 0, -0.9, 0.4, 0.28, 0.9)],
+                                       sprinkler=sprinkler, windsock=windsock, mortar_pit=mortar_pit, old_cross=old_cross, trig_tower=trig_tower, raised_bed=raised_bed, grave=grave, bags=bags, shelter_sheet=shelter_sheet, pram=pram).items()}
+COL = {'de_sprinkler': [(-6.3, 0.85, -0.07, 6.3, 1.0, 0.07), (-0.08, 0, -0.9, 0.08, 1.85, 0.9)], 'de_windsock': [(-0.05, 0, -0.05, 0.05, 5.4, 0.05)], 'de_old_cross': [(-0.07, 0, -0.05, 0.07, 2.1, 0.05)],
+       'de_mortar_pit': [(-2.3, 0, 1.1, 2.3, 0.6, 2.3), (-2.3, 0, -1.2, -1.45, 0.6, 1.1), (1.45, 0, -1.2, 2.3, 0.6, 1.1), (-1.9, 0, -2.2, -0.75, 0.6, -1.2), (0.75, 0, -2.2, 1.9, 0.6, -1.2)],
+       'de_trig_tower': [(x - 0.2, 0, z - 0.2, x + 0.2, 2.6, z + 0.2) for x in (-2.25, 2.25) for z in (-2.25, 2.25)],
+       'de_raised_bed': [(-1.6, 0, -0.65, 1.6, 0.36, 0.65)], 'de_grave': [(-0.4, 0, -0.9, 0.4, 0.28, 0.9)],
     'de_block': [(-1.2, 0, -0.31, 1.2, 0.6, 0.31)], 'de_hedgehog': [(-0.5, 0, -0.5, 0.5, 1.0, 0.5)], 'de_boom': [(-0.72, 0, -0.2, 0.22, 1.05, 0.26)], 'de_fire_drum': [(-0.28, 0, -0.28, 0.28, 0.65, 0.28)],
     'de_shelter_sheet': [(-2.0, 0, -1.75, 2.0, 0.7, -1.0)], 'de_pram': [(-0.25, 0, -0.38, 0.25, 0.95, 0.42)], 'de_bags': [(-1.0, 0, -0.2, -0.05, 0.4, 0.45)],
     'de_slide': [(-0.3, 0, -1.25, 0.3, 1.75, 0.05), (-0.25, 0, 0.05, 0.25, 1.3, 0.9), (-0.25, 0, 0.9, 0.25, 0.8, 1.9), (-0.25, 0, 1.9, 0.25, 0.35, 2.95)], 'de_seesaw': [(-0.35, 0, -0.25, 0.35, 0.6, 0.25)],
@@ -765,5 +896,5 @@ COL = {'de_raised_bed': [(-1.6, 0, -0.65, 1.6, 0.36, 0.65)], 'de_grave': [(-0.4,
     'de_latrine': [(-1.75, 0, -0.6, 1.75, 2.0, -0.5), (-1.72, 0, -0.5, 1.72, 0.4, 0.05), (-1.73, 0, -0.5, -1.67, 2, 0.55), (-0.6, 0, -0.5, -0.54, 2, 0.55), (0.54, 0, -0.5, 0.6, 2, 0.55), (1.67, 0, -0.5, 1.73, 2, 0.55)],
     'de_chicane': [(-1.6, 0, -0.1, 1.6, 1.3, 0.12), (-1.6, 0, 0.12, 1.6, 0.72, 0.5)], 'de_dome_tent': [(-1.1, 0, -1.4, 1.1, 0.75, 1.1)], 'de_cart': [(-0.5, 0, -0.65, 0.5, 1.1, 0.65)], 'de_washing': [(-2.55, 0, -0.05, -2.45, 2.2, 0.05), (2.45, 0, -0.05, 2.55, 2.2, 0.05)],
     'de_lookout': [(x - 0.08, 0, z - 0.08, x + 0.08, 5.1, z + 0.08) for x in (-1.16, 1.16) for z in (-1.06, 1.06)] + [(-1.3, 3.0, -1.15, 1.3, 3.14, 1.15), (-1.1, 3.14, -1.12, 1.1, 4.1, -1.0)]}
-RADIUS = {'de_raised_bed': 1.7, 'de_grave': 1.2, 'de_block': 1.3, 'de_hedgehog': 0.9, 'de_boom': 0.8, 'de_bags': 1.2, 'de_shelter_sheet': 2.3, 'de_slide': 2.0, 'de_seesaw': 1.7, 'de_climb_arc': 1.6, 'de_swings': 2.2, 'de_mushroom': 1.9, 'de_carpet_rack': 1.5, 'de_milk_stand': 1.5, 'de_pipe_gate': 4.0, 'de_pipe_run': 3.0, 'de_memorial': 3.2, 'de_hand_pump': 1.0, 'de_phone_box': 1.5, 'de_bins': 2.9,
+RADIUS = {'de_sprinkler': 3.0, 'de_windsock': 0.6, 'de_old_cross': 0.7, 'de_mortar_pit': 2.6, 'de_trig_tower': 3.4, 'de_raised_bed': 1.7, 'de_grave': 1.2, 'de_block': 1.3, 'de_hedgehog': 0.9, 'de_boom': 0.8, 'de_bags': 1.2, 'de_shelter_sheet': 2.3, 'de_slide': 2.0, 'de_seesaw': 1.7, 'de_climb_arc': 1.6, 'de_swings': 2.2, 'de_mushroom': 1.9, 'de_carpet_rack': 1.5, 'de_milk_stand': 1.5, 'de_pipe_gate': 4.0, 'de_pipe_run': 3.0, 'de_memorial': 3.2, 'de_hand_pump': 1.0, 'de_phone_box': 1.5, 'de_bins': 2.9,
           'de_garden_arch': 2.9, 'de_notice': 1.1, 'de_army_tent': 4.6, 'de_floodlight': 1.9, 'de_decon': 2.6, 'de_latrine': 2.0, 'de_chicane': 1.9, 'de_dome_tent': 1.9, 'de_cart': 1.1, 'de_washing': 2.6, 'de_lookout': 2.2}
