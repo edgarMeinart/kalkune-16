@@ -31,7 +31,7 @@ def nowhere(P, gap):
 
 
 def built(row):
-    c = SimpleNamespace(tile=(0, 0), F=Slope(), R=SimpleNamespace(waters=River()), inst={}, trees=[], clear=[], faults=[], keep=SimpleNamespace(points=[], house=nowhere, road=nowhere), soil=ds.Shape(), deco=ds.Shape(), col=ds.Shape())
+    c = SimpleNamespace(tile=(0, 0), F=Slope(), R=SimpleNamespace(waters=River()), inst={}, trees=[], clear=[], wiped=[], own=set(), faults=[], keep=SimpleNamespace(points=[], house=nowhere, road=nowhere), soil=ds.Shape(), deco=ds.Shape(), col=ds.Shape())
     s = mid.Scene(c, row)
     mid.SCENES[row['scene']](s)
     s.done()
