@@ -36,6 +36,74 @@ All of it is invented. Each scene gives cover, a way or a place to search.
 | 21,9 | 1187, 56 | The last stop: the bus loop with a telephone box and those who waited |
 | site | the yard of the houses 14 to 22 | The camp before house 16, a watch post at the corner of the yards, raised beds and a greenhouse behind house 18, a climbing arch, graves at the park, the closed drive of house 14, rubbish and carpets behind house 16 (`site.glb`: with the next models) |
 
+## Before and after
+
+The published page, 13:00, overcast: on the left before, on the right after, from the same point.
+
+The gardens between the railway and the lake:
+
+![The gardens between the railway and the lake](img/2027-01-01-drone-east/g1_air.webp)
+
+The gardens at the pond:
+
+![The gardens at the pond](img/2027-01-01-drone-east/g2_air.webp)
+
+A house by rule and its fence; before: a box:
+
+![A house by rule and its fence; before: a box](img/2027-01-01-drone-east/g1_eye.webp)
+
+A lane of the gardens:
+
+![A lane of the gardens](img/2027-01-01-drone-east/g2_eye.webp)
+
+The gate of the garden society:
+
+![The gate of the garden society](img/2027-01-01-drone-east/s06_air.webp)
+
+The cordon at the main road, from above:
+
+![The cordon at the main road, from above](img/2027-01-01-drone-east/s01_air.webp)
+
+The same from the road:
+
+![The same from the road](img/2027-01-01-drone-east/s01_eye.webp)
+
+The barricade at the north road:
+
+![The barricade at the north road](img/2027-01-01-drone-east/s02_eye.webp)
+
+The queue at the southern road:
+
+![The queue at the southern road](img/2027-01-01-drone-east/s03_air.webp)
+
+The same from the road:
+
+![The same from the road](img/2027-01-01-drone-east/s03_eye.webp)
+
+The post that nobody came back for:
+
+![The post that nobody came back for](img/2027-01-01-drone-east/s04_air.webp)
+
+The field hospital on the waste land:
+
+![The field hospital on the waste land](img/2027-01-01-drone-east/s05_air.webp)
+
+The road to the hospital:
+
+![The road to the hospital](img/2027-01-01-drone-east/s12_eye.webp)
+
+The playground of the blocks:
+
+![The playground of the blocks](img/2027-01-01-drone-east/s07_eye.webp)
+
+The milk stand and the crucifix at the cross roads:
+
+![The milk stand and the crucifix at the cross roads](img/2027-01-01-drone-east/s11_eye.webp)
+
+The washing gate of the field hospital from the road:
+
+![The field hospital](img/2027-01-01-drone-east/s05_eye.webp)
+
 ## How it is made
 
 - `blender/detail_drone.py` is the common hook of the four agents who flew: one call in `build_street`, data in `data/detail/drone/<zone>.json`, parts in `blender/detail_drone_<zone>.py`. The parts are baked into the tiles, `detail_parts.glb` does not change.
@@ -44,5 +112,4 @@ All of it is invented. Each scene gives cover, a way or a place to search.
 
 ## Checks
 
-`check_detail.py` on the finished tiles: 0 faults in 22,8 (84 houses), 22,9 (116 houses), 21,9 and 19,8. The size of `d_22_8.glb` goes from 1.1 to 4.4 MB and of `d_22_9.glb` from 1.4 to 5.6 MB: as the other tiles with many houses.
-
+`tools/test_gardens.py`: the numbers of the borders, no fence on a carriageway or in a water, gates that fit. `build_site_roads.py --check`: 0 faults. `check_detail.py` on the finished tiles: 0 faults in 22,8 (84 houses), 22,9 (116 houses), 21,9 and 19,8. The size of `d_22_8.glb` goes from 1.1 to 4.4 MB and of `d_22_9.glb` from 1.4 to 5.6 MB: as the other tiles with many houses.
