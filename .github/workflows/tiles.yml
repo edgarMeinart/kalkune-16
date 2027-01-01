@@ -1,0 +1,58 @@
+name: Tiles
+# Builds and checks tiles of the detail layer on many runners at the same time: one tile needs 2 GB of memory and up to 9 minutes.
+# Push a branch `tiles/<name>` with the file `tiles.txt` (one `i,j` in a line, the heaviest first). `gh run download <run> --pattern 'raw-*'`
+# gives the raw GLBs for `data/glb/detail/`; then `tools/pack_detail.sh` packs them. The inputs outside git are the asset `inputs.tar.zst` of the release
+# `tile-inputs` (`g_*.json` and `s_*.json` of `tools/town_ground.mjs`).
+on:
+  push:
+    branches: ['tiles/**']
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.p.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tiles.txt, sparse-checkout-cone-mode: false }
+      - id: p
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'E'
+          import json
+          t = open('tiles.txt').read().split(); n = min(20, len(t))
+          print('parts=' + json.dumps([' '.join(t[k::n]) for k in range(n)]))
+          E
+  build:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        part: ${{ fromJson(needs.plan.outputs.parts) }}
+    env: { OMP_NUM_THREADS: '1', OPENBLAS_NUM_THREADS: '1', GH_TOKEN: '${{ github.token }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: kalkune-16 }
+      - uses: actions/cache@v4
+        with: { path: blender.tar.xz, key: blender-5.3.0 }
+      - run: |
+          [ -f blender.tar.xz ] || curl -fsSL --retry 5 -o blender.tar.xz https://download.blender.org/release/Blender5.3/blender-5.3.0-linux-x64.tar.xz
+          mkdir blender .street && tar -xf blender.tar.xz -C blender --strip-components 1
+          sudo apt-get update -qq && sudo apt-get install -y -qq libegl1 libgl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 > /dev/null
+          gh release download tile-inputs -R "$GITHUB_REPOSITORY" -p inputs.tar.zst -O - | tar --zstd -xf - -C .street
+      - name: Build and check
+        working-directory: kalkune-16
+        run: |
+          export PATH="$GITHUB_WORKSPACE/blender:$PATH"; mkdir -p data/glb/detail ../logs; B="blender -b --factory-startup --python-exit-code 1"
+          one() { n=${1/,/_}; $B -P blender/build_detail.py -- --tiles $1 > ../logs/build_$n.log 2>&1; echo $? > ../logs/build_$n.code; $B -P tools/check_detail.py -- --tiles $1 > ../logs/check_$n.log 2>&1; echo $? > ../logs/check_$n.code; echo "$1 build $(cat ../logs/build_$n.code) check $(cat ../logs/check_$n.code)"; }
+          export -f one; export B; printf '%s\n' $PART | xargs -P3 -I{} bash -c 'one {}'
+        env: { PART: '${{ matrix.part }}' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'raw-${{ strategy.job-index }}', path: kalkune-16/data/glb/detail, retention-days: 2, compression-level: 3 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'logs-${{ strategy.job-index }}', path: logs, retention-days: 5 }

@@ -508,9 +508,11 @@ class Roads:
         from detail_water import Waters
         self.waters = Waters(self.rect)               # the beds of the waters are a layer of their own (detail_water.py)
         self.fields = []
-        if (street or {}).get('fields'):
+        import detail_drone
+        fields = detail_drone.fields(tile, (street or {}).get('fields') or [])
+        if fields:
             from detail_field import Field
-            self.fields = [Field(self, k, f, neighbours or {}) for k, f in enumerate(street['fields'])]
+            self.fields = [Field(self, k, f, neighbours or {}) for k, f in enumerate(fields)]
         self.beds = None
         # the yards: their fences, plants and things (detail_yard.py), their beds and paths as one more field
         from detail_yard import YardGround, Yards
@@ -1988,6 +1990,11 @@ def decal_atlas(size=1024):
 
 # ============================================================================= meshes of boxes
 
+# The colours of the parts are meant on these grounds: metal on white, the others on the picture they were made with
+GROUNDS = {ST + 'metal': (1.0, 1.0, 1.0), ST + 'concrete': (0.27, 0.26, 0.24), ST + 'wood': (0.33, 0.29, 0.24), ST + 'brick': (0.38, 0.17, 0.11), ST + 'mesh': (0.8, 0.8, 0.8), ST + 'wire': (0.13, 0.13, 0.13),
+          ST + 'hay': (0.31, 0.25, 0.15), ST + 'rust': (0.15, 0.07, 0.04)}
+
+
 class Shape:
     """Faces by material; the UVs in repeats of the texture along the edges of each face."""
 
@@ -2061,10 +2068,8 @@ class Shape:
         self.quad(a[::-1], mat, tint)
 
     def emit(self, name, add):
-        # the colours of the parts are meant on these grounds: metal on white, the others on the picture they were made with
         for mat, g in sorted(self.by.items()):
-            k = {ST + 'metal': (1.0, 1.0, 1.0), ST + 'concrete': (0.27, 0.26, 0.24), ST + 'wood': (0.33, 0.29, 0.24), ST + 'brick': (0.38, 0.17, 0.11), ST + 'mesh': (0.8, 0.8, 0.8), ST + 'wire': (0.13, 0.13, 0.13),
-                 ST + 'hay': (0.31, 0.25, 0.15), ST + 'rust': (0.15, 0.07, 0.04)}.get(mat)
+            k = GROUNDS.get(mat)
             k = np.array(k) / mean_of(mat) if k else np.ones(3)
             add(name, mat, g['V'], g['F'], g['uv'], np.clip(np.array(g['col']) * k, 0, 1).tolist())
 

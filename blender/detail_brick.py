@@ -19,6 +19,7 @@ or 1 cm in it, and `tidy` removes each face that lies wholly in another one and 
 long side, b = across it, metres from the centre; heights are metres over the floor of the part.
 """
 import math
+import os
 import zlib
 
 import numpy as np
@@ -49,7 +50,7 @@ def tone(mat, hexa, k=1.0):
     """The vertex colour that gives the material this colour."""
     import detail_street as ds
     c = np.array([((int(hexa[i:i + 2], 16) / 255 + 0.055) / 1.055) ** 2.4 for i in (1, 3, 5)])
-    return tuple(np.clip(c * k / ds.mean_of(mat)[:3], 0, 1))
+    return tuple(np.clip(c * k / (ds.GROUNDS.get(mat) or ds.mean_of(mat)[:3]), 0, 1))
 
 
 def grey(k, warm=0.0):
@@ -946,6 +947,18 @@ def touches(rect):
     return rect[0] < RECT[2] and rect[2] > RECT[0] and rect[1] < RECT[3] and rect[3] > RECT[1]
 
 
+def emit(kit, key, add):
+    """The meshes of a place made by hand (`solid__<key>_<i>_<j>` …) without doubled faces. Returns its part of the extras."""
+    i, j = kit.ij
+    gone, part = tidy((kit.solid, kit.deco))
+    if part:
+        print(f'{key} {i} {j}: {len(part)} pairs of faces share a part of one plane, {sum(q[0] for q in part):.2f} m2: ' + '; '.join(f'{q[1]} | {q[2]} {q[0]} m2 at {q[3]}' for q in sorted(part, reverse=True)[:int(os.environ.get('K16_BRICK_PAIRS', 12))]))
+    for name, sh in (('solid', kit.solid), ('deco', kit.deco), ('deco', getattr(kit, 'plain', None)), ('col', kit.col)):
+        if sh:
+            sh.emit(f'{name}__{key}_{i}_{j}', add)
+    return dict(clear=[[round(float(v), 2) for v in r] for r in kit.clear], lit=getattr(kit, 'lights', []))
+
+
 def build(i, j, ground, add, Shape, only=None):
     """The parts of the works in the tile (i, j) through `add`. Returns the rectangles (x0, z0, x1, z1) without trees."""
     if not touches(ground.rect):
@@ -954,10 +967,4 @@ def build(i, j, ground, add, Shape, only=None):
     for part in PARTS:
         if only is None or part.__name__ in only:
             part(kit)
-    gone, part = tidy((kit.solid, kit.deco))
-    if part:
-        print(f'detail_brick {i} {j}: {len(part)} pairs of faces share a part of one plane, {sum(q[0] for q in part):.2f} m2: ' + '; '.join(f'{q[1]} | {q[2]} {q[0]} m2 at {q[3]}' for q in sorted(part, reverse=True)[:int(__import__('os').environ.get('K16_BRICK_PAIRS', 12))]))
-    kit.solid.emit(f'solid__bw_{i}_{j}', add)
-    kit.deco.emit(f'deco__bw_{i}_{j}', add)
-    kit.col.emit(f'col__bw_{i}_{j}', add)
-    return [[round(float(v), 2) for v in r] for r in kit.clear]
+    return [[round(float(v), 2) for v in r] for r in emit(kit, 'bw', add)['clear']]
