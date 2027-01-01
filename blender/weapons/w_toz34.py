@@ -243,6 +243,6 @@ def model():
     shells()
     trigger(0, 'trigger')
     trigger(-27, 'trigger2')
-    return dict(muzzle=(0, MUZZLE, 0), sight=(0, MUZZLE - 5, LINE), eye=(0, -190, LINE), mounts=dict(muzzle=(0, MUZZLE, 0)),
+    return dict(muzzle=(0, MUZZLE, 0), sight=(0, MUZZLE - 5, LINE), eye=(0, -95, LINE), mounts=dict(muzzle=(0, MUZZLE, 0)),
                 grips=dict(grip_r=((16, -112, -42), (-0.10, 0.80, -0.59), (-0.97, -0.05, 0.10)), grip_l=((-6, 235, -42), (0.55, 0.83, 0.05), (0.15, 0.0, 0.98))),
                 checks=[('length', front - min(ys), LENGTH), ('barrels', front - FACE, BARREL)])

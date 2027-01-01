@@ -239,7 +239,7 @@ def model():
     bolt()
     loose()
     scope()
-    return dict(muzzle=(0, MUZZLE, 0), sight=(0, LENS + 300, AXIS), eye=(0, LENS - 72, AXIS), lens=dict(pos=(0, LENS, AXIS), r=GLASS), sight_iron=(0, POST, LINE), eye_iron=(0, -150, LINE),
+    return dict(muzzle=(0, MUZZLE, 0), sight=(0, LENS + 300, AXIS), eye=(0, LENS - 72, AXIS), lens=dict(pos=(0, LENS, AXIS), r=GLASS), sight_iron=(0, POST, LINE), eye_iron=(0, -110, LINE),
                 mounts=dict(muzzle=(0, MUZZLE, 0), sight=(0, 148, 17.3), under=(0, 300, -37.4)), rail='dovetail',
                 grips=dict(grip_r=((16.5, -72, -50), (-0.10, 0.86, -0.50), (-0.97, -0.10, 0.10)), grip_l=((-5, 255, -43), (0.55, 0.83, 0.05), (0.1, 0.0, 0.99))),
                 checks=[('length', length, LENGTH), ('barrel', MUZZLE - 140, BARREL)])

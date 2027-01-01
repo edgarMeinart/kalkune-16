@@ -207,6 +207,6 @@ def model():
     magazine()
     bolt()
     clip()
-    return dict(muzzle=(0, MUZZLE, 0), sight=(0, POST, LINE), eye=(0, -150, LINE), mounts=dict(muzzle=(0, MUZZLE, 0), sight=(0, 30, 23.8)), rail='dovetail',
+    return dict(muzzle=(0, MUZZLE, 0), sight=(0, POST, LINE), eye=(0, -105, LINE), mounts=dict(muzzle=(0, MUZZLE, 0), sight=(0, 30, 23.8)), rail='dovetail',
                 grips=dict(grip_r=((17, -84, -50), (-0.10, 0.84, -0.53), (-0.97, -0.10, 0.12)), grip_l=((-5, 262, -38), (0.55, 0.83, 0.05), (0.1, 0.0, 0.99))),
                 checks=[('length', length, LENGTH), ('sight radius', POST - NOTCH, RADIUS)])
