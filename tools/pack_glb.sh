@@ -48,6 +48,8 @@ pack c4.glb      -tu color,normal,attrib
 pack weapons.glb -tu color,normal,attrib
 pack arsenal.glb -tu color,normal,attrib
 pack attachments.glb -tu color,normal,attrib
+# the tools of the professions (blender/build_job_kit.py)
+pack job_kit.glb -tu color,normal,attrib
 pack car.glb     -tu normal,attrib
 pack btr.glb     -tu normal
 pack trees.glb   -tu normal
