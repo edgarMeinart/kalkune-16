@@ -1,4 +1,4 @@
-# The flight over the centre of the map: 22 places and ways to 70 lonely houses
+# The flight over the centre of the map: 37 places and ways to 70 lonely houses
 
 Date: 2027-01-01. Pull request: PRLINK. Made for the new game.
 
@@ -8,9 +8,9 @@ The owner asked for a flight over the map as with a drone: take pictures, find w
 
 | Found | Cause | Now |
 | --- | --- | --- |
-| Houses outside of the town stand on an unbroken lawn: no track, no yard, no way to the door | The survey has no plot for them, and only a plot gets a way | 76 tracks and paths (4.6 km) go from the roads over the land to these houses. They go round fields, waters and other yards, and join each other (`ground` in the data) |
+| Houses outside of the town stand on an unbroken lawn: no track, no yard, no way to the door | The survey has no plot for them, and only a plot gets a way | 79 tracks and paths (5.2 km) go from the roads over the land to these houses. They go round fields, waters and other yards, and join each other (`ground` in the data) |
 | A thing in a meadow is not seen: it stands in 50 cm of grass | The client grows grass on all lawn | Trodden ground, mud or straw lies under each thing (`ground`), as a part of the surface of the field |
-| The fields between z 800 and 1500 are empty for 500 m | No scene fits a field of this size | An aeroplane, a radio post, a herd camp, rows of bales, 4 windbreaks with 136 trees and bushes |
+| The fields between z 800 and 1500 are empty for 500 m | No scene fits a field of this size | An aeroplane, a radio post, a herd camp, rows of bales, 4 windbreaks with about 130 trees and bushes |
 | The farm at x −100, z 1115 is a group of walls | No plot | A farm: water tower, grain conveyor, fuel store, living wagon, hay racks, a yard with mud, sheds, wood |
 | The ponds have no place to come to the water | No scene | 3 piers, a bath house, a changing cabin |
 
@@ -43,6 +43,16 @@ All of it is invented. Each place gives cover, a way or a place to search.
 | 15,16 | −470, 1850 | Hay racks |
 | 14,16 | −606, 1812 | Fishing at the field pond |
 | 15,18 | −450, 2408 | The bee yard |
+| 15,14 | −330, 1412 | A farm that burnt down: the stove and the chimney stand, one corner of black logs |
+| 14,12 | −612, 846 | A hay barn on posts, somebody slept in it |
+| 14,17 | −650, 2238 | The firing line of the guard at the main road: a bank of earth, sandbags, a step |
+| 15,10 | −348, 378 | The place where the people learned to shoot: targets, a bench, tins on a rail |
+| 15,6 | −297, −672 | The gate of a street in Nīderkūni, one leaf open |
+| 15,6; 14,6; 16,12 | −368, −824; −700, −555; −63, 872 | Watch posts on four posts |
+| 15,5; 14,6; 16,11 | −343, −772; −643, −641; −114, 690 | Households that somebody threw out of a house in an hour |
+| 15,5; 16,11 | −389, −880; −159, 558 | Things that people could not carry any more |
+| 14,6; 15,8 | −598, −723; −388, −118 | One who did not get home, under a curtain |
+| 16,11 | −164, 560 | The bus stop of the village street |
 
 ## Before and after
 
@@ -52,11 +62,11 @@ PICTURES
 
 ## Files
 
-- `blender/detail_drone_centre.py`, `blender/drone_an2.py`: 28 new things. All are geometry of the tile: `detail_parts.glb` does not change.
+- `blender/detail_drone_centre.py`, `blender/drone_an2.py`: 38 new things. All are geometry of the tile: `detail_parts.glb` does not change.
 - `data/detail/drone/centre.json`: what stands where, the trodden ground, the ways, the trees.
 - `blender/detail_drone.py`, `blender/detail_field.py`, `blender/detail_street.py`: the key `ground`.
 
-Changed tiles: `TILES`. The pull request has no `web/tiles.json` and no `web/public/detail.json`: the tiles of all zones go out together.
+Changed tiles: `14,6;14,7;14,8;14,9;14,10;14,12;14,13;14,15;14,16;14,17;14,18;15,4;15,5;15,6;15,7;15,8;15,9;15,10;15,11;15,12;15,13;15,14;15,15;15,16;15,17;15,18;16,5;16,7;16,8;16,10;16,11;16,12;16,13;16,14;16,15;16,18;17,12;17,13`. The pull request has no `web/tiles.json` and no `web/public/detail.json`: the tiles of all zones go out together.
 
 ## Checks
 
