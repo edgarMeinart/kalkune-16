@@ -5,6 +5,7 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 ## 2027-01-01
 
 - The middle of the town after a flight over it: a road block, a barricade, a crashed helicopter, a quarantine camp, a lookout tower, a ferry and 15 more places; the tracks through the fields have no saw edge any more. [Details](changelog/2027-01-01-drone-mid.md)
+- 477 more houses of Grīva and Lower Kalkūni look more like their photos, and block `z5-h40` has real houses with rooms and yards. [Details](changelog/2027-01-01-town-photos.md)
 
 ## 2026-12-31
 
