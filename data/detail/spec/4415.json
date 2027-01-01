@@ -16,11 +16,11 @@
  "attic": false,
  "wall": {
   "mat": "panel",
-  "colour": "#a39a8c",
-  "colour2": "#b9bcb8",
+  "colour": "#93897c",
+  "colour2": null,
   "wear": 2
  },
- "plinth_h": 0.5,
+ "plinth_h": 0.9,
  "roof": {
   "shape": "flat",
   "mat": "felt",
@@ -32,19 +32,9 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "porch",
+   "kind": "number_plate",
    "side": "street",
-   "u": 0.2
-  },
-  {
-   "kind": "antenna",
-   "side": "right",
-   "u": 0.85
-  },
-  {
-   "kind": "downpipe",
-   "side": "street",
-   "u": 0.5
+   "u": 0.985
   }
  ],
  "fence": null,
@@ -763,5 +753,71 @@
  ],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [],
+ "typical": {
+  "balconies": [
+   [
+    1,
+    0
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    1,
+    0
+   ],
+   [
+    0,
+    1
+   ]
+  ],
+  "rear": [
+   1,
+   2
+  ],
+  "ends": [
+   1,
+   1
+  ],
+  "stair": {
+   "w": 1.7,
+   "type": "three_sash",
+   "flank": "insert",
+   "flank_w": 0.6
+  },
+  "skin": {
+   "wall": [
+    "ex_concrete",
+    "#8f8578"
+   ],
+   "end": [
+    "ex_concrete",
+    "#b4b7b3"
+   ],
+   "gate": [
+    "ex_concrete",
+    "#7c7268"
+   ],
+   "plinth": "#a69d90",
+   "joint": "#b9b2a5",
+   "insert": "#b89f66"
+  },
+  "screens": [
+   "#3f7a4f",
+   "#47795a",
+   "#8f9390",
+   "#7d4b55",
+   "#8a7a5c",
+   "#4a6f8c",
+   "#a8a294"
+  ],
+  "entrance": {
+   "door": "#3f2a24",
+   "canopy": "#7a909b",
+   "post": "#5a3a30"
+  }
+ },
+ "bays": []
 }

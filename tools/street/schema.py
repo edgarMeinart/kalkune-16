@@ -124,6 +124,20 @@ LAYOUT_DOOR = {'type': 'array', 'items': {'type': 'integer'}, 'minItems': 2, 'ma
 HERO_ANSWER = obj({'floors': many(obj({'levels': many(whole(0, 9), 9, 'the storeys with this plan'), 'rooms': many(LAYOUT_ROOM, 120),
                                        'doors': many(LAYOUT_DOOR, 160)}), 4)})
 LAYOUT = obj({'floors': many(obj({'level': whole(0, 9), 'rooms': many(LAYOUT_ROOM, 120, least=1), 'doors': many(LAYOUT_DOOR, 160)}), 9, least=1)})
+COATING = {'type': 'array', 'items': TEXT, 'minItems': 2, 'maxItems': 2, 'description': 'a material of blender/detail_tex.py and its colour'}
+TYPICAL = obj({
+    'balconies': many({'type': 'array', 'items': whole(0, 1), 'minItems': 2, 'maxItems': 2}, 12, 'for each section from the left: a stack of balconies at its left | right end of the entrance facade', least=1),
+    'rear': many(whole(1, 2), 2, 'the stacks of the rear facade: 1 = the 1-room flat, 2 = the 3-room flat'),
+    'ends': {'type': 'array', 'items': whole(0, 1), 'minItems': 2, 'maxItems': 2, 'description': 'a column of windows in the left | right end wall'},
+    'stair': obj({'w': num(0.6, 2.4), 'type': one(WINDOWS + ['louvre']), 'flank': maybe(one(['insert', 'relief'])), 'flank_w': num(0.3, 1.2), 'sill': num(0, 1.4, 'over the half landing, m'), 'head': num(0.8, 2.75)},
+                 optional=('flank', 'flank_w', 'sill', 'head')),
+    'skin': obj({**{k: COATING for k in ('wall', 'end', 'gate', 'paint')}, 'plinth': HEX, 'joint': HEX, 'relief': HEX, 'insert': {'anyOf': [HEX, COATING]}, 'fill': YES,
+                 'band': obj({'a0': num(0, 8), 'y0': num(0, 2.8), 'y1': num(0, 2.8), 'back': YES}, optional=('back',))},
+                optional=('wall', 'end', 'gate', 'paint', 'plinth', 'joint', 'relief', 'insert', 'fill', 'band')),
+    'fins': obj({'mat': COATING, 'dep': num(0.3, 2)}), 'screens': many(HEX, 12, 'the colours of the balcony screens'), 'pvc': num(0, 1, 'the part of the flats with new windows'), 'hoods': num(0, 1),
+    'storey': num(2.5, 3.2),
+    'entrance': obj({'door': HEX, 'frame': HEX, 'canopy': HEX, 'post': HEX, 'dep': num(0.8, 3), 'posts': YES}, optional=('door', 'frame', 'canopy', 'post', 'dep', 'posts')),
+}, optional=('rear', 'ends', 'stair', 'skin', 'fins', 'screens', 'pvc', 'hoods', 'storey', 'entrance'))
 SPEC = obj({
     'id': whole(0, 99999), 'addr': maybe(TEXT), 'inferred': {**YES, 'description': 'true: no usable photo, made by rule'},
     'road': maybe({'type': 'integer', 'description': 'id of the road in town.json that the street facade faces'}),
@@ -135,7 +149,8 @@ SPEC = obj({
     'photos': many(PHOTO, 12), 'notes': many(TEXT, 20, 'what the code changed against the answer'),
     'bays': many(BAY, 4, 'parts of a facade that stand out with windows and a roof of their own; the windows of `facades` in their width belong to them'),
     'needs_review': YES, 'layout': {**LAYOUT, 'description': 'hero.py: explicit rooms, passes detail_plans.validate'},
-}, optional=('bays', 'needs_review', 'layout', 'gable', 'parts', 'bare'))
+    'typical': {**TYPICAL, 'description': 'the typical project of Kalkūnes iela 16 (blender/detail_typical.py); `facades` and `layout` do not count then'},
+}, optional=('typical', 'bays', 'needs_review', 'layout', 'gable', 'parts', 'bare'))
 
 ROAD = {
     'surface': maybe(one(SURFACES)), 'width': maybe(num(1.5, 16, 'carriageway, m')), 'wear': maybe(whole(0, 3)),

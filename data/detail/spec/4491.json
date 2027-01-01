@@ -23,8 +23,8 @@
  "plinth_h": 0.4,
  "roof": {
   "shape": "flat",
-  "mat": "felt",
-  "colour": "#4a4a48",
+  "mat": "metal",
+  "colour": "#a3a8a8",
   "ridge": null,
   "chimneys": 0
  },

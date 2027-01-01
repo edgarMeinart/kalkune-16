@@ -15,41 +15,40 @@
  "storeys": 5,
  "attic": false,
  "wall": {
-  "mat": "brick_red",
-  "colour": "#d9c4a0",
+  "mat": "silicate",
+  "colour": "#cdb999",
   "colour2": null,
   "wear": 2
  },
- "plinth_h": 1.2,
+ "plinth_h": 0.9,
  "roof": {
-  "shape": "flat",
-  "mat": "felt",
-  "colour": "#5a5a5a",
-  "ridge": null,
-  "chimneys": 0
+  "shape": "gable",
+  "mat": "slate",
+  "colour": "#5d5c58",
+  "ridge": "along",
+  "chimneys": 3,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#b09a7a"
+  }
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
  "features": [
   {
-   "kind": "porch",
+   "kind": "number_plate",
    "side": "street",
-   "u": 0.3
-  },
-  {
-   "kind": "porch",
-   "side": "right",
-   "u": 0.5
+   "u": 0.97
   },
   {
    "kind": "downpipe",
    "side": "street",
-   "u": 0.6
+   "u": 0.0
   },
   {
-   "kind": "meter_box",
-   "side": "street",
-   "u": 0.2
+   "kind": "downpipe",
+   "side": "back",
+   "u": 1.0
   }
  ],
  "fence": null,
@@ -653,5 +652,58 @@
  "notes": [],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [],
+ "typical": {
+  "balconies": [
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "rear": [
+   1,
+   2
+  ],
+  "ends": [
+   0,
+   0
+  ],
+  "stair": {
+   "w": 1.1,
+   "type": "louvre",
+   "flank": null,
+   "sill": 0.4,
+   "head": 2.72
+  },
+  "pvc": 0.45,
+  "skin": {
+   "plinth": "#8f8b80",
+   "gate": [
+    "ex_plaster",
+    "#d3cfc4"
+   ]
+  },
+  "screens": [
+   "#3f7a4f",
+   "#8f9390",
+   "#a8a294",
+   "#5b7f63"
+  ],
+  "entrance": {
+   "door": "#4b2b26",
+   "frame": "#4b2b26",
+   "canopy": "#7e8b90",
+   "dep": 1.3,
+   "posts": false
+  }
+ },
+ "bays": []
 }
