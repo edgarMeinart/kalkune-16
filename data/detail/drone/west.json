@@ -312,7 +312,7 @@
    {"kind": "dw_bedframes", "x": 5.4, "z": -13.5, "yaw": 80},
    {"kind": "dw_grave", "x": 14.6, "z": 14.2, "yaw": -20},
    {"kind": "dw_grave", "x": 16.6, "z": 13.4, "yaw": -22},
-   {"kind": "crate", "x": 8.8, "z": -1.2, "yaw": 40},
+   {"kind": "crate", "x": 8.8, "z": -1.2, "yaw": 40, "bake": true},
    {"kind": "dw_bicycle", "x": 7.2, "z": 14.6, "yaw": 30}]},
   {"name": "allotments", "x": -1958, "z": -976, "yaw": 20, "wipe": [{"x": 0, "z": -4, "r": 11}], "things": [
    {"kind": "yt_shed_small", "x": -4.2, "z": -1.5, "yaw": 20, "tint": "#6b4630"},
