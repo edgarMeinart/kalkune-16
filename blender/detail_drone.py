@@ -12,7 +12,7 @@ data/detail/drone/<zone>.json, each key is optional:
     trees   [[kind, x, z, height m]]
     decals  [{"cell": a name of ds.CELLS, "x", "z", "w", "h", "yaw"} or {"row": a name of ds.ROWS, "pts": [[x, z], ...], "w"}], "tint": [r, g, b]
     ground  [{"kind": "mud" | "dirt" | "straw", "x", "z", "rx", "rz", "yaw"}: trodden ground under the things, or {"kind": "wheels" | "foot", "pts": [[x, z], ...],
-             "fade": [m, m] (the length over which each end runs out, 0 = it joins something)}]: a part of the field of the tile (detail_field.py)
+             "fade": [m, m] (the length over which each end runs out, 0 = it joins something), "wet": bool (black mud, not soil)}]: a part of the field of the tile (detail_field.py)
     scenes  [{"name", "x", "z", "yaw", and the other lists in the frame of the scene: x to the right, +z to its front}]: moves as one piece
     wipe    [{"x", "z", "r"}]     what the generator put there goes: trees, weeds, things (not fences, not the scenes)
 
