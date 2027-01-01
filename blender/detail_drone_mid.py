@@ -1139,11 +1139,21 @@ class Scene:
         if name.startswith('yt_') and hasattr(self.c, 'put'):           # it brings the paint of a yard part
             self.c.put(name, a, b, math.degrees(self.yaw + yaw), s=s, dy=dy)
             return
-        self.c.inst.setdefault(name, []).append([round(a, 3), round(self.ground(x, z) + dy, 3), round(b, 3), round(self.yaw + yaw, 4), s])
+        row = [round(a, 3), round(self.ground(x, z) + dy, 3), round(b, 3), round(self.yaw + yaw, 4), s]
+        self.c.inst.setdefault(name, []).append(row)
+        self.c.own.add(id(row))
+
+    def bare(self, x, z, r):
+        """What the yards, the fields and the scan of the greenery put here after the scenes goes again (`wipe` of detail_drone.py)."""
+        a, b = self.world(x, z)
+        self.c.wiped.append(dict(x=a, z=b, r=r))
 
     def patch(self, x, z, rx, rz, yaw=0.0, mat=MUD, hexa='#4f4435', lift=0.035, rings=None, n=None, square=0.0):
         """Trodden ground: a thin skin over the grass whose rim goes into it."""
         co, si = math.cos(yaw), math.sin(yaw)
+        r, e = min(rx, rz) + 0.3, abs(rx - rz)
+        for k in np.linspace(-e, e, 2 * math.ceil(e / r) + 1):
+            self.bare(*((x + co * k, z - si * k) if rx > rz else (x + si * k, z + co * k)), r)
         rings, n = rings or max(3, round(max(rx, rz) / 1.1)), n or max(14, 2 * round(1.6 * (rx + rz)))
         def P(k, q):
             a, f = 2 * math.pi * q / n, (1 + min(0.32, 1.5 / max(rx, rz)) * (0.6 * h01(self.key, x, z, q % n) + 0.4 * h01(self.key, x, z, 'w', q % n // 3) - 0.5)) * max(abs(math.cos(2 * math.pi * q / n)), abs(math.sin(2 * math.pi * q / n))) ** -square
@@ -1160,6 +1170,8 @@ class Scene:
     def strip(self, pts, half, mat=MUD, hexa='#4f4435', lift=0.035, berm=0.0):
         """A track of wheels, feet or a wreck along pts [(x, z)]; berm = the earth that it pushed to its sides."""
         P = [np.array(p, float) for p in ds_dense(pts, 1.2)]
+        for p in P:
+            self.bare(*p, half + 0.5)
         prof = [(-1.45, -0.06), (-1.05, berm), (-0.72, lift), (0.0, lift), (0.72, lift), (1.05, berm), (1.45, -0.06)] if berm else [(-1.0, -0.05), (-0.75, lift), (0.75, lift), (1.0, -0.05)]
         rows = []
         for k, p in enumerate(P):
@@ -1193,6 +1205,7 @@ class Scene:
         self.c.clear.append([round(a - r, 2), round(b - r, 2), round(a + r, 2), round(b + r, 2)])
         self.c.trees[:] = [t for t in self.c.trees if math.hypot(t[1] - a, t[3] - b) > r]
         self.c.keep.points.append((a, b, r))
+        self.bare(x, z, r)
 
     def part(self):
         """No two faces in one plane: of two that look at each other the smaller one goes when it lies wholly in the other
