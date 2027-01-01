@@ -24,11 +24,13 @@ PICTURES
 
 `blender/build_detail.py`, `blender/detail_drone_mid.py`, `data/detail/drone/mid.json`, 26 files in `data/detail/spec/`, `tools/test_drone_mid.py`.
 
-Changed tiles: TILES
+Changed tiles: `11,1; 11,14; 12,7; 12,9; 12,10; 12,11; 12,12; 12,14; 12,15; 12,16; 13,6; 13,8; 13,9; 13,10; 13,11; 13,12; 13,13; 13,14; 13,15; 13,16`
 
 ## Checks
 
-CHECKS
+- `tools/check_detail.py` on GitHub for 24 tiles of the zone: 23 with 0 faults. The one fault (two splinters in a house number, tile 11,14) is repaired in `_text`.
+- The check `no way from the road to the door` needed a road in the tile. Tiles of fields have none: now people come over the open land.
+- `tools/test_drone_mid.py`: 24 scenes, 0 faults.
 
 ## Limits
 
