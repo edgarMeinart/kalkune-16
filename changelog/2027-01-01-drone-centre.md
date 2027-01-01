@@ -1,6 +1,6 @@
 # The flight over the centre of the map: 37 places and ways to 70 lonely houses
 
-Date: 2027-01-01. Pull request: PRLINK. Made for the new game.
+Date: 2027-01-01. Pull request: [#128](https://github.com/edgarMeinart/kalkune-16/pull/128). Made for the new game.
 
 The owner asked for a flight over the map as with a drone: take pictures, find what is wrong or empty, repair it, and add things that fit the time after the outbreak. This is the zone Centre, the tiles i = 14 to 16 (x −768 to 0). 51 pictures from 45 m over the ground in rows of 190 m, then pictures of each place from the air and from the eye of a player.
 
@@ -58,7 +58,23 @@ All of it is invented. Each place gives cover, a way or a place to search.
 
 Left before, right after, from the same points. Screenshots of the game.
 
-PICTURES
+![](img/2027-01-01-drone-centre/land.webp)
+
+The crop duster; the farm; the burnt farm; the hay barn.
+
+![](img/2027-01-01-drone-centre/people.webp)
+
+SOS on the meadow with the parachute; the common grave; the cross at the fork; the kiosk.
+
+![](img/2027-01-01-drone-centre/houses.webp)
+
+The stork nest at the lonely house; the herd camp; the bath house; the kitchen of the army.
+
+All pictures after are from the published page with the released tiles, except the crop duster: it is from an earlier state of the tiles.
+
+The streets of Nīderkūni and the village street, drawn in Blender with blocks for the houses and stand-in materials (no picture of the game, the graphics driver of the test computer hung):
+
+![](img/2027-01-01-drone-centre/streets.webp)
 
 ## Files
 
@@ -66,14 +82,18 @@ PICTURES
 - `data/detail/drone/centre.json`: what stands where, the trodden ground, the ways, the trees.
 - `blender/detail_drone.py`, `blender/detail_field.py`, `blender/detail_street.py`: the key `ground`.
 
-Changed tiles: `14,6;14,7;14,8;14,9;14,10;14,12;14,13;14,15;14,16;14,17;14,18;15,4;15,5;15,6;15,7;15,8;15,9;15,10;15,11;15,12;15,13;15,14;15,15;15,16;15,17;15,18;16,5;16,7;16,8;16,10;16,11;16,12;16,13;16,14;16,15;16,18;17,12;17,13`. The pull request has no `web/tiles.json` and no `web/public/detail.json`: the tiles of all zones go out together.
+Changed tiles: `14,6;14,7;14,8;14,9;14,10;14,12;14,13;14,15;14,16;14,17;14,18;15,4;15,5;15,6;15,7;15,8;15,9;15,10;15,11;15,12;15,13;15,14;15,15;15,16;15,17;15,18;16,5;16,7;16,8;16,10;16,11;16,12;16,13;16,14;16,15;16,18;17,12;17,13`. They went out with the tiles of all zones ([#126](https://github.com/edgarMeinart/kalkune-16/pull/126)).
 
 ## Checks
 
-CHECKS
+- `tools/check_detail.py`: 0 faults in each changed tile (GitHub: the run over all 319 tiles, then 12 of the 15 tiles of the last changes; 14,6, 15,6 and 15,8 on the test computer with `--only street`).
+- Each new thing: no two faces in one plane (3 mm), no face without an area.
+- Looked at: the published page after the release at 25 points, drawn by software on a computer of GitHub. At 6 of them the tiles were not complete, so the picture shows the sky or only roofs.
+- Not tried: a walk with the physics of the game through the new places, and the frame time.
 
 ## Limits
 
 - The new things do not fall and do not break. Only the parts of `detail_parts.glb` in the scenes do.
 - The ways go over the land of the map. No photo shows them.
 - The ploughed fields are nearly black from the air. Their picture is a material of the client, not of the tiles.
+- Of the last places (streets, village street) only the dropped things were seen in the game. New trees of the scan hide the two watch posts at the eye of a player. The ladders of the watch posts are not for climbing.
