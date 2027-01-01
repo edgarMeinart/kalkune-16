@@ -67,7 +67,7 @@ const toz = (empty) => ({
 });
 
 // ---- PPSh: the drum out below and a new one in; an open bolt is pulled back only after the last round
-const DRUM = { p: [-56, 168, -144], f: [0.62, 0.62, 0.48], n: [0.70, 0.02, 0.72], on: 'mag' }, UNDER = { p: [-14, 92, -52], f: [0.716, 0.697, -0.041], n: [0.1, 0.06, 0.99] };
+const DRUM = { p: [-56, 168, -144], f: [0.62, 0.62, 0.48], n: [0.70, 0.02, 0.72], on: 'mag' }, UNDER = { p: [-14, 119, -52], f: [0.94, 0.34, -0.041], n: [0.1, 0.06, 0.99] };
 const PP_KNOB = { p: [50, 92, 12], f: [-0.45, 0.85, -0.28], n: [-0.80, -0.52, -0.30], on: 'bolt' };
 const ppsh = (empty) => ({
   dur: 3.4, events: [[0.62, 'mag_out'], [1.95, 'mag_in'], ...(empty ? [[2.72, 'bolt']] : [])],
