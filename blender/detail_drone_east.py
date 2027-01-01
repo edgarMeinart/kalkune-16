@@ -750,7 +750,7 @@ def sprinkler(g):
     """One length of a wheel line that watered the fields of the kolkhoz, 12.6 m along x: the pipe is the axle of a wheel of 1.9 m."""
     R, y = 0.95, 0.93
     alu, rim = (0.46, 0.47, 0.47), (0.36, 0.33, 0.29)
-    g.rod((-6.3, y, 0), (6.3, y, 0), 0.065, METAL, alu, 8)
+    g.rod((-6.293, y, 0), (6.293, y, 0), 0.065, METAL, alu, 8)
     n = 14
     for x in (0.0,):
         for q in range(n):
@@ -769,8 +769,7 @@ def sprinkler(g):
     for x in (-4.2, 4.2):                                            # the nozzles hang on weights
         g.rod((x, y + 0.05, 0), (x, y + 0.34, 0), 0.016, METAL, alu, 5)
         g.rod((x - 0.10, y + 0.352, 0), (x + 0.10, y + 0.352, 0), 0.022, METAL, paint('#a58f55'), 6)
-    for x in (-6.28, 6.28):
-        g.rod((x - 0.05, y, 0), (x + 0.05, y, 0), 0.095, METAL, rim, 8)
+    g.rod((6.23, y, 0), (6.37, y, 0), 0.095, METAL, rim, 8)            # the coupling to the next length
 
 
 def windsock(g):
