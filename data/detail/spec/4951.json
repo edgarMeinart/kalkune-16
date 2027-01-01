@@ -33,7 +33,7 @@
  "features": [],
  "fence": {
   "type": "concrete",
-  "h": 2.0,
+  "h": 1.0,
   "colour": "#9a9a96",
   "setback": 4,
   "gate_u": 1.3

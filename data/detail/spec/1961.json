@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "boards_h",
-  "colour": "#e6e0c8",
+  "colour": "#ecebe6",
   "colour2": null,
   "wear": 1
  },
@@ -46,7 +46,7 @@
  "fence": {
   "type": "concrete",
   "h": 1.8,
-  "colour": "#e6e6e0",
+  "colour": "#f0f0ea",
   "setback": 2.0,
   "gate_u": -0.15
  },

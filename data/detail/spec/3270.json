@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#8f8f8a",
+  "colour": "#85847f",
   "colour2": "#6e5a45",
   "wear": 2
  },
@@ -26,7 +26,12 @@
   "mat": "slate",
   "colour": "#7a7a76",
   "ridge": "along",
-  "chimneys": 1
+  "chimneys": 1,
+  "fall": "right",
+  "chimney": {
+   "kind": "pipe",
+   "colour": "#30323a"
+  }
  },
  "frame_colour": "#ffffff",
  "nalichnik": false,
@@ -46,7 +51,7 @@
  "fence": {
   "type": "chainlink",
   "h": 1.6,
-  "colour": "#7a4a3a",
+  "colour": "#51463d",
   "setback": 1.5,
   "gate_u": 0.75
  },

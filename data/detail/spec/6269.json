@@ -18,7 +18,7 @@
   "mat": "plaster",
   "colour": "#c4c0ae",
   "colour2": null,
-  "wear": 3
+  "wear": 0
  },
  "plinth_h": 0.3,
  "roof": {
@@ -49,7 +49,7 @@
  ],
  "fence": {
   "type": "concrete",
-  "h": 1.1,
+  "h": 0.9,
   "colour": "#c8c6bc",
   "setback": 5,
   "gate_u": 0.5
@@ -76,15 +76,15 @@
     {
      "u": 0.08,
      "floor": 0,
-     "w": 1.2,
+     "w": 0.8,
      "h": 1.5,
      "sill": 0.9,
      "type": "two_sash"
     },
     {
-     "u": 0.12,
+     "u": 0.36,
      "floor": 0,
-     "w": 1,
+     "w": 0.8,
      "h": 1.5,
      "sill": 0.9,
      "type": "two_sash"
@@ -149,6 +149,7 @@
    "door": {
     "u": 0.5,
     "style": "panel",
+    "colour": "#4a2019",
     "canopy": true
    },
    "balcony": [],
@@ -265,6 +266,5 @@
    "dist": 13.1
   }
  ],
- "notes": [],
- "needs_review": true
+ "notes": []
 }

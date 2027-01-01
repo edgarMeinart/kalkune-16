@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "silicate",
-  "colour": "#c8b9a0",
+  "colour": "#c8c2b7",
   "colour2": "#a8695a",
   "wear": 2
  },
@@ -24,8 +24,8 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#6b6560",
-  "ridge": "along",
+  "colour": "#343331",
+  "ridge": "across",
   "chimneys": 2,
   "chimney": {
    "kind": "brick",
@@ -94,7 +94,7 @@
    "side": "left",
    "win": [
     {
-     "u": 0.1,
+     "u": 0.12,
      "floor": 0,
      "w": 1.2,
      "h": 1.4,
@@ -102,7 +102,7 @@
      "type": "two_sash"
     },
     {
-     "u": 0.25,
+     "u": 0.35,
      "floor": 0,
      "w": 1.2,
      "h": 1.4,
@@ -110,7 +110,7 @@
      "type": "two_sash"
     },
     {
-     "u": 0.55,
+     "u": 0.65,
      "floor": 0,
      "w": 1.4,
      "h": 1.4,
@@ -118,7 +118,7 @@
      "type": "plastic"
     },
     {
-     "u": 0.85,
+     "u": 0.9,
      "floor": 0,
      "w": 1.4,
      "h": 1.4,
@@ -284,5 +284,6 @@
  ],
  "notes": [
   "door on the back side: no photo shows one"
- ]
+ ],
+ "gable": null
 }

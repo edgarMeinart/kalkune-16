@@ -15,8 +15,8 @@
  "storeys": 1,
  "attic": true,
  "wall": {
-  "mat": "brick_red",
-  "colour": "#b5502f",
+  "mat": "boards_h",
+  "colour": "#d8cdb0",
   "colour2": "#d8d0bc",
   "wear": 1
  },
@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#5d605a",
+  "colour": "#7a2a35",
   "ridge": "across",
   "chimneys": 1
  },
@@ -96,11 +96,11 @@
      "type": "two_sash"
     },
     {
-     "u": 0.35,
+     "u": 0.5,
      "floor": 1,
-     "w": 1.2,
-     "h": 1.4,
-     "sill": 0.5,
+     "w": 0.7,
+     "h": 1.2,
+     "sill": 1.2,
      "type": "two_sash"
     }
    ],

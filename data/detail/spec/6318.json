@@ -198,5 +198,26 @@
  "notes": [
   "door on the left side: no photo shows one"
  ],
- "needs_review": true
+ "parts": [
+  {
+   "side": "left",
+   "u": 0.5,
+   "w": 4,
+   "d": 2.5,
+   "h": 2.3,
+   "inside": false,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#a9a69d"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ]
 }

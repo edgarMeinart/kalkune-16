@@ -45,6 +45,13 @@
    "kind": "bench",
    "side": "street",
    "u": 0.1
+  },
+  {
+   "kind": "dormer",
+   "side": "street",
+   "u": 0.6,
+   "w": 2.2,
+   "roof": "gable"
   }
  ],
  "fence": {

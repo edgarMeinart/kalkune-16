@@ -283,10 +283,7 @@
   }
  ],
  "notes": [],
- "gable": {
-  "mat": "plaster",
-  "colour": "#a9a496"
- },
+ "gable": null,
  "parts": [],
  "bare": []
 }

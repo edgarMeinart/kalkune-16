@@ -51,7 +51,7 @@
   "type": "sheet",
   "h": 1.6,
   "colour": "#6b4a56",
-  "setback": 4,
+  "setback": 0,
   "gate_u": 0.9
  },
  "plants": [

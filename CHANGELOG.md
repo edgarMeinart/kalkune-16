@@ -5,6 +5,8 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 ## 2027-01-01
 
 - Eight guns are modelled here: АКМ, СКС, the Mosin rifle with the PU, ТОЗ-34, Сайга-12, ППШ-41, ДП-27 and РГ-6, with their own poses and reloads of the arms. They are for the new game. [Details](changelog/2027-01-01-gun-models.md)
+- `blender/build_nest.py` makes the heavy machine gun of the sandbag nest for the new game: an NSV-12.7 on a welded pedestal with a steel shield. [Details](changelog/2027-01-01-nest.md)
+- 477 more houses of Grīva and Lower Kalkūni look more like their photos, and block `z5-h40` has real houses with rooms and yards. [Details](changelog/2027-01-01-town-photos.md)
 
 ## 2026-12-31
 

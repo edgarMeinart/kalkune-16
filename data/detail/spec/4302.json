@@ -120,6 +120,14 @@
      "h": 1.0,
      "sill": 0.9,
      "type": "attic"
+    },
+    {
+     "u": 0.5,
+     "floor": 1,
+     "w": 0.6,
+     "h": 1.0,
+     "sill": 0.9,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -250,7 +258,10 @@
   }
  ],
  "notes": [],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#8a4a32"
+ },
  "parts": [],
  "bare": []
 }

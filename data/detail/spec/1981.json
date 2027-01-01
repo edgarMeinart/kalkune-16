@@ -43,9 +43,9 @@
   }
  ],
  "fence": {
-  "type": "sheet",
-  "h": 1.6,
-  "colour": "#6f8f6a",
+  "type": "picket",
+  "h": 0.9,
+  "colour": "#52765a",
   "setback": 2,
   "gate_u": 0.25
  },

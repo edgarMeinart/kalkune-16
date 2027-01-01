@@ -88,7 +88,7 @@
     }
    ],
    "door": {
-    "u": 0.45,
+    "u": 0.65,
     "style": "board",
     "canopy": true
    },
@@ -192,5 +192,27 @@
    "dist": 15.8
   }
  ],
- "notes": []
+ "notes": [],
+ "parts": [
+  {
+   "side": "street",
+   "u": 0.45,
+   "w": 1.2,
+   "d": 0.8,
+   "h": 2.3,
+   "inside": true,
+   "open": false,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#b3a58f"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ]
 }

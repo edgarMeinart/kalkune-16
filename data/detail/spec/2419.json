@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "felt",
-  "colour": "#2f4a3c",
+  "colour": "#3d4a40",
   "ridge": "along",
   "chimneys": 1,
   "peak": 0.55
@@ -184,7 +184,10 @@
   "door on the right side: no photo shows one",
   "right: window at u 0.75, floor 0 left out (no room)"
  ],
- "gable": null,
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#6b5a4a"
+ },
  "parts": [],
  "bare": []
 }

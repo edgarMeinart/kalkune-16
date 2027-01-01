@@ -16,7 +16,7 @@
  "attic": false,
  "wall": {
   "mat": "brick_red",
-  "colour": "#a8745c",
+  "colour": "#c48a62",
   "colour2": null,
   "wear": 2
  },
@@ -24,7 +24,7 @@
  "roof": {
   "shape": "hip",
   "mat": "slate",
-  "colour": "#5a5f5c",
+  "colour": "#3f4442",
   "ridge": "along",
   "chimneys": 1
  },

@@ -26,7 +26,7 @@
   "mat": "slate",
   "colour": "#4a4a40",
   "ridge": "along",
-  "chimneys": 2
+  "chimneys": 1
  },
  "frame_colour": "#f4f4f4",
  "nalichnik": false,
@@ -54,8 +54,8 @@
  ],
  "fence": {
   "type": "sheet",
-  "h": 1.6,
-  "colour": "#3f7a3f",
+  "h": 1.0,
+  "colour": "#4d8c62",
   "setback": 2,
   "gate_u": 0.4
  },
@@ -79,7 +79,7 @@
    "side": "street",
    "win": [
     {
-     "u": 0.62,
+     "u": 0.72,
      "floor": 0,
      "w": 1.5,
      "h": 1.3,
@@ -95,11 +95,7 @@
      "type": "two_sash"
     }
    ],
-   "door": {
-    "u": 0.3,
-    "style": "glazed",
-    "canopy": true
-   },
+   "door": null,
    "balcony": [],
    "inferred": false
   },

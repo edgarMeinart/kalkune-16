@@ -24,7 +24,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#8a8884",
+  "colour": "#5a5a58",
   "ridge": "along",
   "chimneys": 1
  },
@@ -40,7 +40,7 @@
  "fence": {
   "type": "brick_posts",
   "h": 1.3,
-  "colour": "#8a8378",
+  "colour": "#7d7568",
   "setback": 4,
   "gate_u": 1.1
  },
@@ -70,6 +70,14 @@
      "h": 1.4,
      "sill": 0.9,
      "type": "two_sash"
+    },
+    {
+     "u": 0.78,
+     "floor": 1,
+     "w": 0.9,
+     "h": 1.0,
+     "sill": 0.8,
+     "type": "attic"
     }
    ],
    "door": null,
@@ -156,5 +164,6 @@
  "notes": [
   "door on the left side: no photo shows one",
   "left: window at u 0.75, floor 0 left out (no room)"
- ]
+ ],
+ "gable": null
 }

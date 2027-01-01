@@ -86,13 +86,17 @@
     {
      "u": 0.5,
      "floor": 1,
-     "w": 1.0,
+     "w": 1.4,
      "h": 1.2,
      "sill": 0.9,
      "type": "attic"
     }
    ],
-   "door": null,
+   "door": {
+    "u": 0.82,
+    "style": "board",
+    "canopy": true
+   },
    "balcony": [],
    "inferred": false
   },

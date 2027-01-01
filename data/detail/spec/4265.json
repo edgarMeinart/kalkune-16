@@ -17,7 +17,7 @@
  "wall": {
   "mat": "plaster",
   "colour": "#a9a8a2",
-  "colour2": "#6fb870",
+  "colour2": null,
   "wear": 1
  },
  "plinth_h": 0.4,
@@ -26,7 +26,11 @@
   "mat": "slate",
   "colour": "#3a3d40",
   "ridge": "along",
-  "chimneys": 2
+  "chimneys": 2,
+  "chimney": {
+   "kind": "brick",
+   "colour": "#a55b3d"
+  }
  },
  "frame_colour": "#a0622e",
  "nalichnik": false,

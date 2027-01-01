@@ -222,5 +222,9 @@
    "win": [],
    "door": null
   }
- ]
+ ],
+ "gable": {
+  "mat": "boards_v",
+  "colour": "#7a4935"
+ }
 }

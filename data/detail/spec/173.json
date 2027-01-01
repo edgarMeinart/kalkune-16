@@ -49,7 +49,7 @@
  ],
  "fence": {
   "type": "chainlink",
-  "h": 1.2,
+  "h": 1.0,
   "colour": "#1f6b3a",
   "setback": 3,
   "gate_u": 0.3
