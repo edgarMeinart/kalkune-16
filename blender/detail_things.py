@@ -605,7 +605,8 @@ def place(R, F, keep, inst, deco, col, extras):
         elif kind in ('guardrail', 'railing'):
             _run(P, keep, F, t, 'beam' if kind == 'guardrail' else 'railing', put)
         elif kind == 'bus_shelter':
-            put('shelter', x, z, yaw, r=1.8)
+            if all(math.hypot(x - q[0], z - q[2]) > 7.0 for q in inst.get('shelter', ())):          # one shelter, seen from several photos
+                put('shelter', x, z, yaw, r=1.8)
         elif kind in ('bin', 'bench'):
             if keep.house(np.array([[x, z]]), 0.45).any():           # in a wall or on the steps of a door
                 continue

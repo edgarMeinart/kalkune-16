@@ -20,7 +20,7 @@ jobs:
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'E'
           import json
-          t = open('tiles.txt').read().split(); n = min(20, len(t))
+          t = open('tiles.txt').read().split(); n = min(14, len(t))
           print('parts=' + json.dumps([' '.join(t[k::n]) for k in range(n)]))
           E
   build:
@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 20
+      max-parallel: 14
       matrix:
         part: ${{ fromJson(needs.plan.outputs.parts) }}
     env: { OMP_NUM_THREADS: '1', OPENBLAS_NUM_THREADS: '1', GH_TOKEN: '${{ github.token }}' }
@@ -49,7 +49,7 @@ jobs:
         run: |
           export PATH="$GITHUB_WORKSPACE/blender:$PATH"; mkdir -p data/glb/detail ../logs; B="blender -b --factory-startup --python-exit-code 1"
           one() { n=${1/,/_}; $B -P blender/build_detail.py -- --tiles $1 > ../logs/build_$n.log 2>&1; echo $? > ../logs/build_$n.code; $B -P tools/check_detail.py -- --tiles $1 > ../logs/check_$n.log 2>&1; echo $? > ../logs/check_$n.code; echo "$1 build $(cat ../logs/build_$n.code) check $(cat ../logs/check_$n.code)"; }
-          export -f one; export B; printf '%s\n' $PART | xargs -P3 -I{} bash -c 'one {}'
+          export -f one; export B; printf '%s\n' $PART | xargs -P4 -I{} bash -c 'one {}'
           ! cat ../logs/build_*.code | grep -qv '^0$'      # a tile that was not built is a fault of the run; the faults of a check are in the logs
         env: { PART: '${{ matrix.part }}' }
       - uses: actions/upload-artifact@v4

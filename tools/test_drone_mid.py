@@ -26,8 +26,12 @@ class River:
         return dict(sd=P[:, 1] + 3.0, level=np.full(len(P), -0.6), half=np.full(len(P), 12.0))
 
 
+def nowhere(P, gap):
+    return np.zeros(len(P), bool)
+
+
 def built(row):
-    c = SimpleNamespace(tile=(0, 0), F=Slope(), R=SimpleNamespace(waters=River()), inst={}, trees=[], clear=[], faults=[], keep=SimpleNamespace(points=[]), soil=ds.Shape(), deco=ds.Shape(), col=ds.Shape())
+    c = SimpleNamespace(tile=(0, 0), F=Slope(), R=SimpleNamespace(waters=River()), inst={}, trees=[], clear=[], faults=[], keep=SimpleNamespace(points=[], house=nowhere, road=nowhere), soil=ds.Shape(), deco=ds.Shape(), col=ds.Shape())
     s = mid.Scene(c, row)
     mid.SCENES[row['scene']](s)
     s.done()

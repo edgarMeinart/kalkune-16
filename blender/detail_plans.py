@@ -1524,8 +1524,8 @@ def _snap_axis(vals, lo, hi):
     return out
 
 
-def _fill_walls(rooms, inner):
-    """The partitions between explicit rooms: the uncovered part of the interior in long rectangles; or an error."""
+def _fill_walls(rooms, inner, most=T_IN):
+    """The partitions between explicit rooms (at most `most` thick): the uncovered part of the interior in long rectangles; or an error."""
     us = sorted({inner[0], inner[2]} | {x for q in rooms for x in (q[0], q[2])})
     vs = sorted({inner[1], inner[3]} | {x for q in rooms for x in (q[1], q[3])})
     nu, nv = len(us) - 1, len(vs) - 1
@@ -1551,7 +1551,7 @@ def _fill_walls(rooms, inner):
         if not best:
             return out, None
         _, q, r, axis = best
-        if (r[3] - r[1] if axis == 'u' else r[2] - r[0]) > T_IN + 0.01 and min(r[2] - r[0], r[3] - r[1]) > T_IN + 0.01:
+        if (r[3] - r[1] if axis == 'u' else r[2] - r[0]) > most + 0.01 and min(r[2] - r[0], r[3] - r[1]) > most + 0.01:
             return out, f'no room covers u {r[0]:.2f}..{r[2]:.2f}, v {r[1]:.2f}..{r[3]:.2f}'
         for i in range(q[0], q[2]):
             for j in range(q[1], q[3]):
