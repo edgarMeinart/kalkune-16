@@ -6,7 +6,8 @@ import numpy as np
 
 from . import clips as K, quat as Q
 from .glb import DOWN, Glb
-from .motion import FPS, Rig
+from .motion import FPS, Rig, ease
+from .support import Floor, POSES, gather
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CACHE = os.path.join(ROOT, 'data', 'glb', 'zombies')
@@ -77,14 +78,19 @@ def patch(g):
 
 
 class Skin:
-    """The points of the middle levels, to find the lowest one in a pose."""
+    """Points of the middle or near levels or of a named mesh."""
 
-    def __init__(self, g, rig, skip=()):
+    def __init__(self, g, rig, skip=(), mesh=None, near=False):
         self.rig = rig
         P, J, W = [], [], []
         up = Q.conj(DOWN)
         for n in g.nodes:
-            if 'mesh' not in n or not n['name'].endswith('_1') or any(s in n['name'] for s in skip):
+            if 'mesh' not in n or any(s in n['name'] for s in skip):
+                continue
+            match = n['name'] == mesh if mesh else n['name'].endswith('_1')
+            if near:
+                match = not n['name'].endswith(('_1', '_2'))
+            if not match:
                 continue
             a = g.j['meshes'][n['mesh']]['primitives'][0]['attributes']
             names = [g.nodes[j]['name'] for j in g.j['skins'][n['skin']]['joints']]
@@ -101,6 +107,19 @@ class Skin:
         for i, f in enumerate(fr):
             out[i] = ((H[f][self.j] + Q.rot(c.G[f][self.j], off)) * self.w[..., None]).sum(1)
         return out
+
+    def heights(self, c, h=None, ids=slice(None)):
+        """Vertical component of skinning for all frames, without building XYZ arrays."""
+        if h is None:
+            h = c.heads()
+        up = Q.rot(Q.conj(c.G), np.array([0., 0., 1.]))
+        shift = h[:, :, 2] - np.einsum('tib,ib->ti', up, self.rig.head)
+        p, j, w = self.p[ids], self.j[ids], self.w[ids]
+        z = np.zeros((c.n, len(p)))
+        for k in range(4):
+            i = j[:, k]
+            z += (np.einsum('tib,ib->ti', up[:, i], p) + shift[:, i]) * w[:, k]
+        return z
 
     def lowest(self, c, skip=None, only=None):
         """The height of the lowest points in each frame, without the skin of the bones `skip` or with that of `only`."""
@@ -122,6 +141,22 @@ def rig_of(g):
     return Rig(bones, par, pos, pos), node, R, T
 
 
+def tracks(g, c, rig, node, R, T):
+    """The turns of the bones as the nodes of the file have them [frames, bones, xyzw], and the place of the pelvis [frames, 3]."""
+    world = {b: Q.mul(c.G[:, i], R[node[b]]) for i, b in enumerate(rig.bones)}
+    H, turns, place = c.heads(), [], None
+    for i, b in enumerate(rig.bones):
+        p = g.parent.get(node[b])
+        P = world.get(g.nodes[p]['name']) if p is not None else None
+        if P is None:
+            P = R[p] if p is not None else Q.conj(DOWN)[None]
+        turns.append(Q.steady(Q.unit(Q.mul(Q.conj(P), world[b])))[:, [1, 2, 3, 0]])
+        if b == 'pelvis':
+            base = T[p] if rig.par[i] < 0 else H[:, rig.par[i]]
+            place = Q.rot(Q.conj(P), H[:, i] - base)
+    return np.stack(turns, 1), place
+
+
 def inject(g, clips, rig, node, R, T):
     anims = []
     times = {}
@@ -133,24 +168,17 @@ def inject(g, clips, rig, node, R, T):
         def track(bone, path, arr, kind):
             an['samplers'].append(dict(input=times[c.n], interpolation='LINEAR', output=g.add(arr, kind)))
             an['channels'].append(dict(sampler=len(an['samplers']) - 1, target=dict(node=node[bone], path=path)))
-        world = {b: Q.mul(c.G[:, i], R[node[b]]) for i, b in enumerate(rig.bones)}
-        H = c.heads()
+        turns, place = tracks(g, c, rig, node, R, T)
         for i, b in enumerate(rig.bones):
-            p = g.parent.get(node[b])
-            P = world.get(g.nodes[p]['name']) if p is not None else None
-            if P is None:
-                P = R[p] if p is not None else Q.conj(DOWN)[None]
-            q = Q.steady(Q.unit(Q.mul(Q.conj(P), world[b])))
             if b != 'Root':
-                track(b, 'rotation', q[:, [1, 2, 3, 0]], 'VEC4')
+                track(b, 'rotation', turns[:, i], 'VEC4')
             if b == 'pelvis':
-                base = T[p] if rig.par[i] < 0 else H[:, rig.par[i]]
-                track(b, 'translation', Q.rot(Q.conj(P), H[:, i] - base), 'VEC3')
+                track(b, 'translation', place, 'VEC3')
         anims.append(an)
     g.j['animations'] = anims
 
 
-def meshes(rig, looks):
+def meshes(rig, looks, *, cache_as=None):
     """Exports the meshes of a rig (in Blender) to <cache>/mesh_<rig>.glb."""
     import bpy
 
@@ -164,7 +192,7 @@ def meshes(rig, looks):
             o.parent = arm
             o.modifiers.new('armature', 'ARMATURE').object = arm
             obs.append(o)
-    path = os.path.join(CACHE, f'mesh_{rig}.glb')
+    path = os.path.join(CACHE, f'mesh_{cache_as or rig}.glb')
     export(path, obs, arm)
     for b in (bpy.data.images, bpy.data.materials):
         for d in list(b):
@@ -172,15 +200,47 @@ def meshes(rig, looks):
     return path
 
 
-def animate(rig):
+def ground(g, r, clips):
+    """Fit the near skin without opening seams or disturbing planted gaits."""
+    if not any(name in clips for name in POSES):
+        return
+    floor = Floor(Skin(g, r, near=True))
+    seams = {'GetUpBack': ('LieBack', 'Idle1'), 'GetUpFront': ('LieFront', 'Idle1'),
+             'FallCrawl': ('Idle1', 'CrawlIdle'), 'CrawlAttack': ('CrawlIdle', 'CrawlIdle'),
+             'LeapLand': (None, 'Idle1'), 'DigOut': (None, 'Idle1')}
+    for name in (*POSES, 'DigOut'):
+        if name not in clips:
+            continue
+        c = clips[name]
+        fixed = np.zeros(c.n, bool)
+        if name in seams:
+            start, end = seams[name]
+            for at, target, t in ((0, start, c.t), (-1, end, 1 - c.t)):
+                if target in clips:
+                    c.blend(clips[target].frame(0, c.n), 1 - ease(t / .076))
+                    fixed[at] = True
+        if name != 'DigOut':
+            floor.fit(c, fixed, name in ('LieBack', 'LieFront'))
+            if hasattr(c, 'palms'):
+                floor.palms(c, fixed)
+
+
+def animate(rig, only=(), *, name=None, adjust=None, output=RAW):
     """Adds the clips to the exported meshes (no Blender needed). Returns the part of zombies_meta.json."""
-    g = Glb(os.path.join(CACHE, f'mesh_{rig}.glb'))
+    name = name or rig
+    g = Glb(os.path.join(CACHE, f'mesh_{name}.glb'))
     patch(g)
     r, node, R, T = rig_of(g)
     skin = Skin(g, r, ('siren_hair',))
-    clips = K.Maker(r, rig, skin).make()
+    maker = K.Maker(r, rig, skin)
+    clips = maker.make(only)
+    if adjust:
+        adjust(maker, clips)
+    ground(g, r, clips)
+    if 'Leap' in clips and 'LeapLand' in clips and not getattr(clips['Leap'], 'lands', False):
+        gather(clips['Leap'], clips['LeapLand'], lunge=name == 'thin')
     inject(g, clips, r, node, R, T)
-    g.save(os.path.join(RAW, f'zombies_{rig}.glb'))
+    g.save(os.path.join(output, f'zombies_{name}.glb'))
     top = {}
     for n in g.nodes:
         if 'mesh' in n:

@@ -8,9 +8,9 @@
    ],
    "h": 1.79,
    "tris": [
-    12768,
-    3497,
-    1090
+    13706,
+    3499,
+    1100
    ],
    "r": 0.28
   },
@@ -22,9 +22,9 @@
    ],
    "h": 1.8,
    "tris": [
-    11856,
-    3491,
-    1076
+    13302,
+    3436,
+    1056
    ],
    "r": 0.28
   },
@@ -36,9 +36,9 @@
    ],
    "h": 1.79,
    "tris": [
-    11892,
+    12630,
     3499,
-    1099
+    1100
    ],
    "r": 0.28
   },
@@ -50,9 +50,9 @@
    ],
    "h": 1.8,
    "tris": [
-    12257,
-    3497,
-    1087
+    13873,
+    3403,
+    1077
    ],
    "r": 0.32
   },
@@ -64,9 +64,9 @@
    ],
    "h": 1.79,
    "tris": [
-    11440,
-    3498,
-    1087
+    13298,
+    3431,
+    1072
    ],
    "r": 0.32
   },
@@ -78,9 +78,9 @@
    ],
    "h": 1.78,
    "tris": [
-    12410,
-    3498,
-    1064
+    13927,
+    3497,
+    1098
    ],
    "r": 0.32
   },
@@ -92,9 +92,9 @@
    ],
    "h": 1.83,
    "tris": [
-    11327,
-    3498,
-    1094
+    13853,
+    3404,
+    1075
    ],
    "r": 0.32
   },
@@ -106,9 +106,9 @@
    ],
    "h": 1.79,
    "tris": [
-    12180,
-    3489,
-    1078
+    13780,
+    3458,
+    1064
    ],
    "r": 0.32
   },
@@ -120,9 +120,9 @@
    ],
    "h": 1.82,
    "tris": [
-    13352,
-    3485,
-    1050
+    13342,
+    3472,
+    1059
    ],
    "r": 0.32
   },
@@ -134,9 +134,9 @@
    ],
    "h": 1.7,
    "tris": [
-    11543,
-    3496,
-    1095
+    12793,
+    3454,
+    1086
    ],
    "r": 0.28
   },
@@ -149,9 +149,9 @@
    ],
    "h": 1.72,
    "tris": [
-    12347,
-    3498,
-    1097
+    13468,
+    3440,
+    1069
    ],
    "r": 0.28
   },
@@ -163,9 +163,9 @@
    ],
    "h": 1.7,
    "tris": [
-    13204,
-    3497,
-    1095
+    12737,
+    3496,
+    1097
    ],
    "r": 0.28
   },
@@ -177,9 +177,9 @@
    ],
    "h": 1.78,
    "tris": [
-    12355,
-    3496,
-    1072
+    13178,
+    3443,
+    1081
    ],
    "r": 0.46
   },
@@ -191,9 +191,9 @@
    ],
    "h": 1.76,
    "tris": [
-    13148,
-    3494,
-    1099
+    13779,
+    3499,
+    1100
    ],
    "r": 0.46
   },
@@ -205,9 +205,9 @@
    ],
    "h": 2.44,
    "tris": [
-    14330,
-    4192,
-    1292
+    13891,
+    4199,
+    1290
    ],
    "r": 0.75
   },
@@ -219,9 +219,9 @@
    ],
    "h": 2.12,
    "tris": [
-    13884,
-    4000,
-    1297
+    14182,
+    3998,
+    1298
    ],
    "r": 0.4
   },
@@ -233,11 +233,176 @@
    ],
    "h": 2.07,
    "tris": [
-    14338,
-    4199,
-    1276
+    14270,
+    4190,
+    1268
    ],
    "r": 0.85
+  },
+  {
+   "id": "sprinter",
+   "rig": "sprinter",
+   "kinds": [
+    "sprinter"
+   ],
+   "source": "thin",
+   "h": 1.8,
+   "r": 0.28,
+   "tris": [
+    13965,
+    3426,
+    1045
+   ]
+  },
+  {
+   "id": "jumper",
+   "rig": "jumper",
+   "kinds": [
+    "jumper"
+   ],
+   "source": "thin",
+   "h": 1.78,
+   "r": 0.28,
+   "tris": [
+    13099,
+    3483,
+    1072
+   ]
+  },
+  {
+   "id": "frog",
+   "rig": "frog",
+   "kinds": [
+    "frog"
+   ],
+   "source": "thin",
+   "h": 1.78,
+   "r": 0.28,
+   "tris": [
+    13405,
+    3473,
+    1020
+   ]
+  },
+  {
+   "id": "vomit",
+   "rig": "vomit",
+   "kinds": [
+    "vomit"
+   ],
+   "source": "fat",
+   "h": 1.78,
+   "r": 0.46,
+   "tris": [
+    13813,
+    3435,
+    1047
+   ]
+  },
+  {
+   "id": "gas",
+   "rig": "gas",
+   "kinds": [
+    "gas"
+   ],
+   "source": "fat",
+   "h": 1.76,
+   "r": 0.46,
+   "tris": [
+    13181,
+    3426,
+    1013
+   ]
+  },
+  {
+   "id": "sharkhead",
+   "rig": "sharkhead",
+   "kinds": [
+    "sharkhead"
+   ],
+   "source": "thin",
+   "h": 1.79,
+   "r": 0.28,
+   "tris": [
+    13467,
+    3430,
+    978
+   ]
+  },
+  {
+   "id": "chainsawhead",
+   "rig": "chainsawhead",
+   "kinds": [
+    "chainsawhead"
+   ],
+   "source": "avg",
+   "h": 2.09,
+   "r": 0.32,
+   "tris": [
+    13377,
+    3420,
+    971
+   ]
+  },
+  {
+   "id": "pinhead",
+   "rig": "pinhead",
+   "kinds": [
+    "pinhead"
+   ],
+   "source": "brute",
+   "h": 2.5,
+   "r": 0.75,
+   "tris": [
+    12391,
+    4167,
+    1201
+   ]
+  },
+  {
+   "id": "succubus",
+   "rig": "succubus",
+   "kinds": [
+    "succubus"
+   ],
+   "source": "fem",
+   "h": 1.93,
+   "r": 0.28,
+   "tris": [
+    13484,
+    3435,
+    1032
+   ]
+  },
+  {
+   "id": "incubus",
+   "rig": "incubus",
+   "kinds": [
+    "incubus"
+   ],
+   "source": "avg",
+   "h": 1.85,
+   "r": 0.32,
+   "tris": [
+    13442,
+    3410,
+    1014
+   ]
+  },
+  {
+   "id": "witch",
+   "rig": "witch",
+   "kinds": [
+    "witch"
+   ],
+   "source": "fem",
+   "h": 1.84,
+   "r": 0.28,
+   "tris": [
+    13611,
+    3442,
+    980
+   ]
   }
  ],
  "clips": {
@@ -1214,6 +1379,1505 @@
     "dur": 1.4,
     "loop": true,
     "speed": 0.959
+   }
+  },
+  "sprinter": {
+   "Idle1": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "Idle2": {
+    "dur": 4.0,
+    "loop": true
+   },
+   "Walk1": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.224
+   },
+   "Walk2": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.531
+   },
+   "Walk3": {
+    "dur": 1.0,
+    "loop": true,
+    "speed": 1.326
+   },
+   "Run1": {
+    "dur": 0.6,
+    "loop": true,
+    "speed": 4.694
+   },
+   "Run2": {
+    "dur": 0.5667,
+    "loop": true,
+    "speed": 5.306
+   },
+   "Crawl": {
+    "dur": 1.2,
+    "loop": true,
+    "speed": 0.867
+   },
+   "CrawlIdle": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "AttackR": {
+    "dur": 1.1333,
+    "loop": false,
+    "hit": 0.57
+   },
+   "AttackL": {
+    "dur": 1.1333,
+    "loop": false,
+    "hit": 0.57
+   },
+   "AttackBoth": {
+    "dur": 1.2667,
+    "loop": false,
+    "hit": 0.627
+   },
+   "Bite": {
+    "dur": 1.2667,
+    "loop": false,
+    "hit": 0.589
+   },
+   "CrawlAttack": {
+    "dur": 1.2,
+    "loop": false,
+    "hit": 0.588
+   },
+   "Bash": {
+    "dur": 1.0333,
+    "loop": true,
+    "hit": 0.261
+   },
+   "Scream": {
+    "dur": 2.2,
+    "loop": false,
+    "hit": 0.55
+   },
+   "LieBack": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "LieFront": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "GetUpBack": {
+    "dur": 2.4,
+    "loop": false
+   },
+   "GetUpFront": {
+    "dur": 2.5,
+    "loop": false
+   },
+   "DigOut": {
+    "dur": 3.4,
+    "loop": false
+   },
+   "Hide": {
+    "dur": 3.4,
+    "loop": true
+   },
+   "Leap": {
+    "dur": 0.8,
+    "loop": true
+   },
+   "LeapLand": {
+    "dur": 1.0,
+    "loop": false
+   },
+   "Stagger": {
+    "dur": 1.2,
+    "loop": false
+   },
+   "FallCrawl": {
+    "dur": 1.4,
+    "loop": false
+   },
+   "Eat": {
+    "dur": 3.2,
+    "loop": true
+   },
+   "HitChest": {
+    "dur": 0.4667,
+    "loop": false
+   },
+   "HitHead": {
+    "dur": 0.5,
+    "loop": false
+   }
+  },
+  "jumper": {
+   "Idle1": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "Idle2": {
+    "dur": 4.0,
+    "loop": true
+   },
+   "Walk1": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.224
+   },
+   "Walk2": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.531
+   },
+   "Walk3": {
+    "dur": 1.0,
+    "loop": true,
+    "speed": 1.326
+   },
+   "Run1": {
+    "dur": 0.6,
+    "loop": true,
+    "speed": 4.694
+   },
+   "Run2": {
+    "dur": 0.5667,
+    "loop": true,
+    "speed": 5.306
+   },
+   "Crawl": {
+    "dur": 1.2,
+    "loop": true,
+    "speed": 0.867
+   },
+   "CrawlIdle": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "AttackR": {
+    "dur": 1.1333,
+    "loop": false,
+    "hit": 0.57
+   },
+   "AttackL": {
+    "dur": 1.1333,
+    "loop": false,
+    "hit": 0.57
+   },
+   "AttackBoth": {
+    "dur": 1.2667,
+    "loop": false,
+    "hit": 0.627
+   },
+   "Bite": {
+    "dur": 1.2667,
+    "loop": false,
+    "hit": 0.589
+   },
+   "CrawlAttack": {
+    "dur": 1.2,
+    "loop": false,
+    "hit": 0.588
+   },
+   "Bash": {
+    "dur": 1.0333,
+    "loop": true,
+    "hit": 0.261
+   },
+   "Scream": {
+    "dur": 2.2,
+    "loop": false,
+    "hit": 0.55
+   },
+   "LieBack": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "LieFront": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "GetUpBack": {
+    "dur": 2.4,
+    "loop": false
+   },
+   "GetUpFront": {
+    "dur": 2.5,
+    "loop": false
+   },
+   "DigOut": {
+    "dur": 3.4,
+    "loop": false
+   },
+   "Hide": {
+    "dur": 3.4,
+    "loop": true
+   },
+   "Leap": {
+    "dur": 0.8,
+    "loop": true
+   },
+   "LeapLand": {
+    "dur": 1.0,
+    "loop": false
+   },
+   "Stagger": {
+    "dur": 1.2,
+    "loop": false
+   },
+   "FallCrawl": {
+    "dur": 1.4,
+    "loop": false
+   },
+   "Eat": {
+    "dur": 3.2,
+    "loop": true
+   },
+   "HitChest": {
+    "dur": 0.4667,
+    "loop": false
+   },
+   "HitHead": {
+    "dur": 0.5,
+    "loop": false
+   }
+  },
+  "frog": {
+   "Idle1": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "Idle2": {
+    "dur": 4.0,
+    "loop": true
+   },
+   "Walk1": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.224
+   },
+   "Walk2": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.531
+   },
+   "Walk3": {
+    "dur": 1.0,
+    "loop": true,
+    "speed": 1.326
+   },
+   "Run1": {
+    "dur": 0.6,
+    "loop": true,
+    "speed": 4.694
+   },
+   "Run2": {
+    "dur": 0.5667,
+    "loop": true,
+    "speed": 5.306
+   },
+   "Crawl": {
+    "dur": 1.2,
+    "loop": true,
+    "speed": 0.867
+   },
+   "CrawlIdle": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "AttackR": {
+    "dur": 1.1333,
+    "loop": false,
+    "hit": 0.57
+   },
+   "AttackL": {
+    "dur": 1.1333,
+    "loop": false,
+    "hit": 0.57
+   },
+   "AttackBoth": {
+    "dur": 1.2667,
+    "loop": false,
+    "hit": 0.627
+   },
+   "Bite": {
+    "dur": 1.2667,
+    "loop": false,
+    "hit": 0.589
+   },
+   "CrawlAttack": {
+    "dur": 1.2,
+    "loop": false,
+    "hit": 0.588
+   },
+   "Bash": {
+    "dur": 1.0333,
+    "loop": true,
+    "hit": 0.261
+   },
+   "Scream": {
+    "dur": 2.2,
+    "loop": false,
+    "hit": 0.55
+   },
+   "LieBack": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "LieFront": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "GetUpBack": {
+    "dur": 2.4,
+    "loop": false
+   },
+   "GetUpFront": {
+    "dur": 2.5,
+    "loop": false
+   },
+   "DigOut": {
+    "dur": 3.4,
+    "loop": false
+   },
+   "Hide": {
+    "dur": 3.4,
+    "loop": true
+   },
+   "Leap": {
+    "dur": 0.8,
+    "loop": true
+   },
+   "LeapLand": {
+    "dur": 1.0,
+    "loop": false
+   },
+   "Stagger": {
+    "dur": 1.2,
+    "loop": false
+   },
+   "FallCrawl": {
+    "dur": 1.4,
+    "loop": false
+   },
+   "Eat": {
+    "dur": 3.2,
+    "loop": true
+   },
+   "HitChest": {
+    "dur": 0.4667,
+    "loop": false
+   },
+   "HitHead": {
+    "dur": 0.5,
+    "loop": false
+   }
+  },
+  "vomit": {
+   "Idle1": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "Idle2": {
+    "dur": 4.0,
+    "loop": true
+   },
+   "Walk1": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.021
+   },
+   "Walk2": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.277
+   },
+   "Walk3": {
+    "dur": 1.0,
+    "loop": true,
+    "speed": 1.106
+   },
+   "Run1": {
+    "dur": 0.6,
+    "loop": true,
+    "speed": 4.606
+   },
+   "Run2": {
+    "dur": 0.5667,
+    "loop": true,
+    "speed": 5.207
+   },
+   "Crawl": {
+    "dur": 1.2,
+    "loop": true,
+    "speed": 0.851
+   },
+   "CrawlIdle": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "AttackR": {
+    "dur": 1.3667,
+    "loop": false,
+    "hit": 0.69
+   },
+   "AttackL": {
+    "dur": 1.3667,
+    "loop": false,
+    "hit": 0.69
+   },
+   "AttackBoth": {
+    "dur": 1.5667,
+    "loop": false,
+    "hit": 0.759
+   },
+   "Bite": {
+    "dur": 1.5667,
+    "loop": false,
+    "hit": 0.713
+   },
+   "CrawlAttack": {
+    "dur": 1.2,
+    "loop": false,
+    "hit": 0.588
+   },
+   "Bash": {
+    "dur": 1.2667,
+    "loop": true,
+    "hit": 0.316
+   },
+   "Scream": {
+    "dur": 2.2,
+    "loop": false,
+    "hit": 0.55
+   },
+   "LieBack": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "LieFront": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "GetUpBack": {
+    "dur": 2.4,
+    "loop": false
+   },
+   "GetUpFront": {
+    "dur": 2.5,
+    "loop": false
+   },
+   "DigOut": {
+    "dur": 3.4,
+    "loop": false
+   },
+   "Hide": {
+    "dur": 3.4,
+    "loop": true
+   },
+   "Leap": {
+    "dur": 0.8,
+    "loop": true
+   },
+   "LeapLand": {
+    "dur": 1.0,
+    "loop": false
+   },
+   "Stagger": {
+    "dur": 1.2,
+    "loop": false
+   },
+   "FallCrawl": {
+    "dur": 1.4,
+    "loop": false
+   },
+   "Eat": {
+    "dur": 3.2,
+    "loop": true
+   },
+   "HitChest": {
+    "dur": 0.4667,
+    "loop": false
+   },
+   "HitHead": {
+    "dur": 0.5,
+    "loop": false
+   },
+   "Spit": {
+    "dur": 1.8,
+    "loop": false,
+    "hit": 1.0
+   },
+   "BellyWalk": {
+    "dur": 1.4,
+    "loop": true,
+    "speed": 0.901
+   }
+  },
+  "gas": {
+   "Idle1": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "Idle2": {
+    "dur": 4.0,
+    "loop": true
+   },
+   "Walk1": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.021
+   },
+   "Walk2": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.277
+   },
+   "Walk3": {
+    "dur": 1.0,
+    "loop": true,
+    "speed": 1.106
+   },
+   "Run1": {
+    "dur": 0.6,
+    "loop": true,
+    "speed": 4.606
+   },
+   "Run2": {
+    "dur": 0.5667,
+    "loop": true,
+    "speed": 5.207
+   },
+   "Crawl": {
+    "dur": 1.2,
+    "loop": true,
+    "speed": 0.851
+   },
+   "CrawlIdle": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "AttackR": {
+    "dur": 1.3667,
+    "loop": false,
+    "hit": 0.69
+   },
+   "AttackL": {
+    "dur": 1.3667,
+    "loop": false,
+    "hit": 0.69
+   },
+   "AttackBoth": {
+    "dur": 1.5667,
+    "loop": false,
+    "hit": 0.759
+   },
+   "Bite": {
+    "dur": 1.5667,
+    "loop": false,
+    "hit": 0.713
+   },
+   "CrawlAttack": {
+    "dur": 1.2,
+    "loop": false,
+    "hit": 0.588
+   },
+   "Bash": {
+    "dur": 1.2667,
+    "loop": true,
+    "hit": 0.316
+   },
+   "Scream": {
+    "dur": 2.2,
+    "loop": false,
+    "hit": 0.55
+   },
+   "LieBack": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "LieFront": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "GetUpBack": {
+    "dur": 2.4,
+    "loop": false
+   },
+   "GetUpFront": {
+    "dur": 2.5,
+    "loop": false
+   },
+   "DigOut": {
+    "dur": 3.4,
+    "loop": false
+   },
+   "Hide": {
+    "dur": 3.4,
+    "loop": true
+   },
+   "Leap": {
+    "dur": 0.8,
+    "loop": true
+   },
+   "LeapLand": {
+    "dur": 1.0,
+    "loop": false
+   },
+   "Stagger": {
+    "dur": 1.2,
+    "loop": false
+   },
+   "FallCrawl": {
+    "dur": 1.4,
+    "loop": false
+   },
+   "Eat": {
+    "dur": 3.2,
+    "loop": true
+   },
+   "HitChest": {
+    "dur": 0.4667,
+    "loop": false
+   },
+   "HitHead": {
+    "dur": 0.5,
+    "loop": false
+   },
+   "Spit": {
+    "dur": 1.8,
+    "loop": false,
+    "hit": 1.0
+   },
+   "BellyWalk": {
+    "dur": 1.4,
+    "loop": true,
+    "speed": 0.901
+   }
+  },
+  "sharkhead": {
+   "Idle1": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "Idle2": {
+    "dur": 4.0,
+    "loop": true
+   },
+   "Walk1": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.224
+   },
+   "Walk2": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.531
+   },
+   "Walk3": {
+    "dur": 1.0,
+    "loop": true,
+    "speed": 1.326
+   },
+   "Run1": {
+    "dur": 0.6,
+    "loop": true,
+    "speed": 4.694
+   },
+   "Run2": {
+    "dur": 0.5667,
+    "loop": true,
+    "speed": 5.306
+   },
+   "Crawl": {
+    "dur": 1.2,
+    "loop": true,
+    "speed": 0.867
+   },
+   "CrawlIdle": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "AttackR": {
+    "dur": 1.1333,
+    "loop": false,
+    "hit": 0.57
+   },
+   "AttackL": {
+    "dur": 1.1333,
+    "loop": false,
+    "hit": 0.57
+   },
+   "AttackBoth": {
+    "dur": 1.2667,
+    "loop": false,
+    "hit": 0.627
+   },
+   "Bite": {
+    "dur": 1.2667,
+    "loop": false,
+    "hit": 0.589
+   },
+   "CrawlAttack": {
+    "dur": 1.2,
+    "loop": false,
+    "hit": 0.588
+   },
+   "Bash": {
+    "dur": 1.0333,
+    "loop": true,
+    "hit": 0.261
+   },
+   "Scream": {
+    "dur": 2.2,
+    "loop": false,
+    "hit": 0.55
+   },
+   "LieBack": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "LieFront": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "GetUpBack": {
+    "dur": 2.4,
+    "loop": false
+   },
+   "GetUpFront": {
+    "dur": 2.5,
+    "loop": false
+   },
+   "DigOut": {
+    "dur": 3.4,
+    "loop": false
+   },
+   "Hide": {
+    "dur": 3.4,
+    "loop": true
+   },
+   "Leap": {
+    "dur": 0.8,
+    "loop": true
+   },
+   "LeapLand": {
+    "dur": 1.0,
+    "loop": false
+   },
+   "Stagger": {
+    "dur": 1.2,
+    "loop": false
+   },
+   "FallCrawl": {
+    "dur": 1.4,
+    "loop": false
+   },
+   "Eat": {
+    "dur": 3.2,
+    "loop": true
+   },
+   "HitChest": {
+    "dur": 0.4667,
+    "loop": false
+   },
+   "HitHead": {
+    "dur": 0.5,
+    "loop": false
+   }
+  },
+  "chainsawhead": {
+   "Idle1": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "Idle2": {
+    "dur": 4.0,
+    "loop": true
+   },
+   "Walk1": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.224
+   },
+   "Walk2": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.531
+   },
+   "Walk3": {
+    "dur": 1.0,
+    "loop": true,
+    "speed": 1.326
+   },
+   "Run1": {
+    "dur": 0.6,
+    "loop": true,
+    "speed": 4.694
+   },
+   "Run2": {
+    "dur": 0.5667,
+    "loop": true,
+    "speed": 5.306
+   },
+   "Crawl": {
+    "dur": 1.2,
+    "loop": true,
+    "speed": 0.867
+   },
+   "CrawlIdle": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "AttackR": {
+    "dur": 1.2,
+    "loop": false,
+    "hit": 0.6
+   },
+   "AttackL": {
+    "dur": 1.2,
+    "loop": false,
+    "hit": 0.6
+   },
+   "AttackBoth": {
+    "dur": 1.3333,
+    "loop": false,
+    "hit": 0.66
+   },
+   "Bite": {
+    "dur": 1.3333,
+    "loop": false,
+    "hit": 0.62
+   },
+   "CrawlAttack": {
+    "dur": 1.2,
+    "loop": false,
+    "hit": 0.588
+   },
+   "Bash": {
+    "dur": 1.1,
+    "loop": true,
+    "hit": 0.275
+   },
+   "Scream": {
+    "dur": 2.2,
+    "loop": false,
+    "hit": 0.55
+   },
+   "LieBack": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "LieFront": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "GetUpBack": {
+    "dur": 2.4,
+    "loop": false
+   },
+   "GetUpFront": {
+    "dur": 2.5,
+    "loop": false
+   },
+   "DigOut": {
+    "dur": 3.4,
+    "loop": false
+   },
+   "Hide": {
+    "dur": 3.4,
+    "loop": true
+   },
+   "Leap": {
+    "dur": 0.8,
+    "loop": true
+   },
+   "LeapLand": {
+    "dur": 1.0,
+    "loop": false
+   },
+   "Stagger": {
+    "dur": 1.2,
+    "loop": false
+   },
+   "FallCrawl": {
+    "dur": 1.4,
+    "loop": false
+   },
+   "Eat": {
+    "dur": 3.2,
+    "loop": true
+   },
+   "HitChest": {
+    "dur": 0.4667,
+    "loop": false
+   },
+   "HitHead": {
+    "dur": 0.5,
+    "loop": false
+   }
+  },
+  "pinhead": {
+   "Idle1": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "Idle2": {
+    "dur": 4.0,
+    "loop": true
+   },
+   "Walk1": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.693
+   },
+   "Walk2": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 2.116
+   },
+   "Walk3": {
+    "dur": 1.0,
+    "loop": true,
+    "speed": 1.834
+   },
+   "Run1": {
+    "dur": 0.6,
+    "loop": true,
+    "speed": 6.491
+   },
+   "Run2": {
+    "dur": 0.5667,
+    "loop": true,
+    "speed": 7.337
+   },
+   "Crawl": {
+    "dur": 1.2,
+    "loop": true,
+    "speed": 1.199
+   },
+   "CrawlIdle": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "AttackR": {
+    "dur": 1.5667,
+    "loop": false,
+    "hit": 0.78
+   },
+   "AttackL": {
+    "dur": 1.5667,
+    "loop": false,
+    "hit": 0.78
+   },
+   "AttackBoth": {
+    "dur": 1.7667,
+    "loop": false,
+    "hit": 0.858
+   },
+   "Bite": {
+    "dur": 1.7667,
+    "loop": false,
+    "hit": 0.806
+   },
+   "CrawlAttack": {
+    "dur": 1.2,
+    "loop": false,
+    "hit": 0.588
+   },
+   "Bash": {
+    "dur": 1.4333,
+    "loop": true,
+    "hit": 0.358
+   },
+   "Scream": {
+    "dur": 2.2,
+    "loop": false,
+    "hit": 0.55
+   },
+   "LieBack": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "LieFront": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "GetUpBack": {
+    "dur": 2.4,
+    "loop": false
+   },
+   "GetUpFront": {
+    "dur": 2.5,
+    "loop": false
+   },
+   "DigOut": {
+    "dur": 3.4,
+    "loop": false
+   },
+   "Hide": {
+    "dur": 3.4,
+    "loop": true
+   },
+   "Leap": {
+    "dur": 0.8,
+    "loop": true
+   },
+   "LeapLand": {
+    "dur": 1.0,
+    "loop": false
+   },
+   "Stagger": {
+    "dur": 1.2,
+    "loop": false
+   },
+   "FallCrawl": {
+    "dur": 1.4,
+    "loop": false
+   },
+   "Eat": {
+    "dur": 3.2,
+    "loop": true
+   },
+   "HitChest": {
+    "dur": 0.4667,
+    "loop": false
+   },
+   "HitHead": {
+    "dur": 0.5,
+    "loop": false
+   },
+   "BruteWalk": {
+    "dur": 1.2,
+    "loop": true,
+    "speed": 2.0
+   },
+   "Charge": {
+    "dur": 0.7,
+    "loop": true,
+    "speed": 7.0
+   },
+   "Slam": {
+    "dur": 2.1,
+    "loop": false,
+    "hit": 1.16
+   },
+   "Roar": {
+    "dur": 2.6,
+    "loop": false,
+    "hit": 0.8
+   }
+  },
+  "succubus": {
+   "Idle1": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "Idle2": {
+    "dur": 4.0,
+    "loop": true
+   },
+   "Walk1": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.093
+   },
+   "Walk2": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.367
+   },
+   "Walk3": {
+    "dur": 1.0,
+    "loop": true,
+    "speed": 1.185
+   },
+   "Run1": {
+    "dur": 0.6,
+    "loop": true,
+    "speed": 4.191
+   },
+   "Run2": {
+    "dur": 0.5667,
+    "loop": true,
+    "speed": 4.738
+   },
+   "Crawl": {
+    "dur": 1.2,
+    "loop": true,
+    "speed": 0.775
+   },
+   "CrawlIdle": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "AttackR": {
+    "dur": 1.1333,
+    "loop": false,
+    "hit": 0.57
+   },
+   "AttackL": {
+    "dur": 1.1333,
+    "loop": false,
+    "hit": 0.57
+   },
+   "AttackBoth": {
+    "dur": 1.2667,
+    "loop": false,
+    "hit": 0.627
+   },
+   "Bite": {
+    "dur": 1.2667,
+    "loop": false,
+    "hit": 0.589
+   },
+   "CrawlAttack": {
+    "dur": 1.2,
+    "loop": false,
+    "hit": 0.588
+   },
+   "Bash": {
+    "dur": 1.0333,
+    "loop": true,
+    "hit": 0.261
+   },
+   "Scream": {
+    "dur": 2.2,
+    "loop": false,
+    "hit": 0.55
+   },
+   "LieBack": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "LieFront": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "GetUpBack": {
+    "dur": 2.4,
+    "loop": false
+   },
+   "GetUpFront": {
+    "dur": 2.5,
+    "loop": false
+   },
+   "DigOut": {
+    "dur": 3.4,
+    "loop": false
+   },
+   "Hide": {
+    "dur": 3.4,
+    "loop": true
+   },
+   "Leap": {
+    "dur": 0.8,
+    "loop": true
+   },
+   "LeapLand": {
+    "dur": 1.0,
+    "loop": false
+   },
+   "Stagger": {
+    "dur": 1.2,
+    "loop": false
+   },
+   "FallCrawl": {
+    "dur": 1.4,
+    "loop": false
+   },
+   "Eat": {
+    "dur": 3.2,
+    "loop": true
+   },
+   "HitChest": {
+    "dur": 0.4667,
+    "loop": false
+   },
+   "HitHead": {
+    "dur": 0.5,
+    "loop": false
+   },
+   "Weep": {
+    "dur": 4.0,
+    "loop": true
+   },
+   "SirenRun": {
+    "dur": 0.6333,
+    "loop": true,
+    "speed": 4.773
+   }
+  },
+  "incubus": {
+   "Idle1": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "Idle2": {
+    "dur": 4.0,
+    "loop": true
+   },
+   "Walk1": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.224
+   },
+   "Walk2": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.531
+   },
+   "Walk3": {
+    "dur": 1.0,
+    "loop": true,
+    "speed": 1.326
+   },
+   "Run1": {
+    "dur": 0.6,
+    "loop": true,
+    "speed": 4.694
+   },
+   "Run2": {
+    "dur": 0.5667,
+    "loop": true,
+    "speed": 5.306
+   },
+   "Crawl": {
+    "dur": 1.2,
+    "loop": true,
+    "speed": 0.867
+   },
+   "CrawlIdle": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "AttackR": {
+    "dur": 1.2,
+    "loop": false,
+    "hit": 0.6
+   },
+   "AttackL": {
+    "dur": 1.2,
+    "loop": false,
+    "hit": 0.6
+   },
+   "AttackBoth": {
+    "dur": 1.3333,
+    "loop": false,
+    "hit": 0.66
+   },
+   "Bite": {
+    "dur": 1.3333,
+    "loop": false,
+    "hit": 0.62
+   },
+   "CrawlAttack": {
+    "dur": 1.2,
+    "loop": false,
+    "hit": 0.588
+   },
+   "Bash": {
+    "dur": 1.1,
+    "loop": true,
+    "hit": 0.275
+   },
+   "Scream": {
+    "dur": 2.2,
+    "loop": false,
+    "hit": 0.55
+   },
+   "LieBack": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "LieFront": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "GetUpBack": {
+    "dur": 2.4,
+    "loop": false
+   },
+   "GetUpFront": {
+    "dur": 2.5,
+    "loop": false
+   },
+   "DigOut": {
+    "dur": 3.4,
+    "loop": false
+   },
+   "Hide": {
+    "dur": 3.4,
+    "loop": true
+   },
+   "Leap": {
+    "dur": 0.8,
+    "loop": true
+   },
+   "LeapLand": {
+    "dur": 1.0,
+    "loop": false
+   },
+   "Stagger": {
+    "dur": 1.2,
+    "loop": false
+   },
+   "FallCrawl": {
+    "dur": 1.4,
+    "loop": false
+   },
+   "Eat": {
+    "dur": 3.2,
+    "loop": true
+   },
+   "HitChest": {
+    "dur": 0.4667,
+    "loop": false
+   },
+   "HitHead": {
+    "dur": 0.5,
+    "loop": false
+   }
+  },
+  "witch": {
+   "Idle1": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "Idle2": {
+    "dur": 4.0,
+    "loop": true
+   },
+   "Walk1": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.093
+   },
+   "Walk2": {
+    "dur": 1.1,
+    "loop": true,
+    "speed": 1.367
+   },
+   "Walk3": {
+    "dur": 1.0,
+    "loop": true,
+    "speed": 1.185
+   },
+   "Run1": {
+    "dur": 0.6,
+    "loop": true,
+    "speed": 4.191
+   },
+   "Run2": {
+    "dur": 0.5667,
+    "loop": true,
+    "speed": 4.738
+   },
+   "Crawl": {
+    "dur": 1.2,
+    "loop": true,
+    "speed": 0.775
+   },
+   "CrawlIdle": {
+    "dur": 3.0,
+    "loop": true
+   },
+   "AttackR": {
+    "dur": 1.1333,
+    "loop": false,
+    "hit": 0.57
+   },
+   "AttackL": {
+    "dur": 1.1333,
+    "loop": false,
+    "hit": 0.57
+   },
+   "AttackBoth": {
+    "dur": 1.2667,
+    "loop": false,
+    "hit": 0.627
+   },
+   "Bite": {
+    "dur": 1.2667,
+    "loop": false,
+    "hit": 0.589
+   },
+   "CrawlAttack": {
+    "dur": 1.2,
+    "loop": false,
+    "hit": 0.588
+   },
+   "Bash": {
+    "dur": 1.0333,
+    "loop": true,
+    "hit": 0.261
+   },
+   "Scream": {
+    "dur": 2.2,
+    "loop": false,
+    "hit": 0.55
+   },
+   "LieBack": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "LieFront": {
+    "dur": 0.5,
+    "loop": true
+   },
+   "GetUpBack": {
+    "dur": 2.4,
+    "loop": false
+   },
+   "GetUpFront": {
+    "dur": 2.5,
+    "loop": false
+   },
+   "DigOut": {
+    "dur": 3.4,
+    "loop": false
+   },
+   "Hide": {
+    "dur": 3.4,
+    "loop": true
+   },
+   "Leap": {
+    "dur": 0.8,
+    "loop": true
+   },
+   "LeapLand": {
+    "dur": 1.0,
+    "loop": false
+   },
+   "Stagger": {
+    "dur": 1.2,
+    "loop": false
+   },
+   "FallCrawl": {
+    "dur": 1.4,
+    "loop": false
+   },
+   "Eat": {
+    "dur": 3.2,
+    "loop": true
+   },
+   "HitChest": {
+    "dur": 0.4667,
+    "loop": false
+   },
+   "HitHead": {
+    "dur": 0.5,
+    "loop": false
+   },
+   "Weep": {
+    "dur": 4.0,
+    "loop": true
+   },
+   "SirenRun": {
+    "dur": 0.6333,
+    "loop": true,
+    "speed": 4.773
    }
   }
  }
