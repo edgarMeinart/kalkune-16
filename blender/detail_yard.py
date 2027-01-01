@@ -115,6 +115,7 @@ front_doors = None            # build_detail.py puts its function here: house ->
                              # house one can enter: where one stands before the steps, the points from there to the door, the outlines of all its steps
 built_rings = None            # and here: house -> the rings of its walls as it is built
 AJAR = 1.35                                                              # rad: how far a wicket stands open (`AJAR` of the game)
+HAND_MADE = ((1090, -470, 1290, -250), (1650, -20, 2300, 455))        # the sands and the lake: their plants are in the base tiles
 OPENING = {'brick_posts': 1.55, 'wall': 1.5, 'concrete': 1.35}         # m from post to post of a wicket, else 1.25: a body is 0.7 m wide, and nobody aims well
 BODY = 0.35
 STEP, FLIGHT = 0.14, 0.22    # m: the player of the game stops at a higher edge (measured); he gets over the front of a flight of steps
@@ -987,9 +988,30 @@ class Yards:
                 out[m] |= in_poly(H.tolist(), P[m, 0], P[m, 1]) | ((seg_dist(P[m], *ring_segs(H)) < pad) if pad else False)
         return out
 
+    def open_land(self, P):
+        """The meadows, fallows, orchards and banks: the scan has each tree there. Not on a crop, a track, the water, the places made by hand."""
+        out = np.full(len(P), self.green is not None)
+        for x0, z0, x1, z1 in HAND_MADE:
+            out &= ~((P[:, 0] > x0) & (P[:, 0] < x1) & (P[:, 1] > z0) & (P[:, 1] < z1))
+        for f in self.R.farms:
+            m = np.nonzero(out)[0]
+            x, z = P[m, 0], P[m, 1]
+            out[m] &= ~((f.inside(x, z) if f.crop else np.zeros(len(m), bool)) | (f.bare(x, z) > -0.6))
+        if out.any():
+            m = np.nonzero(out)[0]
+            out[m] &= self.R.waters.near(P[m])['sd'] > 0.3
+        return out
+
+    def in_orchard(self, P):
+        out = np.zeros(len(P), bool)
+        for f in self.R.farms:
+            if f.kind == 'orchard':
+                out |= f.inside(P[:, 0], P[:, 1])
+        return out
+
     def zone(self, P):
-        """Where the measured plants replace the random ones: the plots with 6 m round them, 10 m beside the roads; no forest."""
-        out = self.in_plots(P, 6.0)
+        """Where the measured plants replace the random ones: the plots with 6 m round them, 10 m beside the roads, the open land; no forest."""
+        out = self.in_plots(P, 6.0) | self.open_land(P)
         for w in self.R.ways:
             if w.cls in ('path', 'track'):
                 continue
@@ -1120,7 +1142,7 @@ class Yards:
         N = np.array([t[:2] for t in named]).reshape(-1, 2)
         D = np.array(drop).reshape(-1, 2)
         P = np.array([t[:2] for t in rows]).reshape(-1, 2)
-        zone, garden = (self.zone(P), self.in_plots(P)) if len(P) else (np.zeros(0, bool), np.zeros(0, bool))
+        zone, garden = (self.zone(P), self.in_plots(P) | self.in_orchard(P)) if len(P) else (np.zeros(0, bool), np.zeros(0, bool))
         H = [(h['line'][q], h['line'][q + 1]) for h in self.hedges for q in range(len(h['line']) - 1)]
         for k, (x, z, h, r, kind, bush) in enumerate(rows):
             if kind is None:

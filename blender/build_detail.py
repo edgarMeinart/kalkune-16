@@ -55,6 +55,7 @@ import detail_mill as mill  # noqa: E402
 import detail_parts as parts
 import detail_sheds as sheds  # noqa: E402
 import detail_tex as tex  # noqa: E402
+import detail_yard  # noqa: E402
 
 tex.init(k16)
 furn.setup(k16, tex)
@@ -291,7 +292,7 @@ def load_spec(b):
 
 
 DOOR_ROOM = 1.2             # m: the least free depth before a street door, a person gets out between two walls
-HAND_MADE = ((1090, -470, 1290, -250), (1650, -20, 2300, 455))        # the sands and the lake with its dachas (tools/street/route.py)
+HAND_MADE = detail_yard.HAND_MADE        # the sands and the lake with its dachas (tools/street/route.py)
 # `building=roof` of the map: a roof on posts, free under it. (roof, its colour, slope)
 ROOFS = {2451: ('metal', '#8b989e', 0.03), 4496: ('slate', '#7d6660', 0.14)}
 YARD = 30.0                 # m: how far from a detailed house its outbuildings are
