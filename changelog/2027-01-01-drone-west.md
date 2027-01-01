@@ -45,7 +45,7 @@ Changed tiles: `2,3; 2,4; 3,2; 3,3; 3,4; 4,2; 4,3; 4,4; 5,2; 5,3; 6,4; 6,5; 6,6;
 
 ## Checks
 
-- `tools/check_detail.py`, all parts, for each of the 39 changed tiles on GitHub: 0 faults.
+- `tools/check_detail.py`, all parts, for each of the 39 changed tiles on GitHub: 35 tiles with 0 faults. The tiles 6,7; 8,7; 9,7; 9,8 had 9 faults: a barrel, a campfire or a bench on a track, and one sleeper with its face in the gravel. These are repaired; the check of the repaired tiles is part of the union of all zones.
 - `tools/test_drone_ground.py`: OK. No two faces of a new part lie in one plane.
 - Greenhouse: the joints of its laths were measured for two surfaces in one pixel: 210 before, 0 now.
 
