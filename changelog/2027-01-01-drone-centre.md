@@ -1,6 +1,6 @@
 # The flight over the centre of the map: 37 places and ways to 70 lonely houses
 
-Date: 2027-01-01. Pull request: PRLINK. Made for the new game.
+Date: 2027-01-01. Pull request: [#128](https://github.com/edgarMeinart/kalkune-16/pull/128). Made for the new game.
 
 The owner asked for a flight over the map as with a drone: take pictures, find what is wrong or empty, repair it, and add things that fit the time after the outbreak. This is the zone Centre, the tiles i = 14 to 16 (x −768 to 0). 51 pictures from 45 m over the ground in rows of 190 m, then pictures of each place from the air and from the eye of a player.
 
