@@ -114,6 +114,52 @@ The washing gate of the field hospital from the road:
 
 ![The field hospital](img/2027-01-01-drone-east/s05_eye.webp)
 
+## The large fields
+
+The second flight, south of z = 40, showed fields of 300 m with nothing on them. Ten places stand there now.
+
+Before, from the flight at 34 m (the points are not the points of the pictures below): the field of the aeroplanes, the meadow of the signal, the meadow of the midsummer fire:
+
+![The fields before](img/2027-01-01-drone-east/fields_before.webp)
+
+Now:
+
+The field where small aeroplanes landed:
+
+![The field where small aeroplanes landed](img/2027-01-01-drone-east/f01_air.webp)
+
+The circle of scarecrows:
+
+![The circle of scarecrows](img/2027-01-01-drone-east/f03_eye.webp)
+
+The positions of the mortars:
+
+![The positions of the mortars](img/2027-01-01-drone-east/f04_eye.webp)
+
+The cemetery of the Old Believers:
+
+![The cemetery of the Old Believers](img/2027-01-01-drone-east/f05_eye.webp)
+
+The signal of the surveyors:
+
+![The signal of the surveyors](img/2027-01-01-drone-east/f06_eye.webp)
+
+The fold of the shepherd:
+
+![The fold of the shepherd](img/2027-01-01-drone-east/f07_air.webp)
+
+The harvest that nobody took home:
+
+![The harvest that nobody took home](img/2027-01-01-drone-east/f08_eye.webp)
+
+The place of the midsummer fire:
+
+![The place of the midsummer fire](img/2027-01-01-drone-east/f09_eye.webp)
+
+The burial place beside the southern road:
+
+![The burial place beside the southern road](img/2027-01-01-drone-east/f10_eye.webp)
+
 ## How it is made
 
 - `blender/detail_drone.py` is the common hook of the four agents who flew: one call in `build_street`, data in `data/detail/drone/<zone>.json`, parts in `blender/detail_drone_<zone>.py`. The parts are baked into the tiles, `detail_parts.glb` does not change.
@@ -123,3 +169,5 @@ The washing gate of the field hospital from the road:
 ## Checks
 
 `tools/test_gardens.py`: the numbers of the borders, no fence on a carriageway or in a water, gates that fit. `build_site_roads.py --check`: 0 faults. `check_detail.py` on the finished tiles: 0 faults in 22,8 (84 houses), 22,9 (116 houses), 21,9 and 19,8. The size of `d_22_8.glb` goes from 1.1 to 4.4 MB and of `d_22_9.glb` from 1.4 to 5.6 MB: as the other tiles with many houses.
+
+The tiles of the large fields (17,10 17,11 17,12 17,17 18,12 19,8 19,9 20,10 20,12 22,10): 0 faults in nine; in 17,11 the ends of the pipes of the wheel line lay in one plane, this is repaired in the part, and the build of the whole map after it contains the repair.
