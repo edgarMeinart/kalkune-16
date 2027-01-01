@@ -15,8 +15,8 @@
  "storeys": 2,
  "attic": false,
  "wall": {
-  "mat": "boards_h",
-  "colour": "#e8dcb8",
+  "mat": "silicate",
+  "colour": "#e0c590",
   "colour2": "#e6dcb0",
   "wear": 1
  },
@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "metal",
   "colour": "#4a4a4e",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 1,
   "peak": 0.2
  },

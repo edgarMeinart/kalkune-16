@@ -26,11 +26,7 @@
   "mat": "slate",
   "colour": "#6b6a66",
   "ridge": "across",
-  "chimneys": 1,
-  "chimney": {
-   "kind": "brick",
-   "colour": "#a96e5a"
-  }
+  "chimneys": 1
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -39,12 +35,6 @@
    "kind": "number_plate",
    "side": "street",
    "u": 0.1
-  },
-  {
-   "kind": "gate",
-   "side": "right",
-   "u": 0.69,
-   "colour": "#57352b"
   }
  ],
  "fence": null,
@@ -90,15 +80,15 @@
      "type": "plastic"
     },
     {
-     "u": 0.12,
+     "u": 0.3,
      "floor": 1,
-     "w": 0.7,
-     "h": 0.6,
-     "sill": 0.55,
+     "w": 0.9,
+     "h": 1,
+     "sill": 0.5,
      "type": "attic"
     },
     {
-     "u": 0.42,
+     "u": 0.5,
      "floor": 1,
      "w": 0.9,
      "h": 1,
@@ -218,27 +208,6 @@
   "right: window at u 0.75, floor 0 left out (no room)"
  ],
  "gable": null,
- "parts": [
-  {
-   "side": "right",
-   "u": 0.7,
-   "w": 4,
-   "d": 4,
-   "h": 5,
-   "inside": false,
-   "open": true,
-   "roof": {
-    "shape": "shed",
-    "ridge": "along"
-   },
-   "wall": {
-    "mat": "silicate",
-    "colour": "#705042"
-   },
-   "face": "street",
-   "win": [],
-   "door": null
-  }
- ],
+ "parts": [],
  "bare": []
 }

@@ -72,74 +72,206 @@
  "facades": [
   {
    "side": "street",
-   "win": [],
-   "door": null,
-   "balcony": [
+   "win": [
     {
-     "u": 0.25,
+     "u": 0.06,
      "floor": 0,
-     "w": 1.2,
-     "inside": true,
-     "arches": 1,
-     "rail": "sheet"
+     "w": 0.8,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
     },
     {
-     "u": 0.25,
-     "floor": 1,
-     "w": 1.2,
-     "inside": true,
-     "arches": 1,
-     "rail": "sheet"
-    },
-    {
-     "u": 0.25,
-     "floor": 2,
-     "w": 1.2,
-     "inside": true,
-     "arches": 1,
-     "rail": "sheet"
-    },
-    {
-     "u": 0.25,
-     "floor": 3,
-     "w": 1.2,
-     "inside": true,
-     "arches": 1,
-     "rail": "sheet"
-    },
-    {
-     "u": 0.88,
+     "u": 0.1,
      "floor": 0,
-     "w": 1.2,
-     "inside": true,
-     "arches": 1,
-     "rail": "sheet"
+     "w": 0.8,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
     },
     {
-     "u": 0.88,
+     "u": 0.42,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.52,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.62,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.72,
+     "floor": 0,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.06,
      "floor": 1,
-     "w": 1.2,
-     "inside": true,
-     "arches": 1,
-     "rail": "sheet"
+     "w": 0.8,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
     },
     {
-     "u": 0.88,
+     "u": 0.1,
+     "floor": 1,
+     "w": 0.8,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.47,
+     "floor": 1,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.56,
+     "floor": 1,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.65,
+     "floor": 1,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.72,
+     "floor": 1,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.06,
      "floor": 2,
-     "w": 1.2,
-     "inside": true,
-     "arches": 1,
-     "rail": "sheet"
+     "w": 0.8,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
     },
     {
-     "u": 0.88,
+     "u": 0.1,
+     "floor": 2,
+     "w": 0.8,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.47,
+     "floor": 2,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.56,
+     "floor": 2,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.65,
+     "floor": 2,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.72,
+     "floor": 2,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.06,
      "floor": 3,
-     "w": 1.2,
-     "inside": true,
-     "arches": 1,
-     "rail": "sheet"
+     "w": 0.8,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.1,
+     "floor": 3,
+     "w": 0.8,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.47,
+     "floor": 3,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.56,
+     "floor": 3,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.65,
+     "floor": 3,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.72,
+     "floor": 3,
+     "w": 1.0,
+     "h": 1.3,
+     "sill": 0.9,
+     "type": "two_sash"
     }
    ],
+   "door": {
+    "u": 0.25,
+    "style": "board",
+    "canopy": true
+   },
+   "balcony": [],
    "inferred": false
   },
   {

@@ -26,11 +26,7 @@
   "mat": "metal",
   "colour": "#a83a2e",
   "ridge": "along",
-  "chimneys": 1,
-  "chimney": {
-   "kind": "brick",
-   "colour": "#8b4a3a"
-  }
+  "chimneys": 1
  },
  "frame_colour": "#f2f2f2",
  "nalichnik": false,
@@ -176,27 +172,5 @@
    "dist": 18.2
   }
  ],
- "notes": [],
- "parts": [
-  {
-   "side": "street",
-   "u": 0.72,
-   "w": 4,
-   "d": 2.5,
-   "h": 2.3,
-   "inside": false,
-   "open": false,
-   "roof": {
-    "shape": "shed",
-    "ridge": "along"
-   },
-   "wall": {
-    "mat": "boards_v",
-    "colour": "#6b3b2a"
-   },
-   "face": "street",
-   "win": [],
-   "door": null
-  }
- ]
+ "notes": []
 }

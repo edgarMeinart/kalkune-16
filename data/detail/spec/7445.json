@@ -42,7 +42,7 @@
  ],
  "fence": {
   "type": "picket",
-  "h": 1.0,
+  "h": 1.6,
   "colour": "#8a7050",
   "setback": 8,
   "gate_u": 0.9
@@ -188,27 +188,6 @@
   "door on the left side: no photo shows one"
  ],
  "gable": null,
- "parts": [
-  {
-   "side": "right",
-   "u": 0.5,
-   "w": 4,
-   "d": 5,
-   "h": 2.5,
-   "inside": false,
-   "open": false,
-   "roof": {
-    "shape": "shed",
-    "ridge": "along"
-   },
-   "wall": {
-    "mat": "boards_h",
-    "colour": "#a8b99a"
-   },
-   "face": "street",
-   "win": [],
-   "door": null
-  }
- ],
+ "parts": [],
  "bare": []
 }

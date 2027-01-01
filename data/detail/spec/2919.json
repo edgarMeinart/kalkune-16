@@ -25,12 +25,8 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#4a4d45",
-  "ridge": "across",
-  "chimneys": 2,
-  "chimney": {
-   "kind": "pipe",
-   "colour": "#8b6a4b"
-  }
+  "ridge": "along",
+  "chimneys": 1
  },
  "frame_colour": "#f5f5f5",
  "nalichnik": true,
@@ -53,8 +49,8 @@
  ],
  "fence": {
   "type": "sheet",
-  "h": 1.2,
-  "colour": "#7b3828",
+  "h": 1.8,
+  "colour": "#2e8a3c",
   "setback": 6,
   "gate_u": -0.2
  },
@@ -231,31 +227,5 @@
  ],
  "notes": [
   "door on the right side: no photo shows one"
- ],
- "gable": {
-  "mat": "boards_h",
-  "colour": "#f0f0ec"
- },
- "parts": [
-  {
-   "side": "left",
-   "u": 0.15,
-   "w": 3,
-   "d": 2,
-   "h": 2.2,
-   "inside": false,
-   "open": false,
-   "roof": {
-    "shape": "shed",
-    "ridge": "along"
-   },
-   "wall": {
-    "mat": "silicate",
-    "colour": "#d8d4c8"
-   },
-   "face": "street",
-   "win": [],
-   "door": null
-  }
  ]
 }

@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "slate",
   "colour": "#6e6a62",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 0
  },
  "frame_colour": "#6b2a22",
@@ -224,5 +224,6 @@
  ],
  "notes": [
   "door on the left side: no photo shows one"
- ]
+ ],
+ "needs_review": true
 }

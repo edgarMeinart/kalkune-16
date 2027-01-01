@@ -25,7 +25,7 @@
   "shape": "gable",
   "mat": "metal",
   "colour": "#8a9096",
-  "ridge": "across",
+  "ridge": "along",
   "chimneys": 1
  },
  "frame_colour": "#f2f2f0",
@@ -44,9 +44,9 @@
  ],
  "fence": {
   "type": "sheet",
-  "h": 0.9,
-  "colour": "#71847a",
-  "setback": 1.0,
+  "h": 1.6,
+  "colour": "#7fa88a",
+  "setback": 3.0,
   "gate_u": 0.6
  },
  "plants": [
@@ -226,36 +226,6 @@
  ],
  "notes": [],
  "gable": null,
- "parts": [
-  {
-   "side": "right",
-   "u": 0.72,
-   "w": 3.2,
-   "d": 2.5,
-   "h": 2.8,
-   "inside": false,
-   "open": false,
-   "roof": {
-    "shape": "gable",
-    "ridge": "along"
-   },
-   "wall": {
-    "mat": "silicate",
-    "colour": "#d8d0c0"
-   },
-   "face": "street",
-   "win": [
-    {
-     "u": 0.5,
-     "floor": 0,
-     "w": 1.0,
-     "h": 1.1,
-     "sill": 0.85,
-     "type": "two_sash"
-    }
-   ],
-   "door": null
-  }
- ],
+ "parts": [],
  "bare": []
 }

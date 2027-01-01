@@ -12,7 +12,7 @@
  "visible": true,
  "confidence": 0.7,
  "kind": "house",
- "storeys": 2,
+ "storeys": 1,
  "attic": true,
  "wall": {
   "mat": "brick_red",
@@ -22,10 +22,10 @@
  },
  "plinth_h": 0.9,
  "roof": {
-  "shape": "gable",
+  "shape": "hip",
   "mat": "slate",
   "colour": "#4a4a48",
-  "ridge": "along",
+  "ridge": "across",
   "chimneys": 1
  },
  "frame_colour": "#e8e8e4",
@@ -102,7 +102,7 @@
      "type": "two_sash"
     },
     {
-     "u": 0.7,
+     "u": 0.6,
      "floor": 1,
      "w": 0.9,
      "h": 1.3,
