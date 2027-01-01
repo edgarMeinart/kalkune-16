@@ -82,7 +82,7 @@ The streets of Nīderkūni and the village street, drawn in Blender with blocks 
 - `data/detail/drone/centre.json`: what stands where, the trodden ground, the ways, the trees.
 - `blender/detail_drone.py`, `blender/detail_field.py`, `blender/detail_street.py`: the key `ground`.
 
-Changed tiles: `14,6;14,7;14,8;14,9;14,10;14,12;14,13;14,15;14,16;14,17;14,18;15,4;15,5;15,6;15,7;15,8;15,9;15,10;15,11;15,12;15,13;15,14;15,15;15,16;15,17;15,18;16,5;16,7;16,8;16,10;16,11;16,12;16,13;16,14;16,15;16,18;17,12;17,13`. The pull request has no `web/tiles.json` and no `web/public/detail.json`: the tiles of all zones go out together.
+Changed tiles: `14,6;14,7;14,8;14,9;14,10;14,12;14,13;14,15;14,16;14,17;14,18;15,4;15,5;15,6;15,7;15,8;15,9;15,10;15,11;15,12;15,13;15,14;15,15;15,16;15,17;15,18;16,5;16,7;16,8;16,10;16,11;16,12;16,13;16,14;16,15;16,18;17,12;17,13`. They went out with the tiles of all zones ([#126](https://github.com/edgarMeinart/kalkune-16/pull/126)).
 
 ## Checks
 
