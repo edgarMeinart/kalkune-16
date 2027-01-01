@@ -6,6 +6,8 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 - The west of the town after a flight over it: the prison of Grīva with its walls, towers and a breach, the unfinished marshalling yard, an evacuation point, a field hospital, the post at the bridge, the boatmen and 12 more places. Asphalt, gravel and sand can take the place of grass. [Details](changelog/2027-01-01-drone-west.md)
 - The middle of the town after a flight over it: a road block, a barricade, a crashed helicopter, a quarantine camp, a lookout tower, a ferry and 15 more places; the tracks through the fields have no saw edge any more. [Details](changelog/2027-01-01-drone-mid.md)
+- `blender/build_nest.py` makes the heavy machine gun of the sandbag nest for the new game: an NSV-12.7 on a welded pedestal with a steel shield. [Details](changelog/2027-01-01-nest.md)
+- Two new places to fight, made by hand: the sleeper depot on the railway sidings with a track-laying crane and a work train, and the farm yard at Dārza iela in Randene with 2 barns, a hay loft, an arched hangar, a silage clamp and a pump house. A player can go into each part. [Details](changelog/2027-01-01-places.md)
 - 477 more houses of Grīva and Lower Kalkūni look more like their photos, and block `z5-h40` has real houses with rooms and yards. [Details](changelog/2027-01-01-town-photos.md)
 
 ## 2026-12-31

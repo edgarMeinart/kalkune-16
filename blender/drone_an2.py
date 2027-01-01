@@ -11,7 +11,7 @@ import numpy as np
 from detail_field_props import METAL, RUST, WOOD, h01, lin, shade
 from detail_yard_props import FILM
 
-SKIN, ROOF, BOARDS, CLOTH = 'k16_dt_ex_metal', 'k16_dt_ex_roof_metal', 'k16_dt_ex_boards_v', 'k16_dt_in_fabric'     # the tint multiplies their pictures
+SKIN, ROOF, BOARDS, CLOTH = 'k16_dt_ex_metal', 'k16_dt_ex_roof_metal', 'k16_dt_ex_boards_v', 'k16_dt_ex_plaster'     # the tint multiplies their pictures
 BLACK, SOOT, STEEL, ZINC = (0.035, 0.035, 0.035), (0.02, 0.018, 0.016), (0.30, 0.31, 0.32), (0.50, 0.52, 0.52)
 
 
