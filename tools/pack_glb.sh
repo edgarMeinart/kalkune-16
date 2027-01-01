@@ -57,6 +57,9 @@ pack car.glb     -tu normal,attrib
 pack btr.glb     -tu normal
 # the vehicles made from numbers (blender/build_fleet.py)
 for car in mtz80 vaz2106 uaz452 gaz53; do pack veh_$car.glb -tu normal -ts normal,attrib 0.5; done
+for car in vaz2107 vaz2121; do pack veh_$car.glb -ts normal,attrib 0.5; done
+for car in gaz24 raf2203; do pack veh_$car.glb -tu normal,attrib -tl normal 1024 -tl attrib 1024; done
+for car in audi80 golf2; do pack veh_$car.glb -tl normal,attrib 1024; done
 pack trees.glb   -tu normal
 pack sacks.glb   -tu normal
 # the small life of the map (blender/build_life_props.py, build_life_animals.py)
