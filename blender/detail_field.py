@@ -14,7 +14,7 @@ import zlib
 import numpy as np
 
 import detail_field_props as props
-from detail_street import (ASPHALT, CLEAR, DITCH, GRASS, RD, RELIEF, ROOT, TILE_M, Shape, Way, area2, h01, in_poly, noise, ring_segs, seg_dist, smooth)
+from detail_street import (ASPHALT, CLEAR, DITCH, EDGE, GRASS, RD, RELIEF, ROOT, TILE_M, Shape, Way, area2, h01, in_poly, mean_of, mix01, noise, ring_segs, seg_dist, smooth)
 
 FADE = 9.0                              # m: a track that leads nowhere runs out over this length
 MIX = 0.17                              # m: the strip where bare ground changes into grass
@@ -232,6 +232,11 @@ class Field:
             for x, z, rx, rz, yaw, kind in sc['mud']:
                 wx, wz = self.world(sc, x, z)
                 self.patches.append(Patch(wx, wz, rx, rz, yaw + sc['yaw'], kind))
+        for g in f.get('ground') or []:       # under the scenes of detail_drone.py, the ways to lonely houses
+            if g['kind'] in (WHEELS, FOOT):
+                self.marks.append(Mark(f"{R.tile}:{self.k}:g{g['pts'][0]}", rounded(g['pts']), g['kind'], *(g.get('fade') or (0.0, 0.0)), wet=bool(g.get('wet')), depth=0.065 if g['kind'] == WHEELS else 0.025))
+            else:
+                self.patches.append(Patch(g['x'], g['z'], g['rx'], g['rz'], math.radians(g.get('yaw') or 0.0), g['kind']))
         self._plan_pools()
 
     @staticmethod
@@ -643,6 +648,14 @@ class Field:
             return np.stack([X @ self.u / t, X @ self.v / t], 2)
         return np.stack([V[f, 0] / t, -V[f, 2] / t], 2)
 
+    def colour(self, X):
+        """The vertex colour of the crop at the points X, as detail_street.emit makes it."""
+        x, z = X[:, 0], X[:, 1]
+        big, small = noise(x * 0.35, z * 0.35, seed=21), noise(x * 2.3, z * 2.3, seed=22)
+        v, warm, mean = (0.86 + 0.18 * big + 0.12 * small) * self.stain(x, z), 0.03 * (big - 0.5), mean_of(self.crop)
+        rim = np.clip(self.to_edge(X, 2.0) / 0.4, 0, 1)[:, None]
+        return (mean * np.stack([v * (1 + warm), v, v * (1 - warm)], 1) * rim + np.array(EDGE) * (1 - rim)) / mean
+
     def stain(self, x, z):
         """Wet hollows, bare patches, the strips of the sower: tones of some metres, longer along the rows."""
         p = np.stack([x, z], 1)
@@ -689,15 +702,18 @@ def field_things(R, town, G, keep, inst, trees, ground):
         inst.setdefault(name, []).append([round(float(x), 3), round(float(np.median(y)) + dy, 3), round(float(z), 3), round(yaw, 4), round(s, 3)])
         return True
 
+    scanned = R.yards.green is not None
     for f in R.farms:
         spent = [ground.get(f.k, 0)]
-        r = f.r
+        r = lambda *key: mix01(f.seed, *key)                  # h01 (f.r) would set all islands, bales and bushes at the same place of their cells
         axes = [(m.w.P, 1.35 if m.kind == WHEELS else 0.4) for m in f.marks] + [(w.P, 1.2) for w in f.ditches]
         on_track = lambda x, z, gap: any(seg_dist(np.array([[x, z]]), P[:-1], P[1:])[0] < h + gap for P, h in axes)
         own = []                                              # what this field has put: (x, z, radius)
         clear = lambda x, z, gap: all(math.hypot(x - a, z - b) > c + gap for a, b, c in own)
 
         def tree(kind, x, z, h, key, gap=0.7):
+            if scanned and key[0] in ('edge', 'lone', 'isle', 'orchard', 'shrub'):
+                return False                                  # the scan has the real ones (Yards.open_land)
             if not ok(x, z, 1.5, 1.2) or on_track(x, z, 0.4) or not clear(x, z, gap) or keep.near(np.array([[x, z]]), 0.6)[0]:
                 return False
             trees.append([kinds.index(kind), round(float(x), 2), round(height(x, z) - 0.1, 2), round(float(z), 2), round(6.283 * r(key, 'yaw'), 3), round(float(np.clip(h / meta[kind]['h'], 0.12, 1.25)), 2)])

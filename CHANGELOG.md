@@ -4,11 +4,18 @@ The newest entry is at the top. Each entry links to a page in [`changelog/`](cha
 
 ## 2027-01-01
 
+- The whole map is built again: scenes from four flights over it, the real trees of the open land, two places to fight, eight blocks of flats with the typical project, no invisible walls on roads. [Details](changelog/2027-01-01-whole-map.md)
+- Eight blocks of flats of Lower Kalkūni (Ķieģeļu iela 6, 8, 10, 12, 16, 17, 18, 19) have the flats, the stairs and the basement of Kalkūnes iela 16 behind their own walls. A player goes in from the street. [Details](changelog/2027-01-01-typical-houses.md)
+- The east of the town after a flight over it: 215 gardens with fences, gates, beds and greenhouses where 600 grey boxes stood on a lawn; a cordon at each road that leaves the territory, a field hospital of the army, a camp and a watch post in the yard of the houses 14 to 22, and 14 more places. [Details](changelog/2027-01-01-drone-east.md)
+- The west of the town after a flight over it: the prison of Grīva with its walls, towers and a breach, the unfinished marshalling yard, an evacuation point, a field hospital, the post at the bridge, the boatmen and 12 more places. Asphalt, gravel and sand can take the place of grass. [Details](changelog/2027-01-01-drone-west.md)
+- The 26 houses that stand alone in the fields of the zone Mid have rooms, yards and paths; rows of garages and lonely sheds are garages and sheds, not houses with windows. [Details](changelog/2027-01-01-drone-mid-houses.md)
+- The middle of the town after a flight over it: a road block, a barricade, a crashed helicopter, a quarantine camp, a lookout tower, a ferry and 15 more places; the tracks through the fields have no saw edge any more. [Details](changelog/2027-01-01-drone-mid.md)
 - Six more cars, made from numbers: VAZ-2107, Niva, Volga, RAF-2203, Audi 80 and VW Golf II. [Details](changelog/2027-01-01-six-cars.md)
 - Four new vehicles are made from numbers: the tractor MTZ-80, the VAZ-2106, the van UAZ-452 and the truck GAZ-53A, each with its cabin and its instruments. [Details](changelog/2027-01-01-tractor-van-truck.md)
 - Eight guns are modelled here: АКМ, СКС, the Mosin rifle with the PU, ТОЗ-34, Сайга-12, ППШ-41, ДП-27 and РГ-6, with their own poses and reloads of the arms. They are for the new game. [Details](changelog/2027-01-01-gun-models.md)
 - The models of the small life of the map for the new game: a well, a swing, a radio, bottles of gas, laundry, letters, and a crow, a cat and a dog with a mesh for each pose. [Details](changelog/2027-01-01-life-models.md)
 - `blender/build_nest.py` makes the heavy machine gun of the sandbag nest for the new game: an NSV-12.7 on a welded pedestal with a steel shield. [Details](changelog/2027-01-01-nest.md)
+- Two new places to fight, made by hand: the sleeper depot on the railway sidings with a track-laying crane and a work train, and the farm yard at Dārza iela in Randene with 2 barns, a hay loft, an arched hangar, a silage clamp and a pump house. A player can go into each part. [Details](changelog/2027-01-01-places.md)
 - 477 more houses of Grīva and Lower Kalkūni look more like their photos, and block `z5-h40` has real houses with rooms and yards. [Details](changelog/2027-01-01-town-photos.md)
 
 ## 2026-12-31
