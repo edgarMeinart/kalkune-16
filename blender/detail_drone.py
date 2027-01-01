@@ -7,12 +7,12 @@ blender/detail_drone_<zone>.py, each name is optional:
     RADIUS = {name: m}            the free radius round it for the weeds, bushes and things that come later (default 0.6)
     build(c)                      free geometry; c: see `build` below
 data/detail/drone/<zone>.json, each key is optional:
-    things  [{"kind", "x", "z", "yaw" (degrees, 0 looks to +z, as the other files), "s" (scale), "dy" (m over the ground), "rx", "rz" (degrees: it
+    things  [{"kind", "x", "z", "yaw" (degrees, 0 looks to +z, as the other files), "s" (scale), "dy" (m over the ground), "y" (the height itself: on the water), "rx", "rz" (degrees: it
              lies or leans), "bake" (bool), "tint" (colour of the paint: a yard part, or any baked part, which it multiplies)}]
     trees   [[kind, x, z, height m]]
     decals  [{"cell": a name of ds.CELLS, "x", "z", "w", "h", "yaw"} or {"row": a name of ds.ROWS, "pts": [[x, z], ...], "w"}], "tint": [r, g, b]
     ground  [{"kind": "mud" | "dirt" | "straw", "x", "z", "rx", "rz", "yaw"}: trodden ground under the things, or {"kind": "wheels" | "foot", "pts": [[x, z], ...],
-             "fade": [m, m] (the length over which each end runs out, 0 = it joins something)}]: a part of the field of the tile (detail_field.py)
+             "fade": [m, m] (the length over which each end runs out, 0 = it joins something), "wet": bool (black mud, not soil)}]: a part of the field of the tile (detail_field.py)
     scenes  [{"name", "x", "z", "yaw", and the other lists in the frame of the scene: x to the right, +z to its front}]: moves as one piece
     settled [[i, j]]              the tiles where each box of the base tile becomes a closed house by rule, with its plot (tools/street/gardens.py <zone>)
     wipe    [{"x", "z", "r"}]     what the generator put there goes: trees, weeds, things (not fences, not the scenes)
@@ -177,8 +177,9 @@ def build(tile, R, F, keep, inst, trees, clear, solid, deco, col):
     rect   (x0, z0, x1, z1) of the tile: a module builds only what stands in it
     y(x, z)                                 the height of the ground (nan: none)
     put(kind, x, z, yaw=0, **more)          as a row of `things`
+    wiped  a list for more rows of `wipe`
     soil                                    a Shape for trodden ground that lies 2 to 5 cm over the grass: no blade grows through it"""
-    c = SimpleNamespace(tile=tuple(tile), R=R, F=F, keep=keep, inst=inst, trees=trees, clear=clear, solid=solid, deco=deco, col=col, rect=R.rect, own=set(), faults=[], soil=ds.Shape())
+    c = SimpleNamespace(tile=tuple(tile), R=R, F=F, keep=keep, inst=inst, trees=trees, clear=clear, solid=solid, deco=deco, col=col, rect=R.rect, own=set(), faults=[], wiped=[], soil=ds.Shape())
     c.y = lambda x, z: float(F.height([x], [z])[0])
     known = parts()
 
@@ -195,7 +196,7 @@ def build(tile, R, F, keep, inst, trees, clear, solid, deco, col):
         if np.isnan(y[0]):
             c.faults.append(f'{kind}: no ground at {x:.1f}, {z:.1f}')
             return None
-        y = float(np.nanmedian(y)) + float(t.get('dy') or 0.0)
+        y = float(t['y'] if t.get('y') is not None else np.nanmedian(y)) + float(t.get('dy') or 0.0)
         keep.points.append((x, z, r * s))
         leans = bool(t.get('rx') or t.get('rz'))
         if part and (part[3] or t.get('bake') or leans):
@@ -253,7 +254,7 @@ def _lean(t):
 
 def wipe(c, ground):
     """After the yards, fields and plants: takes away what the files name. `c`: the answer of `build`."""
-    spots = rows(c.tile).get('wipe') or []
+    spots = (rows(c.tile).get('wipe') or []) + c.wiped
     if not spots:
         return
     P = np.array([[w['x'], w['z'], w['r']] for w in spots], np.float64)

@@ -56,7 +56,9 @@ import build_selhoz as selhoz  # noqa: E402
 import detail_mill as mill  # noqa: E402
 import detail_parts as parts
 import detail_sheds as sheds  # noqa: E402
+import detail_typical as typical  # noqa: E402
 import detail_tex as tex  # noqa: E402
+import detail_yard  # noqa: E402
 
 tex.init(k16)
 furn.setup(k16, tex)
@@ -288,6 +290,8 @@ def load_spec(b):
         x, z = b['rect'][:2]
         lanes = [r['pts'] for r in TOWN['roads'] if r['cls'] != 'path' and any(seg_dist(x, z, *p, *q)[0] < 20 for p, q in zip(r['pts'], r['pts'][1:]))]
         return {**sheds.spec_of(b, []), 'open': ROOFS[b['id']], 'lanes': lanes}
+    if row_of_sheds(b) or b['type'] in KIND and b['rect'][3] * b['rect'][4] < 45 and spec_path(b['id']) is None and not near_detailed(b):
+        b = {**b, 'type': 'garage' if row_of_sheds(b) else 'shed'}
     if b['type'] in KIND:                   # a house that is in no block: shut
         return {**rule_spec(b), 'visible': False}
     c = np.array(b['rect'][:2])
@@ -299,7 +303,7 @@ def load_spec(b):
 
 
 DOOR_ROOM = 1.2             # m: the least free depth before a street door, a person gets out between two walls
-HAND_MADE = ((1090, -470, 1290, -250), (1650, -20, 2300, 455))        # the sands and the lake with its dachas (tools/street/route.py)
+HAND_MADE = detail_yard.HAND_MADE        # the sands and the lake with its dachas (tools/street/route.py)
 # `building=roof` of the map: a roof on posts, free under it. (roof, its colour, slope)
 ROOFS = {2451: ('metal', '#8b989e', 0.03), 4496: ('slate', '#7d6660', 0.14)}
 YARD = 30.0                 # m: how far from a detailed house its outbuildings are
@@ -354,7 +358,23 @@ def outbuildings():
             if k in free and k not in out and outline_dist(B[i]['pts'], B[k]['pts']) < far:
                 out.add(k)
                 todo.append((k, TOUCH))
-    return frozenset(out)
+    return frozenset(out | lone_sheds(free - out))
+
+
+def near_detailed(b):
+    c = np.array(b['rect'][:2])
+    return any(spec_path(k) for k in np.nonzero(np.hypot(*(CENTRES - c).T) < YARD + 25)[0].tolist())
+
+
+def lone_sheds(free):
+    """Sheds and garages far from each detailed house: the base tile shows them as small houses with windows. `row`: the long rows of
+    garages and wood sheds, which the cadastre calls dwelling houses."""
+    return {i for i in free if TOWN['buildings'][i]['type'] in ('shed', 'garage') or row_of_sheds(TOWN['buildings'][i]) or TOWN['buildings'][i]['rect'][3] * TOWN['buildings'][i]['rect'][4] < 45}
+
+
+def row_of_sheds(b):
+    L, W = max(b['rect'][3:]), min(b['rect'][3:])
+    return W <= 7.5 and L >= 4 * W
 
 
 def long_front(s, b):
@@ -450,6 +470,8 @@ def footing(b, s):
         main, *rest = [(r[0] + cut[0], r[1] + cut[1], r[2] + cut[0], r[3] + cut[1]) for r in (main, *rest)]
     else:
         main, rest = split_outline(ring, L, W) if not s.get('layout') else ((0.0, 0.0, L, W), [])       # hero.py draws in the whole rectangle
+    if s.get('typical'):                    # what stands before its walls are the canopies and the balconies of the project
+        rest = []
     O = (O[0] + U[0] * main[0] + f[0] * main[1], O[1] + U[1] * main[0] + f[1] * main[1])
     return main[2] - main[0], main[3] - main[1], U, f, O, ring, main, rest
 
@@ -927,6 +949,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         low = s['wall'].get('low') if roof is None else None
         if low:
             ycuts = sorted({*ycuts, round(min(low['h'], base - 0.1), 4)})
+        more = {n: self._skin_cuts(n) for n in sides} if roof is None else {}
+        ycuts = self._thin(sorted({*ycuts, *(round(y, 4) for _, ys in more.values() for y in ys if foot < y < base)}))
         if 'gable' in s:
             gable_mat = parts.cover(s['gable']) if s['gable'] and roof is None else mat
         elif s['wall'].get('colour2') and not flat and self.kind == 'house':       # boards in the gable: a works has its brick up to the roof
@@ -936,7 +960,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         for n, sd in sides.items():
             hs = [h for h in holes if h['side'] == n]
             vs = [q[1:] for q in voids if q[0] == n]
-            acuts = {sd.lo, sd.hi} | {round(q[e], 4) for q in vs for e in (0, 1)} | {round(h[q], 4) for h in hs for q in ('a0', 'a1')}
+            acuts = {sd.lo, sd.hi} | {round(a, 4) for a in more.get(n, ((),))[0] if sd.lo < a < sd.hi} | {round(q[e], 4) for q in vs for e in (0, 1)} | {round(h[q], 4) for h in hs for q in ('a0', 'a1')}
             prof = lambda a: self._under(planes, *sd.P(a, 0, 0)[:2])
             if not flat:
                 acuts |= {a for a in self._breaks(planes, sd) if sd.lo < a < sd.hi}
@@ -945,7 +969,7 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
                 for y0, y1 in zip(ycuts, ycuts[1:]):
                     m = ((a0 + a1) / 2, (y0 + y1) / 2)
                     if not any(h['a0'] < m[0] < h['a1'] and h['y0'] < m[1] < h['y1'] for h in hs) and not any(q[0] < m[0] < q[1] and m[1] < q[2] for q in vs):
-                        sd.quad(g, a0, a1, 0, y0, y1, parts.cover(low) if low and m[1] < low['h'] else mat)
+                        sd.quad(g, a0, a1, 0, y0, y1, parts.cover(low) if low and m[1] < low['h'] else self._skin(n, *m, mat) if roof is None else mat)
                 if not flat and not any(q[0] < (a0 + a1) / 2 < q[1] and q[2] > 50 for q in vs):
                     # the part under the roof: 2 cm into its thickness
                     p0, p1 = prof(a0) + 0.02, prof(a1) + 0.02
@@ -977,6 +1001,13 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
             po = plinth_out
             for q in range(0, 8, 2):
                 union(self.geo['deco'], bx[q:q + 2], [(u0, u1, v0, v1, -5, 50), (u0 - po, u1 + po, v0 - po, v1 + po, -5, PLINTH_TOP)])
+
+    def _skin_cuts(self, side):
+        """The places (along the facade, heights) where the wall of the main body changes its cover (`_skin`)."""
+        return (), ()
+
+    def _skin(self, side, a, y, mat):
+        return mat
 
     @staticmethod
     def _thin(cuts):
@@ -2078,6 +2109,8 @@ class House(forms.Forms, arch.Arch, sheds.Sheds, parts.Parts, loggia.Loggia):
         sx = min(1.0, width / 2 / max(w, 1e-3))
         f = 1 if sd.left_first() else -1
         for t in me.loop_triangles:
+            if t.area * sx < 2e-7:          # a splinter in the curve of a number
+                continue
             g.poly([sd.P(a + f * me.vertices[i].co.x * sx, depth, y + me.vertices[i].co.y) for i in t.vertices], mat, sd.n)
         ob.to_mesh_clear()
         bpy.data.objects.remove(ob)
@@ -2511,9 +2544,12 @@ def make_house(b, ground):
     if b['id'] == kita.BID:
         _BUILT[b['id']] = kita.house(House, b, ground)
         return _BUILT[b['id']]
-    h = House.__new__(House)
-    h.porch = []
-    h.__init__(b, ground)
+    if load_spec(b).get('typical'):
+        h = typical.house(House, b, ground)
+    else:
+        h = House.__new__(House)
+        h.porch = []
+        h.__init__(b, ground)
     _BUILT[b['id']] = h.build()
     return _BUILT[b['id']]
 
@@ -2601,7 +2637,22 @@ def street_of(i, j, ground, houses, add, report=None):
             sx['lit'] = sx.get('lit', []) + q['lit']
     if bare:
         sx['clear'] = sx.get('clear', []) + bare
+    sx['gcut'] = typical.dig(ground, pits(i, j), sx.get('gcut') or {}, add)
     return sx
+
+
+def pits(i, j):
+    """The rings (game x, z) of the basements of the typical project that reach into the tile, also from a house of the tile beside it."""
+    x0, z0, e, out = TX0 + TILE * i, TZ0 + TILE * j, typical.PIT, []
+    for b in TOWN['buildings']:
+        if not b.get('rect') or not (x0 - 60 < b['rect'][0] < x0 + TILE + 60 and z0 - 60 < b['rect'][1] < z0 + TILE + 60) or not spec_path(b['id']):
+            continue
+        s = load_spec(b)
+        if s.get('typical'):
+            L, W, U, f, O = footing(b, s)[:5]
+            if can_enter(b, s, L, W):
+                out.append([(O[0] + U[0] * u + f[0] * v, O[1] + U[1] * u + f[1] * v) for u, v in ((e, e), (L - e, e), (L - e, W - e), (e, W - e))])
+    return out
 
 
 def build_tile(i, j, extra, coll, mats, out_dir):

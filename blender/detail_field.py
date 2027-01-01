@@ -234,7 +234,7 @@ class Field:
                 self.patches.append(Patch(wx, wz, rx, rz, yaw + sc['yaw'], kind))
         for g in f.get('ground') or []:       # under the scenes of detail_drone.py, the ways to lonely houses
             if g['kind'] in (WHEELS, FOOT):
-                self.marks.append(Mark(f"{R.tile}:{self.k}:g{g['pts'][0]}", rounded(g['pts']), g['kind'], *(g.get('fade') or (0.0, 0.0)), wet=g['kind'] == WHEELS, depth=0.065 if g['kind'] == WHEELS else 0.025))
+                self.marks.append(Mark(f"{R.tile}:{self.k}:g{g['pts'][0]}", rounded(g['pts']), g['kind'], *(g.get('fade') or (0.0, 0.0)), wet=bool(g.get('wet')), depth=0.065 if g['kind'] == WHEELS else 0.025))
             else:
                 self.patches.append(Patch(g['x'], g['z'], g['rx'], g['rz'], math.radians(g.get('yaw') or 0.0), g['kind']))
         self._plan_pools()
@@ -702,6 +702,7 @@ def field_things(R, town, G, keep, inst, trees, ground):
         inst.setdefault(name, []).append([round(float(x), 3), round(float(np.median(y)) + dy, 3), round(float(z), 3), round(yaw, 4), round(s, 3)])
         return True
 
+    scanned = R.yards.green is not None
     for f in R.farms:
         spent = [ground.get(f.k, 0)]
         r = lambda *key: mix01(f.seed, *key)                  # h01 (f.r) would set all islands, bales and bushes at the same place of their cells
@@ -711,6 +712,8 @@ def field_things(R, town, G, keep, inst, trees, ground):
         clear = lambda x, z, gap: all(math.hypot(x - a, z - b) > c + gap for a, b, c in own)
 
         def tree(kind, x, z, h, key, gap=0.7):
+            if scanned and key[0] in ('edge', 'lone', 'isle', 'orchard', 'shrub'):
+                return False                                  # the scan has the real ones (Yards.open_land)
             if not ok(x, z, 1.5, 1.2) or on_track(x, z, 0.4) or not clear(x, z, gap) or keep.near(np.array([[x, z]]), 0.6)[0]:
                 return False
             trees.append([kinds.index(kind), round(float(x), 2), round(height(x, z) - 0.1, 2), round(float(z), 2), round(6.283 * r(key, 'yaw'), 3), round(float(np.clip(h / meta[kind]['h'], 0.12, 1.25)), 2)])

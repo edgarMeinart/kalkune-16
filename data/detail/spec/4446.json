@@ -16,11 +16,11 @@
  "attic": false,
  "wall": {
   "mat": "panel",
-  "colour": "#8f8d89",
-  "colour2": "#d9a8a8",
+  "colour": "#85827c",
+  "colour2": null,
   "wear": 2
  },
- "plinth_h": 0.3,
+ "plinth_h": 0.9,
  "roof": {
   "shape": "flat",
   "mat": "felt",
@@ -32,19 +32,9 @@
  "nalichnik": false,
  "features": [
   {
-   "kind": "porch",
+   "kind": "number_plate",
    "side": "street",
-   "u": 0.3
-  },
-  {
-   "kind": "meter_box",
-   "side": "street",
-   "u": 0.85
-  },
-  {
-   "kind": "downpipe",
-   "side": "street",
-   "u": 0.95
+   "u": 0.985
   }
  ],
  "fence": null,
@@ -56,7 +46,7 @@
    "h": 1.2
   }
  ],
- "entrances": 4,
+ "entrances": 6,
  "facades": [
   {
    "side": "street",
@@ -1045,5 +1035,89 @@
  "notes": [],
  "gable": null,
  "parts": [],
- "bare": []
+ "bare": [],
+ "typical": {
+  "balconies": [
+   [
+    1,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    1,
+    1
+   ],
+   [
+    1,
+    1
+   ]
+  ],
+  "rear": [
+   1,
+   2
+  ],
+  "ends": [
+   1,
+   1
+  ],
+  "stair": {
+   "w": 1.16,
+   "type": "two_sash",
+   "flank": "relief",
+   "flank_w": 0.92
+  },
+  "skin": {
+   "wall": [
+    "ex_concrete",
+    "#87837b"
+   ],
+   "end": [
+    "ex_concrete",
+    "#8b8a86"
+   ],
+   "gate": [
+    "ex_plaster_worn",
+    "#875747"
+   ],
+   "plinth": "#a3a098",
+   "joint": "#aaa69c",
+   "paint": [
+    "ex_plaster",
+    "#c99592"
+   ],
+   "relief": "#94928c",
+   "band": {
+    "a0": 5.66,
+    "y0": 0.62,
+    "y1": 2.42
+   }
+  },
+  "screens": [
+   "#b59a78",
+   "#a9a196",
+   "#8e9297",
+   "#b4836e",
+   "#57a190",
+   "#c2b49a",
+   "#7b3b35",
+   "#bdb8ac"
+  ],
+  "entrance": {
+   "door": "#4d2b27",
+   "canopy": "#7f929b",
+   "post": "#54302b"
+  }
+ },
+ "bays": []
 }

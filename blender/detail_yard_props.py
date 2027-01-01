@@ -76,14 +76,29 @@ def cabin(g, L, W, h, tint, key, roof=(0.42, 0.42, 0.42), door=True, slope=0.35)
 
 # ---- what grows under glass and what is stored
 
+def bent(g, x, pts, r, mat, tint):
+    """One lath through the points (z, y) in the plane x. Its corners are mitred: two bars that end in each other have faces almost in one plane."""
+    rings = []
+    for k, (z, y) in enumerate(pts):
+        ways = [(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts[max(0, k - 1):k + 2], pts[max(0, k - 1) + 1:k + 2])]
+        N = [(-dy / math.hypot(dz, dy), dz / math.hypot(dz, dy)) for dz, dy in ways]
+        n = (sum(q[0] for q in N), sum(q[1] for q in N))
+        m = math.hypot(*n)
+        n = (n[0] / m, n[1] / m)
+        out = r / (n[0] * N[0][0] + n[1] * N[0][1])                  # the lath keeps its thickness in the corner
+        rings.append([(x + r, y, z), (x, y + n[1] * out, z + n[0] * out), (x - r, y, z), (x, y - n[1] * out, z - n[0] * out)])
+    for a, b in zip(rings, rings[1:]):
+        for q in range(4):
+            g.quad([a[q], a[(q + 1) % 4], b[(q + 1) % 4], b[q]], mat, tint)
+
+
 def greenhouse(g, L=5.0, n=5):
     """A home-made greenhouse: a frame of laths, foil nailed on it, a door in the end; the tomatoes are dead."""
     W, h, top = 2.8, 1.55, 2.25
     prof = [(-W / 2, 0.0), (-W / 2, h), (-W / 4, h + 0.45), (0.0, top), (W / 4, h + 0.45), (W / 2, h), (W / 2, 0.0)]
     xs = [-L / 2 + L * q / n for q in range(n + 1)]
     for x in xs:
-        for (z0, y0), (z1, y1) in zip(prof, prof[1:]):
-            g.rod((x, y0 - (0.25 if y0 == 0 else 0), z0), (x, y1 - (0.25 if y1 == 0 else 0), z1), 0.024, WOOD, OLD, 4, cap=False)
+        bent(g, x, [(z, y if y else -0.25) for z, y in prof], 0.024, WOOD, OLD)
     for z, y in prof[1:-1]:
         g.rod((-L / 2, y, z), (L / 2, y, z), 0.018, WOOD, OLD, 4, cap=False)
     for sg in (-1, 1):
