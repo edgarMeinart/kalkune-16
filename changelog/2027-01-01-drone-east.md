@@ -30,6 +30,10 @@ All of it is invented. Each scene gives cover, a way or a place to search.
 | 19,8 | 607, −70 | The memorial of the fallen under spruces |
 | 19,7 | 663, −318 | The heating main of the works, over the road on a gate; somebody lives beside the warm pipe |
 | 17,14 | 103, 1403 | The milk stand, a crucifix and limes at the cross roads of the farms |
+| 18,14 | 352, 1320 | The farm that still works: a well sweep, a rack of hay, bee hives, a stork nest on its pole |
+| 17,14 | 206, 1404 | A supply drop of the army in the field, its parachute, and who was first there |
+| 18,14 | 398, 1301 | The fuel place at the end of a road that ended in nothing |
+| 21,9 | 1187, 56 | The last stop: the bus loop with a telephone box and those who waited |
 | site | the yard of the houses 14 to 22 | The camp before house 16, a watch post at the corner of the yards, raised beds and a greenhouse behind house 18, a climbing arch, graves at the park, the closed drive of house 14, rubbish and carpets behind house 16 (`site.glb`: with the next models) |
 
 ## How it is made
