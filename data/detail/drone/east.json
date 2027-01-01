@@ -494,10 +494,10 @@
    ]
   },
   {
-   "name": "The camp before house 16",
-   "x": -34.0,
-   "z": 16.0,
-   "yaw": -20,
+   "name": "The camp south of house 22",
+   "x": -48.0,
+   "z": 66.0,
+   "yaw": 140,
    "things": [
     {"kind": "de_shelter_sheet", "x": -7.5, "z": 1, "yaw": 40},
     {"kind": "de_shelter_sheet", "x": -2.2, "z": -3.6, "yaw": 10},
@@ -541,10 +541,10 @@
    ]
   },
   {
-   "name": "The closed drive of house 14",
-   "x": -27.0,
-   "z": -24.0,
-   "yaw": 90,
+   "name": "The post at the western drive",
+   "x": -97.5,
+   "z": 4.0,
+   "yaw": 82,
    "things": [
     {"kind": "de_block", "x": 0.5, "z": 3.2, "yaw": 80},
     {"kind": "de_boom", "x": -4.2, "z": 3.4, "yaw": -8},
@@ -557,9 +557,9 @@
    ]
   },
   {
-   "name": "Rubbish and carpets behind house 16",
-   "x": 66.9,
-   "z": 16.5,
+   "name": "Rubbish at the end of house 16",
+   "x": 66.3,
+   "z": 6.0,
    "yaw": 90,
    "things": [
     {"kind": "de_bins", "x": 0, "z": 0}
@@ -568,12 +568,12 @@
   {
    "name": "The carpet frame of house 16",
    "x": 46.0,
-   "z": 17.5,
+   "z": 13.3,
    "yaw": 0,
    "things": [
-    {"kind": "de_carpet_rack", "x": 0, "z": 0, "yaw": 8},
-    {"kind": "de_washing", "x": -8.5, "z": 0.6, "yaw": -4},
-    {"kind": "yt_bench", "x": 4.5, "z": 0.5, "yaw": 180}
+    {"kind": "de_carpet_rack", "x": 0, "z": 0, "yaw": 3},
+    {"kind": "de_washing", "x": -8.5, "z": 0.3, "yaw": -1},
+    {"kind": "yt_bench", "x": 4.5, "z": -0.4}
    ]
   },
   {
@@ -611,9 +611,9 @@
   },
   {
    "name": "The graves at the park",
-   "x": -22.0,
-   "z": 62.0,
-   "yaw": 80,
+   "x": 62.5,
+   "z": 31.0,
+   "yaw": 178,
    "things": [
     {"kind": "de_grave", "x": -3.0, "z": 0},
     {"kind": "de_grave", "x": -1.4, "z": 0.3, "yaw": 4},
