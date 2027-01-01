@@ -28,7 +28,7 @@
   "colour": "#55595a",
   "ridge": "along",
   "chimneys": 1,
-  "peak": 0.38,
+  "peak": 0.5,
   "chimney": {
    "kind": "brick",
    "colour": "#8a5a44"

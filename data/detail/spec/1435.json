@@ -30,7 +30,28 @@
   "chimneys": 0,
   "peak": 0.33
  },
- "parts": [],
+ "parts": [
+  {
+   "side": "right",
+   "u": 0.6,
+   "w": 1.6,
+   "d": 1.2,
+   "h": 2.6,
+   "inside": false,
+   "open": true,
+   "roof": {
+    "shape": "shed",
+    "ridge": "along"
+   },
+   "wall": {
+    "mat": "plaster",
+    "colour": "#e3c9a0"
+   },
+   "face": "street",
+   "win": [],
+   "door": null
+  }
+ ],
  "bare": [],
  "frame_colour": "#f0f0f0",
  "nalichnik": false,

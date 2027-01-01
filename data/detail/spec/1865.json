@@ -12,8 +12,8 @@
  "visible": true,
  "confidence": 0.75,
  "kind": "house",
- "storeys": 1,
- "attic": false,
+ "storeys": 2,
+ "attic": true,
  "wall": {
   "mat": "silicate",
   "colour": "#c9c4b8",
@@ -78,7 +78,7 @@
  ],
  "fence": {
   "type": "chainlink",
-  "h": 1.6,
+  "h": 1.0,
   "colour": "#7a2530",
   "setback": 3,
   "gate_u": 0.9
@@ -116,6 +116,22 @@
      "w": 1.4,
      "h": 1.4,
      "sill": 0.9,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.22,
+     "floor": 1,
+     "w": 1.4,
+     "h": 1.5,
+     "sill": 0.8,
+     "type": "two_sash"
+    },
+    {
+     "u": 0.62,
+     "floor": 1,
+     "w": 1.5,
+     "h": 1.5,
+     "sill": 0.8,
      "type": "two_sash"
     }
    ],

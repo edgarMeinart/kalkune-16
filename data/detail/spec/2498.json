@@ -16,7 +16,7 @@
  "attic": true,
  "wall": {
   "mat": "silicate",
-  "colour": "#d8c7b5",
+  "colour": "#b8a48c",
   "colour2": null,
   "wear": 2
  },
@@ -25,7 +25,7 @@
  "roof": {
   "shape": "gable",
   "mat": "slate",
-  "colour": "#6b6b6b",
+  "colour": "#4a4a4a",
   "ridge": "along",
   "chimneys": 1,
   "peak": 0.33,

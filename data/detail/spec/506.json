@@ -63,6 +63,14 @@
    "kind": "downpipe",
    "side": "street",
    "u": 0.02
+  },
+  {
+   "kind": "dormer",
+   "side": "street",
+   "u": 0.5,
+   "roof": "shed",
+   "w": 2.2,
+   "colour": "#2a2a2a"
   }
  ],
  "fence": {
