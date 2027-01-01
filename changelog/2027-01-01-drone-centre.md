@@ -64,13 +64,13 @@ The crop duster; the farm; the burnt farm; the hay barn.
 
 ![](img/2027-01-01-drone-centre/people.webp)
 
-The radio post; the kitchen of the army; the cross at the fork; the kiosk.
+SOS on the meadow with the parachute; the common grave; the cross at the fork; the kiosk.
 
 ![](img/2027-01-01-drone-centre/houses.webp)
 
-The stork nest; the herd camp; the closed hamlet; the road block in the north.
+The stork nest at the lonely house; the herd camp; the bath house; the kitchen of the army.
 
-In the pictures of the crop duster, the kitchen, the cross, the kiosk, the nest and the road block the tool had the textures of the old version: the road and the trodden ground are lighter than in the game. In the others the new tracks are black; they are soil now.
+All pictures after are from the published page with the released tiles, except the crop duster: it is from an earlier state of the tiles.
 
 The streets of Nīderkūni and the village street, drawn in Blender with blocks for the houses and stand-in materials (no picture of the game, the graphics driver of the test computer hung):
 
@@ -88,7 +88,7 @@ Changed tiles: `14,6;14,7;14,8;14,9;14,10;14,12;14,13;14,15;14,16;14,17;14,18;15
 
 - `tools/check_detail.py`: 0 faults in each changed tile (GitHub: the run over all 319 tiles, then 12 of the 15 tiles of the last changes; 14,6, 15,6 and 15,8 on the test computer with `--only street`).
 - Each new thing: no two faces in one plane (3 mm), no face without an area.
-- Looked at: pictures of the web build of 24 points with the tiles of waves 1 and 2, and 38 points of an earlier state.
+- Looked at: the published page after the release at 25 points, drawn by software on a computer of GitHub. At 6 of them the tiles were not complete, so the picture shows the sky or only roofs.
 - Not tried: a walk with the physics of the game through the new places, and the frame time.
 
 ## Limits
@@ -96,4 +96,4 @@ Changed tiles: `14,6;14,7;14,8;14,9;14,10;14,12;14,13;14,15;14,16;14,17;14,18;15
 - The new things do not fall and do not break. Only the parts of `detail_parts.glb` in the scenes do.
 - The ways go over the land of the map. No photo shows them.
 - The ploughed fields are nearly black from the air. Their picture is a material of the client, not of the tiles.
-- Nobody saw the last places (streets, village street) in the game yet. The ladders of the watch posts are not for climbing.
+- Of the last places (streets, village street) only the dropped things were seen in the game. New trees of the scan hide the two watch posts at the eye of a player. The ladders of the watch posts are not for climbing.
