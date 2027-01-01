@@ -198,6 +198,52 @@ def milk_stand(g):
         g.quad(top, METAL, (0.40, 0.41, 0.42))
 
 
+def raised_bed(g):
+    """A bed of the yard in a frame of boards, 3.2 x 1.3 m: cabbage, leek and carrots that somebody guards."""
+    for z in (-0.65, 0.62):
+        g.box(-1.6, -0.15, z, 1.6, 0.34, z + 0.03, WOOD, shade(BOARD, z), skip='y')
+    for x in (-1.6, 1.57):
+        g.box(x, -0.15, -0.62, x + 0.03, 0.33, 0.62, WOOD, shade(BOARD, x, 'e'), skip='yzZ')
+    for x in (-1.5, 1.5):
+        for z in (-0.57, 0.57):
+            g.box(x - 0.03, -0.2, z - 0.03, x + 0.03, 0.42, z + 0.03, WOOD, BOARD, skip='y')
+    g.quad([(-1.57, 0.27, 0.62), (1.57, 0.27, 0.62), (1.57, 0.27, -0.62), (-1.57, 0.27, -0.62)], HAY, (0.34, 0.26, 0.24))
+    for q in range(8):                                                # cabbages, three are cut
+        x, z = -1.3 + 0.36 * (q // 2), -0.32 + 0.60 * (q % 2)
+        if q in (3, 6):
+            g.tube(x, z, 0.26, 0.34, 0.03, 0.025, HAY, (0.5, 0.62, 0.3), 5)
+            continue
+        lump(g, x, 0.27, z, 0.12, 0.19, 0.12, HAY, (0.55, 0.85, 0.45), ('head', q), 7)
+        for k in range(6):
+            a = 1.0472 * k + q
+            c, n = math.cos(a), math.sin(a)
+            f = [(x + 0.06 * c, 0.28, z - 0.06 * n), (x + 0.20 * c + 0.08 * n, 0.33, z - 0.20 * n + 0.08 * c), (x + 0.26 * c, 0.37 + 0.03 * h01(q, k), z - 0.26 * n), (x + 0.20 * c - 0.08 * n, 0.33, z - 0.20 * n - 0.08 * c)]
+            sheet(g, f, HAY, shade((0.45, 0.72, 0.40), q, k), 0.005)
+    for q in range(14):                                               # leek in two rows
+        x, z = 0.25 + 0.20 * (q // 2), -0.28 + 0.52 * (q % 2)
+        for k in range(3):
+            a = 2.0944 * k + q
+            c, n = 0.10 * math.cos(a), 0.10 * math.sin(a)
+            sheet(g, [(x - 0.25 * n, 0.26, z - 0.25 * c), (x + 0.25 * n, 0.26, z + 0.25 * c), (x + c, 0.56 + 0.05 * h01(q, k), z - n)], HAY, shade((0.40, 0.75, 0.48), q, k), 0.006)
+
+
+def grave(g):
+    """A fresh grave: the mound, a cross of two boards with a name, a red candle, spruce twigs."""
+    rows = ((1.0, 0.0), (0.92, 0.16), (0.60, 0.30), (0.0, 0.33))
+    n = 12
+    p = lambda k, q: (0.46 * rows[k][0] * (0.9 + 0.2 * h01('m', k, q % n)) * math.cos(6.2832 * q / n), rows[k][1] - 0.03 * (k == 0), -1.0 * rows[k][0] * (0.92 + 0.16 * h01('l', k, q % n)) * math.sin(6.2832 * q / n))
+    for k in range(3):
+        for q in range(n):
+            g.quad([p(k, q), p(k, q + 1), p(k + 1, q + 1), p(k + 1, q)][:4 if k < 2 else 3], HAY, shade((0.52, 0.36, 0.28), k, q, by=0.15))
+    g.box(-0.045, -0.3, -1.16, 0.045, 1.25, -1.13, WOOD, BOARD, skip='y')
+    g.box(-0.34, 0.84, -1.136, 0.34, 0.94, -1.105, WOOD, shade(BOARD, 2))
+    g.quad([(-0.26, 0.868, -1.099), (0.26, 0.868, -1.099), (0.26, 0.912, -1.099), (-0.26, 0.912, -1.099)], METAL, (0.12, 0.10, 0.09))
+    g.tube(0.24, 0.72, 0.0, 0.19, 0.04, 0.04, METAL, (0.5, 0.04, 0.03), 7)
+    for q in range(5):
+        a = 0.6 * q - 1.2
+        sheet(g, [(-0.05, 0.31, 0.1), (0.05, 0.31, 0.1), (0.10 + 0.42 * math.sin(a), 0.20, 0.10 + 0.5 * math.cos(a)), (0.42 * math.sin(a), 0.21, 0.10 + 0.5 * math.cos(a))], HAY, shade((0.16, 0.34, 0.16), q), 0.006)
+
+
 def pipe_gate(g):
     """The heating main goes over a way: two lagged pipes on posts of steel, 7 m from foot to foot, 4.2 m free below."""
     lag, band = (0.50, 0.50, 0.49), (0.24, 0.20, 0.17)
@@ -507,7 +553,7 @@ def hedgehog(g):
     c, L = np.array((0.0, 0.62, 0.0)), 0.95
     for k in range(3):
         t = 2.0944 * k + 0.3
-        d = np.array((math.cos(t) * 0.75, 0.66, math.sin(t) * 0.75))
+        d = np.array((math.cos(t) * 0.75, 0.66 + 0.035 * k, math.sin(t) * 0.75))
         u = np.cross(d, (0, 1, 0))
         u /= np.linalg.norm(u)
         v = np.cross(u, d)
@@ -701,8 +747,8 @@ def lookout(g):
 PARTS = {f'de_{n}': f for n, f in dict(slide=slide, seesaw=seesaw, climb_arc=climb_arc, swings=swings, mushroom=mushroom, carpet_rack=carpet_rack, milk_stand=milk_stand, pipe_gate=pipe_gate, pipe_run=pipe_run,
                                        memorial=memorial, hand_pump=hand_pump, phone_box=phone_box, bins=bins, garden_arch=garden_arch, notice=notice, army_tent=army_tent, floodlight=floodlight, decon=decon,
                                        latrine=latrine, chicane=chicane, dome_tent=dome_tent, cart=cart, washing=washing, lookout=lookout, block=block, hedgehog=hedgehog, boom=boom, fire_drum=fire_drum,
-                                       bags=bags, shelter_sheet=shelter_sheet, pram=pram).items()}
-COL = {
+                                       raised_bed=raised_bed, grave=grave, bags=bags, shelter_sheet=shelter_sheet, pram=pram).items()}
+COL = {'de_raised_bed': [(-1.6, 0, -0.65, 1.6, 0.36, 0.65)], 'de_grave': [(-0.4, 0, -0.9, 0.4, 0.28, 0.9)],
     'de_block': [(-1.2, 0, -0.31, 1.2, 0.6, 0.31)], 'de_hedgehog': [(-0.5, 0, -0.5, 0.5, 1.0, 0.5)], 'de_boom': [(-0.72, 0, -0.2, 0.22, 1.05, 0.26)], 'de_fire_drum': [(-0.28, 0, -0.28, 0.28, 0.65, 0.28)],
     'de_shelter_sheet': [(-2.0, 0, -1.75, 2.0, 0.7, -1.0)], 'de_pram': [(-0.25, 0, -0.38, 0.25, 0.95, 0.42)], 'de_bags': [(-1.0, 0, -0.2, -0.05, 0.4, 0.45)],
     'de_slide': [(-0.3, 0, -1.25, 0.3, 1.75, 0.05), (-0.25, 0, 0.05, 0.25, 1.3, 0.9), (-0.25, 0, 0.9, 0.25, 0.8, 1.9), (-0.25, 0, 1.9, 0.25, 0.35, 2.95)], 'de_seesaw': [(-0.35, 0, -0.25, 0.35, 0.6, 0.25)],
@@ -719,5 +765,5 @@ COL = {
     'de_latrine': [(-1.75, 0, -0.6, 1.75, 2.0, -0.5), (-1.72, 0, -0.5, 1.72, 0.4, 0.05), (-1.73, 0, -0.5, -1.67, 2, 0.55), (-0.6, 0, -0.5, -0.54, 2, 0.55), (0.54, 0, -0.5, 0.6, 2, 0.55), (1.67, 0, -0.5, 1.73, 2, 0.55)],
     'de_chicane': [(-1.6, 0, -0.1, 1.6, 1.3, 0.12), (-1.6, 0, 0.12, 1.6, 0.72, 0.5)], 'de_dome_tent': [(-1.1, 0, -1.4, 1.1, 0.75, 1.1)], 'de_cart': [(-0.5, 0, -0.65, 0.5, 1.1, 0.65)], 'de_washing': [(-2.55, 0, -0.05, -2.45, 2.2, 0.05), (2.45, 0, -0.05, 2.55, 2.2, 0.05)],
     'de_lookout': [(x - 0.08, 0, z - 0.08, x + 0.08, 5.1, z + 0.08) for x in (-1.16, 1.16) for z in (-1.06, 1.06)] + [(-1.3, 3.0, -1.15, 1.3, 3.14, 1.15), (-1.1, 3.14, -1.12, 1.1, 4.1, -1.0)]}
-RADIUS = {'de_block': 1.3, 'de_hedgehog': 0.9, 'de_boom': 0.8, 'de_bags': 1.2, 'de_shelter_sheet': 2.3, 'de_slide': 2.0, 'de_seesaw': 1.7, 'de_climb_arc': 1.6, 'de_swings': 2.2, 'de_mushroom': 1.9, 'de_carpet_rack': 1.5, 'de_milk_stand': 1.5, 'de_pipe_gate': 4.0, 'de_pipe_run': 3.0, 'de_memorial': 3.2, 'de_hand_pump': 1.0, 'de_phone_box': 1.5, 'de_bins': 2.9,
+RADIUS = {'de_raised_bed': 1.7, 'de_grave': 1.2, 'de_block': 1.3, 'de_hedgehog': 0.9, 'de_boom': 0.8, 'de_bags': 1.2, 'de_shelter_sheet': 2.3, 'de_slide': 2.0, 'de_seesaw': 1.7, 'de_climb_arc': 1.6, 'de_swings': 2.2, 'de_mushroom': 1.9, 'de_carpet_rack': 1.5, 'de_milk_stand': 1.5, 'de_pipe_gate': 4.0, 'de_pipe_run': 3.0, 'de_memorial': 3.2, 'de_hand_pump': 1.0, 'de_phone_box': 1.5, 'de_bins': 2.9,
           'de_garden_arch': 2.9, 'de_notice': 1.1, 'de_army_tent': 4.6, 'de_floodlight': 1.9, 'de_decon': 2.6, 'de_latrine': 2.0, 'de_chicane': 1.9, 'de_dome_tent': 1.9, 'de_cart': 1.1, 'de_washing': 2.6, 'de_lookout': 2.2}

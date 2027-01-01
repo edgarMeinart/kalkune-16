@@ -501,6 +501,139 @@
     {"kind": "dirt", "x": 7.6, "z": 27, "rx": 2.4, "rz": 2.2, "yaw": 0},
     {"kind": "dirt", "x": 5.3, "z": 2.3, "rx": 1.5, "rz": 3.6, "yaw": 0}
    ]
+  },
+  {
+   "name": "The camp before house 16",
+   "x": -34.0,
+   "z": 16.0,
+   "yaw": -20,
+   "things": [
+    {"kind": "de_shelter_sheet", "x": -7.5, "z": 1, "yaw": 40},
+    {"kind": "de_shelter_sheet", "x": -2.2, "z": -3.6, "yaw": 10},
+    {"kind": "de_shelter_sheet", "x": 4.2, "z": -3.2, "yaw": -15},
+    {"kind": "de_dome_tent", "x": 9.5, "z": 1.5, "yaw": -50},
+    {"kind": "de_dome_tent", "x": 9.0, "z": 7.0, "yaw": -95},
+    {"kind": "de_dome_tent", "x": -10.5, "z": 7.5, "yaw": 80},
+    {"kind": "campfire", "x": 0.5, "z": 2.8},
+    {"kind": "bench_log", "x": -1.9, "z": 4.3, "yaw": 55},
+    {"kind": "bench_log", "x": 2.8, "z": 4.6, "yaw": -50},
+    {"kind": "de_washing", "x": -2, "z": 12.5, "yaw": -8},
+    {"kind": "de_cart", "x": 5.5, "z": 9.5, "yaw": 160},
+    {"kind": "de_bags", "x": -5.6, "z": 5.0, "yaw": 60},
+    {"kind": "de_bags", "x": 6.6, "z": 3.6, "yaw": -30},
+    {"kind": "de_pram", "x": -4.0, "z": 8.6, "yaw": 20},
+    {"kind": "de_hand_pump", "x": 12.5, "z": -4.5, "yaw": -60},
+    {"kind": "yt_table", "x": -7.2, "z": 10.2, "yaw": 10},
+    {"kind": "crate", "x": -5.0, "z": 9.9},
+    {"kind": "log_pile", "x": -1.0, "z": -7.6, "yaw": 5},
+    {"kind": "barrel", "x": 11.5, "z": -1.8},
+    {"kind": "de_latrine", "x": -14, "z": -8, "yaw": 35}
+   ]
+  },
+  {
+   "name": "The watch post at the corner of the yards",
+   "x": 131.5,
+   "z": -20.0,
+   "yaw": 20,
+   "things": [
+    {"kind": "de_lookout", "x": 0, "z": 0},
+    {"kind": "de_chicane", "x": -5.5, "z": 1.0, "yaw": -10},
+    {"kind": "de_chicane", "x": 5.8, "z": -0.5, "yaw": 35},
+    {"kind": "de_fire_drum", "x": -2.9, "z": -3.2},
+    {"kind": "bench_log", "x": -4.3, "z": -4.4, "yaw": 40},
+    {"kind": "log_pile", "x": 2.5, "z": -4.4},
+    {"kind": "crate", "x": 3.8, "z": -2.6, "yaw": 60},
+    {"kind": "de_hedgehog", "x": -9.2, "z": 2.4},
+    {"kind": "de_hedgehog", "x": 9.4, "z": -3.0, "yaw": 40},
+    {"kind": "barrel", "x": 4.6, "z": -4.4},
+    {"kind": "de_notice", "x": -8.6, "z": -1.8, "yaw": -15}
+   ]
+  },
+  {
+   "name": "The closed drive of house 14",
+   "x": -27.0,
+   "z": -24.0,
+   "yaw": 90,
+   "things": [
+    {"kind": "de_block", "x": 0.5, "z": 3.2, "yaw": 80},
+    {"kind": "de_boom", "x": -4.2, "z": 3.4, "yaw": -8},
+    {"kind": "de_chicane", "x": 4.5, "z": 0.5, "yaw": -5},
+    {"kind": "tyres", "x": -6.5, "z": 1.8, "yaw": 20},
+    {"kind": "tyres", "x": 7.2, "z": 2.0, "yaw": 80},
+    {"kind": "de_fire_drum", "x": 1.9, "z": -1.2},
+    {"kind": "yt_bench", "x": -0.6, "z": -1.0},
+    {"kind": "de_bags", "x": -8.6, "z": 0.6, "yaw": 40}
+   ]
+  },
+  {
+   "name": "Rubbish and carpets behind house 16",
+   "x": 66.9,
+   "z": 16.5,
+   "yaw": 90,
+   "things": [
+    {"kind": "de_bins", "x": 0, "z": 0}
+   ]
+  },
+  {
+   "name": "The carpet frame of house 16",
+   "x": 46.0,
+   "z": 17.5,
+   "yaw": 0,
+   "things": [
+    {"kind": "de_carpet_rack", "x": 0, "z": 0, "yaw": 8},
+    {"kind": "de_washing", "x": -8.5, "z": 0.6, "yaw": -4},
+    {"kind": "yt_bench", "x": 4.5, "z": 0.5, "yaw": 180}
+   ]
+  },
+  {
+   "name": "The gardens of the siege",
+   "x": 116.0,
+   "z": 34.0,
+   "yaw": -70,
+   "things": [
+    {"kind": "de_raised_bed", "x": 0, "z": 0},
+    {"kind": "de_raised_bed", "x": 0.1, "z": 2.6, "yaw": 2},
+    {"kind": "de_raised_bed", "x": 0, "z": 5.2, "yaw": -2},
+    {"kind": "de_raised_bed", "x": 4.6, "z": 0.2},
+    {"kind": "de_raised_bed", "x": 4.7, "z": 2.8, "yaw": 3},
+    {"kind": "yt_greenhouse", "x": 5.6, "z": 7.2},
+    {"kind": "scarecrow", "x": -2.9, "z": 2.8},
+    {"kind": "yt_barrel", "x": 2.4, "z": 7.6},
+    {"kind": "yt_compost", "x": -2.9, "z": -1.9},
+    {"kind": "fork", "x": -2.2, "z": 5.6, "yaw": 1},
+    {"kind": "yt_cold_frame", "x": 2.2, "z": -2.6},
+    {"kind": "crate", "x": -2.4, "z": 0.6, "yaw": 30}
+   ]
+  },
+  {
+   "name": "The climbing arch of house 18",
+   "x": 112.0,
+   "z": 58.0,
+   "yaw": -95,
+   "things": [
+    {"kind": "de_climb_arc", "x": 0, "z": 0},
+    {"kind": "de_mushroom", "x": 5.2, "z": 1.0, "yaw": 8},
+    {"kind": "de_seesaw", "x": -4.6, "z": 0.8, "yaw": 70},
+    {"kind": "yt_bench", "x": 1.0, "z": -4.2},
+    {"kind": "ball", "x": 2.2, "z": 3.4}
+   ]
+  },
+  {
+   "name": "The graves at the park",
+   "x": -22.0,
+   "z": 62.0,
+   "yaw": 80,
+   "things": [
+    {"kind": "de_grave", "x": -3.0, "z": 0},
+    {"kind": "de_grave", "x": -1.4, "z": 0.3, "yaw": 4},
+    {"kind": "de_grave", "x": 0.3, "z": -0.1, "yaw": -3},
+    {"kind": "de_grave", "x": 2.0, "z": 0.2, "yaw": 2},
+    {"kind": "de_grave", "x": -2.1, "z": 3.4, "yaw": -5},
+    {"kind": "de_grave", "x": -0.3, "z": 3.6, "yaw": 3},
+    {"kind": "yt_bench", "x": 4.9, "z": 1.6, "yaw": -90},
+    {"kind": "sacks", "x": 5.0, "z": -1.6},
+    {"kind": "fork", "x": 3.6, "z": 3.4}
+   ]
   }
  ]
 }
