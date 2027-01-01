@@ -751,6 +751,13 @@ The owner asked for the requirements 69 to 73 and answered the questions of the 
    - Houses without a photo: the tiles in `settled` get a closed house by rule for each box of the base tile. `tools/street/gardens.py <zone>` writes their plots: real borders of the cadastre; fences, gates, beds, greenhouses and sheds by rule (`data/detail/gardens/<zone>.json`). Run it again after a change of `settled`.
    - Check of one tile without its houses: `blender -b --factory-startup -P blender/detail_street.py -- i,j`.
 
+16. The scenes of the zone Mid (`blender/detail_drone_mid.py`, `data/detail/drone/mid.json`, tiles i = 11 to 13; owner request of 2027-01-01). Each row of the list `free` is one scene: its kind, its place and its turn. All of it is invented.
+   - A scene is built in a frame of its own (+z = the side where people come from). `Scene.part` takes care that no two faces lie in one plane. What a player meets are simple boxes (`hit`).
+   - `soil` of the hook (`c.soil`, mesh `solid__rd_<i>_<j>_soil`) is trodden ground 2 to 5 cm over the lawn. The client lets no grass grow there: grass is 0.5 to 0.8 m high and hides small things. Put it under each scene.
+   - `mix01` (`detail_street.py`) is the hash for rows of things. `h01(…, n, 'x')` gives neighbours nearly the same number: the islands, bales and bushes of the fields stood in a grid.
+   - `Pave.crops` (`detail_pave.py`): where the edge of a crop runs over the triangles that a measured road took, the road mesh has the crop too. Before, each track through a field had a saw edge with teeth of 2 m.
+   - `tools/test_drone_mid.py` builds all scenes without Blender.
+
 ## 2t. The menus and the HUD
 
 Requirement 75. The other decisions are agent decisions. The look comes from the stair hall of house 16: whitewash, the black stripe, the green oil paint, the padded door with its brass plate, the stair panel.
